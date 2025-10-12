@@ -29,6 +29,9 @@ const Header = () => {
             <a href="#blog" className="text-foreground hover:text-accent transition-colors font-medium">
               Blog
             </a>
+            <a href="/sacred-not-sinful" className="text-foreground hover:text-accent transition-colors font-medium">
+              Sacred Not Sinful
+            </a>
           </nav>
           
           <div className="flex items-center gap-4">
