@@ -6,11 +6,16 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="grid md:grid-cols-4 gap-8">
           <div className="space-y-4">
-            <h3 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              Caachlyman
-            </h3>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center">
+                <span className="text-white font-bold text-xl">C</span>
+              </div>
+              <h3 className="text-xl font-bold text-foreground">
+                COACHLYMAN.COM
+              </h3>
+            </div>
             <p className="text-muted-foreground">
-              Empowering professionals to achieve extraordinary results through expert coaching.
+              Get Focused. Get Driven. Get Results.
             </p>
             <div className="flex gap-4">
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors">

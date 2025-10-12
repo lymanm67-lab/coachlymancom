@@ -1,78 +1,45 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Quote, Star } from "lucide-react";
-
-const testimonials = [
-  {
-    name: "Sarah Johnson",
-    role: "VP of Marketing",
-    company: "Tech Innovations Inc.",
-    content: "Working with this coach transformed my leadership approach. I've seen a 40% improvement in team performance and feel more confident than ever.",
-    initials: "SJ",
-  },
-  {
-    name: "Michael Chen",
-    role: "Startup Founder",
-    company: "GrowthLabs",
-    content: "The personalized coaching helped me navigate the challenges of scaling my business. Invaluable insights that drove real results.",
-    initials: "MC",
-  },
-  {
-    name: "Emily Rodriguez",
-    role: "Senior Director",
-    company: "Global Finance Corp",
-    content: "A game-changer for my career. The strategies and accountability helped me achieve goals I thought were years away.",
-    initials: "ER",
-  },
-];
+import { Play } from "lucide-react";
 
 const Testimonials = () => {
   return (
-    <section className="py-24">
+    <section className="py-24 bg-gradient-to-br from-muted/50 to-background">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Client Success Stories
+            Success Stories
           </h2>
           <p className="text-xl text-muted-foreground">
-            Real transformations from professionals who invested in their growth
+            Real transformations from people who invested in their growth
           </p>
         </div>
         
-        <div className="grid md:grid-cols-3 gap-8">
-          {testimonials.map((testimonial, index) => (
-            <Card 
-              key={index}
-              className="relative hover:shadow-[var(--shadow-elegant)] transition-all border-2"
-            >
-              <CardContent className="pt-6">
-                <Quote className="w-10 h-10 text-accent/20 mb-4" />
-                
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-accent text-accent" />
-                  ))}
-                </div>
-                
-                <p className="text-foreground leading-relaxed mb-6 italic">
-                  "{testimonial.content}"
-                </p>
-                
-                <div className="flex items-center gap-3 pt-4 border-t">
-                  <Avatar className="w-12 h-12 bg-gradient-to-br from-primary to-secondary">
-                    <AvatarFallback className="bg-transparent text-white font-semibold">
-                      {testimonial.initials}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="font-semibold text-foreground">{testimonial.name}</div>
-                    <div className="text-sm text-muted-foreground">{testimonial.role}</div>
-                    <div className="text-xs text-muted-foreground">{testimonial.company}</div>
+        <div className="max-w-4xl mx-auto">
+          <Card className="hover:shadow-[var(--shadow-elegant)] transition-all border-2 overflow-hidden">
+            <CardContent className="p-0">
+              <div className="relative aspect-video bg-muted group cursor-pointer">
+                <div className="absolute inset-0 flex items-center justify-center bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                  <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
+                    <Play className="w-8 h-8 text-white ml-1" fill="white" />
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-primary/90 to-transparent p-6">
+                  <h3 className="text-2xl font-bold text-white mb-2">
+                    From Workplace Frustration to Career Elevation
+                  </h3>
+                  <p className="text-white/90">Jeff's Coaching Success Story</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <div className="text-center mt-8">
+            <p className="text-muted-foreground italic">
+              "The coaching experience completely transformed how I approach my career and leadership. 
+              I went from feeling stuck to having a clear path forward with actionable strategies that 
+              actually work." - Jeff
+            </p>
+          </div>
         </div>
       </div>
     </section>

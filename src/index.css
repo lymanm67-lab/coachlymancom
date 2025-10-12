@@ -9,42 +9,42 @@ All colors MUST be HSL.
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --foreground: 30 25% 20%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 30 25% 20%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 30 25% 20%;
 
-    --primary: 215 80% 25%;
+    --primary: 30 25% 35%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 215 70% 45%;
+    --primary-glow: 35 70% 50%;
 
-    --secondary: 190 65% 55%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 28 80% 52%;
+    --secondary-foreground: 30 25% 20%;
 
-    --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 40 20% 96%;
+    --muted-foreground: 30 10% 45%;
 
-    --accent: 45 90% 55%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 28 80% 52%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 215 80% 25%;
+    --border: 30 15% 88%;
+    --input: 30 15% 88%;
+    --ring: 28 80% 52%;
 
     --radius: 0.75rem;
     
-    --gradient-hero: linear-gradient(135deg, hsl(215 80% 25%), hsl(215 70% 35%));
-    --gradient-accent: linear-gradient(135deg, hsl(190 65% 55%), hsl(215 70% 45%));
-    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 20% 98%));
+    --gradient-hero: linear-gradient(135deg, hsl(30 25% 35%), hsl(25 30% 25%));
+    --gradient-accent: linear-gradient(135deg, hsl(28 80% 52%), hsl(35 75% 45%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(40 20% 98%));
     
-    --shadow-elegant: 0 10px 40px -10px hsl(215 80% 25% / 0.2);
-    --shadow-glow: 0 0 60px hsl(190 65% 55% / 0.3);
+    --shadow-elegant: 0 10px 40px -10px hsl(30 25% 35% / 0.2);
+    --shadow-glow: 0 0 60px hsl(28 80% 52% / 0.3);
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -66,41 +66,41 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
+    --background: 30 25% 12%;
+    --foreground: 40 20% 95%;
 
-    --card: 222 47% 15%;
-    --card-foreground: 210 40% 98%;
+    --card: 30 25% 15%;
+    --card-foreground: 40 20% 95%;
 
-    --popover: 222 47% 15%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 30 25% 15%;
+    --popover-foreground: 40 20% 95%;
 
-    --primary: 190 65% 55%;
-    --primary-foreground: 222 47% 11%;
-    --primary-glow: 190 70% 65%;
+    --primary: 28 80% 52%;
+    --primary-foreground: 30 25% 12%;
+    --primary-glow: 35 75% 60%;
 
-    --secondary: 215 70% 45%;
+    --secondary: 30 25% 35%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 217 33% 18%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 30 20% 20%;
+    --muted-foreground: 40 15% 60%;
 
-    --accent: 45 90% 55%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 28 80% 52%;
+    --accent-foreground: 30 25% 12%;
 
     --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 40 20% 95%;
 
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 190 65% 55%;
+    --border: 30 20% 20%;
+    --input: 30 20% 20%;
+    --ring: 28 80% 52%;
     
-    --gradient-hero: linear-gradient(135deg, hsl(222 47% 11%), hsl(215 70% 20%));
-    --gradient-accent: linear-gradient(135deg, hsl(190 65% 55%), hsl(215 70% 45%));
-    --gradient-subtle: linear-gradient(180deg, hsl(222 47% 11%), hsl(222 47% 15%));
+    --gradient-hero: linear-gradient(135deg, hsl(30 25% 12%), hsl(25 30% 18%));
+    --gradient-accent: linear-gradient(135deg, hsl(28 80% 52%), hsl(35 75% 45%));
+    --gradient-subtle: linear-gradient(180deg, hsl(30 25% 12%), hsl(30 25% 15%));
     
     --shadow-elegant: 0 10px 40px -10px hsl(0 0% 0% / 0.5);
-    --shadow-glow: 0 0 60px hsl(190 65% 55% / 0.4);
+    --shadow-glow: 0 0 60px hsl(28 80% 52% / 0.4);
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;

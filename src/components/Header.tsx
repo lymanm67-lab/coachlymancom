@@ -6,33 +6,34 @@ const Header = () => {
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center">
-            <a href="/" className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              Caachlyman
+          <div className="flex items-center gap-3">
+            {/* Logo/Brand */}
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center">
+              <span className="text-white font-bold text-xl">C</span>
+            </div>
+            <a href="/" className="text-2xl font-bold text-foreground">
+              COACHLYMAN.COM
             </a>
           </div>
           
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#services" className="text-foreground hover:text-primary transition-colors font-medium">
-              Services
+            <a href="#what-we-do" className="text-foreground hover:text-accent transition-colors font-medium">
+              What We Do
             </a>
-            <a href="#about" className="text-foreground hover:text-primary transition-colors font-medium">
-              About
+            <a href="#training" className="text-foreground hover:text-accent transition-colors font-medium">
+              Training
             </a>
-            <a href="#testimonials" className="text-foreground hover:text-primary transition-colors font-medium">
-              Testimonials
+            <a href="#about" className="text-foreground hover:text-accent transition-colors font-medium">
+              About Us
             </a>
-            <a href="#contact" className="text-foreground hover:text-primary transition-colors font-medium">
-              Contact
+            <a href="#blog" className="text-foreground hover:text-accent transition-colors font-medium">
+              Blog
             </a>
           </nav>
           
           <div className="flex items-center gap-4">
-            <Button variant="ghost" className="hidden md:inline-flex">
-              Sign In
-            </Button>
-            <Button variant="default">
-              Get Started
+            <Button className="bg-accent hover:bg-accent/90 text-white font-semibold">
+              Book Consultation
             </Button>
             <Button variant="ghost" size="icon" className="md:hidden">
               <Menu className="w-5 h-5" />
