@@ -1,20 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
+import logo from "@/assets/coachlyman-logo.png";
 
 const Header = () => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-3">
-            {/* Logo/Brand */}
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center">
-              <span className="text-white font-bold text-xl">C</span>
-            </div>
-            <a href="/" className="text-2xl font-bold text-foreground">
-              COACHLYMAN.COM
-            </a>
-          </div>
+          <a href="/" className="flex items-center">
+            <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" />
+          </a>
           
           <nav className="hidden md:flex items-center gap-8">
             <a href="#what-we-do" className="text-foreground hover:text-accent transition-colors font-medium">

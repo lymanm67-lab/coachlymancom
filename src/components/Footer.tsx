@@ -1,4 +1,5 @@
 import { Linkedin, Twitter, Mail, Youtube } from "lucide-react";
+import logo from "@/assets/coachlyman-logo.png";
 
 const Footer = () => {
   return (
@@ -6,14 +7,9 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="grid md:grid-cols-4 gap-8">
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center">
-                <span className="text-white font-bold text-xl">C</span>
-              </div>
-              <h3 className="text-xl font-bold text-foreground">
-                COACHLYMAN.COM
-              </h3>
-            </div>
+            <a href="/" className="block">
+              <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" />
+            </a>
             <p className="text-muted-foreground">
               Clarity for your calling, your agency, and your influence.
             </p>
