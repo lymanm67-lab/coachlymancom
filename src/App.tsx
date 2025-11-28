@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import SacredNotSinful from "./pages/SacredNotSinful";
+import FocusDrivenCoaching from "./pages/FocusDrivenCoaching";
+import SacredGreeks from "./pages/SacredGreeks";
+import FocusedDrivenCompliance from "./pages/FocusedDrivenCompliance";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -18,6 +21,9 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/sacred-not-sinful" element={<SacredNotSinful />} />
+          <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
+          <Route path="/sacred-greeks" element={<SacredGreeks />} />
+          <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
