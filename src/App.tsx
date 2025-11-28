@@ -8,6 +8,7 @@ import SacredNotSinful from "./pages/SacredNotSinful";
 import FocusDrivenCoaching from "./pages/FocusDrivenCoaching";
 import SacredGreeks from "./pages/SacredGreeks";
 import FocusedDrivenCompliance from "./pages/FocusedDrivenCompliance";
+import Blog from "./pages/Blog";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
           <Route path="/sacred-greeks" element={<SacredGreeks />} />
           <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
+          <Route path="/blog" element={<Blog />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
