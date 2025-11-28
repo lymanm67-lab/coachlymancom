@@ -18,16 +18,13 @@ const Header = () => {
           
           <nav className="hidden md:flex items-center gap-8">
             <a href="#what-we-do" className="text-foreground hover:text-accent transition-colors font-medium">
-              What We Do
-            </a>
-            <a href="#training" className="text-foreground hover:text-accent transition-colors font-medium">
-              Training
+              Services
             </a>
             <a href="#about" className="text-foreground hover:text-accent transition-colors font-medium">
-              About Us
+              About
             </a>
-            <a href="#blog" className="text-foreground hover:text-accent transition-colors font-medium">
-              Blog
+            <a href="#training" className="text-foreground hover:text-accent transition-colors font-medium">
+              Speaking
             </a>
             <a href="/sacred-not-sinful" className="text-foreground hover:text-accent transition-colors font-medium">
               Sacred Not Sinful
@@ -36,7 +33,7 @@ const Header = () => {
           
           <div className="flex items-center gap-4">
             <Button className="bg-accent hover:bg-accent/90 text-white font-semibold">
-              Book Consultation
+              Book Clarity Call
             </Button>
             <Button variant="ghost" size="icon" className="md:hidden">
               <Menu className="w-5 h-5" />

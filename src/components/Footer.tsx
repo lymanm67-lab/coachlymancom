@@ -1,4 +1,4 @@
-import { Linkedin, Twitter, Mail } from "lucide-react";
+import { Linkedin, Twitter, Mail, Youtube } from "lucide-react";
 
 const Footer = () => {
   return (
@@ -15,16 +15,19 @@ const Footer = () => {
               </h3>
             </div>
             <p className="text-muted-foreground">
-              Get Focused. Get Driven. Get Results.
+              Clarity for your calling, your agency, and your influence.
             </p>
             <div className="flex gap-4">
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
+              <a href="#" className="text-muted-foreground hover:text-accent transition-colors">
                 <Linkedin className="w-5 h-5" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
+              <a href="#" className="text-muted-foreground hover:text-accent transition-colors">
                 <Twitter className="w-5 h-5" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
+              <a href="#" className="text-muted-foreground hover:text-accent transition-colors">
+                <Youtube className="w-5 h-5" />
+              </a>
+              <a href="#" className="text-muted-foreground hover:text-accent transition-colors">
                 <Mail className="w-5 h-5" />
               </a>
             </div>
@@ -33,35 +36,35 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-4 text-foreground">Services</h4>
             <ul className="space-y-2">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Executive Coaching</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Team Development</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Career Advancement</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Goal Achievement</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-accent transition-colors">Focused Driven Coaching</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-accent transition-colors">Sacred Greeks Movement</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-accent transition-colors">Focused Driven Compliance</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-accent transition-colors">Shattered Masks Journey</a></li>
             </ul>
           </div>
           
           <div>
-            <h4 className="font-semibold mb-4 text-foreground">Company</h4>
+            <h4 className="font-semibold mb-4 text-foreground">Resources</h4>
             <ul className="space-y-2">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">About Us</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Our Approach</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Success Stories</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Blog</a></li>
+              <li><a href="#about" className="text-muted-foreground hover:text-accent transition-colors">About Dr. Lyman</a></li>
+              <li><a href="#training" className="text-muted-foreground hover:text-accent transition-colors">Speaking & Workshops</a></li>
+              <li><a href="/sacred-not-sinful" className="text-muted-foreground hover:text-accent transition-colors">Sacred Not Sinful Book</a></li>
+              <li><a href="#" className="text-muted-foreground hover:text-accent transition-colors">Training Catalog</a></li>
             </ul>
           </div>
           
           <div>
-            <h4 className="font-semibold mb-4 text-foreground">Contact</h4>
-            <ul className="space-y-2 text-muted-foreground">
-              <li>Email: hello@caachlyman.com</li>
-              <li>Phone: (555) 123-4567</li>
-              <li>Schedule a call</li>
+            <h4 className="font-semibold mb-4 text-foreground">Other Ventures</h4>
+            <ul className="space-y-2">
+              <li><a href="https://www.sacredgreeks.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent transition-colors">SacredGreeks.com</a></li>
+              <li><a href="https://www.focuseddrivencompliance.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent transition-colors">FocusedDrivenCompliance.com</a></li>
+              <li><a href="https://www.shatteredmasks.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent transition-colors">ShatteredMasks.com</a></li>
             </ul>
           </div>
         </div>
         
         <div className="border-t border-border mt-8 pt-8 text-center text-muted-foreground text-sm">
-          <p>&copy; {new Date().getFullYear()} Caachlyman. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} CoachLyman.com. All rights reserved.</p>
         </div>
       </div>
     </footer>
