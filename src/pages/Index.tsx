@@ -4,6 +4,7 @@ import Services from "@/components/Services";
 import About from "@/components/About";
 import Speaking from "@/components/Speaking";
 import Testimonials from "@/components/Testimonials";
+import ContactForm from "@/components/ContactForm";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
 
@@ -16,6 +17,7 @@ const Index = () => {
       <About />
       <Speaking />
       <Testimonials />
+      <ContactForm />
       <CTA />
       <Footer />
     </div>

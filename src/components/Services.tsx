@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, Heart, Shield, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const services = [
   {
@@ -29,7 +30,8 @@ const services = [
     title: "Shattered Masks Journey",
     tagline: "Stop Performing. Start Healing.",
     description: "For high achievers who are tired of pretending everything is fine. A space for identity work, honest inner reflection, and healing for those who feel like they're always 'on.'",
-    link: "/shattered-masks",
+    link: "https://www.shatteredmasks.com",
+    external: true,
   },
 ];
 
@@ -65,9 +67,24 @@ const Services = () => {
                   <CardDescription className="text-base leading-relaxed">
                     {service.description}
                   </CardDescription>
-                  <Button variant="link" className="px-0 text-accent hover:text-accent/80">
-                    Learn More →
-                  </Button>
+                  {'external' in service && service.external ? (
+                    <a 
+                      href={service.link} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="inline-block"
+                    >
+                      <Button variant="link" className="px-0 text-accent hover:text-accent/80">
+                        Learn More →
+                      </Button>
+                    </a>
+                  ) : (
+                    <Link to={service.link}>
+                      <Button variant="link" className="px-0 text-accent hover:text-accent/80">
+                        Learn More →
+                      </Button>
+                    </Link>
+                  )}
                 </CardContent>
               </Card>
             );
