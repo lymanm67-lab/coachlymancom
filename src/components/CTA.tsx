@@ -14,11 +14,10 @@ const CTA = () => {
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center text-white">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Start Your Journey Today
+            Your Growth Journey Starts Here
           </h2>
           <p className="text-xl mb-8 text-white/90 max-w-2xl mx-auto leading-relaxed">
-            Ready to transform your future? Whether you need clarity, structure, or a proven strategy 
-            to achieve your goals — we're here to help you get focused, get driven, and get results.
+            From the Sacred Greeks Movement to Focused Compliance Advisors and Focused Driven Lifestyle Coaching, every path leads to one purpose: alignment in life and leadership.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -27,7 +26,7 @@ const CTA = () => {
               className="bg-white text-primary hover:bg-white/90 shadow-xl hover:shadow-2xl transition-all group font-semibold"
             >
               <Calendar className="mr-2 w-5 h-5" />
-              Book a Consultation
+              Book a Clarity Call
               <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
             <Button 
@@ -35,12 +34,12 @@ const CTA = () => {
               size="lg"
               className="border-2 border-white text-white hover:bg-white hover:text-primary font-semibold"
             >
-              Learn More
+              View Training Catalog
             </Button>
           </div>
           
           <p className="text-sm mt-6 text-white/70">
-            Get focused. Get driven. Get real results.
+            Focus is freedom. Structure and spirit belong together.
           </p>
         </div>
       </div>
