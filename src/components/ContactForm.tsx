@@ -6,6 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Send, Calendar, Mail, Phone } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+const CALENDLY_URL = "https://calendly.com/coachlyman"; // Replace with actual Calendly URL
 
 const ContactForm = () => {
   const { toast } = useToast();
@@ -21,16 +24,36 @@ const ContactForm = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      const { data, error } = await supabase.functions.invoke("send-contact-email", {
+        body: {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone || undefined,
+          message: formData.message,
+        },
+      });
 
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for reaching out. We'll get back to you within 24-48 hours.",
-    });
+      if (error) {
+        throw error;
+      }
 
-    setFormData({ name: "", email: "", phone: "", message: "" });
-    setIsSubmitting(false);
+      toast({
+        title: "Message Sent!",
+        description: "Thank you for reaching out. We'll get back to you within 24-48 hours.",
+      });
+
+      setFormData({ name: "", email: "", phone: "", message: "" });
+    } catch (error: any) {
+      console.error("Error sending message:", error);
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again or email us directly.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -38,6 +61,10 @@ const ContactForm = () => {
       ...prev,
       [e.target.name]: e.target.value,
     }));
+  };
+
+  const openCalendly = () => {
+    window.open(CALENDLY_URL, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -66,7 +93,10 @@ const ContactForm = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button className="w-full bg-accent hover:bg-accent/90 text-white">
+                <Button 
+                  onClick={openCalendly}
+                  className="w-full bg-accent hover:bg-accent/90 text-white"
+                >
                   Book Free Consultation
                 </Button>
               </CardContent>
@@ -79,7 +109,9 @@ const ContactForm = () => {
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
                   <Mail className="w-5 h-5 text-accent" />
-                  <span className="text-muted-foreground">hello@coachlyman.com</span>
+                  <a href="mailto:hello@coachlyman.com" className="text-muted-foreground hover:text-accent transition-colors">
+                    hello@coachlyman.com
+                  </a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="w-5 h-5 text-accent" />

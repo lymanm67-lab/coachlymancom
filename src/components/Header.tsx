@@ -1,21 +1,28 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, X, Target, Heart, Shield, Sparkles, BookOpen, Calendar } from "lucide-react";
+import { Menu, Target, Heart, Shield, BookOpen, Calendar, FileText } from "lucide-react";
 import logo from "@/assets/coachlyman-logo.png";
 
 const navLinks = [
   { href: "#what-we-do", label: "Services", icon: Target },
   { href: "#about", label: "About", icon: Heart },
   { href: "#training", label: "Speaking", icon: Shield },
+  { href: "/blog", label: "Blog", icon: FileText },
   { href: "/sacred-not-sinful", label: "Sacred Not Sinful", icon: BookOpen },
 ];
+
+const CALENDLY_URL = "https://calendly.com/coachlyman";
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleLinkClick = () => {
     setIsOpen(false);
+  };
+
+  const openCalendly = () => {
+    window.open(CALENDLY_URL, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -40,7 +47,10 @@ const Header = () => {
           </nav>
           
           <div className="flex items-center gap-4">
-            <Button className="hidden sm:flex bg-accent hover:bg-accent/90 text-white font-semibold">
+            <Button 
+              onClick={openCalendly}
+              className="hidden sm:flex bg-accent hover:bg-accent/90 text-white font-semibold"
+            >
               <Calendar className="w-4 h-4 mr-2" />
               Book Clarity Call
             </Button>
@@ -85,7 +95,10 @@ const Header = () => {
                   <div className="p-4 border-t border-border bg-muted/30">
                     <Button 
                       className="w-full bg-accent hover:bg-accent/90 text-white font-semibold"
-                      onClick={handleLinkClick}
+                      onClick={() => {
+                        handleLinkClick();
+                        openCalendly();
+                      }}
                     >
                       <Calendar className="w-4 h-4 mr-2" />
                       Book Clarity Call
