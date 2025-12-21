@@ -1,106 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
+/* CoachLyman.com Design System
+   Brand Colors: Golden amber accent (#C17532), Dark slate text (#3D3D3D), Cream/warm white background
+   Typography: Playfair Display for headings, Source Sans Pro for body
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 30 25% 20%;
+    --background: 40 20% 98%;
+    --foreground: 0 0% 24%;
 
     --card: 0 0% 100%;
-    --card-foreground: 30 25% 20%;
+    --card-foreground: 0 0% 24%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 30 25% 20%;
+    --popover-foreground: 0 0% 24%;
 
-    --primary: 30 25% 35%;
+    /* Golden amber brand color */
+    --primary: 26 60% 48%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 35 70% 50%;
+    --primary-glow: 35 70% 55%;
 
-    --secondary: 28 80% 52%;
-    --secondary-foreground: 30 25% 20%;
+    /* Rust/terracotta secondary for CTAs */
+    --secondary: 22 75% 50%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 40 20% 96%;
-    --muted-foreground: 30 10% 45%;
+    --muted: 40 15% 94%;
+    --muted-foreground: 0 0% 45%;
 
-    --accent: 28 80% 52%;
+    /* Golden accent matching brand */
+    --accent: 26 60% 48%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 15% 88%;
-    --input: 30 15% 88%;
-    --ring: 28 80% 52%;
+    --border: 40 20% 88%;
+    --input: 40 20% 88%;
+    --ring: 26 60% 48%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
     
-    --gradient-hero: linear-gradient(135deg, hsl(30 25% 35%), hsl(25 30% 25%));
-    --gradient-accent: linear-gradient(135deg, hsl(28 80% 52%), hsl(35 75% 45%));
-    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(40 20% 98%));
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(0 0% 20%), hsl(0 0% 15%));
+    --gradient-accent: linear-gradient(135deg, hsl(26 60% 48%), hsl(22 75% 50%));
+    --gradient-subtle: linear-gradient(180deg, hsl(40 20% 98%), hsl(40 15% 96%));
     
-    --shadow-elegant: 0 10px 40px -10px hsl(30 25% 35% / 0.2);
-    --shadow-glow: 0 0 60px hsl(28 80% 52% / 0.3);
+    /* Shadows */
+    --shadow-elegant: 0 10px 40px -10px hsl(0 0% 20% / 0.15);
+    --shadow-glow: 0 0 60px hsl(26 60% 48% / 0.2);
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
+    /* Dark section background */
+    --dark-section: 0 0% 15%;
+    --dark-section-foreground: 0 0% 95%;
+
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
-    --background: 30 25% 12%;
+    --background: 0 0% 10%;
     --foreground: 40 20% 95%;
 
-    --card: 30 25% 15%;
+    --card: 0 0% 13%;
     --card-foreground: 40 20% 95%;
 
-    --popover: 30 25% 15%;
+    --popover: 0 0% 13%;
     --popover-foreground: 40 20% 95%;
 
-    --primary: 28 80% 52%;
-    --primary-foreground: 30 25% 12%;
-    --primary-glow: 35 75% 60%;
+    --primary: 26 60% 50%;
+    --primary-foreground: 0 0% 10%;
+    --primary-glow: 35 70% 55%;
 
-    --secondary: 30 25% 35%;
+    --secondary: 22 75% 52%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 30 20% 20%;
+    --muted: 0 0% 18%;
     --muted-foreground: 40 15% 60%;
 
-    --accent: 28 80% 52%;
-    --accent-foreground: 30 25% 12%;
+    --accent: 26 60% 50%;
+    --accent-foreground: 0 0% 10%;
 
     --destructive: 0 63% 31%;
     --destructive-foreground: 40 20% 95%;
 
-    --border: 30 20% 20%;
-    --input: 30 20% 20%;
-    --ring: 28 80% 52%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 26 60% 50%;
     
-    --gradient-hero: linear-gradient(135deg, hsl(30 25% 12%), hsl(25 30% 18%));
-    --gradient-accent: linear-gradient(135deg, hsl(28 80% 52%), hsl(35 75% 45%));
-    --gradient-subtle: linear-gradient(180deg, hsl(30 25% 12%), hsl(30 25% 15%));
+    --gradient-hero: linear-gradient(135deg, hsl(0 0% 10%), hsl(0 0% 15%));
+    --gradient-accent: linear-gradient(135deg, hsl(26 60% 50%), hsl(22 75% 52%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 10%), hsl(0 0% 13%));
     
     --shadow-elegant: 0 10px 40px -10px hsl(0 0% 0% / 0.5);
-    --shadow-glow: 0 0 60px hsl(28 80% 52% / 0.4);
+    --shadow-glow: 0 0 60px hsl(26 60% 50% / 0.3);
+
+    --dark-section: 0 0% 12%;
+    --dark-section-foreground: 0 0% 95%;
+
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -123,10 +132,23 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    font-family: 'Source Sans 3', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', Georgia, serif;
   }
 }
 
 @layer utilities {
+  .font-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+  
+  .font-body {
+    font-family: 'Source Sans 3', system-ui, sans-serif;
+  }
+
   .animate-fade-in {
     animation: fadeIn 0.8s ease-out forwards;
   }
@@ -142,6 +164,11 @@ All colors MUST be HSL.
 
   .animate-scale-in {
     animation: scaleIn 0.5s ease-out forwards;
+  }
+
+  .bg-dark-section {
+    background-color: hsl(var(--dark-section));
+    color: hsl(var(--dark-section-foreground));
   }
   
   @keyframes fadeIn {
