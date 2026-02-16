@@ -31,7 +31,7 @@ const Hero = () => {
                 size="lg" 
                 className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-base px-8 py-6 w-full sm:w-auto"
               >
-                Explore Sacred Greeks — Faith & Identity
+                Explore Faith & Identity
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
