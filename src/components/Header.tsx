@@ -99,6 +99,12 @@ const Header = () => {
               </NavigationMenuItem>
 
               <NavigationMenuItem>
+                <Link to="/quizzes" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
+                  Quizzes
+                </Link>
+              </NavigationMenuItem>
+
+              <NavigationMenuItem>
                 <Link to="/#about" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
                   About Dr. Lyman
                 </Link>
@@ -164,6 +170,11 @@ const Header = () => {
                     <li>
                       <Link to="/faqs" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
                         FAQs
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/quizzes" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                        Quizzes
                       </Link>
                     </li>
                     <li>

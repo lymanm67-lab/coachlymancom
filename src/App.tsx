@@ -11,6 +11,7 @@ import SacredGreeks from "./pages/SacredGreeks";
 import FocusedDrivenCompliance from "./pages/FocusedDrivenCompliance";
 import Blog from "./pages/Blog";
 import FAQ from "./pages/FAQ";
+import Quizzes from "./pages/Quizzes";
 import NotFound from "./pages/NotFound";
 import TawkToChat from "./components/TawkToChat";
 
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/faqs" element={<FAQ />} />
+            <Route path="/quizzes" element={<Quizzes />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
