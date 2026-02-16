@@ -28,6 +28,7 @@ import ImageGeneratorPage from "./pages/ImageGeneratorPage";
 import VideoGeneratorPage from "./pages/VideoGeneratorPage";
 import MediaGallery from "./pages/MediaGallery";
 import TTSDemo from "./pages/TTSDemo";
+import Login from "./pages/Login";
 import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/video-generator" element={<VideoGeneratorPage />} />
               <Route path="/media-gallery" element={<MediaGallery />} />
               <Route path="/tts-demo" element={<TTSDemo />} />
+              <Route path="/login" element={<Login />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
