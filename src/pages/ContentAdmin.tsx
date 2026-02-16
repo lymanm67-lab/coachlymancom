@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb } from "lucide-react";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import { toast } from "sonner";
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("posts");
+  const [scanResult, setScanResult] = useState<any>(null);
 
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
@@ -87,6 +88,24 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Batch failed: " + (err as Error).message),
   });
 
+  const scanAndRespond = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("content-scanner", {
+        body: { action: "scan_and_respond", output_types: ["blog", "video_script", "social", "medium"] },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success("Content scan complete! Response content generated.");
+      setScanResult(data);
+      setActiveTab("scanner");
+      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      queryClient.invalidateQueries({ queryKey: ["ai-tasks"] });
+    },
+    onError: (err) => toast.error("Scan failed: " + (err as Error).message),
+  });
+
   const publishPost = useMutation({
     mutationFn: async (postId: string) => {
       const { error } = await supabase
@@ -112,13 +131,18 @@ const ContentAdmin = () => {
     },
   });
 
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success(`${label} copied to clipboard!`);
+  };
+
   const statusIcon = (status: string) => {
     switch (status) {
-      case "published": return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case "draft": return <Clock className="w-4 h-4 text-yellow-500" />;
-      case "failed": return <AlertCircle className="w-4 h-4 text-red-500" />;
-      case "processing": return <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />;
-      case "completed": return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case "published": return <CheckCircle className="w-4 h-4 text-emerald-600" />;
+      case "draft": return <Clock className="w-4 h-4 text-amber-500" />;
+      case "failed": return <AlertCircle className="w-4 h-4 text-destructive" />;
+      case "processing": return <Loader2 className="w-4 h-4 text-primary animate-spin" />;
+      case "completed": return <CheckCircle className="w-4 h-4 text-emerald-600" />;
       default: return <Clock className="w-4 h-4 text-muted-foreground" />;
     }
   };
@@ -127,7 +151,7 @@ const ContentAdmin = () => {
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
-  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending;
+  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending;
 
   return (
     <div className="min-h-screen">
@@ -139,13 +163,13 @@ const ContentAdmin = () => {
 
       <section className="pt-24 lg:pt-8 pb-8 bg-gradient-to-br from-primary/10 to-background">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-5xl mx-auto">
             <div className="flex items-center gap-3 mb-4">
               <Bot className="w-8 h-8 text-accent" />
               <h1 className="text-3xl md:text-4xl font-bold">AI Content Worker</h1>
             </div>
             <p className="text-muted-foreground text-lg">
-              Generate, review, and publish AI-powered content for your blog.
+              Generate, scan, and respond to content across the web. Publish to blog, Medium, social, or create video scripts.
             </p>
           </div>
         </div>
@@ -154,31 +178,49 @@ const ContentAdmin = () => {
       {/* Action Buttons */}
       <section className="py-6 border-b border-border">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto flex flex-wrap gap-3">
-            <Button
-              onClick={() => generateBlog.mutate()}
-              disabled={isGenerating}
-              className="bg-accent hover:bg-accent/90"
-            >
-              {generateBlog.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
-              Generate Blog Post
-            </Button>
-            <Button
-              onClick={() => generateSuggestions.mutate()}
-              disabled={isGenerating}
-              variant="outline"
-            >
-              {generateSuggestions.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Lightbulb className="w-4 h-4 mr-2" />}
-              Get Content Ideas
-            </Button>
-            <Button
-              onClick={() => weeklyBatch.mutate()}
-              disabled={isGenerating}
-              variant="secondary"
-            >
-              {weeklyBatch.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-              Run Weekly Batch
-            </Button>
+          <div className="max-w-5xl mx-auto">
+            <div className="flex flex-wrap gap-3 mb-3">
+              <Button
+                onClick={() => generateBlog.mutate()}
+                disabled={isGenerating}
+                className="bg-accent hover:bg-accent/90"
+              >
+                {generateBlog.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
+                Generate Blog Post
+              </Button>
+              <Button
+                onClick={() => generateSuggestions.mutate()}
+                disabled={isGenerating}
+                variant="outline"
+              >
+                {generateSuggestions.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Lightbulb className="w-4 h-4 mr-2" />}
+                Get Content Ideas
+              </Button>
+              <Button
+                onClick={() => weeklyBatch.mutate()}
+                disabled={isGenerating}
+                variant="secondary"
+              >
+                {weeklyBatch.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                Run Weekly Batch
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                onClick={() => scanAndRespond.mutate()}
+                disabled={isGenerating}
+                variant="default"
+                className="bg-primary hover:bg-primary/90"
+              >
+                {scanAndRespond.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
+                {scanAndRespond.isPending ? "Scanning & Generating..." : "Scan Renouncement Content & Respond"}
+              </Button>
+            </div>
+            {scanAndRespond.isPending && (
+              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
+                Scanning the web for renouncement/denouncement content, then generating blog post, video script, Medium article, and social media responses... This may take 30-60 seconds.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -186,21 +228,14 @@ const ContentAdmin = () => {
       {/* Content Tabs */}
       <section className="py-8">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-5xl mx-auto">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="mb-6">
-                <TabsTrigger value="posts">
-                  Drafts ({drafts.length})
-                </TabsTrigger>
-                <TabsTrigger value="published">
-                  Published ({published.length})
-                </TabsTrigger>
-                <TabsTrigger value="suggestions">
-                  Ideas ({suggestionTasks.length})
-                </TabsTrigger>
-                <TabsTrigger value="activity">
-                  Activity Log
-                </TabsTrigger>
+              <TabsList className="mb-6 flex-wrap">
+                <TabsTrigger value="posts">Drafts ({drafts.length})</TabsTrigger>
+                <TabsTrigger value="published">Published ({published.length})</TabsTrigger>
+                <TabsTrigger value="scanner">Scanner Results</TabsTrigger>
+                <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
+                <TabsTrigger value="activity">Activity Log</TabsTrigger>
               </TabsList>
 
               {/* Drafts */}
@@ -234,36 +269,34 @@ const ContentAdmin = () => {
                       <CardContent>
                         {post.social_caption && (
                           <div className="mb-3 p-3 bg-muted/50 rounded-lg">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Social Caption:</p>
+                            <div className="flex items-center justify-between mb-1">
+                              <p className="text-xs font-medium text-muted-foreground">Social Caption:</p>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(post.social_caption, "Social caption")}>
+                                <Copy className="w-3 h-3" />
+                              </Button>
+                            </div>
                             <p className="text-sm">{post.social_caption}</p>
                           </div>
                         )}
                         {post.email_summary && (
                           <div className="mb-3 p-3 bg-muted/50 rounded-lg">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Email Summary:</p>
+                            <div className="flex items-center justify-between mb-1">
+                              <p className="text-xs font-medium text-muted-foreground">Email Summary:</p>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(post.email_summary, "Email summary")}>
+                                <Copy className="w-3 h-3" />
+                              </Button>
+                            </div>
                             <p className="text-sm">{post.email_summary}</p>
                           </div>
                         )}
                         <div className="flex gap-2 mt-4">
-                          <Button
-                            size="sm"
-                            onClick={() => publishPost.mutate(post.id)}
-                            className="bg-accent hover:bg-accent/90"
-                          >
+                          <Button size="sm" onClick={() => publishPost.mutate(post.id)} className="bg-accent hover:bg-accent/90">
                             <Send className="w-4 h-4 mr-1" /> Publish
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => window.open(`/blog/${post.slug}`, "_blank")}
-                          >
+                          <Button size="sm" variant="outline" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
                             <Eye className="w-4 h-4 mr-1" /> Preview
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => deletePost.mutate(post.id)}
-                          >
+                          <Button size="sm" variant="destructive" onClick={() => deletePost.mutate(post.id)}>
                             <Trash2 className="w-4 h-4 mr-1" /> Delete
                           </Button>
                         </div>
@@ -298,6 +331,202 @@ const ContentAdmin = () => {
                       </CardHeader>
                     </Card>
                   ))
+                )}
+              </TabsContent>
+
+              {/* Scanner Results */}
+              <TabsContent value="scanner" className="space-y-6">
+                {!scanResult ? (
+                  <Card className="border-dashed">
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      <Search className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                      <p>No scan results yet. Click "Scan Renouncement Content & Respond" to search the web and generate response content.</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <>
+                    {/* Sources Found */}
+                    {scanResult.sources?.length > 0 && (
+                      <Card className="border-2">
+                        <CardHeader>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <Search className="w-5 h-5 text-accent" />
+                            Sources Scanned ({scanResult.sources.length})
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          {scanResult.sources.map((s: any, i: number) => (
+                            <div key={i} className="flex items-start gap-2 p-2 bg-muted/30 rounded">
+                              <span className="text-xs text-muted-foreground mt-0.5">{i + 1}.</span>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium truncate">{s.title}</p>
+                                {s.url && (
+                                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline flex items-center gap-1">
+                                    {s.url.substring(0, 60)}... <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Blog Response */}
+                    {scanResult.outputs?.blog && !scanResult.outputs.blog.error && (
+                      <Card className="border-2 border-accent/20">
+                        <CardHeader>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <FileText className="w-5 h-5 text-accent" />
+                            Blog Response Article
+                          </CardTitle>
+                          <CardDescription>Saved as draft — "{scanResult.outputs.blog.title}"</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="flex gap-2">
+                            <Button size="sm" className="bg-accent hover:bg-accent/90" onClick={() => { setActiveTab("posts"); }}>
+                              <Eye className="w-4 h-4 mr-1" /> View in Drafts
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Video Script */}
+                    {scanResult.outputs?.video_script && !scanResult.outputs.video_script.error && (
+                      <Card className="border-2">
+                        <CardHeader>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <Video className="w-5 h-5 text-accent" />
+                            Video Script
+                          </CardTitle>
+                          <CardDescription>{scanResult.outputs.video_script.video_title}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="p-3 bg-muted/50 rounded-lg">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Thumbnail Text:</p>
+                            <p className="text-sm font-bold">{scanResult.outputs.video_script.thumbnail_text}</p>
+                          </div>
+                          <div className="p-3 bg-muted/50 rounded-lg">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Opening Hook:</p>
+                            <p className="text-sm">{scanResult.outputs.video_script.hook}</p>
+                          </div>
+                          <div className="p-3 bg-muted/50 rounded-lg max-h-64 overflow-y-auto">
+                            <div className="flex items-center justify-between mb-1">
+                              <p className="text-xs font-medium text-muted-foreground">Full Script:</p>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.video_script.script, "Video script")}>
+                                <Copy className="w-3 h-3 mr-1" /> Copy
+                              </Button>
+                            </div>
+                            <pre className="text-sm whitespace-pre-wrap font-sans">{scanResult.outputs.video_script.script}</pre>
+                          </div>
+                          {scanResult.outputs.video_script.tags && (
+                            <div className="flex flex-wrap gap-1">
+                              {scanResult.outputs.video_script.tags.map((tag: string, i: number) => (
+                                <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>
+                              ))}
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Medium Article */}
+                    {scanResult.outputs?.medium && !scanResult.outputs.medium.error && (
+                      <Card className="border-2">
+                        <CardHeader>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <BookOpen className="w-5 h-5 text-accent" />
+                            Medium Article
+                          </CardTitle>
+                          <CardDescription>{scanResult.outputs.medium.title}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          {scanResult.outputs.medium.subtitle && (
+                            <p className="text-sm italic text-muted-foreground">{scanResult.outputs.medium.subtitle}</p>
+                          )}
+                          <div className="p-3 bg-muted/50 rounded-lg max-h-48 overflow-y-auto">
+                            <div className="flex items-center justify-between mb-1">
+                              <p className="text-xs font-medium text-muted-foreground">Article Content:</p>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.medium.content, "Medium article")}>
+                                <Copy className="w-3 h-3 mr-1" /> Copy
+                              </Button>
+                            </div>
+                            <pre className="text-sm whitespace-pre-wrap font-sans">{scanResult.outputs.medium.content?.substring(0, 800)}...</pre>
+                          </div>
+                          {scanResult.outputs.medium.tags && (
+                            <div className="flex flex-wrap gap-1">
+                              {scanResult.outputs.medium.tags.map((tag: string, i: number) => (
+                                <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>
+                              ))}
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Social Media */}
+                    {scanResult.outputs?.social && !scanResult.outputs.social.error && (
+                      <Card className="border-2">
+                        <CardHeader>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <Share2 className="w-5 h-5 text-accent" />
+                            Social Media Content
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          {scanResult.outputs.social.instagram_caption && (
+                            <div className="p-3 bg-muted/50 rounded-lg">
+                              <div className="flex items-center justify-between mb-1">
+                                <p className="text-xs font-medium text-muted-foreground">📸 Instagram:</p>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.instagram_caption, "Instagram caption")}>
+                                  <Copy className="w-3 h-3" />
+                                </Button>
+                              </div>
+                              <p className="text-sm">{scanResult.outputs.social.instagram_caption}</p>
+                            </div>
+                          )}
+                          {scanResult.outputs.social.twitter_thread && (
+                            <div className="p-3 bg-muted/50 rounded-lg">
+                              <div className="flex items-center justify-between mb-1">
+                                <p className="text-xs font-medium text-muted-foreground">🐦 X/Twitter Thread:</p>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.twitter_thread.join("\n\n"), "Twitter thread")}>
+                                  <Copy className="w-3 h-3" />
+                                </Button>
+                              </div>
+                              <div className="space-y-2">
+                                {scanResult.outputs.social.twitter_thread.map((tweet: string, i: number) => (
+                                  <p key={i} className="text-sm border-l-2 border-accent/30 pl-3">{i + 1}/ {tweet}</p>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {scanResult.outputs.social.linkedin_post && (
+                            <div className="p-3 bg-muted/50 rounded-lg">
+                              <div className="flex items-center justify-between mb-1">
+                                <p className="text-xs font-medium text-muted-foreground">💼 LinkedIn:</p>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.linkedin_post, "LinkedIn post")}>
+                                  <Copy className="w-3 h-3" />
+                                </Button>
+                              </div>
+                              <p className="text-sm">{scanResult.outputs.social.linkedin_post}</p>
+                            </div>
+                          )}
+                          {scanResult.outputs.social.facebook_post && (
+                            <div className="p-3 bg-muted/50 rounded-lg">
+                              <div className="flex items-center justify-between mb-1">
+                                <p className="text-xs font-medium text-muted-foreground">📘 Facebook:</p>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.facebook_post, "Facebook post")}>
+                                  <Copy className="w-3 h-3" />
+                                </Button>
+                              </div>
+                              <p className="text-sm">{scanResult.outputs.social.facebook_post}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+                  </>
                 )}
               </TabsContent>
 

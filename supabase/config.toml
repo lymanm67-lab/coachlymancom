@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.ai-blog-worker]
 verify_jwt = false
+
+[functions.content-scanner]
+verify_jwt = false
