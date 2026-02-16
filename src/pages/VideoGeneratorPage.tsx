@@ -1,33 +1,87 @@
-import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Loader2, Video, Play, Download, Copy, Check } from "lucide-react";
+import {
+  Loader2,
+  Play,
+  Download,
+  Copy,
+  Check,
+  Upload,
+  Image as ImageIcon,
+  Sparkles,
+  ArrowRight,
+  ArrowLeft,
+  Video,
+  Wand2,
+  X,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+type Step = "prompt" | "source" | "generating" | "result";
+
+const STEP_LABELS: Record<Step, string> = {
+  prompt: "Describe",
+  source: "Source Image",
+  generating: "Creating",
+  result: "Your Video",
+};
+
+const STEPS: Step[] = ["prompt", "source", "generating", "result"];
+
 const VideoGeneratorPage = () => {
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [sourceImageUrl, setSourceImageUrl] = useState(searchParams.get("image") || "");
+  const [step, setStep] = useState<Step>("prompt");
   const [prompt, setPrompt] = useState("");
+  const [sourceImageUrl, setSourceImageUrl] = useState("");
+  const [sourcePreview, setSourcePreview] = useState<string | null>(null);
+  const [sourceMethod, setSourceMethod] = useState<"upload" | "url" | "generate">("upload");
   const [loading, setLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [progress, setProgress] = useState(0);
 
+  // Pre-fill from query params (coming from Image Generator)
   useEffect(() => {
     const img = searchParams.get("image");
-    if (img) setSourceImageUrl(img);
+    if (img) {
+      setSourceImageUrl(img);
+      setSourcePreview(img);
+      setStep("source");
+    }
   }, [searchParams]);
+
+  // Progress simulation during generation
+  useEffect(() => {
+    if (step !== "generating") {
+      setProgress(0);
+      return;
+    }
+    const interval = setInterval(() => {
+      setProgress((p) => {
+        if (p >= 95) return 95;
+        // Slow down as it approaches 95%
+        const increment = p < 30 ? 2 : p < 60 ? 1.5 : p < 80 ? 0.8 : 0.3;
+        return Math.min(95, p + increment);
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [step]);
 
   const generate = async () => {
     if (!prompt.trim() || !sourceImageUrl.trim()) return;
+    setStep("generating");
     setLoading(true);
     setVideoUrl(null);
 
@@ -39,13 +93,48 @@ const VideoGeneratorPage = () => {
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
 
+      setProgress(100);
       setVideoUrl(data.video_url);
-      toast({ title: "Video generated!" });
+      setTimeout(() => setStep("result"), 600);
+      toast({ title: "Video created successfully!" });
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
+      setStep("source");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const fileName = `video-src-${crypto.randomUUID()}.${file.name.split(".").pop()}`;
+    const { error } = await supabase.storage.from("ai-images").upload(fileName, file, {
+      contentType: file.type,
+    });
+
+    if (error) {
+      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    const { data: publicUrl } = supabase.storage.from("ai-images").getPublicUrl(fileName);
+    setSourceImageUrl(publicUrl.publicUrl);
+    setSourcePreview(URL.createObjectURL(file));
+    toast({ title: "Image uploaded" });
+  };
+
+  const handleUrlPaste = () => {
+    if (sourceImageUrl.trim()) {
+      setSourcePreview(sourceImageUrl.trim());
+    }
+  };
+
+  const clearSource = () => {
+    setSourceImageUrl("");
+    setSourcePreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const copyUrl = () => {
@@ -55,105 +144,328 @@ const VideoGeneratorPage = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const startOver = () => {
+    setStep("prompt");
+    setPrompt("");
+    setSourceImageUrl("");
+    setSourcePreview(null);
+    setVideoUrl(null);
+    setProgress(0);
+  };
+
+  const currentStepIndex = STEPS.indexOf(step);
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Image to Video | CoachLyman</title>
-        <meta name="description" content="Turn images into short AI-generated videos." />
+        <title>Video Creator | CoachLyman</title>
+        <meta name="description" content="Create cinematic AI-generated videos from images and prompts." />
       </Helmet>
       {isMobile && <Header />}
 
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold mb-2">Image to Video</h1>
-          <p className="text-muted-foreground">
-            Animate a thumbnail or image into a short AI-generated video.
-          </p>
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        {/* Step indicator */}
+        <div className="flex items-center justify-center gap-1 mb-10">
+          {STEPS.map((s, i) => (
+            <div key={s} className="flex items-center gap-1">
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                  i <= currentStepIndex
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold border border-current/30">
+                  {i + 1}
+                </span>
+                {STEP_LABELS[s]}
+              </div>
+              {i < STEPS.length - 1 && (
+                <div className={`w-6 h-px ${i < currentStepIndex ? "bg-primary" : "bg-border"}`} />
+              )}
+            </div>
+          ))}
         </div>
 
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Video className="w-5 h-5" /> Video Settings
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Source image preview */}
-            {sourceImageUrl && (
-              <div className="rounded-lg overflow-hidden border bg-muted/30">
-                <img
-                  src={sourceImageUrl}
-                  alt="Source"
-                  className="w-full h-auto object-contain max-h-[250px]"
+        {/* Step 1: Prompt */}
+        {step === "prompt" && (
+          <div className="animate-fade-in space-y-8">
+            <div className="text-center space-y-3">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-2">
+                <Video className="w-4 h-4" /> AI Video Creator
+              </div>
+              <h1 className="text-4xl md:text-5xl font-heading font-bold leading-tight">
+                Turn any idea into a{" "}
+                <span className="text-primary">cinematic video</span>
+              </h1>
+              <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+                Describe what you want — motion, mood, camera movement — and we'll bring your image to life.
+              </p>
+            </div>
+
+            <div className="max-w-2xl mx-auto">
+              <div className="relative rounded-xl border-2 border-primary/20 bg-card shadow-lg overflow-hidden focus-within:border-primary/50 transition-colors">
+                <Textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder="e.g. Slow cinematic zoom in, golden light shimmering on water, clouds drifting gently across the sky..."
+                  className="border-0 bg-transparent text-base md:text-lg resize-none min-h-[140px] p-5 focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground/60"
+                  rows={4}
+                />
+                <div className="flex items-center justify-between px-5 py-3 border-t bg-muted/30">
+                  <p className="text-xs text-muted-foreground">
+                    Tip: Be specific about camera movement, lighting, and mood
+                  </p>
+                  <Button
+                    onClick={() => setStep("source")}
+                    disabled={!prompt.trim()}
+                    size="lg"
+                    className="gap-2 px-6"
+                  >
+                    Continue <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Quick prompts */}
+              <div className="mt-6 flex flex-wrap gap-2 justify-center">
+                {[
+                  "Slow zoom in with gentle motion",
+                  "Cinematic pan with golden light",
+                  "Dramatic clouds drifting overhead",
+                  "Water ripples with sunset glow",
+                ].map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    onClick={() => setPrompt(suggestion)}
+                    className="px-3 py-1.5 rounded-full text-xs border bg-card hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <Sparkles className="w-3 h-3 inline mr-1" />
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Source Image */}
+        {step === "source" && (
+          <div className="animate-fade-in space-y-6">
+            <div className="text-center space-y-2">
+              <h2 className="text-2xl md:text-3xl font-heading font-bold">
+                Choose your source image
+              </h2>
+              <p className="text-muted-foreground">
+                This will be the starting frame of your video
+              </p>
+            </div>
+
+            {/* Motion prompt preview */}
+            <div className="max-w-2xl mx-auto bg-muted/50 rounded-lg p-4 flex items-start gap-3">
+              <Wand2 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">Motion prompt</p>
+                <p className="text-sm">{prompt}</p>
+              </div>
+              <button onClick={() => setStep("prompt")} className="ml-auto text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="max-w-2xl mx-auto space-y-4">
+              {/* Method tabs */}
+              <div className="flex gap-2 justify-center">
+                {([
+                  { key: "upload" as const, label: "Upload", icon: Upload },
+                  { key: "url" as const, label: "Paste URL", icon: ImageIcon },
+                  { key: "generate" as const, label: "Generate with AI", icon: Sparkles },
+                ]).map(({ key, label, icon: Icon }) => (
+                  <button
+                    key={key}
+                    onClick={() => setSourceMethod(key)}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
+                      sourceMethod === key
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-card hover:bg-muted border-border"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" /> {label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Upload area */}
+              {sourceMethod === "upload" && !sourcePreview && (
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="border-2 border-dashed border-border rounded-xl p-12 text-center cursor-pointer hover:border-primary/50 hover:bg-muted/30 transition-all"
+                >
+                  <Upload className="w-10 h-10 mx-auto mb-3 text-muted-foreground" />
+                  <p className="text-sm font-medium">Click to upload an image</p>
+                  <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WEBP up to 10MB</p>
+                </div>
+              )}
+
+              {/* URL input */}
+              {sourceMethod === "url" && !sourcePreview && (
+                <div className="flex gap-2">
+                  <Input
+                    value={sourceImageUrl}
+                    onChange={(e) => setSourceImageUrl(e.target.value)}
+                    placeholder="https://example.com/image.jpg"
+                    className="flex-1"
+                    onKeyDown={(e) => e.key === "Enter" && handleUrlPaste()}
+                  />
+                  <Button onClick={handleUrlPaste} disabled={!sourceImageUrl.trim()}>
+                    Load
+                  </Button>
+                </div>
+              )}
+
+              {/* Generate AI prompt */}
+              {sourceMethod === "generate" && !sourcePreview && (
+                <div className="text-center p-8 bg-muted/30 rounded-xl border">
+                  <Sparkles className="w-8 h-8 mx-auto mb-3 text-primary" />
+                  <p className="text-sm font-medium mb-2">Generate a source image first</p>
+                  <Button
+                    variant="outline"
+                    onClick={() => navigate("/image-generator")}
+                    className="gap-2"
+                  >
+                    <ImageIcon className="w-4 h-4" /> Open Image Generator
+                  </Button>
+                </div>
+              )}
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileUpload}
+              />
+
+              {/* Image preview */}
+              {sourcePreview && (
+                <div className="relative rounded-xl overflow-hidden border bg-card shadow-md">
+                  <img
+                    src={sourcePreview}
+                    alt="Source"
+                    className="w-full h-auto object-contain max-h-[350px]"
+                  />
+                  <button
+                    onClick={clearSource}
+                    className="absolute top-3 right-3 bg-foreground/80 text-background rounded-full p-1.5 hover:bg-foreground transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              {/* Action buttons */}
+              <div className="flex justify-between pt-2">
+                <Button variant="outline" onClick={() => setStep("prompt")} className="gap-2">
+                  <ArrowLeft className="w-4 h-4" /> Back
+                </Button>
+                <Button
+                  onClick={generate}
+                  disabled={!sourcePreview || !prompt.trim()}
+                  size="lg"
+                  className="gap-2 px-8"
+                >
+                  <Play className="w-4 h-4" /> Create Video
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Generating */}
+        {step === "generating" && (
+          <div className="animate-fade-in flex flex-col items-center justify-center py-16 space-y-8">
+            <div className="relative">
+              <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center">
+                <Loader2 className="w-10 h-10 text-primary animate-spin" />
+              </div>
+              <div className="absolute -bottom-2 -right-2 bg-primary text-primary-foreground text-xs font-bold rounded-full w-8 h-8 flex items-center justify-center">
+                {Math.round(progress)}%
+              </div>
+            </div>
+
+            <div className="text-center space-y-2">
+              <h2 className="text-2xl font-heading font-bold">Creating your video</h2>
+              <p className="text-muted-foreground max-w-md">
+                Our AI is animating your image with cinematic motion. This usually takes 1–2 minutes.
+              </p>
+            </div>
+
+            {/* Progress bar */}
+            <div className="w-full max-w-md">
+              <div className="h-2 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary rounded-full transition-all duration-1000 ease-out"
+                  style={{ width: `${progress}%` }}
                 />
               </div>
-            )}
-
-            <div>
-              <label className="text-sm font-medium mb-1 block">Source Image URL</label>
-              <Input
-                value={sourceImageUrl}
-                onChange={(e) => setSourceImageUrl(e.target.value)}
-                placeholder="Paste an image URL or generate one first..."
-              />
+              <div className="flex justify-between mt-2 text-xs text-muted-foreground">
+                <span>Processing</span>
+                <span>{progress < 30 ? "Uploading..." : progress < 70 ? "Rendering frames..." : "Finalizing..."}</span>
+              </div>
             </div>
 
-            <div>
-              <label className="text-sm font-medium mb-1 block">Motion Prompt</label>
-              <Input
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Describe the motion — e.g. 'Slow zoom in, clouds moving'"
-                onKeyDown={(e) => e.key === "Enter" && !loading && generate()}
-              />
-            </div>
-
-            <p className="text-xs text-muted-foreground">
-              Generates a 5-second video from your image using Minimax via Replicate. Takes ~60–120 seconds.
-            </p>
-
-            <Button
-              onClick={generate}
-              disabled={loading || !prompt.trim() || !sourceImageUrl.trim()}
-              className="w-full"
-            >
-              {loading ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Play className="w-4 h-4 mr-2" />
+            {/* Preview of what's being made */}
+            <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/30 border max-w-md w-full">
+              {sourcePreview && (
+                <img src={sourcePreview} alt="Source" className="w-16 h-16 rounded-lg object-cover" />
               )}
-              {loading ? "Generating Video (~1-2 min)..." : "Generate Video"}
-            </Button>
-          </CardContent>
-        </Card>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-muted-foreground font-medium">Motion</p>
+                <p className="text-sm truncate">{prompt}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
-        {videoUrl && (
-          <Card>
-            <CardContent className="pt-6 space-y-4">
-              <div className="rounded-lg overflow-hidden border bg-muted/30">
+        {/* Step 4: Result */}
+        {step === "result" && videoUrl && (
+          <div className="animate-fade-in space-y-6">
+            <div className="text-center space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
+                <Check className="w-4 h-4" /> Video Ready
+              </div>
+              <h2 className="text-2xl md:text-3xl font-heading font-bold">Your video is ready</h2>
+            </div>
+
+            <div className="max-w-2xl mx-auto">
+              <div className="rounded-xl overflow-hidden border bg-card shadow-lg">
                 <video
                   src={videoUrl}
                   controls
                   autoPlay
                   loop
                   muted
-                  className="w-full h-auto max-h-[500px]"
+                  className="w-full h-auto max-h-[500px] bg-foreground/5"
                 />
               </div>
 
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={copyUrl}>
-                  {copied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}
+              <div className="flex flex-wrap items-center gap-3 mt-4">
+                <Button onClick={copyUrl} variant="outline" className="gap-2">
+                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   {copied ? "Copied" : "Copy URL"}
                 </Button>
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" className="gap-2" asChild>
                   <a href={videoUrl} download target="_blank" rel="noopener noreferrer">
-                    <Download className="w-4 h-4 mr-1" /> Download
+                    <Download className="w-4 h-4" /> Download
                   </a>
                 </Button>
+                <div className="flex-1" />
+                <Button onClick={startOver} variant="outline" className="gap-2">
+                  <ArrowLeft className="w-4 h-4" /> Create Another
+                </Button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
       </div>
     </div>
