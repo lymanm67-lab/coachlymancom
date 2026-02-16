@@ -119,13 +119,13 @@ const WorkerPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>{worker.name} | CoachLyman AI Workers</title>
+        <title>{worker.name} | Clarity Suite</title>
       </Helmet>
       {isMobile && <Header />}
 
       <div className="max-w-3xl mx-auto px-4 py-8">
-        <Button variant="ghost" onClick={() => navigate("/ai-workers")} className="mb-6">
-          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Workers
+        <Button variant="ghost" onClick={() => navigate("/clarity-suite")} className="mb-6">
+          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Clarity Suite
         </Button>
 
         <div className="mb-8">

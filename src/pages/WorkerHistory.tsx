@@ -41,7 +41,7 @@ const WorkerHistory = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>History | CoachLyman AI Workers</title>
+        <title>History | Clarity Suite</title>
       </Helmet>
       {isMobile && <Header />}
 
@@ -53,7 +53,7 @@ const WorkerHistory = () => {
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>
         ) : runs.length === 0 ? (
-          <p className="text-muted-foreground">No saved outputs yet. Run a worker to get started.</p>
+          <p className="text-muted-foreground">No saved outputs yet. Run a tool from the Clarity Suite to get started.</p>
         ) : (
           <div className="space-y-4">
             {runs.map((run) => {
