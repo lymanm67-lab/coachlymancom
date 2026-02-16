@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
@@ -18,6 +19,20 @@ const benefits = [
 const FocusDrivenCoaching = () => {
   return (
     <div className="min-h-screen">
+      <Helmet>
+        <title>Focused Driven Coaching | Clarity, Discipline, Purpose | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Focused Driven Coaching helps high capacity leaders gain mental clarity, discipline, and direction. Personalized coaching by Dr. Lyman Montgomery. Visit focuseddriven.com." />
+        <link rel="canonical" href="https://coachlyman.com/focus-driven-coaching" />
+        <meta property="og:title" content="Focused Driven Coaching | Personal Clarity and Leadership Alignment" />
+        <meta property="og:description" content="Coaching frameworks that help leaders cut through distractions and align daily decisions with their deepest values. Explore the Focused Driven Clarity App at focuseddriven.com." />
+        <meta property="og:url" content="https://coachlyman.com/focus-driven-coaching" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Focused Driven Coaching | Dr. Lyman Montgomery" />
+        <meta name="twitter:description" content="Sharpen your focus, boost productivity, and build sustainable leadership habits. Explore the Focused Driven Clarity App at focuseddriven.com." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+      </Helmet>
       <Header />
       <EcosystemBanner currentPage="coaching" />
       

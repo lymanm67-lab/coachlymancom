@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
@@ -27,6 +28,20 @@ const offerings = [
 const SacredGreeks = () => {
   return (
     <div className="min-h-screen">
+      <Helmet>
+        <title>Sacred Greeks | Faith and Greek Life Integration | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Sacred Greeks helps believers in Black Greek Letter Organizations reconcile faith, culture, and calling. Biblical teaching, community, and practical tools by Dr. Lyman Montgomery." />
+        <link rel="canonical" href="https://coachlyman.com/sacred-greeks" />
+        <meta property="og:title" content="Sacred Greeks | Identity and Faith Integration" />
+        <meta property="og:description" content="For faith driven leaders and Greek Life members seeking clarity between faith, culture, and purpose. Part of the Focused Driven Leadership Ecosystem." />
+        <meta property="og:url" content="https://coachlyman.com/sacred-greeks" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Sacred Greeks | Faith and Greek Life Integration" />
+        <meta name="twitter:description" content="Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+      </Helmet>
       <Header />
       <EcosystemBanner currentPage="sacred-greeks" />
       
