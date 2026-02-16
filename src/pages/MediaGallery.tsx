@@ -24,7 +24,12 @@ import {
   ExternalLink,
   FolderOpen,
   Youtube,
+  CheckSquare,
+  Square,
+  X,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -85,6 +90,14 @@ const MediaGallery = () => {
   const [ytPlaylist, setYtPlaylist] = useState("");
   const [ytPrivacy, setYtPrivacy] = useState("public");
   const [ytUploading, setYtUploading] = useState(false);
+
+  // Bulk selection state
+  const [bulkMode, setBulkMode] = useState(false);
+  const [selectedNames, setSelectedNames] = useState<Set<string>>(new Set());
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [bulkPlaylist, setBulkPlaylist] = useState("");
+  const [bulkPrivacy, setBulkPrivacy] = useState("public");
+  const [bulkProgress, setBulkProgress] = useState<{ current: number; total: number; currentName: string } | null>(null);
 
   useEffect(() => {
     fetchFiles();
@@ -172,6 +185,58 @@ const MediaGallery = () => {
     }
   };
 
+  const toggleSelect = (name: string) => {
+    setSelectedNames((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
+
+  const selectedVideos = files.filter((f) => f.type === "video" && selectedNames.has(f.name));
+
+  const selectAllVideos = () => {
+    const videoNames = filtered.filter((f) => f.type === "video").map((f) => f.name);
+    setSelectedNames(new Set(videoNames));
+  };
+
+  const bulkUpload = async () => {
+    const videos = selectedVideos;
+    if (videos.length === 0) return;
+    setBulkProgress({ current: 0, total: videos.length, currentName: "" });
+
+    let successes = 0;
+    for (let i = 0; i < videos.length; i++) {
+      const file = videos[i];
+      const title = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+      setBulkProgress({ current: i, total: videos.length, currentName: file.name });
+      try {
+        const { data, error } = await supabase.functions.invoke("upload-youtube", {
+          body: {
+            video_url: file.url,
+            title,
+            description: "",
+            tags: [],
+            playlist_key: bulkPlaylist && bulkPlaylist !== "none" ? bulkPlaylist : undefined,
+            privacy_status: bulkPrivacy,
+          },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        successes++;
+      } catch (err: any) {
+        toast({ title: `Failed: ${file.name}`, description: err.message, variant: "destructive" });
+      }
+    }
+
+    setBulkProgress(null);
+    setBulkModalOpen(false);
+    setBulkMode(false);
+    setSelectedNames(new Set());
+    toast({ title: `Uploaded ${successes}/${videos.length} videos to YouTube` });
+  };
+
   const filtered = files.filter((f) => {
     if (filter !== "all" && f.type !== filter) return false;
     if (search && !f.name.toLowerCase().includes(search.toLowerCase())) return false;
@@ -257,7 +322,36 @@ const MediaGallery = () => {
           <Button variant="outline" size="sm" onClick={fetchFiles} disabled={loading}>
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Refresh"}
           </Button>
+
+          <Button
+            variant={bulkMode ? "default" : "outline"}
+            size="sm"
+            onClick={() => { setBulkMode(!bulkMode); setSelectedNames(new Set()); }}
+            className="gap-1.5"
+          >
+            <CheckSquare className="w-3.5 h-3.5" />
+            {bulkMode ? "Cancel Select" : "Bulk Upload"}
+          </Button>
         </div>
+
+        {/* Bulk action bar */}
+        {bulkMode && selectedNames.size > 0 && (
+          <div className="flex items-center gap-3 mb-4 p-3 rounded-xl border bg-muted/50">
+            <p className="text-sm font-medium">{selectedVideos.length} video{selectedVideos.length !== 1 ? "s" : ""} selected</p>
+            <Button variant="outline" size="sm" onClick={selectAllVideos}>Select all videos</Button>
+            <Button variant="outline" size="sm" onClick={() => setSelectedNames(new Set())}>Clear</Button>
+            <div className="flex-1" />
+            <Button
+              size="sm"
+              className="gap-1.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              disabled={selectedVideos.length === 0}
+              onClick={() => setBulkModalOpen(true)}
+            >
+              <Youtube className="w-3.5 h-3.5" />
+              Upload {selectedVideos.length} to YouTube
+            </Button>
+          </div>
+        )}
 
         {/* Loading */}
         {loading && (
@@ -285,8 +379,18 @@ const MediaGallery = () => {
             {filtered.map((file) => (
               <div
                 key={file.name}
-                onClick={() => setSelectedFile(file)}
-                className="group relative rounded-xl border bg-card overflow-hidden cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all"
+                onClick={() => {
+                  if (bulkMode && file.type === "video") {
+                    toggleSelect(file.name);
+                  } else {
+                    setSelectedFile(file);
+                  }
+                }}
+                className={`group relative rounded-xl border bg-card overflow-hidden cursor-pointer hover:ring-2 transition-all ${
+                  bulkMode && selectedNames.has(file.name)
+                    ? "ring-2 ring-destructive"
+                    : "hover:ring-primary/50"
+                }`}
               >
                 <div className="aspect-square bg-muted/30 flex items-center justify-center overflow-hidden">
                   {file.type === "image" ? (
@@ -326,8 +430,12 @@ const MediaGallery = () => {
                     {file.type === "video" ? "MP4" : "IMG"}
                   </span>
                 </div>
-                {/* YouTube button for videos */}
-                {file.type === "video" && (
+                {/* Bulk select checkbox or YouTube button */}
+                {file.type === "video" && bulkMode ? (
+                  <div className="absolute top-2 right-2 w-6 h-6 rounded bg-background/80 flex items-center justify-center">
+                    <Checkbox checked={selectedNames.has(file.name)} />
+                  </div>
+                ) : file.type === "video" ? (
                   <button
                     onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
                     className="absolute top-2 right-2 w-7 h-7 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
@@ -335,7 +443,7 @@ const MediaGallery = () => {
                   >
                     <Youtube className="w-3.5 h-3.5" />
                   </button>
-                )}
+                ) : null}
               </div>
             ))}
           </div>
@@ -347,9 +455,20 @@ const MediaGallery = () => {
             {filtered.map((file) => (
               <div
                 key={file.name}
-                onClick={() => setSelectedFile(file)}
-                className="flex items-center gap-4 p-3 hover:bg-muted/30 cursor-pointer transition-colors"
+                onClick={() => {
+                  if (bulkMode && file.type === "video") {
+                    toggleSelect(file.name);
+                  } else {
+                    setSelectedFile(file);
+                  }
+                }}
+                className={`flex items-center gap-4 p-3 hover:bg-muted/30 cursor-pointer transition-colors ${
+                  bulkMode && selectedNames.has(file.name) ? "bg-destructive/5" : ""
+                }`}
               >
+                {bulkMode && file.type === "video" && (
+                  <Checkbox checked={selectedNames.has(file.name)} className="shrink-0" />
+                )}
                 <div className="w-14 h-14 rounded-lg overflow-hidden bg-muted/30 shrink-0">
                   {file.type === "image" ? (
                     <img src={file.url} alt={file.name} className="w-full h-full object-cover" loading="lazy" />
@@ -365,7 +484,7 @@ const MediaGallery = () => {
                     {formatDate(file.created_at)} · {formatBytes(file.size)}
                   </p>
                 </div>
-                {file.type === "video" ? (
+                {!bulkMode && file.type === "video" ? (
                   <button
                     onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
                     className="w-7 h-7 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shrink-0 shadow-sm hover:bg-destructive/90 transition-colors"
@@ -373,11 +492,11 @@ const MediaGallery = () => {
                   >
                     <Youtube className="w-3.5 h-3.5" />
                   </button>
-                ) : (
+                ) : !bulkMode ? (
                   <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                     image
                   </span>
-                )}
+                ) : null}
               </div>
             ))}
           </div>
@@ -480,6 +599,95 @@ const MediaGallery = () => {
                     </Button>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bulk upload modal */}
+        {bulkModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/50 backdrop-blur-sm" onClick={() => !bulkProgress && setBulkModalOpen(false)}>
+            <div className="bg-card rounded-2xl border shadow-xl max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+              <div className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Youtube className="w-5 h-5 text-destructive" />
+                    <h2 className="text-lg font-semibold">Bulk YouTube Upload</h2>
+                  </div>
+                  {!bulkProgress && (
+                    <button onClick={() => setBulkModalOpen(false)} className="text-muted-foreground hover:text-foreground">
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <p className="text-sm text-muted-foreground">
+                  Upload <span className="font-medium text-foreground">{selectedVideos.length}</span> video{selectedVideos.length !== 1 ? "s" : ""} to YouTube. Each video will use its filename as the title.
+                </p>
+
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    <Select value={bulkPlaylist} onValueChange={setBulkPlaylist}>
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Playlist (optional)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        <SelectItem value="bglo">BGLO</SelectItem>
+                        <SelectItem value="sacred_greeks">Sacred Greeks</SelectItem>
+                        <SelectItem value="dodd">DODD</SelectItem>
+                        <SelectItem value="personal_dev">Personal Dev</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Select value={bulkPrivacy} onValueChange={setBulkPrivacy}>
+                      <SelectTrigger className="w-32">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="public">Public</SelectItem>
+                        <SelectItem value="unlisted">Unlisted</SelectItem>
+                        <SelectItem value="private">Private</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Selected files preview */}
+                  <div className="max-h-40 overflow-auto border rounded-lg divide-y">
+                    {selectedVideos.map((f) => (
+                      <div key={f.name} className="flex items-center gap-2 px-3 py-2 text-xs">
+                        <Video className="w-3 h-3 text-muted-foreground shrink-0" />
+                        <span className="truncate">{f.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Progress */}
+                {bulkProgress && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>Uploading {bulkProgress.current + 1} of {bulkProgress.total}</span>
+                      <span>{Math.round(((bulkProgress.current) / bulkProgress.total) * 100)}%</span>
+                    </div>
+                    <Progress value={(bulkProgress.current / bulkProgress.total) * 100} />
+                    <p className="text-xs text-muted-foreground truncate">
+                      <Loader2 className="w-3 h-3 inline animate-spin mr-1" />
+                      {bulkProgress.currentName}
+                    </p>
+                  </div>
+                )}
+
+                <Button
+                  className="w-full gap-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                  disabled={!!bulkProgress}
+                  onClick={bulkUpload}
+                >
+                  {bulkProgress ? (
+                    <><Loader2 className="w-4 h-4 animate-spin" /> Uploading…</>
+                  ) : (
+                    <><Youtube className="w-4 h-4" /> Upload {selectedVideos.length} Videos</>
+                  )}
+                </Button>
               </div>
             </div>
           </div>
