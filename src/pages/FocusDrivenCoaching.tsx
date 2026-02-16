@@ -1,8 +1,10 @@
 import Header from "@/components/Header";
+import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Target, CheckCircle, Calendar, ArrowRight } from "lucide-react";
+import { Target, CheckCircle, Calendar, ArrowRight, Heart, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const benefits = [
   "Cut through distractions and choose what really matters",
@@ -17,25 +19,26 @@ const FocusDrivenCoaching = () => {
   return (
     <div className="min-h-screen">
       <Header />
+      <EcosystemBanner currentPage="coaching" />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-20 bg-gradient-to-br from-primary/10 to-background">
+      <section className="pt-24 pb-20 bg-gradient-to-br from-primary/10 to-background">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
-              <Target className="w-8 h-8 text-white" />
+              <Target className="w-8 h-8 text-accent-foreground" />
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Focused Driven Coaching™
+              Focused Driven Coaching
             </h1>
             <p className="text-xl md:text-2xl text-accent font-medium mb-4">
-              Clarity. Discipline. Purpose.
+              Personal Clarity and Leadership Alignment
             </p>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
               Take control of your life with personalized coaching designed to sharpen your focus, 
               boost productivity, and create sustainable habits that lead to real transformation.
             </p>
-            <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
+            <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
               <Calendar className="w-5 h-5 mr-2" />
               Schedule Your Clarity Call
             </Button>
@@ -48,7 +51,7 @@ const FocusDrivenCoaching = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-              What You'll Achieve
+              What You Will Achieve
             </h2>
             <div className="grid md:grid-cols-2 gap-4">
               {benefits.map((benefit, index) => (
@@ -84,15 +87,15 @@ const FocusDrivenCoaching = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You're a high performer who wants to achieve more with less stress</span>
+                  <span>You are a high performer who wants to achieve more with less stress</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You want biblical, practical, and operational clarity—not just hype</span>
+                  <span>You want biblical, practical, and operational clarity, not just hype</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You're ready to take action once you know what to do next</span>
+                  <span>You are ready to take action once you know what to do next</span>
                 </li>
               </ul>
             </div>
@@ -100,16 +103,52 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
+      {/* Ecosystem Cross-Reference */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <h3 className="font-heading text-2xl md:text-3xl font-bold">
+              Coaching is one part of a larger leadership ecosystem
+            </h3>
+            <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
+              Focused Driven Coaching helps you gain personal clarity. Explore the other pathways Dr. Lyman has built for identity integration and operational excellence.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+              <Link to="/sacred-greeks">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Heart className="w-5 h-5 mr-2" />
+                  Explore Sacred Greeks
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link to="/focused-driven-compliance">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Shield className="w-5 h-5 mr-2" />
+                  Explore FocusOS and Compliance
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+            <Link to="/">
+              <Button variant="ghost" size="lg" className="text-accent">
+                View the Full Ecosystem
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
-      <section className="py-20 bg-primary text-white">
+      <section className="py-20 bg-dark-section">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
             Ready to Master Your Focus?
           </h2>
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
             Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
           </p>
-          <Button size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
             <Calendar className="w-5 h-5 mr-2" />
             Book Your Free Consultation
           </Button>
