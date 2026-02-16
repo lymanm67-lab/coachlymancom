@@ -105,6 +105,7 @@ const VideoGeneratorPage = () => {
     duration: number;
     size: string;
     color: string;
+    font: string;
   }[]>([]);
 
   // Gallery state
@@ -202,6 +203,7 @@ const VideoGeneratorPage = () => {
               length: o.duration,
               size: o.size,
               color: o.color,
+              font: o.font,
             })) : undefined,
           },
         });
@@ -757,7 +759,7 @@ const VideoGeneratorPage = () => {
                         onClick={() =>
                           setSsTextOverlays([
                             ...ssTextOverlays,
-                            { text: "", position: "center", startTime: 0, duration: 3, size: "medium", color: "#ffffff" },
+                            { text: "", position: "center", startTime: 0, duration: 3, size: "medium", color: "#ffffff", font: "Montserrat" },
                           ])
                         }
                       >
@@ -857,19 +859,42 @@ const VideoGeneratorPage = () => {
                             />
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-muted-foreground">Color:</span>
-                          <input
-                            type="color"
-                            value={overlay.color}
-                            onChange={(e) => {
-                              const next = [...ssTextOverlays];
-                              next[i].color = e.target.value;
-                              setSsTextOverlays(next);
-                            }}
-                            className="w-6 h-6 rounded border cursor-pointer"
-                          />
-                          <span className="text-[10px] text-muted-foreground">{overlay.color}</span>
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-muted-foreground">Color:</span>
+                            <input
+                              type="color"
+                              value={overlay.color}
+                              onChange={(e) => {
+                                const next = [...ssTextOverlays];
+                                next[i].color = e.target.value;
+                                setSsTextOverlays(next);
+                              }}
+                              className="w-6 h-6 rounded border cursor-pointer"
+                            />
+                            <span className="text-[10px] text-muted-foreground">{overlay.color}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-muted-foreground">Font:</span>
+                            <select
+                              value={overlay.font}
+                              onChange={(e) => {
+                                const next = [...ssTextOverlays];
+                                next[i].font = e.target.value;
+                                setSsTextOverlays(next);
+                              }}
+                              className="h-7 rounded-md border bg-card text-xs px-2"
+                            >
+                              <option value="Montserrat">Montserrat</option>
+                              <option value="Playfair Display">Playfair Display</option>
+                              <option value="Oswald">Oswald</option>
+                              <option value="Roboto">Roboto</option>
+                              <option value="Lato">Lato</option>
+                              <option value="Open Sans">Open Sans</option>
+                              <option value="Raleway">Raleway</option>
+                              <option value="Poppins">Poppins</option>
+                            </select>
+                          </div>
                         </div>
                       </div>
                     ))}

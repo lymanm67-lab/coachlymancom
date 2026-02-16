@@ -46,6 +46,7 @@ interface RenderRequest {
     length: number;
     size: string;
     color: string;
+    font?: string;
   }[];
   // Full timeline mode
   timeline?: {
@@ -88,8 +89,11 @@ function buildTimeline(req: RenderRequest) {
   // Add text overlays as a separate track on top
   if (req.text_overlays && req.text_overlays.length > 0) {
     const sizeMap: Record<string, number> = { small: 28, medium: 42, large: 64 };
+    const usedFonts = new Set<string>();
     const textClips: TimelineClip[] = req.text_overlays.map((overlay) => {
       const fontSize = sizeMap[overlay.size] || 42;
+      const fontFamily = overlay.font || "Montserrat";
+      usedFonts.add(fontFamily);
       const yPos = overlay.position === "top" ? "top" : overlay.position === "bottom" ? "bottom" : "center";
       const padding = overlay.position === "bottom" ? "padding-bottom: 40px;" : overlay.position === "top" ? "padding-top: 40px;" : "";
       const bgStyle = overlay.position === "bottom"
@@ -99,7 +103,7 @@ function buildTimeline(req: RenderRequest) {
       return {
         asset: {
           type: "html",
-          html: `<p style="font-family: 'Montserrat', Arial, sans-serif; font-size: ${fontSize}px; color: ${overlay.color}; text-align: center; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); ${padding} ${bgStyle}">${overlay.text}</p>`,
+          html: `<p style="font-family: '${fontFamily}', Arial, sans-serif; font-size: ${fontSize}px; color: ${overlay.color}; text-align: center; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); ${padding} ${bgStyle}">${overlay.text}</p>`,
           width: 1280,
           height: overlay.position === "center" ? 200 : 140,
         },
@@ -114,9 +118,17 @@ function buildTimeline(req: RenderRequest) {
     tracks.unshift({ clips: textClips });
   }
 
+  // Build Google Fonts array from used fonts
+  const fontsArray = req.text_overlays
+    ? [...new Set(req.text_overlays.map((o) => o.font || "Montserrat"))].map(
+        (f) => ({ src: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f)}:wght@400;700&display=swap` })
+      )
+    : [];
+
   const timeline: any = {
     background: "#000000",
     tracks,
+    ...(fontsArray.length > 0 && { fonts: fontsArray }),
   };
 
   if (req.soundtrack_url) {
