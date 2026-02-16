@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 
-const TAWK_PROPERTY_ID = "YOUR_PROPERTY_ID";
-const TAWK_WIDGET_ID = "default";
+const TAWK_PROPERTY_ID = "699294353a5ba51c3b88d119";
+const TAWK_WIDGET_ID = "1jhi97bfs";
 
 const TawkToChat = () => {
   useEffect(() => {
     // Don't load if property ID hasn't been configured
-    if (TAWK_PROPERTY_ID === "YOUR_PROPERTY_ID") return;
+    if (!TAWK_PROPERTY_ID) return;
 
     const script = document.createElement("script");
     script.async = true;
