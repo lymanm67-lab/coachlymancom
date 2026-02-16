@@ -14,7 +14,7 @@ export function useRequireAdmin() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         toast({ title: "Please sign in", variant: "destructive" });
-        navigate("/", { replace: true });
+        navigate("/login", { replace: true });
         return;
       }
 
