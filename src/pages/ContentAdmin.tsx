@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { toast } from "sonner";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
+  const { checking, isAdmin } = useRequireAdmin();
   const [activeTab, setActiveTab] = useState("posts");
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
@@ -205,6 +207,14 @@ const ContentAdmin = () => {
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
   const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending;
+
+  if (checking || !isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
