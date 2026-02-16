@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +23,9 @@ import {
   Square,
   RectangleVertical,
   Clock,
+  Film,
+  ExternalLink,
+  Calendar,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
@@ -56,6 +59,13 @@ const DURATIONS: { value: Duration; label: string; desc: string }[] = [
   { value: "6", label: "6 sec", desc: "Standard" },
 ];
 
+interface VideoFile {
+  name: string;
+  url: string;
+  created_at: string;
+  size: number;
+}
+
 const VideoGeneratorPage = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
@@ -75,6 +85,41 @@ const VideoGeneratorPage = () => {
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("16:9");
   const [duration, setDuration] = useState<Duration>("5");
   const [promptOptimizer, setPromptOptimizer] = useState(true);
+
+  // Gallery state
+  const [galleryVideos, setGalleryVideos] = useState<VideoFile[]>([]);
+  const [galleryLoading, setGalleryLoading] = useState(true);
+
+  const fetchGalleryVideos = useCallback(async () => {
+    setGalleryLoading(true);
+    try {
+      const { data, error } = await supabase.storage.from("ai-images").list("", {
+        sortBy: { column: "created_at", order: "desc" },
+        limit: 100,
+      });
+      if (error) throw error;
+      const videos = (data || [])
+        .filter((f) => f.name.endsWith(".mp4"))
+        .map((f) => {
+          const { data: urlData } = supabase.storage.from("ai-images").getPublicUrl(f.name);
+          return {
+            name: f.name,
+            url: urlData.publicUrl,
+            created_at: f.created_at || "",
+            size: (f.metadata as any)?.size || 0,
+          };
+        });
+      setGalleryVideos(videos);
+    } catch {
+      // silently fail
+    } finally {
+      setGalleryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchGalleryVideos();
+  }, [fetchGalleryVideos]);
 
   // Pre-fill from query params (coming from Image Generator)
   useEffect(() => {
@@ -127,6 +172,7 @@ const VideoGeneratorPage = () => {
       setVideoUrl(data.video_url);
       setTimeout(() => setStep("result"), 600);
       toast({ title: "Video created successfully!" });
+      fetchGalleryVideos();
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
       setStep("settings");
@@ -613,6 +659,85 @@ const VideoGeneratorPage = () => {
                 </Button>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Video Gallery */}
+        {step !== "generating" && (
+          <div className="mt-16 border-t pt-10">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <Film className="w-5 h-5 text-primary" />
+                <h2 className="text-xl font-heading font-bold">Your Videos</h2>
+                <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                  {galleryVideos.length}
+                </span>
+              </div>
+              <Button variant="ghost" size="sm" onClick={fetchGalleryVideos} disabled={galleryLoading}>
+                {galleryLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Refresh"}
+              </Button>
+            </div>
+
+            {galleryLoading && galleryVideos.length === 0 ? (
+              <div className="flex items-center justify-center py-12 text-muted-foreground">
+                <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading videos…
+              </div>
+            ) : galleryVideos.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                <Video className="w-10 h-10 mx-auto mb-3 opacity-40" />
+                <p className="text-sm">No videos yet. Create your first one above!</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {galleryVideos.map((v) => (
+                  <div key={v.name} className="group rounded-xl border bg-card overflow-hidden hover:shadow-md transition-shadow">
+                    <div className="relative aspect-video bg-foreground/5">
+                      <video
+                        src={v.url}
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                        onMouseEnter={(e) => (e.target as HTMLVideoElement).play()}
+                        onMouseLeave={(e) => { const el = e.target as HTMLVideoElement; el.pause(); el.currentTime = 0; }}
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                        <div className="w-10 h-10 rounded-full bg-primary/80 flex items-center justify-center">
+                          <Play className="w-4 h-4 text-primary-foreground ml-0.5" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-3 space-y-2">
+                      <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        {v.created_at ? new Date(v.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Unknown date"}
+                      </p>
+                      <div className="flex gap-1.5">
+                        <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 flex-1" asChild>
+                          <a href={v.url} download target="_blank" rel="noopener noreferrer">
+                            <Download className="w-3 h-3" /> Download
+                          </a>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs gap-1"
+                          onClick={() => { navigator.clipboard.writeText(v.url); toast({ title: "URL copied" }); }}
+                        >
+                          <Copy className="w-3 h-3" />
+                        </Button>
+                        <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" asChild>
+                          <a href={v.url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
