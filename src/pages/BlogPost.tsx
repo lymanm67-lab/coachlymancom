@@ -53,18 +53,57 @@ const BlogPost = () => {
     );
   }
 
-  // Simple markdown to HTML (basic)
+  // Parse inline markdown (bold, links) within a text string
+  const parseInline = (text: string, keyPrefix: string) => {
+    const parts: React.ReactNode[] = [];
+    // Match markdown links [text](url) and bold **text**
+    const regex = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
+    let lastIndex = 0;
+    let match;
+    let partIndex = 0;
+
+    while ((match = regex.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push(text.slice(lastIndex, match.index));
+      }
+      if (match[1] && match[2]) {
+        // Link
+        const isExternal = match[2].startsWith("http");
+        parts.push(
+          <a
+            key={`${keyPrefix}-${partIndex++}`}
+            href={match[2]}
+            className="text-primary hover:underline font-medium"
+            {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {match[1]}
+          </a>
+        );
+      } else if (match[3]) {
+        // Bold
+        parts.push(<strong key={`${keyPrefix}-${partIndex++}`}>{match[3]}</strong>);
+      }
+      lastIndex = match.index + match[0].length;
+    }
+    if (lastIndex < text.length) {
+      parts.push(text.slice(lastIndex));
+    }
+    return parts.length > 0 ? parts : [text];
+  };
+
+  // Render markdown content with headers, lists, links, bold
   const renderContent = (content: string) => {
-    return content
-      .split("\n")
-      .map((line, i) => {
-        if (line.startsWith("## ")) return <h2 key={i} className="text-2xl font-bold mt-8 mb-4">{line.slice(3)}</h2>;
-        if (line.startsWith("### ")) return <h3 key={i} className="text-xl font-bold mt-6 mb-3">{line.slice(4)}</h3>;
-        if (line.startsWith("- ")) return <li key={i} className="ml-6 mb-2 list-disc text-muted-foreground">{line.slice(2)}</li>;
-        if (line.startsWith("**") && line.endsWith("**")) return <p key={i} className="font-bold mb-2">{line.slice(2, -2)}</p>;
-        if (line.trim() === "") return <br key={i} />;
-        return <p key={i} className="text-muted-foreground leading-relaxed mb-4">{line}</p>;
-      });
+    // Remove H1 if it duplicates the title
+    const lines = content.split("\n").filter((line) => !line.startsWith("# "));
+    
+    return lines.map((line, i) => {
+      if (line.startsWith("## ")) return <h2 key={i} className="text-2xl font-bold mt-8 mb-4">{parseInline(line.slice(3), `h2-${i}`)}</h2>;
+      if (line.startsWith("### ")) return <h3 key={i} className="text-xl font-bold mt-6 mb-3">{parseInline(line.slice(4), `h3-${i}`)}</h3>;
+      if (line.startsWith("- ")) return <li key={i} className="ml-6 mb-2 list-disc text-muted-foreground">{parseInline(line.slice(2), `li-${i}`)}</li>;
+      if (/^\d+\.\s/.test(line)) return <li key={i} className="ml-6 mb-2 list-decimal text-muted-foreground">{parseInline(line.replace(/^\d+\.\s/, ""), `ol-${i}`)}</li>;
+      if (line.trim() === "") return <br key={i} />;
+      return <p key={i} className="text-muted-foreground leading-relaxed mb-4">{parseInline(line, `p-${i}`)}</p>;
+    });
   };
 
   const jsonLd = {
