@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -68,6 +69,20 @@ const categories = ["All", "Focus & Productivity", "Sacred Greeks", "Compliance"
 const Blog = () => {
   return (
     <div className="min-h-screen">
+      <Helmet>
+        <title>Blog | Leadership, Coaching, and Compliance Insights | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Insights on leadership coaching, DODD compliance, faith integration, and personal growth from Dr. Lyman Montgomery." />
+        <link rel="canonical" href="https://coachlyman.com/blog" />
+        <meta property="og:title" content="Blog | Dr. Lyman Montgomery" />
+        <meta property="og:description" content="Leadership, coaching, compliance, and faith integration insights from the Focused Driven Leadership Ecosystem." />
+        <meta property="og:url" content="https://coachlyman.com/blog" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Blog | Dr. Lyman Montgomery" />
+        <meta name="twitter:description" content="Insights on leadership, coaching, compliance, and faith driven growth." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+      </Helmet>
       <Header />
       
       {/* Hero Section */}
