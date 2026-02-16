@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,7 @@ interface Worker {
 }
 
 const AIWorkers = () => {
+  const { checking, isAdmin } = useRequireAdmin();
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [loading, setLoading] = useState(true);
   const isMobile = useIsMobile();
@@ -44,6 +46,14 @@ const AIWorkers = () => {
     };
     fetchWorkers();
   }, []);
+
+  if (checking || !isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">

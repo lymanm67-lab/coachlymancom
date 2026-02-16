@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { useParams, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,7 @@ interface WorkerDef {
 }
 
 const WorkerPage = () => {
+  const { checking, isAdmin } = useRequireAdmin();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -98,7 +100,7 @@ const WorkerPage = () => {
     setSaved(true);
   };
 
-  if (fetchingWorker) {
+  if (checking || !isAdmin || fetchingWorker) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin" />
