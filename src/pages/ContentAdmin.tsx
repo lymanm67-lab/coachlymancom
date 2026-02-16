@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap } from "lucide-react";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ const ContentAdmin = () => {
   const [activeTab, setActiveTab] = useState("posts");
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
+  const [thumbnailScores, setThumbnailScores] = useState<Record<string, any>>({});
 
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
@@ -141,6 +142,23 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Failed to generate from trend: " + (err as Error).message),
   });
 
+  const scoreThumbnails = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("ai-blog-worker", {
+        body: { action: "score_thumbnails" },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      const scoreMap: Record<string, any> = {};
+      data.scores?.forEach((s: any) => { scoreMap[s.post_id] = s; });
+      setThumbnailScores(scoreMap);
+      toast.success(`Scored ${data.scores?.length || 0} thumbnails!`);
+    },
+    onError: (err) => toast.error("Thumbnail scoring failed: " + (err as Error).message),
+  });
+
   const publishPost = useMutation({
     mutationFn: async (postId: string) => {
       const { error } = await supabase
@@ -186,7 +204,7 @@ const ContentAdmin = () => {
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
-  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending;
+  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending;
 
   return (
     <div className="min-h-screen">
@@ -259,6 +277,14 @@ const ContentAdmin = () => {
                 {evaluateTrends.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <TrendingUp className="w-4 h-4 mr-2" />}
                 {evaluateTrends.isPending ? "Evaluating Trends..." : "Evaluate Trending Topics"}
               </Button>
+              <Button
+                onClick={() => scoreThumbnails.mutate()}
+                disabled={isGenerating}
+                variant="outline"
+              >
+                {scoreThumbnails.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-2" />}
+                {scoreThumbnails.isPending ? "Scoring Thumbnails..." : "Score Thumbnails"}
+              </Button>
             </div>
             {scanAndRespond.isPending && (
               <p className="text-sm text-muted-foreground mt-2 animate-pulse">
@@ -268,6 +294,11 @@ const ContentAdmin = () => {
             {evaluateTrends.isPending && (
               <p className="text-sm text-muted-foreground mt-2 animate-pulse">
                 Scanning the web for trending topics and scoring virality potential... This may take 20-40 seconds.
+              </p>
+            )}
+            {scoreThumbnails.isPending && (
+              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
+                Analyzing thumbnail images for click-through potential... This may take 15-30 seconds.
               </p>
             )}
           </div>
@@ -312,6 +343,19 @@ const ContentAdmin = () => {
                             <div className="flex items-center gap-2 mb-1">
                               {statusIcon(post.status)}
                               <Badge variant="secondary">{post.category}</Badge>
+                              {thumbnailScores[post.id] && (
+                                <Badge
+                                  variant="outline"
+                                  className={`text-xs font-bold ${
+                                    thumbnailScores[post.id].score >= 80 ? "border-emerald-500 text-emerald-600" :
+                                    thumbnailScores[post.id].score >= 60 ? "border-amber-500 text-amber-600" :
+                                    "border-destructive text-destructive"
+                                  }`}
+                                >
+                                  <ImageIcon className="w-3 h-3 mr-1" />
+                                  {thumbnailScores[post.id].grade} ({thumbnailScores[post.id].score})
+                                </Badge>
+                              )}
                             </div>
                             <CardTitle className="text-lg">{post.title}</CardTitle>
                             <CardDescription>{post.excerpt}</CardDescription>
@@ -339,6 +383,23 @@ const ContentAdmin = () => {
                               </Button>
                             </div>
                             <p className="text-sm">{post.email_summary}</p>
+                          </div>
+                        )}
+                        {thumbnailScores[post.id] && (
+                          <div className="mb-3 p-3 bg-muted/50 rounded-lg text-sm space-y-1">
+                            <p className="text-xs font-medium text-muted-foreground mb-1">Thumbnail Score:</p>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-emerald-600">✓</span>
+                              <span>{thumbnailScores[post.id].strengths}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-destructive">✗</span>
+                              <span>{thumbnailScores[post.id].weaknesses}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-accent">💡</span>
+                              <span>{thumbnailScores[post.id].suggestion}</span>
+                            </div>
                           </div>
                         )}
                         <div className="flex gap-2 mt-4">
@@ -375,12 +436,43 @@ const ContentAdmin = () => {
                           {statusIcon(post.status)}
                           <Badge variant="secondary">{post.category}</Badge>
                           {post.auto_publish && <Badge variant="outline" className="text-xs">Auto-published</Badge>}
+                          {thumbnailScores[post.id] && (
+                            <Badge
+                              variant="outline"
+                              className={`text-xs font-bold ${
+                                thumbnailScores[post.id].score >= 80 ? "border-emerald-500 text-emerald-600" :
+                                thumbnailScores[post.id].score >= 60 ? "border-amber-500 text-amber-600" :
+                                "border-destructive text-destructive"
+                              }`}
+                            >
+                              <ImageIcon className="w-3 h-3 mr-1" />
+                              {thumbnailScores[post.id].grade} ({thumbnailScores[post.id].score})
+                            </Badge>
+                          )}
                         </div>
                         <CardTitle className="text-lg">{post.title}</CardTitle>
                         <CardDescription>
                           Published {post.published_at ? new Date(post.published_at).toLocaleDateString() : ""}
                         </CardDescription>
                       </CardHeader>
+                      {thumbnailScores[post.id] && (
+                        <CardContent className="pt-0">
+                          <div className="p-3 bg-muted/50 rounded-lg text-sm space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-emerald-600">✓</span>
+                              <span>{thumbnailScores[post.id].strengths}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-destructive">✗</span>
+                              <span>{thumbnailScores[post.id].weaknesses}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-accent">💡</span>
+                              <span>{thumbnailScores[post.id].suggestion}</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      )}
                     </Card>
                   ))
                 )}
