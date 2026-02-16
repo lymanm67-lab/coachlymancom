@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
+import confetti from "canvas-confetti";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ArrowLeft, RotateCcw, Heart, Target, Shield, Calendar, CheckCircle2, Sparkles } from "lucide-react";
@@ -129,6 +130,14 @@ const Quizzes = () => {
       }, 250);
     } else {
       setShowResult(true);
+      // Fire celebration confetti
+      const end = Date.now() + 1500;
+      const colors = ["#facc15", "#ffffff", "#3b82f6"];
+      (function frame() {
+        confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors });
+        confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
     }
   };
 
