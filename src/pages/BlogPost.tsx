@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const BlogPost = () => {
   const [copied, setCopied] = useState(false);
+  const [copiedCaption, setCopiedCaption] = useState(false);
   const { slug } = useParams<{ slug: string }>();
 
   const { data: post, isLoading, error } = useQuery({
@@ -330,6 +331,27 @@ const BlogPost = () => {
             <div className="prose prose-lg max-w-none">
               {renderContent(post.content)}
             </div>
+
+            {post.social_caption && (
+              <div className="mt-10 p-5 rounded-lg border bg-muted/40">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-semibold">📋 Ready-to-Post Social Caption</h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs gap-1"
+                    onClick={() => {
+                      navigator.clipboard.writeText(post.social_caption!);
+                      setCopiedCaption(true);
+                      setTimeout(() => setCopiedCaption(false), 2000);
+                    }}
+                  >
+                    {copiedCaption ? <><Check className="w-3 h-3" /> Copied!</> : <><Copy className="w-3 h-3" /> Copy</>}
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{post.social_caption}</p>
+              </div>
+            )}
           </div>
         </div>
       </article>
