@@ -10,6 +10,7 @@ import {
   Play,
   Download,
   Copy,
+  Youtube,
   Check,
   Upload,
   Image as ImageIcon,
@@ -108,6 +109,13 @@ const VideoGeneratorPage = () => {
     font: string;
     animation: string;
   }[]>([]);
+
+  // YouTube upload state
+  const [ytUploading, setYtUploading] = useState(false);
+  const [ytPlaylist, setYtPlaylist] = useState("");
+  const [ytTitle, setYtTitle] = useState("");
+  const [ytDescription, setYtDescription] = useState("");
+  const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("public");
 
   // Gallery state
   const [galleryVideos, setGalleryVideos] = useState<VideoFile[]>([]);
@@ -295,6 +303,37 @@ const VideoGeneratorPage = () => {
     navigator.clipboard.writeText(videoUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const uploadToYouTube = async () => {
+    if (!videoUrl) return;
+    setYtUploading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("upload-youtube", {
+        body: {
+          video_url: videoUrl,
+          title: ytTitle || prompt.slice(0, 100) || "CoachLyman Video",
+          description: ytDescription || prompt,
+          tags: ["coachlyman", "coaching", "leadership"],
+          playlist_key: ytPlaylist || undefined,
+          privacy_status: ytPrivacy,
+        },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      toast({
+        title: "Uploaded to YouTube!",
+        description: `Video ID: ${data.video_id}`,
+      });
+    } catch (err: any) {
+      toast({
+        title: "YouTube upload failed",
+        description: err.message,
+        variant: "destructive",
+      });
+    } finally {
+      setYtUploading(false);
+    }
   };
 
   const startOver = () => {
@@ -1103,6 +1142,79 @@ const VideoGeneratorPage = () => {
                 <Button onClick={startOver} variant="outline" className="gap-2">
                   <ArrowLeft className="w-4 h-4" /> Create Another
                 </Button>
+              </div>
+
+              {/* YouTube Upload Panel */}
+              <div className="mt-6 rounded-xl border bg-card p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Youtube className="w-5 h-5 text-red-500" />
+                  <h3 className="text-sm font-semibold">Publish to YouTube</h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Title</label>
+                    <Input
+                      value={ytTitle}
+                      onChange={(e) => setYtTitle(e.target.value)}
+                      placeholder={prompt.slice(0, 60) || "Video title"}
+                      className="text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Playlist</label>
+                    <select
+                      value={ytPlaylist}
+                      onChange={(e) => setYtPlaylist(e.target.value)}
+                      className="w-full h-9 rounded-md border bg-background px-3 text-sm"
+                    >
+                      <option value="">None</option>
+                      <option value="bglo">Black Greek Letter Organizations</option>
+                      <option value="sacred_greeks">Sacred Greeks Podcasts</option>
+                      <option value="dodd">DODD Compliance</option>
+                      <option value="personal_dev">Personal Development</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">Description</label>
+                  <Textarea
+                    value={ytDescription}
+                    onChange={(e) => setYtDescription(e.target.value)}
+                    placeholder="Video description..."
+                    className="text-sm min-h-[60px]"
+                    rows={2}
+                  />
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Privacy</label>
+                    <select
+                      value={ytPrivacy}
+                      onChange={(e) => setYtPrivacy(e.target.value as "public" | "unlisted" | "private")}
+                      className="h-9 rounded-md border bg-background px-3 text-sm"
+                    >
+                      <option value="public">Public</option>
+                      <option value="unlisted">Unlisted</option>
+                      <option value="private">Private</option>
+                    </select>
+                  </div>
+                  <div className="flex-1" />
+                  <Button
+                    onClick={uploadToYouTube}
+                    disabled={ytUploading}
+                    className="gap-2 bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    {ytUploading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Youtube className="w-4 h-4" />
+                    )}
+                    {ytUploading ? "Uploading..." : "Upload to YouTube"}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
