@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const TAWK_PROPERTY_ID = "699294353a5ba51c3b88d119";
+const TAWK_PROPERTY_ID = "699294653a5ba51c3b88d119";
 const TAWK_WIDGET_ID = "1jhi97bfs";
 
 const TawkToChat = () => {
