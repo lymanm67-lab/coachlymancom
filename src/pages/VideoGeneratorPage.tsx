@@ -109,7 +109,7 @@ const VideoGeneratorPage = () => {
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Generates a 5-second 9:16 video from your image using AI. Best for short social clips and reels.
+              Generates a 5-second video from your image using Minimax via Replicate. Takes ~60–120 seconds.
             </p>
 
             <Button
@@ -122,7 +122,7 @@ const VideoGeneratorPage = () => {
               ) : (
                 <Play className="w-4 h-4 mr-2" />
               )}
-              {loading ? "Generating Video..." : "Generate Video"}
+              {loading ? "Generating Video (~1-2 min)..." : "Generate Video"}
             </Button>
           </CardContent>
         </Card>

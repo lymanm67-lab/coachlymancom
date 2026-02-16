@@ -1,9 +1,31 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+const REPLICATE_API = "https://api.replicate.com/v1";
+
+async function pollPrediction(predictionId: string, token: string, maxWaitMs = 120000): Promise<any> {
+  const start = Date.now();
+  while (Date.now() - start < maxWaitMs) {
+    const res = await fetch(`${REPLICATE_API}/predictions/${predictionId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    
+    if (data.status === "succeeded") return data;
+    if (data.status === "failed" || data.status === "canceled") {
+      throw new Error(data.error || "Video generation failed");
+    }
+    
+    // Wait 3 seconds before polling again
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  throw new Error("Video generation timed out after 2 minutes");
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -20,114 +42,112 @@ serve(async (req) => {
       });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+    if (!REPLICATE_API_TOKEN) {
+      throw new Error("REPLICATE_API_TOKEN is not configured");
+    }
 
-    console.log(`Generating video from image, prompt: ${prompt.substring(0, 100)}...`);
+    console.log(`Creating video prediction, prompt: ${prompt.substring(0, 100)}...`);
 
-    // Use Gemini Flash image model to create an "animated" version / storyboard frame
-    // Since direct video gen isn't available via the gateway, we generate a motion-styled image
-    // and return it as a preview. For full video, an external provider adapter would be needed.
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    // Create prediction using minimax/video-01 (image-to-video)
+    const createRes = await fetch(`${REPLICATE_API}/models/minimax/video-01/predictions`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        Authorization: `Bearer ${REPLICATE_API_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image",
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: `Create a cinematic motion-blur version of this image that conveys movement and animation. Apply this motion effect: ${prompt}. Make it look like a freeze-frame from a video with dynamic energy. 9:16 aspect ratio.`,
-              },
-              {
-                type: "image_url",
-                image_url: { url: source_image_url },
-              },
-            ],
-          },
-        ],
-        modalities: ["image", "text"],
+        input: {
+          prompt,
+          first_frame_image: source_image_url,
+        },
       }),
     });
 
-    if (!aiResponse.ok) {
-      if (aiResponse.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
-          status: 429,
+    if (!createRes.ok) {
+      const errText = await createRes.text();
+      console.error("Replicate create error:", createRes.status, errText);
+      
+      if (createRes.status === 401 || createRes.status === 403) {
+        return new Response(JSON.stringify({ error: "Invalid Replicate API token. Please check your credentials." }), {
+          status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (aiResponse.status === 402) {
-        return new Response(JSON.stringify({ error: "Service temporarily unavailable. Credits may need to be topped up." }), {
+      if (createRes.status === 402) {
+        return new Response(JSON.stringify({ error: "Replicate billing issue. Please check your Replicate account." }), {
           status: 402,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      const errText = await aiResponse.text();
-      console.error("AI gateway error:", aiResponse.status, errText);
-      throw new Error(`AI gateway error: ${aiResponse.status}`);
+      throw new Error(`Replicate API error: ${createRes.status}`);
     }
 
-    const aiData = await aiResponse.json();
-    const imageData = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    const textResponse = aiData.choices?.[0]?.message?.content || "";
+    const prediction = await createRes.json();
+    console.log(`Prediction created: ${prediction.id}, polling for completion...`);
 
-    if (!imageData) {
-      return new Response(JSON.stringify({ error: "No video frame was generated. Try a different prompt." }), {
+    // Poll until done
+    const result = await pollPrediction(prediction.id, REPLICATE_API_TOKEN);
+
+    // result.output is typically a URL to the video file
+    const videoUrl = typeof result.output === "string" 
+      ? result.output 
+      : Array.isArray(result.output) 
+        ? result.output[0] 
+        : result.output?.url || result.output;
+
+    if (!videoUrl) {
+      console.error("No video URL in result:", JSON.stringify(result).substring(0, 500));
+      return new Response(JSON.stringify({ error: "No video was generated. Try a different prompt." }), {
         status: 422,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Store the result
-    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.86.0");
+    // Download and store in Supabase storage for persistence
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminClient = createClient(supabaseUrl, serviceKey);
 
-    const base64Match = imageData.match(/^data:image\/(\w+);base64,(.+)$/);
-    if (!base64Match) {
-      return new Response(JSON.stringify({
-        video_url: imageData,
-        description: textResponse,
-        type: "motion_frame",
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    try {
+      const videoRes = await fetch(videoUrl);
+      if (videoRes.ok) {
+        const videoBytes = new Uint8Array(await videoRes.arrayBuffer());
+        const fileName = `video-${crypto.randomUUID()}.mp4`;
+
+        const { error: uploadError } = await adminClient.storage
+          .from("ai-images")
+          .upload(fileName, videoBytes, {
+            contentType: "video/mp4",
+            upsert: false,
+          });
+
+        if (!uploadError) {
+          const { data: publicUrl } = adminClient.storage.from("ai-images").getPublicUrl(fileName);
+          
+          return new Response(JSON.stringify({
+            video_url: publicUrl.publicUrl,
+            replicate_url: videoUrl,
+            type: "video",
+            stored: true,
+            prediction_id: prediction.id,
+          }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        
+        console.error("Storage upload error:", uploadError);
+      }
+    } catch (storeErr) {
+      console.error("Failed to store video:", storeErr);
     }
 
-    const ext = base64Match[1];
-    const rawBase64 = base64Match[2];
-    const binaryData = Uint8Array.from(atob(rawBase64), (c) => c.charCodeAt(0));
-    const fileName = `video-frame-${crypto.randomUUID()}.${ext}`;
-
-    const { error: uploadError } = await adminClient.storage
-      .from("ai-images")
-      .upload(fileName, binaryData, { contentType: `image/${ext}`, upsert: false });
-
-    if (uploadError) {
-      console.error("Storage upload error:", uploadError);
-      return new Response(JSON.stringify({
-        video_url: imageData,
-        description: textResponse,
-        type: "motion_frame",
-      }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const { data: publicUrl } = adminClient.storage.from("ai-images").getPublicUrl(fileName);
-
+    // Fallback: return Replicate URL directly
     return new Response(JSON.stringify({
-      video_url: publicUrl.publicUrl,
-      description: textResponse,
-      type: "motion_frame",
-      stored: true,
+      video_url: videoUrl,
+      type: "video",
+      stored: false,
+      prediction_id: prediction.id,
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
