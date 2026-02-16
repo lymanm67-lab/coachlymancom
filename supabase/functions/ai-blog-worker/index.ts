@@ -323,8 +323,66 @@ serve(async (req) => {
       );
     }
 
+    if (action === "score_thumbnails") {
+      // Fetch all posts with images
+      const { data: postsWithImages, error: fetchErr } = await supabase
+        .from("blog_posts")
+        .select("id, title, category, image_url, excerpt")
+        .not("image_url", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (fetchErr) throw fetchErr;
+
+      const thumbnailSystemPrompt = `You are a digital marketing expert specializing in visual content optimization and click-through rate (CTR) analysis. You evaluate blog post thumbnail images based on their potential to attract clicks on social media, search results, and blog listings.`;
+
+      const thumbnailPrompt = `Evaluate each of the following blog posts' thumbnail images for click-through potential. For each post, score the thumbnail from 0-100 based on these criteria:
+
+1. **Visual Relevance** (0-25): How well does the image URL/category match the blog topic?
+2. **Emotional Appeal** (0-25): Does the image type evoke curiosity, urgency, or connection?
+3. **Contrast & Standout** (0-25): Would this type of image stand out in a feed or search results?
+4. **Brand Alignment** (0-25): Does the image fit Dr. Lyman Montgomery's professional coaching/faith brand?
+
+Posts to evaluate:
+${postsWithImages.map((p: any, i: number) => `${i + 1}. Title: "${p.title}" | Category: ${p.category} | Image: ${p.image_url} | Excerpt: ${p.excerpt || "N/A"}`).join("\n")}
+
+Return as JSON (no markdown code blocks):
+{
+  "scores": [
+    {
+      "post_id": "the post id",
+      "score": 75,
+      "grade": "A/B/C/D/F",
+      "strengths": "Brief strength note",
+      "weaknesses": "Brief weakness note",
+      "suggestion": "One-line improvement suggestion"
+    }
+  ]
+}`;
+
+      const rawResponse = await callAI(thumbnailPrompt, thumbnailSystemPrompt);
+      let cleaned = rawResponse.trim();
+      if (cleaned.startsWith("```json")) cleaned = cleaned.slice(7);
+      if (cleaned.startsWith("```")) cleaned = cleaned.slice(3);
+      if (cleaned.endsWith("```")) cleaned = cleaned.slice(0, -3);
+      const parsed = JSON.parse(cleaned.trim());
+
+      // Map post IDs into the response
+      const scoresWithIds = parsed.scores.map((s: any, i: number) => ({
+        ...s,
+        post_id: postsWithImages[i]?.id || s.post_id,
+        title: postsWithImages[i]?.title,
+        image_url: postsWithImages[i]?.image_url,
+      }));
+
+      return new Response(
+        JSON.stringify({ success: true, scores: scoresWithIds }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     return new Response(
-      JSON.stringify({ error: "Invalid action. Use: generate_blog, generate_suggestions, weekly_batch" }),
+      JSON.stringify({ error: "Invalid action. Use: generate_blog, generate_suggestions, weekly_batch, score_thumbnails" }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
