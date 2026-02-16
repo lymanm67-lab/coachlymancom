@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink } from "lucide-react";
+import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText } from "lucide-react";
 import logo from "@/assets/coachlyman-logo.png";
 import {
   Sidebar,
@@ -26,6 +26,7 @@ const mainNav = [
 const resourceNav = [
   { title: "Blog", url: "/blog", icon: Mic },
   { title: "Books", url: "/sacred-not-sinful", icon: BookOpen },
+  { title: "Free Guide", url: "/free-guide", icon: FileText },
 ];
 
 const externalNav = [
