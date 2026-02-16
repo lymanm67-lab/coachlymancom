@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Ecosystem from "@/components/Ecosystem";
@@ -13,6 +14,20 @@ import Footer from "@/components/Footer";
 const Index = () => {
   return (
     <div className="min-h-screen">
+      <Helmet>
+        <title>Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem</title>
+        <meta name="description" content="CoachLyman.com is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance into one unified ecosystem for faith driven leaders." />
+        <link rel="canonical" href="https://coachlyman.com/" />
+        <meta property="og:title" content="Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem" />
+        <meta property="og:description" content="Clarity for your calling. Systems for your mission. Explore Sacred Greeks, Focused Driven Coaching at focuseddriven.com, and FocusOS Compliance — one leadership ecosystem." />
+        <meta property="og:url" content="https://coachlyman.com/" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem" />
+        <meta name="twitter:description" content="One portal. Three pathways. Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance by Dr. Lyman Montgomery." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+      </Helmet>
       <Header />
       <Hero />
       <Ecosystem />
