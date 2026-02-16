@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon, Video } from "lucide-react";
+import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon, Video, FolderOpen } from "lucide-react";
 import logo from "@/assets/coachlyman-logo.png";
 import {
   Sidebar,
@@ -27,6 +27,7 @@ const workerNav = [
   { title: "Clarity Suite", url: "/clarity-suite", icon: Bot },
   { title: "Image Generator", url: "/image-generator", icon: ImageIcon },
   { title: "Video Generator", url: "/video-generator", icon: Video },
+  { title: "Media Gallery", url: "/media-gallery", icon: FolderOpen },
   { title: "Plans & Streaks", url: "/plans", icon: Target },
   { title: "History", url: "/history", icon: Clock },
 ];
