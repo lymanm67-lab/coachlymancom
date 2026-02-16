@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { prompt, quality } = await req.json();
+    const { prompt, quality, source_image_url } = await req.json();
 
     if (!prompt) {
       return new Response(JSON.stringify({ error: "prompt is required" }), {
@@ -29,7 +29,16 @@ serve(async (req) => {
       ? "google/gemini-3-pro-image-preview"
       : "google/gemini-2.5-flash-image";
 
-    console.log(`Generating image with model: ${model}, prompt: ${prompt.substring(0, 100)}...`);
+    const isEdit = !!source_image_url;
+    console.log(`${isEdit ? "Editing" : "Generating"} image with model: ${model}, prompt: ${prompt.substring(0, 100)}...`);
+
+    // Build message content: text-only for generation, text+image for editing
+    const userContent: any = isEdit
+      ? [
+          { type: "text", text: prompt },
+          { type: "image_url", image_url: { url: source_image_url } },
+        ]
+      : `Generate a photorealistic thumbnail image: ${prompt}. Make it visually compelling, professional, and suitable for social media or blog content. 16:9 aspect ratio preferred.`;
 
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -39,12 +48,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model,
-        messages: [
-          {
-            role: "user",
-            content: `Generate a photorealistic thumbnail image: ${prompt}. Make it visually compelling, professional, and suitable for social media or blog content. 16:9 aspect ratio preferred.`,
-          },
-        ],
+        messages: [{ role: "user", content: userContent }],
         modalities: ["image", "text"],
       }),
     });
