@@ -13,6 +13,7 @@ const CALENDLY_URL = "https://calendly.com/coachlyman"; // Replace with actual C
 const ContactForm = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -31,6 +32,7 @@ const ContactForm = () => {
           email: formData.email,
           phone: formData.phone || undefined,
           message: formData.message,
+          website: honeypot || undefined,
         },
       });
 
@@ -192,6 +194,20 @@ const ContactForm = () => {
                     rows={5}
                     required
                     maxLength={1000}
+                  />
+                </div>
+
+                {/* Honeypot field — hidden from real users, bots fill it */}
+                <div className="absolute opacity-0 pointer-events-none h-0 overflow-hidden" aria-hidden="true" tabIndex={-1}>
+                  <Label htmlFor="website">Website</Label>
+                  <Input
+                    id="website"
+                    name="website"
+                    type="text"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
                   />
                 </div>
 

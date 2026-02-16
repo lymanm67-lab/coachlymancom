@@ -1,6 +1,11 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+const MAX_REQUESTS_PER_HOUR = 5;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,6 +18,7 @@ interface ContactEmailRequest {
   email: string;
   phone?: string;
   message: string;
+  website?: string; // honeypot field
 }
 
 const escapeHtml = (str: string): string =>
@@ -26,7 +32,17 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { name, email, phone, message }: ContactEmailRequest = await req.json();
+    const { name, email, phone, message, website }: ContactEmailRequest = await req.json();
+
+    // Honeypot check — bots fill hidden fields
+    if (website) {
+      console.log("Honeypot triggered, rejecting submission");
+      // Return success to not tip off bots
+      return new Response(
+        JSON.stringify({ success: true, message: "Emails sent successfully" }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
 
     // Server-side validation
     if (!name || !email || !message) {
@@ -50,6 +66,30 @@ const handler = async (req: Request): Promise<Response> => {
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+
+    // Rate limiting using database (service role bypasses RLS)
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count, error: countError } = await supabase
+      .from("contact_rate_limits")
+      .select("*", { count: "exact", head: true })
+      .eq("ip_address", clientIp)
+      .gte("created_at", oneHourAgo);
+
+    if (countError) {
+      console.error("Rate limit check error:", countError);
+    } else if ((count ?? 0) >= MAX_REQUESTS_PER_HOUR) {
+      console.log("Rate limit exceeded for IP:", clientIp);
+      return new Response(
+        JSON.stringify({ error: "Too many requests. Please try again later." }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Record this request for rate limiting
+    await supabase.from("contact_rate_limits").insert({ ip_address: clientIp });
 
     console.log("Received contact form submission from:", escapeHtml(name));
 
