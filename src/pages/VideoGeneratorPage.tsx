@@ -19,21 +19,42 @@ import {
   Video,
   Wand2,
   X,
+  RectangleHorizontal,
+  Square,
+  RectangleVertical,
+  Clock,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-type Step = "prompt" | "source" | "generating" | "result";
+type Step = "prompt" | "source" | "settings" | "generating" | "result";
 
 const STEP_LABELS: Record<Step, string> = {
   prompt: "Describe",
   source: "Source Image",
+  settings: "Settings",
   generating: "Creating",
   result: "Your Video",
 };
 
-const STEPS: Step[] = ["prompt", "source", "generating", "result"];
+const STEPS: Step[] = ["prompt", "source", "settings", "generating", "result"];
+
+type AspectRatio = "16:9" | "9:16" | "1:1" | "4:3" | "3:4";
+type Duration = "5" | "6";
+
+const ASPECT_RATIOS: { value: AspectRatio; label: string; icon: typeof Square; desc: string }[] = [
+  { value: "16:9", label: "16:9", icon: RectangleHorizontal, desc: "Landscape" },
+  { value: "9:16", label: "9:16", icon: RectangleVertical, desc: "Portrait" },
+  { value: "1:1", label: "1:1", icon: Square, desc: "Square" },
+  { value: "4:3", label: "4:3", icon: RectangleHorizontal, desc: "Standard" },
+  { value: "3:4", label: "3:4", icon: RectangleVertical, desc: "Tall" },
+];
+
+const DURATIONS: { value: Duration; label: string; desc: string }[] = [
+  { value: "5", label: "5 sec", desc: "Quick clip" },
+  { value: "6", label: "6 sec", desc: "Standard" },
+];
 
 const VideoGeneratorPage = () => {
   const isMobile = useIsMobile();
@@ -51,6 +72,9 @@ const VideoGeneratorPage = () => {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [aspectRatio, setAspectRatio] = useState<AspectRatio>("16:9");
+  const [duration, setDuration] = useState<Duration>("5");
+  const [promptOptimizer, setPromptOptimizer] = useState(true);
 
   // Pre-fill from query params (coming from Image Generator)
   useEffect(() => {
@@ -87,7 +111,13 @@ const VideoGeneratorPage = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("generate-video", {
-        body: { prompt: prompt.trim(), source_image_url: sourceImageUrl.trim() },
+        body: {
+          prompt: prompt.trim(),
+          source_image_url: sourceImageUrl.trim(),
+          aspect_ratio: aspectRatio,
+          duration: parseInt(duration),
+          prompt_optimizer: promptOptimizer,
+        },
       });
 
       if (error) throw new Error(error.message);
@@ -99,7 +129,7 @@ const VideoGeneratorPage = () => {
       toast({ title: "Video created successfully!" });
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
-      setStep("source");
+      setStep("settings");
     } finally {
       setLoading(false);
     }
@@ -369,8 +399,126 @@ const VideoGeneratorPage = () => {
                   <ArrowLeft className="w-4 h-4" /> Back
                 </Button>
                 <Button
-                  onClick={generate}
+                  onClick={() => setStep("settings")}
                   disabled={!sourcePreview || !prompt.trim()}
+                  size="lg"
+                  className="gap-2 px-8"
+                >
+                  Continue <ArrowRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Settings */}
+        {step === "settings" && (
+          <div className="animate-fade-in space-y-6">
+            <div className="text-center space-y-2">
+              <h2 className="text-2xl md:text-3xl font-heading font-bold">
+                Video settings
+              </h2>
+              <p className="text-muted-foreground">
+                Configure aspect ratio, duration, and optimization
+              </p>
+            </div>
+
+            <div className="max-w-2xl mx-auto space-y-6">
+              {/* Preview strip */}
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/30 border">
+                {sourcePreview && (
+                  <img src={sourcePreview} alt="Source" className="w-16 h-16 rounded-lg object-cover shrink-0" />
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-muted-foreground font-medium">Motion prompt</p>
+                  <p className="text-sm truncate">{prompt}</p>
+                </div>
+              </div>
+
+              {/* Aspect Ratio */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <RectangleHorizontal className="w-4 h-4 text-primary" />
+                  <label className="text-sm font-medium">Aspect Ratio</label>
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {ASPECT_RATIOS.map(({ value, label, icon: Icon, desc }) => (
+                    <button
+                      key={value}
+                      onClick={() => setAspectRatio(value)}
+                      className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-sm transition-all ${
+                        aspectRatio === value
+                          ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/20"
+                          : "bg-card hover:bg-muted border-border"
+                      }`}
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span className="font-medium text-xs">{label}</span>
+                      <span className={`text-[10px] ${aspectRatio === value ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                        {desc}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  The video aspect ratio matches your source image. Choose to guide composition.
+                </p>
+              </div>
+
+              {/* Duration */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <label className="text-sm font-medium">Duration</label>
+                </div>
+                <div className="flex gap-2">
+                  {DURATIONS.map(({ value, label, desc }) => (
+                    <button
+                      key={value}
+                      onClick={() => setDuration(value)}
+                      className={`flex-1 flex flex-col items-center gap-1 p-3 rounded-xl border text-sm transition-all ${
+                        duration === value
+                          ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/20"
+                          : "bg-card hover:bg-muted border-border"
+                      }`}
+                    >
+                      <span className="font-medium">{label}</span>
+                      <span className={`text-[10px] ${duration === value ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                        {desc}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Prompt Optimizer */}
+              <div className="flex items-center justify-between p-4 rounded-xl border bg-card">
+                <div className="flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <div>
+                    <p className="text-sm font-medium">Prompt Optimizer</p>
+                    <p className="text-xs text-muted-foreground">AI enhances your prompt for better results</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setPromptOptimizer(!promptOptimizer)}
+                  className={`w-11 h-6 rounded-full transition-colors relative ${
+                    promptOptimizer ? "bg-primary" : "bg-muted"
+                  }`}
+                >
+                  <div className={`w-5 h-5 rounded-full bg-card shadow-sm absolute top-0.5 transition-transform ${
+                    promptOptimizer ? "translate-x-5" : "translate-x-0.5"
+                  }`} />
+                </button>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex justify-between pt-2">
+                <Button variant="outline" onClick={() => setStep("source")} className="gap-2">
+                  <ArrowLeft className="w-4 h-4" /> Back
+                </Button>
+                <Button
+                  onClick={generate}
                   size="lg"
                   className="gap-2 px-8"
                 >
