@@ -47,6 +47,7 @@ interface RenderRequest {
     size: string;
     color: string;
     font?: string;
+    animation?: string;
   }[];
   // Full timeline mode
   timeline?: {
@@ -100,6 +101,19 @@ function buildTimeline(req: RenderRequest) {
         ? "background: linear-gradient(transparent, rgba(0,0,0,0.7)); padding: 30px 40px 50px;"
         : "";
 
+      // Map animation type to Shotstack transition effects
+      const animTransitionMap: Record<string, { in?: string; out?: string }> = {
+        fade: { in: "fade", out: "fade" },
+        slideUp: { in: "slideUp", out: "slideDown" },
+        slideDown: { in: "slideDown", out: "slideUp" },
+        slideLeft: { in: "slideLeft", out: "slideRight" },
+        slideRight: { in: "slideRight", out: "slideLeft" },
+        zoom: { in: "zoom", out: "fade" },
+        typewriter: { in: "fade", out: "fade" },
+        none: {},
+      };
+      const transition = animTransitionMap[overlay.animation || "fade"] || animTransitionMap.fade;
+
       return {
         asset: {
           type: "html",
@@ -110,7 +124,7 @@ function buildTimeline(req: RenderRequest) {
         start: overlay.start,
         length: overlay.length,
         position: yPos,
-        transition: { in: "fade", out: "fade" },
+        transition,
       } as TimelineClip;
     });
 
