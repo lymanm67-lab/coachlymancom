@@ -26,6 +26,7 @@ import WorkerHistory from "./pages/WorkerHistory";
 import AdminDashboard from "./pages/AdminDashboard";
 import ImageGeneratorPage from "./pages/ImageGeneratorPage";
 import VideoGeneratorPage from "./pages/VideoGeneratorPage";
+import MediaGallery from "./pages/MediaGallery";
 import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
@@ -62,6 +63,7 @@ const App = () => (
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/image-generator" element={<ImageGeneratorPage />} />
               <Route path="/video-generator" element={<VideoGeneratorPage />} />
+              <Route path="/media-gallery" element={<MediaGallery />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
