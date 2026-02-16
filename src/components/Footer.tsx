@@ -105,7 +105,12 @@ const Footer = () => {
           </div>
         </div>
         
-        <div className="border-t border-dark-section-foreground/20 mt-8 pt-8 text-center text-dark-section-foreground/60 text-sm font-body">
+        <div className="border-t border-dark-section-foreground/20 mt-8 pt-8 text-center text-dark-section-foreground/60 text-sm font-body space-y-2">
+          <div className="flex justify-center gap-4">
+            <Link to="/privacy-policy" className="hover:text-accent transition-colors">Privacy Policy</Link>
+            <span>•</span>
+            <Link to="/terms-of-service" className="hover:text-accent transition-colors">Terms of Service</Link>
+          </div>
           <p>&copy; {new Date().getFullYear()} CoachLyman.com. All rights reserved.</p>
         </div>
       </div>

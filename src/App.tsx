@@ -14,6 +14,8 @@ import Blog from "./pages/Blog";
 import FAQ from "./pages/FAQ";
 import Quizzes from "./pages/Quizzes";
 import NotFound from "./pages/NotFound";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
@@ -35,6 +37,8 @@ const App = () => (
               <Route path="/blog" element={<Blog />} />
               <Route path="/faqs" element={<FAQ />} />
               <Route path="/quizzes" element={<Quizzes />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/terms-of-service" element={<TermsOfService />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
