@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 const AdminDashboard = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const { checking, isAdmin } = useRequireAdmin();
   const [loading, setLoading] = useState(true);
   const [contentItems, setContentItems] = useState<any[]>([]);
   const [scriptures, setScriptures] = useState<any[]>([]);
@@ -98,6 +100,14 @@ const AdminDashboard = () => {
       fetchAll();
     }
   };
+
+  if (checking || !isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
