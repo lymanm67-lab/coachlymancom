@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText } from "lucide-react";
+import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings } from "lucide-react";
 import logo from "@/assets/coachlyman-logo.png";
 import {
   Sidebar,
@@ -23,6 +23,12 @@ const mainNav = [
   { title: "FAQs", url: "/faqs", icon: HelpCircle },
 ];
 
+const workerNav = [
+  { title: "AI Workers", url: "/ai-workers", icon: Bot },
+  { title: "Plans & Streaks", url: "/plans", icon: Target },
+  { title: "History", url: "/history", icon: Clock },
+];
+
 const resourceNav = [
   { title: "Blog", url: "/blog", icon: Mic },
   { title: "Books", url: "/sacred-not-sinful", icon: BookOpen },
@@ -31,6 +37,10 @@ const resourceNav = [
 
 const externalNav = [
   { title: "Coaching", url: "https://www.focuseddriven.com", icon: Users },
+];
+
+const adminNav = [
+  { title: "Admin Dashboard", url: "/admin", icon: Settings },
 ];
 
 const socialLinks = [
@@ -45,7 +55,7 @@ export function AppSidebar() {
   const location = useLocation();
   const currentPath = location.pathname;
 
-  const isActive = (path: string) => currentPath === path;
+  const isActive = (path: string) => currentPath === path || (path !== "/" && currentPath.startsWith(path));
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -61,6 +71,26 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNav.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
+                    <Link to={item.url}>
+                      <item.icon className="shrink-0" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+
+        <SidebarGroup>
+          <SidebarGroupLabel>AI Coaching</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {workerNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
                     <Link to={item.url}>
@@ -109,6 +139,26 @@ export function AppSidebar() {
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator />
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Admin</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {adminNav.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
+                    <Link to={item.url}>
+                      <item.icon className="shrink-0" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

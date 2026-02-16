@@ -1,0 +1,254 @@
+import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Loader2, Plus, BookOpen, AlertTriangle, BarChart3, FileText } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import Header from "@/components/Header";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+const AdminDashboard = () => {
+  const { toast } = useToast();
+  const isMobile = useIsMobile();
+  const [loading, setLoading] = useState(true);
+  const [contentItems, setContentItems] = useState<any[]>([]);
+  const [scriptures, setScriptures] = useState<any[]>([]);
+  const [escalations, setEscalations] = useState<any[]>([]);
+  const [stats, setStats] = useState({ totalRuns: 0, completedRuns: 0, escalationCount: 0 });
+
+  // New content form
+  const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
+  const [newScripture, setNewScripture] = useState({ book: "", chapter: "", verse_start: "", verse_end: "", translation: "NIV", exact_text: "", citation: "" });
+
+  useEffect(() => {
+    fetchAll();
+  }, []);
+
+  const fetchAll = async () => {
+    const [contentRes, scriptureRes, escalationRes, runsRes] = await Promise.all([
+      supabase.from("content_items").select("*").order("created_at", { ascending: false }).limit(50),
+      supabase.from("scripture_references").select("*").order("created_at", { ascending: false }).limit(50),
+      supabase.from("escalations").select("*, worker_runs(*, workers(name))").order("created_at", { ascending: false }).limit(50),
+      supabase.from("worker_runs").select("id, status"),
+    ]);
+
+    setContentItems(contentRes.data || []);
+    setScriptures(scriptureRes.data || []);
+    setEscalations(escalationRes.data || []);
+
+    const runs = runsRes.data || [];
+    setStats({
+      totalRuns: runs.length,
+      completedRuns: runs.filter((r: any) => r.status === "completed").length,
+      escalationCount: (escalationRes.data || []).filter((e: any) => e.status === "open").length,
+    });
+
+    setLoading(false);
+  };
+
+  const addContent = async () => {
+    if (!newContent.title) return;
+    const { error } = await supabase.from("content_items").insert({
+      title: newContent.title,
+      type: newContent.type,
+      description: newContent.description,
+      tier: newContent.tier,
+    });
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Content added!" });
+      setNewContent({ title: "", type: "framework", description: "", tier: 1 });
+      fetchAll();
+    }
+  };
+
+  const addScripture = async () => {
+    if (!newScripture.exact_text || !newScripture.citation) return;
+    const { error } = await supabase.from("scripture_references").insert({
+      book: newScripture.book,
+      chapter: parseInt(newScripture.chapter) || 1,
+      verse_start: parseInt(newScripture.verse_start) || 1,
+      verse_end: newScripture.verse_end ? parseInt(newScripture.verse_end) : null,
+      translation: newScripture.translation,
+      exact_text: newScripture.exact_text,
+      citation: newScripture.citation,
+    });
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Scripture reference added!" });
+      setNewScripture({ book: "", chapter: "", verse_start: "", verse_end: "", translation: "NIV", exact_text: "", citation: "" });
+      fetchAll();
+    }
+  };
+
+  const resolveEscalation = async (id: string) => {
+    const { error } = await supabase.from("escalations").update({
+      status: "resolved",
+      resolved_at: new Date().toISOString(),
+    }).eq("id", id);
+    if (!error) {
+      toast({ title: "Escalation resolved" });
+      fetchAll();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Helmet><title>Admin Dashboard | CoachLyman</title></Helmet>
+      {isMobile && <Header />}
+
+      <div className="max-w-5xl mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
+
+        {loading ? (
+          <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>
+        ) : (
+          <>
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-4 mb-8">
+              <Card>
+                <CardContent className="pt-6 text-center">
+                  <p className="text-3xl font-bold">{stats.totalRuns}</p>
+                  <p className="text-sm text-muted-foreground">Total Runs</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6 text-center">
+                  <p className="text-3xl font-bold">{stats.completedRuns}</p>
+                  <p className="text-sm text-muted-foreground">Completed</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6 text-center">
+                  <p className="text-3xl font-bold text-destructive">{stats.escalationCount}</p>
+                  <p className="text-sm text-muted-foreground">Open Escalations</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Tabs defaultValue="content">
+              <TabsList className="mb-4">
+                <TabsTrigger value="content"><FileText className="w-4 h-4 mr-1" /> Content</TabsTrigger>
+                <TabsTrigger value="scripture"><BookOpen className="w-4 h-4 mr-1" /> Scripture</TabsTrigger>
+                <TabsTrigger value="escalations"><AlertTriangle className="w-4 h-4 mr-1" /> Escalations</TabsTrigger>
+              </TabsList>
+
+              {/* Content Tab */}
+              <TabsContent value="content">
+                <Card className="mb-6">
+                  <CardHeader><CardTitle className="text-base">Add Content Item</CardTitle></CardHeader>
+                  <CardContent className="space-y-3">
+                    <Input value={newContent.title} onChange={(e) => setNewContent({ ...newContent, title: e.target.value })} placeholder="Title" />
+                    <div className="flex gap-2">
+                      <select
+                        className="border rounded px-3 py-2 text-sm bg-background"
+                        value={newContent.type}
+                        onChange={(e) => setNewContent({ ...newContent, type: e.target.value })}
+                      >
+                        {["framework", "script", "lesson", "devotional", "objection_card", "checklist", "template", "prayer"].map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                      <select
+                        className="border rounded px-3 py-2 text-sm bg-background"
+                        value={newContent.tier}
+                        onChange={(e) => setNewContent({ ...newContent, tier: parseInt(e.target.value) })}
+                      >
+                        {[1, 2, 3, 4].map((t) => <option key={t} value={t}>Tier {t}</option>)}
+                      </select>
+                    </div>
+                    <Textarea value={newContent.description} onChange={(e) => setNewContent({ ...newContent, description: e.target.value })} placeholder="Description" rows={2} />
+                    <Button onClick={addContent}><Plus className="w-4 h-4 mr-1" /> Add</Button>
+                  </CardContent>
+                </Card>
+
+                <div className="space-y-2">
+                  {contentItems.map((item) => (
+                    <Card key={item.id}>
+                      <CardContent className="flex items-center justify-between py-3">
+                        <div>
+                          <p className="font-medium">{item.title}</p>
+                          <p className="text-xs text-muted-foreground">{item.type} · Tier {item.tier}</p>
+                        </div>
+                        <Badge variant="outline">{item.type}</Badge>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </TabsContent>
+
+              {/* Scripture Tab */}
+              <TabsContent value="scripture">
+                <Card className="mb-6">
+                  <CardHeader><CardTitle className="text-base">Add Scripture Reference</CardTitle></CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input value={newScripture.book} onChange={(e) => setNewScripture({ ...newScripture, book: e.target.value })} placeholder="Book (e.g., Proverbs)" />
+                      <Input value={newScripture.translation} onChange={(e) => setNewScripture({ ...newScripture, translation: e.target.value })} placeholder="Translation (NIV)" />
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <Input value={newScripture.chapter} onChange={(e) => setNewScripture({ ...newScripture, chapter: e.target.value })} placeholder="Chapter" type="number" />
+                      <Input value={newScripture.verse_start} onChange={(e) => setNewScripture({ ...newScripture, verse_start: e.target.value })} placeholder="Verse start" type="number" />
+                      <Input value={newScripture.verse_end} onChange={(e) => setNewScripture({ ...newScripture, verse_end: e.target.value })} placeholder="Verse end (opt)" type="number" />
+                    </div>
+                    <Input value={newScripture.citation} onChange={(e) => setNewScripture({ ...newScripture, citation: e.target.value })} placeholder="Citation (e.g., Proverbs 3:5-6)" />
+                    <Textarea value={newScripture.exact_text} onChange={(e) => setNewScripture({ ...newScripture, exact_text: e.target.value })} placeholder="Exact scripture text" rows={3} />
+                    <Button onClick={addScripture}><Plus className="w-4 h-4 mr-1" /> Add Scripture</Button>
+                  </CardContent>
+                </Card>
+
+                <div className="space-y-2">
+                  {scriptures.map((s) => (
+                    <Card key={s.id}>
+                      <CardContent className="py-3">
+                        <p className="font-medium text-sm">{s.citation} ({s.translation})</p>
+                        <p className="text-sm text-muted-foreground italic">"{s.exact_text}"</p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </TabsContent>
+
+              {/* Escalations Tab */}
+              <TabsContent value="escalations">
+                {escalations.length === 0 ? (
+                  <p className="text-muted-foreground">No escalations.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {escalations.map((e) => (
+                      <Card key={e.id} className={e.status === "open" ? "border-destructive/50" : ""}>
+                        <CardContent className="flex items-center justify-between py-4">
+                          <div>
+                            <p className="font-medium">{e.reason}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {e.worker_runs?.workers?.name || "Unknown worker"} · {new Date(e.created_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge variant={e.status === "open" ? "destructive" : "secondary"}>{e.status}</Badge>
+                            {e.status === "open" && (
+                              <Button size="sm" variant="outline" onClick={() => resolveEscalation(e.id)}>Resolve</Button>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;

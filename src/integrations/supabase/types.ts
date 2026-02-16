@@ -58,6 +58,30 @@ export type Database = {
           },
         ]
       }
+      audit_log: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          metadata_json: Json | null
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata_json?: Json | null
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata_json?: Json | null
+        }
+        Relationships: []
+      }
       blog_posts: {
         Row: {
           auto_publish: boolean
@@ -133,6 +157,86 @@ export type Database = {
         }
         Relationships: []
       }
+      content_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          tags: string[] | null
+          tier: number
+          title: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          tags?: string[] | null
+          tier?: number
+          title: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          tags?: string[] | null
+          tier?: number
+          title?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      content_versions: {
+        Row: {
+          approved_by: string | null
+          body: Json
+          content_item_id: string
+          created_at: string
+          effective_date: string | null
+          id: string
+          status: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          approved_by?: string | null
+          body?: Json
+          content_item_id: string
+          created_at?: string
+          effective_date?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approved_by?: string | null
+          body?: Json
+          content_item_id?: string
+          created_at?: string
+          effective_date?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_versions_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_subscribers: {
         Row: {
           created_at: string
@@ -157,15 +261,393 @@ export type Database = {
         }
         Relationships: []
       }
+      escalations: {
+        Row: {
+          coach_notes: string | null
+          created_at: string
+          id: string
+          reason: string
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+          worker_run_id: string | null
+        }
+        Insert: {
+          coach_notes?: string | null
+          created_at?: string
+          id?: string
+          reason: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          worker_run_id?: string | null
+        }
+        Update: {
+          coach_notes?: string | null
+          created_at?: string
+          id?: string
+          reason?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          worker_run_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "escalations_worker_run_id_fkey"
+            columns: ["worker_run_id"]
+            isOneToOne: false
+            referencedRelation: "worker_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      output_citations: {
+        Row: {
+          content_version_id: string | null
+          created_at: string
+          excerpt_pointer: string | null
+          field_name: string
+          id: string
+          scripture_reference_id: string | null
+          worker_output_id: string
+        }
+        Insert: {
+          content_version_id?: string | null
+          created_at?: string
+          excerpt_pointer?: string | null
+          field_name: string
+          id?: string
+          scripture_reference_id?: string | null
+          worker_output_id: string
+        }
+        Update: {
+          content_version_id?: string | null
+          created_at?: string
+          excerpt_pointer?: string | null
+          field_name?: string
+          id?: string
+          scripture_reference_id?: string | null
+          worker_output_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "output_citations_content_version_id_fkey"
+            columns: ["content_version_id"]
+            isOneToOne: false
+            referencedRelation: "content_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "output_citations_scripture_reference_id_fkey"
+            columns: ["scripture_reference_id"]
+            isOneToOne: false
+            referencedRelation: "scripture_references"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "output_citations_worker_output_id_fkey"
+            columns: ["worker_output_id"]
+            isOneToOne: false
+            referencedRelation: "worker_outputs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          created_at: string
+          goals: string[] | null
+          habits_json: Json | null
+          id: string
+          review_json: Json | null
+          status: string
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          goals?: string[] | null
+          habits_json?: Json | null
+          id?: string
+          review_json?: Json | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          goals?: string[] | null
+          habits_json?: Json | null
+          id?: string
+          review_json?: Json | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
+      scripture_references: {
+        Row: {
+          book: string
+          chapter: number
+          citation: string
+          content_version_id: string | null
+          created_at: string
+          exact_text: string
+          id: string
+          translation: string
+          verse_end: number | null
+          verse_start: number
+        }
+        Insert: {
+          book: string
+          chapter: number
+          citation: string
+          content_version_id?: string | null
+          created_at?: string
+          exact_text: string
+          id?: string
+          translation?: string
+          verse_end?: number | null
+          verse_start: number
+        }
+        Update: {
+          book?: string
+          chapter?: number
+          citation?: string
+          content_version_id?: string | null
+          created_at?: string
+          exact_text?: string
+          id?: string
+          translation?: string
+          verse_end?: number | null
+          verse_start?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scripture_references_content_version_id_fkey"
+            columns: ["content_version_id"]
+            isOneToOne: false
+            referencedRelation: "content_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      streaks: {
+        Row: {
+          best_count: number
+          created_at: string
+          current_count: number
+          habit_key: string
+          id: string
+          last_checkin: string | null
+          user_id: string
+        }
+        Insert: {
+          best_count?: number
+          created_at?: string
+          current_count?: number
+          habit_key: string
+          id?: string
+          last_checkin?: string | null
+          user_id: string
+        }
+        Update: {
+          best_count?: number
+          created_at?: string
+          current_count?: number
+          habit_key?: string
+          id?: string
+          last_checkin?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_preferences: {
+        Row: {
+          created_at: string
+          faith_mode: boolean
+          goals: string[] | null
+          id: string
+          notification_settings: Json | null
+          time_zone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          faith_mode?: boolean
+          goals?: string[] | null
+          id?: string
+          notification_settings?: Json | null
+          time_zone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          faith_mode?: boolean
+          goals?: string[] | null
+          id?: string
+          notification_settings?: Json | null
+          time_zone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      worker_outputs: {
+        Row: {
+          created_at: string
+          fields_json: Json
+          id: string
+          saved: boolean
+          worker_run_id: string
+        }
+        Insert: {
+          created_at?: string
+          fields_json?: Json
+          id?: string
+          saved?: boolean
+          worker_run_id: string
+        }
+        Update: {
+          created_at?: string
+          fields_json?: Json
+          id?: string
+          saved?: boolean
+          worker_run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_outputs_worker_run_id_fkey"
+            columns: ["worker_run_id"]
+            isOneToOne: false
+            referencedRelation: "worker_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      worker_runs: {
+        Row: {
+          completed_at: string | null
+          confidence: number | null
+          created_at: string
+          id: string
+          inputs: Json | null
+          status: string
+          trigger: string
+          user_id: string
+          worker_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          inputs?: Json | null
+          status?: string
+          trigger?: string
+          user_id: string
+          worker_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          inputs?: Json | null
+          status?: string
+          trigger?: string
+          user_id?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_runs_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workers: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+          slug: string
+          template_json: Json
+          thresholds: Json | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          slug: string
+          template_json?: Json
+          thresholds?: Json | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          template_json?: Json
+          thresholds?: Json | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "coach" | "client"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -292,6 +774,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "coach", "client"],
+    },
   },
 } as const

@@ -19,6 +19,11 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import FreeGuide from "./pages/FreeGuide";
 import ContentAdmin from "./pages/ContentAdmin";
+import AIWorkers from "./pages/AIWorkers";
+import WorkerPage from "./pages/WorkerPage";
+import PlansStreaks from "./pages/PlansStreaks";
+import WorkerHistory from "./pages/WorkerHistory";
+import AdminDashboard from "./pages/AdminDashboard";
 import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
@@ -45,6 +50,11 @@ const App = () => (
               <Route path="/terms-of-service" element={<TermsOfService />} />
               <Route path="/free-guide" element={<FreeGuide />} />
               <Route path="/content-admin" element={<ContentAdmin />} />
+              <Route path="/ai-workers" element={<AIWorkers />} />
+              <Route path="/ai-workers/:slug" element={<WorkerPage />} />
+              <Route path="/plans" element={<PlansStreaks />} />
+              <Route path="/history" element={<WorkerHistory />} />
+              <Route path="/admin" element={<AdminDashboard />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
