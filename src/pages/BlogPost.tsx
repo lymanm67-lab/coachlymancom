@@ -56,8 +56,8 @@ const BlogPost = () => {
   // Parse inline markdown (bold, links) within a text string
   const parseInline = (text: string, keyPrefix: string) => {
     const parts: React.ReactNode[] = [];
-    // Match markdown links [text](url) and bold **text**
-    const regex = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
+    // Match markdown links [text](url), bold with links **[text](url)**, and bold **text**
+    const regex = /\*\*\[([^\]]+)\]\(([^)]+)\)\*\*|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
     let lastIndex = 0;
     let match;
     let partIndex = 0;
@@ -67,21 +67,36 @@ const BlogPost = () => {
         parts.push(text.slice(lastIndex, match.index));
       }
       if (match[1] && match[2]) {
-        // Link
+        // Bold link **[text](url)**
         const isExternal = match[2].startsWith("http");
         parts.push(
           <a
             key={`${keyPrefix}-${partIndex++}`}
             href={match[2]}
-            className="text-primary hover:underline font-medium"
+            className="text-primary hover:underline font-bold"
             {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             {match[1]}
           </a>
         );
-      } else if (match[3]) {
-        // Bold
-        parts.push(<strong key={`${keyPrefix}-${partIndex++}`}>{match[3]}</strong>);
+      } else if (match[3] && match[4]) {
+        // Regular link [text](url)
+        const isExternal = match[4].startsWith("http");
+        parts.push(
+          <a
+            key={`${keyPrefix}-${partIndex++}`}
+            href={match[4]}
+            className="text-primary hover:underline font-medium"
+            {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {match[3]}
+          </a>
+        );
+      } else if (match[5]) {
+        // Bold **text** - recursively parse for links inside
+        const boldContent = match[5];
+        const innerParts = parseInline(boldContent, `${keyPrefix}-b${partIndex}`);
+        parts.push(<strong key={`${keyPrefix}-${partIndex++}`}>{innerParts}</strong>);
       }
       lastIndex = match.index + match[0].length;
     }
