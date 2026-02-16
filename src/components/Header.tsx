@@ -9,7 +9,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
-import { Menu, Calendar, Linkedin, Youtube, Instagram } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast } from "lucide-react";
 import { Link } from "react-router-dom";
 import logo from "@/assets/coachlyman-logo.png";
 
@@ -93,6 +93,12 @@ const Header = () => {
               </NavigationMenuItem>
 
               <NavigationMenuItem>
+                <Link to="/faqs" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
+                  FAQs
+                </Link>
+              </NavigationMenuItem>
+
+              <NavigationMenuItem>
                 <Link to="/#about" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
                   About Dr. Lyman
                 </Link>
@@ -108,8 +114,14 @@ const Header = () => {
               <a href="https://www.instagram.com/coachlyman" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors">
                 <Instagram className="w-5 h-5" />
               </a>
+              <a href="https://x.com/Lymanmontgomery" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              </a>
               <a href="https://www.youtube.com/@coachlyman" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors">
                 <Youtube className="w-5 h-5" />
+              </a>
+              <a href="#" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors" title="Podcast">
+                <Podcast className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -150,6 +162,11 @@ const Header = () => {
                       </a>
                     </li>
                     <li>
+                      <Link to="/faqs" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                        FAQs
+                      </Link>
+                    </li>
+                    <li>
                       <a href="#training" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
                         Speaking and Media
                       </a>
@@ -188,8 +205,14 @@ const Header = () => {
                     <a href="https://www.instagram.com/coachlyman" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent transition-colors">
                       <Instagram className="w-5 h-5" />
                     </a>
+                    <a href="https://x.com/Lymanmontgomery" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent transition-colors">
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    </a>
                     <a href="https://www.youtube.com/@coachlyman" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent transition-colors">
                       <Youtube className="w-5 h-5" />
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent transition-colors" title="Podcast">
+                      <Podcast className="w-5 h-5" />
                     </a>
                   </div>
                 </div>
