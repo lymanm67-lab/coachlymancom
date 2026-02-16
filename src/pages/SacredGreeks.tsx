@@ -64,10 +64,12 @@ const SacredGreeks = () => {
               and practical tools to align faith and Greek life.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
+              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground w-full">
                 <Calendar className="w-5 h-5 mr-2" />
                 Schedule Consultation
               </Button>
+              </a>
               <a href="https://www.sacredgreeks.com" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" variant="outline" className="w-full">
                   Visit SacredGreeks.com
@@ -180,10 +182,12 @@ const SacredGreeks = () => {
           <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
             Join the movement proving that faith and culture can coexist with integrity.
           </p>
-          <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
-            <Calendar className="w-5 h-5 mr-2" />
-            Talk to Dr. Lyman
-          </Button>
+          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+            <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
+              <Calendar className="w-5 h-5 mr-2" />
+              Talk to Dr. Lyman
+            </Button>
+          </a>
         </div>
       </section>
 
