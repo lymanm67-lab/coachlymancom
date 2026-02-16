@@ -1,6 +1,8 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Services from "@/components/Services";
+import Ecosystem from "@/components/Ecosystem";
+import Pathways from "@/components/Pathways";
+import BridgeStatement from "@/components/BridgeStatement";
 import About from "@/components/About";
 import Speaking from "@/components/Speaking";
 import Testimonials from "@/components/Testimonials";
@@ -13,7 +15,9 @@ const Index = () => {
     <div className="min-h-screen">
       <Header />
       <Hero />
-      <Services />
+      <Ecosystem />
+      <Pathways />
+      <BridgeStatement />
       <About />
       <Speaking />
       <Testimonials />
