@@ -152,7 +152,7 @@ const Quizzes = () => {
       </Helmet>
       <Header />
 
-      <section className="pt-28 pb-20 min-h-[80vh] flex items-center">
+      <section className="pt-24 lg:pt-8 pb-20 min-h-[80vh] flex items-center">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto">
 

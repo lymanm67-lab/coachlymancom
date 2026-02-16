@@ -46,7 +46,7 @@ const SacredGreeks = () => {
       <EcosystemBanner currentPage="sacred-greeks" />
       
       {/* Hero Section */}
-      <section className="pt-24 pb-20 bg-gradient-to-br from-primary/10 to-background">
+      <section className="pt-24 lg:pt-8 pb-20 bg-gradient-to-br from-primary/10 to-background">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-secondary to-secondary/70 flex items-center justify-center mx-auto mb-6">

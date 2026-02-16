@@ -5,7 +5,7 @@ import heroImage from "@/assets/hero-background.jpg";
 
 const Hero = () => {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0">
       <div className="absolute inset-0">
         <img 
           src={heroImage} 

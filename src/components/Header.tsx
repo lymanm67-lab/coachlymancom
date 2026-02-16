@@ -1,14 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
 import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast } from "lucide-react";
 import { Link } from "react-router-dom";
 import logo from "@/assets/coachlyman-logo.png";
@@ -27,115 +19,17 @@ const Header = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border lg:hidden">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="CoachLyman.com" className="h-12 w-auto" />
+            <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" />
           </Link>
-          
-          {/* Desktop Navigation */}
-          <NavigationMenu className="hidden lg:flex">
-            <NavigationMenuList className="gap-1">
-              <NavigationMenuItem>
-                <Link to="/" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
-                  Home
-                </Link>
-              </NavigationMenuItem>
-              
-              <NavigationMenuItem>
-                <Link to="/sacred-greeks" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
-                  Sacred Greeks
-                </Link>
-              </NavigationMenuItem>
 
-              <NavigationMenuItem>
-                <Link to="/focused-driven-compliance" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
-                  FocusOS and Compliance
-                </Link>
-              </NavigationMenuItem>
-
-              <NavigationMenuItem>
-                <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
-                  Coaching
-                </a>
-              </NavigationMenuItem>
-
-              <NavigationMenuItem>
-                <NavigationMenuTrigger className="bg-transparent hover:bg-transparent hover:text-accent data-[state=open]:bg-transparent font-medium">
-                  Speaking and Media
-                </NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="w-[260px] p-2">
-                    <li>
-                      <NavigationMenuLink asChild>
-                        <a href="#training" className="block px-4 py-3 text-sm hover:bg-muted rounded-md transition-colors">
-                          Speaking and Workshops
-                        </a>
-                      </NavigationMenuLink>
-                    </li>
-                    <li>
-                      <NavigationMenuLink asChild>
-                        <Link to="/blog" className="block px-4 py-3 text-sm hover:bg-muted rounded-md transition-colors">
-                          Blog
-                        </Link>
-                      </NavigationMenuLink>
-                    </li>
-                    <li>
-                      <NavigationMenuLink asChild>
-                        <Link to="/sacred-not-sinful" className="block px-4 py-3 text-sm hover:bg-muted rounded-md transition-colors">
-                          Books
-                        </Link>
-                      </NavigationMenuLink>
-                    </li>
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-
-              <NavigationMenuItem>
-                <Link to="/faqs" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
-                  FAQs
-                </Link>
-              </NavigationMenuItem>
-
-              <NavigationMenuItem>
-                <Link to="/quizzes" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
-                  Quizzes
-                </Link>
-              </NavigationMenuItem>
-
-              <NavigationMenuItem>
-                <Link to="/#about" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
-                  About Dr. Lyman
-                </Link>
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
-          
-          <div className="hidden lg:flex items-center gap-4">
-            <div className="flex items-center gap-3">
-              <a href="https://www.linkedin.com/in/coachlyman" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors">
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a href="https://www.instagram.com/coachlyman" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors">
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a href="https://x.com/Lymanmontgomery" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              </a>
-              <a href="https://www.youtube.com/@coachlyman" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors">
-                <Youtube className="w-5 h-5" />
-              </a>
-              <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer" className="text-foreground/70 hover:text-accent transition-colors" title="Podcast">
-                <Podcast className="w-5 h-5" />
-              </a>
-            </div>
-          </div>
-          
           {/* Mobile Navigation */}
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden">
+              <Button variant="ghost" size="icon">
                 <Menu className="w-6 h-6" />
               </Button>
             </SheetTrigger>
