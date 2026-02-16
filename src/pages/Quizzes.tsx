@@ -1,61 +1,66 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowRight, RotateCcw, Heart, Target, Shield, Calendar } from "lucide-react";
+import { ArrowRight, ArrowLeft, RotateCcw, Heart, Target, Shield, Calendar, CheckCircle2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useIsMobile } from "@/hooks/use-mobile";
+import Header from "@/components/Header";
 
 interface Question {
   text: string;
-  options: { label: string; scores: { greeks: number; coaching: number; compliance: number } }[];
+  subtitle: string;
+  options: { label: string; description: string; scores: { greeks: number; coaching: number; compliance: number } }[];
 }
 
 const questions: Question[] = [
   {
     text: "What is your biggest challenge right now?",
+    subtitle: "This helps us understand where you need the most support.",
     options: [
-      { label: "Feeling torn between my faith and my cultural identity", scores: { greeks: 3, coaching: 0, compliance: 0 } },
-      { label: "Lacking focus, clarity, or direction in my life and leadership", scores: { greeks: 0, coaching: 3, compliance: 0 } },
-      { label: "Keeping my agency compliant and scaling sustainably", scores: { greeks: 0, coaching: 0, compliance: 3 } },
-      { label: "All of the above — I need help on multiple fronts", scores: { greeks: 1, coaching: 1, compliance: 1 } },
+      { label: "Faith & Identity", description: "Feeling torn between my faith and my cultural identity", scores: { greeks: 3, coaching: 0, compliance: 0 } },
+      { label: "Focus & Direction", description: "Lacking focus, clarity, or direction in my life and leadership", scores: { greeks: 0, coaching: 3, compliance: 0 } },
+      { label: "Business Compliance", description: "Keeping my agency compliant and scaling sustainably", scores: { greeks: 0, coaching: 0, compliance: 3 } },
+      { label: "All of the Above", description: "I need help on multiple fronts", scores: { greeks: 1, coaching: 1, compliance: 1 } },
     ],
   },
   {
     text: "Which best describes your professional role?",
+    subtitle: "We'll tailor recommendations to your career stage.",
     options: [
-      { label: "Ministry leader, chaplain, or faith community organizer", scores: { greeks: 3, coaching: 1, compliance: 0 } },
-      { label: "Executive, entrepreneur, or high-capacity professional", scores: { greeks: 0, coaching: 3, compliance: 1 } },
-      { label: "DODD or HCBS agency owner or operator", scores: { greeks: 0, coaching: 1, compliance: 3 } },
-      { label: "Student, emerging leader, or career changer", scores: { greeks: 1, coaching: 2, compliance: 0 } },
+      { label: "Ministry Leader", description: "Ministry leader, chaplain, or faith community organizer", scores: { greeks: 3, coaching: 1, compliance: 0 } },
+      { label: "Executive / Entrepreneur", description: "Executive, entrepreneur, or high-capacity professional", scores: { greeks: 0, coaching: 3, compliance: 1 } },
+      { label: "Agency Owner", description: "DODD or HCBS agency owner or operator", scores: { greeks: 0, coaching: 1, compliance: 3 } },
+      { label: "Emerging Leader", description: "Student, emerging leader, or career changer", scores: { greeks: 1, coaching: 2, compliance: 0 } },
     ],
   },
   {
     text: "What kind of support would help you most?",
+    subtitle: "Choose the option that resonates most strongly.",
     options: [
-      { label: "Biblical teaching and a community that understands my journey", scores: { greeks: 3, coaching: 0, compliance: 0 } },
-      { label: "A personal coach to help me build discipline and follow through", scores: { greeks: 0, coaching: 3, compliance: 0 } },
-      { label: "Systems, frameworks, and audit preparation for my business", scores: { greeks: 0, coaching: 0, compliance: 3 } },
-      { label: "A mix of personal development and operational guidance", scores: { greeks: 0, coaching: 2, compliance: 2 } },
+      { label: "Community & Teaching", description: "Biblical teaching and a community that understands my journey", scores: { greeks: 3, coaching: 0, compliance: 0 } },
+      { label: "Personal Coaching", description: "A personal coach to help me build discipline and follow through", scores: { greeks: 0, coaching: 3, compliance: 0 } },
+      { label: "Systems & Frameworks", description: "Systems, frameworks, and audit preparation for my business", scores: { greeks: 0, coaching: 0, compliance: 3 } },
+      { label: "Blended Approach", description: "A mix of personal development and operational guidance", scores: { greeks: 0, coaching: 2, compliance: 2 } },
     ],
   },
   {
-    text: "Are you a member of a Black Greek Letter Organization (BGLO)?",
+    text: "Are you a member of a Black Greek Letter Organization?",
+    subtitle: "This helps us personalize your faith integration pathway.",
     options: [
-      { label: "Yes, and faith integration matters deeply to me", scores: { greeks: 3, coaching: 0, compliance: 0 } },
-      { label: "Yes, but my main focus is leadership or business growth", scores: { greeks: 1, coaching: 2, compliance: 1 } },
-      { label: "No, but I am interested in faith and identity topics", scores: { greeks: 1, coaching: 1, compliance: 0 } },
-      { label: "No, my focus is business operations and compliance", scores: { greeks: 0, coaching: 0, compliance: 3 } },
+      { label: "Yes — Faith Matters", description: "Yes, and faith integration matters deeply to me", scores: { greeks: 3, coaching: 0, compliance: 0 } },
+      { label: "Yes — Business Focused", description: "Yes, but my main focus is leadership or business growth", scores: { greeks: 1, coaching: 2, compliance: 1 } },
+      { label: "No — Faith Curious", description: "No, but I am interested in faith and identity topics", scores: { greeks: 1, coaching: 1, compliance: 0 } },
+      { label: "No — Business Focused", description: "No, my focus is business operations and compliance", scores: { greeks: 0, coaching: 0, compliance: 3 } },
     ],
   },
   {
-    text: "What does success look like for you in the next 12 months?",
+    text: "What does success look like in the next 12 months?",
+    subtitle: "Your answer shapes our final recommendation.",
     options: [
-      { label: "Living fully aligned with my faith and values without compromise", scores: { greeks: 3, coaching: 1, compliance: 0 } },
-      { label: "Having crystal clear priorities and unstoppable momentum", scores: { greeks: 0, coaching: 3, compliance: 0 } },
-      { label: "Passing every audit and growing my agency with confidence", scores: { greeks: 0, coaching: 0, compliance: 3 } },
-      { label: "Leading with peace, purpose, and a sustainable plan", scores: { greeks: 1, coaching: 1, compliance: 1 } },
+      { label: "Values Alignment", description: "Living fully aligned with my faith and values without compromise", scores: { greeks: 3, coaching: 1, compliance: 0 } },
+      { label: "Unstoppable Momentum", description: "Having crystal clear priorities and unstoppable momentum", scores: { greeks: 0, coaching: 3, compliance: 0 } },
+      { label: "Audit-Ready Growth", description: "Passing every audit and growing my agency with confidence", scores: { greeks: 0, coaching: 0, compliance: 3 } },
+      { label: "Peace & Purpose", description: "Leading with peace, purpose, and a sustainable plan", scores: { greeks: 1, coaching: 1, compliance: 1 } },
     ],
   },
 ];
@@ -67,7 +72,7 @@ const pathways = {
     description: "You are searching for clarity at the intersection of faith, culture, and calling. Sacred Greeks will help you reconcile your identity and walk confidently in your purpose.",
     icon: Heart,
     link: "/sacred-greeks",
-    color: "from-accent to-accent/70",
+    color: "bg-yellow-400",
   },
   coaching: {
     title: "Focused Driven Coaching",
@@ -76,7 +81,7 @@ const pathways = {
     icon: Target,
     link: "https://www.focuseddriven.com",
     external: true,
-    color: "from-secondary to-secondary/70",
+    color: "bg-yellow-400",
   },
   compliance: {
     title: "FocusOS and Compliance",
@@ -84,28 +89,56 @@ const pathways = {
     description: "You need systems, compliance support, and a clear operational framework to protect and scale your agency. FocusOS will help you build with confidence.",
     icon: Shield,
     link: "/focused-driven-compliance",
-    color: "from-primary to-primary/70",
+    color: "bg-yellow-400",
   },
 };
 
 const Quizzes = () => {
+  const isMobile = useIsMobile();
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [scores, setScores] = useState({ greeks: 0, coaching: 0, compliance: 0 });
   const [showResult, setShowResult] = useState(false);
   const [started, setStarted] = useState(false);
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [answers, setAnswers] = useState<number[]>([]);
 
-  const handleAnswer = (optionScores: { greeks: number; coaching: number; compliance: number }) => {
+  const handleSelect = (index: number) => {
+    setSelectedOption(index);
+  };
+
+  const handleContinue = () => {
+    if (selectedOption === null) return;
+    const optionScores = questions[currentQuestion].options[selectedOption].scores;
     const newScores = {
       greeks: scores.greeks + optionScores.greeks,
       coaching: scores.coaching + optionScores.coaching,
       compliance: scores.compliance + optionScores.compliance,
     };
     setScores(newScores);
+    setAnswers([...answers, selectedOption]);
 
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
+      setSelectedOption(null);
     } else {
       setShowResult(true);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentQuestion > 0) {
+      const prevAnswer = answers[answers.length - 1];
+      const prevScores = questions[currentQuestion - 1].options[prevAnswer].scores;
+      setScores({
+        greeks: scores.greeks - prevScores.greeks,
+        coaching: scores.coaching - prevScores.coaching,
+        compliance: scores.compliance - prevScores.compliance,
+      });
+      setAnswers(answers.slice(0, -1));
+      setCurrentQuestion(currentQuestion - 1);
+      setSelectedOption(prevAnswer);
+    } else {
+      setStarted(false);
     }
   };
 
@@ -114,6 +147,8 @@ const Quizzes = () => {
     setScores({ greeks: 0, coaching: 0, compliance: 0 });
     setShowResult(false);
     setStarted(false);
+    setSelectedOption(null);
+    setAnswers([]);
   };
 
   const getResult = () => {
@@ -134,8 +169,10 @@ const Quizzes = () => {
     return remaining[0][1];
   };
 
+  const progressPercent = started ? ((currentQuestion + 1) / questions.length) * 100 : 0;
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[#0a0e27] text-white">
       <Helmet>
         <title>Pathway Quiz | Find Your Leadership Path | Dr. Lyman Montgomery</title>
         <meta name="description" content="Take this short quiz to discover which Focused Driven Leadership pathway is right for you — Sacred Greeks, Coaching, or FocusOS Compliance." />
@@ -145,165 +182,223 @@ const Quizzes = () => {
         <meta property="og:url" content="https://coachlyman.com/quizzes" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Pathway Quiz | Dr. Lyman Montgomery" />
-        <meta name="twitter:description" content="Find your ideal leadership pathway in under 2 minutes." />
-        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       </Helmet>
-      <Header />
+      {isMobile && <Header />}
 
-      <section className="pt-24 lg:pt-8 pb-20 min-h-[80vh] flex items-center">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
-
-            {/* Start Screen */}
-            {!started && !showResult && (
-              <div className="text-center space-y-6">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-accent to-secondary flex items-center justify-center mx-auto">
-                  <Target className="w-10 h-10 text-accent-foreground" />
-                </div>
-                <h1 className="text-4xl md:text-5xl font-bold">
-                  Find Your Pathway
-                </h1>
-                <p className="text-lg text-muted-foreground max-w-lg mx-auto">
-                  Answer 5 quick questions to discover which part of the Focused Driven Leadership Ecosystem is the best fit for where you are right now.
-                </p>
-                <p className="text-sm text-muted-foreground">Takes less than 2 minutes</p>
-                <Button
-                  size="lg"
-                  className="bg-accent hover:bg-accent/90 text-accent-foreground"
-                  onClick={() => setStarted(true)}
-                >
-                  Start the Quiz
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
-              </div>
-            )}
-
-            {/* Questions */}
-            {started && !showResult && (
-              <div className="space-y-8">
-                {/* Progress */}
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm text-muted-foreground">
-                    <span>Question {currentQuestion + 1} of {questions.length}</span>
-                    <span>{Math.round(((currentQuestion + 1) / questions.length) * 100)}%</span>
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-2">
-                    <div
-                      className="bg-accent h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
-                    />
-                  </div>
-                </div>
-
-                <h2 className="text-2xl md:text-3xl font-bold">
-                  {questions[currentQuestion].text}
-                </h2>
-
-                <div className="space-y-3">
-                  {questions[currentQuestion].options.map((option, index) => (
-                    <Card
-                      key={index}
-                      className="cursor-pointer border-2 hover:border-accent/50 hover:shadow-md transition-all"
-                      onClick={() => handleAnswer(option.scores)}
-                    >
-                      <CardContent className="p-4 flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full border-2 border-muted-foreground/30 flex items-center justify-center flex-shrink-0 text-sm font-medium text-muted-foreground">
-                          {String.fromCharCode(65 + index)}
-                        </div>
-                        <span className="font-medium">{option.label}</span>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Results */}
-            {showResult && (() => {
-              const result = getResult();
-              const secondary = getSecondary();
-              const ResultIcon = result.icon;
-              const SecondaryIcon = secondary.icon;
-
-              return (
-                <div className="space-y-8">
-                  <div className="text-center space-y-4">
-                    <p className="text-sm font-medium text-accent uppercase tracking-wider">Your Recommended Pathway</p>
-                    <div className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${result.color} flex items-center justify-center mx-auto`}>
-                      <ResultIcon className="w-10 h-10 text-accent-foreground" />
-                    </div>
-                    <h2 className="text-3xl md:text-4xl font-bold">{result.title}</h2>
-                    <p className="text-lg text-accent font-medium">{result.subtitle}</p>
-                    <p className="text-muted-foreground max-w-lg mx-auto">{result.description}</p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    {"external" in result && result.external ? (
-                      <a href={result.link} target="_blank" rel="noopener noreferrer">
-                        <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground w-full">
-                          Explore {result.title}
-                          <ArrowRight className="w-5 h-5 ml-2" />
-                        </Button>
-                      </a>
-                    ) : (
-                      <Link to={result.link}>
-                        <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground w-full">
-                          Explore {result.title}
-                          <ArrowRight className="w-5 h-5 ml-2" />
-                        </Button>
-                      </Link>
-                    )}
-                    <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-                      <Button size="lg" variant="outline" className="w-full">
-                        <Calendar className="w-5 h-5 mr-2" />
-                        Book a Clarity Call
-                      </Button>
-                    </a>
-                  </div>
-
-                  {/* Secondary recommendation */}
-                  <Card className="border-2 border-dashed">
-                    <CardContent className="p-6 flex flex-col sm:flex-row items-center gap-4">
-                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${secondary.color} flex items-center justify-center flex-shrink-0`}>
-                        <SecondaryIcon className="w-6 h-6 text-accent-foreground" />
-                      </div>
-                      <div className="text-center sm:text-left flex-1">
-                        <p className="text-sm text-muted-foreground">You may also benefit from</p>
-                        <p className="font-bold">{secondary.title}</p>
-                        <p className="text-sm text-muted-foreground">{secondary.subtitle}</p>
-                      </div>
-                      {"external" in secondary && secondary.external ? (
-                        <a href={secondary.link} target="_blank" rel="noopener noreferrer">
-                          <Button variant="ghost" size="sm">
-                            Learn More <ArrowRight className="w-4 h-4 ml-1" />
-                          </Button>
-                        </a>
-                      ) : (
-                        <Link to={secondary.link}>
-                          <Button variant="ghost" size="sm">
-                            Learn More <ArrowRight className="w-4 h-4 ml-1" />
-                          </Button>
-                        </Link>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  <div className="text-center">
-                    <Button variant="ghost" onClick={resetQuiz} className="text-muted-foreground">
-                      <RotateCcw className="w-4 h-4 mr-2" />
-                      Take the Quiz Again
-                    </Button>
-                  </div>
-                </div>
-              );
-            })()}
+      {/* Top bar with progress */}
+      {started && !showResult && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-[#0a0e27]/95 backdrop-blur-sm border-b border-white/10">
+          <div className="h-1 bg-white/10">
+            <div
+              className="h-full bg-yellow-400 transition-all duration-700 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <button onClick={handleBack} className="flex items-center gap-1.5 text-sm text-white/60 hover:text-white transition-colors">
+              <ArrowLeft className="w-4 h-4" /> Back
+            </button>
+            <span className="text-sm text-white/50 font-medium">
+              {currentQuestion + 1} of {questions.length}
+            </span>
+            <button onClick={resetQuiz} className="text-sm text-white/40 hover:text-white/70 transition-colors">
+              Start over
+            </button>
           </div>
         </div>
-      </section>
+      )}
 
-      <Footer />
+      {/* Start Screen */}
+      {!started && !showResult && (
+        <div className="min-h-screen flex items-center justify-center px-4">
+          <div className="max-w-2xl mx-auto text-center space-y-8">
+            <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-sm font-semibold uppercase tracking-wider">
+              <Sparkles className="w-4 h-4" />
+              Find Your Path
+            </div>
+
+            <h1 className="text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight">
+              Where are you in your{" "}
+              <span className="text-yellow-400">leadership journey?</span>
+            </h1>
+
+            <p className="text-lg md:text-xl text-white/60 max-w-xl mx-auto leading-relaxed">
+              Answer 5 quick questions to discover which part of the Focused Driven Leadership Ecosystem is the best fit for where you are right now.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+              <button
+                onClick={() => setStarted(true)}
+                className="group flex items-center gap-3 px-8 py-4 bg-yellow-400 hover:bg-yellow-300 text-[#0a0e27] font-bold text-lg rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_40px_rgba(250,204,21,0.3)]"
+              >
+                Get Started
+                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+              </button>
+              <span className="text-sm text-white/40">Takes less than 2 minutes</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Questions */}
+      {started && !showResult && (
+        <div className="min-h-screen flex items-center justify-center px-4 pt-20 pb-8">
+          <div className="max-w-2xl mx-auto w-full animate-fade-in" key={currentQuestion}>
+            <div className="space-y-8">
+              {/* Question */}
+              <div className="space-y-3">
+                <h2 className="text-3xl md:text-4xl font-bold leading-tight">
+                  {questions[currentQuestion].text}
+                </h2>
+                <p className="text-white/50 text-lg">
+                  {questions[currentQuestion].subtitle}
+                </p>
+              </div>
+
+              {/* Options */}
+              <div className="space-y-3">
+                {questions[currentQuestion].options.map((option, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleSelect(index)}
+                    className={`w-full text-left p-5 rounded-xl border-2 transition-all duration-200 group ${
+                      selectedOption === index
+                        ? "border-yellow-400 bg-yellow-400/10 shadow-[0_0_30px_rgba(250,204,21,0.1)]"
+                        : "border-white/10 bg-white/5 hover:border-white/30 hover:bg-white/10"
+                    }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className={`mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                        selectedOption === index
+                          ? "border-yellow-400 bg-yellow-400"
+                          : "border-white/30"
+                      }`}>
+                        {selectedOption === index && (
+                          <CheckCircle2 className="w-4 h-4 text-[#0a0e27]" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className={`font-semibold text-lg transition-colors ${
+                          selectedOption === index ? "text-yellow-400" : "text-white"
+                        }`}>
+                          {option.label}
+                        </p>
+                        <p className="text-white/50 text-sm mt-1">{option.description}</p>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Continue button */}
+              <div className="pt-4">
+                <button
+                  onClick={handleContinue}
+                  disabled={selectedOption === null}
+                  className={`w-full flex items-center justify-center gap-3 px-8 py-4 font-bold text-lg rounded-xl transition-all duration-300 ${
+                    selectedOption !== null
+                      ? "bg-yellow-400 hover:bg-yellow-300 text-[#0a0e27] hover:scale-[1.01] hover:shadow-[0_0_40px_rgba(250,204,21,0.3)]"
+                      : "bg-white/10 text-white/30 cursor-not-allowed"
+                  }`}
+                >
+                  {currentQuestion === questions.length - 1 ? "See My Results" : "Continue"}
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Results */}
+      {showResult && (() => {
+        const result = getResult();
+        const secondary = getSecondary();
+        const ResultIcon = result.icon;
+        const SecondaryIcon = secondary.icon;
+
+        return (
+          <div className="min-h-screen flex items-center justify-center px-4 py-12">
+            <div className="max-w-2xl mx-auto w-full space-y-10 animate-fade-in">
+              {/* Result header */}
+              <div className="text-center space-y-6">
+                <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-sm font-semibold uppercase tracking-wider">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Your Recommended Pathway
+                </div>
+
+                <div className="w-20 h-20 rounded-2xl bg-yellow-400 flex items-center justify-center mx-auto">
+                  <ResultIcon className="w-10 h-10 text-[#0a0e27]" />
+                </div>
+
+                <h2 className="text-4xl md:text-5xl font-bold">{result.title}</h2>
+                <p className="text-yellow-400 text-xl font-semibold">{result.subtitle}</p>
+                <p className="text-white/60 text-lg max-w-lg mx-auto leading-relaxed">{result.description}</p>
+              </div>
+
+              {/* CTAs */}
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                {"external" in result && result.external ? (
+                  <a href={result.link} target="_blank" rel="noopener noreferrer">
+                    <button className="w-full flex items-center justify-center gap-2 px-8 py-4 bg-yellow-400 hover:bg-yellow-300 text-[#0a0e27] font-bold text-lg rounded-xl transition-all hover:scale-[1.02] hover:shadow-[0_0_40px_rgba(250,204,21,0.3)]">
+                      Explore {result.title}
+                      <ArrowRight className="w-5 h-5" />
+                    </button>
+                  </a>
+                ) : (
+                  <Link to={result.link}>
+                    <button className="w-full flex items-center justify-center gap-2 px-8 py-4 bg-yellow-400 hover:bg-yellow-300 text-[#0a0e27] font-bold text-lg rounded-xl transition-all hover:scale-[1.02] hover:shadow-[0_0_40px_rgba(250,204,21,0.3)]">
+                      Explore {result.title}
+                      <ArrowRight className="w-5 h-5" />
+                    </button>
+                  </Link>
+                )}
+                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                  <button className="w-full flex items-center justify-center gap-2 px-8 py-4 border-2 border-white/20 hover:border-white/40 text-white font-bold text-lg rounded-xl transition-all hover:bg-white/5">
+                    <Calendar className="w-5 h-5" />
+                    Book a Clarity Call
+                  </button>
+                </a>
+              </div>
+
+              {/* Secondary recommendation */}
+              <div className="border-2 border-dashed border-white/15 rounded-xl p-6">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-14 h-14 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                    <SecondaryIcon className="w-7 h-7 text-yellow-400" />
+                  </div>
+                  <div className="text-center sm:text-left flex-1">
+                    <p className="text-sm text-white/40">You may also benefit from</p>
+                    <p className="font-bold text-lg">{secondary.title}</p>
+                    <p className="text-sm text-white/50">{secondary.subtitle}</p>
+                  </div>
+                  {"external" in secondary && secondary.external ? (
+                    <a href={secondary.link} target="_blank" rel="noopener noreferrer">
+                      <button className="text-yellow-400 hover:text-yellow-300 text-sm font-semibold flex items-center gap-1 transition-colors">
+                        Learn More <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </a>
+                  ) : (
+                    <Link to={secondary.link}>
+                      <button className="text-yellow-400 hover:text-yellow-300 text-sm font-semibold flex items-center gap-1 transition-colors">
+                        Learn More <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              {/* Restart */}
+              <div className="text-center">
+                <button onClick={resetQuiz} className="text-white/40 hover:text-white/70 text-sm flex items-center gap-2 mx-auto transition-colors">
+                  <RotateCcw className="w-4 h-4" />
+                  Take the Quiz Again
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
