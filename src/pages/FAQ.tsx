@@ -154,7 +154,7 @@ const FAQ = () => {
       <Header />
 
       {/* Hero */}
-      <section className="pt-28 pb-16 bg-gradient-to-br from-primary/10 to-background">
+      <section className="pt-24 lg:pt-8 pb-16 bg-gradient-to-br from-primary/10 to-background">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Frequently Asked Questions

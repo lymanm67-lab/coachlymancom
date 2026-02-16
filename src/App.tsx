@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
+import AppLayout from "./components/AppLayout";
 import Index from "./pages/Index";
 import SacredNotSinful from "./pages/SacredNotSinful";
 import FocusDrivenCoaching from "./pages/FocusDrivenCoaching";
@@ -24,18 +25,20 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/sacred-not-sinful" element={<SacredNotSinful />} />
-            <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
-            <Route path="/sacred-greeks" element={<SacredGreeks />} />
-            <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/faqs" element={<FAQ />} />
-            <Route path="/quizzes" element={<Quizzes />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <AppLayout>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/sacred-not-sinful" element={<SacredNotSinful />} />
+              <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
+              <Route path="/sacred-greeks" element={<SacredGreeks />} />
+              <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/faqs" element={<FAQ />} />
+              <Route path="/quizzes" element={<Quizzes />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AppLayout>
           <TawkToChat />
         </BrowserRouter>
       </TooltipProvider>
