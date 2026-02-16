@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,7 @@ function formatDate(dateStr: string): string {
 }
 
 const MediaGallery = () => {
+  const { checking, isAdmin } = useRequireAdmin();
   const isMobile = useIsMobile();
   const { toast } = useToast();
 
@@ -245,6 +247,14 @@ const MediaGallery = () => {
 
   const imageCount = files.filter((f) => f.type === "image").length;
   const videoCount = files.filter((f) => f.type === "video").length;
+
+  if (checking || !isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
