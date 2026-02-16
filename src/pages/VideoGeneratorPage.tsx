@@ -26,11 +26,17 @@ import {
   Film,
   ExternalLink,
   Calendar,
+  Layers,
+  Music,
+  Plus,
+  Trash2,
+  Cpu,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+type Engine = "replicate" | "shotstack";
 type Step = "prompt" | "source" | "settings" | "generating" | "result";
 
 const STEP_LABELS: Record<Step, string> = {
@@ -85,6 +91,12 @@ const VideoGeneratorPage = () => {
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("16:9");
   const [duration, setDuration] = useState<Duration>("5");
   const [promptOptimizer, setPromptOptimizer] = useState(true);
+  const [engine, setEngine] = useState<Engine>("replicate");
+
+  // Shotstack timeline state
+  const [ssClips, setSsClips] = useState<{ src: string; duration: number }[]>([]);
+  const [ssSoundtrack, setSsSoundtrack] = useState("");
+  const [ssTransition, setSsTransition] = useState("fade");
 
   // Gallery state
   const [galleryVideos, setGalleryVideos] = useState<VideoFile[]>([]);
@@ -149,21 +161,50 @@ const VideoGeneratorPage = () => {
   }, [step]);
 
   const generate = async () => {
-    if (!prompt.trim() || !sourceImageUrl.trim()) return;
     setStep("generating");
     setLoading(true);
     setVideoUrl(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke("generate-video", {
-        body: {
-          prompt: prompt.trim(),
-          source_image_url: sourceImageUrl.trim(),
-          aspect_ratio: aspectRatio,
-          duration: parseInt(duration),
-          prompt_optimizer: promptOptimizer,
-        },
-      });
+      let data: any;
+      let error: any;
+
+      if (engine === "shotstack") {
+        // Shotstack: build timeline from clips or use source image
+        const images = ssClips.length > 0
+          ? ssClips.map((c) => c.src)
+          : [sourceImageUrl.trim()];
+        const clipDuration = ssClips.length > 0
+          ? ssClips[0].duration
+          : parseInt(duration);
+
+        const res = await supabase.functions.invoke("render-shotstack", {
+          body: {
+            images,
+            clip_duration: clipDuration,
+            transition: ssTransition,
+            soundtrack_url: ssSoundtrack || undefined,
+            resolution: "hd",
+            aspect_ratio: aspectRatio,
+          },
+        });
+        data = res.data;
+        error = res.error;
+      } else {
+        // Replicate (existing)
+        if (!prompt.trim() || !sourceImageUrl.trim()) return;
+        const res = await supabase.functions.invoke("generate-video", {
+          body: {
+            prompt: prompt.trim(),
+            source_image_url: sourceImageUrl.trim(),
+            aspect_ratio: aspectRatio,
+            duration: parseInt(duration),
+            prompt_optimizer: promptOptimizer,
+          },
+        });
+        data = res.data;
+        error = res.error;
+      }
 
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
@@ -481,6 +522,36 @@ const VideoGeneratorPage = () => {
                 </div>
               </div>
 
+              {/* Rendering Engine */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Cpu className="w-4 h-4 text-primary" />
+                  <label className="text-sm font-medium">Rendering Engine</label>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    { key: "replicate" as Engine, label: "AI Motion", desc: "AI-generated motion from your image", icon: Sparkles },
+                    { key: "shotstack" as Engine, label: "Shotstack Studio", desc: "Timeline editing with clips & transitions", icon: Layers },
+                  ]).map(({ key, label, desc, icon: Icon }) => (
+                    <button
+                      key={key}
+                      onClick={() => setEngine(key)}
+                      className={`flex flex-col items-center gap-1.5 p-4 rounded-xl border text-sm transition-all ${
+                        engine === key
+                          ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/20"
+                          : "bg-card hover:bg-muted border-border"
+                      }`}
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span className="font-medium">{label}</span>
+                      <span className={`text-[10px] text-center ${engine === key ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                        {desc}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Aspect Ratio */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
@@ -506,57 +577,170 @@ const VideoGeneratorPage = () => {
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  The video aspect ratio matches your source image. Choose to guide composition.
-                </p>
               </div>
 
-              {/* Duration */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-primary" />
-                  <label className="text-sm font-medium">Duration</label>
-                </div>
-                <div className="flex gap-2">
-                  {DURATIONS.map(({ value, label, desc }) => (
+              {/* Replicate-specific settings */}
+              {engine === "replicate" && (
+                <>
+                  {/* Duration */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-primary" />
+                      <label className="text-sm font-medium">Duration</label>
+                    </div>
+                    <div className="flex gap-2">
+                      {DURATIONS.map(({ value, label, desc }) => (
+                        <button
+                          key={value}
+                          onClick={() => setDuration(value)}
+                          className={`flex-1 flex flex-col items-center gap-1 p-3 rounded-xl border text-sm transition-all ${
+                            duration === value
+                              ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/20"
+                              : "bg-card hover:bg-muted border-border"
+                          }`}
+                        >
+                          <span className="font-medium">{label}</span>
+                          <span className={`text-[10px] ${duration === value ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                            {desc}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Prompt Optimizer */}
+                  <div className="flex items-center justify-between p-4 rounded-xl border bg-card">
+                    <div className="flex items-center gap-3">
+                      <Sparkles className="w-4 h-4 text-primary" />
+                      <div>
+                        <p className="text-sm font-medium">Prompt Optimizer</p>
+                        <p className="text-xs text-muted-foreground">AI enhances your prompt for better results</p>
+                      </div>
+                    </div>
                     <button
-                      key={value}
-                      onClick={() => setDuration(value)}
-                      className={`flex-1 flex flex-col items-center gap-1 p-3 rounded-xl border text-sm transition-all ${
-                        duration === value
-                          ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/20"
-                          : "bg-card hover:bg-muted border-border"
+                      onClick={() => setPromptOptimizer(!promptOptimizer)}
+                      className={`w-11 h-6 rounded-full transition-colors relative ${
+                        promptOptimizer ? "bg-primary" : "bg-muted"
                       }`}
                     >
-                      <span className="font-medium">{label}</span>
-                      <span className={`text-[10px] ${duration === value ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                        {desc}
-                      </span>
+                      <div className={`w-5 h-5 rounded-full bg-card shadow-sm absolute top-0.5 transition-transform ${
+                        promptOptimizer ? "translate-x-5" : "translate-x-0.5"
+                      }`} />
                     </button>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                </>
+              )}
 
-              {/* Prompt Optimizer */}
-              <div className="flex items-center justify-between p-4 rounded-xl border bg-card">
-                <div className="flex items-center gap-3">
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  <div>
-                    <p className="text-sm font-medium">Prompt Optimizer</p>
-                    <p className="text-xs text-muted-foreground">AI enhances your prompt for better results</p>
+              {/* Shotstack-specific settings */}
+              {engine === "shotstack" && (
+                <div className="space-y-4">
+                  {/* Timeline clips */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Film className="w-4 h-4 text-primary" />
+                        <label className="text-sm font-medium">Timeline Clips</label>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 h-7 text-xs"
+                        onClick={() => setSsClips([...ssClips, { src: "", duration: 3 }])}
+                      >
+                        <Plus className="w-3 h-3" /> Add Clip
+                      </Button>
+                    </div>
+
+                    {ssClips.length === 0 && (
+                      <div className="p-4 rounded-xl border border-dashed bg-muted/20 text-center">
+                        <p className="text-sm text-muted-foreground">
+                          No extra clips added. Your source image will be used as a single clip.
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Add clips to create a multi-scene video with transitions.
+                        </p>
+                      </div>
+                    )}
+
+                    {ssClips.map((clip, i) => (
+                      <div key={i} className="flex items-center gap-2 p-3 rounded-lg border bg-card">
+                        <div className="flex-1 space-y-2">
+                          <Input
+                            value={clip.src}
+                            onChange={(e) => {
+                              const next = [...ssClips];
+                              next[i].src = e.target.value;
+                              setSsClips(next);
+                            }}
+                            placeholder="Image URL (https://...)"
+                            className="h-8 text-xs"
+                          />
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">Duration:</span>
+                            <Input
+                              type="number"
+                              value={clip.duration}
+                              onChange={(e) => {
+                                const next = [...ssClips];
+                                next[i].duration = parseInt(e.target.value) || 3;
+                                setSsClips(next);
+                              }}
+                              className="h-7 w-16 text-xs"
+                              min={1}
+                              max={30}
+                            />
+                            <span className="text-xs text-muted-foreground">sec</span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => setSsClips(ssClips.filter((_, j) => j !== i))}
+                          className="p-1.5 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Transition */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-primary" />
+                      <label className="text-sm font-medium">Transition</label>
+                    </div>
+                    <div className="flex gap-2 flex-wrap">
+                      {["fade", "reveal", "wipeLeft", "wipeRight", "slideLeft", "slideRight", "carouselLeft", "zoom"].map((t) => (
+                        <button
+                          key={t}
+                          onClick={() => setSsTransition(t)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                            ssTransition === t
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-card hover:bg-muted border-border"
+                          }`}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Soundtrack */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Music className="w-4 h-4 text-primary" />
+                      <label className="text-sm font-medium">Soundtrack URL</label>
+                      <span className="text-xs text-muted-foreground">(optional)</span>
+                    </div>
+                    <Input
+                      value={ssSoundtrack}
+                      onChange={(e) => setSsSoundtrack(e.target.value)}
+                      placeholder="https://example.com/music.mp3"
+                      className="text-sm"
+                    />
                   </div>
                 </div>
-                <button
-                  onClick={() => setPromptOptimizer(!promptOptimizer)}
-                  className={`w-11 h-6 rounded-full transition-colors relative ${
-                    promptOptimizer ? "bg-primary" : "bg-muted"
-                  }`}
-                >
-                  <div className={`w-5 h-5 rounded-full bg-card shadow-sm absolute top-0.5 transition-transform ${
-                    promptOptimizer ? "translate-x-5" : "translate-x-0.5"
-                  }`} />
-                </button>
-              </div>
+              )}
 
               {/* Action buttons */}
               <div className="flex justify-between pt-2">
