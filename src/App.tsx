@@ -10,7 +10,9 @@ import FocusDrivenCoaching from "./pages/FocusDrivenCoaching";
 import SacredGreeks from "./pages/SacredGreeks";
 import FocusedDrivenCompliance from "./pages/FocusedDrivenCompliance";
 import Blog from "./pages/Blog";
+import FAQ from "./pages/FAQ";
 import NotFound from "./pages/NotFound";
+import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
 
@@ -28,9 +30,11 @@ const App = () => (
             <Route path="/sacred-greeks" element={<SacredGreeks />} />
             <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
             <Route path="/blog" element={<Blog />} />
+            <Route path="/faqs" element={<FAQ />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <TawkToChat />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
