@@ -124,6 +124,23 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Trend evaluation failed: " + (err as Error).message),
   });
 
+  const generateFromTrend = useMutation({
+    mutationFn: async ({ topic, angle, category }: { topic: string; angle: string; category?: string }) => {
+      const { data, error } = await supabase.functions.invoke("ai-blog-worker", {
+        body: { action: "generate_blog", trend_topic: topic, trend_angle: angle, category: category || "Sacred Greeks" },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success(`Blog post "${data.post?.title}" generated from trend!`);
+      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      queryClient.invalidateQueries({ queryKey: ["ai-tasks"] });
+      setActiveTab("posts");
+    },
+    onError: (err) => toast.error("Failed to generate from trend: " + (err as Error).message),
+  });
+
   const publishPost = useMutation({
     mutationFn: async (postId: string) => {
       const { error } = await supabase
@@ -169,7 +186,7 @@ const ContentAdmin = () => {
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
-  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending;
+  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending;
 
   return (
     <div className="min-h-screen">
@@ -456,6 +473,23 @@ const ContentAdmin = () => {
                               </p>
                               <p className="text-sm">{trend.suggested_angle}</p>
                             </div>
+                            <Button
+                              size="sm"
+                              className="w-full bg-accent hover:bg-accent/90"
+                              disabled={isGenerating}
+                              onClick={() => generateFromTrend.mutate({
+                                topic: trend.topic,
+                                angle: trend.suggested_angle,
+                                category: trend.best_format === "blog" ? undefined : undefined,
+                              })}
+                            >
+                              {generateFromTrend.isPending ? (
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              ) : (
+                                <FileText className="w-4 h-4 mr-2" />
+                              )}
+                              Generate Blog Post from This Trend
+                            </Button>
                           </CardContent>
                         </Card>
                       );
