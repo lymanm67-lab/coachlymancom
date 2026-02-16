@@ -56,9 +56,9 @@ const Header = () => {
               </NavigationMenuItem>
 
               <NavigationMenuItem>
-                <Link to="/focus-driven-coaching" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
+                <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer" className="px-4 py-2 text-foreground hover:text-accent transition-colors font-medium">
                   Coaching
-                </Link>
+                </a>
               </NavigationMenuItem>
 
               <NavigationMenuItem>
@@ -145,9 +145,9 @@ const Header = () => {
                       </Link>
                     </li>
                     <li>
-                      <Link to="/focus-driven-coaching" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                      <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
                         Coaching
-                      </Link>
+                      </a>
                     </li>
                     <li>
                       <a href="#training" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">

@@ -9,21 +9,21 @@ const pages = {
   "sacred-greeks": {
     label: "Sacred Greeks",
     description: "Identity and Faith Integration",
+    link: "/sacred-greeks",
+    external: false,
   },
   coaching: {
     label: "Focused Driven Coaching",
     description: "Personal Clarity and Leadership Alignment",
+    link: "https://www.focuseddriven.com",
+    external: true,
   },
   compliance: {
     label: "FocusOS and Compliance",
     description: "Structure, Compliance, and Sustainable Wealth",
+    link: "/focused-driven-compliance",
+    external: false,
   },
-};
-
-const links: Record<string, string> = {
-  "sacred-greeks": "/sacred-greeks",
-  coaching: "/focus-driven-coaching",
-  compliance: "/focused-driven-compliance",
 };
 
 const EcosystemBanner = ({ currentPage }: EcosystemBannerProps) => {
@@ -38,16 +38,29 @@ const EcosystemBanner = ({ currentPage }: EcosystemBannerProps) => {
           </span>
           <span className="hidden sm:inline text-muted-foreground/50">|</span>
           <div className="flex items-center gap-3">
-            {otherPages.map(([key, page]) => (
-              <Link
-                key={key}
-                to={links[key]}
-                className="text-accent hover:text-accent/80 transition-colors flex items-center gap-1"
-              >
-                {page.label}
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            ))}
+            {otherPages.map(([key, page]) =>
+              page.external ? (
+                <a
+                  key={key}
+                  href={page.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:text-accent/80 transition-colors flex items-center gap-1"
+                >
+                  {page.label}
+                  <ArrowRight className="w-3 h-3" />
+                </a>
+              ) : (
+                <Link
+                  key={key}
+                  to={page.link}
+                  className="text-accent hover:text-accent/80 transition-colors flex items-center gap-1"
+                >
+                  {page.label}
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )
+            )}
           </div>
         </div>
       </div>
