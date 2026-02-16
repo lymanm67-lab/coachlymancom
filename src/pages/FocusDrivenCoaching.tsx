@@ -38,10 +38,19 @@ const FocusDrivenCoaching = () => {
               Take control of your life with personalized coaching designed to sharpen your focus, 
               boost productivity, and create sustainable habits that lead to real transformation.
             </p>
-            <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
-              <Calendar className="w-5 h-5 mr-2" />
-              Schedule Your Clarity Call
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer">
+                <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground w-full">
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Schedule Your Clarity Call
+                </Button>
+              </a>
+              <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer">
+                <Button size="lg" variant="outline" className="w-full">
+                  Visit FocusedDriven.com
+                </Button>
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -148,10 +157,12 @@ const FocusDrivenCoaching = () => {
           <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
             Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
           </p>
-          <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
-            <Calendar className="w-5 h-5 mr-2" />
-            Book Your Free Consultation
-          </Button>
+          <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer">
+            <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
+              <Calendar className="w-5 h-5 mr-2" />
+              Book Your Free Consultation
+            </Button>
+          </a>
         </div>
       </section>
 
