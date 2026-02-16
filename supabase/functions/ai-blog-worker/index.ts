@@ -61,8 +61,8 @@ async function callAI(prompt: string, systemPrompt: string): Promise<string> {
   return data.choices?.[0]?.message?.content || "";
 }
 
-async function generateBlogPost(supabase: any, taskId: string) {
-  const category = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+async function generateBlogPost(supabase: any, taskId: string, requestedCategory?: string) {
+  const category = requestedCategory && CATEGORIES.includes(requestedCategory) ? requestedCategory : CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
   const imageUrl = UNSPLASH_IMAGES[Math.floor(Math.random() * UNSPLASH_IMAGES.length)];
 
   const systemPrompt = `You are Dr. Lyman Montgomery's content writer. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers:
@@ -199,7 +199,7 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { action } = await req.json();
+    const { action, category } = await req.json();
 
     if (action === "generate_blog") {
       // Create task record
@@ -209,7 +209,7 @@ serve(async (req) => {
         .select()
         .single();
 
-      const post = await generateBlogPost(supabase, task.id);
+      const post = await generateBlogPost(supabase, task.id, category);
       return new Response(JSON.stringify({ success: true, post }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
