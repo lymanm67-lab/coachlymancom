@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Download, CheckCircle, ArrowRight } from "lucide-react";
 
-const GUIDE_PDF_URL = "#"; // Replace with actual PDF URL when available
+const GUIDE_URL = "/free-guide";
 
 const LeadMagnet = () => {
   const { toast } = useToast();
@@ -99,7 +99,7 @@ const LeadMagnet = () => {
                     Your free guide is on its way. Check your inbox at{" "}
                     <span className="font-medium text-foreground">{email}</span>.
                   </p>
-                  <a href={GUIDE_PDF_URL} target="_blank" rel="noopener noreferrer">
+                  <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer">
                     <Button className="bg-accent hover:bg-accent/90 text-accent-foreground mt-2">
                       <Download className="w-4 h-4 mr-2" />
                       Download Now
