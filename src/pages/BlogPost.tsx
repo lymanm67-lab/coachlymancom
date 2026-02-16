@@ -1,0 +1,123 @@
+import { useParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+const BlogPost = () => {
+  const { slug } = useParams<{ slug: string }>();
+
+  const { data: post, isLoading, error } = useQuery({
+    queryKey: ["blog-post", slug],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("*")
+        .eq("slug", slug)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!slug,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen">
+        <Header />
+        <div className="pt-32 pb-16 text-center">
+          <div className="animate-pulse text-muted-foreground">Loading...</div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !post) {
+    return (
+      <div className="min-h-screen">
+        <Header />
+        <div className="pt-32 pb-16 text-center">
+          <h1 className="text-2xl font-bold mb-4">Post Not Found</h1>
+          <Link to="/blog">
+            <Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Blog</Button>
+          </Link>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Simple markdown to HTML (basic)
+  const renderContent = (content: string) => {
+    return content
+      .split("\n")
+      .map((line, i) => {
+        if (line.startsWith("## ")) return <h2 key={i} className="text-2xl font-bold mt-8 mb-4">{line.slice(3)}</h2>;
+        if (line.startsWith("### ")) return <h3 key={i} className="text-xl font-bold mt-6 mb-3">{line.slice(4)}</h3>;
+        if (line.startsWith("- ")) return <li key={i} className="ml-6 mb-2 list-disc text-muted-foreground">{line.slice(2)}</li>;
+        if (line.startsWith("**") && line.endsWith("**")) return <p key={i} className="font-bold mb-2">{line.slice(2, -2)}</p>;
+        if (line.trim() === "") return <br key={i} />;
+        return <p key={i} className="text-muted-foreground leading-relaxed mb-4">{line}</p>;
+      });
+  };
+
+  return (
+    <div className="min-h-screen">
+      <Helmet>
+        <title>{post.seo_title || post.title} | Dr. Lyman Montgomery</title>
+        <meta name="description" content={post.seo_description || post.excerpt || ""} />
+        <link rel="canonical" href={`https://coachlyman.com/blog/${post.slug}`} />
+        <meta property="og:title" content={post.seo_title || post.title} />
+        <meta property="og:description" content={post.seo_description || post.excerpt || ""} />
+        <meta property="og:image" content={post.image_url || "https://coachlyman.com/og-image.jpg"} />
+        <meta property="og:type" content="article" />
+      </Helmet>
+      <Header />
+
+      <article className="pt-24 lg:pt-8 pb-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            <Link to="/blog">
+              <Button variant="ghost" size="sm" className="mb-6">
+                <ArrowLeft className="w-4 h-4 mr-2" /> Back to Blog
+              </Button>
+            </Link>
+
+            {post.image_url && (
+              <div className="aspect-video rounded-lg overflow-hidden mb-8">
+                <img src={post.image_url} alt={post.title} className="w-full h-full object-cover" />
+              </div>
+            )}
+
+            <Badge variant="secondary" className="mb-4">{post.category}</Badge>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">{post.title}</h1>
+            
+            <div className="flex items-center gap-4 text-sm text-muted-foreground mb-8 pb-8 border-b">
+              <span className="flex items-center gap-1">
+                <Calendar className="w-4 h-4" />
+                {post.published_at
+                  ? new Date(post.published_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+                  : new Date(post.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+              </span>
+              <span>Dr. Lyman Montgomery</span>
+            </div>
+
+            <div className="prose prose-lg max-w-none">
+              {renderContent(post.content)}
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default BlogPost;

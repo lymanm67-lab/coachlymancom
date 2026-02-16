@@ -11,12 +11,14 @@ import FocusDrivenCoaching from "./pages/FocusDrivenCoaching";
 import SacredGreeks from "./pages/SacredGreeks";
 import FocusedDrivenCompliance from "./pages/FocusedDrivenCompliance";
 import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import FAQ from "./pages/FAQ";
 import Quizzes from "./pages/Quizzes";
 import NotFound from "./pages/NotFound";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import FreeGuide from "./pages/FreeGuide";
+import ContentAdmin from "./pages/ContentAdmin";
 import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
@@ -36,11 +38,13 @@ const App = () => (
               <Route path="/sacred-greeks" element={<SacredGreeks />} />
               <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
               <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/faqs" element={<FAQ />} />
               <Route path="/quizzes" element={<Quizzes />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-of-service" element={<TermsOfService />} />
               <Route path="/free-guide" element={<FreeGuide />} />
+              <Route path="/content-admin" element={<ContentAdmin />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

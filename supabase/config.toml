@@ -1,1 +1,7 @@
 project_id = "vbslhjddwpnditniodwh"
+
+[functions.send-contact-email]
+verify_jwt = false
+
+[functions.ai-blog-worker]
+verify_jwt = false
