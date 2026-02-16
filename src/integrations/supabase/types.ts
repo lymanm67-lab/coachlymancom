@@ -14,6 +14,107 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_content_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          input_data: Json | null
+          output_data: Json | null
+          related_post_id: string | null
+          status: string
+          task_type: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          input_data?: Json | null
+          output_data?: Json | null
+          related_post_id?: string | null
+          status?: string
+          task_type: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          input_data?: Json | null
+          output_data?: Json | null
+          related_post_id?: string | null
+          status?: string
+          task_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_content_tasks_related_post_id_fkey"
+            columns: ["related_post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_posts: {
+        Row: {
+          auto_publish: boolean
+          category: string
+          content: string
+          created_at: string
+          email_summary: string | null
+          excerpt: string | null
+          id: string
+          image_url: string | null
+          published_at: string | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          social_caption: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          auto_publish?: boolean
+          category?: string
+          content: string
+          created_at?: string
+          email_summary?: string | null
+          excerpt?: string | null
+          id?: string
+          image_url?: string | null
+          published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          social_caption?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          auto_publish?: boolean
+          category?: string
+          content?: string
+          created_at?: string
+          email_summary?: string | null
+          excerpt?: string | null
+          id?: string
+          image_url?: string | null
+          published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          social_caption?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_rate_limits: {
         Row: {
           created_at: string

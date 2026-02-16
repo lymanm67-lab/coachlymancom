@@ -1,0 +1,278 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const CATEGORIES = [
+  "Leadership",
+  "Sacred Greeks",
+  "Compliance",
+  "Personal Growth",
+  "Focus & Productivity",
+  "Faith & Identity",
+];
+
+const UNSPLASH_IMAGES = [
+  "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&auto=format&fit=crop&q=60",
+  "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&auto=format&fit=crop&q=60",
+  "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&auto=format&fit=crop&q=60",
+  "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800&auto=format&fit=crop&q=60",
+  "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=60",
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&auto=format&fit=crop&q=60",
+];
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .substring(0, 80);
+}
+
+async function callAI(prompt: string, systemPrompt: string): Promise<string> {
+  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+  if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+
+  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${LOVABLE_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-3-flash-preview",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: prompt },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    console.error("AI gateway error:", response.status, errText);
+    throw new Error(`AI gateway error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.choices?.[0]?.message?.content || "";
+}
+
+async function generateBlogPost(supabase: any, taskId: string) {
+  const category = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+  const imageUrl = UNSPLASH_IMAGES[Math.floor(Math.random() * UNSPLASH_IMAGES.length)];
+
+  const systemPrompt = `You are Dr. Lyman Montgomery's content writer. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers:
+- Sacred Greeks: faith integration for Black Greek Letter Organization members
+- Focused Driven Coaching: leadership coaching for mission-driven leaders
+- FocusOS Compliance: DODD compliance systems for agency owners
+Write in a warm, authoritative, faith-informed voice. Be practical, direct, and inspiring.`;
+
+  const prompt = `Write a blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.
+
+Return your response in this exact JSON format (no markdown code blocks):
+{
+  "title": "Blog post title (under 60 characters)",
+  "excerpt": "A compelling 2-sentence summary (under 160 characters)",
+  "content": "The full blog post in markdown format. Include headers (##), bullet points, and a call to action at the end. Aim for 800-1200 words.",
+  "seo_title": "SEO optimized title (under 60 chars)",
+  "seo_description": "SEO meta description (under 160 chars)",
+  "social_caption": "An engaging social media caption with relevant hashtags (under 280 chars)",
+  "email_summary": "A brief email-friendly summary with a teaser to read more (2-3 sentences)"
+}`;
+
+  try {
+    const rawResponse = await callAI(prompt, systemPrompt);
+    
+    // Clean up response - remove markdown code blocks if present
+    let cleaned = rawResponse.trim();
+    if (cleaned.startsWith("```json")) cleaned = cleaned.slice(7);
+    if (cleaned.startsWith("```")) cleaned = cleaned.slice(3);
+    if (cleaned.endsWith("```")) cleaned = cleaned.slice(0, -3);
+    cleaned = cleaned.trim();
+
+    const parsed = JSON.parse(cleaned);
+    const slug = slugify(parsed.title) + "-" + Date.now();
+
+    // Determine if this should auto-publish (50/50 chance)
+    const autoPublish = Math.random() > 0.5;
+
+    const { data: post, error: postError } = await supabase
+      .from("blog_posts")
+      .insert({
+        title: parsed.title,
+        slug,
+        excerpt: parsed.excerpt,
+        content: parsed.content,
+        category,
+        image_url: imageUrl,
+        seo_title: parsed.seo_title,
+        seo_description: parsed.seo_description,
+        social_caption: parsed.social_caption,
+        email_summary: parsed.email_summary,
+        status: autoPublish ? "published" : "draft",
+        auto_publish: autoPublish,
+        published_at: autoPublish ? new Date().toISOString() : null,
+      })
+      .select()
+      .single();
+
+    if (postError) throw postError;
+
+    await supabase
+      .from("ai_content_tasks")
+      .update({
+        status: "completed",
+        output_data: { post_id: post.id, title: parsed.title, auto_published: autoPublish },
+        related_post_id: post.id,
+        completed_at: new Date().toISOString(),
+      })
+      .eq("id", taskId);
+
+    return post;
+  } catch (error) {
+    console.error("Blog generation error:", error);
+    await supabase
+      .from("ai_content_tasks")
+      .update({
+        status: "failed",
+        error_message: error instanceof Error ? error.message : "Unknown error",
+        completed_at: new Date().toISOString(),
+      })
+      .eq("id", taskId);
+    throw error;
+  }
+}
+
+async function generateContentSuggestions(supabase: any, taskId: string) {
+  const systemPrompt = `You are a content strategist for Dr. Lyman Montgomery's Focused Driven Leadership Ecosystem.`;
+
+  const prompt = `Suggest 5 blog post ideas for Dr. Lyman Montgomery's website. Cover topics across leadership coaching, DODD compliance, Sacred Greeks (faith + Greek life), and personal growth.
+
+Return as JSON (no markdown code blocks):
+{
+  "suggestions": [
+    { "title": "Post title", "category": "Category", "description": "Brief description of what to cover", "priority": "high/medium/low" }
+  ]
+}`;
+
+  try {
+    const rawResponse = await callAI(prompt, systemPrompt);
+    let cleaned = rawResponse.trim();
+    if (cleaned.startsWith("```json")) cleaned = cleaned.slice(7);
+    if (cleaned.startsWith("```")) cleaned = cleaned.slice(3);
+    if (cleaned.endsWith("```")) cleaned = cleaned.slice(0, -3);
+    const parsed = JSON.parse(cleaned.trim());
+
+    await supabase
+      .from("ai_content_tasks")
+      .update({
+        status: "completed",
+        output_data: parsed,
+        completed_at: new Date().toISOString(),
+      })
+      .eq("id", taskId);
+
+    return parsed;
+  } catch (error) {
+    console.error("Suggestions error:", error);
+    await supabase
+      .from("ai_content_tasks")
+      .update({
+        status: "failed",
+        error_message: error instanceof Error ? error.message : "Unknown error",
+        completed_at: new Date().toISOString(),
+      })
+      .eq("id", taskId);
+    throw error;
+  }
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const { action } = await req.json();
+
+    if (action === "generate_blog") {
+      // Create task record
+      const { data: task } = await supabase
+        .from("ai_content_tasks")
+        .insert({ task_type: "blog_post", status: "processing" })
+        .select()
+        .single();
+
+      const post = await generateBlogPost(supabase, task.id);
+      return new Response(JSON.stringify({ success: true, post }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "generate_suggestions") {
+      const { data: task } = await supabase
+        .from("ai_content_tasks")
+        .insert({ task_type: "content_suggestion", status: "processing" })
+        .select()
+        .single();
+
+      const suggestions = await generateContentSuggestions(supabase, task.id);
+      return new Response(JSON.stringify({ success: true, suggestions }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "publish_post") {
+      const { post_id } = await req.json().catch(() => ({}));
+      // Re-parse since we already consumed the body
+      const body = JSON.parse(await new Response(req.body).text().catch(() => "{}"));
+      
+      return new Response(JSON.stringify({ error: "Use the direct update endpoint" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "weekly_batch") {
+      // Generate 1 blog post + suggestions
+      const { data: blogTask } = await supabase
+        .from("ai_content_tasks")
+        .insert({ task_type: "blog_post", status: "processing" })
+        .select()
+        .single();
+
+      const { data: sugTask } = await supabase
+        .from("ai_content_tasks")
+        .insert({ task_type: "content_suggestion", status: "processing" })
+        .select()
+        .single();
+
+      const [post, suggestions] = await Promise.all([
+        generateBlogPost(supabase, blogTask.id),
+        generateContentSuggestions(supabase, sugTask.id),
+      ]);
+
+      return new Response(
+        JSON.stringify({ success: true, post, suggestions }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({ error: "Invalid action. Use: generate_blog, generate_suggestions, weekly_batch" }),
+      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("Worker error:", error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
