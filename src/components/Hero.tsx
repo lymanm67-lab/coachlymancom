@@ -31,7 +31,7 @@ const Hero = () => {
                 size="lg" 
                 className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-base px-8 py-6 w-full sm:w-auto"
               >
-                Explore Sacred Greeks
+                Explore Sacred Greeks — Faith & Identity
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
@@ -40,7 +40,7 @@ const Hero = () => {
                 size="lg"
                 className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6 w-full sm:w-auto"
               >
-                Explore FocusOS and Compliance Solutions
+                Explore Compliance Solutions
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
