@@ -1,10 +1,16 @@
 import { Helmet } from "react-helmet-async";
+import { useNavigate } from "react-router-dom";
 import ImageGenerator from "@/components/ImageGenerator";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const ImageGeneratorPage = () => {
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
+
+  const handleSendToVideo = (imageUrl: string) => {
+    navigate(`/video-generator?image=${encodeURIComponent(imageUrl)}`);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -21,7 +27,7 @@ const ImageGeneratorPage = () => {
             Generate photorealistic thumbnails for blogs, social posts, and content.
           </p>
         </div>
-        <ImageGenerator />
+        <ImageGenerator onSendToVideo={handleSendToVideo} />
       </div>
     </div>
   );
