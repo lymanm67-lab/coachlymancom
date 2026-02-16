@@ -326,6 +326,16 @@ const MediaGallery = () => {
                     {file.type === "video" ? "MP4" : "IMG"}
                   </span>
                 </div>
+                {/* YouTube button for videos */}
+                {file.type === "video" && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                    title="Upload to YouTube"
+                  >
+                    <Youtube className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -355,11 +365,19 @@ const MediaGallery = () => {
                     {formatDate(file.created_at)} · {formatBytes(file.size)}
                   </p>
                 </div>
-                <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  file.type === "video" ? "bg-secondary/10 text-secondary" : "bg-primary/10 text-primary"
-                }`}>
-                  {file.type}
-                </span>
+                {file.type === "video" ? (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setSelectedFile(file); }}
+                    className="w-7 h-7 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shrink-0 shadow-sm hover:bg-destructive/90 transition-colors"
+                    title="Upload to YouTube"
+                  >
+                    <Youtube className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                    image
+                  </span>
+                )}
               </div>
             ))}
           </div>
