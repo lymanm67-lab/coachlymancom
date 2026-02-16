@@ -25,7 +25,7 @@ const Hero = () => {
             Dr. Lyman Montgomery helps mission driven leaders align their faith, identity, and purpose while building compliant, scalable, and sustainable organizations.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-4 pt-4">
             <Link to="/sacred-greeks">
               <Button 
                 size="lg" 
@@ -44,17 +44,17 @@ const Hero = () => {
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
+            <Link to="/quizzes">
+              <Button 
+                variant="outline"
+                size="lg"
+                className="border-background/40 text-background hover:bg-background/10 font-semibold text-base px-8 py-6 w-full sm:w-auto"
+              >
+                Not Sure? Take the Quiz
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
           </div>
-          <Link to="/quizzes">
-            <Button 
-              variant="outline"
-              size="lg"
-              className="border-background/40 text-background hover:bg-background/10 font-semibold text-base px-8 py-6"
-            >
-              Not Sure? Take the Quiz
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-          </Link>
         </div>
       </div>
     </section>
