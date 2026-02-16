@@ -53,11 +53,12 @@ const Testimonials = () => {
             <CardContent className="p-0">
               <div className="relative aspect-video bg-muted">
                 <iframe
-                  src="https://player.vimeo.com/video/1066847542?badge=0&autopause=0&player_id=0&app_id=58479"
+                  src="https://www.youtube.com/embed/AcAdNtcWZ3M?list=PLLJ-NqFs_FU4QhGWO0jxpp3lNmfVN3ebk"
                   className="absolute inset-0 w-full h-full"
                   frameBorder="0"
-                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
-                  title="From Workplace Frustration to Career Elevation – Jeff's Coaching Success Story"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title="Client Testimonials – Dr. Lyman Montgomery"
                 />
               </div>
             </CardContent>
