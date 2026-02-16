@@ -121,6 +121,50 @@ const BlogPost = () => {
     });
   };
 
+  // Extract FAQ pairs from markdown content (### question followed by answer text)
+  const extractFaqSchema = (content: string) => {
+    const lines = content.split("\n");
+    const faqs: { question: string; answer: string }[] = [];
+    let inFaqSection = false;
+    let currentQuestion = "";
+    let currentAnswer = "";
+
+    for (const line of lines) {
+      // Detect FAQ section header
+      if (/^##\s.*FAQ/i.test(line) || /^##\s.*Frequently Asked/i.test(line)) {
+        inFaqSection = true;
+        continue;
+      }
+      // Exit FAQ section on next H2
+      if (inFaqSection && /^##\s/.test(line) && !/FAQ/i.test(line) && !/Frequently Asked/i.test(line)) {
+        if (currentQuestion && currentAnswer.trim()) {
+          faqs.push({ question: currentQuestion, answer: currentAnswer.trim() });
+        }
+        inFaqSection = false;
+        continue;
+      }
+      if (!inFaqSection) continue;
+
+      if (line.startsWith("### ")) {
+        if (currentQuestion && currentAnswer.trim()) {
+          faqs.push({ question: currentQuestion, answer: currentAnswer.trim() });
+        }
+        currentQuestion = line.slice(4).replace(/\*\*/g, "").trim();
+        currentAnswer = "";
+      } else if (currentQuestion && line.trim()) {
+        // Strip markdown links and bold for plain text answer
+        const plain = line.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "");
+        currentAnswer += (currentAnswer ? " " : "") + plain.trim();
+      }
+    }
+    if (currentQuestion && currentAnswer.trim()) {
+      faqs.push({ question: currentQuestion, answer: currentAnswer.trim() });
+    }
+    return faqs;
+  };
+
+  const faqItems = extractFaqSchema(post.content);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -148,6 +192,19 @@ const BlogPost = () => {
     },
   };
 
+  const faqJsonLd = faqItems.length > 0 ? {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  } : null;
+
   return (
     <div className="min-h-screen">
       <Helmet>
@@ -163,6 +220,7 @@ const BlogPost = () => {
         <meta property="article:author" content="Dr. Lyman Montgomery" />
         <meta property="article:section" content={post.category} />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+        {faqJsonLd && <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>}
       </Helmet>
       <Header />
 
