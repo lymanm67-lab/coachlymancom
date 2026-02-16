@@ -109,8 +109,8 @@ const ContactForm = () => {
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
                   <Mail className="w-5 h-5 text-accent" />
-                  <a href="mailto:hello@coachlyman.com" className="text-muted-foreground hover:text-accent transition-colors">
-                    hello@coachlyman.com
+                  <a href="mailto:info@coachlyman.com" className="text-muted-foreground hover:text-accent transition-colors">
+                    info@coachlyman.com
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
