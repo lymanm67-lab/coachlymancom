@@ -65,23 +65,37 @@ async function generateBlogPost(supabase: any, taskId: string, requestedCategory
   const category = requestedCategory && CATEGORIES.includes(requestedCategory) ? requestedCategory : CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
   const imageUrl = UNSPLASH_IMAGES[Math.floor(Math.random() * UNSPLASH_IMAGES.length)];
 
-  const systemPrompt = `You are Dr. Lyman Montgomery's content writer. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers:
+  const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist, PR specialist, and publicist. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers:
 - Sacred Greeks: faith integration for Black Greek Letter Organization members
 - Focused Driven Coaching: leadership coaching for mission-driven leaders
 - FocusOS Compliance: DODD compliance systems for agency owners
-Write in a warm, authoritative, faith-informed voice. Be practical, direct, and inspiring.`;
 
-  const prompt = `Write a blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.
+Your content goals:
+1. KEYWORD TARGETING: Research and naturally incorporate high-volume, low-competition keywords relevant to the category. Include primary keyword in title, first paragraph, and 2-3 subheadings.
+2. INTERNAL LINKING: Always include 2-3 internal links using markdown format linking to relevant pages: /sacred-greeks, /focus-driven-coaching, /focused-driven-compliance, /blog, /free-guide, /quizzes, /sacred-not-sinful, /faq
+3. SEO STRUCTURE: Use H2/H3 hierarchy, short paragraphs (2-3 sentences), bullet points, numbered lists, and a compelling meta description with a call-to-action.
+4. E-E-A-T SIGNALS: Write from Dr. Lyman's first-person perspective to demonstrate Experience, Expertise, Authoritativeness, and Trustworthiness.
+5. Write in a warm, authoritative, faith-informed voice. Be practical, direct, and inspiring.`;
+
+  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.
+
+IMPORTANT SEO REQUIREMENTS:
+- Title must contain a primary keyword for the category
+- Include 2-3 internal links to other pages on coachlyman.com (use relative paths like [Focused Driven Coaching](/focus-driven-coaching))
+- Structure content with H2 and H3 headers for featured snippet potential
+- Include a FAQ section at the end with 2-3 questions (great for "People Also Ask" rankings)
+- End with a strong CTA directing readers to /free-guide or booking a clarity call
 
 Return your response in this exact JSON format (no markdown code blocks):
 {
-  "title": "Blog post title (under 60 characters)",
-  "excerpt": "A compelling 2-sentence summary (under 160 characters)",
-  "content": "The full blog post in markdown format. Include headers (##), bullet points, and a call to action at the end. Aim for 800-1200 words.",
-  "seo_title": "SEO optimized title (under 60 chars)",
-  "seo_description": "SEO meta description (under 160 chars)",
+  "title": "Blog post title with primary keyword (under 60 characters)",
+  "excerpt": "A compelling 2-sentence summary with keyword (under 160 characters)",
+  "content": "The full blog post in markdown format. Include ## and ### headers, bullet points, internal links, FAQ section, and a call to action. Aim for 1200-1800 words for SEO depth.",
+  "seo_title": "SEO optimized title with primary keyword (under 60 chars)",
+  "seo_description": "SEO meta description with keyword and CTA (under 160 chars)",
   "social_caption": "An engaging social media caption with relevant hashtags (under 280 chars)",
-  "email_summary": "A brief email-friendly summary with a teaser to read more (2-3 sentences)"
+  "email_summary": "A brief email-friendly summary with a teaser to read more (2-3 sentences)",
+  "keywords": "comma-separated list of 5-8 target keywords for this post"
 }`;
 
   try {
@@ -97,8 +111,8 @@ Return your response in this exact JSON format (no markdown code blocks):
     const parsed = JSON.parse(cleaned);
     const slug = slugify(parsed.title) + "-" + Date.now();
 
-    // Determine if this should auto-publish (50/50 chance)
-    const autoPublish = Math.random() > 0.5;
+    // Always auto-publish for SEO indexing
+    const autoPublish = true;
 
     const { data: post, error: postError } = await supabase
       .from("blog_posts")

@@ -1,0 +1,83 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const SITE_URL = "https://coachlyman.com";
+
+const STATIC_PAGES = [
+  { loc: "/", priority: "1.0", changefreq: "weekly" },
+  { loc: "/blog", priority: "0.9", changefreq: "daily" },
+  { loc: "/sacred-greeks", priority: "0.8", changefreq: "monthly" },
+  { loc: "/sacred-not-sinful", priority: "0.8", changefreq: "monthly" },
+  { loc: "/focus-driven-coaching", priority: "0.8", changefreq: "monthly" },
+  { loc: "/focused-driven-compliance", priority: "0.8", changefreq: "monthly" },
+  { loc: "/free-guide", priority: "0.7", changefreq: "monthly" },
+  { loc: "/quizzes", priority: "0.7", changefreq: "monthly" },
+  { loc: "/faq", priority: "0.6", changefreq: "monthly" },
+  { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
+  { loc: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
+];
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const { data: posts } = await supabase
+      .from("blog_posts")
+      .select("slug, updated_at, published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+
+    const today = new Date().toISOString().split("T")[0];
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+`;
+
+    // Static pages
+    for (const page of STATIC_PAGES) {
+      xml += `  <url>
+    <loc>${SITE_URL}${page.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>
+`;
+    }
+
+    // Blog posts
+    if (posts) {
+      for (const post of posts) {
+        const lastmod = (post.updated_at || post.published_at || today).split("T")[0];
+        xml += `  <url>
+    <loc>${SITE_URL}/blog/${post.slug}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+`;
+      }
+    }
+
+    xml += `</urlset>`;
+
+    return new Response(xml, {
+      headers: {
+        "Content-Type": "application/xml",
+        "Cache-Control": "public, max-age=3600",
+        ...corsHeaders,
+      },
+    });
+  } catch (error) {
+    console.error("Sitemap error:", error);
+    return new Response("Error generating sitemap", { status: 500 });
+  }
+});

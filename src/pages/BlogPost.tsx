@@ -67,6 +67,33 @@ const BlogPost = () => {
       });
   };
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.seo_title || post.title,
+    description: post.seo_description || post.excerpt || "",
+    image: post.image_url || "https://coachlyman.com/og-image.jpg",
+    author: {
+      "@type": "Person",
+      name: "Dr. Lyman Montgomery",
+      url: "https://coachlyman.com",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "CoachLyman.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://coachlyman.com/favicon.png",
+      },
+    },
+    datePublished: post.published_at || post.created_at,
+    dateModified: post.updated_at || post.created_at,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://coachlyman.com/blog/${post.slug}`,
+    },
+  };
+
   return (
     <div className="min-h-screen">
       <Helmet>
@@ -77,6 +104,11 @@ const BlogPost = () => {
         <meta property="og:description" content={post.seo_description || post.excerpt || ""} />
         <meta property="og:image" content={post.image_url || "https://coachlyman.com/og-image.jpg"} />
         <meta property="og:type" content="article" />
+        <meta property="article:published_time" content={post.published_at || post.created_at} />
+        <meta property="article:modified_time" content={post.updated_at || post.created_at} />
+        <meta property="article:author" content="Dr. Lyman Montgomery" />
+        <meta property="article:section" content={post.category} />
+        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
       <Header />
 
