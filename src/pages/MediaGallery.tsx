@@ -4,6 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Download,
   Copy,
   Check,
@@ -16,6 +23,7 @@ import {
   Trash2,
   ExternalLink,
   FolderOpen,
+  Youtube,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
@@ -71,6 +79,13 @@ const MediaGallery = () => {
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<MediaFile | null>(null);
 
+  // YouTube upload state
+  const [ytTitle, setYtTitle] = useState("");
+  const [ytDescription, setYtDescription] = useState("");
+  const [ytPlaylist, setYtPlaylist] = useState("");
+  const [ytPrivacy, setYtPrivacy] = useState("public");
+  const [ytUploading, setYtUploading] = useState(false);
+
   useEffect(() => {
     fetchFiles();
   }, []);
@@ -121,6 +136,40 @@ const MediaGallery = () => {
     setFiles((prev) => prev.filter((f) => f.name !== name));
     setSelectedFile(null);
     toast({ title: "File deleted" });
+  };
+
+  const uploadToYouTube = async (file: MediaFile) => {
+    if (!ytTitle.trim()) {
+      toast({ title: "Title is required", variant: "destructive" });
+      return;
+    }
+    setYtUploading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("upload-youtube", {
+        body: {
+          video_url: file.url,
+          title: ytTitle,
+          description: ytDescription,
+          tags: [],
+          playlist_key: ytPlaylist || undefined,
+          privacy_status: ytPrivacy,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast({
+        title: "Uploaded to YouTube!",
+        description: data?.youtube_url || "Video published successfully.",
+      });
+      setYtTitle("");
+      setYtDescription("");
+      setYtPlaylist("");
+      setYtPrivacy("public");
+    } catch (err: any) {
+      toast({ title: "YouTube upload failed", description: err.message, variant: "destructive" });
+    } finally {
+      setYtUploading(false);
+    }
   };
 
   const filtered = files.filter((f) => {
@@ -361,6 +410,58 @@ const MediaGallery = () => {
                     <Trash2 className="w-3.5 h-3.5" /> Delete
                   </Button>
                 </div>
+
+                {/* YouTube upload section for videos */}
+                {selectedFile.type === "video" && (
+                  <div className="border-t pt-3 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Youtube className="w-4 h-4 text-destructive" />
+                      <p className="text-sm font-semibold">Publish to YouTube</p>
+                    </div>
+                    <Input
+                      placeholder="Video title *"
+                      value={ytTitle}
+                      onChange={(e) => setYtTitle(e.target.value)}
+                    />
+                    <Input
+                      placeholder="Description (optional)"
+                      value={ytDescription}
+                      onChange={(e) => setYtDescription(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      <Select value={ytPlaylist} onValueChange={setYtPlaylist}>
+                        <SelectTrigger className="flex-1">
+                          <SelectValue placeholder="Playlist (optional)" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
+                          <SelectItem value="bglo">BGLO</SelectItem>
+                          <SelectItem value="sacred_greeks">Sacred Greeks</SelectItem>
+                          <SelectItem value="dodd">DODD</SelectItem>
+                          <SelectItem value="personal_dev">Personal Dev</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Select value={ytPrivacy} onValueChange={setYtPrivacy}>
+                        <SelectTrigger className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="public">Public</SelectItem>
+                          <SelectItem value="unlisted">Unlisted</SelectItem>
+                          <SelectItem value="private">Private</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Button
+                      className="w-full gap-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                      disabled={ytUploading || !ytTitle.trim()}
+                      onClick={() => uploadToYouTube(selectedFile)}
+                    >
+                      {ytUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Youtube className="w-4 h-4" />}
+                      {ytUploading ? "Uploading…" : "Upload to YouTube"}
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
