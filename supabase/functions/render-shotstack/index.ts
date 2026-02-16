@@ -38,6 +38,15 @@ interface RenderRequest {
   clip_duration?: number;
   transition?: string;
   soundtrack_url?: string;
+  // Text overlays
+  text_overlays?: {
+    text: string;
+    position: string;
+    start: number;
+    length: number;
+    size: string;
+    color: string;
+  }[];
   // Full timeline mode
   timeline?: {
     tracks: TimelineTrack[];
@@ -74,9 +83,40 @@ function buildTimeline(req: RenderRequest) {
     },
   }));
 
+  const tracks: TimelineTrack[] = [{ clips }];
+
+  // Add text overlays as a separate track on top
+  if (req.text_overlays && req.text_overlays.length > 0) {
+    const sizeMap: Record<string, number> = { small: 28, medium: 42, large: 64 };
+    const textClips: TimelineClip[] = req.text_overlays.map((overlay) => {
+      const fontSize = sizeMap[overlay.size] || 42;
+      const yPos = overlay.position === "top" ? "top" : overlay.position === "bottom" ? "bottom" : "center";
+      const padding = overlay.position === "bottom" ? "padding-bottom: 40px;" : overlay.position === "top" ? "padding-top: 40px;" : "";
+      const bgStyle = overlay.position === "bottom"
+        ? "background: linear-gradient(transparent, rgba(0,0,0,0.7)); padding: 30px 40px 50px;"
+        : "";
+
+      return {
+        asset: {
+          type: "html",
+          html: `<p style="font-family: 'Montserrat', Arial, sans-serif; font-size: ${fontSize}px; color: ${overlay.color}; text-align: center; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); ${padding} ${bgStyle}">${overlay.text}</p>`,
+          width: 1280,
+          height: overlay.position === "center" ? 200 : 140,
+        },
+        start: overlay.start,
+        length: overlay.length,
+        position: yPos,
+        transition: { in: "fade", out: "fade" },
+      } as TimelineClip;
+    });
+
+    // Text track goes first (rendered on top)
+    tracks.unshift({ clips: textClips });
+  }
+
   const timeline: any = {
     background: "#000000",
-    tracks: [{ clips }],
+    tracks,
   };
 
   if (req.soundtrack_url) {

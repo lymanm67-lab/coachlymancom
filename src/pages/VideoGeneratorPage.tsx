@@ -31,6 +31,7 @@ import {
   Plus,
   Trash2,
   Cpu,
+  Type,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
@@ -97,6 +98,14 @@ const VideoGeneratorPage = () => {
   const [ssClips, setSsClips] = useState<{ src: string; duration: number }[]>([]);
   const [ssSoundtrack, setSsSoundtrack] = useState("");
   const [ssTransition, setSsTransition] = useState("fade");
+  const [ssTextOverlays, setSsTextOverlays] = useState<{
+    text: string;
+    position: string;
+    startTime: number;
+    duration: number;
+    size: string;
+    color: string;
+  }[]>([]);
 
   // Gallery state
   const [galleryVideos, setGalleryVideos] = useState<VideoFile[]>([]);
@@ -186,6 +195,14 @@ const VideoGeneratorPage = () => {
             soundtrack_url: ssSoundtrack || undefined,
             resolution: "hd",
             aspect_ratio: aspectRatio,
+            text_overlays: ssTextOverlays.length > 0 ? ssTextOverlays.map((o) => ({
+              text: o.text,
+              position: o.position,
+              start: o.startTime,
+              length: o.duration,
+              size: o.size,
+              color: o.color,
+            })) : undefined,
           },
         });
         data = res.data;
@@ -725,7 +742,139 @@ const VideoGeneratorPage = () => {
                     </div>
                   </div>
 
-                  {/* Soundtrack */}
+                  {/* Text Overlays */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Type className="w-4 h-4 text-primary" />
+                        <label className="text-sm font-medium">Text Overlays</label>
+                        <span className="text-xs text-muted-foreground">(titles & lower-thirds)</span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 h-7 text-xs"
+                        onClick={() =>
+                          setSsTextOverlays([
+                            ...ssTextOverlays,
+                            { text: "", position: "center", startTime: 0, duration: 3, size: "medium", color: "#ffffff" },
+                          ])
+                        }
+                      >
+                        <Plus className="w-3 h-3" /> Add Text
+                      </Button>
+                    </div>
+
+                    {ssTextOverlays.length === 0 && (
+                      <div className="p-3 rounded-xl border border-dashed bg-muted/20 text-center">
+                        <p className="text-xs text-muted-foreground">
+                          No text overlays. Add titles, lower-thirds, or branded text.
+                        </p>
+                      </div>
+                    )}
+
+                    {ssTextOverlays.map((overlay, i) => (
+                      <div key={i} className="p-3 rounded-lg border bg-card space-y-2">
+                        <div className="flex items-start gap-2">
+                          <Input
+                            value={overlay.text}
+                            onChange={(e) => {
+                              const next = [...ssTextOverlays];
+                              next[i].text = e.target.value;
+                              setSsTextOverlays(next);
+                            }}
+                            placeholder="Enter text (e.g. Dr. Lyman Montgomery)"
+                            className="h-8 text-xs flex-1"
+                          />
+                          <button
+                            onClick={() => setSsTextOverlays(ssTextOverlays.filter((_, j) => j !== i))}
+                            className="p-1.5 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                          <div>
+                            <span className="text-[10px] text-muted-foreground block mb-1">Position</span>
+                            <select
+                              value={overlay.position}
+                              onChange={(e) => {
+                                const next = [...ssTextOverlays];
+                                next[i].position = e.target.value;
+                                setSsTextOverlays(next);
+                              }}
+                              className="w-full h-7 rounded-md border bg-card text-xs px-2"
+                            >
+                              <option value="top">Top (Title)</option>
+                              <option value="center">Center</option>
+                              <option value="bottom">Bottom (Lower-third)</option>
+                            </select>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-muted-foreground block mb-1">Size</span>
+                            <select
+                              value={overlay.size}
+                              onChange={(e) => {
+                                const next = [...ssTextOverlays];
+                                next[i].size = e.target.value;
+                                setSsTextOverlays(next);
+                              }}
+                              className="w-full h-7 rounded-md border bg-card text-xs px-2"
+                            >
+                              <option value="small">Small</option>
+                              <option value="medium">Medium</option>
+                              <option value="large">Large</option>
+                            </select>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-muted-foreground block mb-1">Start (sec)</span>
+                            <Input
+                              type="number"
+                              value={overlay.startTime}
+                              onChange={(e) => {
+                                const next = [...ssTextOverlays];
+                                next[i].startTime = parseFloat(e.target.value) || 0;
+                                setSsTextOverlays(next);
+                              }}
+                              className="h-7 text-xs"
+                              min={0}
+                              step={0.5}
+                            />
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-muted-foreground block mb-1">Duration (sec)</span>
+                            <Input
+                              type="number"
+                              value={overlay.duration}
+                              onChange={(e) => {
+                                const next = [...ssTextOverlays];
+                                next[i].duration = parseFloat(e.target.value) || 1;
+                                setSsTextOverlays(next);
+                              }}
+                              className="h-7 text-xs"
+                              min={0.5}
+                              step={0.5}
+                            />
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] text-muted-foreground">Color:</span>
+                          <input
+                            type="color"
+                            value={overlay.color}
+                            onChange={(e) => {
+                              const next = [...ssTextOverlays];
+                              next[i].color = e.target.value;
+                              setSsTextOverlays(next);
+                            }}
+                            className="w-6 h-6 rounded border cursor-pointer"
+                          />
+                          <span className="text-[10px] text-muted-foreground">{overlay.color}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
                       <Music className="w-4 h-4 text-primary" />
