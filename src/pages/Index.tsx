@@ -39,6 +39,51 @@ const Index = () => {
         <meta name="twitter:title" content="Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem" />
         <meta name="twitter:description" content="One portal. Three pathways. Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance by Dr. Lyman Montgomery." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+        <script type="application/ld+json">{`
+          {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Organization",
+                "@id": "https://coachlyman.com/#organization",
+                "name": "Focused Driven Leadership Ecosystem",
+                "url": "https://coachlyman.com",
+                "logo": "https://coachlyman.com/favicon.png",
+                "description": "A unified leadership ecosystem connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance — led by Dr. Lyman Montgomery.",
+                "founder": { "@id": "https://coachlyman.com/#person" },
+                "sameAs": [
+                  "https://www.linkedin.com/in/coachlyman",
+                  "https://www.instagram.com/coachlyman",
+                  "https://www.youtube.com/@coachlyman",
+                  "https://www.focuseddriven.com"
+                ]
+              },
+              {
+                "@type": "Person",
+                "@id": "https://coachlyman.com/#person",
+                "name": "Dr. Lyman A. Montgomery",
+                "url": "https://coachlyman.com",
+                "jobTitle": "Leadership Coach, Compliance Consultant, Author",
+                "description": "Dr. Lyman Montgomery equips mission driven leaders to align faith, identity, and purpose while building compliant, scalable organizations.",
+                "image": "https://coachlyman.com/og-image.jpg",
+                "sameAs": [
+                  "https://www.linkedin.com/in/coachlyman",
+                  "https://www.instagram.com/coachlyman",
+                  "https://www.youtube.com/@coachlyman"
+                ],
+                "worksFor": { "@id": "https://coachlyman.com/#organization" }
+              },
+              {
+                "@type": "WebSite",
+                "@id": "https://coachlyman.com/#website",
+                "name": "CoachLyman.com",
+                "url": "https://coachlyman.com",
+                "publisher": { "@id": "https://coachlyman.com/#organization" },
+                "description": "Clarity for your calling. Systems for your mission. One unified leadership ecosystem by Dr. Lyman Montgomery."
+              }
+            ]
+          }
+        `}</script>
       </Helmet>
       <Header />
       <Hero />
