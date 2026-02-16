@@ -53,7 +53,7 @@ const Testimonials = () => {
             <CardContent className="p-0">
               <div className="relative aspect-video bg-muted">
                 <iframe
-                  src="https://www.youtube.com/embed/AcAdNtcWZ3M?list=PLLJ-NqFs_FU4QhGWO0jxpp3lNmfVN3ebk"
+                  src="https://www.youtube.com/embed/6jPG8bFetCE"
                   className="absolute inset-0 w-full h-full"
                   frameBorder="0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
