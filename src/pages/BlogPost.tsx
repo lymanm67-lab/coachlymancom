@@ -3,8 +3,9 @@ import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, ArrowLeft } from "lucide-react";
+import { Calendar, ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,6 +25,23 @@ const BlogPost = () => {
       return data;
     },
     enabled: !!slug,
+  });
+
+  // Fetch related posts by same category
+  const { data: relatedPosts = [] } = useQuery({
+    queryKey: ["related-posts", post?.category, post?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("blog_posts")
+        .select("id, title, slug, excerpt, image_url, category, published_at, content")
+        .eq("status", "published")
+        .eq("category", post!.category)
+        .neq("id", post!.id)
+        .order("published_at", { ascending: false })
+        .limit(3);
+      return data || [];
+    },
+    enabled: !!post?.category && !!post?.id,
   });
 
   if (isLoading) {
@@ -214,11 +232,18 @@ const BlogPost = () => {
         <meta property="og:title" content={post.seo_title || post.title} />
         <meta property="og:description" content={post.seo_description || post.excerpt || ""} />
         <meta property="og:image" content={post.image_url || "https://coachlyman.com/og-image.jpg"} />
+        <meta property="og:image:width" content="800" />
+        <meta property="og:image:height" content="450" />
         <meta property="og:type" content="article" />
+        <meta property="og:url" content={`https://coachlyman.com/blog/${post.slug}`} />
         <meta property="article:published_time" content={post.published_at || post.created_at} />
         <meta property="article:modified_time" content={post.updated_at || post.created_at} />
         <meta property="article:author" content="Dr. Lyman Montgomery" />
         <meta property="article:section" content={post.category} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={post.seo_title || post.title} />
+        <meta name="twitter:description" content={post.seo_description || post.excerpt || ""} />
+        <meta name="twitter:image" content={post.image_url || "https://coachlyman.com/og-image.jpg"} />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
         {faqJsonLd && <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>}
       </Helmet>
@@ -258,6 +283,49 @@ const BlogPost = () => {
           </div>
         </div>
       </article>
+
+      {/* Related Posts */}
+      {relatedPosts.length > 0 && (
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto">
+              <h2 className="text-2xl font-bold mb-8 text-center">Related Articles</h2>
+              <div className="grid md:grid-cols-3 gap-6">
+                {relatedPosts.map((rp: any) => {
+                  const words = (rp.content || "").split(/\s+/).length;
+                  const readTime = `${Math.max(1, Math.ceil(words / 200))} min read`;
+                  return (
+                    <Link key={rp.id} to={`/blog/${rp.slug}`}>
+                      <Card className="group overflow-hidden border-2 hover:border-accent/30 transition-all hover:shadow-[var(--shadow-elegant)] h-full">
+                        {rp.image_url && (
+                          <div className="aspect-video overflow-hidden">
+                            <img
+                              src={rp.image_url}
+                              alt={rp.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
+                        <CardHeader className="pb-2">
+                          <Badge variant="secondary" className="w-fit mb-1 text-xs">{rp.category}</Badge>
+                          <CardTitle className="text-base group-hover:text-accent transition-colors line-clamp-2">{rp.title}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <CardDescription className="line-clamp-2 text-sm">{rp.excerpt}</CardDescription>
+                          <Button variant="link" className="px-0 mt-2 text-accent hover:text-accent/80 text-sm">
+                            Read More <ArrowRight className="w-3 h-3 ml-1" />
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       <Footer />
     </div>

@@ -1,19 +1,21 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, ArrowRight, Loader2 } from "lucide-react";
+import { Calendar, Clock, ArrowRight, Loader2, Search, Rss } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
 
 const categories = ["All", "Focus & Productivity", "Sacred Greeks", "Compliance", "Personal Growth", "Leadership", "Faith & Identity"];
 
 const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ["blog-posts"],
@@ -28,9 +30,22 @@ const Blog = () => {
     },
   });
 
-  const filteredPosts = selectedCategory === "All"
-    ? posts
-    : posts.filter((p: any) => p.category === selectedCategory);
+  const filteredPosts = useMemo(() => {
+    let result = posts;
+    if (selectedCategory !== "All") {
+      result = result.filter((p: any) => p.category === selectedCategory);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (p: any) =>
+          p.title.toLowerCase().includes(q) ||
+          (p.excerpt || "").toLowerCase().includes(q) ||
+          (p.category || "").toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }, [posts, selectedCategory, searchQuery]);
 
   const estimateReadTime = (content: string) => {
     const words = content.split(/\s+/).length;
@@ -72,7 +87,17 @@ const Blog = () => {
       {/* Category Filter */}
       <section className="py-8 border-b border-border">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap gap-2 justify-center">
+          <div className="max-w-xl mx-auto mb-4 relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search articles..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2 justify-center items-center">
             {categories.map((category) => (
               <Button 
                 key={category} 
@@ -84,6 +109,17 @@ const Blog = () => {
                 {category}
               </Button>
             ))}
+            <a
+              href={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-2"
+              title="RSS Feed"
+            >
+              <Button variant="ghost" size="sm">
+                <Rss className="w-4 h-4 text-accent" />
+              </Button>
+            </a>
           </div>
         </div>
       </section>
