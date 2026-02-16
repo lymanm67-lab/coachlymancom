@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy } from "lucide-react";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ const ContentAdmin = () => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("posts");
   const [scanResult, setScanResult] = useState<any>(null);
+  const [trendResult, setTrendResult] = useState<any>(null);
 
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
@@ -106,6 +107,23 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Scan failed: " + (err as Error).message),
   });
 
+  const evaluateTrends = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("content-scanner", {
+        body: { action: "evaluate_trends" },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success("Trend evaluation complete!");
+      setTrendResult(data);
+      setActiveTab("trends");
+      queryClient.invalidateQueries({ queryKey: ["ai-tasks"] });
+    },
+    onError: (err) => toast.error("Trend evaluation failed: " + (err as Error).message),
+  });
+
   const publishPost = useMutation({
     mutationFn: async (postId: string) => {
       const { error } = await supabase
@@ -151,7 +169,7 @@ const ContentAdmin = () => {
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
-  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending;
+  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending;
 
   return (
     <div className="min-h-screen">
@@ -215,10 +233,24 @@ const ContentAdmin = () => {
                 {scanAndRespond.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
                 {scanAndRespond.isPending ? "Scanning & Generating..." : "Scan Renouncement Content & Respond"}
               </Button>
+              <Button
+                onClick={() => evaluateTrends.mutate()}
+                disabled={isGenerating}
+                variant="outline"
+                className="border-accent text-accent hover:bg-accent/10"
+              >
+                {evaluateTrends.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <TrendingUp className="w-4 h-4 mr-2" />}
+                {evaluateTrends.isPending ? "Evaluating Trends..." : "Evaluate Trending Topics"}
+              </Button>
             </div>
             {scanAndRespond.isPending && (
               <p className="text-sm text-muted-foreground mt-2 animate-pulse">
                 Scanning the web for renouncement/denouncement content, then generating blog post, video script, Medium article, and social media responses... This may take 30-60 seconds.
+              </p>
+            )}
+            {evaluateTrends.isPending && (
+              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
+                Scanning the web for trending topics and scoring virality potential... This may take 20-40 seconds.
               </p>
             )}
           </div>
@@ -233,6 +265,9 @@ const ContentAdmin = () => {
               <TabsList className="mb-6 flex-wrap">
                 <TabsTrigger value="posts">Drafts ({drafts.length})</TabsTrigger>
                 <TabsTrigger value="published">Published ({published.length})</TabsTrigger>
+                <TabsTrigger value="trends">
+                  <TrendingUp className="w-4 h-4 mr-1" /> Trending
+                </TabsTrigger>
                 <TabsTrigger value="scanner">Scanner Results</TabsTrigger>
                 <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
                 <TabsTrigger value="activity">Activity Log</TabsTrigger>
@@ -334,7 +369,102 @@ const ContentAdmin = () => {
                 )}
               </TabsContent>
 
-              {/* Scanner Results */}
+              {/* Trending Topics */}
+              <TabsContent value="trends" className="space-y-6">
+                {!trendResult ? (
+                  <Card className="border-dashed">
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      <TrendingUp className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                      <p>No trend data yet. Click "Evaluate Trending Topics" to scan and score topics by virality potential.</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <>
+                    {/* Overall Summary */}
+                    {trendResult.overall_summary && (
+                      <Card className="border-2 border-accent/30 bg-accent/5">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <Zap className="w-5 h-5 text-accent" />
+                            Trend Landscape
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm">{trendResult.overall_summary}</p>
+                          {trendResult.top_recommendation && (
+                            <div className="mt-3 p-3 bg-accent/10 rounded-lg border border-accent/20">
+                              <p className="text-xs font-medium text-accent mb-1">🎯 Top Recommendation:</p>
+                              <p className="text-sm font-medium">{trendResult.top_recommendation}</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Trend Cards */}
+                    {trendResult.trends?.map((trend: any, i: number) => {
+                      const scoreColor = trend.virality_score >= 75 ? "text-red-500" : trend.virality_score >= 50 ? "text-amber-500" : "text-muted-foreground";
+                      const urgencyColor = trend.response_urgency === "high" ? "destructive" : trend.response_urgency === "medium" ? "secondary" : "outline";
+                      const sentimentEmoji = trend.sentiment === "positive" ? "😊" : trend.sentiment === "negative" ? "😠" : trend.sentiment === "mixed" ? "🤔" : "😐";
+
+                      return (
+                        <Card key={i} className="border-2 hover:border-accent/30 transition-colors">
+                          <CardHeader className="pb-2">
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                                  <Badge variant={urgencyColor as any} className="text-xs">
+                                    {trend.response_urgency === "high" && <Flame className="w-3 h-3 mr-1" />}
+                                    {trend.response_urgency} urgency
+                                  </Badge>
+                                  <Badge variant="outline" className="text-xs">{sentimentEmoji} {trend.sentiment}</Badge>
+                                  <Badge variant="secondary" className="text-xs">{trend.best_format}</Badge>
+                                </div>
+                                <CardTitle className="text-lg">{trend.topic}</CardTitle>
+                                {trend.source_title && (
+                                  <CardDescription className="mt-1">
+                                    Source: {trend.source_title}
+                                    {trend.source_url && (
+                                      <a href={trend.source_url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center text-accent hover:underline">
+                                        <ExternalLink className="w-3 h-3 ml-1" />
+                                      </a>
+                                    )}
+                                  </CardDescription>
+                                )}
+                              </div>
+                              {/* Virality Score Circle */}
+                              <div className="flex flex-col items-center min-w-[60px]">
+                                <div className={`text-2xl font-bold ${scoreColor}`}>{trend.virality_score}</div>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Virality</p>
+                              </div>
+                            </div>
+                          </CardHeader>
+                          <CardContent className="space-y-3">
+                            <div className="w-full bg-muted rounded-full h-2">
+                              <div
+                                className="h-2 rounded-full transition-all bg-accent"
+                                style={{ width: `${Math.min(trend.virality_score, 100)}%` }}
+                              />
+                            </div>
+                            <div className="p-3 bg-muted/50 rounded-lg">
+                              <p className="text-xs font-medium text-muted-foreground mb-1">Why it's trending:</p>
+                              <p className="text-sm">{trend.virality_reason}</p>
+                            </div>
+                            <div className="p-3 bg-accent/5 rounded-lg border border-accent/10">
+                              <p className="text-xs font-medium text-accent mb-1 flex items-center gap-1">
+                                <ArrowUpRight className="w-3 h-3" /> Suggested Response Angle:
+                              </p>
+                              <p className="text-sm">{trend.suggested_angle}</p>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </>
+                )}
+              </TabsContent>
+
+
               <TabsContent value="scanner" className="space-y-6">
                 {!scanResult ? (
                   <Card className="border-dashed">

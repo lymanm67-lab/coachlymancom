@@ -95,6 +95,104 @@ serve(async (req) => {
 
     const { action, output_types } = await req.json();
 
+    if (action === "evaluate_trends") {
+      console.log("Starting trend evaluation...");
+
+      const trendQueries = [
+        "Greek fraternity faith controversy trending 2026",
+        "BGLO renouncement viral social media",
+        "Christian Greek life debate popular",
+        "Black Greek Letter Organization news",
+        "fraternity sorority faith testimony viral",
+      ];
+
+      const selectedQueries = trendQueries.sort(() => Math.random() - 0.5).slice(0, 3);
+      const allResults: any[] = [];
+
+      for (const query of selectedQueries) {
+        const results = await searchFirecrawl(query);
+        allResults.push(...results);
+      }
+
+      const uniqueResults = allResults
+        .filter((r) => r.title || r.description)
+        .slice(0, 10);
+
+      if (uniqueResults.length === 0) {
+        return new Response(
+          JSON.stringify({ success: true, trends: [], message: "No trending content found" }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const topicSummary = uniqueResults
+        .map((r, i) => `${i + 1}. "${r.title || "Untitled"}" — ${r.url || "no url"}\n${(r.description || "").substring(0, 200)}`)
+        .join("\n\n");
+
+      const trendPrompt = `Analyze these online topics related to faith, Greek life, and renouncement/denouncement. Score each by virality potential and suggest which topics Dr. Lyman Montgomery should respond to.
+
+FOUND TOPICS:
+${topicSummary}
+
+Return JSON (no markdown code blocks):
+{
+  "trends": [
+    {
+      "topic": "Short topic title (under 60 chars)",
+      "source_title": "Original article/post title",
+      "source_url": "URL of the source",
+      "virality_score": 85,
+      "virality_reason": "Why this is trending (1-2 sentences)",
+      "sentiment": "positive|negative|neutral|mixed",
+      "response_urgency": "high|medium|low",
+      "suggested_angle": "How Dr. Lyman should respond (1-2 sentences)",
+      "best_format": "blog|video|social|medium"
+    }
+  ],
+  "overall_summary": "2-3 sentence summary of the current landscape",
+  "top_recommendation": "The single best topic to respond to right now and why (2-3 sentences)"
+}
+
+Score virality 0-100 based on: recency, engagement potential, controversy level, relevance to Sacred Greeks audience, and shareability. Be honest — not everything is viral.`;
+
+      const systemPrompt = `You are a content strategist specializing in faith-based content and Black Greek Letter Organizations. You analyze online discourse to identify trending topics and viral potential. Be data-driven, honest about scores, and strategic in recommendations.`;
+
+      const raw = await callAI(trendPrompt, systemPrompt);
+      let cleaned = raw.trim();
+      if (cleaned.startsWith("```json")) cleaned = cleaned.slice(7);
+      if (cleaned.startsWith("```")) cleaned = cleaned.slice(3);
+      if (cleaned.endsWith("```")) cleaned = cleaned.slice(0, -3);
+
+      let trendData: any;
+      try {
+        trendData = JSON.parse(cleaned.trim());
+      } catch (e) {
+        console.error("Trend parse error:", e);
+        trendData = { trends: [], overall_summary: "Failed to parse trend data", top_recommendation: "" };
+      }
+
+      // Sort by virality score descending
+      if (trendData.trends) {
+        trendData.trends.sort((a: any, b: any) => (b.virality_score || 0) - (a.virality_score || 0));
+      }
+
+      // Save as a task record
+      await supabase
+        .from("ai_content_tasks")
+        .insert({
+          task_type: "trend_evaluation",
+          status: "completed",
+          input_data: { queries_used: selectedQueries },
+          output_data: trendData,
+          completed_at: new Date().toISOString(),
+        });
+
+      return new Response(
+        JSON.stringify({ success: true, ...trendData }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     if (action === "scan_and_respond") {
       // Create task record
       const { data: task } = await supabase
@@ -323,7 +421,7 @@ Create social posts in JSON format (no markdown code blocks):
     }
 
     return new Response(
-      JSON.stringify({ error: "Invalid action. Use: scan_and_respond" }),
+      JSON.stringify({ error: "Invalid action. Use: scan_and_respond, evaluate_trends" }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
