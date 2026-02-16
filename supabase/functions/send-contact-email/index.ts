@@ -107,7 +107,7 @@ const handler = async (req: Request): Promise<Response> => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "CoachLyman.com <info@coachlyman.com>",
+        from: "CoachLyman.com <onboarding@resend.dev>",
         to: ["info@coachlyman.com"],
         subject: `New Contact Form Submission from ${safeName}`,
         html: `
@@ -136,7 +136,7 @@ const handler = async (req: Request): Promise<Response> => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "CoachLyman.com <info@coachlyman.com>",
+        from: "CoachLyman.com <onboarding@resend.dev>",
         to: [email],
         subject: "Thank you for reaching out!",
         html: `
