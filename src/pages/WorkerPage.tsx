@@ -9,6 +9,7 @@ import { ArrowLeft, Copy, Check, Save, Loader2, AlertTriangle, BookOpen } from "
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import ImageGenerator from "@/components/ImageGenerator";
 
 interface WorkerDef {
   id: string;
@@ -219,6 +220,13 @@ const WorkerPage = () => {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Image Generator for Content Studio */}
+        {worker.slug === "content-studio" && (
+          <div className="mt-8">
+            <ImageGenerator />
+          </div>
         )}
       </div>
     </div>
