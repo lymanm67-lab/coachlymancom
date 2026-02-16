@@ -91,7 +91,7 @@ async function callAI(prompt: string, systemPrompt: string): Promise<string> {
   return data.choices?.[0]?.message?.content || "";
 }
 
-async function generateBlogPost(supabase: any, taskId: string, requestedCategory?: string) {
+async function generateBlogPost(supabase: any, taskId: string, requestedCategory?: string, trendTopic?: string, trendAngle?: string) {
   const category = requestedCategory && CATEGORIES.includes(requestedCategory) ? requestedCategory : CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
   const images = CATEGORY_IMAGES[category] || Object.values(CATEGORY_IMAGES)[0];
   const imageUrl = images[Math.floor(Math.random() * images.length)];
@@ -118,7 +118,9 @@ Your content goals:
    ## About Dr. Lyman Montgomery
    Dr. Lyman Montgomery is a leadership coach, compliance consultant, international speaker, and author. As the founder of [Sacred Greeks](https://sacredgreeks.com) and [Focused Driven Compliance Advisors](https://focusdrivencompliance.com), he helps mission-driven leaders align their faith, identity, and purpose while building compliant, scalable organizations. His integrated ecosystem—the [Focused Driven Leadership Ecosystem](/blog)—bridges personal growth, faith-based identity work, and operational excellence. Dr. Montgomery holds expertise in Six Sigma, HR strategy, and executive coaching, and has been featured on platforms including [Medium](https://medium.com/@drlyman/leading-with-faith-in-every-room), Greek University, and TrainHR Learning. Learn more and explore his work at [CoachLyman.com](https://coachlyman.com).`;
 
-  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.
+  const trendContext = trendTopic ? `\n\nIMPORTANT: This blog post is a DIRECT RESPONSE to a trending topic. The trending topic is: "${trendTopic}"${trendAngle ? `\nSuggested angle: ${trendAngle}` : ""}. Address this topic head-on in the post. Reference the trending discussion and provide Dr. Lyman's authoritative perspective.\n` : "";
+
+  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.${trendContext}
 
 IMPORTANT SEO REQUIREMENTS:
 - Title must contain a primary keyword for the category
@@ -256,17 +258,17 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { action, category } = await req.json();
+    const { action, category, trend_topic, trend_angle } = await req.json();
 
     if (action === "generate_blog") {
       // Create task record
       const { data: task } = await supabase
         .from("ai_content_tasks")
-        .insert({ task_type: "blog_post", status: "processing" })
+        .insert({ task_type: "blog_post", status: "processing", input_data: trend_topic ? { trend_topic, trend_angle } : {} })
         .select()
         .single();
 
-      const post = await generateBlogPost(supabase, task.id, category);
+      const post = await generateBlogPost(supabase, task.id, category, trend_topic, trend_angle);
       return new Response(JSON.stringify({ success: true, post }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
