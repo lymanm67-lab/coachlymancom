@@ -48,14 +48,14 @@ const AIWorkers = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>AI Workers | CoachLyman</title>
-        <meta name="description" content="AI-powered coaching workers to help you gain clarity, build discipline, and lead with integrity." />
+        <title>Clarity Suite | CoachLyman</title>
+        <meta name="description" content="AI-powered coaching tools to help you gain clarity, build discipline, and lead with integrity." />
       </Helmet>
       {isMobile && <Header />}
 
       <div className="max-w-5xl mx-auto px-4 py-12">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-3">AI Workers</h1>
+          <h1 className="text-4xl font-bold mb-3">Clarity Suite</h1>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             Your personal coaching team — clear answers, steady guidance, concrete next steps.
           </p>
@@ -71,7 +71,7 @@ const AIWorkers = () => {
               const IconComp = iconMap[worker.icon] || Compass;
               const colors = colorMap[worker.slug] || "from-gray-500/20 to-gray-600/10 border-gray-500/30";
               return (
-                <Link key={worker.id} to={`/ai-workers/${worker.slug}`}>
+                <Link key={worker.id} to={`/clarity-suite/${worker.slug}`}>
                   <Card className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg bg-gradient-to-br ${colors} border`}>
                     <CardHeader className="space-y-3">
                       <div className="w-12 h-12 rounded-xl bg-background/80 flex items-center justify-center group-hover:scale-110 transition-transform">

@@ -52,6 +52,9 @@ const App = () => (
               <Route path="/terms-of-service" element={<TermsOfService />} />
               <Route path="/free-guide" element={<FreeGuide />} />
               <Route path="/content-admin" element={<ContentAdmin />} />
+              <Route path="/clarity-suite" element={<AIWorkers />} />
+              <Route path="/clarity-suite/:slug" element={<WorkerPage />} />
+              {/* Legacy redirects */}
               <Route path="/ai-workers" element={<AIWorkers />} />
               <Route path="/ai-workers/:slug" element={<WorkerPage />} />
               <Route path="/plans" element={<PlansStreaks />} />

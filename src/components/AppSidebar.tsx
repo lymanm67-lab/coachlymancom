@@ -24,7 +24,7 @@ const mainNav = [
 ];
 
 const workerNav = [
-  { title: "AI Workers", url: "/ai-workers", icon: Bot },
+  { title: "Clarity Suite", url: "/clarity-suite", icon: Bot },
   { title: "Image Generator", url: "/image-generator", icon: ImageIcon },
   { title: "Video Generator", url: "/video-generator", icon: Video },
   { title: "Plans & Streaks", url: "/plans", icon: Target },
@@ -89,7 +89,7 @@ export function AppSidebar() {
         <SidebarSeparator />
 
         <SidebarGroup>
-          <SidebarGroupLabel>AI Coaching</SidebarGroupLabel>
+          <SidebarGroupLabel>Clarity Suite</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {workerNav.map((item) => (
