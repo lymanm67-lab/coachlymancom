@@ -106,6 +106,7 @@ const VideoGeneratorPage = () => {
     size: string;
     color: string;
     font: string;
+    animation: string;
   }[]>([]);
 
   // Gallery state
@@ -219,6 +220,7 @@ const VideoGeneratorPage = () => {
               size: o.size,
               color: o.color,
               font: o.font,
+              animation: o.animation,
             })) : undefined,
           },
         });
@@ -774,7 +776,7 @@ const VideoGeneratorPage = () => {
                         onClick={() =>
                           setSsTextOverlays([
                             ...ssTextOverlays,
-                            { text: "", position: "center", startTime: 0, duration: 3, size: "medium", color: "#ffffff", font: "Montserrat" },
+                            { text: "", position: "center", startTime: 0, duration: 3, size: "medium", color: "#ffffff", font: "Montserrat", animation: "fade" },
                           ])
                         }
                       >
@@ -910,6 +912,27 @@ const VideoGeneratorPage = () => {
                               <option value="Poppins">Poppins</option>
                             </select>
                           </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-muted-foreground">Animation:</span>
+                            <select
+                              value={overlay.animation}
+                              onChange={(e) => {
+                                const next = [...ssTextOverlays];
+                                next[i].animation = e.target.value;
+                                setSsTextOverlays(next);
+                              }}
+                              className="h-7 rounded-md border bg-card text-xs px-2"
+                            >
+                              <option value="fade">Fade In/Out</option>
+                              <option value="slideUp">Slide Up</option>
+                              <option value="slideDown">Slide Down</option>
+                              <option value="slideLeft">Slide Left</option>
+                              <option value="slideRight">Slide Right</option>
+                              <option value="zoom">Zoom In</option>
+                              <option value="typewriter">Typewriter</option>
+                              <option value="none">None</option>
+                            </select>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -932,9 +955,19 @@ const VideoGeneratorPage = () => {
                               center: { top: "50%", left: 0, right: 0, transform: "translateY(-50%)" },
                               bottom: { bottom: 12, left: 0, right: 0 },
                             };
+                            const animMap: Record<string, string> = {
+                              fade: "textPreviewFade 2s ease-in-out infinite",
+                              slideUp: "textPreviewSlideUp 2s ease-in-out infinite",
+                              slideDown: "textPreviewSlideDown 2s ease-in-out infinite",
+                              slideLeft: "textPreviewSlideLeft 2s ease-in-out infinite",
+                              slideRight: "textPreviewSlideRight 2s ease-in-out infinite",
+                              zoom: "textPreviewZoom 2s ease-in-out infinite",
+                              typewriter: "textPreviewTypewriter 3s steps(20) infinite",
+                              none: "none",
+                            };
                             return (
                               <div
-                                key={i}
+                                key={`${i}-${overlay.animation}`}
                                 className="absolute text-center px-4"
                                 style={{
                                   ...posMap[overlay.position] || posMap.center,
@@ -943,6 +976,7 @@ const VideoGeneratorPage = () => {
                                   color: overlay.color,
                                   textShadow: "1px 1px 6px rgba(0,0,0,0.8)",
                                   fontWeight: 700,
+                                  animation: animMap[overlay.animation] || animMap.fade,
                                 }}
                               >
                                 {overlay.text}
