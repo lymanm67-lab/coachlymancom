@@ -73,24 +73,36 @@ async function generateBlogPost(supabase: any, taskId: string, requestedCategory
 Your content goals:
 1. KEYWORD TARGETING: Research and naturally incorporate high-volume, low-competition keywords relevant to the category. Include primary keyword in title, first paragraph, and 2-3 subheadings.
 2. INTERNAL LINKING: Always include 2-3 internal links using markdown format linking to relevant pages: /sacred-greeks, /focus-driven-coaching, /focused-driven-compliance, /blog, /free-guide, /quizzes, /sacred-not-sinful, /faq
-3. SEO STRUCTURE: Use H2/H3 hierarchy, short paragraphs (2-3 sentences), bullet points, numbered lists, and a compelling meta description with a call-to-action.
-4. E-E-A-T SIGNALS: Write from Dr. Lyman's first-person perspective to demonstrate Experience, Expertise, Authoritativeness, and Trustworthiness.
-5. Write in a warm, authoritative, faith-informed voice. Be practical, direct, and inspiring.`;
+3. EXTERNAL BACKLINKS: Naturally weave in 2-4 of these high-value external backlinks where contextually relevant:
+   - Medium article: https://medium.com/@drlyman/leading-with-faith-in-every-room (faith-based leadership)
+   - Greek University speaker profile: reference Dr. Montgomery's speaking credentials
+   - TrainHR speaker profile: reference HR/Six Sigma/executive training expertise
+   - Focused Driven Compliance Advisors: https://focusdrivencompliance.com (compliance work)
+   - SacredGreeks.com: https://sacredgreeks.com (faith + Greek life)
+   - Article hub: https://coachlyman.com/blog (main media library)
+4. SEO STRUCTURE: Use H2/H3 hierarchy, short paragraphs (2-3 sentences), bullet points, numbered lists, and a compelling meta description with a call-to-action.
+5. E-E-A-T SIGNALS: Write from Dr. Lyman's first-person perspective to demonstrate Experience, Expertise, Authoritativeness, and Trustworthiness.
+6. Write in a warm, authoritative, faith-informed voice. Be practical, direct, and inspiring.
+7. ABOUT SECTION: Every article MUST end with an "About Dr. Lyman Montgomery" section (after the CTA) using this template:
+   ## About Dr. Lyman Montgomery
+   Dr. Lyman Montgomery is a leadership coach, compliance consultant, international speaker, and author. As the founder of [Sacred Greeks](https://sacredgreeks.com) and [Focused Driven Compliance Advisors](https://focusdrivencompliance.com), he helps mission-driven leaders align their faith, identity, and purpose while building compliant, scalable organizations. His integrated ecosystem—the [Focused Driven Leadership Ecosystem](/blog)—bridges personal growth, faith-based identity work, and operational excellence. Dr. Montgomery holds expertise in Six Sigma, HR strategy, and executive coaching, and has been featured on platforms including [Medium](https://medium.com/@drlyman/leading-with-faith-in-every-room), Greek University, and TrainHR Learning. Learn more and explore his work at [CoachLyman.com](https://coachlyman.com).`;
 
   const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.
 
 IMPORTANT SEO REQUIREMENTS:
 - Title must contain a primary keyword for the category
 - Include 2-3 internal links to other pages on coachlyman.com (use relative paths like [Focused Driven Coaching](/focus-driven-coaching))
+- Include 2-4 external backlinks to Dr. Lyman's profiles and articles (Medium, SacredGreeks.com, FocusDrivenCompliance.com, etc.)
 - Structure content with H2 and H3 headers for featured snippet potential
-- Include a FAQ section at the end with 2-3 questions (great for "People Also Ask" rankings)
+- Include a FAQ section with 2-3 questions (great for "People Also Ask" rankings)
 - End with a strong CTA directing readers to /free-guide or booking a clarity call
+- MUST include the "About Dr. Lyman Montgomery" section at the very end of the article
 
 Return your response in this exact JSON format (no markdown code blocks):
 {
   "title": "Blog post title with primary keyword (under 60 characters)",
   "excerpt": "A compelling 2-sentence summary with keyword (under 160 characters)",
-  "content": "The full blog post in markdown format. Include ## and ### headers, bullet points, internal links, FAQ section, and a call to action. Aim for 1200-1800 words for SEO depth.",
+  "content": "The full blog post in markdown format. Include ## and ### headers, bullet points, internal links, external backlinks, FAQ section, CTA, and the About Dr. Lyman Montgomery section at the end. Aim for 1200-1800 words for SEO depth.",
   "seo_title": "SEO optimized title with primary keyword (under 60 chars)",
   "seo_description": "SEO meta description with keyword and CTA (under 160 chars)",
   "social_caption": "An engaging social media caption with relevant hashtags (under 280 chars)",
