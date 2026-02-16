@@ -101,6 +101,8 @@ const Quizzes = () => {
   const [started, setStarted] = useState(false);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
+  const [slideDirection, setSlideDirection] = useState<"left" | "right">("left");
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const handleSelect = (index: number) => {
     setSelectedOption(index);
@@ -118,8 +120,13 @@ const Quizzes = () => {
     setAnswers([...answers, selectedOption]);
 
     if (currentQuestion < questions.length - 1) {
-      setCurrentQuestion(currentQuestion + 1);
-      setSelectedOption(null);
+      setSlideDirection("left");
+      setIsAnimating(true);
+      setTimeout(() => {
+        setCurrentQuestion(currentQuestion + 1);
+        setSelectedOption(null);
+        setIsAnimating(false);
+      }, 250);
     } else {
       setShowResult(true);
     }
@@ -129,14 +136,19 @@ const Quizzes = () => {
     if (currentQuestion > 0) {
       const prevAnswer = answers[answers.length - 1];
       const prevScores = questions[currentQuestion - 1].options[prevAnswer].scores;
-      setScores({
-        greeks: scores.greeks - prevScores.greeks,
-        coaching: scores.coaching - prevScores.coaching,
-        compliance: scores.compliance - prevScores.compliance,
-      });
-      setAnswers(answers.slice(0, -1));
-      setCurrentQuestion(currentQuestion - 1);
-      setSelectedOption(prevAnswer);
+      setSlideDirection("right");
+      setIsAnimating(true);
+      setTimeout(() => {
+        setScores({
+          greeks: scores.greeks - prevScores.greeks,
+          coaching: scores.coaching - prevScores.coaching,
+          compliance: scores.compliance - prevScores.compliance,
+        });
+        setAnswers(answers.slice(0, -1));
+        setCurrentQuestion(currentQuestion - 1);
+        setSelectedOption(prevAnswer);
+        setIsAnimating(false);
+      }, 250);
     } else {
       setStarted(false);
     }
@@ -243,7 +255,16 @@ const Quizzes = () => {
       {/* Questions */}
       {started && !showResult && (
         <div className="min-h-screen flex items-center justify-center px-4 pt-20 pb-8">
-          <div className="max-w-2xl mx-auto w-full animate-fade-in" key={currentQuestion}>
+          <div
+            className={`max-w-2xl mx-auto w-full transition-all duration-300 ease-out ${
+              isAnimating
+                ? slideDirection === "left"
+                  ? "opacity-0 -translate-x-8"
+                  : "opacity-0 translate-x-8"
+                : "opacity-100 translate-x-0"
+            }`}
+            key={currentQuestion}
+          >
             <div className="space-y-8">
               {/* Question */}
               <div className="space-y-3">
