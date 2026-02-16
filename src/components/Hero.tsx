@@ -45,6 +45,16 @@ const Hero = () => {
               </Button>
             </Link>
           </div>
+          <Link to="/quizzes">
+            <Button 
+              variant="outline"
+              size="lg"
+              className="border-background/40 text-background hover:bg-background/10 font-semibold text-base px-8 py-6"
+            >
+              Not Sure? Take the Quiz
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+          </Link>
         </div>
       </div>
     </section>
