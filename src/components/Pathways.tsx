@@ -17,7 +17,7 @@ const Pathways = () => {
 
         <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {/* Identity Pathway */}
-          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-8 md:p-10 space-y-6 hover:border-secondary/40 transition-all duration-300">
+          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-secondary/40 transition-all duration-300 overflow-hidden">
             <div className="w-14 h-14 rounded-full bg-secondary/20 flex items-center justify-center">
               <Heart className="w-7 h-7 text-secondary" />
             </div>
@@ -39,7 +39,7 @@ const Pathways = () => {
           </div>
 
           {/* Systems Pathway */}
-          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-8 md:p-10 space-y-6 hover:border-accent/40 transition-all duration-300">
+          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-accent/40 transition-all duration-300 overflow-hidden">
             <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
               <Shield className="w-7 h-7 text-accent" />
             </div>

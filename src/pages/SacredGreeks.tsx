@@ -1,8 +1,10 @@
 import Header from "@/components/Header";
+import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Heart, BookOpen, Users, Calendar, ArrowRight } from "lucide-react";
+import { Heart, BookOpen, Users, Calendar, ArrowRight, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const offerings = [
   {
@@ -26,19 +28,20 @@ const SacredGreeks = () => {
   return (
     <div className="min-h-screen">
       <Header />
+      <EcosystemBanner currentPage="sacred-greeks" />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-20 bg-gradient-to-br from-primary/10 to-background">
+      <section className="pt-24 pb-20 bg-gradient-to-br from-primary/10 to-background">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
-              <Heart className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-secondary to-secondary/70 flex items-center justify-center mx-auto mb-6">
+              <Heart className="w-8 h-8 text-secondary-foreground" />
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Sacred Greeks Movement™
+              Sacred Greeks Movement
             </h1>
             <p className="text-xl md:text-2xl text-accent font-medium mb-4">
-              Redeeming Culture Through Scripture and Community
+              Identity and Faith Integration
             </p>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
               For believers in Black Greek Letter Organizations who want to honor Jesus 
@@ -46,13 +49,15 @@ const SacredGreeks = () => {
               and practical tools to align faith and Greek life.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
+              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
                 <Calendar className="w-5 h-5 mr-2" />
                 Schedule Consultation
               </Button>
-              <Button size="lg" variant="outline">
-                Visit SacredGreeks.com
-              </Button>
+              <a href="https://www.sacredgreeks.com" target="_blank" rel="noopener noreferrer">
+                <Button size="lg" variant="outline" className="w-full">
+                  Visit SacredGreeks.com
+                </Button>
+              </a>
             </div>
           </div>
         </div>
@@ -93,7 +98,7 @@ const SacredGreeks = () => {
               You Are Not Alone
             </h2>
             <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-              If you have wrestled with guilt, confusion, or pressure to denounce, you're not alone. 
+              If you have wrestled with guilt, confusion, or pressure to denounce, you are not alone. 
               Sacred Greeks is where Christians in Black Greek life stop hiding and start healing.
             </p>
             
@@ -106,7 +111,7 @@ const SacredGreeks = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You've been told you need to "denounce" but it doesn't feel right</span>
+                  <span>You have been told you need to denounce but it does not feel right</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
@@ -122,16 +127,45 @@ const SacredGreeks = () => {
         </div>
       </section>
 
+      {/* Ecosystem Cross-Reference */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <h3 className="font-heading text-2xl md:text-3xl font-bold">
+              Sacred Greeks is one part of a larger leadership ecosystem
+            </h3>
+            <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
+              Sacred Greeks shapes the heart of the leader. Need systems, compliance, or operational support? Explore the other pathways Dr. Lyman has built for you.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+              <Link to="/focused-driven-compliance">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Shield className="w-5 h-5 mr-2" />
+                  Explore FocusOS and Compliance
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link to="/">
+                <Button variant="ghost" size="lg" className="w-full sm:w-auto text-accent">
+                  View the Full Ecosystem
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
-      <section className="py-20 bg-primary text-white">
+      <section className="py-20 bg-dark-section">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
             Find Peace, Not Pressure
           </h2>
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
             Join the movement proving that faith and culture can coexist with integrity.
           </p>
-          <Button size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
             <Calendar className="w-5 h-5 mr-2" />
             Talk to Dr. Lyman
           </Button>

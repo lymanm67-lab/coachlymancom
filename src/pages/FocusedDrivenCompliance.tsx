@@ -1,8 +1,10 @@
 import Header from "@/components/Header";
+import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Shield, CheckCircle, Calendar, ArrowRight, FileText, Users } from "lucide-react";
+import { Shield, CheckCircle, Calendar, ArrowRight, FileText, Users, Heart } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const services = [
   {
@@ -18,7 +20,7 @@ const services = [
   {
     icon: Shield,
     title: "Audit Preparation",
-    description: "Stop scrambling before reviews—build systems that keep you ready.",
+    description: "Stop scrambling before reviews. Build systems that keep you ready.",
   },
 ];
 
@@ -35,19 +37,20 @@ const FocusedDrivenCompliance = () => {
   return (
     <div className="min-h-screen">
       <Header />
+      <EcosystemBanner currentPage="compliance" />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-20 bg-gradient-to-br from-primary/10 to-background">
+      <section className="pt-24 pb-20 bg-gradient-to-br from-primary/10 to-background">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
-              <Shield className="w-8 h-8 text-white" />
+              <Shield className="w-8 h-8 text-accent-foreground" />
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Focused Driven Compliance™
+              FocusOS and Compliance Consulting
             </h1>
             <p className="text-xl md:text-2xl text-accent font-medium mb-4">
-              Where People and Compliance Align
+              Structure, Compliance, and Sustainable Wealth
             </p>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
               For agency owners, HR professionals, and organizational leaders who want to 
@@ -55,13 +58,15 @@ const FocusedDrivenCompliance = () => {
               and staff who know what to do.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
+              <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
                 <Calendar className="w-5 h-5 mr-2" />
                 Schedule Consultation
               </Button>
-              <Button size="lg" variant="outline">
-                Visit FocusedDrivenCompliance.com
-              </Button>
+              <a href="https://www.focuseddrivencompliance.com" target="_blank" rel="noopener noreferrer">
+                <Button size="lg" variant="outline" className="w-full">
+                  Visit FocusedDrivenCompliance.com
+                </Button>
+              </a>
             </div>
           </div>
         </div>
@@ -99,7 +104,7 @@ const FocusedDrivenCompliance = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-              What You'll Achieve
+              What You Will Achieve
             </h2>
             <div className="grid md:grid-cols-2 gap-4">
               {benefits.map((benefit, index) => (
@@ -124,7 +129,7 @@ const FocusedDrivenCompliance = () => {
               <ul className="space-y-3">
                 <li className="flex items-start gap-3">
                   <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You're a DODD agency owner facing reviews or plan of corrections</span>
+                  <span>You are a DODD agency owner facing reviews or plans of correction</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
@@ -144,16 +149,45 @@ const FocusedDrivenCompliance = () => {
         </div>
       </section>
 
+      {/* Ecosystem Cross-Reference */}
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <h3 className="font-heading text-2xl md:text-3xl font-bold">
+              FocusOS is one part of a larger leadership ecosystem
+            </h3>
+            <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
+              FocusOS builds the structure that sustains the leader's mission. Need identity and faith integration? Explore Sacred Greeks, the other side of Dr. Lyman's ecosystem.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+              <Link to="/sacred-greeks">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Heart className="w-5 h-5 mr-2" />
+                  Explore Sacred Greeks
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+              <Link to="/">
+                <Button variant="ghost" size="lg" className="w-full sm:w-auto text-accent">
+                  View the Full Ecosystem
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
-      <section className="py-20 bg-primary text-white">
+      <section className="py-20 bg-dark-section">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
             Protect Your License. Protect Your People.
           </h2>
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
             Get the compliance support you need to stay open and serve longer.
           </p>
-          <Button size="lg" className="bg-white text-primary hover:bg-white/90">
+          <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
             <Calendar className="w-5 h-5 mr-2" />
             Schedule Your Consultation
           </Button>
