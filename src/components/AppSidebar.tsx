@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings } from "lucide-react";
+import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon } from "lucide-react";
 import logo from "@/assets/coachlyman-logo.png";
 import {
   Sidebar,
@@ -25,6 +25,7 @@ const mainNav = [
 
 const workerNav = [
   { title: "AI Workers", url: "/ai-workers", icon: Bot },
+  { title: "Image Generator", url: "/image-generator", icon: ImageIcon },
   { title: "Plans & Streaks", url: "/plans", icon: Target },
   { title: "History", url: "/history", icon: Clock },
 ];
