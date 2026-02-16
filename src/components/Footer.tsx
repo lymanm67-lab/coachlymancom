@@ -27,7 +27,7 @@ const Footer = () => {
               <a href="https://www.youtube.com/@coachlyman" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors">
                 <Youtube className="w-5 h-5" />
               </a>
-              <a href="#" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors" title="Podcast">
+              <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors" title="Podcast">
                 <Podcast className="w-5 h-5" />
               </a>
               <a href="mailto:info@coachlyman.com" className="text-dark-section-foreground/60 hover:text-accent transition-colors">
