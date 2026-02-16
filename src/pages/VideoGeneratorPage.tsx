@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,6 +142,21 @@ const VideoGeneratorPage = () => {
   useEffect(() => {
     fetchGalleryVideos();
   }, [fetchGalleryVideos]);
+
+  // Load Google Fonts dynamically for text overlay preview
+  useEffect(() => {
+    const fonts = ssTextOverlays.map((o) => o.font).filter(Boolean);
+    [...new Set(fonts)].forEach((font) => {
+      const id = `gf-${font.replace(/\s+/g, "-")}`;
+      if (!document.getElementById(id)) {
+        const link = document.createElement("link");
+        link.id = id;
+        link.rel = "stylesheet";
+        link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font)}:wght@400;700&display=swap`;
+        document.head.appendChild(link);
+      }
+    });
+  }, [ssTextOverlays]);
 
   // Pre-fill from query params (coming from Image Generator)
   useEffect(() => {
@@ -898,6 +913,45 @@ const VideoGeneratorPage = () => {
                         </div>
                       </div>
                     ))}
+
+                    {/* Live Text Preview */}
+                    {ssTextOverlays.length > 0 && ssTextOverlays.some((o) => o.text.trim()) && (
+                      <div className="space-y-2">
+                        <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Live Preview</span>
+                        <div
+                          className="relative rounded-xl overflow-hidden border bg-foreground/90"
+                          style={{ aspectRatio: aspectRatio.replace(":", "/"), maxHeight: 220 }}
+                        >
+                          {sourcePreview && (
+                            <img src={sourcePreview} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
+                          )}
+                          {ssTextOverlays.filter((o) => o.text.trim()).map((overlay, i) => {
+                            const sizeMap: Record<string, string> = { small: "14px", medium: "20px", large: "30px" };
+                            const posMap: Record<string, React.CSSProperties> = {
+                              top: { top: 12, left: 0, right: 0 },
+                              center: { top: "50%", left: 0, right: 0, transform: "translateY(-50%)" },
+                              bottom: { bottom: 12, left: 0, right: 0 },
+                            };
+                            return (
+                              <div
+                                key={i}
+                                className="absolute text-center px-4"
+                                style={{
+                                  ...posMap[overlay.position] || posMap.center,
+                                  fontFamily: `'${overlay.font}', sans-serif`,
+                                  fontSize: sizeMap[overlay.size] || "20px",
+                                  color: overlay.color,
+                                  textShadow: "1px 1px 6px rgba(0,0,0,0.8)",
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {overlay.text}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-3">
