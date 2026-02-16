@@ -25,33 +25,33 @@ const Hero = () => {
             Dr. Lyman Montgomery helps mission driven leaders align their faith, identity, and purpose while building compliant, scalable, and sustainable organizations.
           </p>
           
-          <div className="flex flex-col sm:flex-row flex-wrap gap-4 pt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 max-w-2xl">
             <Link to="/sacred-greeks">
               <Button 
                 size="lg" 
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-base px-8 py-6 w-full sm:w-auto"
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm px-4 py-6 w-full"
               >
                 Explore Faith & Identity
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
               </Button>
             </Link>
             <Link to="/focused-driven-compliance">
               <Button 
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6 w-full sm:w-auto"
+                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-6 w-full"
               >
-                Explore Compliance Solutions
-                <ArrowRight className="ml-2 w-5 h-5" />
+                Compliance Solutions
+                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
               </Button>
             </Link>
             <Link to="/quizzes">
               <Button 
                 variant="outline"
                 size="lg"
-                className="border-background/40 text-background hover:bg-background/10 font-semibold text-base px-8 py-6 w-full sm:w-auto"
+                className="border-background/40 text-background hover:bg-background/10 font-semibold text-sm px-4 py-6 w-full"
               >
-                Not Sure? Take the Quiz
-                <ArrowRight className="ml-2 w-5 h-5" />
+                Not Sure? Take Quiz
+                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
               </Button>
             </Link>
           </div>
