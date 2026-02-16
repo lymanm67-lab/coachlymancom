@@ -10,6 +10,7 @@ import About from "@/components/About";
 import Speaking from "@/components/Speaking";
 import Testimonials from "@/components/Testimonials";
 import ContactForm from "@/components/ContactForm";
+import LeadMagnet from "@/components/LeadMagnet";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
 
@@ -93,6 +94,7 @@ const Index = () => {
       <About />
       <Speaking />
       <Testimonials />
+      <LeadMagnet />
       <ContactForm />
       <CTA />
       <Footer />
