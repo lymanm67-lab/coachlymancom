@@ -1,5 +1,6 @@
 import { Award, BookOpen, Shield, Users, CheckCircle, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
 
 const credentials = [
   { icon: Award, text: "PhD in Human Resources Management" },
@@ -38,6 +39,13 @@ const About = () => {
 
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             <div className="space-y-6">
+              <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg mb-6">
+                <img
+                  src={drLymanHeadshot}
+                  alt="Dr. Lyman A. Montgomery"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
               <h3 className="font-heading text-2xl md:text-3xl font-bold">
                 Where faith formation meets operational excellence
               </h3>
