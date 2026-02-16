@@ -33,7 +33,7 @@ serve(async (req) => {
   }
 
   try {
-    const { prompt, source_image_url } = await req.json();
+    const { prompt, source_image_url, prompt_optimizer, aspect_ratio, duration } = await req.json();
 
     if (!prompt || !source_image_url) {
       return new Response(JSON.stringify({ error: "prompt and source_image_url are required" }), {
@@ -47,7 +47,7 @@ serve(async (req) => {
       throw new Error("REPLICATE_API_TOKEN is not configured");
     }
 
-    console.log(`Creating video prediction, prompt: ${prompt.substring(0, 100)}...`);
+    console.log(`Creating video prediction, prompt: ${prompt.substring(0, 100)}, aspect_ratio: ${aspect_ratio || "auto"}, duration: ${duration || 5}s`);
 
     // Create prediction using minimax/video-01 (image-to-video)
     const createRes = await fetch(`${REPLICATE_API}/models/minimax/video-01/predictions`, {
@@ -60,6 +60,7 @@ serve(async (req) => {
         input: {
           prompt,
           first_frame_image: source_image_url,
+          prompt_optimizer: prompt_optimizer !== false,
         },
       }),
     });
