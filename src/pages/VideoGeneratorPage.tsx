@@ -40,6 +40,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 type Engine = "replicate" | "shotstack";
 type Step = "prompt" | "source" | "settings" | "generating" | "result";
+type ReplicateModel = "luma/ray" | "minimax/video-01";
+
+const REPLICATE_MODELS: { value: ReplicateModel; label: string; desc: string }[] = [
+  { value: "luma/ray", label: "Luma Dream Machine", desc: "Reliable, fast, cheap" },
+  { value: "minimax/video-01", label: "Minimax Video-01", desc: "Alternative engine" },
+];
 
 const STEP_LABELS: Record<Step, string> = {
   prompt: "Describe",
@@ -94,6 +100,7 @@ const VideoGeneratorPage = () => {
   const [duration, setDuration] = useState<Duration>("5");
   const [promptOptimizer, setPromptOptimizer] = useState(true);
   const [engine, setEngine] = useState<Engine>("replicate");
+  const [replicateModel, setReplicateModel] = useState<ReplicateModel>("luma/ray");
 
   // Shotstack timeline state
   const [ssClips, setSsClips] = useState<{ src: string; duration: number }[]>([]);
@@ -254,6 +261,7 @@ const VideoGeneratorPage = () => {
             aspect_ratio: aspectRatio,
             duration: parseInt(duration),
             prompt_optimizer: promptOptimizer,
+            model: replicateModel,
           },
         });
         data = res.data;
@@ -667,6 +675,32 @@ const VideoGeneratorPage = () => {
               {/* Replicate-specific settings */}
               {engine === "replicate" && (
                 <>
+                  {/* Model Picker */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Cpu className="w-4 h-4 text-primary" />
+                      <label className="text-sm font-medium">AI Model</label>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {REPLICATE_MODELS.map(({ value, label, desc }) => (
+                        <button
+                          key={value}
+                          onClick={() => setReplicateModel(value)}
+                          className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-sm transition-all ${
+                            replicateModel === value
+                              ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/20"
+                              : "bg-card hover:bg-muted border-border"
+                          }`}
+                        >
+                          <span className="font-medium text-xs">{label}</span>
+                          <span className={`text-[10px] ${replicateModel === value ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                            {desc}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Duration */}
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
