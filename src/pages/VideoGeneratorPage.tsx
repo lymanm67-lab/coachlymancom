@@ -37,14 +37,22 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+declare const puter: any;
 
-type Engine = "replicate" | "shotstack";
+type Engine = "replicate" | "shotstack" | "puter";
 type Step = "prompt" | "source" | "settings" | "generating" | "result";
 type ReplicateModel = "luma/ray-2-720p" | "minimax/video-01";
 
 const REPLICATE_MODELS: { value: ReplicateModel; label: string; desc: string }[] = [
   { value: "luma/ray-2-720p", label: "Luma Dream Machine", desc: "Reliable, fast, cheap" },
   { value: "minimax/video-01", label: "Minimax Video-01", desc: "Alternative engine" },
+];
+
+const PUTER_MODELS: { value: string; label: string; desc: string }[] = [
+  { value: "openai/sora-2", label: "Sora 2", desc: "OpenAI video gen" },
+  { value: "google/veo-3.0-generate", label: "Veo 3", desc: "Google video gen" },
+  { value: "Wan-AI/Wan2.2-T2V-A14B", label: "Wan 2.2", desc: "Open-source T2V" },
+  { value: "ByteDance/Seedance-1.0-Lite", label: "Seedance Lite", desc: "ByteDance fast" },
 ];
 
 const STEP_LABELS: Record<Step, string> = {
@@ -102,6 +110,7 @@ const VideoGeneratorPage = () => {
   const [engine, setEngine] = useState<Engine>("replicate");
   const [replicateModel, setReplicateModel] = useState<ReplicateModel>("luma/ray-2-720p");
   const [lumaLoop, setLumaLoop] = useState(false);
+  const [puterModel, setPuterModel] = useState("openai/sora-2");
 
   // Shotstack timeline state
   const [ssClips, setSsClips] = useState<{ src: string; duration: number }[]>([]);
@@ -252,6 +261,32 @@ const VideoGeneratorPage = () => {
         });
         data = res.data;
         error = res.error;
+      } else if (engine === "puter") {
+        // Puter.js client-side video generation (user-pays model)
+        if (!prompt.trim()) return;
+        try {
+          const result = await puter.ai.txt2vid(prompt.trim(), {
+            model: puterModel,
+          });
+          // result is a Blob or has a url
+          const videoBlob = result instanceof Blob ? result : await fetch(result.url || result.src || result).then(r => r.blob());
+          const videoObjUrl = URL.createObjectURL(videoBlob);
+
+          // Upload to storage for persistence
+          const fileName = `video-puter-${crypto.randomUUID()}.mp4`;
+          const { error: uploadError } = await supabase.storage
+            .from("ai-images")
+            .upload(fileName, videoBlob, { contentType: "video/mp4" });
+
+          if (!uploadError) {
+            const { data: publicUrl } = supabase.storage.from("ai-images").getPublicUrl(fileName);
+            data = { video_url: publicUrl.publicUrl };
+          } else {
+            data = { video_url: videoObjUrl };
+          }
+        } catch (puterErr: any) {
+          throw new Error(puterErr?.message || "Puter video generation failed. Make sure you're signed in to Puter.");
+        }
       } else {
         // Replicate (existing)
         if (!prompt.trim() || !sourceImageUrl.trim()) return;
@@ -466,10 +501,12 @@ const VideoGeneratorPage = () => {
           <div className="animate-fade-in space-y-6">
             <div className="text-center space-y-2">
               <h2 className="text-2xl md:text-3xl font-heading font-bold">
-                Choose your source image
+                {engine === "puter" ? "Source image (optional)" : "Choose your source image"}
               </h2>
               <p className="text-muted-foreground">
-                This will be the starting frame of your video
+                {engine === "puter"
+                  ? "Puter uses text-to-video — you can skip this step or provide a reference image"
+                  : "This will be the starting frame of your video"}
               </p>
             </div>
 
@@ -582,7 +619,7 @@ const VideoGeneratorPage = () => {
                 </Button>
                 <Button
                   onClick={() => setStep("settings")}
-                  disabled={!sourcePreview || !prompt.trim()}
+                  disabled={(!sourcePreview && engine !== "puter") || !prompt.trim()}
                   size="lg"
                   className="gap-2 px-8"
                 >
@@ -623,9 +660,10 @@ const VideoGeneratorPage = () => {
                   <Cpu className="w-4 h-4 text-primary" />
                   <label className="text-sm font-medium">Rendering Engine</label>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {([
                     { key: "replicate" as Engine, label: "AI Motion", desc: "AI-generated motion from your image", icon: Sparkles },
+                    { key: "puter" as Engine, label: "Puter.com", desc: "Client-side · user-pays · Sora, Veo & more", icon: Video },
                     { key: "shotstack" as Engine, label: "Shotstack Studio", desc: "Timeline editing with clips & transitions", icon: Layers },
                   ]).map(({ key, label, desc, icon: Icon }) => (
                     <button
@@ -773,6 +811,47 @@ const VideoGeneratorPage = () => {
                     </div>
                   )}
                 </>
+              )}
+
+              {/* Puter.com settings */}
+              {engine === "puter" && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-xl border bg-accent/20 text-sm space-y-1">
+                    <p className="font-medium flex items-center gap-2">
+                      <ExternalLink className="w-4 h-4 text-primary" />
+                      Puter.com — User-Pays Model
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Each user signs in with their own Puter.com account and uses their own credits. No source image needed — text-to-video only. Runs entirely in your browser.
+                    </p>
+                  </div>
+
+                  {/* Model Picker */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Cpu className="w-4 h-4 text-primary" />
+                      <label className="text-sm font-medium">AI Model</label>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {PUTER_MODELS.map(({ value, label, desc }) => (
+                        <button
+                          key={value}
+                          onClick={() => setPuterModel(value)}
+                          className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-sm transition-all ${
+                            puterModel === value
+                              ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/20"
+                              : "bg-card hover:bg-muted border-border"
+                          }`}
+                        >
+                          <span className="font-medium text-xs">{label}</span>
+                          <span className={`text-[10px] ${puterModel === value ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                            {desc}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               )}
 
               {/* Shotstack-specific settings */}
@@ -1349,6 +1428,9 @@ const VideoGeneratorPage = () => {
                         )}
                         {v.name.includes("shotstack-") && (
                           <span className="text-[10px] font-medium bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full">Shotstack</span>
+                        )}
+                        {v.name.includes("-puter-") && (
+                          <span className="text-[10px] font-medium bg-secondary/30 text-secondary-foreground px-1.5 py-0.5 rounded-full">Puter</span>
                         )}
                       </div>
                       <div className="flex gap-1.5">
