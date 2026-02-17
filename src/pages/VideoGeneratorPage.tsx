@@ -101,6 +101,9 @@ const VideoGeneratorPage = () => {
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
   const [sourceMethod, setSourceMethod] = useState<"upload" | "url" | "generate">("upload");
   const [loading, setLoading] = useState(false);
+  const [scriptTopic, setScriptTopic] = useState("");
+  const [scriptStyle, setScriptStyle] = useState("");
+  const [scriptLoading, setScriptLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -400,6 +403,26 @@ const VideoGeneratorPage = () => {
     setProgress(0);
   };
 
+  const generateScript = async () => {
+    if (!scriptTopic.trim()) return;
+    setScriptLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-script", {
+        body: { topic: scriptTopic.trim(), style: scriptStyle.trim() || undefined },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      if (data?.script) {
+        setPrompt(data.script);
+        toast({ title: "Script generated!" });
+      }
+    } catch (err: any) {
+      toast({ title: "Script generation failed", description: err.message, variant: "destructive" });
+    } finally {
+      setScriptLoading(false);
+    }
+  };
+
   const currentStepIndex = STEPS.indexOf(step);
 
   return (
@@ -491,6 +514,46 @@ const VideoGeneratorPage = () => {
                     {suggestion}
                   </button>
                 ))}
+              </div>
+
+              {/* AI Script Generator */}
+              <div className="mt-6 rounded-xl border bg-card p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Wand2 className="w-4 h-4 text-primary" />
+                  <h3 className="text-sm font-semibold">Generate Script with AI</h3>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Describe your idea and AI will craft a cinematic video prompt for you.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Input
+                    value={scriptTopic}
+                    onChange={(e) => setScriptTopic(e.target.value)}
+                    placeholder="Topic or idea (e.g. sunrise over mountains)"
+                    className="text-sm"
+                    onKeyDown={(e) => e.key === "Enter" && generateScript()}
+                  />
+                  <Input
+                    value={scriptStyle}
+                    onChange={(e) => setScriptStyle(e.target.value)}
+                    placeholder="Style (optional, e.g. dramatic, peaceful)"
+                    className="text-sm"
+                    onKeyDown={(e) => e.key === "Enter" && generateScript()}
+                  />
+                </div>
+                <Button
+                  onClick={generateScript}
+                  disabled={!scriptTopic.trim() || scriptLoading}
+                  size="sm"
+                  className="gap-2"
+                >
+                  {scriptLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Wand2 className="w-4 h-4" />
+                  )}
+                  {scriptLoading ? "Generating..." : "Generate Script"}
+                </Button>
               </div>
             </div>
           </div>
