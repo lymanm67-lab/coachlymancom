@@ -8,7 +8,7 @@ const corsHeaders = {
 
 const REPLICATE_API = "https://api.replicate.com/v1";
 
-type VideoModel = "luma/ray" | "minimax/video-01";
+type VideoModel = "luma/ray-2-720p" | "minimax/video-01";
 
 async function pollPrediction(predictionId: string, token: string, maxWaitMs = 180000): Promise<any> {
   const start = Date.now();
@@ -29,11 +29,12 @@ async function pollPrediction(predictionId: string, token: string, maxWaitMs = 1
 }
 
 function buildInput(model: VideoModel, prompt: string, sourceImageUrl: string, opts: Record<string, any>) {
-  if (model === "luma/ray") {
+  if (model === "luma/ray-2-720p") {
     return {
       prompt,
-      image_url: sourceImageUrl,
+      start_image_url: sourceImageUrl,
       aspect_ratio: opts.aspect_ratio || "16:9",
+      duration: opts.duration || 5,
       loop: opts.loop ?? false,
     };
   }
@@ -65,11 +66,11 @@ serve(async (req) => {
       throw new Error("REPLICATE_API_TOKEN is not configured");
     }
 
-    const model: VideoModel = requestedModel === "minimax/video-01" ? "minimax/video-01" : "luma/ray";
+    const model: VideoModel = requestedModel === "minimax/video-01" ? "minimax/video-01" : "luma/ray-2-720p";
 
     console.log(`Creating video prediction with ${model}, prompt: ${prompt.substring(0, 100)}, aspect_ratio: ${aspect_ratio || "16:9"}`);
 
-    const input = buildInput(model, prompt, source_image_url, { aspect_ratio, prompt_optimizer, loop });
+    const input = buildInput(model, prompt, source_image_url, { aspect_ratio, duration, prompt_optimizer, loop });
 
     const createRes = await fetch(`${REPLICATE_API}/models/${model}/predictions`, {
       method: "POST",
