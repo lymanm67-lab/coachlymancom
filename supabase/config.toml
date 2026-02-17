@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.upload-youtube]
 verify_jwt = false
+
+[functions.generate-script]
+verify_jwt = false
