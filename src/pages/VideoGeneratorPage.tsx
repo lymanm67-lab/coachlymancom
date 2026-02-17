@@ -148,6 +148,16 @@ const VideoGeneratorPage = () => {
     }
   }, []);
 
+  const deleteGalleryVideo = async (name: string) => {
+    const { error } = await supabase.storage.from("ai-images").remove([name]);
+    if (error) {
+      toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Video deleted" });
+    setGalleryVideos((prev) => prev.filter((v) => v.name !== name));
+  };
+
   useEffect(() => {
     fetchGalleryVideos();
   }, [fetchGalleryVideos]);
@@ -1289,6 +1299,14 @@ const VideoGeneratorPage = () => {
                           <a href={v.url} target="_blank" rel="noopener noreferrer">
                             <ExternalLink className="w-3 h-3" />
                           </a>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs gap-1 text-destructive hover:text-destructive"
+                          onClick={() => deleteGalleryVideo(v.name)}
+                        >
+                          <Trash2 className="w-3 h-3" />
                         </Button>
                       </div>
                     </div>
