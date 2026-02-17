@@ -8,23 +8,41 @@ const corsHeaders = {
 
 const REPLICATE_API = "https://api.replicate.com/v1";
 
-async function pollPrediction(predictionId: string, token: string, maxWaitMs = 120000): Promise<any> {
+type VideoModel = "luma/ray" | "minimax/video-01";
+
+async function pollPrediction(predictionId: string, token: string, maxWaitMs = 180000): Promise<any> {
   const start = Date.now();
   while (Date.now() - start < maxWaitMs) {
     const res = await fetch(`${REPLICATE_API}/predictions/${predictionId}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = await res.json();
-    
+
     if (data.status === "succeeded") return data;
     if (data.status === "failed" || data.status === "canceled") {
       throw new Error(data.error || "Video generation failed");
     }
-    
-    // Wait 3 seconds before polling again
+
     await new Promise((r) => setTimeout(r, 3000));
   }
-  throw new Error("Video generation timed out after 2 minutes");
+  throw new Error("Video generation timed out after 3 minutes");
+}
+
+function buildInput(model: VideoModel, prompt: string, sourceImageUrl: string, opts: Record<string, any>) {
+  if (model === "luma/ray") {
+    return {
+      prompt,
+      image_url: sourceImageUrl,
+      aspect_ratio: opts.aspect_ratio || "16:9",
+      loop: opts.loop ?? false,
+    };
+  }
+  // minimax/video-01
+  return {
+    prompt,
+    first_frame_image: sourceImageUrl,
+    prompt_optimizer: opts.prompt_optimizer !== false,
+  };
 }
 
 serve(async (req) => {
@@ -33,7 +51,7 @@ serve(async (req) => {
   }
 
   try {
-    const { prompt, source_image_url, prompt_optimizer, aspect_ratio, duration } = await req.json();
+    const { prompt, source_image_url, prompt_optimizer, aspect_ratio, duration, loop, model: requestedModel } = await req.json();
 
     if (!prompt || !source_image_url) {
       return new Response(JSON.stringify({ error: "prompt and source_image_url are required" }), {
@@ -47,28 +65,25 @@ serve(async (req) => {
       throw new Error("REPLICATE_API_TOKEN is not configured");
     }
 
-    console.log(`Creating video prediction, prompt: ${prompt.substring(0, 100)}, aspect_ratio: ${aspect_ratio || "auto"}, duration: ${duration || 5}s`);
+    const model: VideoModel = requestedModel === "minimax/video-01" ? "minimax/video-01" : "luma/ray";
 
-    // Create prediction using minimax/video-01 (image-to-video)
-    const createRes = await fetch(`${REPLICATE_API}/models/minimax/video-01/predictions`, {
+    console.log(`Creating video prediction with ${model}, prompt: ${prompt.substring(0, 100)}, aspect_ratio: ${aspect_ratio || "16:9"}`);
+
+    const input = buildInput(model, prompt, source_image_url, { aspect_ratio, prompt_optimizer, loop });
+
+    const createRes = await fetch(`${REPLICATE_API}/models/${model}/predictions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${REPLICATE_API_TOKEN}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        input: {
-          prompt,
-          first_frame_image: source_image_url,
-          prompt_optimizer: prompt_optimizer !== false,
-        },
-      }),
+      body: JSON.stringify({ input }),
     });
 
     if (!createRes.ok) {
       const errText = await createRes.text();
       console.error("Replicate create error:", createRes.status, errText);
-      
+
       if (createRes.status === 401 || createRes.status === 403) {
         return new Response(JSON.stringify({ error: "Invalid Replicate API token. Please check your credentials." }), {
           status: 401,
@@ -87,14 +102,12 @@ serve(async (req) => {
     const prediction = await createRes.json();
     console.log(`Prediction created: ${prediction.id}, polling for completion...`);
 
-    // Poll until done
     const result = await pollPrediction(prediction.id, REPLICATE_API_TOKEN);
 
-    // result.output is typically a URL to the video file
-    const videoUrl = typeof result.output === "string" 
-      ? result.output 
-      : Array.isArray(result.output) 
-        ? result.output[0] 
+    const videoUrl = typeof result.output === "string"
+      ? result.output
+      : Array.isArray(result.output)
+        ? result.output[0]
         : result.output?.url || result.output;
 
     if (!videoUrl) {
@@ -105,7 +118,7 @@ serve(async (req) => {
       });
     }
 
-    // Download and store in Supabase storage for persistence
+    // Store in Supabase storage
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminClient = createClient(supabaseUrl, serviceKey);
@@ -125,30 +138,31 @@ serve(async (req) => {
 
         if (!uploadError) {
           const { data: publicUrl } = adminClient.storage.from("ai-images").getPublicUrl(fileName);
-          
+
           return new Response(JSON.stringify({
             video_url: publicUrl.publicUrl,
             replicate_url: videoUrl,
             type: "video",
             stored: true,
             prediction_id: prediction.id,
+            model,
           }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
-        
+
         console.error("Storage upload error:", uploadError);
       }
     } catch (storeErr) {
       console.error("Failed to store video:", storeErr);
     }
 
-    // Fallback: return Replicate URL directly
     return new Response(JSON.stringify({
       video_url: videoUrl,
       type: "video",
       stored: false,
       prediction_id: prediction.id,
+      model,
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
