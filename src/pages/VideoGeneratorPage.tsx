@@ -40,10 +40,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 type Engine = "replicate" | "shotstack";
 type Step = "prompt" | "source" | "settings" | "generating" | "result";
-type ReplicateModel = "luma/ray" | "minimax/video-01";
+type ReplicateModel = "luma/ray-2-720p" | "minimax/video-01";
 
 const REPLICATE_MODELS: { value: ReplicateModel; label: string; desc: string }[] = [
-  { value: "luma/ray", label: "Luma Dream Machine", desc: "Reliable, fast, cheap" },
+  { value: "luma/ray-2-720p", label: "Luma Dream Machine", desc: "Reliable, fast, cheap" },
   { value: "minimax/video-01", label: "Minimax Video-01", desc: "Alternative engine" },
 ];
 
@@ -100,7 +100,7 @@ const VideoGeneratorPage = () => {
   const [duration, setDuration] = useState<Duration>("5");
   const [promptOptimizer, setPromptOptimizer] = useState(true);
   const [engine, setEngine] = useState<Engine>("replicate");
-  const [replicateModel, setReplicateModel] = useState<ReplicateModel>("luma/ray");
+  const [replicateModel, setReplicateModel] = useState<ReplicateModel>("luma/ray-2-720p");
 
   // Shotstack timeline state
   const [ssClips, setSsClips] = useState<{ src: string; duration: number }[]>([]);
