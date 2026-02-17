@@ -101,6 +101,7 @@ const VideoGeneratorPage = () => {
   const [promptOptimizer, setPromptOptimizer] = useState(true);
   const [engine, setEngine] = useState<Engine>("replicate");
   const [replicateModel, setReplicateModel] = useState<ReplicateModel>("luma/ray-2-720p");
+  const [lumaLoop, setLumaLoop] = useState(false);
 
   // Shotstack timeline state
   const [ssClips, setSsClips] = useState<{ src: string; duration: number }[]>([]);
@@ -262,6 +263,7 @@ const VideoGeneratorPage = () => {
             duration: parseInt(duration),
             prompt_optimizer: promptOptimizer,
             model: replicateModel,
+            loop: replicateModel === "luma/ray-2-720p" ? lumaLoop : undefined,
           },
         });
         data = res.data;
@@ -747,6 +749,29 @@ const VideoGeneratorPage = () => {
                       }`} />
                     </button>
                   </div>
+
+                  {/* Luma Loop Toggle */}
+                  {replicateModel === "luma/ray-2-720p" && (
+                    <div className="flex items-center justify-between p-4 rounded-xl border bg-card">
+                      <div className="flex items-center gap-3">
+                        <Film className="w-4 h-4 text-primary" />
+                        <div>
+                          <p className="text-sm font-medium">Loop Video</p>
+                          <p className="text-xs text-muted-foreground">Last frame matches first for seamless playback</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setLumaLoop(!lumaLoop)}
+                        className={`w-11 h-6 rounded-full transition-colors relative ${
+                          lumaLoop ? "bg-primary" : "bg-muted"
+                        }`}
+                      >
+                        <div className={`w-5 h-5 rounded-full bg-card shadow-sm absolute top-0.5 transition-transform ${
+                          lumaLoop ? "translate-x-5" : "translate-x-0.5"
+                        }`} />
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
 
