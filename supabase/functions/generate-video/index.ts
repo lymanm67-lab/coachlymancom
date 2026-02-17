@@ -128,7 +128,8 @@ serve(async (req) => {
       const videoRes = await fetch(videoUrl);
       if (videoRes.ok) {
         const videoBytes = new Uint8Array(await videoRes.arrayBuffer());
-        const fileName = `video-${crypto.randomUUID()}.mp4`;
+        const modelTag = model === "luma/ray-2-720p" ? "luma" : "minimax";
+        const fileName = `video-${modelTag}-${crypto.randomUUID()}.mp4`;
 
         const { error: uploadError } = await adminClient.storage
           .from("ai-images")
