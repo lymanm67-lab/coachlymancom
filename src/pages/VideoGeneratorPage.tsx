@@ -1311,10 +1311,21 @@ const VideoGeneratorPage = () => {
                       </div>
                     </div>
                     <div className="p-3 space-y-2">
-                      <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />
-                        {v.created_at ? new Date(v.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Unknown date"}
-                      </p>
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
+                          {v.created_at ? new Date(v.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Unknown date"}
+                        </p>
+                        {v.name.includes("-luma-") && (
+                          <span className="text-[10px] font-medium bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">Luma</span>
+                        )}
+                        {v.name.includes("-minimax-") && (
+                          <span className="text-[10px] font-medium bg-accent/50 text-accent-foreground px-1.5 py-0.5 rounded-full">Minimax</span>
+                        )}
+                        {v.name.includes("shotstack-") && (
+                          <span className="text-[10px] font-medium bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full">Shotstack</span>
+                        )}
+                      </div>
                       <div className="flex gap-1.5">
                         <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 flex-1" asChild>
                           <a href={v.url} download target="_blank" rel="noopener noreferrer">
