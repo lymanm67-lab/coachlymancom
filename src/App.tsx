@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import SacredNotSinful from "./pages/SacredNotSinful";
 import FocusDrivenCoaching from "./pages/FocusDrivenCoaching";
 import SacredGreeks from "./pages/SacredGreeks";
+import SacredGreeksEmbed from "./pages/SacredGreeksEmbed";
 import FocusedDrivenCompliance from "./pages/FocusedDrivenCompliance";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/sacred-not-sinful" element={<SacredNotSinful />} />
               <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
               <Route path="/sacred-greeks" element={<SacredGreeks />} />
+              <Route path="/sacredgreeks-site" element={<SacredGreeksEmbed />} />
               <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
