@@ -25,9 +25,6 @@ const mainNav = [
 
 const workerNav = [
   { title: "Clarity Suite", url: "/clarity-suite", icon: Bot },
-  { title: "Image Generator", url: "/image-generator", icon: ImageIcon },
-  { title: "Video Generator", url: "/video-generator", icon: Video },
-  { title: "Media Gallery", url: "/media-gallery", icon: FolderOpen },
   { title: "Plans & Streaks", url: "/plans", icon: Target },
   { title: "History", url: "/history", icon: Clock },
 ];
@@ -44,6 +41,9 @@ const externalNav = [
 
 const adminNav = [
   { title: "Admin Dashboard", url: "/admin", icon: Settings },
+  { title: "Image Generator", url: "/image-generator", icon: ImageIcon },
+  { title: "Video Generator", url: "/video-generator", icon: Video },
+  { title: "Media Gallery", url: "/media-gallery", icon: FolderOpen },
 ];
 
 const socialLinks = [
