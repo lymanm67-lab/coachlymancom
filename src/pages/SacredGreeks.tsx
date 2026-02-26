@@ -70,11 +70,11 @@ const SacredGreeks = () => {
                 Schedule Consultation
               </Button>
               </a>
-              <a href="https://www.sacredgreeks.com" target="_blank" rel="noopener noreferrer">
+              <Link to="/sacredgreeks-site">
                 <Button size="lg" variant="outline" className="w-full">
-                  Visit SacredGreeks.com
+                  Visit SacredGreeks Page
                 </Button>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
