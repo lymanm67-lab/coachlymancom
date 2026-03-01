@@ -13,6 +13,7 @@ import ContactForm from "@/components/ContactForm";
 import LeadMagnet from "@/components/LeadMagnet";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
+import ScrollReveal from "@/components/ScrollReveal";
 
 const Index = () => {
   const location = useLocation();
@@ -88,15 +89,33 @@ const Index = () => {
       </Helmet>
       <Header />
       <Hero />
-      <Ecosystem />
-      <Pathways />
-      <BridgeStatement />
-      <About />
-      <Speaking />
-      <Testimonials />
-      <LeadMagnet />
-      <ContactForm />
-      <CTA />
+      <ScrollReveal>
+        <Ecosystem />
+      </ScrollReveal>
+      <ScrollReveal direction="left" delay={0.1}>
+        <Pathways />
+      </ScrollReveal>
+      <ScrollReveal direction="none">
+        <BridgeStatement />
+      </ScrollReveal>
+      <ScrollReveal direction="right" delay={0.1}>
+        <About />
+      </ScrollReveal>
+      <ScrollReveal>
+        <Speaking />
+      </ScrollReveal>
+      <ScrollReveal direction="left">
+        <Testimonials />
+      </ScrollReveal>
+      <ScrollReveal>
+        <LeadMagnet />
+      </ScrollReveal>
+      <ScrollReveal>
+        <ContactForm />
+      </ScrollReveal>
+      <ScrollReveal direction="none">
+        <CTA />
+      </ScrollReveal>
       <Footer />
     </div>
   );
