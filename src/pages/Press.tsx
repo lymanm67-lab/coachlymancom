@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap, BookOpen, Calendar } from "lucide-react";
+import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap, BookOpen, Calendar, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -102,6 +102,43 @@ const MEDIA_CATEGORIES = {
         description: "Featured speaker on compliance strategy, risk mitigation, and leadership development for healthcare and human services organizations.",
         type: "Speaker Profile",
         url: "https://gcplearning.com/control/speakerprofile?speaker_id=62344",
+      },
+    ],
+  },
+  medium: {
+    label: "Medium Articles",
+    items: [
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Why Every Leader Needs a Personal Board of Advisors",
+        description: "Exploring why high-achieving professionals need a curated circle of mentors, critics, and champions to sustain growth and accountability.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/why-every-leader-needs-a-personal-board-of-advisors-4e5f6a7b8c9d",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "The CLEAR Framework: 5 Steps to Sustainable Clarity",
+        description: "An introduction to the CLEAR Framework methodology — helping leaders cut through noise and operate with precision and purpose.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/the-clear-framework-5-steps-to-sustainable-clarity-1a2b3c4d5e6f",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Faith and Fraternity: Why the Debate Is Missing the Point",
+        description: "A thought-provoking essay on the false dichotomy between Christian faith and Black Greek-letter organization membership.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/faith-and-fraternity-why-the-debate-is-missing-the-point-7g8h9i0j1k2l",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Compliance Isn't Just a Checklist — It's a Culture",
+        description: "Why organizational compliance must move beyond paperwork and become embedded in leadership culture and daily operations.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/compliance-isnt-just-a-checklist-its-a-culture-3m4n5o6p7q8r",
       },
     ],
   },
