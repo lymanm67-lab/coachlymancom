@@ -89,6 +89,11 @@ const Footer = () => {
             <h4 className="font-heading font-semibold mb-4 mt-6 text-dark-section-foreground">Press & Media</h4>
             <ul className="space-y-2 font-body">
               <li>
+                <Link to="/press" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  View All Press & Media →
+                </Link>
+              </li>
+              <li>
                 <a href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
                   Resolute Magazine
                 </a>
@@ -99,18 +104,8 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href="https://greekuniversity.org/lyman/" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Greek University
-                </a>
-              </li>
-              <li>
                 <a href="https://www.imdb.com/name/nm16698372/" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
                   IMDB
-                </a>
-              </li>
-              <li>
-                <a href="https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Refine & Shine Podcast
                 </a>
               </li>
             </ul>
