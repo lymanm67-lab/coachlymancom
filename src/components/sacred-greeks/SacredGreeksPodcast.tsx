@@ -1,6 +1,6 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Headphones, ArrowRight, Play } from "lucide-react";
+import { motion } from "framer-motion";
 
 const episodes = [
   { title: "Jesus Paul and Ancient Brotherhoods", date: "Jan 27, 2026", url: "https://sacredgreeks.jellypod.com/episodes/3551306b-4aa3-4662-b2e1-a708f88d22f7" },
@@ -18,66 +18,69 @@ const episodes = [
 ];
 
 const SacredGreeksPodcast = () => (
-  <section className="py-20 bg-gradient-to-br from-accent/5 to-primary/5">
-    <div className="container mx-auto px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-sm font-medium mb-4">
-            <Headphones className="w-4 h-4" />
-            New Episodes Weekly
+  <section className="py-28 bg-gradient-to-br from-accent/5 to-background relative overflow-hidden">
+    <div className="absolute top-0 left-0 w-96 h-96 bg-secondary/5 rounded-full blur-3xl" />
+
+    <div className="container mx-auto px-4 relative z-10">
+      <div className="max-w-6xl mx-auto">
+        {/* Editorial header */}
+        <div className="grid lg:grid-cols-2 gap-8 items-end mb-16">
+          <div>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-sm font-medium mb-6">
+              <Headphones className="w-4 h-4" />
+              New Episodes Weekly
+            </div>
+            <h2 className="font-heading text-4xl md:text-5xl font-bold leading-tight">
+              The Sacred Greeks Podcast
+            </h2>
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">The Sacred Greeks Podcast</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Real conversations about faith, fraternity, and finding your footing as a Christian Greek. Listen wherever you get your podcasts.
-          </p>
+          <div className="lg:pb-2">
+            <p className="text-lg text-muted-foreground font-body leading-relaxed mb-6">
+              Real conversations about faith, fraternity, and finding your footing as a Christian Greek.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a href="https://podcasts.apple.com/us/podcast/the-sacred-greeks-podcast/id1780377804" target="_blank" rel="noopener noreferrer">
+                <Button variant="outline" size="sm"><Headphones className="w-4 h-4 mr-1.5" /> Apple Podcasts</Button>
+              </a>
+              <a href="https://open.spotify.com/show/6VTfgYuCZKkpbN1n4GxSaP" target="_blank" rel="noopener noreferrer">
+                <Button variant="outline" size="sm"><Headphones className="w-4 h-4 mr-1.5" /> Spotify</Button>
+              </a>
+              <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer">
+                <Button variant="outline" size="sm"><Headphones className="w-4 h-4 mr-1.5" /> More <ArrowRight className="w-3.5 h-3.5 ml-1" /></Button>
+              </a>
+            </div>
+          </div>
         </div>
 
-        {/* Episode List */}
-        <Card className="border-2 overflow-hidden">
-          <CardContent className="p-0 divide-y divide-border">
-            {episodes.map((ep, i) => (
-              <a
-                key={i}
-                href={ep.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 px-5 py-4 hover:bg-accent/5 transition-colors group"
-              >
-                <div className="w-9 h-9 rounded-full bg-accent/10 group-hover:bg-accent/20 flex items-center justify-center flex-shrink-0 transition-colors">
-                  <Play className="w-4 h-4 text-accent ml-0.5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm leading-snug truncate group-hover:text-accent transition-colors">
-                    {ep.title}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{ep.date}</p>
-                </div>
-                <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent transition-colors flex-shrink-0" />
-              </a>
-            ))}
-          </CardContent>
-        </Card>
-
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
-          <a href="https://podcasts.apple.com/us/podcast/the-sacred-greeks-podcast/id1780377804" target="_blank" rel="noopener noreferrer">
-            <Button variant="outline" size="sm">
-              <Headphones className="w-4 h-4 mr-1.5" />
-              Apple Podcasts
-            </Button>
-          </a>
-          <a href="https://open.spotify.com/show/6VTfgYuCZKkpbN1n4GxSaP" target="_blank" rel="noopener noreferrer">
-            <Button variant="outline" size="sm">
-              <Headphones className="w-4 h-4 mr-1.5" />
-              Spotify
-            </Button>
-          </a>
-          <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer">
-            <Button variant="outline" size="sm">
-              <Headphones className="w-4 h-4 mr-1.5" />
-              More Platforms
-              <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Button>
-          </a>
+        {/* Episode list — editorial */}
+        <div className="rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
+          {episodes.map((ep, i) => (
+            <motion.a
+              key={i}
+              href={ep.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.3, delay: i * 0.03 }}
+              className={`flex items-center gap-4 px-6 py-5 hover:bg-accent/5 transition-colors group ${i !== episodes.length - 1 ? "border-b border-border/30" : ""}`}
+            >
+              <span className="text-xs font-heading font-bold text-foreground/20 w-6 flex-shrink-0">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="w-9 h-9 rounded-full bg-accent/10 group-hover:bg-accent/20 flex items-center justify-center flex-shrink-0 transition-colors">
+                <Play className="w-4 h-4 text-accent ml-0.5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-heading font-bold text-sm leading-snug truncate group-hover:text-accent transition-colors">
+                  {ep.title}
+                </p>
+              </div>
+              <p className="text-xs text-muted-foreground flex-shrink-0 hidden sm:block">{ep.date}</p>
+              <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent transition-colors flex-shrink-0" />
+            </motion.a>
+          ))}
         </div>
       </div>
     </div>

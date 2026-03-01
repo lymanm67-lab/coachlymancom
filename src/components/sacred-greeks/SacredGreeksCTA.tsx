@@ -1,71 +1,110 @@
 import { Button } from "@/components/ui/button";
 import { Smartphone, Calendar, ArrowRight, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import heroBackground from "@/assets/hero-background.jpg";
 
 const SacredGreeksCTA = () => (
   <>
-    {/* Ecosystem Cross-Reference */}
-    <section className="py-16 bg-muted/30">
+    {/* Ecosystem Cross-Reference — editorial split */}
+    <section className="py-24 bg-muted/30">
       <div className="container mx-auto px-4">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <h3 className="font-heading text-2xl md:text-3xl font-bold">
-            Sacred Greeks is one part of a larger leadership ecosystem
-          </h3>
-          <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
-            Sacred Greeks shapes the heart of the leader. Need systems, compliance, or operational support? Explore the other pathways Dr. Lyman has built for you.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
-            <Link to="/focused-driven-compliance">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto">
-                <Shield className="w-5 h-5 mr-2" />
-                Explore FocusOS and Compliance
-                <ArrowRight className="w-4 h-4 ml-2" />
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
+            <h3 className="font-heading text-3xl md:text-4xl font-bold mb-4">
+              Part of a Larger Ecosystem
+            </h3>
+            <p className="text-muted-foreground font-body text-lg leading-relaxed">
+              Sacred Greeks shapes the heart of the leader. Need systems, compliance, or operational support? Explore the other pathways Dr. Lyman has built for you.
+            </p>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="space-y-4"
+          >
+            <Link to="/focused-driven-compliance" className="block">
+              <Button variant="outline" size="lg" className="w-full justify-between py-6 group">
+                <span className="flex items-center gap-2">
+                  <Shield className="w-5 h-5" />
+                  Explore FocusOS & Compliance
+                </span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
-            <Link to="/">
-              <Button variant="ghost" size="lg" className="w-full sm:w-auto text-accent">
-                View the Full Ecosystem
-                <ArrowRight className="w-4 h-4 ml-2" />
+            <Link to="/" className="block">
+              <Button variant="ghost" size="lg" className="w-full justify-between py-6 text-accent group">
+                <span>View the Full Ecosystem</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
 
-    {/* Final CTA with background image */}
-    <section className="relative py-24 overflow-hidden">
+    {/* Final CTA */}
+    <section className="relative py-32 overflow-hidden">
       <div className="absolute inset-0">
         <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
         <div className="absolute inset-0 bg-foreground/85" />
       </div>
-      <div className="container mx-auto px-4 text-center relative z-10">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-background">
-            Find Peace, Not Pressure
-          </h2>
-          <p className="text-xl text-background/80 mb-4 max-w-2xl mx-auto">
-            Join the movement proving that faith and culture can coexist with integrity.
-          </p>
-          <p className="text-background/60 mb-10">
-            Free forever. No download needed. Start in your browser right now.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="https://www.sacredgreekslife.com" target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground text-lg px-8 py-6">
-                <Smartphone className="w-5 h-5 mr-2" />
-                Start Free on SacredGreeksLife
-                <ArrowRight className="w-5 h-5 ml-2" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/8 rounded-full blur-3xl" />
+
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="w-12 h-1 bg-accent mb-8 rounded-full" />
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-background leading-tight mb-6">
+              Find Peace, Not Pressure
+            </h2>
+            <p className="text-xl text-background/70 leading-relaxed font-body mb-2">
+              Join the movement proving that faith and culture can coexist with integrity.
+            </p>
+            <p className="text-background/50 font-body">
+              Free forever. No download needed. Start in your browser right now.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="space-y-4"
+          >
+            <a href="https://www.sacredgreekslife.com" target="_blank" rel="noopener noreferrer" className="block">
+              <Button size="lg" className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground text-lg px-8 py-7 justify-between group">
+                <span className="flex items-center gap-2">
+                  <Smartphone className="w-5 h-5" />
+                  Start Free on SacredGreeksLife
+                </span>
+                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </Button>
             </a>
-            <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-              <Button size="lg" variant="outline" className="border-background/30 text-background hover:bg-background/10 text-lg px-8 py-6">
-                <Calendar className="w-5 h-5 mr-2" />
-                Talk to Dr. Lyman
+            <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="block">
+              <Button size="lg" variant="outline" className="w-full border-background/30 text-background hover:bg-background/10 text-lg px-8 py-7 justify-between group">
+                <span className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5" />
+                  Talk to Dr. Lyman
+                </span>
+                <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </Button>
             </a>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

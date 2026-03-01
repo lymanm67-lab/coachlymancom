@@ -1,5 +1,5 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { Quote } from "lucide-react";
+import { motion } from "framer-motion";
 
 const testimonials = [
   { quote: "This rigorous research bridges the gap between Black Greek Letter Organizations and the church community. Sacred Greeks reminds us that spreading the gospel takes on many forms.", name: "Pastor Demetrius Logwood", org: "Charity Missionary Baptist Church" },
@@ -9,28 +9,62 @@ const testimonials = [
 ];
 
 const SacredGreeksTestimonials = () => (
-  <section className="py-20">
-    <div className="container mx-auto px-4">
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-14">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">What Others Are Saying</h2>
-          <p className="text-lg text-muted-foreground">Real people finding biblical clarity and peace</p>
+  <section className="py-28 bg-muted/30 relative overflow-hidden">
+    <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/5 rounded-full blur-3xl" />
+
+    <div className="container mx-auto px-4 relative z-10">
+      <div className="max-w-6xl mx-auto">
+        {/* Editorial header */}
+        <div className="mb-16">
+          <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
+          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4">What Others Are Saying</h2>
+          <p className="text-lg text-muted-foreground font-body">Real people finding biblical clarity and peace</p>
         </div>
-        <div className="grid md:grid-cols-2 gap-6">
-          {testimonials.map((testimonial, index) => (
-            <Card key={index} className="border hover:shadow-lg transition-shadow">
-              <CardContent className="pt-6">
-                <Quote className="w-8 h-8 text-accent/20 mb-3" />
-                <p className="text-muted-foreground italic mb-4 text-sm leading-relaxed">
-                  "{testimonial.quote}"
+
+        {/* Featured quote + grid */}
+        <div className="grid lg:grid-cols-5 gap-8">
+          {/* Large featured quote */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-2 flex flex-col justify-center"
+          >
+            <Quote className="w-12 h-12 text-accent/20 mb-6" />
+            <blockquote className="font-heading text-2xl md:text-3xl font-bold leading-snug mb-8 text-foreground/90">
+              "{testimonials[0].quote}"
+            </blockquote>
+            <div>
+              <p className="font-bold">{testimonials[0].name}</p>
+              <p className="text-sm text-muted-foreground">{testimonials[0].org}</p>
+            </div>
+          </motion.div>
+
+          {/* Remaining quotes */}
+          <div className="lg:col-span-3 space-y-4">
+            {testimonials.slice(1).map((t, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: 15 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
+              >
+                <div className="w-8 h-0.5 bg-accent mb-4" />
+                <p className="text-muted-foreground italic text-sm leading-relaxed mb-4 font-body">
+                  "{t.quote}"
                 </p>
-                <div className="border-t pt-4">
-                  <p className="font-semibold text-sm">{testimonial.name}</p>
-                  <p className="text-xs text-muted-foreground">{testimonial.org}</p>
+                <div className="flex items-center gap-3">
+                  <div>
+                    <p className="font-bold text-sm">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.org}</p>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
