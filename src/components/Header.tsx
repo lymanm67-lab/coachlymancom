@@ -52,44 +52,46 @@ const Header = () => {
                       </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '60ms' }}>
-                      <Link to="/focused-driven-compliance" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
-                        FocusOS and Compliance
+                      <Link to="/books" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
+                        Books
                       </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '90ms' }}>
-                      <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
-                        Coaching
-                      </a>
+                      <Link to="/blog" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
+                        Blog
+                      </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '120ms' }}>
-                      <Link to="/faqs" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
-                        FAQs
-                      </Link>
-                    </li>
-                    <li className="animate-fade-in" style={{ animationDelay: '150ms' }}>
-                      <Link to="/quizzes" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
-                        Quizzes
-                      </Link>
-                    </li>
-                    <li className="animate-fade-in" style={{ animationDelay: '180ms' }}>
                       <Link to="/press" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         Press & Media
                       </Link>
                     </li>
-                    <li className="animate-fade-in" style={{ animationDelay: '210ms' }}>
-                      <Link to="/#about" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
-                        About Dr. Lyman
+                    <li className="animate-fade-in" style={{ animationDelay: '150ms' }}>
+                      <Link to="/faqs" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
+                        FAQs
                       </Link>
                     </li>
+                    
+                    <li className="pt-2 pb-1 px-4"><span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Ecosystem</span></li>
+                    <li className="animate-fade-in" style={{ animationDelay: '180ms' }}>
+                      <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
+                        FocusOS Coaching ↗
+                      </a>
+                    </li>
+                    <li className="animate-fade-in" style={{ animationDelay: '210ms' }}>
+                      <a href="https://www.sacredgreekslife.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
+                        Sacred Greeks Life ↗
+                      </a>
+                    </li>
                     <li className="animate-fade-in" style={{ animationDelay: '240ms' }}>
-                      <Link to="/blog" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
-                        Blog
+                      <Link to="/focused-driven-compliance" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
+                        FocusOS & Compliance
                       </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '270ms' }}>
-                      <Link to="/books" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
-                        Books
-                      </Link>
+                      <a href="https://medium.com/@Lymanmontgomery" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
+                        Medium Articles ↗
+                      </a>
                     </li>
                   </ul>
                 </nav>

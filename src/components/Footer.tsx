@@ -45,14 +45,24 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <a href="https://www.sacredgreekslife.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  Sacred Greeks Life ↗
+                </a>
+              </li>
+              <li>
                 <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Focused Driven Coaching
+                  FocusOS Coaching ↗
                 </a>
               </li>
               <li>
                 <Link to="/focused-driven-compliance" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  FocusOS and Compliance
+                  FocusOS & Compliance
                 </Link>
+              </li>
+              <li>
+                <a href="https://medium.com/@Lymanmontgomery" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  Medium Articles ↗
+                </a>
               </li>
             </ul>
           </div>
