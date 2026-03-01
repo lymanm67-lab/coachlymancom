@@ -32,6 +32,14 @@ const MEDIA_CATEGORIES = {
         type: "Press Release",
         url: "https://www.religionpressreleases.com/article/859375270-new-book-sacred-not-sinful-challenges-debate-on-faith-and-greek-life-in-black-communities",
       },
+      {
+        icon: Newspaper,
+        outlet: "Noomii",
+        title: "6 Ways to Focus Your Mind at Work",
+        description: "Practical strategies for maintaining mental clarity and peak focus in the workplace, published on the world's largest directory of life coaches.",
+        type: "Article",
+        url: "https://www.noomii.com/articles/7224-6-ways-to-focus-your-mind-at-work",
+      },
     ],
   },
   podcasts: {
