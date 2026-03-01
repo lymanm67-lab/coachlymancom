@@ -45,6 +45,26 @@ const SacredGreeks = () => {
           },
           url: "https://coachlyman.com/sacred-greeks"
         })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "PodcastSeries",
+          name: "The Sacred Greeks Podcast",
+          description: "Real conversations about faith, fraternity, and finding your footing as a Christian Greek. Hosted by Dr. Lyman Montgomery.",
+          url: "https://www.buzzsprout.com/2533260",
+          webFeed: "https://feeds.buzzsprout.com/2533260.rss",
+          author: {
+            "@type": "Person",
+            name: "Dr. Lyman A. Montgomery",
+            url: "https://coachlyman.com"
+          },
+          genre: ["Religion & Spirituality", "Christianity", "Greek Life"],
+          inLanguage: "en",
+          sameAs: [
+            "https://podcasts.apple.com/us/podcast/the-sacred-greeks-podcast/id1780377804",
+            "https://open.spotify.com/show/6VTfgYuCZKkpbN1n4GxSaP",
+            "https://sacredgreeks.jellypod.com"
+          ]
+        })}</script>
       </Helmet>
       <Header />
       <EcosystemBanner currentPage="sacred-greeks" />

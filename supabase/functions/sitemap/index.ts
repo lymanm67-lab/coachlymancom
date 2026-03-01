@@ -22,6 +22,12 @@ const STATIC_PAGES = [
   { loc: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
 ];
 
+const PODCAST_LINKS = [
+  "https://podcasts.apple.com/us/podcast/the-sacred-greeks-podcast/id1780377804",
+  "https://open.spotify.com/show/6VTfgYuCZKkpbN1n4GxSaP",
+  "https://www.buzzsprout.com/2533260",
+];
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -65,6 +71,17 @@ serve(async (req) => {
   </url>
 `;
       }
+    }
+
+    // Podcast platform links
+    for (const link of PODCAST_LINKS) {
+      xml += `  <url>
+    <loc>${link}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+`;
     }
 
     xml += `</urlset>`;
