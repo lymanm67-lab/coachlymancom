@@ -12,10 +12,12 @@ serve(async (req) => {
   }
 
   try {
-    const { amount_cents, description, customer_email } = await req.json();
+    const body = await req.json();
+    const { amount_cents, description, customer_email, priceId, mode } = body;
 
-    if (!amount_cents || !description) {
-      throw new Error("Missing required fields: amount_cents, description");
+    // Validate: either priceId OR (amount_cents + description) must be provided
+    if (!priceId && (!amount_cents || !description)) {
+      throw new Error("Missing required fields: provide priceId or (amount_cents + description)");
     }
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
@@ -33,20 +35,23 @@ serve(async (req) => {
 
     const origin = req.headers.get("origin") || "https://coachlyman.com";
 
-    const session = await stripe.checkout.sessions.create({
-      customer: customerId,
-      customer_email: customerId ? undefined : customer_email || undefined,
-      line_items: [
-        {
+    // Build line_items based on whether priceId or price_data is used
+    const line_items = priceId
+      ? [{ price: priceId, quantity: 1 }]
+      : [{
           price_data: {
             currency: "usd",
             product_data: { name: description },
             unit_amount: amount_cents,
           },
           quantity: 1,
-        },
-      ],
-      mode: "payment",
+        }];
+
+    const session = await stripe.checkout.sessions.create({
+      customer: customerId,
+      customer_email: customerId ? undefined : customer_email || undefined,
+      line_items,
+      mode: mode || "payment",
       success_url: `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/payment-canceled`,
     });
