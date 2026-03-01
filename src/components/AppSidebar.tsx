@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard } from "lucide-react";
+import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt } from "lucide-react";
 import logo from "@/assets/coachlyman-logo.png";
 import {
   Sidebar,
@@ -42,6 +42,8 @@ const externalNav = [
 
 const adminNav = [
   { title: "Admin Dashboard", url: "/admin", icon: Settings },
+  { title: "Invoices", url: "/invoices", icon: Receipt },
+  { title: "Clients", url: "/clients", icon: Users },
   { title: "Image Generator", url: "/image-generator", icon: ImageIcon },
   { title: "Video Generator", url: "/video-generator", icon: Video },
   { title: "Media Gallery", url: "/media-gallery", icon: FolderOpen },

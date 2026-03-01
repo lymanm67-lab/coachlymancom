@@ -31,6 +31,7 @@ import MediaGallery from "./pages/MediaGallery";
 import TTSDemo from "./pages/TTSDemo";
 import Login from "./pages/Login";
 import Invoices from "./pages/Invoices";
+import Clients from "./pages/Clients";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCanceled from "./pages/PaymentCanceled";
 import Pay from "./pages/Pay";
@@ -75,6 +76,7 @@ const App = () => (
               <Route path="/tts-demo" element={<TTSDemo />} />
               <Route path="/login" element={<Login />} />
               <Route path="/invoices" element={<Invoices />} />
+              <Route path="/clients" element={<Clients />} />
               <Route path="/payment-success" element={<PaymentSuccess />} />
               <Route path="/payment-canceled" element={<PaymentCanceled />} />
               <Route path="/pay" element={<Pay />} />

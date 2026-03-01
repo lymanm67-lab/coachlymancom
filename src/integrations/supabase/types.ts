@@ -139,6 +139,48 @@ export type Database = {
         }
         Relationships: []
       }
+      clients: {
+        Row: {
+          address: string | null
+          company: string | null
+          created_at: string
+          default_rate_cents: number | null
+          email: string
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          service_type: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          company?: string | null
+          created_at?: string
+          default_rate_cents?: number | null
+          email: string
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          service_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          company?: string | null
+          created_at?: string
+          default_rate_cents?: number | null
+          email?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          service_type?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_rate_limits: {
         Row: {
           created_at: string

@@ -32,11 +32,22 @@ interface Invoice {
   description: string;
 }
 
+interface SavedClient {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  default_rate_cents: number | null;
+  service_type: string | null;
+}
+
 const Invoices = () => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [clients, setClients] = useState<SavedClient[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState<string>("");
 
   // Form state
   const [email, setEmail] = useState("");
@@ -46,6 +57,19 @@ const Invoices = () => {
   const [description, setDescription] = useState("");
   const [customNote, setCustomNote] = useState("");
   const [dueDays, setDueDays] = useState("30");
+
+  const fetchClients = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("clients")
+        .select("id, name, email, company, default_rate_cents, service_type")
+        .order("name");
+      if (error) throw error;
+      setClients((data as unknown as SavedClient[]) || []);
+    } catch {
+      // silently fail - clients dropdown just won't populate
+    }
+  };
 
   const fetchInvoices = async () => {
     setLoading(true);
@@ -68,7 +92,30 @@ const Invoices = () => {
 
   useEffect(() => {
     fetchInvoices();
+    fetchClients();
   }, []);
+
+  const handleClientSelect = (clientId: string) => {
+    setSelectedClientId(clientId);
+    if (clientId === "manual") {
+      setEmail("");
+      setName("");
+      setAmount("");
+      setDescription("");
+      return;
+    }
+    const client = clients.find((c) => c.id === clientId);
+    if (client) {
+      setEmail(client.email);
+      setName(client.name);
+      if (client.default_rate_cents) {
+        setAmount((client.default_rate_cents / 100).toFixed(2));
+      }
+      if (client.service_type) {
+        setDescription(client.service_type);
+      }
+    }
+  };
 
   const handleSendInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,6 +203,24 @@ const Invoices = () => {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSendInvoice} className="space-y-4">
+                {clients.length > 0 && (
+                  <div className="space-y-2">
+                    <Label>Select Saved Client</Label>
+                    <Select value={selectedClientId} onValueChange={handleClientSelect}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a client or enter manually" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="manual">— Enter manually —</SelectItem>
+                        {clients.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.name} ({c.email})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="email">Client Email *</Label>
