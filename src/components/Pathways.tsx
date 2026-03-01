@@ -1,6 +1,23 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Heart, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+
+const MotionButton = motion.create(Button);
+
+const cardVariants = {
+  rest: { y: 0, boxShadow: "0 0 0 0 transparent" },
+  hover: { 
+    y: -6, 
+    boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)",
+    transition: { type: "spring" as const, stiffness: 300, damping: 20 }
+  },
+};
+
+const iconVariants = {
+  rest: { scale: 1, rotate: 0 },
+  hover: { scale: 1.15, rotate: 5, transition: { type: "spring" as const, stiffness: 400, damping: 12 } },
+};
 
 const Pathways = () => {
   return (
@@ -17,10 +34,15 @@ const Pathways = () => {
 
         <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {/* Identity Pathway */}
-          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-secondary/40 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-xl group">
-            <div className="w-14 h-14 rounded-full bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+          <motion.div
+            variants={cardVariants}
+            initial="rest"
+            whileHover="hover"
+            className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-secondary/40 transition-colors duration-300 overflow-hidden cursor-pointer"
+          >
+            <motion.div variants={iconVariants} className="w-14 h-14 rounded-full bg-secondary/20 flex items-center justify-center">
               <Heart className="w-7 h-7 text-secondary" />
-            </div>
+            </motion.div>
             <h3 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground">
               Lead with Identity and Calling
             </h3>
@@ -28,21 +50,29 @@ const Pathways = () => {
               For faith driven leaders and Greek Life members seeking clarity between faith, culture, and purpose. Discover how your identity fuels your leadership.
             </p>
             <Link to="/sacred-greeks">
-              <Button
+              <MotionButton
                 size="lg"
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold mt-2 transition-all duration-300 hover:scale-105 group/btn"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold mt-2 group/btn"
               >
                 Enter the Sacred Greeks Experience
                 <ArrowRight className="ml-2 w-5 h-5 transition-transform duration-300 group-hover/btn:translate-x-1" />
-              </Button>
+              </MotionButton>
             </Link>
-          </div>
+          </motion.div>
 
           {/* Systems Pathway */}
-          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-accent/40 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-xl group">
-            <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+          <motion.div
+            variants={cardVariants}
+            initial="rest"
+            whileHover="hover"
+            className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-accent/40 transition-colors duration-300 overflow-hidden cursor-pointer"
+          >
+            <motion.div variants={iconVariants} className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
               <Shield className="w-7 h-7 text-accent" />
-            </div>
+            </motion.div>
             <h3 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground">
               Lead with Systems and Sustainability
             </h3>
@@ -50,15 +80,18 @@ const Pathways = () => {
               For agency owners and executives who need compliant, scalable, and profitable operations. Build systems that protect what you have built.
             </p>
             <Link to="/focused-driven-compliance">
-              <Button
+              <MotionButton
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold mt-2 transition-all duration-300 hover:scale-105 group/btn"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold mt-2 group/btn"
               >
                 Explore FocusOS and Compliance Consulting
                 <ArrowRight className="ml-2 w-5 h-5 transition-transform duration-300 group-hover/btn:translate-x-1" />
-              </Button>
+              </MotionButton>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

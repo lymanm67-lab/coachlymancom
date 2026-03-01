@@ -1,4 +1,5 @@
 import { Heart, Target, Shield } from "lucide-react";
+import { motion } from "framer-motion";
 
 const pillars = [
   {
@@ -33,6 +34,19 @@ const pillars = [
   },
 ];
 
+const cardVariants = {
+  rest: { y: 0 },
+  hover: { 
+    y: -8,
+    transition: { type: "spring" as const, stiffness: 300, damping: 20 }
+  },
+};
+
+const iconVariants = {
+  rest: { scale: 1 },
+  hover: { scale: 1.15, transition: { type: "spring" as const, stiffness: 400, damping: 12 } },
+};
+
 const Ecosystem = () => {
   return (
     <section className="py-24 bg-background">
@@ -50,18 +64,21 @@ const Ecosystem = () => {
           {pillars.map((pillar, index) => {
             const Icon = pillar.icon;
             return (
-              <div
+              <motion.div
                 key={index}
-                className={`relative rounded-2xl border-2 ${pillar.borderColor} bg-gradient-to-b ${pillar.color} p-8 text-center group hover:shadow-[var(--shadow-elegant)] transition-all duration-300 hover:-translate-y-1`}
+                variants={cardVariants}
+                initial="rest"
+                whileHover="hover"
+                className={`relative rounded-2xl border-2 ${pillar.borderColor} bg-gradient-to-b ${pillar.color} p-8 text-center cursor-pointer transition-colors duration-300 hover:shadow-[var(--shadow-elegant)]`}
               >
                 {/* Connector lines on desktop */}
                 {index < pillars.length - 1 && (
                   <div className="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-border z-10" />
                 )}
 
-                <div className="w-16 h-16 rounded-full bg-card flex items-center justify-center mx-auto mb-6 shadow-md group-hover:scale-110 transition-transform">
+                <motion.div variants={iconVariants} className="w-16 h-16 rounded-full bg-card flex items-center justify-center mx-auto mb-6 shadow-md">
                   <Icon className={`w-8 h-8 ${pillar.iconColor}`} />
-                </div>
+                </motion.div>
 
                 <h3 className="font-heading text-xl font-bold mb-2">{pillar.title}</h3>
                 <p className="text-sm font-semibold text-accent mb-4 font-body uppercase tracking-wide">
@@ -70,7 +87,7 @@ const Ecosystem = () => {
                 <p className="text-muted-foreground font-body leading-relaxed">
                   {pillar.description}
                 </p>
-              </div>
+              </motion.div>
             );
           })}
         </div>
