@@ -3,45 +3,43 @@ import { BookOpen, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import sacredBookCover from "@/assets/sacred-not-sinful-book.jpg";
+import heroBackground from "@/assets/hero-background.jpg";
 
 const books = [
   {
     title: "Sacred, Not Sinful: A Biblical Response to the Black Greek Letter Organizations Debate",
     year: "2025",
-    description:
-      "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
+    description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
     url: "https://www.amazon.com/dp/B0DRX93G6Y",
     category: "Faith & Culture",
+    featured: true,
   },
   {
     title: "SHATTERED MASKS: From Tragedies to Strategies, 7 Keys to Unlock a Focused Driven Lifestyle",
     year: "2025",
-    description:
-      "A powerful second edition exploring how personal tragedies can be transformed into actionable strategies for living a focused, purpose-driven life.",
+    description: "A powerful second edition exploring how personal tragedies can be transformed into actionable strategies for living a focused, purpose-driven life.",
     url: "https://a.co/d/07KTAs26",
     category: "Personal Development",
   },
   {
     title: "Harmony in the Hustle: Reimagining Employee Relations for a Modern Workforce",
     year: "2024",
-    description:
-      "A forward-thinking exploration of employee relations, advocating for strategies that foster harmony, inclusivity, and productivity in the modern workplace.",
+    description: "A forward-thinking exploration of employee relations, advocating for strategies that foster harmony, inclusivity, and productivity in the modern workplace.",
     url: "https://a.co/d/0eCSieIz",
     category: "Business & HR",
   },
   {
     title: "Focused-Driven Lifestyle Strategies: 7 Strategies to Get Focused, Refocus, and Stay Focused in a Distracted World",
     year: "2017",
-    description:
-      "Practical strategies for achieving laser focus in an increasingly distracted world, with actionable tools for personal and professional growth.",
+    description: "Practical strategies for achieving laser focus in an increasingly distracted world, with actionable tools for personal and professional growth.",
     url: "https://a.co/d/0785z4r5",
     category: "Personal Development",
   },
   {
     title: "72 Questions… To Ask: When Starting, Growing or Sustaining Your Business",
     year: "2017",
-    description:
-      "Your essential guide with the right questions to ask when starting, growing, or sustaining your business. Part of the 7 Minutes 2 Success series.",
+    description: "Your essential guide with the right questions to ask when starting, growing, or sustaining your business. Part of the 7 Minutes 2 Success series.",
     url: "https://a.co/d/06VQPNo7",
     category: "Entrepreneurship",
     coAuthor: "Dawn D. Fobbs",
@@ -49,8 +47,7 @@ const books = [
   {
     title: "7 Minutes 2 Success: Creating Your Legacy Through Entrepreneurship",
     year: "2016",
-    description:
-      "All about starting, running, and sustaining your business — creating a lasting legacy through entrepreneurship.",
+    description: "All about starting, running, and sustaining your business — creating a lasting legacy through entrepreneurship.",
     url: "https://a.co/d/07MPuV0V",
     category: "Entrepreneurship",
     coAuthor: "Dawn D. Fobbs",
@@ -58,8 +55,7 @@ const books = [
   {
     title: "Shattered Masks: 7 Masks We Wear",
     year: "2011",
-    description:
-      "The original exploration of the masks people wear and the transformative power of authenticity, vulnerability, and self-awareness.",
+    description: "The original exploration of the masks people wear and the transformative power of authenticity, vulnerability, and self-awareness.",
     url: "https://a.co/d/0bgxbmQ6",
     category: "Personal Development",
   },
@@ -112,22 +108,70 @@ const Books = () => {
       <Header />
 
       <main className="min-h-screen bg-background">
-        {/* Hero */}
-        <section className="relative bg-foreground text-primary-foreground py-20 md:py-28">
-          <div className="container mx-auto px-4 text-center max-w-3xl">
+        {/* Hero with background image */}
+        <section className="relative py-20 md:py-28 overflow-hidden">
+          <div className="absolute inset-0">
+            <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+            <div className="absolute inset-0 bg-foreground/90" />
+          </div>
+          <div className="container mx-auto px-4 text-center max-w-3xl relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <BookOpen className="w-12 h-12 mx-auto mb-6 text-primary" />
-              <h1 className="font-playfair text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+              <BookOpen className="w-12 h-12 mx-auto mb-6 text-accent" />
+              <h1 className="font-playfair text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-background">
                 Published Works
               </h1>
-              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+              <p className="text-lg md:text-xl text-background/70 leading-relaxed">
                 Books by Dr. Lyman Montgomery III spanning faith, leadership,
                 entrepreneurship, and personal transformation.
               </p>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Featured Book */}
+        <section className="py-16 bg-muted/30">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="grid md:grid-cols-3 gap-8 items-center"
+            >
+              <div className="flex justify-center">
+                <div className="w-48 md:w-56 rounded-xl overflow-hidden shadow-2xl border-2 border-accent/20 hover:scale-105 transition-transform duration-300">
+                  <img
+                    src={sacredBookCover}
+                    alt="Sacred, Not Sinful book cover"
+                    className="w-full h-auto"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+              <div className="md:col-span-2 space-y-4">
+                <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full">
+                  Featured • 2025
+                </span>
+                <h2 className="font-playfair text-2xl md:text-3xl font-bold">
+                  Sacred, Not Sinful
+                </h2>
+                <p className="text-muted-foreground leading-relaxed text-lg">
+                  The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.
+                </p>
+                <a
+                  href="https://www.amazon.com/dp/B0DRX93G6Y"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors"
+                >
+                  Get This Book
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
             </motion.div>
           </div>
         </section>
@@ -136,7 +180,7 @@ const Books = () => {
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid gap-8 md:gap-10">
-              {books.map((book, index) => (
+              {books.filter(b => !(b as any).featured).map((book, index) => (
                 <motion.a
                   key={book.title}
                   href={book.url}

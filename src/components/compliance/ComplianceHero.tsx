@@ -1,9 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Shield, Calendar } from "lucide-react";
+import teamCoaching from "@/assets/team-coaching.jpg";
 
 const ComplianceHero = () => (
-  <section className="pt-24 lg:pt-8 pb-20 bg-gradient-to-br from-primary/10 to-background">
-    <div className="container mx-auto px-4">
+  <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
+    <div className="absolute inset-0">
+      <img src={teamCoaching} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/70" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/60" />
+    </div>
+    <div className="container mx-auto px-4 relative z-10">
       <div className="max-w-4xl mx-auto text-center">
         <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
           <Shield className="w-8 h-8 text-accent-foreground" />

@@ -1,5 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, ShoppingCart } from "lucide-react";
+import speakingWorkshop from "@/assets/speaking-workshop.jpg";
+import heroBackground from "@/assets/hero-background.jpg";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -462,8 +464,12 @@ const Training = () => {
       </Helmet>
 
       {/* Hero */}
-      <section className="relative py-28 md:py-36 bg-gradient-to-br from-primary/20 via-background to-accent/5 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--accent)/0.1),transparent_60%)]" />
+      <section className="relative py-28 md:py-36 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
+        </div>
         <div className="container mx-auto px-4 relative z-10">
           <ScrollReveal>
             <div className="max-w-3xl">
@@ -583,17 +589,21 @@ const Training = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4 text-center">
+      <section className="relative py-16 md:py-20 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-foreground/85" />
+        </div>
+        <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-background">
               Ready to Transform Your Organization?
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
+            <p className="text-background/80 text-lg max-w-2xl mx-auto mb-8">
               Book a clarity call with Dr. Lyman to find the right training, workshop, or tool for your team.
             </p>
             <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="font-semibold text-lg px-8">
+              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-lg px-8">
                 Book a Clarity Call <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </a>

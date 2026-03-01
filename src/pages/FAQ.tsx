@@ -10,6 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Calendar, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import heroBackground from "@/assets/hero-background.jpg";
 
 const faqCategories = [
   {
@@ -153,9 +155,13 @@ const FAQ = () => {
       </Helmet>
       <Header />
 
-      {/* Hero */}
-      <section className="pt-24 lg:pt-8 pb-16 bg-gradient-to-br from-primary/10 to-background">
-        <div className="container mx-auto px-4 text-center">
+      {/* Hero with background image */}
+      <section className="relative pt-24 lg:pt-8 pb-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/85 to-background" />
+        </div>
+        <div className="container mx-auto px-4 text-center relative z-10">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Frequently Asked Questions
           </h1>
@@ -166,44 +172,68 @@ const FAQ = () => {
         </div>
       </section>
 
-      {/* FAQ Sections */}
+      {/* FAQ Sections with side image */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto space-y-12">
-            {faqCategories.map((category) => (
-              <div key={category.title}>
-                <h2 className="text-2xl md:text-3xl font-bold mb-6 text-accent">
-                  {category.title}
-                </h2>
-                <Accordion type="single" collapsible className="space-y-2">
-                  {category.faqs.map((faq, index) => (
-                    <AccordionItem
-                      key={index}
-                      value={`${category.title}-${index}`}
-                      className="border rounded-lg px-4"
-                    >
-                      <AccordionTrigger className="text-left font-medium hover:text-accent">
-                        {faq.q}
-                      </AccordionTrigger>
-                      <AccordionContent className="text-muted-foreground leading-relaxed">
-                        {faq.a}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
+          <div className="max-w-5xl mx-auto grid lg:grid-cols-4 gap-12">
+            <div className="lg:col-span-3 space-y-12">
+              {faqCategories.map((category) => (
+                <div key={category.title}>
+                  <h2 className="text-2xl md:text-3xl font-bold mb-6 text-accent">
+                    {category.title}
+                  </h2>
+                  <Accordion type="single" collapsible className="space-y-2">
+                    {category.faqs.map((faq, index) => (
+                      <AccordionItem
+                        key={index}
+                        value={`${category.title}-${index}`}
+                        className="border rounded-lg px-4"
+                      >
+                        <AccordionTrigger className="text-left font-medium hover:text-accent">
+                          {faq.q}
+                        </AccordionTrigger>
+                        <AccordionContent className="text-muted-foreground leading-relaxed">
+                          {faq.a}
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                </div>
+              ))}
+            </div>
+            <div className="hidden lg:block">
+              <div className="sticky top-24 space-y-6">
+                <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg">
+                  <img
+                    src={drLymanHeadshot}
+                    alt="Dr. Lyman A. Montgomery"
+                    className="w-full h-auto object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Book a Clarity Call
+                  </Button>
+                </a>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-16 bg-dark-section">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4 text-dark-section-foreground">
+      {/* CTA with background image */}
+      <section className="relative py-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-foreground/85" />
+        </div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h2 className="text-3xl font-bold mb-4 text-background">
             Still Have Questions?
           </h2>
-          <p className="text-dark-section-foreground/80 mb-8 max-w-xl mx-auto">
+          <p className="text-background/80 mb-8 max-w-xl mx-auto">
             Book a free Clarity Call and Dr. Lyman will personally help you find
             the right path forward.
           </p>
@@ -225,7 +255,7 @@ const FAQ = () => {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10 w-full"
+                className="border-background/30 text-background hover:bg-background/10 w-full"
               >
                 Contact Us
                 <ArrowRight className="w-4 h-4 ml-2" />

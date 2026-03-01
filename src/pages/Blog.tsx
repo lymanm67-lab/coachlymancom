@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import BlogPostCard from "@/components/blog/BlogPostCard";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
+import speakingWorkshop from "@/assets/speaking-workshop.jpg";
 
 const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -61,9 +62,13 @@ const Blog = () => {
       </Helmet>
       <Header />
       
-      {/* Hero Section */}
-      <section className="pt-24 lg:pt-8 pb-16 bg-gradient-to-br from-primary/10 to-background">
-        <div className="container mx-auto px-4">
+      {/* Hero Section with background image */}
+      <section className="relative pt-24 lg:pt-8 pb-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/80 to-background" />
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Insights & Resources
@@ -117,7 +122,7 @@ const Blog = () => {
                 placeholder="Enter your email"
                 className="flex-1 px-4 py-2 rounded-lg border border-border bg-background"
               />
-              <Button className="bg-accent hover:bg-accent/90 text-white transition-all duration-200 hover:scale-105">
+              <Button className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all duration-200 hover:scale-105">
                 Subscribe
               </Button>
             </div>

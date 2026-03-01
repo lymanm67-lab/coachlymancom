@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Calendar, Heart, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import pathwaySystems from "@/assets/pathway-systems.jpg";
 
 const ComplianceCTA = () => (
   <>
@@ -33,13 +34,17 @@ const ComplianceCTA = () => (
       </div>
     </section>
 
-    {/* CTA */}
-    <section className="py-20 bg-dark-section">
-      <div className="container mx-auto px-4 text-center">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
+    {/* CTA with background image */}
+    <section className="relative py-20 overflow-hidden">
+      <div className="absolute inset-0">
+        <img src={pathwaySystems} alt="" className="w-full h-full object-cover" loading="lazy" />
+        <div className="absolute inset-0 bg-foreground/85" />
+      </div>
+      <div className="container mx-auto px-4 text-center relative z-10">
+        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-background">
           Protect Your License. Protect Your People.
         </h2>
-        <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
+        <p className="text-xl text-background/80 mb-8 max-w-2xl mx-auto">
           Get the compliance support you need to stay open and serve longer.
         </p>
         <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
