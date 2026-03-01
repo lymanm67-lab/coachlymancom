@@ -22,6 +22,7 @@ const exploreNav = [
   { title: "Books", url: "/books", icon: BookOpen },
   { title: "Blog", url: "/blog", icon: PenLine },
   { title: "Press & Media", url: "/press", icon: Newspaper },
+  { title: "Medium Articles", url: "https://medium.com/@Lymanmontgomery", icon: PenLine, external: true },
   { title: "FAQs", url: "/faqs", icon: HelpCircle },
 ];
 
@@ -30,7 +31,6 @@ const ecosystemNav = [
   { title: "FocusOS Coaching", url: "https://www.focusosapp.com", icon: Users, external: true },
   { title: "Sacred Greeks Life", url: "https://www.sacredgreekslife.com", icon: Globe, external: true },
   { title: "FocusOS & Compliance", url: "/focused-driven-compliance", icon: Shield, external: false },
-  { title: "Medium Articles", url: "https://medium.com/@Lymanmontgomery", icon: PenLine, external: true },
 ];
 
 /* ── Tools: authenticated user features ── */
