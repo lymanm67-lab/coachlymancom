@@ -70,7 +70,7 @@ serve(async (req) => {
       });
     }
 
-    const { post_ids, quality } = await req.json();
+    const { post_ids, quality, limit = 4, offset = 0, only_unsplash = true } = await req.json();
     const model = quality === "high"
       ? "google/gemini-3-pro-image-preview"
       : "google/gemini-2.5-flash-image";
@@ -81,33 +81,51 @@ serve(async (req) => {
     // Fetch target posts
     let query = adminClient
       .from("blog_posts")
-      .select("id, title, category, slug")
+      .select("id, title, category, slug, image_url")
       .eq("status", "published");
 
     if (post_ids && post_ids.length > 0) {
       query = query.in("id", post_ids);
     }
 
-    const { data: posts, error: postsError } = await query.order("published_at", { ascending: false });
+    const { data: allPosts, error: postsError } = await query.order("published_at", { ascending: false });
     if (postsError) throw postsError;
-    if (!posts || posts.length === 0) {
-      return new Response(JSON.stringify({ error: "No posts found", results: [] }), {
+
+    // Filter to only unsplash images if requested
+    let targetPosts = allPosts || [];
+    if (only_unsplash && !post_ids) {
+      targetPosts = targetPosts.filter((p: any) =>
+        !p.image_url || p.image_url.includes("unsplash.com")
+      );
+    }
+
+    const totalRemaining = targetPosts.length;
+
+    // Apply offset and limit
+    const batch = targetPosts.slice(offset, offset + limit);
+
+    if (batch.length === 0) {
+      return new Response(JSON.stringify({
+        results: [],
+        summary: { total: 0, succeeded: 0, failed: 0, remaining: 0, totalEligible: totalRemaining },
+        done: true,
+      }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    console.log(`Generating thumbnails for ${posts.length} posts using ${model}`);
+    console.log(`Generating thumbnails for batch of ${batch.length} posts (offset ${offset}, ${totalRemaining} total eligible) using ${model}`);
 
     const results: Array<{ id: string; title: string; status: string; image_url?: string; error?: string }> = [];
 
-    for (let i = 0; i < posts.length; i++) {
-      const post = posts[i];
-      console.log(`[${i + 1}/${posts.length}] Generating for: ${post.title}`);
+    for (let i = 0; i < batch.length; i++) {
+      const post = batch[i];
+      console.log(`[${i + 1}/${batch.length}] Generating for: ${post.title}`);
 
       try {
         // Rate limit: wait between requests
         if (i > 0) {
-          await sleep(3000);
+          await sleep(4000);
         }
 
         const prompt = buildPrompt(post.title, post.category);
@@ -128,9 +146,8 @@ serve(async (req) => {
         if (!aiResponse.ok) {
           const status = aiResponse.status;
           if (status === 429) {
-            console.log("Rate limited, waiting 15s...");
-            await sleep(15000);
-            // Retry once
+            console.log("Rate limited, waiting 20s...");
+            await sleep(20000);
             const retry = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
               method: "POST",
               headers: {
@@ -150,10 +167,9 @@ serve(async (req) => {
             const retryData = await retry.json();
             const retryImage = retryData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
             if (!retryImage) {
-              results.push({ id: post.id, title: post.title, status: "failed", error: "No image in retry response" });
+              results.push({ id: post.id, title: post.title, status: "failed", error: "No image in retry" });
               continue;
             }
-            // Upload retry image
             const url = await uploadImage(adminClient, retryImage, post.slug);
             if (url) {
               await adminClient.from("blog_posts").update({ image_url: url }).eq("id", post.id);
@@ -165,7 +181,6 @@ serve(async (req) => {
           }
           if (status === 402) {
             results.push({ id: post.id, title: post.title, status: "failed", error: "Credits exhausted" });
-            // Stop processing - no point continuing
             break;
           }
           results.push({ id: post.id, title: post.title, status: "failed", error: `AI error ${status}` });
@@ -196,9 +211,17 @@ serve(async (req) => {
 
     const succeeded = results.filter((r) => r.status === "success").length;
     const failed = results.filter((r) => r.status === "failed").length;
-    console.log(`Done: ${succeeded} succeeded, ${failed} failed out of ${posts.length}`);
+    const nextOffset = offset + batch.length;
+    const remaining = Math.max(0, totalRemaining - nextOffset);
+    const done = remaining === 0;
 
-    return new Response(JSON.stringify({ results, summary: { total: posts.length, succeeded, failed } }), {
+    console.log(`Batch done: ${succeeded} succeeded, ${failed} failed. ${remaining} remaining.`);
+
+    return new Response(JSON.stringify({
+      results,
+      summary: { total: batch.length, succeeded, failed, remaining, totalEligible: totalRemaining, nextOffset },
+      done,
+    }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

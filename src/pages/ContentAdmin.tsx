@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
@@ -19,7 +19,11 @@ const ContentAdmin = () => {
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
   const [thumbnailScores, setThumbnailScores] = useState<Record<string, any>>({});
-  const [batchImageResults, setBatchImageResults] = useState<any>(null);
+  const [batchImageResults, setBatchImageResults] = useState<any[]>([]);
+  const [batchProgress, setBatchProgress] = useState<{ running: boolean; completed: number; remaining: number; totalEligible: number }>({
+    running: false, completed: 0, remaining: 0, totalEligible: 0,
+  });
+  const batchAbortRef = useRef(false);
 
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
@@ -162,22 +166,64 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Thumbnail scoring failed: " + (err as Error).message),
   });
 
-  const generateThumbnails = useMutation({
-    mutationFn: async (quality: "fast" | "high" = "fast") => {
-      const { data, error } = await supabase.functions.invoke("generate-blog-thumbnails", {
-        body: { quality },
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: (data) => {
-      setBatchImageResults(data);
-      toast.success(`Generated ${data.summary?.succeeded || 0} thumbnails (${data.summary?.failed || 0} failed)`);
+  const runBatchThumbnails = useCallback(async (quality: "fast" | "high" = "fast") => {
+    batchAbortRef.current = false;
+    setBatchImageResults([]);
+    setBatchProgress({ running: true, completed: 0, remaining: 0, totalEligible: 0 });
+
+    let offset = 0;
+    const batchSize = 4;
+    let allResults: any[] = [];
+
+    try {
+      while (true) {
+        if (batchAbortRef.current) {
+          toast.info("Batch generation stopped.");
+          break;
+        }
+
+        const { data, error } = await supabase.functions.invoke("generate-blog-thumbnails", {
+          body: { quality, limit: batchSize, offset, only_unsplash: true },
+        });
+
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+
+        const batchResults = data.results || [];
+        allResults = [...allResults, ...batchResults];
+        setBatchImageResults([...allResults]);
+
+        const succeeded = allResults.filter((r: any) => r.status === "success").length;
+        const remaining = data.summary?.remaining || 0;
+        const totalEligible = data.summary?.totalEligible || 0;
+
+        setBatchProgress({ running: true, completed: succeeded, remaining, totalEligible });
+
+        toast.success(`Batch ${Math.ceil(offset / batchSize) + 1}: ${data.summary?.succeeded || 0} generated`);
+
+        if (data.done || batchResults.length === 0 || remaining === 0) {
+          break;
+        }
+
+        offset = data.summary?.nextOffset || (offset + batchSize);
+
+        // Brief pause between batches
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    } catch (err) {
+      toast.error("Thumbnail generation failed: " + (err as Error).message);
+    } finally {
+      setBatchProgress((prev) => ({ ...prev, running: false }));
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
       queryClient.invalidateQueries({ queryKey: ["blog-posts"] });
-    },
-    onError: (err) => toast.error("Thumbnail generation failed: " + (err as Error).message),
-  });
+
+      const succeeded = allResults.filter((r: any) => r.status === "success").length;
+      const failed = allResults.filter((r: any) => r.status === "failed").length;
+      if (allResults.length > 0) {
+        toast.success(`All done! ${succeeded} thumbnails generated, ${failed} failed.`);
+      }
+    }
+  }, [queryClient]);
 
   const publishPost = useMutation({
     mutationFn: async (postId: string) => {
@@ -224,7 +270,7 @@ const ContentAdmin = () => {
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
-  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending || generateThumbnails.isPending;
+  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending || batchProgress.running;
 
   if (checking || !isAdmin) {
     return (
@@ -311,26 +357,26 @@ const ContentAdmin = () => {
                 variant="outline"
               >
                 {scoreThumbnails.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-2" />}
-                {scoreThumbnails.isPending ? "Scoring Thumbnails..." : "Score Thumbnails"}
+               {scoreThumbnails.isPending ? "Scoring Thumbnails..." : "Score Thumbnails"}
               </Button>
               <Button
-                onClick={() => generateThumbnails.mutate("fast")}
-                disabled={isGenerating}
+                onClick={() => batchProgress.running ? (batchAbortRef.current = true) : runBatchThumbnails("fast")}
+                disabled={isGenerating && !batchProgress.running}
                 variant="outline"
-                className="border-primary text-primary hover:bg-primary/10"
+                className={batchProgress.running ? "border-destructive text-destructive hover:bg-destructive/10" : "border-primary text-primary hover:bg-primary/10"}
               >
-                {generateThumbnails.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                {generateThumbnails.isPending ? "Generating AI Thumbnails..." : "Generate AI Thumbnails (All Posts)"}
+                {batchProgress.running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                {batchProgress.running ? "Stop Generation" : "Generate AI Thumbnails"}
               </Button>
             </div>
             {scanAndRespond.isPending && (
               <p className="text-sm text-muted-foreground mt-2 animate-pulse">
-                Scanning the web for renouncement/denouncement content, then generating blog post, video script, Medium article, and social media responses... This may take 30-60 seconds.
+                Scanning the web for renouncement/denouncement content... This may take 30-60 seconds.
               </p>
             )}
             {evaluateTrends.isPending && (
               <p className="text-sm text-muted-foreground mt-2 animate-pulse">
-                Scanning the web for trending topics and scoring virality potential... This may take 20-40 seconds.
+                Scanning the web for trending topics... This may take 20-40 seconds.
               </p>
             )}
             {scoreThumbnails.isPending && (
@@ -338,19 +384,40 @@ const ContentAdmin = () => {
                 Analyzing thumbnail images for click-through potential... This may take 15-30 seconds.
               </p>
             )}
-            {generateThumbnails.isPending && (
-              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
-                Generating unique AI thumbnails for all published blog posts... This may take 2-5 minutes depending on the number of posts. Please don't close this page.
-              </p>
-            )}
-            {batchImageResults && !generateThumbnails.isPending && (
+            {batchProgress.running && (
               <div className="mt-3 p-3 rounded-lg border bg-muted/30">
-                <p className="text-sm font-medium mb-1">
-                  ✅ Batch Complete: {batchImageResults.summary?.succeeded} succeeded, {batchImageResults.summary?.failed} failed out of {batchImageResults.summary?.total}
+                <div className="flex items-center gap-2 mb-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                  <p className="text-sm font-medium">
+                    Generating AI thumbnails... {batchProgress.completed} of {batchProgress.totalEligible} complete
+                  </p>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2 mb-2">
+                  <div
+                    className="bg-primary h-2 rounded-full transition-all duration-500"
+                    style={{ width: batchProgress.totalEligible > 0 ? `${(batchProgress.completed / batchProgress.totalEligible) * 100}%` : '0%' }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Processing in batches of 4. {batchProgress.remaining} remaining. Don't close this page.
                 </p>
-                {batchImageResults.results?.filter((r: any) => r.status === "failed").map((r: any, i: number) => (
+              </div>
+            )}
+            {batchImageResults.length > 0 && !batchProgress.running && (
+              <div className="mt-3 p-3 rounded-lg border bg-muted/30">
+                <p className="text-sm font-medium mb-2">
+                  ✅ Complete: {batchImageResults.filter((r: any) => r.status === "success").length} generated, {batchImageResults.filter((r: any) => r.status === "failed").length} failed
+                </p>
+                {batchImageResults.filter((r: any) => r.status === "failed").map((r: any, i: number) => (
                   <p key={i} className="text-xs text-destructive">❌ {r.title}: {r.error}</p>
                 ))}
+                {batchImageResults.filter((r: any) => r.status === "success").length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {batchImageResults.filter((r: any) => r.status === "success").slice(0, 6).map((r: any, i: number) => (
+                      <img key={i} src={r.image_url} alt={r.title} className="w-20 h-12 object-cover rounded border" />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
