@@ -5,10 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Send, Plus, RefreshCw, ExternalLink, FileText, DollarSign } from "lucide-react";
+
+const COMPANIES = [
+  "Focused Driven Lifestyle Coaching",
+  "Focused Driven Compliance",
+  "Dr. Lyman A. Montgomery",
+];
+
+const DESCRIPTION_PRESETS = ["Speaking", "Consulting", "Book Sales"];
 
 interface Invoice {
   id: string;
@@ -34,6 +42,7 @@ const Invoices = () => {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
+  const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
   const [dueDays, setDueDays] = useState("30");
 
@@ -67,12 +76,15 @@ const Invoices = () => {
       const amountCents = Math.round(parseFloat(amount) * 100);
       if (isNaN(amountCents) || amountCents <= 0) throw new Error("Invalid amount");
 
+      const fullDescription = [company, description].filter(Boolean).join(" — ");
+      if (!fullDescription) throw new Error("Please select a company and description");
+
       const { data, error } = await supabase.functions.invoke("create-invoice", {
         body: {
           customer_email: email.trim(),
           customer_name: name.trim() || undefined,
           amount_cents: amountCents,
-          description: description.trim(),
+          description: fullDescription,
           due_days: parseInt(dueDays) || 30,
         },
       });
@@ -84,6 +96,7 @@ const Invoices = () => {
       setEmail("");
       setName("");
       setAmount("");
+      setCompany("");
       setDescription("");
       setShowForm(false);
       fetchInvoices();
@@ -193,16 +206,36 @@ const Invoices = () => {
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description *</Label>
-                  <Textarea
-                    id="description"
-                    required
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Coaching session - March 2026"
-                    rows={2}
-                  />
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Company *</Label>
+                    <Select value={company} onValueChange={setCompany}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a company" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {COMPANIES.map((c) => (
+                          <SelectItem key={c} value={c}>{c}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Description *</Label>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {DESCRIPTION_PRESETS.map((preset) => (
+                        <Button
+                          key={preset}
+                          type="button"
+                          size="sm"
+                          variant={description === preset ? "default" : "outline"}
+                          onClick={() => setDescription(description === preset ? "" : preset)}
+                        >
+                          {preset}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
                 <div className="flex gap-2 pt-2">
                   <Button type="submit" disabled={sending}>
