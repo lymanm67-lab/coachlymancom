@@ -69,6 +69,14 @@ const MEDIA_CATEGORIES = {
         type: "Podcast (Host)",
         url: "https://sacredgreeks.jellypod.com",
       },
+      {
+        icon: Mic,
+        outlet: "Scale 2 The Top with Dr. Lyman Montgomery",
+        title: "Why Core Values Matter",
+        description: "Dr. Montgomery hosts a deep dive into why core values are the foundation of sustainable leadership, organizational culture, and personal growth.",
+        type: "Podcast (Host)",
+        url: "https://www.podchaser.com/podcasts/scale-2-the-top-with-dr-lyman-608966/episodes/why-core-values-matter-40227843",
+      },
     ],
   },
   film: {
