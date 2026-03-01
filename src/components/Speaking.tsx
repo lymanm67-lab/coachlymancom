@@ -58,7 +58,7 @@ const Speaking = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,25%,8%/0.95)] via-[hsl(220,25%,8%/0.8)] to-[hsl(220,25%,8%/0.4)] flex items-center">
             <div className="px-8 md:px-14 max-w-2xl">
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary mb-4 font-body">Engage & Transform</p>
-              <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl font-black mb-4 text-[hsl(30,15%,95%)]">
+              <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-4 text-[hsl(30,15%,95%)]">
                 Speaking &<br />
                 <span className="text-gradient">Workshops</span>
               </h2>

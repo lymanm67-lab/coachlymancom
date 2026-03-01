@@ -49,7 +49,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="font-heading text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] text-[hsl(30,15%,95%)]"
+              className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] text-[hsl(30,15%,95%)]"
             >
               Lead with
               <span className="block text-gradient">Clarity.</span>
@@ -98,7 +98,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
-              className="flex gap-8 pt-4"
+              className="flex flex-wrap gap-4 sm:gap-8 pt-4"
             >
               {stats.map((stat, i) => {
                 const Icon = stat.icon;
@@ -108,8 +108,8 @@ const Hero = () => {
                       <Icon className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <p className="text-2xl font-black text-[hsl(30,15%,95%)] font-body">{stat.value}</p>
-                      <p className="text-xs text-[hsl(30,15%,95%/0.5)] font-body uppercase tracking-wider">{stat.label}</p>
+                      <p className="text-xl sm:text-2xl font-black text-[hsl(30,15%,95%)] font-body">{stat.value}</p>
+                      <p className="text-[10px] sm:text-xs text-[hsl(30,15%,95%/0.5)] font-body uppercase tracking-wider">{stat.label}</p>
                     </div>
                   </div>
                 );

@@ -9,8 +9,8 @@ const Footer = () => {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
 
       <div className="container mx-auto px-4 py-16">
-        <div className="grid md:grid-cols-4 gap-10">
-          <div className="space-y-5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
+          <div className="col-span-2 md:col-span-1 space-y-5">
             <Link to="/" className="block">
               <img src={logo} alt="CoachLyman.com" className="h-12 w-auto brightness-0 invert" />
             </Link>

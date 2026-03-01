@@ -1,14 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, Zap } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/coachlyman-logo.png";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleLinkClick = () => {
     setIsOpen(false);
@@ -19,7 +27,7 @@ const Header = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-foreground/95 backdrop-blur-md border-b border-foreground/20 lg:hidden">
+    <header className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-md lg:hidden transition-all duration-300 ${scrolled ? 'bg-foreground/95 border-b border-foreground/20 shadow-lg' : 'bg-foreground/70 border-b border-transparent'}`}>
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2">
@@ -48,13 +56,16 @@ const Header = () => {
                       { to: "/blog", label: "Blog", delay: 90 },
                       { to: "/press", label: "Press & Media", delay: 120 },
                       { to: "/faqs", label: "FAQs", delay: 150 },
-                    ].map((item) => (
+                    ].map((item) => {
+                      const isActive = item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to);
+                      return (
                       <li key={item.to} className="animate-fade-in" style={{ animationDelay: `${item.delay}ms` }}>
-                        <Link to={item.to} onClick={handleLinkClick} className="block px-4 py-3 rounded-xl text-background/80 hover:bg-background/10 hover:text-background transition-all duration-200 font-medium active:scale-[0.98]">
+                        <Link to={item.to} onClick={handleLinkClick} className={`block px-4 py-3 rounded-xl transition-all duration-200 font-medium active:scale-[0.98] ${isActive ? 'bg-primary/15 text-primary font-semibold border-l-2 border-primary' : 'text-background/80 hover:bg-background/10 hover:text-background'}`}>
                           {item.label}
                         </Link>
                       </li>
-                    ))}
+                      );
+                    })}
                     
                     <li className="pt-4 pb-1 px-4">
                       <span className="text-xs font-bold text-primary uppercase tracking-[0.15em]">Ecosystem</span>

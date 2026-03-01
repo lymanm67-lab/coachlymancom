@@ -56,7 +56,7 @@ const Testimonials = () => {
           className="text-center max-w-3xl mx-auto mb-16"
         >
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary mb-4 font-body">Real Results</p>
-          <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl font-black mb-4">
+          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-4">
             Success <span className="text-gradient">Stories</span>
           </h2>
           <p className="text-xl text-muted-foreground font-body">
@@ -140,7 +140,7 @@ const Testimonials = () => {
         </div>
 
         {/* Other testimonials */}
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {others.map((t, i) => (
             <motion.div
               key={i}

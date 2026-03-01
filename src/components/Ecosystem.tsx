@@ -56,7 +56,7 @@ const Ecosystem = () => {
           className="text-center max-w-4xl mx-auto mb-20"
         >
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary mb-4 font-body">Three Pillars. One Mission.</p>
-          <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl font-black mb-6">
+          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-6">
             The Focused Driven
             <span className="block text-gradient">Leadership Ecosystem</span>
           </h2>
