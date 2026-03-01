@@ -9,24 +9,31 @@ const CALENDLY_URL = "https://calendly.com/coachlyman";
 const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-end overflow-hidden">
-      {/* Background image with slow zoom animation (video-like feel) */}
-      <motion.div
-        className="absolute inset-0"
-        animate={{ scale: [1, 1.06, 1] }}
-        transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
-      >
+      {/* Video background */}
+      <div className="absolute inset-0">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster={heroImage}
+          className="w-full h-full object-cover"
+        >
+          <source src="/hero-video.mp4" type="video/mp4" />
+        </video>
+        {/* Fallback image if video doesn't load */}
         <img
           src={heroImage}
           alt="Dr. Lyman Montgomery coaching faith-driven leaders"
-          className="w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover -z-10"
           loading="eager"
           fetchPriority="high"
         />
-      </motion.div>
+      </div>
 
       {/* Dark gradient overlay for text readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,20%,8%/0.75)] via-[hsl(220,20%,8%/0.5)] to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,20%,8%/0.6)] via-transparent to-[hsl(220,20%,8%/0.2)]" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,20%,8%/0.78)] via-[hsl(220,20%,8%/0.55)] to-[hsl(220,20%,8%/0.15)]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,20%,8%/0.65)] via-transparent to-[hsl(220,20%,8%/0.2)]" />
 
       <div className="container mx-auto px-6 pb-24 pt-40 relative z-10">
         <div className="max-w-2xl space-y-6">
