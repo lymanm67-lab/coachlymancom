@@ -10,9 +10,20 @@ export function useRequireAdmin() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const check = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+    let cancelled = false;
+
+    const check = async (sessionFromEvent?: Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"] | null) => {
+      setChecking(true);
+
+      const session =
+        sessionFromEvent ??
+        (await supabase.auth.getSession()).data.session;
+
+      if (cancelled) return;
+
       if (!session) {
+        setIsAdmin(false);
+        setChecking(false);
         toast({ title: "Please sign in", variant: "destructive" });
         navigate("/login", { replace: true });
         return;
@@ -25,7 +36,11 @@ export function useRequireAdmin() {
         .eq("role", "admin")
         .maybeSingle();
 
+      if (cancelled) return;
+
       if (!data) {
+        setIsAdmin(false);
+        setChecking(false);
         toast({ title: "Admin access required", variant: "destructive" });
         navigate("/", { replace: true });
         return;
@@ -35,7 +50,18 @@ export function useRequireAdmin() {
       setChecking(false);
     };
 
-    check();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      void check(session);
+    });
+
+    void check();
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
   }, [navigate, toast]);
 
   return { checking, isAdmin };

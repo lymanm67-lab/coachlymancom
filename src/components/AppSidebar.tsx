@@ -63,22 +63,49 @@ export function AppSidebar() {
   const location = useLocation();
   const currentPath = location.pathname;
   const [isAdmin, setIsAdmin] = useState(false);
+  const [roleLoading, setRoleLoading] = useState(true);
 
   useEffect(() => {
-    const checkAdmin = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
+    let cancelled = false;
+
+    const checkAdmin = async (userIdFromEvent?: string | null) => {
+      setRoleLoading(true);
+
+      const resolvedUserId = userIdFromEvent ?? (await supabase.auth.getSession()).data.session?.user?.id ?? null;
+
+      if (!resolvedUserId) {
+        if (!cancelled) {
+          setIsAdmin(false);
+          setRoleLoading(false);
+        }
+        return;
+      }
+
       const { data } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", session.user.id)
+        .eq("user_id", resolvedUserId)
         .eq("role", "admin")
         .maybeSingle();
-      setIsAdmin(!!data);
+
+      if (!cancelled) {
+        setIsAdmin(!!data);
+        setRoleLoading(false);
+      }
     };
-    checkAdmin();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => checkAdmin());
-    return () => subscription.unsubscribe();
+
+    void checkAdmin();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      void checkAdmin(session?.user?.id ?? null);
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const isActive = (path: string) => currentPath === path || (path !== "/" && currentPath.startsWith(path));
@@ -169,7 +196,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {isAdmin && (
+        {!roleLoading && isAdmin && (
           <>
             <SidebarSeparator />
 
