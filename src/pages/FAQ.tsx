@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Calendar, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
 import heroBackground from "@/assets/hero-background.jpg";
 
@@ -131,86 +130,80 @@ const FAQ = () => {
           content="Common questions about coaching, compliance, Sacred Greeks, and the leadership ecosystem."
         />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": faqCategories.flatMap(cat => cat.faqs.map(faq => ({
-            "@type": "Question",
-            "name": faq.q,
-            "acceptedAnswer": { "@type": "Answer", "text": faq.a }
-          })))
-        })}</script>
+        <script type="application/ld+json">{`
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              ${faqCategories
+                .flatMap((cat) =>
+                  cat.faqs.map(
+                    (faq) => `{
+                "@type": "Question",
+                "name": ${JSON.stringify(faq.q)},
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": ${JSON.stringify(faq.a)}
+                }
+              }`
+                  )
+                )
+                .join(",")}
+            ]
+          }
+        `}</script>
       </Helmet>
       <Header />
 
-      {/* Hero — bold dark */}
-      <section className="relative py-28 md:py-32 overflow-hidden">
+      {/* Hero with background image */}
+      <section className="relative pt-24 lg:pt-8 pb-16 overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-          <div className="absolute inset-0 bg-foreground/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/85 to-background" />
         </div>
-        <div className="absolute top-1/2 left-1/4 w-[400px] h-[400px] bg-energy/10 rounded-full blur-3xl -translate-y-1/2" />
-        <div className="absolute bottom-0 left-0 w-full h-24 bg-background clip-diagonal-top" />
-
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            className="max-w-3xl mx-auto text-center"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-energy mb-4">
-              Got Questions?
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-background">
-              Frequently Asked <span className="text-gradient">Questions</span>
-            </h1>
-            <p className="text-lg text-background/60 max-w-2xl mx-auto leading-relaxed">
-              Everything you need to know about the Focused Driven Leadership
-              Ecosystem, coaching, compliance consulting, and Sacred Greeks.
-            </p>
-          </motion.div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            Frequently Asked Questions
+          </h1>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Everything you need to know about the Focused Driven Leadership
+            Ecosystem, coaching, compliance consulting, and Sacred Greeks.
+          </p>
         </div>
       </section>
 
-      {/* FAQ Sections */}
-      <section className="py-20">
+      {/* FAQ Sections with side image */}
+      <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto grid lg:grid-cols-4 gap-12">
-            <div className="lg:col-span-3 space-y-14">
-              {faqCategories.map((category, catIndex) => (
-                <motion.div
-                  key={category.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: catIndex * 0.1 }}
-                >
-                  <h2 className="text-2xl md:text-3xl font-bold mb-6 text-gradient inline-block">
+            <div className="lg:col-span-3 space-y-12">
+              {faqCategories.map((category) => (
+                <div key={category.title}>
+                  <h2 className="text-2xl md:text-3xl font-bold mb-6 text-accent">
                     {category.title}
                   </h2>
-                  <Accordion type="single" collapsible className="space-y-3">
+                  <Accordion type="single" collapsible className="space-y-2">
                     {category.faqs.map((faq, index) => (
                       <AccordionItem
                         key={index}
                         value={`${category.title}-${index}`}
-                        className="border-2 border-border rounded-xl px-5 hover:border-primary/30 transition-colors data-[state=open]:border-primary/40 data-[state=open]:shadow-[var(--shadow-elegant)]"
+                        className="border rounded-lg px-4"
                       >
-                        <AccordionTrigger className="text-left font-semibold hover:text-primary transition-colors py-5">
+                        <AccordionTrigger className="text-left font-medium hover:text-accent">
                           {faq.q}
                         </AccordionTrigger>
-                        <AccordionContent className="text-muted-foreground leading-relaxed pb-5">
+                        <AccordionContent className="text-muted-foreground leading-relaxed">
                           {faq.a}
                         </AccordionContent>
                       </AccordionItem>
                     ))}
                   </Accordion>
-                </motion.div>
+                </div>
               ))}
             </div>
             <div className="hidden lg:block">
               <div className="sticky top-24 space-y-6">
-                <div className="rounded-2xl overflow-hidden border-2 border-primary/20 shadow-[var(--shadow-dramatic)] border-gradient">
+                <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg">
                   <img
                     src={drLymanHeadshot}
                     alt="Dr. Lyman A. Montgomery"
@@ -219,7 +212,7 @@ const FAQ = () => {
                   />
                 </div>
                 <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-                  <Button className="w-full bg-gradient-to-r from-primary to-secondary text-primary-foreground font-bold shadow-[var(--shadow-glow)]">
+                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
                     <Calendar className="w-4 h-4 mr-2" />
                     Book a Clarity Call
                   </Button>
@@ -230,40 +223,45 @@ const FAQ = () => {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="relative py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
-        <div className="absolute inset-0 noise-overlay" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-background/5 rounded-full blur-3xl" />
-
+      {/* CTA with background image */}
+      <section className="relative py-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-foreground/85" />
+        </div>
         <div className="container mx-auto px-4 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl md:text-5xl font-bold mb-4 text-primary-foreground">
-              Still Have Questions?
-            </h2>
-            <p className="text-primary-foreground/70 mb-10 max-w-xl mx-auto leading-relaxed text-lg">
-              Book a free Clarity Call and Dr. Lyman will personally help you find
-              the right path forward.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-                <Button size="lg" className="bg-background text-foreground hover:bg-background/90 text-lg px-8 py-6 font-bold shadow-[var(--shadow-dramatic)]">
-                  <Calendar className="w-5 h-5 mr-2" />
-                  Book a Clarity Call
-                </Button>
-              </a>
-              <Link to="/#contact">
-                <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 text-lg px-8 py-6 font-semibold">
-                  Contact Us
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
+          <h2 className="text-3xl font-bold mb-4 text-background">
+            Still Have Questions?
+          </h2>
+          <p className="text-background/80 mb-8 max-w-xl mx-auto">
+            Book a free Clarity Call and Dr. Lyman will personally help you find
+            the right path forward.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="https://calendly.com/coachlyman"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button
+                size="lg"
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground w-full"
+              >
+                <Calendar className="w-5 h-5 mr-2" />
+                Book a Clarity Call
+              </Button>
+            </a>
+            <Link to="/#contact">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-background/30 text-background hover:bg-background/10 w-full"
+              >
+                Contact Us
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 

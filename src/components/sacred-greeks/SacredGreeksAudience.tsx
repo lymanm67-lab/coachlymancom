@@ -1,5 +1,4 @@
 import { CheckCircle } from "lucide-react";
-import { motion } from "framer-motion";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
 
 const audiences = [
@@ -11,52 +10,28 @@ const audiences = [
 ];
 
 const SacredGreeksAudience = () => (
-  <section className="py-24 relative overflow-hidden">
+  <section className="py-20">
     <div className="container mx-auto px-4">
       <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-12">
-          <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-secondary mb-4">
-            You Belong Here
-          </span>
-          <h2 className="text-3xl md:text-5xl font-bold mb-4">You Are Not Alone</h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-            If you have wrestled with guilt, confusion, or pressure to denounce, you are not alone.
-            Sacred Greeks is where Christians in Black Greek life stop hiding and start healing.
-          </p>
-        </div>
-
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-6">You Are Not Alone</h2>
+        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+          If you have wrestled with guilt, confusion, or pressure to denounce, you are not alone.
+          Sacred Greeks is where Christians in Black Greek life stop hiding and start healing.
+        </p>
         <div className="grid lg:grid-cols-5 gap-8 items-start">
-          <motion.div
-            className="lg:col-span-3 bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent rounded-2xl p-8 border border-primary/20"
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
-            <p className="text-lg font-bold mb-6">Sacred Greeks is for you if:</p>
-            <ul className="space-y-4">
+          <div className="lg:col-span-3 bg-gradient-to-br from-accent/10 to-accent/5 rounded-2xl p-8 border border-accent/20">
+            <p className="text-lg font-semibold mb-4">Sacred Greeks is for you if:</p>
+            <ul className="space-y-3">
               {audiences.map((item, i) => (
-                <motion.li
-                  key={i}
-                  className="flex items-start gap-3"
-                  initial={{ opacity: 0, x: -15 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                >
-                  <CheckCircle className="w-5 h-5 text-energy flex-shrink-0 mt-0.5" />
-                  <span className="text-foreground/80">{item}</span>
-                </motion.li>
+                <li key={i} className="flex items-start gap-3">
+                  <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
-          </motion.div>
-
-          <motion.div
-            className="hidden lg:block lg:col-span-2"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
-            <div className="rounded-2xl overflow-hidden border-2 border-primary/20 shadow-[var(--shadow-dramatic)] border-gradient">
+          </div>
+          <div className="hidden lg:block lg:col-span-2">
+            <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg">
               <img
                 src={drLymanHeadshot}
                 alt="Dr. Lyman A. Montgomery"
@@ -64,10 +39,10 @@ const SacredGreeksAudience = () => (
                 loading="lazy"
               />
             </div>
-            <p className="text-center text-sm text-muted-foreground mt-4 font-semibold">
+            <p className="text-center text-sm text-muted-foreground mt-3 font-medium">
               Dr. Lyman A. Montgomery, III
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

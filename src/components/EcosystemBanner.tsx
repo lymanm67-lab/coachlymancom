@@ -30,13 +30,13 @@ const EcosystemBanner = ({ currentPage }: EcosystemBannerProps) => {
   const otherPages = Object.entries(pages).filter(([key]) => key !== currentPage);
 
   return (
-    <div className="bg-dark-section border-b border-dark-section-foreground/10">
+    <div className="bg-muted/50 border-b border-border">
       <div className="container mx-auto px-4 py-3">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-sm font-body">
-          <span className="text-dark-section-foreground/50">
-            Part of the <strong className="text-dark-section-foreground">Focused Driven Leadership Ecosystem</strong>
+          <span className="text-muted-foreground">
+            Part of the <strong className="text-foreground">Focused Driven Leadership Ecosystem</strong> by Dr. Lyman Montgomery
           </span>
-          <span className="hidden sm:inline text-dark-section-foreground/20">|</span>
+          <span className="hidden sm:inline text-muted-foreground/50">|</span>
           <div className="flex items-center gap-3">
             {otherPages.map(([key, page]) =>
               page.external ? (
@@ -45,7 +45,7 @@ const EcosystemBanner = ({ currentPage }: EcosystemBannerProps) => {
                   href={page.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-secondary hover:text-secondary/80 transition-colors flex items-center gap-1 font-semibold"
+                  className="text-accent hover:text-accent/80 transition-colors flex items-center gap-1"
                 >
                   {page.label}
                   <ArrowRight className="w-3 h-3" />
@@ -54,7 +54,7 @@ const EcosystemBanner = ({ currentPage }: EcosystemBannerProps) => {
                 <Link
                   key={key}
                   to={page.link}
-                  className="text-secondary hover:text-secondary/80 transition-colors flex items-center gap-1 font-semibold"
+                  className="text-accent hover:text-accent/80 transition-colors flex items-center gap-1"
                 >
                   {page.label}
                   <ArrowRight className="w-3 h-3" />

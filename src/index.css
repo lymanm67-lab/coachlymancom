@@ -1,72 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600&family=Source+Sans+3:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* CoachLyman.com Design System — Bold & Energetic
-   Dramatic contrast, angular energy, premium depth
-   Typography: Playfair Display for headings, Source Sans 3 for body
+/* CoachLyman.com Design System
+   Brand Colors: Golden amber accent (#C17532), Dark slate text (#3D3D3D), Cream/warm white background
+   Typography: Playfair Display for headings, Source Sans Pro for body
 */
 
 @layer base {
   :root {
-    --background: 30 15% 97%;
-    --foreground: 220 25% 10%;
+    --background: 40 20% 98%;
+    --foreground: 0 0% 24%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 10%;
+    --card-foreground: 0 0% 24%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 10%;
+    --popover-foreground: 0 0% 24%;
 
-    /* Hot amber — more saturated and punchy */
-    --primary: 28 75% 45%;
+    /* Golden amber brand color */
+    --primary: 26 60% 48%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 32 85% 55%;
+    --primary-glow: 35 70% 55%;
 
-    /* Fiery orange-red for CTAs */
-    --secondary: 18 85% 52%;
+    /* Rust/terracotta secondary for CTAs */
+    --secondary: 22 75% 50%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 30 10% 93%;
-    --muted-foreground: 220 10% 42%;
+    --muted: 40 15% 94%;
+    --muted-foreground: 0 0% 45%;
 
-    /* Electric teal accent for energy pops */
-    --accent: 28 75% 45%;
+    /* Golden accent matching brand */
+    --accent: 26 60% 48%;
     --accent-foreground: 0 0% 100%;
-
-    /* Energy accent — electric teal for contrast */
-    --energy: 175 70% 40%;
-    --energy-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 15% 88%;
-    --input: 30 15% 88%;
-    --ring: 28 75% 45%;
+    --border: 40 20% 88%;
+    --input: 40 20% 88%;
+    --ring: 26 60% 48%;
 
     --radius: 0.5rem;
     
-    /* Dramatic gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(220 25% 8%), hsl(220 20% 15%));
-    --gradient-accent: linear-gradient(135deg, hsl(28 75% 45%), hsl(18 85% 52%));
-    --gradient-energy: linear-gradient(135deg, hsl(175 70% 40%), hsl(185 60% 50%));
-    --gradient-subtle: linear-gradient(180deg, hsl(30 15% 97%), hsl(30 10% 94%));
-    --gradient-diagonal: linear-gradient(135deg, hsl(220 25% 8%) 0%, hsl(220 20% 15%) 50%, hsl(28 75% 45% / 0.1) 100%);
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(0 0% 20%), hsl(0 0% 15%));
+    --gradient-accent: linear-gradient(135deg, hsl(26 60% 48%), hsl(22 75% 50%));
+    --gradient-subtle: linear-gradient(180deg, hsl(40 20% 98%), hsl(40 15% 96%));
     
-    /* Dramatic shadows */
-    --shadow-elegant: 0 20px 60px -15px hsl(220 25% 10% / 0.2);
-    --shadow-glow: 0 0 80px hsl(28 75% 45% / 0.25);
-    --shadow-energy: 0 0 60px hsl(175 70% 40% / 0.2);
-    --shadow-dramatic: 0 30px 80px -20px hsl(220 25% 10% / 0.35);
+    /* Shadows */
+    --shadow-elegant: 0 10px 40px -10px hsl(0 0% 20% / 0.15);
+    --shadow-glow: 0 0 60px hsl(26 60% 48% / 0.2);
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-    /* Dark section — near black for max contrast */
-    --dark-section: 220 25% 8%;
-    --dark-section-foreground: 30 15% 95%;
+    /* Dark section background */
+    --dark-section: 0 0% 15%;
+    --dark-section-foreground: 0 0% 95%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -79,50 +71,44 @@
   }
 
   .dark {
-    --background: 220 25% 6%;
-    --foreground: 30 15% 95%;
+    --background: 0 0% 10%;
+    --foreground: 40 20% 95%;
 
-    --card: 220 20% 10%;
-    --card-foreground: 30 15% 95%;
+    --card: 0 0% 13%;
+    --card-foreground: 40 20% 95%;
 
-    --popover: 220 20% 10%;
-    --popover-foreground: 30 15% 95%;
+    --popover: 0 0% 13%;
+    --popover-foreground: 40 20% 95%;
 
-    --primary: 28 75% 50%;
-    --primary-foreground: 220 25% 6%;
-    --primary-glow: 32 85% 58%;
+    --primary: 26 60% 50%;
+    --primary-foreground: 0 0% 10%;
+    --primary-glow: 35 70% 55%;
 
-    --secondary: 18 85% 55%;
+    --secondary: 22 75% 52%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 220 15% 15%;
-    --muted-foreground: 30 10% 55%;
+    --muted: 0 0% 18%;
+    --muted-foreground: 40 15% 60%;
 
-    --accent: 28 75% 50%;
-    --accent-foreground: 220 25% 6%;
-
-    --energy: 175 70% 45%;
-    --energy-foreground: 220 25% 6%;
+    --accent: 26 60% 50%;
+    --accent-foreground: 0 0% 10%;
 
     --destructive: 0 63% 31%;
-    --destructive-foreground: 30 15% 95%;
+    --destructive-foreground: 40 20% 95%;
 
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 28 75% 50%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 26 60% 50%;
     
-    --gradient-hero: linear-gradient(135deg, hsl(220 25% 6%), hsl(220 20% 12%));
-    --gradient-accent: linear-gradient(135deg, hsl(28 75% 50%), hsl(18 85% 55%));
-    --gradient-energy: linear-gradient(135deg, hsl(175 70% 45%), hsl(185 60% 52%));
-    --gradient-subtle: linear-gradient(180deg, hsl(220 25% 6%), hsl(220 20% 10%));
+    --gradient-hero: linear-gradient(135deg, hsl(0 0% 10%), hsl(0 0% 15%));
+    --gradient-accent: linear-gradient(135deg, hsl(26 60% 50%), hsl(22 75% 52%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 10%), hsl(0 0% 13%));
     
-    --shadow-elegant: 0 20px 60px -15px hsl(0 0% 0% / 0.5);
-    --shadow-glow: 0 0 80px hsl(28 75% 50% / 0.3);
-    --shadow-energy: 0 0 60px hsl(175 70% 45% / 0.25);
-    --shadow-dramatic: 0 30px 80px -20px hsl(0 0% 0% / 0.6);
+    --shadow-elegant: 0 10px 40px -10px hsl(0 0% 0% / 0.5);
+    --shadow-glow: 0 0 60px hsl(26 60% 50% / 0.3);
 
-    --dark-section: 220 25% 5%;
-    --dark-section-foreground: 30 15% 95%;
+    --dark-section: 0 0% 12%;
+    --dark-section-foreground: 0 0% 95%;
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
@@ -163,52 +149,6 @@
     font-family: 'Source Sans 3', system-ui, sans-serif;
   }
 
-  /* Gradient text utility */
-  .text-gradient {
-    background: var(--gradient-accent);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .text-gradient-energy {
-    background: var(--gradient-energy);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Diagonal section dividers */
-  .clip-diagonal-top {
-    clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 100%);
-  }
-
-  .clip-diagonal-bottom {
-    clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
-  }
-
-  .clip-diagonal-both {
-    clip-path: polygon(0 5%, 100% 0, 100% 95%, 0 100%);
-  }
-
-  /* Animated border gradient */
-  .border-gradient {
-    position: relative;
-  }
-
-  .border-gradient::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 2px;
-    border-radius: inherit;
-    background: var(--gradient-accent);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
   .animate-fade-in {
     animation: fadeIn 0.8s ease-out forwards;
   }
@@ -226,23 +166,9 @@
     animation: scaleIn 0.5s ease-out forwards;
   }
 
-  .animate-count-up {
-    animation: countPulse 0.6s ease-out forwards;
-  }
-
   .bg-dark-section {
     background-color: hsl(var(--dark-section));
     color: hsl(var(--dark-section-foreground));
-  }
-
-  /* Noise texture overlay */
-  .noise-overlay::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0.03;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    pointer-events: none;
   }
   
   @keyframes fadeIn {
@@ -275,29 +201,6 @@
     to {
       opacity: 1;
       transform: scale(1);
-    }
-  }
-
-  @keyframes countPulse {
-    0% {
-      transform: scale(0.8);
-      opacity: 0;
-    }
-    60% {
-      transform: scale(1.05);
-    }
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-
-  @keyframes shimmer {
-    0% {
-      background-position: -200% 0;
-    }
-    100% {
-      background-position: 200% 0;
     }
   }
 

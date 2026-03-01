@@ -59,10 +59,6 @@ export default {
         },
         "dark-section": "hsl(var(--dark-section))",
         "dark-section-foreground": "hsl(var(--dark-section-foreground))",
-        energy: {
-          DEFAULT: "hsl(var(--energy))",
-          foreground: "hsl(var(--energy-foreground))",
-        },
       },
       fontFamily: {
         heading: ['"Playfair Display"', 'Georgia', 'serif'],

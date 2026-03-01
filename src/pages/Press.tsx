@@ -3,77 +3,348 @@ import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap, BookOpen, Cal
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import ScrollReveal from "@/components/ScrollReveal";
-import { motion } from "framer-motion";
-import heroBackground from "@/assets/hero-background.jpg";
 
 const MEDIA_CATEGORIES = {
   interviews: {
     label: "Interviews & Articles",
     items: [
-      { icon: Newspaper, outlet: "Resolute Magazine", title: "Greek Life and Christian Faith Can Coexist. Just Ask Dr. Lyman Montgomery.", description: "An in-depth interview exploring the intersection of Greek-letter organizations and Christian faith, featuring insights from Sacred, Not Sinful.", type: "Interview", url: "https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful" },
-      { icon: Newspaper, outlet: "Journal of Cyber Policy", title: "Dr. Lyman Montgomery Introduces CLEAR Framework for High-Achieving Professionals", description: "Coverage of the CLEAR Framework methodology designed to help leaders achieve sustainable clarity and performance.", type: "Press Release", url: "https://journalofcyberpolicy.com/dr-lyman-montgomery-introduces-clear-framework-for-high-achieving-professionals/" },
-      { icon: Newspaper, outlet: "EINPresswire / Religion Press Releases", title: "New Book Sacred, Not Sinful Challenges Debate on Faith and Greek Life in Black Communities", description: "National press coverage of Sacred, Not Sinful and its groundbreaking perspective on faith integration within historically Black Greek-letter organizations.", type: "Press Release", url: "https://www.religionpressreleases.com/article/859375270-new-book-sacred-not-sinful-challenges-debate-on-faith-and-greek-life-in-black-communities" },
-      { icon: Newspaper, outlet: "Noomii", title: "6 Ways to Focus Your Mind at Work", description: "Practical strategies for maintaining mental clarity and peak focus in the workplace, published on the world's largest directory of life coaches.", type: "Article", url: "https://www.noomii.com/articles/7224-6-ways-to-focus-your-mind-at-work" },
-      { icon: Newspaper, outlet: "Vocal Media", title: "Why We Should Be Thankful as Black Greek Members", description: "A reflective piece on gratitude, legacy, and the enduring value of Black Greek-letter organization membership.", type: "Article", url: "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members" },
-      { icon: Newspaper, outlet: "Time Business News", title: "From Crisis to Clarity: Dr. Lyman Montgomery's Blueprint for Scaling DODD Agencies", description: "An in-depth feature on Dr. Montgomery's strategic blueprint for scaling Ohio DODD agencies from crisis management to sustainable clarity and growth.", type: "Article", url: "https://timebusinessnews.com/from-crisis-to-clarity-dr-lyman-montgomerys-blueprint-for-scaling-dodd-agencies/" },
-      { icon: Newspaper, outlet: "Influencer Daily", title: "Navigating the Compliance Maze: How Dr. Lyman Montgomery and FDCA Empower DODD Agencies to Thrive", description: "Coverage of how Dr. Montgomery and Focused-Driven Compliance & Assurance help DODD agencies navigate complex regulatory landscapes and achieve operational excellence.", type: "Article", url: "https://influencerdaily.com/navigating-the-compliance-maze-how-dr-lyman-montgomery-and-fdca-empower-dodd-agencies-to-thrive/" },
-      { icon: Newspaper, outlet: "USA News", title: "From Compliance to Clarity: Strategies for Scaling with Purpose and Precision", description: "National coverage of Dr. Montgomery's compliance-to-clarity methodology for scaling organizations with purpose-driven precision.", type: "Article", url: "https://usanews.com/newsroom/From_Compliance_To_Clarity_Strategies_For_Scaling_With_Purpose_And_Precision" },
-      { icon: Newspaper, outlet: "The Insider Weekly", title: "Faith-Based Approach to Clarity and Purpose Transforms Lives of High Achievers", description: "A feature on how Dr. Montgomery's faith-based coaching approach helps high-achieving professionals find clarity, purpose, and sustainable success.", type: "Article", url: "https://theinsiderweekly.com/faith-based-approach-to-clarity-and-purpose-transforms-lives-of-high-achievers/" },
-      { icon: Newspaper, outlet: "The NY Telegraph", title: "Finding Clarity in Chaos: How One Coach Helps High Achievers Reclaim Purpose", description: "An editorial profile on Dr. Montgomery's coaching methodology for helping high achievers cut through chaos and reclaim their sense of purpose.", type: "Article", url: "https://thenytelegraph.com/finding-clarity-in-chaos-how-one-coach-helps-high-achievers-reclaim-purpose/" },
-      { icon: Newspaper, outlet: "TechBullion", title: "How to Pass a DODD Site Visit Audit: A Step-by-Step Compliance Guide for Ohio Providers", description: "A comprehensive compliance guide authored by Dr. Montgomery, providing Ohio DODD providers with actionable steps to pass site visit audits with confidence.", type: "Article", url: "https://techbullion.com/how-to-pass-a-dodd-site-visit-audit-a-step-by-step-compliance-guide-for-ohio-providers/" },
-      { icon: Newspaper, outlet: "Presentainer Magazine", title: "Featured in Presentainer — Public Speaking & Presentation Excellence", description: "Dr. Montgomery featured in Presentainer magazine for his expertise in public speaking, leadership communication, and presentation mastery.", type: "Magazine Feature", url: "https://heyzine.com/flip-book/c989238e72.html#page/18" },
+      {
+        icon: Newspaper,
+        outlet: "Resolute Magazine",
+        title: "Greek Life and Christian Faith Can Coexist. Just Ask Dr. Lyman Montgomery.",
+        description: "An in-depth interview exploring the intersection of Greek-letter organizations and Christian faith, featuring insights from Sacred, Not Sinful.",
+        type: "Interview",
+        url: "https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Journal of Cyber Policy",
+        title: "Dr. Lyman Montgomery Introduces CLEAR Framework for High-Achieving Professionals",
+        description: "Coverage of the CLEAR Framework methodology designed to help leaders achieve sustainable clarity and performance.",
+        type: "Press Release",
+        url: "https://journalofcyberpolicy.com/dr-lyman-montgomery-introduces-clear-framework-for-high-achieving-professionals/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "EINPresswire / Religion Press Releases",
+        title: "New Book Sacred, Not Sinful Challenges Debate on Faith and Greek Life in Black Communities",
+        description: "National press coverage of Sacred, Not Sinful and its groundbreaking perspective on faith integration within historically Black Greek-letter organizations.",
+        type: "Press Release",
+        url: "https://www.religionpressreleases.com/article/859375270-new-book-sacred-not-sinful-challenges-debate-on-faith-and-greek-life-in-black-communities",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Noomii",
+        title: "6 Ways to Focus Your Mind at Work",
+        description: "Practical strategies for maintaining mental clarity and peak focus in the workplace, published on the world's largest directory of life coaches.",
+        type: "Article",
+        url: "https://www.noomii.com/articles/7224-6-ways-to-focus-your-mind-at-work",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Vocal Media",
+        title: "Why We Should Be Thankful as Black Greek Members",
+        description: "A reflective piece on gratitude, legacy, and the enduring value of Black Greek-letter organization membership.",
+        type: "Article",
+        url: "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Time Business News",
+        title: "From Crisis to Clarity: Dr. Lyman Montgomery's Blueprint for Scaling DODD Agencies",
+        description: "An in-depth feature on Dr. Montgomery's strategic blueprint for scaling Ohio DODD agencies from crisis management to sustainable clarity and growth.",
+        type: "Article",
+        url: "https://timebusinessnews.com/from-crisis-to-clarity-dr-lyman-montgomerys-blueprint-for-scaling-dodd-agencies/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Influencer Daily",
+        title: "Navigating the Compliance Maze: How Dr. Lyman Montgomery and FDCA Empower DODD Agencies to Thrive",
+        description: "Coverage of how Dr. Montgomery and Focused-Driven Compliance & Assurance help DODD agencies navigate complex regulatory landscapes and achieve operational excellence.",
+        type: "Article",
+        url: "https://influencerdaily.com/navigating-the-compliance-maze-how-dr-lyman-montgomery-and-fdca-empower-dodd-agencies-to-thrive/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "USA News",
+        title: "From Compliance to Clarity: Strategies for Scaling with Purpose and Precision",
+        description: "National coverage of Dr. Montgomery's compliance-to-clarity methodology for scaling organizations with purpose-driven precision.",
+        type: "Article",
+        url: "https://usanews.com/newsroom/From_Compliance_To_Clarity_Strategies_For_Scaling_With_Purpose_And_Precision",
+      },
+      {
+        icon: Newspaper,
+        outlet: "The Insider Weekly",
+        title: "Faith-Based Approach to Clarity and Purpose Transforms Lives of High Achievers",
+        description: "A feature on how Dr. Montgomery's faith-based coaching approach helps high-achieving professionals find clarity, purpose, and sustainable success.",
+        type: "Article",
+        url: "https://theinsiderweekly.com/faith-based-approach-to-clarity-and-purpose-transforms-lives-of-high-achievers/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "The NY Telegraph",
+        title: "Finding Clarity in Chaos: How One Coach Helps High Achievers Reclaim Purpose",
+        description: "An editorial profile on Dr. Montgomery's coaching methodology for helping high achievers cut through chaos and reclaim their sense of purpose.",
+        type: "Article",
+        url: "https://thenytelegraph.com/finding-clarity-in-chaos-how-one-coach-helps-high-achievers-reclaim-purpose/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "TechBullion",
+        title: "How to Pass a DODD Site Visit Audit: A Step-by-Step Compliance Guide for Ohio Providers",
+        description: "A comprehensive compliance guide authored by Dr. Montgomery, providing Ohio DODD providers with actionable steps to pass site visit audits with confidence.",
+        type: "Article",
+        url: "https://techbullion.com/how-to-pass-a-dodd-site-visit-audit-a-step-by-step-compliance-guide-for-ohio-providers/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Presentainer Magazine",
+        title: "Featured in Presentainer — Public Speaking & Presentation Excellence",
+        description: "Dr. Montgomery featured in Presentainer magazine for his expertise in public speaking, leadership communication, and presentation mastery.",
+        type: "Magazine Feature",
+        url: "https://heyzine.com/flip-book/c989238e72.html#page/18",
+      },
     ],
   },
   podcasts: {
     label: "Podcast Appearances",
     items: [
-      { icon: Mic, outlet: "Pipelineology Podcast", title: "AI Partners: Harnessing Technology Without Losing the Human Touch", description: "A conversation about leveraging AI in leadership coaching while maintaining authentic human connection and ethical standards.", type: "Podcast", url: "https://www.pipelineology.com/e4/" },
-      { icon: Mic, outlet: "Refine & Shine Podcast", title: "The 5S Framework Nobody Tells You About — Until Now", description: "Dr. Montgomery shares the 5S Framework for sustainable leadership, covering strategy, structure, systems, staffing, and soul alignment.", type: "Podcast", url: "https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now" },
-      { icon: Mic, outlet: "The Sacred Greeks Podcast", title: "Hosted by Dr. Lyman Montgomery — Faith, Fraternity, and Finding Your Footing", description: "Dr. Montgomery's own podcast exploring real conversations about Christian identity within Greek-letter life.", type: "Podcast (Host)", url: "https://sacredgreeks.jellypod.com" },
-      { icon: Mic, outlet: "Scale 2 The Top with Dr. Lyman Montgomery", title: "Why Core Values Matter", description: "Dr. Montgomery hosts a deep dive into why core values are the foundation of sustainable leadership.", type: "Podcast (Host)", url: "https://www.podchaser.com/podcasts/scale-2-the-top-with-dr-lyman-608966/episodes/why-core-values-matter-40227843" },
-      { icon: Mic, outlet: "Career Coaching Secrets", title: "From Chaos to Clarity: Lyman Montgomery on Focus-Driven Success", description: "Dr. Montgomery shares how to move from overwhelm to clarity using focused-driven strategies.", type: "Podcast", url: "https://podscan.fm/podcasts/career-coaching-secrets/episodes/from-chaos-to-clarity-lyman-montgomery-on-focus-driven-success" },
-      { icon: Mic, outlet: "Apple Podcasts", title: "Ep 16: Sacred Not Sinful — Can You Be Greek & Still Follow Christ?", description: "A compelling episode exploring whether Greek-letter membership and Christian faith can coexist.", type: "Podcast", url: "https://podcasts.apple.com/us/podcast/ep-16-sacred-not-sinful-can-you-be-greek-still-follow/id1851549420?i=1000743407223" },
+      {
+        icon: Mic,
+        outlet: "Pipelineology Podcast",
+        title: "AI Partners: Harnessing Technology Without Losing the Human Touch",
+        description: "A conversation about leveraging AI in leadership coaching while maintaining authentic human connection and ethical standards.",
+        type: "Podcast",
+        url: "https://www.pipelineology.com/e4/",
+      },
+      {
+        icon: Mic,
+        outlet: "Refine & Shine Podcast",
+        title: "The 5S Framework Nobody Tells You About — Until Now",
+        description: "Dr. Montgomery shares the 5S Framework for sustainable leadership, covering strategy, structure, systems, staffing, and soul alignment.",
+        type: "Podcast",
+        url: "https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now",
+      },
+      {
+        icon: Mic,
+        outlet: "The Sacred Greeks Podcast",
+        title: "Hosted by Dr. Lyman Montgomery — Faith, Fraternity, and Finding Your Footing",
+        description: "Dr. Montgomery's own podcast exploring real conversations about Christian identity within Greek-letter life. Available on Apple Podcasts, Spotify, and more.",
+        type: "Podcast (Host)",
+        url: "https://sacredgreeks.jellypod.com",
+      },
+      {
+        icon: Mic,
+        outlet: "Scale 2 The Top with Dr. Lyman Montgomery",
+        title: "Why Core Values Matter",
+        description: "Dr. Montgomery hosts a deep dive into why core values are the foundation of sustainable leadership, organizational culture, and personal growth.",
+        type: "Podcast (Host)",
+        url: "https://www.podchaser.com/podcasts/scale-2-the-top-with-dr-lyman-608966/episodes/why-core-values-matter-40227843",
+      },
+      {
+        icon: Mic,
+        outlet: "Career Coaching Secrets",
+        title: "From Chaos to Clarity: Lyman Montgomery on Focus-Driven Success",
+        description: "Dr. Montgomery shares how to move from overwhelm to clarity using focused-driven strategies for career and personal breakthroughs.",
+        type: "Podcast",
+        url: "https://podscan.fm/podcasts/career-coaching-secrets/episodes/from-chaos-to-clarity-lyman-montgomery-on-focus-driven-success",
+      },
+      {
+        icon: Mic,
+        outlet: "Apple Podcasts",
+        title: "Ep 16: Sacred Not Sinful — Can You Be Greek & Still Follow Christ?",
+        description: "A compelling episode exploring whether Greek-letter membership and Christian faith can coexist, featuring Dr. Montgomery's biblical perspective.",
+        type: "Podcast",
+        url: "https://podcasts.apple.com/us/podcast/ep-16-sacred-not-sinful-can-you-be-greek-still-follow/id1851549420?i=1000743407223",
+      },
     ],
   },
   film: {
     label: "Film & Documentary",
     items: [
-      { icon: Film, outlet: "IMDB", title: "Featured in the Award-Winning Documentary 'UnMASKing Hope'", description: "Dr. Montgomery appears in the critically acclaimed documentary exploring resilience, faith, and community impact.", type: "Documentary", url: "https://www.imdb.com/name/nm16698372/" },
+      {
+        icon: Film,
+        outlet: "IMDB",
+        title: "Featured in the Award-Winning Documentary 'UnMASKing Hope'",
+        description: "Dr. Montgomery appears in the critically acclaimed documentary exploring resilience, faith, and community impact.",
+        type: "Documentary",
+        url: "https://www.imdb.com/name/nm16698372/",
+      },
     ],
   },
   speaking: {
     label: "Speaker Profiles & Affiliations",
     items: [
-      { icon: GraduationCap, outlet: "Greek University", title: "Faculty Speaker & Leadership Coach", description: "Official faculty profile at Greek University, where Dr. Montgomery provides leadership development and mentoring.", type: "Profile", url: "https://greekuniversity.org/lyman/" },
-      { icon: Award, outlet: "TrainHR", title: "Compliance Expert & Featured Speaker", description: "Speaker profile showcasing Dr. Montgomery's expertise in HR compliance, DODD regulations, and organizational leadership.", type: "Speaker Profile", url: "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850" },
-      { icon: Award, outlet: "GlobalCompliancePanel", title: "Compliance Expert & Featured Speaker", description: "Featured speaker on compliance strategy, risk mitigation, and leadership development.", type: "Speaker Profile", url: "https://gcplearning.com/control/speakerprofile?speaker_id=62344" },
-      { icon: Award, outlet: "WealthFit", title: "Expert Profile — Lyman Montgomery", description: "Featured expert on WealthFit's platform, sharing insights on entrepreneurship and personal development.", type: "Expert Profile", url: "https://wealthfit.com/expert/lyman-montgomery/" },
+      {
+        icon: GraduationCap,
+        outlet: "Greek University",
+        title: "Faculty Speaker & Leadership Coach",
+        description: "Official faculty profile at Greek University, where Dr. Montgomery provides leadership development and mentoring for Greek-letter organizations.",
+        type: "Profile",
+        url: "https://greekuniversity.org/lyman/",
+      },
+      {
+        icon: Award,
+        outlet: "TrainHR",
+        title: "Compliance Expert & Featured Speaker",
+        description: "Speaker profile showcasing Dr. Montgomery's expertise in HR compliance, DODD regulations, and organizational leadership.",
+        type: "Speaker Profile",
+        url: "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
+      },
+      {
+        icon: Award,
+        outlet: "GlobalCompliancePanel",
+        title: "Compliance Expert & Featured Speaker",
+        description: "Featured speaker on compliance strategy, risk mitigation, and leadership development for healthcare and human services organizations.",
+        type: "Speaker Profile",
+        url: "https://gcplearning.com/control/speakerprofile?speaker_id=62344",
+      },
+      {
+        icon: Award,
+        outlet: "WealthFit",
+        title: "Expert Profile — Lyman Montgomery",
+        description: "Featured expert on WealthFit's platform, sharing insights on entrepreneurship, personal development, and building a focused-driven lifestyle.",
+        type: "Expert Profile",
+        url: "https://wealthfit.com/expert/lyman-montgomery/",
+      },
     ],
   },
   medium: {
     label: "Medium Articles",
     items: [
-      { icon: PenLine, outlet: "Medium", title: "The P.R.O.O.F. Framework: A Biblical Approach to Greek Life", description: "A pinned article introducing the P.R.O.O.F. Framework — a biblical methodology for reconciling Christian faith with Greek-letter organization membership.", type: "Article", url: "https://medium.com/@Lymanmontgomery/the-p-r-o-o-f-framework-a-biblical-approach-to-greek-life-8621a430192c" },
-      { icon: PenLine, outlet: "Medium", title: "Welcome to Sacred Greeks: A New Conversation on Faith and Fraternity", description: "The founding article of the Sacred Greeks movement — opening a new dialogue on faith, identity, and Greek-letter life.", type: "Article", url: "https://medium.com/@Lymanmontgomery/welcome-to-sacred-greeks-a-new-conversation-on-faith-and-fraternity-948208d2fca3" },
-      { icon: PenLine, outlet: "Medium", title: "Are Black Greek Letter Organizations Sinful? The Question Nobody Can Escape", description: "A bold examination of the most controversial question in BGLO culture — answered with scripture, history, and intellectual honesty.", type: "Article", url: "https://medium.com/@Lymanmontgomery/are-black-greek-letter-organizations-sinful-the-question-nobody-can-escape-cc6fe1d9e77d" },
-      { icon: PenLine, outlet: "Medium", title: "Black Greek Life and Christian Faith: What Every Divine Nine Member Should Know", description: "Essential reading for Divine Nine members navigating the intersection of Greek-letter traditions and Christian conviction.", type: "Article", url: "https://medium.com/@Lymanmontgomery/black-greek-life-and-christian-faith-what-every-divine-nine-member-should-know-10753cbb3a3c" },
-      { icon: PenLine, outlet: "Medium", title: "Standing Up for Jesus in My Letters", description: "A personal testimony on living out Christian faith boldly while wearing Greek letters with pride and purpose.", type: "Article", url: "https://medium.com/@Lymanmontgomery/standing-up-for-jesus-in-my-letters-098e13f24056" },
-      { icon: PenLine, outlet: "Medium", title: "Redeeming the Letters: How Faith and Fraternity Can Heal the Divide", description: "A vision for how faith-driven Greeks can bridge the gap between church critics and Greek-letter communities.", type: "Article", url: "https://medium.com/@Lymanmontgomery/redeeming-the-letters-how-faith-and-fraternity-can-heal-the-divide-by-dr-lyman-a-montgomery-1357f58157d2" },
-      { icon: PenLine, outlet: "Medium", title: "Revival on the Yard: When a Frat House Becomes Holy Ground", description: "Reimagining Greek spaces as places of spiritual revival, service, and authentic Christian community.", type: "Article", url: "https://medium.com/@Lymanmontgomery/revival-on-the-yard-when-a-frat-house-becomes-holy-ground-5bf5fa6fdd77" },
-      { icon: PenLine, outlet: "Medium", title: "What Is the FOCUS Decluttering Method and How Can It Help You Create Calm from Chaos?", description: "A practical framework for decluttering your life, mind, and environment to achieve sustainable focus and productivity.", type: "Article", url: "https://medium.com/@Lymanmontgomery/what-is-the-focus-decluttering-method-and-how-can-it-help-you-create-calm-from-chaos-80aa50ebcb4e" },
-      { icon: PenLine, outlet: "Medium", title: "7 Focused Habits That Make You Magnetic and More Productive", description: "Actionable habits that build personal magnetism and peak productivity — rooted in the Focused-Driven lifestyle philosophy.", type: "Article", url: "https://medium.com/@Lymanmontgomery/7-focused-habits-that-make-you-magnetic-and-more-productive-2ea0e14a1c3" },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "The P.R.O.O.F. Framework: A Biblical Approach to Greek Life",
+        description: "A pinned article introducing the P.R.O.O.F. Framework — a biblical methodology for reconciling Christian faith with Greek-letter organization membership.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/the-p-r-o-o-f-framework-a-biblical-approach-to-greek-life-8621a430192c",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Welcome to Sacred Greeks: A New Conversation on Faith and Fraternity",
+        description: "The founding article of the Sacred Greeks movement — opening a new dialogue on faith, identity, and Greek-letter life.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/welcome-to-sacred-greeks-a-new-conversation-on-faith-and-fraternity-948208d2fca3",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Are Black Greek Letter Organizations Sinful? The Question Nobody Can Escape",
+        description: "A bold examination of the most controversial question in BGLO culture — answered with scripture, history, and intellectual honesty.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/are-black-greek-letter-organizations-sinful-the-question-nobody-can-escape-cc6fe1d9e77d",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Black Greek Life and Christian Faith: What Every Divine Nine Member Should Know",
+        description: "Essential reading for Divine Nine members navigating the intersection of Greek-letter traditions and Christian conviction.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/black-greek-life-and-christian-faith-what-every-divine-nine-member-should-know-10753cbb3a3c",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Standing Up for Jesus in My Letters",
+        description: "A personal testimony on living out Christian faith boldly while wearing Greek letters with pride and purpose.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/standing-up-for-jesus-in-my-letters-098e13f24056",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Redeeming the Letters: How Faith and Fraternity Can Heal the Divide",
+        description: "A vision for how faith-driven Greeks can bridge the gap between church critics and Greek-letter communities.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/redeeming-the-letters-how-faith-and-fraternity-can-heal-the-divide-by-dr-lyman-a-montgomery-1357f58157d2",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "Revival on the Yard: When a Frat House Becomes Holy Ground",
+        description: "Reimagining Greek spaces as places of spiritual revival, service, and authentic Christian community.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/revival-on-the-yard-when-a-frat-house-becomes-holy-ground-5bf5fa6fdd77",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "What Is the FOCUS Decluttering Method and How Can It Help You Create Calm from Chaos?",
+        description: "A practical framework for decluttering your life, mind, and environment to achieve sustainable focus and productivity.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/what-is-the-focus-decluttering-method-and-how-can-it-help-you-create-calm-from-chaos-80aa50ebcb4e",
+      },
+      {
+        icon: PenLine,
+        outlet: "Medium",
+        title: "7 Focused Habits That Make You Magnetic and More Productive",
+        description: "Actionable habits that build personal magnetism and peak productivity — rooted in the Focused-Driven lifestyle philosophy.",
+        type: "Article",
+        url: "https://medium.com/@Lymanmontgomery/7-focused-habits-that-make-you-magnetic-and-more-productive-2ea0e14a1c3",
+      },
     ],
   },
   books: {
     label: "Published Works",
     items: [
-      { icon: BookOpen, outlet: "Amazon", title: "Sacred, Not Sinful: A Biblical Response to the Black Greek Letter Organizations Debate (2025)", description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith.", type: "Book", url: "https://www.amazon.com/dp/B0DRX93G6Y" },
-      { icon: BookOpen, outlet: "Amazon", title: "SHATTERED MASKS: From Tragedies to Strategies, 7 Keys to Unlock a Focused Driven Lifestyle (2025)", description: "A powerful second edition exploring how personal tragedies can be transformed into actionable strategies.", type: "Book", url: "https://a.co/d/07KTAs26" },
-      { icon: BookOpen, outlet: "Amazon", title: "Harmony in the Hustle: Reimagining Employee Relations for a Modern Workforce (2024)", description: "A forward-thinking exploration of employee relations for the modern workplace.", type: "Book", url: "https://a.co/d/0eCSieIz" },
-      { icon: BookOpen, outlet: "Amazon", title: "Focused-Driven Lifestyle Strategies: 7 Strategies to Get Focused (2017)", description: "Practical strategies for achieving laser focus in an increasingly distracted world.", type: "Book", url: "https://a.co/d/0785z4r5" },
-      { icon: BookOpen, outlet: "Amazon", title: "72 Questions… To Ask: When Starting, Growing or Sustaining Your Business (2017)", description: "Essential guide with the right questions for business builders.", type: "Book", url: "https://a.co/d/06VQPNo7" },
-      { icon: BookOpen, outlet: "Amazon", title: "7 Minutes 2 Success: Creating Your Legacy Through Entrepreneurship (2016)", description: "All about starting, running, and sustaining your business.", type: "Book", url: "https://a.co/d/07MPuV0V" },
-      { icon: BookOpen, outlet: "Amazon", title: "Shattered Masks: 7 Masks We Wear (2011)", description: "The original exploration of the masks people wear and the transformative power of authenticity.", type: "Book", url: "https://a.co/d/0bgxbmQ6" },
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "Sacred, Not Sinful: A Biblical Response to the Black Greek Letter Organizations Debate (2025)",
+        description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
+        type: "Book",
+        url: "https://www.amazon.com/dp/B0DRX93G6Y",
+      },
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "SHATTERED MASKS: From Tragedies to Strategies, 7 Keys to Unlock a Focused Driven Lifestyle (2025)",
+        description: "A powerful second edition exploring how personal tragedies can be transformed into actionable strategies for living a focused, purpose-driven life.",
+        type: "Book",
+        url: "https://a.co/d/07KTAs26",
+      },
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "Harmony in the Hustle: Reimagining Employee Relations for a Modern Workforce (2024)",
+        description: "A forward-thinking exploration of employee relations, advocating for strategies that foster harmony, inclusivity, and productivity in the modern workplace.",
+        type: "Book",
+        url: "https://a.co/d/0eCSieIz",
+      },
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "Focused-Driven Lifestyle Strategies: 7 Strategies to Get Focused, Refocus, and Stay Focused in a Distracted World (2017)",
+        description: "Practical strategies for achieving laser focus in an increasingly distracted world, with actionable tools for personal and professional growth.",
+        type: "Book",
+        url: "https://a.co/d/0785z4r5",
+      },
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "72 Questions… To Ask: When Starting, Growing or Sustaining Your Business (2017)",
+        description: "Your essential guide with the right questions to ask when starting, growing, or sustaining your business. Part of the 7 Minutes 2 Success series.",
+        type: "Book",
+        url: "https://a.co/d/06VQPNo7",
+      },
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "7 Minutes 2 Success: Creating Your Legacy Through Entrepreneurship (2016)",
+        description: "All about starting, running, and sustaining your business — creating a lasting legacy through entrepreneurship.",
+        type: "Book",
+        url: "https://a.co/d/07MPuV0V",
+      },
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "Shattered Masks: 7 Masks We Wear (2011)",
+        description: "The original exploration of the masks people wear and the transformative power of authenticity, vulnerability, and self-awareness.",
+        type: "Book",
+        url: "https://a.co/d/0bgxbmQ6",
+      },
     ],
   },
 };
@@ -84,7 +355,7 @@ const Press = () => {
       <Helmet>
         <title>Press & Media | Dr. Lyman Montgomery — Interviews, Podcasts, Articles</title>
         <meta name="description" content="Explore Dr. Lyman Montgomery's media features: interviews in Resolute Magazine, podcast appearances, Medium articles on faith & Greek life, compliance leadership, and published books." />
-        <meta name="keywords" content="Dr. Lyman Montgomery, press, media, interviews, podcasts, Sacred Greeks, BGLO, Black Greek letter organizations, faith and fraternity, compliance, leadership coaching" />
+        <meta name="keywords" content="Dr. Lyman Montgomery, press, media, interviews, podcasts, Sacred Greeks, BGLO, Black Greek letter organizations, faith and fraternity, compliance, leadership coaching, Medium articles, DODD compliance, Ohio DODD, FDCA, Focused-Driven Compliance, TechBullion, Time Business News" />
         <link rel="canonical" href="https://www.coachlyman.com/press" />
         <meta property="og:title" content="Press & Media | Dr. Lyman Montgomery — Interviews, Podcasts & Articles" />
         <meta property="og:description" content="Media appearances, interviews, podcasts, and published articles by Dr. Lyman Montgomery on faith-driven leadership, Greek life, and compliance." />
@@ -98,7 +369,7 @@ const Press = () => {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             name: "Press & Media — Dr. Lyman Montgomery",
-            description: "A comprehensive collection of media appearances, interviews, podcasts, Medium articles, and press coverage.",
+            description: "A comprehensive collection of media appearances, interviews, podcasts, Medium articles, and press coverage featuring Dr. Lyman Montgomery.",
             url: "https://www.coachlyman.com/press",
             mainEntity: {
               "@type": "Person",
@@ -112,101 +383,87 @@ const Press = () => {
                 "https://www.sacredgreekslife.com",
                 "https://www.focusosapp.com",
                 "https://www.imdb.com/name/nm16698372/",
+                "https://greekuniversity.org/lyman/",
+                "https://wealthfit.com/expert/lyman-montgomery/",
+                "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
+                "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members",
+                "https://timebusinessnews.com/from-crisis-to-clarity-dr-lyman-montgomerys-blueprint-for-scaling-dodd-agencies/",
+                "https://influencerdaily.com/navigating-the-compliance-maze-how-dr-lyman-montgomery-and-fdca-empower-dodd-agencies-to-thrive/",
+                "https://usanews.com/newsroom/From_Compliance_To_Clarity_Strategies_For_Scaling_With_Purpose_And_Precision",
+                "https://theinsiderweekly.com/faith-based-approach-to-clarity-and-purpose-transforms-lives-of-high-achievers/",
+                "https://thenytelegraph.com/finding-clarity-in-chaos-how-one-coach-helps-high-achievers-reclaim-purpose/",
+                "https://techbullion.com/how-to-pass-a-dodd-site-visit-audit-a-step-by-step-compliance-guide-for-ohio-providers/"
               ],
             },
-            hasPart: Object.values(MEDIA_CATEGORIES).flatMap(cat =>
-              cat.items.map(item => ({
-                "@type": item.type === "Podcast" || item.type === "Podcast (Host)" ? "PodcastEpisode" : item.type === "Book" ? "Book" : "Article",
-                name: item.title,
-                url: item.url,
-                publisher: { "@type": "Organization", name: item.outlet },
-              }))
-            ),
+            hasPart: [
+              ...Object.values(MEDIA_CATEGORIES).flatMap(cat =>
+                cat.items.map(item => ({
+                  "@type": item.type === "Podcast" || item.type === "Podcast (Host)" ? "PodcastEpisode" : item.type === "Book" ? "Book" : "Article",
+                  name: item.title,
+                  url: item.url,
+                  publisher: { "@type": "Organization", name: item.outlet },
+                }))
+              ),
+            ],
           })}
         </script>
       </Helmet>
 
-      {/* Hero — Bold with background image */}
-      <section className="relative py-28 md:py-36 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-          <div className="absolute inset-0 bg-foreground/90" />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-foreground/50" />
-        </div>
-        <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl -translate-y-1/2" />
-
+      {/* Hero */}
+      <section className="relative py-24 md:py-32 bg-gradient-to-b from-primary/10 via-background to-background overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.08),transparent_70%)]" />
         <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            className="max-w-3xl"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-energy mb-4">
-              Press & Media
-            </span>
-            <h1 className="font-heading text-4xl md:text-5xl lg:text-7xl font-bold mb-6 text-background leading-tight">
-              In the <span className="text-gradient">News</span>
-            </h1>
-            <p className="text-lg md:text-xl text-background/60 max-w-2xl leading-relaxed">
-              Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms.
-            </p>
-          </motion.div>
+          <ScrollReveal>
+            <div className="max-w-3xl mx-auto text-center">
+              <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
+                Press & Media
+              </span>
+              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+                In the News
+              </h1>
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+                Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
+              </p>
+            </div>
+          </ScrollReveal>
         </div>
-
-        <div className="absolute bottom-0 left-0 w-full h-24 bg-background clip-diagonal-top" />
       </section>
 
-      {/* Media Sections — alternating styles */}
-      {Object.entries(MEDIA_CATEGORIES).map(([key, category], sectionIndex) => (
-        <section
-          key={key}
-          className={`py-20 ${sectionIndex % 2 === 1 ? 'bg-dark-section noise-overlay relative' : ''}`}
-        >
+      {/* Media Sections */}
+      {Object.entries(MEDIA_CATEGORIES).map(([key, category]) => (
+        <section key={key} className="py-16 even:bg-muted/30">
           <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
+            <div className="max-w-5xl mx-auto">
               <ScrollReveal>
-                <div className="mb-12">
-                  <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-secondary mb-3">
-                    {category.label}
-                  </span>
-                  <h2 className={`font-heading text-2xl md:text-4xl font-bold ${sectionIndex % 2 === 1 ? 'text-dark-section-foreground' : ''}`}>
-                    {category.label}
-                  </h2>
-                </div>
+                <h2 className="font-heading text-2xl md:text-3xl font-bold mb-8 border-l-4 border-accent pl-4">
+                  {category.label}
+                </h2>
               </ScrollReveal>
 
               <div className="grid md:grid-cols-2 gap-6">
                 {category.items.map((item, i) => {
                   const Icon = item.icon;
-                  const isDark = sectionIndex % 2 === 1;
                   return (
-                    <ScrollReveal key={i} delay={i * 60}>
+                    <ScrollReveal key={i} delay={i * 80}>
                       <a
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`group flex flex-col gap-3 rounded-2xl border-2 p-6 transition-all duration-300 h-full ${
-                          isDark
-                            ? 'border-dark-section-foreground/10 bg-dark-section-foreground/5 hover:border-primary/40'
-                            : 'border-border bg-card hover:border-primary/40 hover:shadow-[var(--shadow-elegant)]'
-                        }`}
+                        className="group flex flex-col gap-3 rounded-xl border border-border bg-background p-6 hover:border-accent/40 hover:shadow-lg transition-all duration-300 h-full"
                       >
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary/20 to-secondary/10 flex items-center justify-center">
-                            <Icon className="w-4 h-4 text-primary" />
-                          </div>
-                          <span className={`text-xs font-semibold uppercase tracking-wider ${isDark ? 'text-energy' : 'text-secondary'}`}>
+                          <Icon className="w-5 h-5 text-accent flex-shrink-0" />
+                          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
                             {item.type}
                           </span>
                         </div>
-                        <h3 className={`font-heading text-base md:text-lg font-bold leading-snug group-hover:text-primary transition-colors ${isDark ? 'text-dark-section-foreground' : ''}`}>
+                        <h3 className="font-heading text-base md:text-lg font-bold leading-snug group-hover:text-accent transition-colors">
                           {item.title}
                         </h3>
-                        <p className={`text-sm leading-relaxed flex-1 ${isDark ? 'text-dark-section-foreground/50' : 'text-muted-foreground'}`}>
+                        <p className="text-sm text-muted-foreground leading-relaxed flex-1">
                           {item.description}
                         </p>
-                        <span className={`text-xs flex items-center gap-1 mt-auto pt-2 ${isDark ? 'text-dark-section-foreground/30' : 'text-muted-foreground'}`}>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1 mt-auto pt-2">
                           {item.outlet} <ExternalLink className="w-3 h-3" />
                         </span>
                       </a>
@@ -220,37 +477,29 @@ const Press = () => {
       ))}
 
       {/* CTA */}
-      <section className="relative py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
-        <div className="absolute inset-0 noise-overlay" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-background/5 rounded-full blur-3xl" />
-
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="font-heading text-3xl md:text-5xl font-bold mb-4 text-primary-foreground">
+      <section className="py-20 bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4 text-center">
+          <ScrollReveal>
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
               Media & Speaking Inquiries
             </h2>
-            <p className="text-primary-foreground/70 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-              Dr. Montgomery is available for podcast interviews, keynote speaking engagements, panel discussions, and media features.
+            <p className="text-primary-foreground/80 text-lg max-w-2xl mx-auto mb-8">
+              Dr. Montgomery is available for podcast interviews, keynote speaking engagements, panel discussions, and media features on leadership, compliance, and faith integration.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg" className="bg-background text-foreground hover:bg-background/90 text-lg px-8 py-6 font-semibold shadow-[var(--shadow-dramatic)]">
+              <Button asChild size="lg" variant="secondary" className="font-semibold">
                 <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-                  <Calendar className="w-5 h-5 mr-2" />
+                  <Calendar className="w-4 h-4 mr-2" />
                   Book a Call
                 </a>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 text-lg px-8 py-6 font-semibold">
+              <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 font-semibold">
                 <Link to="/#contact">
                   Contact for Media Inquiries
                 </Link>
               </Button>
             </div>
-          </motion.div>
+          </ScrollReveal>
         </div>
       </section>
     </>

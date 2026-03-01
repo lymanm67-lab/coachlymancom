@@ -1,109 +1,101 @@
-import { Heart, Target, Shield, ArrowRight } from "lucide-react";
+import { Heart, Target, Shield } from "lucide-react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
 
 const pillars = [
   {
     icon: Heart,
-    number: "01",
     title: "Sacred Greeks",
-    label: "Identity & Faith",
+    label: "Identity and Faith Integration",
     description:
-      "Helping Greek Life members and faith-driven leaders reconcile calling, culture, and conviction.",
-    link: "/sacred-greeks",
-    accentClass: "from-secondary to-primary",
-    iconBg: "bg-secondary/15",
+      "Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction.",
+    color: "from-secondary/20 to-secondary/5",
+    borderColor: "border-secondary/30",
     iconColor: "text-secondary",
   },
   {
     icon: Target,
-    number: "02",
     title: "Focused Driven Coaching",
-    label: "Clarity & Alignment",
+    label: "Personal Clarity and Leadership Alignment",
     description:
-      "Coaching frameworks that help high-capacity leaders gain mental clarity, discipline, and direction.",
-    link: "/focused-driven-coaching",
-    accentClass: "from-primary to-secondary",
-    iconBg: "bg-primary/15",
-    iconColor: "text-primary",
+      "Coaching frameworks that help high capacity leaders gain mental clarity, discipline, and direction.",
+    color: "from-accent/20 to-accent/5",
+    borderColor: "border-accent/30",
+    iconColor: "text-accent",
   },
   {
     icon: Shield,
-    number: "03",
-    title: "FocusOS & Compliance",
-    label: "Systems & Scale",
+    title: "FocusOS and Compliance Systems",
+    label: "Structure, Compliance, and Sustainable Wealth",
     description:
-      "Tools and consulting for DODD/HCBS providers to stay audit-ready, scale operations, and build long-term stability.",
-    link: "/focused-driven-compliance",
-    accentClass: "from-primary to-secondary",
-    iconBg: "bg-primary/15",
+      "Tools and consulting that help DODD and HCBS providers stay audit ready, scale operations, and build long term financial stability.",
+    color: "from-primary/20 to-primary/5",
+    borderColor: "border-primary/30",
     iconColor: "text-primary",
   },
 ];
 
+const cardVariants = {
+  rest: { y: 0 },
+  hover: { 
+    y: -8,
+    transition: { type: "spring" as const, stiffness: 300, damping: 20 }
+  },
+};
+
+const iconVariants = {
+  rest: { scale: 1 },
+  hover: { scale: 1.15, transition: { type: "spring" as const, stiffness: 400, damping: 12 } },
+};
+
 const Ecosystem = () => {
   return (
-    <section className="py-28 bg-background relative overflow-hidden">
-      {/* Subtle background accent */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
-
+    <section className="py-24 bg-background">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-4xl mx-auto mb-20"
-        >
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary mb-4 font-body">Three Pillars. One Mission.</p>
-          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-6">
-            The Focused Driven
-            <span className="block text-gradient">Leadership Ecosystem</span>
+        <div className="text-center max-w-4xl mx-auto mb-16">
+          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-6">
+            The Focused Driven Leadership Ecosystem
           </h2>
-          <p className="text-xl text-muted-foreground font-body leading-relaxed max-w-2xl mx-auto">
-            For leaders who refuse to separate who they are from how they operate.
+          <p className="text-xl text-muted-foreground font-body leading-relaxed">
+            Three interconnected pillars. One unified philosophy for leaders who refuse to separate who they are from how they operate.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto mb-12">
           {pillars.map((pillar, index) => {
             const Icon = pillar.icon;
             return (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
+                variants={cardVariants}
+                initial="rest"
+                whileHover="hover"
+                className={`relative rounded-2xl border-2 ${pillar.borderColor} bg-gradient-to-b ${pillar.color} p-8 text-center cursor-pointer transition-colors duration-300 hover:shadow-[var(--shadow-elegant)]`}
               >
-                <Link to={pillar.link} className="block h-full">
-                  <div className="group relative h-full rounded-2xl border-2 border-border bg-card p-8 transition-all duration-500 hover:border-primary/40 hover:shadow-[var(--shadow-dramatic)] hover:-translate-y-2 cursor-pointer overflow-hidden">
-                    {/* Top accent bar */}
-                    <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${pillar.accentClass} transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500`} />
+                {/* Connector lines on desktop */}
+                {index < pillars.length - 1 && (
+                  <div className="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-border z-10" />
+                )}
 
-                    {/* Number */}
-                    <span className="text-7xl font-black text-muted/60 absolute top-4 right-6 font-body select-none group-hover:text-primary/15 transition-colors duration-300">{pillar.number}</span>
+                <motion.div variants={iconVariants} className="w-16 h-16 rounded-full bg-card flex items-center justify-center mx-auto mb-6 shadow-md">
+                  <Icon className={`w-8 h-8 ${pillar.iconColor}`} />
+                </motion.div>
 
-                    <div className={`w-14 h-14 rounded-xl ${pillar.iconBg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className={`w-7 h-7 ${pillar.iconColor}`} />
-                    </div>
-
-                    <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary mb-2 font-body">
-                      {pillar.label}
-                    </p>
-                    <h3 className="font-heading text-xl font-bold mb-3">{pillar.title}</h3>
-                    <p className="text-muted-foreground font-body leading-relaxed mb-6">
-                      {pillar.description}
-                    </p>
-
-                    <div className="flex items-center gap-2 text-primary font-semibold text-sm font-body group-hover:gap-3 transition-all duration-300">
-                      Learn more <ArrowRight className="w-4 h-4" />
-                    </div>
-                  </div>
-                </Link>
+                <h3 className="font-heading text-xl font-bold mb-2">{pillar.title}</h3>
+                <p className="text-sm font-semibold text-accent mb-4 font-body uppercase tracking-wide">
+                  {pillar.label}
+                </p>
+                <p className="text-muted-foreground font-body leading-relaxed">
+                  {pillar.description}
+                </p>
               </motion.div>
             );
           })}
+        </div>
+
+        <div className="text-center max-w-3xl mx-auto">
+          <p className="text-lg md:text-xl font-heading italic text-foreground/80">
+            One leader. One philosophy. Multiple solutions for clarity, compliance, and sustainable impact.
+          </p>
         </div>
       </div>
     </section>

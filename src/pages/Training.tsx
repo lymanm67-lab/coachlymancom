@@ -467,32 +467,26 @@ const Training = () => {
       <section className="relative py-28 md:py-36 overflow-hidden">
         <div className="absolute inset-0">
           <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-          <div className="absolute inset-0 bg-foreground/90" />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-foreground/50" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
         </div>
-        <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl -translate-y-1/2" />
-        <div className="absolute bottom-0 left-0 w-full h-24 bg-background clip-diagonal-top" />
-        
         <div className="container mx-auto px-4 relative z-10">
           <ScrollReveal>
             <div className="max-w-3xl">
-              <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-energy mb-4">
-                Training & Development
-              </span>
-              <h1 className="font-heading text-4xl md:text-5xl lg:text-7xl font-bold mb-6 leading-tight text-background">
-                Proven Training <span className="text-gradient">Tools</span>
+              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+                Proven Training Tools
               </h1>
-              <p className="text-lg md:text-xl text-background/60 mb-8 max-w-2xl leading-relaxed">
-                Faith-centered professional development, speaking, workshops, and business systems from Dr. Lyman Montgomery.
+              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl leading-relaxed">
+                Discover faith-centered professional development, speaking, workshops, and business systems from Dr. Lyman Montgomery that address Black Greek Life, Christian faith, leadership, and compliance so your organization can grow with integrity and impact.
               </p>
               <div className="flex flex-wrap gap-4">
                 <a href="#faith-culture">
-                  <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-lg px-8 py-6 shadow-[var(--shadow-glow)]">
+                  <Button size="lg" className="font-semibold">
                     Explore Courses <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
                 </a>
                 <a href="#speaking">
-                  <Button size="lg" variant="outline" className="font-semibold border-background/30 text-background hover:bg-background/10 text-lg px-8 py-6">
+                  <Button size="lg" variant="outline" className="font-semibold border-accent text-accent hover:bg-accent hover:text-accent-foreground">
                     Request This Talk <Mic className="ml-2 w-5 h-5" />
                   </Button>
                 </a>
@@ -595,21 +589,21 @@ const Training = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="relative py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary" />
-        <div className="absolute inset-0 noise-overlay" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-background/5 rounded-full blur-3xl" />
-        
+      <section className="relative py-16 md:py-20 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-foreground/85" />
+        </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
-            <h2 className="font-heading text-3xl md:text-5xl font-bold mb-4 text-primary-foreground">
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-background">
               Ready to Transform Your Organization?
             </h2>
-            <p className="text-primary-foreground/70 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+            <p className="text-background/80 text-lg max-w-2xl mx-auto mb-8">
               Book a clarity call with Dr. Lyman to find the right training, workshop, or tool for your team.
             </p>
             <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="bg-background text-foreground hover:bg-background/90 font-bold text-lg px-8 py-6 shadow-[var(--shadow-dramatic)]">
+              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-lg px-8">
                 Book a Clarity Call <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </a>
