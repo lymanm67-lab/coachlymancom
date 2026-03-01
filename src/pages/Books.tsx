@@ -107,7 +107,6 @@ const Books = () => {
             "url": book.url
           }))
         })}</script>
-        <link rel="canonical" href="https://www.coachlyman.com/books" />
       </Helmet>
 
       <Header />
