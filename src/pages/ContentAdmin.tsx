@@ -166,6 +166,33 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Thumbnail scoring failed: " + (err as Error).message),
   });
 
+  const runTestThumbnails = useCallback(async (quality: "fast" | "high" = "fast") => {
+    batchAbortRef.current = false;
+    setBatchImageResults([]);
+    setBatchProgress({ running: true, completed: 0, remaining: 0, totalEligible: 0 });
+
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-blog-thumbnails", {
+        body: { quality, limit: 3, offset: 0, only_unsplash: true },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      const results = data.results || [];
+      setBatchImageResults(results);
+      const succeeded = results.filter((r: any) => r.status === "success").length;
+      const failed = results.filter((r: any) => r.status === "failed").length;
+      setBatchProgress({ running: false, completed: succeeded, remaining: data.summary?.remaining || 0, totalEligible: data.summary?.totalEligible || 0 });
+      toast.success(`Test complete: ${succeeded} generated, ${failed} failed`);
+    } catch (err) {
+      toast.error("Test failed: " + (err as Error).message);
+    } finally {
+      setBatchProgress((prev) => ({ ...prev, running: false }));
+      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      queryClient.invalidateQueries({ queryKey: ["blog-posts"] });
+    }
+  }, [queryClient]);
+
   const runBatchThumbnails = useCallback(async (quality: "fast" | "high" = "fast") => {
     batchAbortRef.current = false;
     setBatchImageResults([]);
@@ -360,13 +387,22 @@ const ContentAdmin = () => {
                {scoreThumbnails.isPending ? "Scoring Thumbnails..." : "Score Thumbnails"}
               </Button>
               <Button
+                onClick={() => runTestThumbnails("fast")}
+                disabled={isGenerating}
+                variant="outline"
+                className="border-accent text-accent hover:bg-accent/10"
+              >
+                {batchProgress.running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-2" />}
+                Test AI Thumbnails (3 Posts)
+              </Button>
+              <Button
                 onClick={() => batchProgress.running ? (batchAbortRef.current = true) : runBatchThumbnails("fast")}
                 disabled={isGenerating && !batchProgress.running}
                 variant="outline"
                 className={batchProgress.running ? "border-destructive text-destructive hover:bg-destructive/10" : "border-primary text-primary hover:bg-primary/10"}
               >
                 {batchProgress.running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                {batchProgress.running ? "Stop Generation" : "Generate AI Thumbnails"}
+                {batchProgress.running ? "Stop Generation" : "Generate All AI Thumbnails"}
               </Button>
             </div>
             {scanAndRespond.isPending && (
