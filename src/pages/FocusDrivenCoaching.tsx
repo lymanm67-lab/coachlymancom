@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Target, CheckCircle, Calendar, ArrowRight, Heart, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import heroCoach from "@/assets/hero-coach.jpg";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import heroBackground from "@/assets/hero-background.jpg";
 
 const benefits = [
   "Cut through distractions and choose what really matters",
@@ -53,9 +56,14 @@ const FocusDrivenCoaching = () => {
       <Header />
       <EcosystemBanner currentPage="coaching" />
       
-      {/* Hero Section */}
-      <section className="pt-24 lg:pt-8 pb-20 bg-gradient-to-br from-primary/10 to-background">
-        <div className="container mx-auto px-4">
+      {/* Hero Section with background image */}
+      <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroCoach} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/70" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/60" />
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto text-center">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
               <Target className="w-8 h-8 text-accent-foreground" />
@@ -87,22 +95,34 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* What You'll Achieve */}
+      {/* What You'll Achieve — with headshot */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-5xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
               What You Will Achieve
             </h2>
-            <div className="grid md:grid-cols-2 gap-4">
-              {benefits.map((benefit, index) => (
-                <Card key={index} className="border-2 hover:border-accent/30 transition-all">
-                  <CardContent className="flex items-start gap-3 p-4">
-                    <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                    <span>{benefit}</span>
-                  </CardContent>
-                </Card>
-              ))}
+            <div className="grid lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 grid md:grid-cols-2 gap-4">
+                {benefits.map((benefit, index) => (
+                  <Card key={index} className="border-2 hover:border-accent/30 transition-all">
+                    <CardContent className="flex items-start gap-3 p-4">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>{benefit}</span>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+              <div className="hidden lg:block">
+                <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg sticky top-24">
+                  <img
+                    src={drLymanHeadshot}
+                    alt="Dr. Lyman A. Montgomery"
+                    className="w-full h-auto object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -180,13 +200,17 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 bg-dark-section">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
+      {/* CTA with background image */}
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-foreground/85" />
+        </div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-background">
             Ready to Master Your Focus?
           </h2>
-          <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-background/80 mb-8 max-w-2xl mx-auto">
             Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
           </p>
           <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">

@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import pathwayIdentity from "@/assets/pathway-identity.jpg";
 
 const steps = [
   { number: "01", title: "Choose Your Path", description: "Student, alumni, pastor, or parent — we meet you where you are in your journey." },
@@ -7,8 +8,12 @@ const steps = [
 ];
 
 const SacredGreeksSteps = () => (
-  <section className="py-20">
-    <div className="container mx-auto px-4">
+  <section className="py-20 relative overflow-hidden">
+    {/* Subtle background image */}
+    <div className="absolute inset-0 opacity-[0.04]">
+      <img src={pathwayIdentity} alt="" className="w-full h-full object-cover" loading="lazy" />
+    </div>
+    <div className="container mx-auto px-4 relative z-10">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
