@@ -197,15 +197,20 @@ const Invoices = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="dueDays">Due In (Days)</Label>
-                    <Input
-                      id="dueDays"
-                      type="number"
-                      min="1"
-                      max="365"
-                      value={dueDays}
-                      onChange={(e) => setDueDays(e.target.value)}
-                    />
+                    <Label>Due In</Label>
+                    <Select value={dueDays} onValueChange={setDueDays}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select due date" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">Upon Receipt</SelectItem>
+                        <SelectItem value="7">7 Days</SelectItem>
+                        <SelectItem value="14">14 Days</SelectItem>
+                        <SelectItem value="30">30 Days</SelectItem>
+                        <SelectItem value="60">60 Days</SelectItem>
+                        <SelectItem value="90">90 Days</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
