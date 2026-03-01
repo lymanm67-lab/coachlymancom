@@ -1,26 +1,37 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 import heroImage from "@/assets/hero-background.jpg";
+import MagneticButton from "@/components/MagneticButton";
 
 const Hero = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
+  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0">
+    <section ref={sectionRef} className="relative min-h-screen flex items-center overflow-hidden">
+      {/* Parallax Background */}
+      <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img
           src={heroImage}
           alt="Dr. Lyman Montgomery helping leaders achieve clarity"
-          className="w-full h-full object-cover"
+          className="w-full h-[120%] object-cover"
           loading="eager"
           fetchPriority="high"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,15%,5%)] via-[hsl(220,15%,8%/0.95)] to-[hsl(220,15%,10%/0.6)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,15%,5%/0.5)] to-transparent" />
-      </div>
+      </motion.div>
 
-      <div className="container mx-auto px-4 py-32 relative z-10">
+      <motion.div style={{ y: textY, opacity }} className="container mx-auto px-4 py-32 relative z-10">
         <div className="max-w-3xl space-y-8">
           {/* Eyebrow */}
           <motion.div
@@ -58,35 +69,41 @@ const Hero = () => {
             transition={{ duration: 0.5, delay: 0.35 }}
             className="flex flex-col sm:flex-row gap-4 pt-2"
           >
-            <Link to="/sacred-greeks">
-              <Button
-                size="lg"
-                className="btn-premium font-semibold text-base px-8 py-6 w-full sm:w-auto group"
-              >
-                Explore Faith & Identity
-                <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
-              </Button>
-            </Link>
-            <Link to="/focused-driven-compliance">
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 font-semibold text-base px-8 py-6 w-full sm:w-auto backdrop-blur-sm group"
-              >
-                Compliance Solutions
-                <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
-              </Button>
-            </Link>
-            <Link to="/focus-driven-coaching">
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-accent/40 text-primary-foreground hover:bg-accent/10 font-semibold text-base px-8 py-6 w-full sm:w-auto backdrop-blur-sm group"
-              >
-                Not Sure? Start Here
-                <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
-              </Button>
-            </Link>
+            <MagneticButton>
+              <Link to="/sacred-greeks">
+                <Button
+                  size="lg"
+                  className="btn-premium font-semibold text-base px-8 py-6 w-full sm:w-auto group"
+                >
+                  Explore Faith & Identity
+                  <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
+                </Button>
+              </Link>
+            </MagneticButton>
+            <MagneticButton>
+              <Link to="/focused-driven-compliance">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 font-semibold text-base px-8 py-6 w-full sm:w-auto backdrop-blur-sm group"
+                >
+                  Compliance Solutions
+                  <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
+                </Button>
+              </Link>
+            </MagneticButton>
+            <MagneticButton>
+              <Link to="/focus-driven-coaching">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-accent/40 text-primary-foreground hover:bg-accent/10 font-semibold text-base px-8 py-6 w-full sm:w-auto backdrop-blur-sm group"
+                >
+                  Not Sure? Start Here
+                  <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
+                </Button>
+              </Link>
+            </MagneticButton>
           </motion.div>
 
           {/* Trust bar */}
@@ -104,7 +121,7 @@ const Hero = () => {
             ))}
           </motion.div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 };

@@ -1,5 +1,6 @@
 import { Heart, Target, Shield } from "lucide-react";
 import { motion } from "framer-motion";
+import StaggerChildren, { staggerItemVariants } from "@/components/StaggerChildren";
 
 const pillars = [
   {
@@ -40,7 +41,6 @@ const pillars = [
 const Ecosystem = () => {
   return (
     <section className="py-28 bg-background relative overflow-hidden">
-      {/* Radial glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-radial-glow opacity-50 pointer-events-none" />
 
       <div className="container mx-auto px-4 relative z-10">
@@ -74,31 +74,30 @@ const Ecosystem = () => {
           </motion.p>
         </div>
 
-        {/* Editorial stacked layout */}
-        <div className="max-w-5xl mx-auto space-y-6">
+        <StaggerChildren className="max-w-5xl mx-auto space-y-6" staggerDelay={0.12}>
           {pillars.map((pillar, index) => {
             const Icon = pillar.icon;
             const isEven = index % 2 === 1;
             return (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, x: isEven ? 30 : -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
+                variants={staggerItemVariants}
+                whileHover={{ scale: 1.015, transition: { type: "spring", stiffness: 300 } }}
                 className={`group relative flex flex-col md:flex-row items-center gap-8 p-8 md:p-10 rounded-2xl border border-border bg-card card-elevated ${isEven ? "md:flex-row-reverse" : ""}`}
               >
-                {/* Number & Icon */}
                 <div className="flex-shrink-0 relative">
                   <span className="absolute -top-3 -left-3 text-6xl font-heading text-muted/80 select-none">
                     {pillar.number}
                   </span>
-                  <div className={`w-20 h-20 rounded-2xl ${pillar.iconBg} flex items-center justify-center relative z-10 group-hover:scale-110 transition-transform`}>
+                  <motion.div
+                    whileHover={{ rotate: 5, scale: 1.15 }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                    className={`w-20 h-20 rounded-2xl ${pillar.iconBg} flex items-center justify-center relative z-10`}
+                  >
                     <Icon className={`w-9 h-9 ${pillar.iconColor}`} />
-                  </div>
+                  </motion.div>
                 </div>
 
-                {/* Content */}
                 <div className={`flex-1 ${isEven ? "md:text-right" : ""}`}>
                   <p className={`text-xs uppercase tracking-[0.15em] font-semibold ${pillar.iconColor} mb-2`}>
                     {pillar.label}
@@ -109,12 +108,11 @@ const Ecosystem = () => {
                   </p>
                 </div>
 
-                {/* Accent bar */}
                 <div className={`absolute ${isEven ? "right-0 top-0 bottom-0 w-1 rounded-r-2xl" : "left-0 top-0 bottom-0 w-1 rounded-l-2xl"} bg-gradient-to-b ${pillar.accent} opacity-0 group-hover:opacity-100 transition-opacity`} />
               </motion.div>
             );
           })}
-        </div>
+        </StaggerChildren>
 
         <motion.p
           initial={{ opacity: 0 }}

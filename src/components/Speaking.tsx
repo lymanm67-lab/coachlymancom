@@ -1,8 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Flame, Users, Heart, ExternalLink } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 import speakingImg from "@/assets/speaking-workshop.jpg";
+import StaggerChildren, { staggerItemVariants } from "@/components/StaggerChildren";
+import MagneticButton from "@/components/MagneticButton";
 
 const workshops = [
   {
@@ -36,17 +39,26 @@ const Speaking = () => {
   const openCalendly = () => window.open(CALENDLY_URL, "_blank", "noopener,noreferrer");
   const openSpeakerForm = () => window.open(SPEAKER_FORM_URL, "_blank", "noopener,noreferrer");
 
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: bannerRef,
+    offset: ["start end", "end start"],
+  });
+  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
+
   return (
     <section id="training" className="py-28 bg-background relative overflow-hidden section-glow">
       <div className="container mx-auto px-4">
-        {/* Full-bleed hero banner */}
+        {/* Full-bleed hero banner with parallax */}
         <motion.div
+          ref={bannerRef}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="relative rounded-2xl overflow-hidden mb-20 max-w-6xl mx-auto shadow-xl"
         >
-          <img
+          <motion.img
+            style={{ y: imgY }}
             src={speakingImg}
             alt="Dr. Lyman Montgomery speaking at a leadership workshop"
             className="w-full h-72 md:h-96 object-cover"
@@ -68,44 +80,46 @@ const Speaking = () => {
           </div>
         </motion.div>
 
-        {/* Horizontal scroll cards on mobile, grid on desktop */}
-        <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6">
+        <StaggerChildren className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6" staggerDelay={0.1}>
           {workshops.map((workshop, index) => {
             const Icon = workshop.icon;
             return (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
+                variants={staggerItemVariants}
+                whileHover={{ y: -6, transition: { type: "spring", stiffness: 300 } }}
               >
                 <Card className="h-full border border-border bg-card card-elevated group relative overflow-hidden">
-                  {/* Number watermark */}
                   <span className="absolute top-4 right-6 text-5xl font-heading text-muted/60 select-none">
                     {workshop.number}
                   </span>
                   <CardHeader className="relative z-10">
-                    <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <motion.div
+                      whileHover={{ rotate: 5, scale: 1.15 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                      className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4"
+                    >
                       <Icon className="w-6 h-6 text-accent" />
-                    </div>
+                    </motion.div>
                     <CardTitle className="text-xl leading-tight">{workshop.title}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-5 relative z-10">
                     <p className="text-muted-foreground leading-relaxed">{workshop.description}</p>
-                    <Button
-                      onClick={workshop.speakerForm ? openSpeakerForm : openCalendly}
-                      className="w-full btn-premium font-semibold"
-                    >
-                      {workshop.cta}
-                      <ExternalLink className="w-4 h-4 ml-2" />
-                    </Button>
+                    <MagneticButton>
+                      <Button
+                        onClick={workshop.speakerForm ? openSpeakerForm : openCalendly}
+                        className="w-full btn-premium font-semibold"
+                      >
+                        {workshop.cta}
+                        <ExternalLink className="w-4 h-4 ml-2" />
+                      </Button>
+                    </MagneticButton>
                   </CardContent>
                 </Card>
               </motion.div>
             );
           })}
-        </div>
+        </StaggerChildren>
       </div>
     </section>
   );

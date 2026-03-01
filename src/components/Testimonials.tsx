@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Quote, Play, Star } from "lucide-react";
+import { Play, Star } from "lucide-react";
 import { motion } from "framer-motion";
+import StaggerChildren, { staggerItemVariants } from "@/components/StaggerChildren";
 
 const testimonials = [
   {
@@ -56,7 +57,7 @@ const Testimonials = () => {
           </p>
         </div>
 
-        {/* Video — cinematic treatment */}
+        {/* Video */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -87,9 +88,13 @@ const Testimonials = () => {
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-foreground/30 group-hover:bg-foreground/40 transition-colors flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-full bg-accent/90 flex items-center justify-center shadow-glow-strong group-hover:scale-110 transition-transform">
+                    <motion.div
+                      whileHover={{ scale: 1.15 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="w-20 h-20 rounded-full bg-accent/90 flex items-center justify-center shadow-glow-strong"
+                    >
                       <Play className="w-8 h-8 text-accent-foreground ml-1" />
-                    </div>
+                    </motion.div>
                   </div>
                 </button>
               )}
@@ -97,20 +102,17 @@ const Testimonials = () => {
           </div>
         </motion.div>
 
-        {/* Masonry-style testimonial grid */}
-        <div className="max-w-6xl mx-auto columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+        {/* Staggered masonry testimonial grid */}
+        <StaggerChildren className="max-w-6xl mx-auto columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6" staggerDelay={0.08}>
           {testimonials.map((t, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
+              variants={staggerItemVariants}
+              whileHover={{ y: -4, transition: { type: "spring", stiffness: 300 } }}
               className="break-inside-avoid"
             >
               <Card className="border border-border bg-card card-elevated">
                 <CardContent className="pt-6">
-                  {/* Stars */}
                   <div className="flex gap-0.5 mb-4">
                     {[...Array(5)].map((_, s) => (
                       <Star key={s} className="w-4 h-4 fill-accent text-accent" />
@@ -133,7 +135,7 @@ const Testimonials = () => {
               </Card>
             </motion.div>
           ))}
-        </div>
+        </StaggerChildren>
       </div>
     </section>
   );
