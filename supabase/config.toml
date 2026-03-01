@@ -35,3 +35,12 @@ verify_jwt = false
 
 [functions.generate-script]
 verify_jwt = false
+
+[functions.create-invoice]
+verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.list-invoices]
+verify_jwt = false

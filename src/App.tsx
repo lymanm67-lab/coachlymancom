@@ -30,6 +30,9 @@ import VideoGeneratorPage from "./pages/VideoGeneratorPage";
 import MediaGallery from "./pages/MediaGallery";
 import TTSDemo from "./pages/TTSDemo";
 import Login from "./pages/Login";
+import Invoices from "./pages/Invoices";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentCanceled from "./pages/PaymentCanceled";
 import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
@@ -70,6 +73,9 @@ const App = () => (
               <Route path="/media-gallery" element={<MediaGallery />} />
               <Route path="/tts-demo" element={<TTSDemo />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/invoices" element={<Invoices />} />
+              <Route path="/payment-success" element={<PaymentSuccess />} />
+              <Route path="/payment-canceled" element={<PaymentCanceled />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
