@@ -19,6 +19,7 @@ const ContentAdmin = () => {
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
   const [thumbnailScores, setThumbnailScores] = useState<Record<string, any>>({});
+  const [batchImageResults, setBatchImageResults] = useState<any>(null);
 
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
@@ -161,6 +162,23 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Thumbnail scoring failed: " + (err as Error).message),
   });
 
+  const generateThumbnails = useMutation({
+    mutationFn: async (quality: "fast" | "high" = "fast") => {
+      const { data, error } = await supabase.functions.invoke("generate-blog-thumbnails", {
+        body: { quality },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      setBatchImageResults(data);
+      toast.success(`Generated ${data.summary?.succeeded || 0} thumbnails (${data.summary?.failed || 0} failed)`);
+      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      queryClient.invalidateQueries({ queryKey: ["blog-posts"] });
+    },
+    onError: (err) => toast.error("Thumbnail generation failed: " + (err as Error).message),
+  });
+
   const publishPost = useMutation({
     mutationFn: async (postId: string) => {
       const { error } = await supabase
@@ -206,7 +224,7 @@ const ContentAdmin = () => {
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
-  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending;
+  const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending || generateThumbnails.isPending;
 
   if (checking || !isAdmin) {
     return (
@@ -295,6 +313,15 @@ const ContentAdmin = () => {
                 {scoreThumbnails.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-2" />}
                 {scoreThumbnails.isPending ? "Scoring Thumbnails..." : "Score Thumbnails"}
               </Button>
+              <Button
+                onClick={() => generateThumbnails.mutate("fast")}
+                disabled={isGenerating}
+                variant="outline"
+                className="border-primary text-primary hover:bg-primary/10"
+              >
+                {generateThumbnails.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                {generateThumbnails.isPending ? "Generating AI Thumbnails..." : "Generate AI Thumbnails (All Posts)"}
+              </Button>
             </div>
             {scanAndRespond.isPending && (
               <p className="text-sm text-muted-foreground mt-2 animate-pulse">
@@ -310,6 +337,21 @@ const ContentAdmin = () => {
               <p className="text-sm text-muted-foreground mt-2 animate-pulse">
                 Analyzing thumbnail images for click-through potential... This may take 15-30 seconds.
               </p>
+            )}
+            {generateThumbnails.isPending && (
+              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
+                Generating unique AI thumbnails for all published blog posts... This may take 2-5 minutes depending on the number of posts. Please don't close this page.
+              </p>
+            )}
+            {batchImageResults && !generateThumbnails.isPending && (
+              <div className="mt-3 p-3 rounded-lg border bg-muted/30">
+                <p className="text-sm font-medium mb-1">
+                  ✅ Batch Complete: {batchImageResults.summary?.succeeded} succeeded, {batchImageResults.summary?.failed} failed out of {batchImageResults.summary?.total}
+                </p>
+                {batchImageResults.results?.filter((r: any) => r.status === "failed").map((r: any, i: number) => (
+                  <p key={i} className="text-xs text-destructive">❌ {r.title}: {r.error}</p>
+                ))}
+              </div>
             )}
           </div>
         </div>
