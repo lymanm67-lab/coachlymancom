@@ -44,6 +44,7 @@ const Invoices = () => {
   const [amount, setAmount] = useState("");
   const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
+  const [customNote, setCustomNote] = useState("");
   const [dueDays, setDueDays] = useState("30");
 
   const fetchInvoices = async () => {
@@ -76,7 +77,7 @@ const Invoices = () => {
       const amountCents = Math.round(parseFloat(amount) * 100);
       if (isNaN(amountCents) || amountCents <= 0) throw new Error("Invalid amount");
 
-      const fullDescription = [company, description].filter(Boolean).join(" — ");
+      const fullDescription = [company, description, customNote.trim()].filter(Boolean).join(" — ");
       if (!fullDescription) throw new Error("Please select a company and description");
 
       const { data, error } = await supabase.functions.invoke("create-invoice", {
@@ -98,6 +99,7 @@ const Invoices = () => {
       setAmount("");
       setCompany("");
       setDescription("");
+      setCustomNote("");
       setShowForm(false);
       fetchInvoices();
     } catch (err: any) {
@@ -235,6 +237,12 @@ const Invoices = () => {
                         </Button>
                       ))}
                     </div>
+                    <Input
+                      value={customNote}
+                      onChange={(e) => setCustomNote(e.target.value)}
+                      placeholder="Add a custom note (optional)"
+                      className="mt-2"
+                    />
                   </div>
                 </div>
                 <div className="flex gap-2 pt-2">
