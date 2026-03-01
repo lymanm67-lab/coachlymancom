@@ -85,6 +85,14 @@ const MEDIA_CATEGORIES = {
         type: "Podcast",
         url: "https://podscan.fm/podcasts/career-coaching-secrets/episodes/from-chaos-to-clarity-lyman-montgomery-on-focus-driven-success",
       },
+      {
+        icon: Mic,
+        outlet: "Apple Podcasts",
+        title: "Ep 16: Sacred Not Sinful — Can You Be Greek & Still Follow Christ?",
+        description: "A compelling episode exploring whether Greek-letter membership and Christian faith can coexist, featuring Dr. Montgomery's biblical perspective.",
+        type: "Podcast",
+        url: "https://podcasts.apple.com/us/podcast/ep-16-sacred-not-sinful-can-you-be-greek-still-follow/id1851549420?i=1000743407223",
+      },
     ],
   },
   film: {
