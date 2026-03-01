@@ -19,17 +19,18 @@ const Hero = () => {
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center overflow-hidden">
       {/* Parallax Background */}
-      <motion.div className="absolute inset-0" style={{ y: bgY }}>
+      <motion.div className="absolute inset-0 -top-[10%] -bottom-[10%]" style={{ y: bgY }}>
         <img
           src={heroImage}
           alt="Dr. Lyman Montgomery helping leaders achieve clarity"
-          className="w-full h-[120%] object-cover"
+          className="w-full h-full object-cover"
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,15%,3%)] via-[hsl(220,15%,5%/0.97)] to-[hsl(220,15%,8%/0.75)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,15%,3%/0.7)] to-[hsl(220,15%,5%/0.3)]" />
       </motion.div>
+      {/* Static overlays that always cover the viewport */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,15%,2%)] via-[hsl(220,15%,4%/0.95)] to-[hsl(220,15%,6%/0.7)]" />
+      <div className="absolute inset-0 bg-[hsl(220,15%,3%/0.45)]" />
 
       <motion.div style={{ y: textY, opacity }} className="container mx-auto px-4 py-32 relative z-10">
         <div className="max-w-3xl space-y-8">
