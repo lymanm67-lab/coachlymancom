@@ -27,8 +27,8 @@ const Hero = () => {
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,15%,5%)] via-[hsl(220,15%,8%/0.95)] to-[hsl(220,15%,10%/0.6)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,15%,5%/0.5)] to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,15%,3%)] via-[hsl(220,15%,5%/0.97)] to-[hsl(220,15%,8%/0.75)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,15%,3%/0.7)] to-[hsl(220,15%,5%/0.3)]" />
       </motion.div>
 
       <motion.div style={{ y: textY, opacity }} className="container mx-auto px-4 py-32 relative z-10">
