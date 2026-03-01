@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, LogIn } from "lucide-react";
+import { isPasswordLeaked } from "@/lib/password-check";
 
 const Login = () => {
   const [email, setEmail] = useState(() => localStorage.getItem("remembered_email") || "");
@@ -44,6 +45,17 @@ const Login = () => {
     setLoading(true);
 
     if (isSignUp) {
+      if (password.length < 8) {
+        toast({ title: "Password too short", description: "Password must be at least 8 characters.", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
+      const leaked = await isPasswordLeaked(password);
+      if (leaked) {
+        toast({ title: "Compromised password", description: "This password has appeared in a known data breach. Please choose a different password.", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) {
         toast({ title: "Sign up failed", description: error.message, variant: "destructive" });
