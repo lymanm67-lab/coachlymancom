@@ -27,18 +27,18 @@ const exploreNav = [
   { title: "Training & Tools", url: "/training", icon: GraduationCap },
 ];
 
-/* ── Ecosystem: external brand backlinks + internal compliance ── */
+/* ── Ecosystem: core brand pillars ── */
 const ecosystemNav = [
-  { title: "FocusOS Coaching", url: "https://www.focusosapp.com", icon: Users, external: true },
-  { title: "Sacred Greeks Life", url: "https://www.sacredgreekslife.com", icon: Globe, external: true },
-  { title: "FocusOS & Compliance", url: "/focused-driven-compliance", icon: Shield, external: false },
+  { title: "Focused Driven Coaching", url: "/focus-driven-coaching", icon: Target },
+  { title: "Sacred Greeks", url: "/sacred-greeks", icon: BookOpen },
+  { title: "Focused Driven Compliance", url: "/focused-driven-compliance", icon: Shield },
 ];
 
-/* ── Tools: authenticated user features ── */
-const toolsNav = [
-  { title: "Clarity Suite", url: "/clarity-suite", icon: Bot },
-  { title: "Plans & Streaks", url: "/plans", icon: Target },
-  { title: "History", url: "/history", icon: Clock },
+/* ── Apps: external platforms ── */
+const appsNav = [
+  { title: "FocusOS App", url: "https://www.focusosapp.com", icon: Target, external: true },
+  { title: "Sacred Greeks Life App", url: "https://www.sacredgreekslife.com", icon: Globe, external: true },
+  { title: "Focused Driven Clarity App", url: "/clarity-suite", icon: Bot },
 ];
 
 /* ── Quick Links: utilities ── */
@@ -163,11 +163,11 @@ export function AppSidebar() {
 
         <SidebarSeparator />
 
-        {/* Tools */}
+        {/* Apps */}
         <SidebarGroup>
-          <SidebarGroupLabel>Tools</SidebarGroupLabel>
+          <SidebarGroupLabel>Apps</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{toolsNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
