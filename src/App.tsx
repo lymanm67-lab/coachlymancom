@@ -30,6 +30,7 @@ import VideoGeneratorPage from "./pages/VideoGeneratorPage";
 import MediaGallery from "./pages/MediaGallery";
 import TTSDemo from "./pages/TTSDemo";
 import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
 import Invoices from "./pages/Invoices";
 import Clients from "./pages/Clients";
 import PaymentSuccess from "./pages/PaymentSuccess";
@@ -75,6 +76,7 @@ const App = () => (
               <Route path="/media-gallery" element={<MediaGallery />} />
               <Route path="/tts-demo" element={<TTSDemo />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/invoices" element={<Invoices />} />
               <Route path="/clients" element={<Clients />} />
               <Route path="/payment-success" element={<PaymentSuccess />} />
