@@ -3,12 +3,12 @@ import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, BarChart3, FileText } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -22,6 +22,8 @@ const AdminDashboard = () => {
   const [scriptures, setScriptures] = useState<any[]>([]);
   const [escalations, setEscalations] = useState<any[]>([]);
   const [stats, setStats] = useState({ totalRuns: 0, completedRuns: 0, escalationCount: 0 });
+  const [cleanupResult, setCleanupResult] = useState<any>(null);
+  const [cleanupRunning, setCleanupRunning] = useState(false);
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
@@ -101,6 +103,31 @@ const AdminDashboard = () => {
     }
   };
 
+  const runCleanup = async () => {
+    setCleanupRunning(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("data-cleanup", { body: {} });
+      if (error) throw error;
+      setCleanupResult(data);
+      toast({ title: "Cleanup complete", description: "Data retention policies applied successfully." });
+    } catch (err: any) {
+      toast({ title: "Cleanup failed", description: err.message, variant: "destructive" });
+    } finally {
+      setCleanupRunning(false);
+    }
+  };
+
+  // Calculate next Sunday at 3:00 AM UTC
+  const getNextCleanupDate = () => {
+    const now = new Date();
+    const daysUntilSunday = (7 - now.getUTCDay()) % 7 || 7;
+    const next = new Date(now);
+    next.setUTCDate(now.getUTCDate() + daysUntilSunday);
+    next.setUTCHours(3, 0, 0, 0);
+    if (next <= now) next.setUTCDate(next.getUTCDate() + 7);
+    return next;
+  };
+
   if (checking || !isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -142,6 +169,79 @@ const AdminDashboard = () => {
                 </CardContent>
               </Card>
             </div>
+
+            {/* Data Cleanup Panel */}
+            <Card className="mb-8">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Trash2 className="w-5 h-5 text-muted-foreground" />
+                    <CardTitle className="text-base">Data Retention & Cleanup</CardTitle>
+                  </div>
+                  <Button size="sm" onClick={runCleanup} disabled={cleanupRunning}>
+                    {cleanupRunning ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Trash2 className="w-4 h-4 mr-1" />}
+                    {cleanupRunning ? "Running..." : "Run Now"}
+                  </Button>
+                </div>
+                <CardDescription className="flex items-center gap-1 mt-1">
+                  <Calendar className="w-3 h-3" />
+                  Next scheduled: {getNextCleanupDate().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })} at 3:00 AM UTC
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  <div className="rounded-lg border p-3">
+                    <p className="text-muted-foreground text-xs mb-1">Audit Logs</p>
+                    <p className="font-medium">90-day retention</p>
+                    {cleanupResult?.results?.audit_logs && (
+                      <p className="text-xs mt-1 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3 text-primary" />
+                        {cleanupResult.results.audit_logs.deleted} removed
+                      </p>
+                    )}
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="text-muted-foreground text-xs mb-1">Rate Limits</p>
+                    <p className="font-medium">24-hour retention</p>
+                    {cleanupResult?.results?.contact_rate_limits && (
+                      <p className="text-xs mt-1 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3 text-primary" />
+                        {cleanupResult.results.contact_rate_limits.deleted} removed
+                      </p>
+                    )}
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="text-muted-foreground text-xs mb-1">Orphaned Images</p>
+                    <p className="font-medium">30-day retention</p>
+                    {cleanupResult?.results?.ai_images && (
+                      <p className="text-xs mt-1 flex items-center gap-1">
+                        {cleanupResult.results.ai_images.error ? (
+                          <><XCircle className="w-3 h-3 text-destructive" /> Error</>
+                        ) : (
+                          <><CheckCircle className="w-3 h-3 text-primary" /> {cleanupResult.results.ai_images.deleted} removed</>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="text-muted-foreground text-xs mb-1">AI Tasks</p>
+                    <p className="font-medium">90-day retention</p>
+                    {cleanupResult?.results?.ai_content_tasks && (
+                      <p className="text-xs mt-1 flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3 text-primary" />
+                        {cleanupResult.results.ai_content_tasks.deleted} removed
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {cleanupResult?.cleaned_at && (
+                  <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    Last run: {new Date(cleanupResult.cleaned_at).toLocaleString()}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
 
             <Tabs defaultValue="content">
               <TabsList className="mb-4">
