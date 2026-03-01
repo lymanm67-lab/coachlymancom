@@ -23,6 +23,7 @@ const Pay = () => {
   const [amount, setAmount] = useState("");
   const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
+  const [customNote, setCustomNote] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handlePay = async (e: React.FormEvent) => {
@@ -35,12 +36,12 @@ const Pay = () => {
         throw new Error("Minimum payment is $0.50");
       }
 
-      const fullDescription = [company, description].filter(Boolean).join(" — ") || "Payment to CoachLyman";
+      const descParts = [company, description, customNote.trim()].filter(Boolean).join(" — ") || "Payment to CoachLyman";
 
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           amount_cents: amountCents,
-          description: fullDescription,
+          description: descParts,
           customer_email: email.trim(),
         },
       });
@@ -152,6 +153,12 @@ const Pay = () => {
                     </Button>
                   ))}
                 </div>
+                <Input
+                  value={customNote}
+                  onChange={(e) => setCustomNote(e.target.value)}
+                  placeholder="Add a custom note (optional)"
+                  className="mt-2"
+                />
               </div>
 
               <Button
