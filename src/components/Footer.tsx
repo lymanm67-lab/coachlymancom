@@ -45,7 +45,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
                   Focused Driven Coaching
                 </a>
               </li>

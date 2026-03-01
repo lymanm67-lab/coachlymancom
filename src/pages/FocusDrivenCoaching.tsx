@@ -21,16 +21,16 @@ const FocusDrivenCoaching = () => {
     <div className="min-h-screen">
       <Helmet>
         <title>Focused Driven Coaching | Clarity, Discipline, Purpose | Dr. Lyman Montgomery</title>
-        <meta name="description" content="Focused Driven Coaching helps high capacity leaders gain mental clarity, discipline, and direction. Personalized coaching by Dr. Lyman Montgomery. Visit focuseddriven.com." />
+        <meta name="description" content="Focused Driven Coaching helps high capacity leaders gain mental clarity, discipline, and direction. Personalized coaching by Dr. Lyman Montgomery. Visit focusosapp.com." />
         <link rel="canonical" href="https://coachlyman.com/focus-driven-coaching" />
         <meta property="og:title" content="Focused Driven Coaching | Personal Clarity and Leadership Alignment" />
-        <meta property="og:description" content="Coaching frameworks that help leaders cut through distractions and align daily decisions with their deepest values. Explore the Focused Driven Clarity App at focuseddriven.com." />
+        <meta property="og:description" content="Coaching frameworks that help leaders cut through distractions and align daily decisions with their deepest values. Explore the FocusOS App at focusosapp.com." />
         <meta property="og:url" content="https://coachlyman.com/focus-driven-coaching" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Focused Driven Coaching | Dr. Lyman Montgomery" />
-        <meta name="twitter:description" content="Sharpen your focus, boost productivity, and build sustainable leadership habits. Explore the Focused Driven Clarity App at focuseddriven.com." />
+        <meta name="twitter:description" content="Sharpen your focus, boost productivity, and build sustainable leadership habits. Explore the FocusOS App at focusosapp.com." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       </Helmet>
       <Header />
@@ -54,7 +54,7 @@ const FocusDrivenCoaching = () => {
               boost productivity, and create sustainable habits that lead to real transformation.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground w-full">
                   <Calendar className="w-5 h-5 mr-2" />
                   Schedule Your Clarity Call
@@ -172,7 +172,7 @@ const FocusDrivenCoaching = () => {
           <p className="text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
             Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
           </p>
-          <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
             <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
               <Calendar className="w-5 h-5 mr-2" />
               Book Your Free Consultation

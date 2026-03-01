@@ -21,7 +21,7 @@ const faqCategories = [
       },
       {
         q: "What is the Focused Driven Leadership Ecosystem?",
-        a: "The ecosystem is a unified platform of three interconnected pathways: Sacred Greeks (faith and identity integration), Focused Driven Coaching (personal clarity and leadership alignment via focuseddriven.com), and FocusOS and Compliance (structure, compliance, and sustainable wealth for DODD/HCBS providers).",
+        a: "The ecosystem is a unified platform of three interconnected pathways: Sacred Greeks (faith and identity integration), Focused Driven Coaching (personal clarity and leadership alignment via focusosapp.com), and FocusOS and Compliance (structure, compliance, and sustainable wealth for DODD/HCBS providers).",
       },
       {
         q: "How do I get started?",
@@ -51,7 +51,7 @@ const faqCategories = [
     faqs: [
       {
         q: "What is Focused Driven Coaching?",
-        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through the Focused Driven Clarity App at focuseddriven.com.",
+        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through the FocusOS App at focusosapp.com.",
       },
       {
         q: "How does coaching work?",
