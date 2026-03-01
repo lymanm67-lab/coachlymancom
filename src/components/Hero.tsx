@@ -31,29 +31,29 @@ const Hero = () => {
             <Link to="/sacred-greeks">
               <Button 
                 size="lg" 
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm px-4 py-6 w-full"
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm px-4 py-6 w-full transition-all duration-300 hover:scale-105 hover:shadow-xl"
               >
                 Explore Faith & Identity
-                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
+                <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </Link>
             <Link to="/focused-driven-compliance">
               <Button 
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-6 w-full"
+                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-6 w-full transition-all duration-300 hover:scale-105 hover:shadow-xl"
               >
                 Compliance Solutions
-                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
+                <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </Link>
             <Link to="/quizzes">
               <Button 
                 variant="outline"
                 size="lg"
-                className="border-background/40 text-background hover:bg-background/10 font-semibold text-sm px-4 py-6 w-full"
+                className="border-background/40 text-background hover:bg-background/10 font-semibold text-sm px-4 py-6 w-full transition-all duration-300 hover:scale-105 hover:shadow-xl"
               >
                 Not Sure? Take Quiz
-                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
+                <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </Link>
           </div>

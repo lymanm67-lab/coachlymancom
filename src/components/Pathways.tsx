@@ -17,8 +17,8 @@ const Pathways = () => {
 
         <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {/* Identity Pathway */}
-          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-secondary/40 transition-all duration-300 overflow-hidden">
-            <div className="w-14 h-14 rounded-full bg-secondary/20 flex items-center justify-center">
+          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-secondary/40 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-xl group">
+            <div className="w-14 h-14 rounded-full bg-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
               <Heart className="w-7 h-7 text-secondary" />
             </div>
             <h3 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground">
@@ -30,17 +30,17 @@ const Pathways = () => {
             <Link to="/sacred-greeks">
               <Button
                 size="lg"
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold mt-2"
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold mt-2 transition-all duration-300 hover:scale-105 group/btn"
               >
                 Enter the Sacred Greeks Experience
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-2 w-5 h-5 transition-transform duration-300 group-hover/btn:translate-x-1" />
               </Button>
             </Link>
           </div>
 
           {/* Systems Pathway */}
-          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-accent/40 transition-all duration-300 overflow-hidden">
-            <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center">
+          <div className="rounded-2xl border border-dark-section-foreground/10 bg-card/5 backdrop-blur-sm p-6 sm:p-8 md:p-10 space-y-6 hover:border-accent/40 transition-all duration-300 overflow-hidden hover:-translate-y-1 hover:shadow-xl group">
+            <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
               <Shield className="w-7 h-7 text-accent" />
             </div>
             <h3 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground">
@@ -52,10 +52,10 @@ const Pathways = () => {
             <Link to="/focused-driven-compliance">
               <Button
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold mt-2"
+                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold mt-2 transition-all duration-300 hover:scale-105 group/btn"
               >
                 Explore FocusOS and Compliance Consulting
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-2 w-5 h-5 transition-transform duration-300 group-hover/btn:translate-x-1" />
               </Button>
             </Link>
           </div>
