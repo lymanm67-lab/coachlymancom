@@ -334,10 +334,10 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
   };
 
   return (
-    <div className={`group relative flex flex-col rounded-2xl border bg-card p-5 transition-all duration-300 hover:shadow-lg hover:border-accent/40 overflow-hidden ${item.popular ? "border-accent/50 ring-1 ring-accent/20" : "border-border"}`}>
+    <div className={`group relative flex flex-col rounded-2xl border bg-card p-5 pt-7 transition-all duration-300 hover:shadow-lg hover:border-accent/40 overflow-visible ${item.popular ? "border-accent/50 ring-1 ring-accent/20 mt-4" : "border-border"}`}>
       {item.popular && (
-        <Badge variant="secondary" className="absolute -top-3 left-4 bg-accent text-accent-foreground">
-          <Star className="w-3 h-3 mr-1" /> Popular
+        <Badge variant="secondary" className="absolute -top-3 left-4 z-10 bg-accent text-accent-foreground whitespace-nowrap">
+          <Star className="w-3 h-3 mr-1 flex-shrink-0" /> Popular
         </Badge>
       )}
 
