@@ -1,47 +1,51 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt, LogOut, Newspaper } from "lucide-react";
+import {
+  Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar,
+  Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target,
+  Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt, LogOut,
+  Newspaper, Globe, PenLine, Sparkles,
+} from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo.png";
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarSeparator,
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
+  SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
+  SidebarMenuItem, SidebarSeparator,
 } from "@/components/ui/sidebar";
 
-const mainNav = [
+/* ── Explore: primary visitor navigation ── */
+const exploreNav = [
   { title: "Home", url: "/", icon: Home },
   { title: "Sacred Greeks", url: "/sacred-greeks", icon: BookOpen },
-  { title: "FocusOS & Compliance", url: "/focused-driven-compliance", icon: Shield },
-  { title: "Quizzes", url: "/quizzes", icon: ClipboardList },
+  { title: "Books", url: "/books", icon: BookOpen },
+  { title: "Blog", url: "/blog", icon: PenLine },
+  { title: "Press & Media", url: "/press", icon: Newspaper },
   { title: "FAQs", url: "/faqs", icon: HelpCircle },
 ];
 
-const workerNav = [
+/* ── Ecosystem: external brand backlinks + internal compliance ── */
+const ecosystemNav = [
+  { title: "FocusOS Coaching", url: "https://www.focusosapp.com", icon: Users, external: true },
+  { title: "Sacred Greeks Life", url: "https://www.sacredgreekslife.com", icon: Globe, external: true },
+  { title: "FocusOS & Compliance", url: "/focused-driven-compliance", icon: Shield, external: false },
+  { title: "Medium Articles", url: "https://medium.com/@Lymanmontgomery", icon: PenLine, external: true },
+];
+
+/* ── Tools: authenticated user features ── */
+const toolsNav = [
   { title: "Clarity Suite", url: "/clarity-suite", icon: Bot },
   { title: "Plans & Streaks", url: "/plans", icon: Target },
   { title: "History", url: "/history", icon: Clock },
 ];
 
-const resourceNav = [
-  { title: "Blog", url: "/blog", icon: Mic },
-  { title: "Books", url: "/books", icon: BookOpen },
-  { title: "Free Guide", url: "/free-guide", icon: FileText },
-  { title: "Press & Media", url: "/press", icon: Newspaper },
+/* ── Quick Links: utilities ── */
+const quickLinksNav = [
+  { title: "Quizzes", url: "/quizzes", icon: ClipboardList },
+  { title: "Free Guide", url: "/free-guide", icon: Sparkles },
+  { title: "Speaking & Workshops", url: "/#training", icon: Mic },
   { title: "Pay Now", url: "/pay", icon: CreditCard },
-];
-
-const externalNav = [
-  { title: "Coaching", url: "https://www.focusosapp.com", icon: Users },
 ];
 
 const adminNav = [
@@ -74,15 +78,10 @@ export function AppSidebar() {
 
     const checkAdmin = async (userIdFromEvent?: string | null) => {
       setRoleLoading(true);
-
       const resolvedUserId = userIdFromEvent ?? (await supabase.auth.getSession()).data.session?.user?.id ?? null;
 
       if (!resolvedUserId) {
-        if (!cancelled) {
-          setIsAdmin(false);
-          setIsAuthenticated(false);
-          setRoleLoading(false);
-        }
+        if (!cancelled) { setIsAdmin(false); setIsAuthenticated(false); setRoleLoading(false); }
         return;
       }
 
@@ -95,24 +94,16 @@ export function AppSidebar() {
         .eq("role", "admin")
         .maybeSingle();
 
-      if (!cancelled) {
-        setIsAdmin(!!data);
-        setRoleLoading(false);
-      }
+      if (!cancelled) { setIsAdmin(!!data); setRoleLoading(false); }
     };
 
     void checkAdmin();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       void checkAdmin(session?.user?.id ?? null);
     });
 
-    return () => {
-      cancelled = true;
-      subscription.unsubscribe();
-    };
+    return () => { cancelled = true; subscription.unsubscribe(); };
   }, []);
 
   const handleLogout = async () => {
@@ -123,6 +114,25 @@ export function AppSidebar() {
 
   const isActive = (path: string) => currentPath === path || (path !== "/" && currentPath.startsWith(path));
 
+  const renderNavItem = (item: { title: string; url: string; icon: any; external?: boolean }) => (
+    <SidebarMenuItem key={item.title}>
+      <SidebarMenuButton asChild isActive={!item.external && isActive(item.url)} tooltip={item.title}>
+        {item.external ? (
+          <a href={item.url} target="_blank" rel="noopener noreferrer">
+            <item.icon className="shrink-0" />
+            <span>{item.title}</span>
+            <ExternalLink className="ml-auto h-3 w-3 opacity-50 shrink-0" />
+          </a>
+        ) : (
+          <Link to={item.url}>
+            <item.icon className="shrink-0" />
+            <span>{item.title}</span>
+          </Link>
+        )}
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border" aria-label="Main navigation">
       <SidebarHeader className="p-4">
@@ -132,102 +142,52 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
+        {/* Explore */}
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel>Explore</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {mainNav.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
-                    <Link to={item.url}>
-                      <item.icon className="shrink-0" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarSeparator />
 
+        {/* Ecosystem */}
         <SidebarGroup>
-          <SidebarGroupLabel>Clarity Suite</SidebarGroupLabel>
+          <SidebarGroupLabel>Ecosystem</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {workerNav.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
-                    <Link to={item.url}>
-                      <item.icon className="shrink-0" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <SidebarMenu>{ecosystemNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarSeparator />
 
+        {/* Tools */}
         <SidebarGroup>
-          <SidebarGroupLabel>Resources</SidebarGroupLabel>
+          <SidebarGroupLabel>Tools</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {resourceNav.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
-                    <Link to={item.url}>
-                      <item.icon className="shrink-0" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-              {externalNav.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url} target="_blank" rel="noopener noreferrer">
-                      <item.icon className="shrink-0" />
-                      <span>{item.title}</span>
-                      <ExternalLink className="ml-auto h-3 w-3 opacity-50 shrink-0" />
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Speaking">
-                  <a href="/#training">
-                    <Mic className="shrink-0" />
-                    <span>Speaking & Workshops</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+            <SidebarMenu>{toolsNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
+        <SidebarSeparator />
+
+        {/* Quick Links */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Quick Links</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{quickLinksNav.map(renderNavItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Admin */}
         {!roleLoading && isAdmin && (
           <>
             <SidebarSeparator />
-
             <SidebarGroup>
               <SidebarGroupLabel>Admin</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
-                  {adminNav.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
-                        <Link to={item.url}>
-                          <item.icon className="shrink-0" />
-                          <span>{item.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
+                <SidebarMenu>{adminNav.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </>
@@ -256,14 +216,7 @@ export function AppSidebar() {
 
         <div className="flex items-center justify-center gap-3 mt-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2">
           {socialLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sidebar-foreground/60 hover:text-accent transition-colors"
-              title={link.label}
-            >
+            <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="text-sidebar-foreground/60 hover:text-accent transition-colors" title={link.label}>
               {link.customIcon ? (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
