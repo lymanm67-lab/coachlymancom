@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon } from "lucide-react";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -167,11 +168,11 @@ const ContentAdmin = () => {
     onError: (err) => toast.error("Thumbnail scoring failed: " + (err as Error).message),
   });
 
-  const regenerateThumbnail = useCallback(async (postId: string) => {
+  const regenerateThumbnail = useCallback(async (postId: string, quality: "fast" | "high" = "fast") => {
     setRegeneratingPostId(postId);
     try {
       const { data, error } = await supabase.functions.invoke("generate-blog-thumbnails", {
-        body: { post_ids: [postId], quality: "fast", limit: 1, offset: 0, only_unsplash: false },
+        body: { post_ids: [postId], quality, limit: 1, offset: 0, only_unsplash: false },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -591,15 +592,23 @@ const ContentAdmin = () => {
                           <Button size="sm" variant="destructive" onClick={() => deletePost.mutate(post.id)}>
                             <Trash2 className="w-4 h-4 mr-1" /> Delete
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => regenerateThumbnail(post.id)}
-                            disabled={regeneratingPostId === post.id}
-                          >
-                            {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
-                            {regeneratingPostId === post.id ? "Generating..." : "New Thumbnail"}
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="sm" variant="outline" disabled={regeneratingPostId === post.id}>
+                                {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
+                                {regeneratingPostId === post.id ? "Generating..." : "New Thumbnail"}
+                                <ChevronDown className="w-3 h-3 ml-1" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "fast")}>
+                                <Zap className="w-4 h-4 mr-2" /> Fast (Flash)
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "high")}>
+                                <Sparkles className="w-4 h-4 mr-2" /> High Quality (Pro)
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </CardContent>
                     </Card>
@@ -666,15 +675,23 @@ const ContentAdmin = () => {
                           {post.image_url && (
                             <img src={post.image_url} alt="" className="w-16 h-10 object-cover rounded border" />
                           )}
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => regenerateThumbnail(post.id)}
-                            disabled={regeneratingPostId === post.id}
-                          >
-                            {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
-                            {regeneratingPostId === post.id ? "Generating..." : "Regenerate Thumbnail"}
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="sm" variant="outline" disabled={regeneratingPostId === post.id}>
+                                {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
+                                {regeneratingPostId === post.id ? "Generating..." : "Regenerate Thumbnail"}
+                                <ChevronDown className="w-3 h-3 ml-1" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "fast")}>
+                                <Zap className="w-4 h-4 mr-2" /> Fast (Flash)
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "high")}>
+                                <Sparkles className="w-4 h-4 mr-2" /> High Quality (Pro)
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                           <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
                             <Eye className="w-4 h-4 mr-1" /> View
                           </Button>
