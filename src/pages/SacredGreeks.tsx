@@ -28,6 +28,23 @@ const SacredGreeks = () => {
         <meta name="twitter:title" content="Sacred Greeks | Faith and Greek Life Integration" />
         <meta name="twitter:description" content="Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Sacred Greeks",
+          founder: {
+            "@type": "Person",
+            name: "Dr. Lyman A. Montgomery",
+            url: "https://coachlyman.com",
+            sameAs: [
+              "https://greekuniversity.org/lyman/",
+              "https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful",
+              "https://www.imdb.com/name/nm16698372/",
+              "https://www.religionpressreleases.com/article/859377270-new-book-sacred-not-sinful-challenges-debate-on-faith-and-greek-life-in-black-communities"
+            ]
+          },
+          url: "https://coachlyman.com/sacred-greeks"
+        })}</script>
       </Helmet>
       <Header />
       <EcosystemBanner currentPage="sacred-greeks" />

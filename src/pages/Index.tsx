@@ -13,6 +13,7 @@ import ContactForm from "@/components/ContactForm";
 import LeadMagnet from "@/components/LeadMagnet";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
+import PressMedia from "@/components/PressMedia";
 import ScrollReveal from "@/components/ScrollReveal";
 
 const Index = () => {
@@ -57,7 +58,10 @@ const Index = () => {
                   "https://www.linkedin.com/in/coachlyman",
                   "https://www.instagram.com/coachlyman",
                   "https://www.youtube.com/@coachlyman",
-                  "https://www.focuseddriven.com"
+                  "https://www.focusosapp.com",
+                  "https://greekuniversity.org/lyman/",
+                  "https://www.imdb.com/name/nm16698372/",
+                  "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850"
                 ]
               },
               {
@@ -71,7 +75,9 @@ const Index = () => {
                 "sameAs": [
                   "https://www.linkedin.com/in/coachlyman",
                   "https://www.instagram.com/coachlyman",
-                  "https://www.youtube.com/@coachlyman"
+                  "https://www.youtube.com/@coachlyman",
+                  "https://greekuniversity.org/lyman/",
+                  "https://www.imdb.com/name/nm16698372/"
                 ],
                 "worksFor": { "@id": "https://coachlyman.com/#organization" }
               },
@@ -109,6 +115,9 @@ const Index = () => {
       </ScrollReveal>
       <ScrollReveal>
         <LeadMagnet />
+      </ScrollReveal>
+      <ScrollReveal>
+        <PressMedia />
       </ScrollReveal>
       <ScrollReveal>
         <ContactForm />

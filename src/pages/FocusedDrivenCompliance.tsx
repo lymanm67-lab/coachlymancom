@@ -23,6 +23,21 @@ const FocusedDrivenCompliance = () => {
         <meta name="twitter:title" content="FocusOS and Compliance Consulting | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="Protect your license. Protect your people. Compliance consulting for DODD and HCBS providers." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "FocusOS and Compliance Consulting",
+          provider: {
+            "@type": "Person",
+            name: "Dr. Lyman A. Montgomery",
+            url: "https://coachlyman.com",
+            sameAs: [
+              "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
+              "https://gcplearning.com/control/speakerprofile?speaker_id=62344"
+            ]
+          },
+          url: "https://coachlyman.com/focused-driven-compliance"
+        })}</script>
       </Helmet>
       <Header />
       <EcosystemBanner currentPage="compliance" />
