@@ -87,7 +87,7 @@ const Header = () => {
                       </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '270ms' }}>
-                      <Link to="/sacred-not-sinful" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
+                      <Link to="/books" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
                         Books
                       </Link>
                     </li>
