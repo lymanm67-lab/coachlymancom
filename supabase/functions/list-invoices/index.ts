@@ -41,6 +41,7 @@ serve(async (req) => {
 
     const formatted = invoices.data.map((inv) => ({
       id: inv.id,
+      number: inv.number,
       customer_email: inv.customer_email,
       customer_name: inv.customer_name,
       amount_due: inv.amount_due,

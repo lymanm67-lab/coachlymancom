@@ -20,6 +20,7 @@ const DESCRIPTION_PRESETS = ["Speaking", "Consulting", "Book Sales"];
 
 interface Invoice {
   id: string;
+  number: string | null;
   customer_email: string;
   customer_name: string | null;
   amount_due: number;
@@ -346,15 +347,21 @@ const Invoices = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-medium truncate">{inv.customer_email}</p>
+                        {inv.number && (
+                          <span className="text-xs font-mono text-muted-foreground">#{inv.number}</span>
+                        )}
+                        <p className="font-medium truncate">{inv.customer_name || inv.customer_email}</p>
                         <Badge variant="outline" className={statusColor(inv.status || "draft")}>
                           {inv.status}
                         </Badge>
                       </div>
+                      {inv.customer_name && (
+                        <p className="text-sm text-muted-foreground truncate">{inv.customer_email}</p>
+                      )}
                       <p className="text-sm text-muted-foreground truncate">{inv.description}</p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(inv.created * 1000).toLocaleDateString()}
-                        {inv.due_date && ` · Due ${new Date(inv.due_date * 1000).toLocaleDateString()}`}
+                        Created {new Date(inv.created * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        {inv.due_date && ` · Due ${new Date(inv.due_date * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
