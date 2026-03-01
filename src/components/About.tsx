@@ -1,4 +1,4 @@
-import { Award, BookOpen, Shield, Users, CheckCircle, Globe } from "lucide-react";
+import { Award, BookOpen, Shield, Users, CheckCircle, Globe, ExternalLink, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
 
@@ -79,6 +79,24 @@ const About = () => {
                   ))}
                 </ul>
               </div>
+
+              <a
+                href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
+              >
+                <Newspaper className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-accent">Featured In</span>
+                  <p className="font-heading text-sm font-bold mt-1 group-hover:text-accent transition-colors">
+                    "Greek Life and Christian Faith Can Coexist. Just Ask Dr. Lyman Montgomery."
+                  </p>
+                  <span className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                    Resolute Magazine <ExternalLink className="w-3 h-3" />
+                  </span>
+                </div>
+              </a>
               
               <Button 
                 onClick={openCalendly}
