@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Play, Star } from "lucide-react";
-import { motion } from "framer-motion";
-import StaggerChildren, { staggerItemVariants } from "@/components/StaggerChildren";
+import { Quote, Play } from "lucide-react";
 
 const testimonials = [
   {
@@ -39,103 +37,77 @@ const testimonials = [
 
 const Testimonials = () => {
   const [videoLoaded, setVideoLoaded] = useState(false);
-
   return (
-    <section className="py-28 bg-warm-100/30 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <p className="text-sm uppercase tracking-[0.2em] text-accent font-semibold mb-4">
-            Testimonials
-          </p>
-          <h2 className="mb-4">
-            Real <span className="text-gradient">Transformations</span>
+    <section className="py-24 bg-gradient-to-br from-muted/50 to-background">
+      <div className="container mx-auto px-4">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+            Success Stories
           </h2>
-          <p className="text-lg text-muted-foreground">
-            From people who invested in their growth and saw the results
+          <p className="text-xl text-muted-foreground">
+            Real transformations from people who invested in their growth
           </p>
         </div>
 
-        {/* Video */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="max-w-4xl mx-auto mb-20"
-        >
-          <div className="relative rounded-2xl overflow-hidden shadow-xl border border-border">
-            <div className="relative aspect-video bg-muted">
-              {videoLoaded ? (
-                <iframe
-                  src="https://www.youtube.com/embed/6jPG8bFetCE?autoplay=1"
-                  className="absolute inset-0 w-full h-full"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  title="Client Testimonials – Dr. Lyman Montgomery"
-                />
-              ) : (
-                <button
-                  onClick={() => setVideoLoaded(true)}
-                  className="absolute inset-0 w-full h-full cursor-pointer group"
-                  aria-label="Play video testimonial"
-                >
-                  <img
-                    src="https://img.youtube.com/vi/6jPG8bFetCE/hqdefault.jpg"
-                    alt="Video testimonial thumbnail"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
+        {/* Video Testimonial */}
+        <div className="max-w-4xl mx-auto mb-16">
+          <Card className="hover:shadow-[var(--shadow-elegant)] transition-all border-2 overflow-hidden">
+            <CardContent className="p-0">
+              <div className="relative aspect-video bg-muted">
+                {videoLoaded ? (
+                  <iframe
+                    src="https://www.youtube.com/embed/6jPG8bFetCE?autoplay=1"
+                    className="absolute inset-0 w-full h-full"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title="Client Testimonials – Dr. Lyman Montgomery"
                   />
-                  <div className="absolute inset-0 bg-foreground/30 group-hover:bg-foreground/40 transition-colors flex items-center justify-center">
-                    <motion.div
-                      whileHover={{ scale: 1.15 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="w-20 h-20 rounded-full bg-accent/90 flex items-center justify-center shadow-glow-strong"
-                    >
-                      <Play className="w-8 h-8 text-accent-foreground ml-1" />
-                    </motion.div>
-                  </div>
-                </button>
-              )}
-            </div>
-          </div>
-        </motion.div>
+                ) : (
+                  <button
+                    onClick={() => setVideoLoaded(true)}
+                    className="absolute inset-0 w-full h-full cursor-pointer group"
+                    aria-label="Play video testimonial"
+                  >
+                    <img
+                      src="https://img.youtube.com/vi/6jPG8bFetCE/hqdefault.jpg"
+                      alt="Video testimonial thumbnail"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
+                      <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <Play className="w-7 h-7 text-accent-foreground ml-1" />
+                      </div>
+                    </div>
+                  </button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-        {/* Staggered masonry testimonial grid */}
-        <StaggerChildren className="max-w-6xl mx-auto columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6" staggerDelay={0.08}>
+        {/* Written Testimonials */}
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {testimonials.map((t, i) => (
-            <motion.div
+            <Card
               key={i}
-              variants={staggerItemVariants}
-              whileHover={{ y: -4, transition: { type: "spring", stiffness: 300 } }}
-              className="break-inside-avoid"
+              className="border-2 hover:border-accent/30 hover:shadow-lg transition-all"
             >
-              <Card className="border border-border bg-card card-elevated">
-                <CardContent className="pt-6">
-                  <div className="flex gap-0.5 mb-4">
-                    {[...Array(5)].map((_, s) => (
-                      <Star key={s} className="w-4 h-4 fill-accent text-accent" />
-                    ))}
-                  </div>
-                  <p className="text-foreground/80 leading-relaxed mb-6">
-                    "{t.quote}"
-                  </p>
-                  <div className="flex items-center gap-3 pt-4 border-t border-border">
-                    <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent font-heading text-sm font-bold">
-                      {t.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-sm">{t.name}</p>
-                      <p className="text-xs text-muted-foreground">{t.title}</p>
-                      <p className="text-xs text-accent font-medium">{t.context}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+              <CardContent className="pt-6 flex flex-col h-full">
+                <Quote className="w-8 h-8 text-accent/30 mb-4 flex-shrink-0" />
+                <p className="text-muted-foreground italic leading-relaxed flex-1 mb-6">
+                  "{t.quote}"
+                </p>
+                <div className="border-t pt-4">
+                  <p className="font-bold">{t.name}</p>
+                  <p className="text-sm text-muted-foreground">{t.title}</p>
+                  <p className="text-xs text-accent font-medium mt-1">{t.context}</p>
+                </div>
+              </CardContent>
+            </Card>
           ))}
-        </StaggerChildren>
+        </div>
       </div>
     </section>
   );

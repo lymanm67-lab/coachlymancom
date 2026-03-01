@@ -1,128 +1,102 @@
 import { Heart, Target, Shield } from "lucide-react";
 import { motion } from "framer-motion";
-import StaggerChildren, { staggerItemVariants } from "@/components/StaggerChildren";
 
 const pillars = [
   {
     icon: Heart,
     title: "Sacred Greeks",
-    label: "Identity & Faith",
+    label: "Identity and Faith Integration",
     description:
-      "Helping Greek Life members and faith-driven leaders reconcile calling, culture, and conviction.",
-    accent: "from-secondary to-secondary/70",
-    iconBg: "bg-secondary/10",
+      "Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction.",
+    color: "from-secondary/20 to-secondary/5",
+    borderColor: "border-secondary/30",
     iconColor: "text-secondary",
-    number: "01",
   },
   {
     icon: Target,
     title: "Focused Driven Coaching",
-    label: "Clarity & Alignment",
+    label: "Personal Clarity and Leadership Alignment",
     description:
-      "Coaching frameworks that help high-capacity leaders gain mental clarity, discipline, and direction.",
-    accent: "from-accent to-accent/70",
-    iconBg: "bg-accent/10",
+      "Coaching frameworks that help high capacity leaders gain mental clarity, discipline, and direction.",
+    color: "from-accent/20 to-accent/5",
+    borderColor: "border-accent/30",
     iconColor: "text-accent",
-    number: "02",
   },
   {
     icon: Shield,
-    title: "FocusOS & Compliance",
-    label: "Systems & Scale",
+    title: "FocusOS and Compliance Systems",
+    label: "Structure, Compliance, and Sustainable Wealth",
     description:
-      "Tools and consulting that help DODD and HCBS providers stay audit-ready, scale operations, and build stability.",
-    accent: "from-primary to-primary-glow",
-    iconBg: "bg-primary/10",
+      "Tools and consulting that help DODD and HCBS providers stay audit ready, scale operations, and build long term financial stability.",
+    color: "from-primary/20 to-primary/5",
+    borderColor: "border-primary/30",
     iconColor: "text-primary",
-    number: "03",
   },
 ];
 
+const cardVariants = {
+  rest: { y: 0 },
+  hover: { 
+    y: -8,
+    transition: { type: "spring" as const, stiffness: 300, damping: 20 }
+  },
+};
+
+const iconVariants = {
+  rest: { scale: 1 },
+  hover: { scale: 1.15, transition: { type: "spring" as const, stiffness: 400, damping: 12 } },
+};
+
 const Ecosystem = () => {
   return (
-    <section className="py-28 bg-background relative overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-radial-glow opacity-50 pointer-events-none" />
-
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center mb-20">
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-sm uppercase tracking-[0.2em] text-accent font-semibold mb-4"
-          >
-            One Ecosystem. Three Pillars.
-          </motion.p>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="mb-6"
-          >
-            The Focused Driven{" "}
-            <span className="text-gradient">Leadership Ecosystem</span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-lg text-muted-foreground max-w-2xl mx-auto"
-          >
-            Three interconnected pillars for leaders who refuse to separate who they are from how they operate.
-          </motion.p>
+    <section className="py-24 bg-background">
+      <div className="container mx-auto px-4">
+        <div className="text-center max-w-4xl mx-auto mb-16">
+          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-6">
+            The Focused Driven Leadership Ecosystem
+          </h2>
+          <p className="text-xl text-muted-foreground font-body leading-relaxed">
+            Three interconnected pillars. One unified philosophy for leaders who refuse to separate who they are from how they operate.
+          </p>
         </div>
 
-        <StaggerChildren className="max-w-5xl mx-auto space-y-6" staggerDelay={0.12}>
+        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto mb-12">
           {pillars.map((pillar, index) => {
             const Icon = pillar.icon;
-            const isEven = index % 2 === 1;
             return (
               <motion.div
                 key={index}
-                variants={staggerItemVariants}
-                whileHover={{ scale: 1.015, transition: { type: "spring", stiffness: 300 } }}
-                className={`group relative flex flex-col md:flex-row items-center gap-8 p-8 md:p-10 rounded-2xl border border-border bg-card card-elevated ${isEven ? "md:flex-row-reverse" : ""}`}
+                variants={cardVariants}
+                initial="rest"
+                whileHover="hover"
+                className={`relative rounded-2xl border-2 ${pillar.borderColor} bg-gradient-to-b ${pillar.color} p-8 text-center cursor-pointer transition-colors duration-300 hover:shadow-[var(--shadow-elegant)]`}
               >
-                <div className="flex-shrink-0 relative">
-                  <span className="absolute -top-3 -left-3 text-6xl font-heading text-muted/80 select-none">
-                    {pillar.number}
-                  </span>
-                  <motion.div
-                    whileHover={{ rotate: 5, scale: 1.15 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    className={`w-20 h-20 rounded-2xl ${pillar.iconBg} flex items-center justify-center relative z-10`}
-                  >
-                    <Icon className={`w-9 h-9 ${pillar.iconColor}`} />
-                  </motion.div>
-                </div>
+                {/* Connector lines on desktop */}
+                {index < pillars.length - 1 && (
+                  <div className="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-border z-10" />
+                )}
 
-                <div className={`flex-1 ${isEven ? "md:text-right" : ""}`}>
-                  <p className={`text-xs uppercase tracking-[0.15em] font-semibold ${pillar.iconColor} mb-2`}>
-                    {pillar.label}
-                  </p>
-                  <h3 className="text-2xl md:text-heading-lg mb-3">{pillar.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed max-w-lg">
-                    {pillar.description}
-                  </p>
-                </div>
+                <motion.div variants={iconVariants} className="w-16 h-16 rounded-full bg-card flex items-center justify-center mx-auto mb-6 shadow-md">
+                  <Icon className={`w-8 h-8 ${pillar.iconColor}`} />
+                </motion.div>
 
-                <div className={`absolute ${isEven ? "right-0 top-0 bottom-0 w-1 rounded-r-2xl" : "left-0 top-0 bottom-0 w-1 rounded-l-2xl"} bg-gradient-to-b ${pillar.accent} opacity-0 group-hover:opacity-100 transition-opacity`} />
+                <h3 className="font-heading text-xl font-bold mb-2">{pillar.title}</h3>
+                <p className="text-sm font-semibold text-accent mb-4 font-body uppercase tracking-wide">
+                  {pillar.label}
+                </p>
+                <p className="text-muted-foreground font-body leading-relaxed">
+                  {pillar.description}
+                </p>
               </motion.div>
             );
           })}
-        </StaggerChildren>
+        </div>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4 }}
-          className="text-center text-lg italic text-muted-foreground mt-16 max-w-2xl mx-auto"
-        >
-          "One leader. One philosophy. Multiple solutions for clarity, compliance, and sustainable impact."
-        </motion.p>
+        <div className="text-center max-w-3xl mx-auto">
+          <p className="text-lg md:text-xl font-heading italic text-foreground/80">
+            One leader. One philosophy. Multiple solutions for clarity, compliance, and sustainable impact.
+          </p>
+        </div>
       </div>
     </section>
   );
