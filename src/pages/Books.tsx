@@ -75,6 +75,39 @@ const Books = () => {
           content="Explore the published works of Dr. Lyman Montgomery III — books on faith, leadership, entrepreneurship, personal development, and workplace culture."
         />
         <link rel="canonical" href="https://www.coachlyman.com/books" />
+        <meta property="og:title" content="Books by Dr. Lyman Montgomery | Coach Lyman" />
+        <meta property="og:description" content="Published works spanning faith, leadership, entrepreneurship, and personal transformation by Dr. Lyman Montgomery III." />
+        <meta property="og:url" content="https://www.coachlyman.com/books" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Books by Dr. Lyman Montgomery" />
+        <meta name="twitter:description" content="Explore books on faith, leadership, and entrepreneurship by Dr. Lyman Montgomery III." />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": "Books by Dr. Lyman Montgomery III",
+          "description": "Published works spanning faith, leadership, entrepreneurship, and personal transformation.",
+          "url": "https://www.coachlyman.com/books",
+          "author": {
+            "@type": "Person",
+            "name": "Dr. Lyman A. Montgomery III",
+            "url": "https://www.coachlyman.com",
+            "sameAs": [
+              "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443",
+              "https://medium.com/@Lymanmontgomery",
+              "https://www.linkedin.com/in/coachlyman"
+            ]
+          },
+          "mainEntity": books.map(book => ({
+            "@type": "Book",
+            "name": book.title,
+            "author": { "@type": "Person", "name": "Dr. Lyman A. Montgomery III" },
+            "datePublished": book.year,
+            "description": book.description,
+            "url": book.url
+          }))
+        })}</script>
+        <link rel="canonical" href="https://www.coachlyman.com/books" />
       </Helmet>
 
       <Header />

@@ -59,6 +59,9 @@ const Index = () => {
                   "https://www.instagram.com/coachlyman",
                   "https://www.youtube.com/@coachlyman",
                   "https://www.focusosapp.com",
+                  "https://www.sacredgreekslife.com",
+                  "https://medium.com/@Lymanmontgomery",
+                  "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443",
                   "https://greekuniversity.org/lyman/",
                   "https://www.imdb.com/name/nm16698372/",
                   "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850"
@@ -76,6 +79,9 @@ const Index = () => {
                   "https://www.linkedin.com/in/coachlyman",
                   "https://www.instagram.com/coachlyman",
                   "https://www.youtube.com/@coachlyman",
+                  "https://medium.com/@Lymanmontgomery",
+                  "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443",
+                  "https://www.sacredgreekslife.com",
                   "https://greekuniversity.org/lyman/",
                   "https://www.imdb.com/name/nm16698372/"
                 ],
