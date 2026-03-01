@@ -61,14 +61,14 @@ const Footer = () => {
             <h4 className="font-heading font-semibold mb-4 text-dark-section-foreground">Resources</h4>
             <ul className="space-y-2 font-body">
               <li>
-                <a href="#about" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                <Link to="/#about" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
                   About Dr. Lyman
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#training" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                <Link to="/#training" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
                   Speaking and Workshops
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/sacred-not-sinful" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
@@ -92,9 +92,9 @@ const Footer = () => {
             <h4 className="font-heading font-semibold mb-4 text-dark-section-foreground">Connect</h4>
             <ul className="space-y-2 font-body">
               <li>
-                <a href="#contact" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                <Link to="/#contact" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
                   Contact Us
-                </a>
+                </Link>
               </li>
               <li>
                 <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
