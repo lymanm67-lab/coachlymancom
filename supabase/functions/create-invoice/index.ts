@@ -34,7 +34,7 @@ serve(async (req) => {
 
     if (!roles || roles.length === 0) throw new Error("Unauthorized: admin role required");
 
-    const { customer_email, customer_name, amount_cents, description, due_days } = await req.json();
+    const { customer_email, customer_name, amount_cents, description, due_days, recurring, recurring_interval } = await req.json();
 
     if (!customer_email || !amount_cents || !description) {
       throw new Error("Missing required fields: customer_email, amount_cents, description");
@@ -57,7 +57,61 @@ serve(async (req) => {
       customerId = newCustomer.id;
     }
 
-    // Create invoice item
+    if (recurring) {
+      // Create a product and recurring price for the subscription
+      const product = await stripe.products.create({
+        name: description,
+      });
+
+      const price = await stripe.prices.create({
+        product: product.id,
+        unit_amount: amount_cents,
+        currency: "usd",
+        recurring: {
+          interval: recurring_interval || "month",
+        },
+      });
+
+      // Create subscription
+      const subscription = await stripe.subscriptions.create({
+        customer: customerId,
+        items: [{ price: price.id }],
+        collection_method: "send_invoice",
+        days_until_due: due_days || 30,
+      });
+
+      // The first invoice is created automatically — finalize & send it
+      if (subscription.latest_invoice) {
+        const invoiceId = typeof subscription.latest_invoice === "string"
+          ? subscription.latest_invoice
+          : subscription.latest_invoice.id;
+        const finalizedInvoice = await stripe.invoices.finalizeInvoice(invoiceId);
+        await stripe.invoices.sendInvoice(finalizedInvoice.id);
+
+        return new Response(JSON.stringify({
+          success: true,
+          invoice_id: finalizedInvoice.id,
+          invoice_url: finalizedInvoice.hosted_invoice_url,
+          status: finalizedInvoice.status,
+          subscription_id: subscription.id,
+          recurring: true,
+        }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
+
+      return new Response(JSON.stringify({
+        success: true,
+        subscription_id: subscription.id,
+        recurring: true,
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    }
+
+    // One-time invoice
     await stripe.invoiceItems.create({
       customer: customerId,
       amount: amount_cents,
@@ -65,7 +119,6 @@ serve(async (req) => {
       description,
     });
 
-    // Create and send invoice
     const daysUntilDue = due_days || 30;
     const invoice = await stripe.invoices.create({
       customer: customerId,
@@ -74,7 +127,6 @@ serve(async (req) => {
       auto_advance: true,
     });
 
-    // Finalize and send
     const finalizedInvoice = await stripe.invoices.finalizeInvoice(invoice.id);
     await stripe.invoices.sendInvoice(finalizedInvoice.id);
 
