@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-import { Send, Plus, RefreshCw, ExternalLink, FileText, DollarSign } from "lucide-react";
+import { Send, Plus, RefreshCw, ExternalLink, FileText, DollarSign, Eye, ArrowLeft, Repeat } from "lucide-react";
 
 const COMPANIES = [
   "Focused Driven Lifestyle Coaching",
@@ -47,6 +49,7 @@ const Invoices = () => {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [clients, setClients] = useState<SavedClient[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string>("");
 
@@ -58,6 +61,8 @@ const Invoices = () => {
   const [description, setDescription] = useState("");
   const [customNote, setCustomNote] = useState("");
   const [dueDays, setDueDays] = useState("30");
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurringInterval, setRecurringInterval] = useState("month");
 
   const fetchClients = async () => {
     try {
@@ -68,7 +73,7 @@ const Invoices = () => {
       if (error) throw error;
       setClients((data as unknown as SavedClient[]) || []);
     } catch {
-      // silently fail - clients dropdown just won't populate
+      // silently fail
     }
   };
 
@@ -80,7 +85,6 @@ const Invoices = () => {
         toast.error("Please log in first");
         return;
       }
-
       const { data, error } = await supabase.functions.invoke("list-invoices");
       if (error) throw error;
       setInvoices(data.invoices || []);
@@ -99,34 +103,41 @@ const Invoices = () => {
   const handleClientSelect = (clientId: string) => {
     setSelectedClientId(clientId);
     if (clientId === "manual") {
-      setEmail("");
-      setName("");
-      setAmount("");
-      setDescription("");
+      setEmail(""); setName(""); setAmount(""); setDescription("");
       return;
     }
     const client = clients.find((c) => c.id === clientId);
     if (client) {
       setEmail(client.email);
       setName(client.name);
-      if (client.default_rate_cents) {
-        setAmount((client.default_rate_cents / 100).toFixed(2));
-      }
-      if (client.service_type) {
-        setDescription(client.service_type);
-      }
+      if (client.default_rate_cents) setAmount((client.default_rate_cents / 100).toFixed(2));
+      if (client.service_type) setDescription(client.service_type);
     }
   };
 
-  const handleSendInvoice = async (e: React.FormEvent) => {
+  const fullDescription = [company, description, customNote.trim()].filter(Boolean).join(" — ");
+  const amountCents = Math.round(parseFloat(amount) * 100);
+  const isFormValid = email.trim() && amount && !isNaN(amountCents) && amountCents > 0 && fullDescription;
+
+  const dueDate = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + (parseInt(dueDays) || 30));
+    return d;
+  };
+
+  const handlePreview = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isFormValid) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+    setShowPreview(true);
+  };
+
+  const handleSendInvoice = async () => {
     setSending(true);
     try {
-      const amountCents = Math.round(parseFloat(amount) * 100);
-      if (isNaN(amountCents) || amountCents <= 0) throw new Error("Invalid amount");
-
-      const fullDescription = [company, description, customNote.trim()].filter(Boolean).join(" — ");
-      if (!fullDescription) throw new Error("Please select a company and description");
+      if (!isFormValid) throw new Error("Invalid form data");
 
       const { data, error } = await supabase.functions.invoke("create-invoice", {
         body: {
@@ -135,6 +146,8 @@ const Invoices = () => {
           amount_cents: amountCents,
           description: fullDescription,
           due_days: parseInt(dueDays) || 30,
+          recurring: isRecurring,
+          recurring_interval: isRecurring ? recurringInterval : undefined,
         },
       });
 
@@ -142,13 +155,9 @@ const Invoices = () => {
       if (data?.error) throw new Error(data.error);
 
       toast.success(`Invoice sent to ${email}!`);
-      setEmail("");
-      setName("");
-      setAmount("");
-      setCompany("");
-      setDescription("");
-      setCustomNote("");
-      setShowForm(false);
+      setEmail(""); setName(""); setAmount(""); setCompany("");
+      setDescription(""); setCustomNote(""); setShowForm(false);
+      setShowPreview(false); setIsRecurring(false);
       fetchInvoices();
     } catch (err: any) {
       toast.error(err.message || "Failed to send invoice");
@@ -168,6 +177,96 @@ const Invoices = () => {
     }
   };
 
+  // Invoice Preview Component
+  const InvoicePreview = () => (
+    <Card className="mb-8 border-2 border-primary/30">
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Eye className="w-5 h-5" />
+            Invoice Preview
+          </CardTitle>
+          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">
+            Draft — Not Sent
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {/* Preview Card */}
+        <div className="bg-card border rounded-lg p-6 space-y-6">
+          {/* Header */}
+          <div className="flex justify-between items-start">
+            <div>
+              <h3 className="text-lg font-bold text-foreground">{company || "Company"}</h3>
+              <p className="text-sm text-muted-foreground mt-1">Invoice Date: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+              <p className="text-sm text-muted-foreground">
+                Due Date: {dueDate().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                {parseInt(dueDays) === 0 && " (Upon Receipt)"}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-3xl font-bold text-foreground">${parseFloat(amount || "0").toFixed(2)}</p>
+              <p className="text-sm text-muted-foreground">USD</p>
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Bill To */}
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Bill To</p>
+            <p className="font-medium">{name || "—"}</p>
+            <p className="text-sm text-muted-foreground">{email}</p>
+          </div>
+
+          <Separator />
+
+          {/* Line Items */}
+          <div>
+            <div className="grid grid-cols-[1fr_auto] gap-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              <span>Description</span>
+              <span className="text-right">Amount</span>
+            </div>
+            <div className="grid grid-cols-[1fr_auto] gap-4 py-3 border-t">
+              <div>
+                <p className="font-medium">{fullDescription}</p>
+                {isRecurring && (
+                  <div className="flex items-center gap-1 mt-1">
+                    <Repeat className="w-3 h-3 text-primary" />
+                    <span className="text-xs text-primary font-medium">
+                      Recurring — every {recurringInterval}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <p className="font-bold text-right">${parseFloat(amount || "0").toFixed(2)}</p>
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Total */}
+          <div className="flex justify-between items-center">
+            <span className="text-lg font-semibold">Total Due</span>
+            <span className="text-2xl font-bold">${parseFloat(amount || "0").toFixed(2)}</span>
+          </div>
+        </div>
+
+        {/* Action buttons */}
+        <div className="flex gap-2 mt-6">
+          <Button onClick={handleSendInvoice} disabled={sending}>
+            <Send className="w-4 h-4 mr-1.5" />
+            {sending ? "Sending..." : "Confirm & Send Invoice"}
+          </Button>
+          <Button variant="outline" onClick={() => setShowPreview(false)}>
+            <ArrowLeft className="w-4 h-4 mr-1.5" />
+            Edit
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
@@ -186,15 +285,18 @@ const Invoices = () => {
               <RefreshCw className={`w-4 h-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
-            <Button onClick={() => setShowForm(!showForm)}>
+            <Button onClick={() => { setShowForm(!showForm); setShowPreview(false); }}>
               <Plus className="w-4 h-4 mr-1.5" />
               New Invoice
             </Button>
           </div>
         </div>
 
+        {/* Preview Mode */}
+        {showPreview && <InvoicePreview />}
+
         {/* Create Invoice Form */}
-        {showForm && (
+        {showForm && !showPreview && (
           <Card className="mb-8 border-2 border-primary/20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -203,7 +305,7 @@ const Invoices = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSendInvoice} className="space-y-4">
+              <form onSubmit={handlePreview} className="space-y-4">
                 {clients.length > 0 && (
                   <div className="space-y-2">
                     <Label>Select Saved Client</Label>
@@ -225,23 +327,11 @@ const Invoices = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="email">Client Email *</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="client@example.com"
-                    />
+                    <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="client@example.com" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="name">Client Name</Label>
-                    <Input
-                      id="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="John Doe"
-                    />
+                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="John Doe" />
                   </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -249,25 +339,13 @@ const Invoices = () => {
                     <Label htmlFor="amount">Amount (USD) *</Label>
                     <div className="relative">
                       <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        id="amount"
-                        type="number"
-                        step="0.01"
-                        min="0.50"
-                        required
-                        value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
-                        placeholder="100.00"
-                        className="pl-9"
-                      />
+                      <Input id="amount" type="number" step="0.01" min="0.50" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="100.00" className="pl-9" />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <Label>Due In</Label>
                     <Select value={dueDays} onValueChange={setDueDays}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select due date" />
-                      </SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder="Select due date" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="0">Upon Receipt</SelectItem>
                         <SelectItem value="7">7 Days</SelectItem>
@@ -283,9 +361,7 @@ const Invoices = () => {
                   <div className="space-y-2">
                     <Label>Company *</Label>
                     <Select value={company} onValueChange={setCompany}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a company" />
-                      </SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder="Select a company" /></SelectTrigger>
                       <SelectContent>
                         {COMPANIES.map((c) => (
                           <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -297,28 +373,45 @@ const Invoices = () => {
                     <Label>Description *</Label>
                     <div className="flex flex-wrap gap-2 pt-1">
                       {DESCRIPTION_PRESETS.map((preset) => (
-                        <Button
-                          key={preset}
-                          type="button"
-                          size="sm"
-                          variant={description === preset ? "default" : "outline"}
-                          onClick={() => setDescription(description === preset ? "" : preset)}
-                        >
+                        <Button key={preset} type="button" size="sm" variant={description === preset ? "default" : "outline"} onClick={() => setDescription(description === preset ? "" : preset)}>
                           {preset}
                         </Button>
                       ))}
                     </div>
-                    <Input
-                      value={customNote}
-                      onChange={(e) => setCustomNote(e.target.value)}
-                      placeholder="Add a custom note (optional)"
-                      className="mt-2"
-                    />
+                    <Input value={customNote} onChange={(e) => setCustomNote(e.target.value)} placeholder="Add a custom note (optional)" className="mt-2" />
                   </div>
                 </div>
+
+                {/* Recurring Toggle */}
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <Repeat className="w-4 h-4 text-primary" />
+                      <Label htmlFor="recurring" className="font-medium">Recurring Invoice</Label>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Automatically send this invoice on a schedule</p>
+                  </div>
+                  <Switch id="recurring" checked={isRecurring} onCheckedChange={setIsRecurring} />
+                </div>
+
+                {isRecurring && (
+                  <div className="space-y-2 pl-4 border-l-2 border-primary/20">
+                    <Label>Billing Interval</Label>
+                    <Select value={recurringInterval} onValueChange={setRecurringInterval}>
+                      <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="week">Weekly</SelectItem>
+                        <SelectItem value="month">Monthly</SelectItem>
+                        <SelectItem value="year">Yearly</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
                 <div className="flex gap-2 pt-2">
-                  <Button type="submit" disabled={sending}>
-                    {sending ? "Sending..." : "Send Invoice"}
+                  <Button type="submit">
+                    <Eye className="w-4 h-4 mr-1.5" />
+                    Preview Invoice
                   </Button>
                   <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                     Cancel
@@ -369,11 +462,7 @@ const Invoices = () => {
                         ${(inv.amount_due / 100).toFixed(2)}
                       </span>
                       {inv.hosted_invoice_url && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => window.open(inv.hosted_invoice_url!, "_blank")}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => window.open(inv.hosted_invoice_url!, "_blank")}>
                           <ExternalLink className="w-3.5 h-3.5 mr-1" />
                           View
                         </Button>
