@@ -24,6 +24,7 @@ const ContentAdmin = () => {
     running: false, completed: 0, remaining: 0, totalEligible: 0,
   });
   const batchAbortRef = useRef(false);
+  const [regeneratingPostId, setRegeneratingPostId] = useState<string | null>(null);
 
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
@@ -165,6 +166,29 @@ const ContentAdmin = () => {
     },
     onError: (err) => toast.error("Thumbnail scoring failed: " + (err as Error).message),
   });
+
+  const regenerateThumbnail = useCallback(async (postId: string) => {
+    setRegeneratingPostId(postId);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-blog-thumbnails", {
+        body: { post_ids: [postId], quality: "fast", limit: 1, offset: 0, only_unsplash: false },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const result = data.results?.[0];
+      if (result?.status === "success") {
+        toast.success(`Thumbnail regenerated for "${result.title}"`);
+        queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+        queryClient.invalidateQueries({ queryKey: ["blog-posts"] });
+      } else {
+        toast.error(`Failed: ${result?.error || "Unknown error"}`);
+      }
+    } catch (err) {
+      toast.error("Regeneration failed: " + (err as Error).message);
+    } finally {
+      setRegeneratingPostId(null);
+    }
+  }, [queryClient]);
 
   const runTestThumbnails = useCallback(async (quality: "fast" | "high" = "fast") => {
     batchAbortRef.current = false;
@@ -567,6 +591,15 @@ const ContentAdmin = () => {
                           <Button size="sm" variant="destructive" onClick={() => deletePost.mutate(post.id)}>
                             <Trash2 className="w-4 h-4 mr-1" /> Delete
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => regenerateThumbnail(post.id)}
+                            disabled={regeneratingPostId === post.id}
+                          >
+                            {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
+                            {regeneratingPostId === post.id ? "Generating..." : "New Thumbnail"}
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -628,6 +661,25 @@ const ContentAdmin = () => {
                           </div>
                         </CardContent>
                       )}
+                      <CardContent className={thumbnailScores[post.id] ? "" : "pt-0"}>
+                        <div className="flex gap-2 flex-wrap">
+                          {post.image_url && (
+                            <img src={post.image_url} alt="" className="w-16 h-10 object-cover rounded border" />
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => regenerateThumbnail(post.id)}
+                            disabled={regeneratingPostId === post.id}
+                          >
+                            {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
+                            {regeneratingPostId === post.id ? "Generating..." : "Regenerate Thumbnail"}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
+                            <Eye className="w-4 h-4 mr-1" /> View
+                          </Button>
+                        </div>
+                      </CardContent>
                     </Card>
                   ))
                 )}
