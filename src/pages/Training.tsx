@@ -1,8 +1,11 @@
 import { Helmet } from "react-helmet-async";
-import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users } from "lucide-react";
+import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ScrollReveal from "@/components/ScrollReveal";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useState } from "react";
 
 /* ─── Data ─── */
 
@@ -10,6 +13,7 @@ type TrainingItem = {
   title: string;
   price?: string;
   priceNote?: string;
+  priceId?: string;
   description: string;
   bullets: string[];
   cta: string;
@@ -70,6 +74,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     title: "Engage Me Business Suite",
     price: "$8,000 – $25,000",
     priceNote: "(Base package for small orgs, mid package, enterprise version with ongoing support).",
+    priceId: "price_1T66E7KM3bFtsNWNtseXTsfa",
     description: "Full employee engagement system: workshops, diagnostics, leadership coaching, retention strategies",
     bullets: [
       "Proven strategies to retain top talent",
@@ -83,6 +88,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     title: "Compliance Power Day™",
     price: "$5,500 – $7,500",
     priceNote: "(One-Day On-Site Mock Audit & Training).",
+    priceId: "price_1T66E8KM3bFtsNWNIsisLZ9O",
     description: "Simplify compliance, eliminate risk, and transform your agency in a single, powerful session.",
     bullets: [
       "Full mock audit and DODD compliance assessment",
@@ -98,6 +104,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     title: "Business Clarity Intensive™",
     price: "$3,500 – $5,500",
     priceNote: "(Price based on Half-Day or Full-Day Session).",
+    priceId: "price_1T66EAKM3bFtsNWNU0zDDuwu",
     description: "Get out of the weeds and back to what matters most.",
     bullets: [
       "Deep review of business structure, revenue flow, and client experience",
@@ -111,6 +118,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     title: "5S Growth Accelerator™",
     price: "$7,500 – $18,000",
     priceNote: "(Price based on 4- to 12-Week Implementation Program).",
+    priceId: "price_1T66ECKM3bFtsNWNiYolOFtv",
     description: "Build systems that scale and a team that sustains success.",
     bullets: [
       "Engagement-based leadership principles",
@@ -127,6 +135,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     title: "Business Transformation System",
     price: "$9,000 – $12,000",
     priceNote: "Tiered: Basic (6–8 weeks), Advanced (12 weeks), Premier (ongoing retreat + coaching).",
+    priceId: "price_1T66EEKM3bFtsNWNEOsKgF4g",
     description: "End-to-end growth system including strategy, systems, and leadership development.",
     bullets: [
       "Complete business audit and strategic roadmap",
@@ -140,6 +149,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     title: "Monetize Me™",
     price: "$3,000 – $5,000",
     priceNote: "(Entry-level version, \"scale up\" version with funnel buildout, done-for-you upgrades).",
+    priceId: "price_1T66EGKM3bFtsNWNoVb6SuL1",
     description: "Coaching/packaging program to turn your expertise into profitable offers.",
     bullets: [
       "Package your knowledge into sellable products",
@@ -153,6 +163,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     title: "FAST Training",
     price: "$2,000 – $10,000",
     priceNote: "(Depends on length, group size, level of customization).",
+    priceId: "price_1T66EHKM3bFtsNWN5otuBsqs",
     description: "(Focused Acceleration Success Training) Master the five pillars of sales and business growth.",
     bullets: [
       "Accelerated sales techniques",
@@ -166,6 +177,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     title: "START Training",
     price: "$2,500 – $12,000",
     priceNote: "(Price varies if digital vs in-person, group size, depth of support).",
+    priceId: "price_1T66EJKM3bFtsNWNhqa7hT4V",
     description: "(Speaker's Transformation Acceleration Revenue). Transform your speaking into a business.",
     bullets: [
       "Step-by-step growth exercises",
@@ -182,6 +194,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     title: "Story Casting School",
     price: "$1,500 – $8,000",
     priceNote: "(Adds 1-on-1 coaching, manuscript feedback, book or podcast launch strategy, and marketing asset templates).",
+    priceId: "price_1T66EKKM3bFtsNWN6NWKsj9Y",
     description: "Program to help people write, publish, and share their story on stages, interviews and podcasts.",
     bullets: [
       "Step-by-step growth exercises",
@@ -193,17 +206,21 @@ const TOOLS_RESOURCES: TrainingItem[] = [
   },
   {
     title: "The F.O.C.U.S. Planner™",
+    priceId: "price_1T66EQKM3bFtsNWNIldIcOAJ",
+    price: "$49.99",
     description: "Daily system to set goals, track progress, and manage time with precision.",
     bullets: [
       "Goal-setting and reflection templates",
       "Productivity and habit trackers",
       "Quarterly planning system",
     ],
-    cta: "Learn More",
+    cta: "Buy Now",
     ctaUrl: "https://calendly.com/coachlyman",
   },
   {
     title: "The 5 Persona Blueprint™",
+    priceId: "price_1T66EMKM3bFtsNWNkxruoSoi",
+    price: "$750",
     description: "Decode five core engagement types — Chemist, Construction Worker, Chess Player, Commander, and Cheerleader — to build focused, high-performing teams.",
     bullets: [
       "Identify strengths and motivations in your team",
@@ -218,6 +235,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     title: "Engagement Persona Dojo™",
     price: "$750 – $1,250",
     priceNote: "(Includes the Engagement Persona Dojo™ Assessment for up to 10 employees, persona report summaries, and a 30-minute debrief session.).",
+    priceId: "price_1T66EOKM3bFtsNWNWpnNjAle",
     description: "Explore the Engagement Persona Dojo Assessment™, a martial arts-inspired assessment that helps leaders understand, motivate, and engage their teams with purpose.",
     bullets: [
       "Conduct employee pulse surveys to gauge motivation and morale",
@@ -294,46 +312,81 @@ const CATEGORY_ICON: Record<string, typeof BookOpen> = {
 };
 
 /* ─── Card component ─── */
-const TrainingCard = ({ item }: { item: TrainingItem }) => (
-  <div className={`group relative flex flex-col rounded-2xl border bg-card p-6 transition-all duration-300 hover:shadow-lg hover:border-accent/40 ${item.popular ? "border-accent/50 ring-1 ring-accent/20" : "border-border"}`}>
-    {item.popular && (
-      <Badge variant="secondary" className="absolute -top-3 left-4 bg-accent text-accent-foreground">
-        <Star className="w-3 h-3 mr-1" /> Popular
-      </Badge>
-    )}
+const TrainingCard = ({ item }: { item: TrainingItem }) => {
+  const [loading, setLoading] = useState(false);
 
-    <h3 className="font-heading text-lg font-bold mb-2 group-hover:text-accent transition-colors">{item.title}</h3>
+  const handleBuyNow = async (priceId: string) => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { priceId, mode: "payment" },
+      });
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (err: any) {
+      toast.error("Could not start checkout. Please try again or book a call instead.");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    {item.price && (
-      <p className="text-2xl font-bold text-foreground mb-1">{item.price}</p>
-    )}
-    {item.priceNote && (
-      <p className="text-xs text-muted-foreground mb-3">{item.priceNote}</p>
-    )}
+  return (
+    <div className={`group relative flex flex-col rounded-2xl border bg-card p-5 transition-all duration-300 hover:shadow-lg hover:border-accent/40 overflow-hidden ${item.popular ? "border-accent/50 ring-1 ring-accent/20" : "border-border"}`}>
+      {item.popular && (
+        <Badge variant="secondary" className="absolute -top-3 left-4 bg-accent text-accent-foreground">
+          <Star className="w-3 h-3 mr-1" /> Popular
+        </Badge>
+      )}
 
-    <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{item.description}</p>
+      <h3 className="font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto">{item.title}</h3>
 
-    <a
-      href={item.ctaUrl}
-      target={item.ctaUrl.startsWith("http") ? "_blank" : undefined}
-      rel={item.ctaUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-    >
-      <Button className="w-full mb-4 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
-        {item.cta}
-        {item.ctaUrl.startsWith("http") ? <ExternalLink className="ml-2 w-4 h-4" /> : <ArrowRight className="ml-2 w-4 h-4" />}
-      </Button>
-    </a>
+      {item.price && (
+        <p className="text-xl md:text-2xl font-bold text-foreground mb-1 whitespace-nowrap">{item.price}</p>
+      )}
+      {item.priceNote && (
+        <p className="text-xs text-muted-foreground mb-3 break-words">{item.priceNote}</p>
+      )}
 
-    <ul className="mt-auto space-y-2">
-      {item.bullets.map((b, i) => (
-        <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-          <Check className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
-          <span>{b}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
+      <p className="text-sm text-muted-foreground mb-4 leading-relaxed break-words">{item.description}</p>
+
+      <div className="space-y-2 mb-4">
+        <a
+          href={item.ctaUrl}
+          target={item.ctaUrl.startsWith("http") ? "_blank" : undefined}
+          rel={item.ctaUrl.startsWith("http") ? "noopener noreferrer" : undefined}
+        >
+          <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm">
+            <span className="truncate">{item.cta}</span>
+            {item.ctaUrl.startsWith("http") ? <ExternalLink className="ml-2 w-4 h-4 flex-shrink-0" /> : <ArrowRight className="ml-2 w-4 h-4 flex-shrink-0" />}
+          </Button>
+        </a>
+        {item.priceId && (
+          <Button
+            variant="outline"
+            className="w-full font-semibold text-sm border-accent/40 hover:bg-accent/10"
+            onClick={() => handleBuyNow(item.priceId!)}
+            disabled={loading}
+          >
+            <ShoppingCart className="mr-2 w-4 h-4 flex-shrink-0" />
+            {loading ? "Processing..." : "Buy Now"}
+          </Button>
+        )}
+      </div>
+
+      <ul className="mt-auto space-y-2">
+        {item.bullets.map((b, i) => (
+          <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+            <Check className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+            <span className="break-words">{b}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 /* ─── Category section ─── */
 const CategorySection = ({
