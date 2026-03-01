@@ -5,14 +5,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { CreditCard, DollarSign, Lock } from "lucide-react";
+
+const COMPANIES = [
+  "Focused Driven Lifestyle Coaching",
+  "Focused Driven Compliance",
+  "Dr. Lyman A. Montgomery",
+];
+
+const DESCRIPTION_PRESETS = ["Speaking", "Consulting", "Book Sales"];
 
 const Pay = () => {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
+  const [company, setCompany] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -26,10 +35,12 @@ const Pay = () => {
         throw new Error("Minimum payment is $0.50");
       }
 
+      const fullDescription = [company, description].filter(Boolean).join(" — ") || "Payment to CoachLyman";
+
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           amount_cents: amountCents,
-          description: description.trim() || "Payment to CoachLyman",
+          description: fullDescription,
           customer_email: email.trim(),
         },
       });
@@ -95,6 +106,20 @@ const Pay = () => {
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="pay-company">Company *</Label>
+                <Select value={company} onValueChange={setCompany} required>
+                  <SelectTrigger id="pay-company">
+                    <SelectValue placeholder="Select a company" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {COMPANIES.map((c) => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="pay-amount">Amount (USD) *</Label>
                 <div className="relative">
                   <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -113,14 +138,20 @@ const Pay = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="pay-description">What is this payment for?</Label>
-                <Textarea
-                  id="pay-description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Coaching session, book purchase, etc."
-                  rows={2}
-                />
+                <Label>Description *</Label>
+                <div className="flex flex-wrap gap-2">
+                  {DESCRIPTION_PRESETS.map((preset) => (
+                    <Button
+                      key={preset}
+                      type="button"
+                      size="sm"
+                      variant={description === preset ? "default" : "outline"}
+                      onClick={() => setDescription(description === preset ? "" : preset)}
+                    >
+                      {preset}
+                    </Button>
+                  ))}
+                </div>
               </div>
 
               <Button
