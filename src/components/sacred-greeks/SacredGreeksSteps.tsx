@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
 import pathwayIdentity from "@/assets/pathway-identity.jpg";
 
 const steps = [
@@ -8,31 +8,51 @@ const steps = [
 ];
 
 const SacredGreeksSteps = () => (
-  <section className="py-20 relative overflow-hidden">
-    {/* Subtle background image */}
-    <div className="absolute inset-0 opacity-[0.04]">
-      <img src={pathwayIdentity} alt="" className="w-full h-full object-cover" loading="lazy" />
-    </div>
-    <div className="container mx-auto px-4 relative z-10">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-14">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
-          <p className="text-lg text-muted-foreground">
+  <section className="py-0 overflow-hidden">
+    <div className="grid lg:grid-cols-2 min-h-[500px]">
+      {/* Full-bleed image */}
+      <div className="relative h-64 lg:h-auto">
+        <img src={pathwayIdentity} alt="Faith and Greek life integration" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-background/20 hidden lg:block" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent lg:hidden" />
+      </div>
+
+      {/* Steps content */}
+      <div className="flex items-center bg-background px-8 lg:px-16 xl:px-24 py-16">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="max-w-lg w-full"
+        >
+          <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
+          <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 leading-tight">How It Works</h2>
+          <p className="text-muted-foreground font-body mb-10">
             Your daily companion for navigating faith and Greek life — in 3 simple steps
           </p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {steps.map((step, index) => (
-            <div key={index} className="text-center relative">
-              <div className="text-5xl font-black text-accent/15 mb-2">{step.number}</div>
-              <h3 className="text-xl font-bold mb-3">{step.title}</h3>
-              <p className="text-muted-foreground">{step.description}</p>
-              {index < steps.length - 1 && (
-                <ArrowRight className="hidden md:block absolute top-8 -right-4 w-6 h-6 text-accent/30" />
-              )}
-            </div>
-          ))}
-        </div>
+
+          <div className="space-y-8">
+            {steps.map((step, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: 15 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: 0.2 + index * 0.1 }}
+                className="flex gap-6 items-start"
+              >
+                <span className="text-4xl font-heading font-bold text-accent/20 leading-none flex-shrink-0 w-12">
+                  {step.number}
+                </span>
+                <div className="border-l-2 border-accent/20 pl-6">
+                  <h3 className="font-heading text-xl font-bold mb-2">{step.title}</h3>
+                  <p className="text-muted-foreground font-body leading-relaxed">{step.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </div>
   </section>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Quote, Play } from "lucide-react";
+import { motion } from "framer-motion";
 
 const testimonials = [
   {
@@ -37,75 +38,117 @@ const testimonials = [
 
 const Testimonials = () => {
   const [videoLoaded, setVideoLoaded] = useState(false);
+
   return (
-    <section className="py-24 bg-gradient-to-br from-muted/50 to-background">
-      <div className="container mx-auto px-4">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Success Stories
-          </h2>
-          <p className="text-xl text-muted-foreground">
-            Real transformations from people who invested in their growth
-          </p>
+    <section className="py-28 bg-gradient-to-b from-muted/40 to-background relative overflow-hidden">
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+
+      <div className="container mx-auto px-4 relative z-10">
+        {/* Editorial header */}
+        <div className="max-w-6xl mx-auto mb-20">
+          <div className="grid lg:grid-cols-2 gap-8 items-end">
+            <div>
+              <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
+              <h2 className="font-heading text-4xl md:text-5xl font-bold leading-tight">
+                Success Stories
+              </h2>
+            </div>
+            <p className="text-lg text-muted-foreground font-body leading-relaxed lg:pb-2">
+              Real transformations from people who invested in their growth
+            </p>
+          </div>
         </div>
 
-        {/* Video Testimonial */}
-        <div className="max-w-4xl mx-auto mb-16">
-          <Card className="hover:shadow-[var(--shadow-elegant)] transition-all border-2 overflow-hidden">
-            <CardContent className="p-0">
-              <div className="relative aspect-video bg-muted">
-                {videoLoaded ? (
-                  <iframe
-                    src="https://www.youtube.com/embed/6jPG8bFetCE?autoplay=1"
-                    className="absolute inset-0 w-full h-full"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    title="Client Testimonials – Dr. Lyman Montgomery"
-                  />
-                ) : (
-                  <button
-                    onClick={() => setVideoLoaded(true)}
-                    className="absolute inset-0 w-full h-full cursor-pointer group"
-                    aria-label="Play video testimonial"
-                  >
-                    <img
-                      src="https://img.youtube.com/vi/6jPG8bFetCE/hqdefault.jpg"
-                      alt="Video testimonial thumbnail"
-                      className="w-full h-full object-cover"
-                      loading="lazy"
+        {/* Featured testimonial + video — editorial split */}
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-8 mb-16">
+          {/* Video */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <Card className="overflow-hidden border-2 h-full">
+              <CardContent className="p-0 h-full">
+                <div className="relative aspect-video bg-muted h-full min-h-[280px]">
+                  {videoLoaded ? (
+                    <iframe
+                      src="https://www.youtube.com/embed/6jPG8bFetCE?autoplay=1"
+                      className="absolute inset-0 w-full h-full"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      title="Client Testimonials – Dr. Lyman Montgomery"
                     />
-                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                      <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        <Play className="w-7 h-7 text-accent-foreground ml-1" />
+                  ) : (
+                    <button
+                      onClick={() => setVideoLoaded(true)}
+                      className="absolute inset-0 w-full h-full cursor-pointer group"
+                      aria-label="Play video testimonial"
+                    >
+                      <img
+                        src="https://img.youtube.com/vi/6jPG8bFetCE/hqdefault.jpg"
+                        alt="Video testimonial thumbnail"
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-foreground/30 flex items-center justify-center group-hover:bg-foreground/40 transition-colors">
+                        <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                          <Play className="w-7 h-7 text-accent-foreground ml-1" />
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Written Testimonials */}
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {testimonials.map((t, i) => (
-            <Card
-              key={i}
-              className="border-2 hover:border-accent/30 hover:shadow-lg transition-all"
-            >
-              <CardContent className="pt-6 flex flex-col h-full">
-                <Quote className="w-8 h-8 text-accent/30 mb-4 flex-shrink-0" />
-                <p className="text-muted-foreground italic leading-relaxed flex-1 mb-6">
-                  "{t.quote}"
-                </p>
-                <div className="border-t pt-4">
-                  <p className="font-bold">{t.name}</p>
-                  <p className="text-sm text-muted-foreground">{t.title}</p>
-                  <p className="text-xs text-accent font-medium mt-1">{t.context}</p>
+                    </button>
+                  )}
                 </div>
               </CardContent>
             </Card>
+          </motion.div>
+
+          {/* Featured large quote */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="flex flex-col justify-center"
+          >
+            <Quote className="w-12 h-12 text-accent/20 mb-6" />
+            <blockquote className="font-heading text-2xl md:text-3xl font-bold leading-snug mb-8 text-foreground/90">
+              "{testimonials[0].quote}"
+            </blockquote>
+            <div>
+              <p className="font-bold text-lg">{testimonials[0].name}</p>
+              <p className="text-muted-foreground">{testimonials[0].title}</p>
+              <p className="text-sm text-accent font-medium mt-1">{testimonials[0].context}</p>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Remaining testimonials — offset masonry-style */}
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {testimonials.slice(1).map((t, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: i * 0.08 }}
+              className={i % 2 === 1 ? "lg:mt-8" : ""}
+            >
+              <Card className="border border-border/50 hover:border-accent/30 hover:shadow-md transition-all duration-300 h-full bg-card/80 backdrop-blur-sm">
+                <CardContent className="pt-6 flex flex-col h-full">
+                  <div className="w-8 h-0.5 bg-accent mb-4" />
+                  <p className="text-muted-foreground italic leading-relaxed flex-1 mb-6 font-body text-sm">
+                    "{t.quote}"
+                  </p>
+                  <div className="border-t border-border/50 pt-4">
+                    <p className="font-bold text-sm">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.title}</p>
+                    <p className="text-xs text-accent font-medium mt-1">{t.context}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
         </div>
       </div>
