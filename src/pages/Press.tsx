@@ -111,6 +111,14 @@ const MEDIA_CATEGORIES = {
         type: "Speaker Profile",
         url: "https://gcplearning.com/control/speakerprofile?speaker_id=62344",
       },
+      {
+        icon: Award,
+        outlet: "WealthFit",
+        title: "Expert Profile — Lyman Montgomery",
+        description: "Featured expert on WealthFit's platform, sharing insights on entrepreneurship, personal development, and building a focused-driven lifestyle.",
+        type: "Expert Profile",
+        url: "https://wealthfit.com/expert/lyman-montgomery/",
+      },
     ],
   },
   medium: {
