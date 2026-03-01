@@ -41,9 +41,11 @@ const Hero = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] font-bold leading-[1.1] text-[hsl(35,30%,95%)]"
+            className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] font-black leading-[1.05] text-[hsl(35,30%,95%)]"
           >
-            Clarity for your calling, your agency, and your influence
+            Lead with <span className="text-gradient">Clarity.</span>
+            <br />
+            Lead with <span className="text-gradient">Impact.</span>
           </motion.h1>
 
           <motion.p
