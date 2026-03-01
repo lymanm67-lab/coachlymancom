@@ -33,61 +33,61 @@ const Header = () => {
                 <Menu className="w-6 h-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[350px] p-0">
+            <SheetContent side="right" className="w-[300px] sm:w-[350px] p-0 transition-transform duration-300 ease-out">
               <div className="flex flex-col h-full">
                 <div className="flex items-center justify-between p-4 border-b border-border">
                   <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" />
                 </div>
                 
-                <nav className="flex-1 p-4 overflow-y-auto">
+                <nav className="flex-1 p-4 overflow-y-auto" aria-label="Mobile navigation">
                   <ul className="space-y-1">
-                    <li>
-                      <Link to="/" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '0ms' }}>
+                      <Link to="/" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         Home
                       </Link>
                     </li>
-                    <li>
-                      <Link to="/sacred-greeks" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '30ms' }}>
+                      <Link to="/sacred-greeks" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         Sacred Greeks
                       </Link>
                     </li>
-                    <li>
-                      <Link to="/focused-driven-compliance" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '60ms' }}>
+                      <Link to="/focused-driven-compliance" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         FocusOS and Compliance
                       </Link>
                     </li>
-                    <li>
-                      <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '90ms' }}>
+                      <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         Coaching
                       </a>
                     </li>
-                    <li>
-                      <Link to="/faqs" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '120ms' }}>
+                      <Link to="/faqs" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         FAQs
                       </Link>
                     </li>
-                    <li>
-                      <Link to="/quizzes" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '150ms' }}>
+                      <Link to="/quizzes" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         Quizzes
                       </Link>
                     </li>
-                    <li>
-                      <a href="#training" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '180ms' }}>
+                      <a href="#training" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         Speaking and Media
                       </a>
                     </li>
-                    <li>
-                      <Link to="/#about" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all font-medium">
+                    <li className="animate-fade-in" style={{ animationDelay: '210ms' }}>
+                      <Link to="/#about" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         About Dr. Lyman
                       </Link>
                     </li>
-                    <li>
-                      <Link to="/blog" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all text-sm pl-8">
+                    <li className="animate-fade-in" style={{ animationDelay: '240ms' }}>
+                      <Link to="/blog" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
                         Blog
                       </Link>
                     </li>
-                    <li>
-                      <Link to="/sacred-not-sinful" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all text-sm pl-8">
+                    <li className="animate-fade-in" style={{ animationDelay: '270ms' }}>
+                      <Link to="/sacred-not-sinful" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground/70 hover:bg-muted transition-all duration-200 text-sm pl-8 active:scale-[0.98]">
                         Books
                       </Link>
                     </li>

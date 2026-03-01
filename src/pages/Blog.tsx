@@ -2,16 +2,12 @@ import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, ArrowRight, Loader2, Search, Rss } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Input } from "@/components/ui/input";
-
-const categories = ["All", "Focus & Productivity", "Sacred Greeks", "Compliance", "Personal Growth", "Leadership", "Faith & Identity"];
+import BlogPostCard from "@/components/blog/BlogPostCard";
+import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
 
 const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -47,11 +43,6 @@ const Blog = () => {
     return result;
   }, [posts, selectedCategory, searchQuery]);
 
-  const estimateReadTime = (content: string) => {
-    const words = content.split(/\s+/).length;
-    return `${Math.max(1, Math.ceil(words / 200))} min read`;
-  };
-
   return (
     <div className="min-h-screen">
       <Helmet>
@@ -84,45 +75,12 @@ const Blog = () => {
         </div>
       </section>
 
-      {/* Category Filter */}
-      <section className="py-8 border-b border-border">
-        <div className="container mx-auto px-4">
-          <div className="max-w-xl mx-auto mb-4 relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Search articles..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <div className="flex flex-wrap gap-2 justify-center items-center">
-            {categories.map((category) => (
-              <Button 
-                key={category} 
-                variant={category === selectedCategory ? "default" : "outline"}
-                size="sm"
-                className={category === selectedCategory ? "bg-accent hover:bg-accent/90" : ""}
-                onClick={() => setSelectedCategory(category)}
-              >
-                {category}
-              </Button>
-            ))}
-            <a
-              href={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-2"
-              title="RSS Feed"
-            >
-              <Button variant="ghost" size="sm">
-                <Rss className="w-4 h-4 text-accent" />
-              </Button>
-            </a>
-          </div>
-        </div>
-      </section>
+      <BlogCategoryFilter
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
 
       {/* Blog Posts Grid */}
       <section className="py-16">
@@ -138,48 +96,7 @@ const Blog = () => {
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
               {filteredPosts.map((post: any) => (
-                <Link key={post.id} to={`/blog/${post.slug}`}>
-                  <Card className="group overflow-hidden border-2 hover:border-accent/30 transition-all hover:shadow-[var(--shadow-elegant)] h-full">
-                    {post.image_url && (
-                      <div className="aspect-video overflow-hidden">
-                        <img 
-                          src={post.image_url} 
-                          alt={post.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
-                        />
-                      </div>
-                    )}
-                    <CardHeader>
-                      <Badge variant="secondary" className="w-fit mb-2">
-                        {post.category}
-                      </Badge>
-                      <CardTitle className="text-xl group-hover:text-accent transition-colors line-clamp-2">
-                        {post.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <CardDescription className="line-clamp-3">
-                        {post.excerpt}
-                      </CardDescription>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          {post.published_at
-                            ? new Date(post.published_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
-                            : ""}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-4 h-4" />
-                          {estimateReadTime(post.content)}
-                        </span>
-                      </div>
-                      <Button variant="link" className="px-0 text-accent hover:text-accent/80">
-                        Read More <ArrowRight className="w-4 h-4 ml-1" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </Link>
+                <BlogPostCard key={post.id} post={post} />
               ))}
             </div>
           )}
@@ -200,7 +117,7 @@ const Blog = () => {
                 placeholder="Enter your email"
                 className="flex-1 px-4 py-2 rounded-lg border border-border bg-background"
               />
-              <Button className="bg-accent hover:bg-accent/90 text-white">
+              <Button className="bg-accent hover:bg-accent/90 text-white transition-all duration-200 hover:scale-105">
                 Subscribe
               </Button>
             </div>

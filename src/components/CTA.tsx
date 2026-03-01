@@ -21,19 +21,19 @@ const CTA = () => {
             <Link to="/sacred-greeks">
               <Button 
                 size="lg"
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-xl hover:shadow-2xl transition-all font-semibold px-8"
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-xl hover:shadow-2xl transition-all duration-300 font-semibold px-8 hover:scale-105 group"
               >
                 I need identity and faith clarity
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-2 w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </Link>
             <Link to="/focused-driven-compliance">
               <Button 
                 size="lg"
-                className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-xl hover:shadow-2xl transition-all font-semibold px-8"
+                className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-xl hover:shadow-2xl transition-all duration-300 font-semibold px-8 hover:scale-105 group"
               >
                 I need systems and compliance support
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-2 w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </Link>
           </div>
