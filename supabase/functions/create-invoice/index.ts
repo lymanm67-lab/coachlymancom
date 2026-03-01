@@ -66,10 +66,11 @@ serve(async (req) => {
     });
 
     // Create and send invoice
+    const daysUntilDue = due_days || 30;
     const invoice = await stripe.invoices.create({
       customer: customerId,
-      collection_method: "send_invoice",
-      days_until_due: due_days || 30,
+      collection_method: daysUntilDue === 0 ? "charge_automatically" : "send_invoice",
+      ...(daysUntilDue > 0 ? { days_until_due: daysUntilDue } : {}),
       auto_advance: true,
     });
 
