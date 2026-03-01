@@ -297,26 +297,52 @@ const Press = () => {
   return (
     <>
       <Helmet>
-        <title>Press & Media | Dr. Lyman Montgomery</title>
-        <meta name="description" content="Media appearances, interviews, podcasts, and press coverage featuring Dr. Lyman Montgomery. Explore articles, speaking profiles, and published works." />
-        <link rel="canonical" href="https://coachlyman.com/press" />
-        <meta property="og:title" content="Press & Media | Dr. Lyman Montgomery" />
-        <meta property="og:description" content="Explore media appearances, interviews, podcasts, and press coverage featuring Dr. Lyman Montgomery." />
-        <meta property="og:url" content="https://coachlyman.com/press" />
+        <title>Press & Media | Dr. Lyman Montgomery — Interviews, Podcasts, Articles</title>
+        <meta name="description" content="Explore Dr. Lyman Montgomery's media features: interviews in Resolute Magazine, podcast appearances, Medium articles on faith & Greek life, compliance leadership, and published books." />
+        <meta name="keywords" content="Dr. Lyman Montgomery, press, media, interviews, podcasts, Sacred Greeks, BGLO, Black Greek letter organizations, faith and fraternity, compliance, leadership coaching, Medium articles" />
+        <link rel="canonical" href="https://www.coachlyman.com/press" />
+        <meta property="og:title" content="Press & Media | Dr. Lyman Montgomery — Interviews, Podcasts & Articles" />
+        <meta property="og:description" content="Media appearances, interviews, podcasts, and published articles by Dr. Lyman Montgomery on faith-driven leadership, Greek life, and compliance." />
+        <meta property="og:url" content="https://www.coachlyman.com/press" />
         <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Press & Media | Dr. Lyman Montgomery" />
+        <meta name="twitter:description" content="Interviews, podcasts, Medium articles, and published works by Dr. Lyman Montgomery." />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             name: "Press & Media — Dr. Lyman Montgomery",
-            description: "A comprehensive collection of media appearances, interviews, podcasts, and press coverage featuring Dr. Lyman Montgomery.",
-            url: "https://coachlyman.com/press",
+            description: "A comprehensive collection of media appearances, interviews, podcasts, Medium articles, and press coverage featuring Dr. Lyman Montgomery.",
+            url: "https://www.coachlyman.com/press",
             mainEntity: {
               "@type": "Person",
-              name: "Dr. Lyman A. Montgomery",
-              jobTitle: "Leadership Coach and Compliance Consultant",
-              url: "https://coachlyman.com",
+              name: "Dr. Lyman A. Montgomery III",
+              jobTitle: "Leadership Coach, Author, and Compliance Consultant",
+              url: "https://www.coachlyman.com",
+              sameAs: [
+                "https://medium.com/@Lymanmontgomery",
+                "https://www.linkedin.com/in/coachlyman",
+                "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443",
+                "https://www.sacredgreekslife.com",
+                "https://www.focusosapp.com",
+                "https://www.imdb.com/name/nm16698372/",
+                "https://greekuniversity.org/lyman/",
+                "https://wealthfit.com/expert/lyman-montgomery/",
+                "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
+                "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members"
+              ],
             },
+            hasPart: [
+              ...Object.values(MEDIA_CATEGORIES).flatMap(cat =>
+                cat.items.map(item => ({
+                  "@type": item.type === "Podcast" || item.type === "Podcast (Host)" ? "PodcastEpisode" : item.type === "Book" ? "Book" : "Article",
+                  name: item.title,
+                  url: item.url,
+                  publisher: { "@type": "Organization", name: item.outlet },
+                }))
+              ),
+            ],
           })}
         </script>
       </Helmet>
