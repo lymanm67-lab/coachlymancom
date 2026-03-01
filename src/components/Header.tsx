@@ -57,7 +57,7 @@ const Header = () => {
                       </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '90ms' }}>
-                      <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
+                      <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
                         Coaching
                       </a>
                     </li>

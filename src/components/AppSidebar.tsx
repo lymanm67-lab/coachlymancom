@@ -40,7 +40,7 @@ const resourceNav = [
 ];
 
 const externalNav = [
-  { title: "Coaching", url: "https://www.focuseddriven.com", icon: Users },
+  { title: "Coaching", url: "https://www.focusosapp.com", icon: Users },
 ];
 
 const adminNav = [

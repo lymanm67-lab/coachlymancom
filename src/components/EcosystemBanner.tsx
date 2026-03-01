@@ -15,7 +15,7 @@ const pages = {
   coaching: {
     label: "Focused Driven Coaching",
     description: "Personal Clarity and Leadership Alignment",
-    link: "https://www.focuseddriven.com",
+    link: "https://www.focusosapp.com",
     external: true,
   },
   compliance: {
