@@ -1,0 +1,1 @@
+DROP POLICY "Deny public access to clients" ON public.clients;
