@@ -1,0 +1,1 @@
+UPDATE blog_posts SET image_url = 'https://images.unsplash.com/photo-1507925921958-8a62f3d1a50d?w=800&auto=format&fit=crop&q=60' WHERE id = '9778c6f3-50b0-44be-ab68-1d3e4877ce99';
