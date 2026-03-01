@@ -2,6 +2,8 @@ import { Award, BookOpen, Shield, Users, CheckCircle, Globe, ExternalLink, Newsp
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import MagneticButton from "@/components/MagneticButton";
+import StaggerChildren, { staggerItemVariants } from "@/components/StaggerChildren";
 
 const credentials = [
   { icon: Award, text: "PhD in Human Resources" },
@@ -29,7 +31,6 @@ const About = () => {
     <section id="about" className="py-28 bg-background relative overflow-hidden section-glow">
       <div className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
-          {/* Offset grid — image left, content right */}
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Sticky image column */}
             <motion.div
@@ -40,7 +41,9 @@ const About = () => {
             >
               <div className="relative">
                 <div className="absolute -inset-4 bg-gradient-to-br from-accent/15 to-secondary/10 rounded-3xl blur-2xl" />
-                <img
+                <motion.img
+                  whileHover={{ scale: 1.02 }}
+                  transition={{ type: "spring", stiffness: 200 }}
                   src={drLymanHeadshot}
                   alt="Dr. Lyman A. Montgomery"
                   className="relative w-full rounded-2xl shadow-xl object-cover border border-accent/10"
@@ -48,17 +51,22 @@ const About = () => {
                 />
               </div>
               {/* Credential chips */}
-              <div className="flex flex-wrap gap-2 mt-6">
+              <StaggerChildren className="flex flex-wrap gap-2 mt-6" staggerDelay={0.06}>
                 {credentials.map((cred, index) => {
                   const Icon = cred.icon;
                   return (
-                    <div key={index} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warm-100 border border-border text-xs font-medium">
+                    <motion.div
+                      key={index}
+                      variants={staggerItemVariants}
+                      whileHover={{ scale: 1.08, y: -2 }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warm-100 border border-border text-xs font-medium cursor-default"
+                    >
                       <Icon className="w-3.5 h-3.5 text-accent" />
                       {cred.text}
-                    </div>
+                    </motion.div>
                   );
                 })}
-              </div>
+              </StaggerChildren>
             </motion.div>
 
             {/* Content column */}
@@ -91,10 +99,17 @@ const About = () => {
                 <h4 className="font-heading text-lg mb-5">Why leaders trust Dr. Lyman</h4>
                 <ul className="space-y-4">
                   {highlights.map((point, index) => (
-                    <li key={index} className="flex items-start gap-3">
+                    <motion.li
+                      key={index}
+                      initial={{ opacity: 0, x: -15 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.15 + index * 0.08 }}
+                      className="flex items-start gap-3"
+                    >
                       <CheckCircle className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
                       <span className="text-foreground/90">{point}</span>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </motion.div>
@@ -105,6 +120,7 @@ const About = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
+                whileHover={{ x: 4, transition: { type: "spring", stiffness: 300 } }}
                 href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -124,13 +140,15 @@ const About = () => {
                 </div>
               </motion.a>
 
-              <Button
-                onClick={openCalendly}
-                size="lg"
-                className="btn-premium font-semibold text-base px-8"
-              >
-                Schedule a conversation with Dr. Lyman
-              </Button>
+              <MagneticButton className="inline-block">
+                <Button
+                  onClick={openCalendly}
+                  size="lg"
+                  className="btn-premium font-semibold text-base px-8"
+                >
+                  Schedule a conversation with Dr. Lyman
+                </Button>
+              </MagneticButton>
             </div>
           </div>
         </div>
