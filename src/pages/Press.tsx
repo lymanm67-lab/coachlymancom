@@ -40,6 +40,14 @@ const MEDIA_CATEGORIES = {
         type: "Article",
         url: "https://www.noomii.com/articles/7224-6-ways-to-focus-your-mind-at-work",
       },
+      {
+        icon: Newspaper,
+        outlet: "Vocal Media",
+        title: "Why We Should Be Thankful as Black Greek Members",
+        description: "A reflective piece on gratitude, legacy, and the enduring value of Black Greek-letter organization membership.",
+        type: "Article",
+        url: "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members",
+      },
     ],
   },
   podcasts: {
