@@ -111,7 +111,7 @@ const MEDIA_CATEGORIES = {
       {
         icon: BookOpen,
         outlet: "Amazon",
-        title: "Sacred, Not Sinful: Why Your Greek Letters and Your Faith Can Coexist",
+        title: "Sacred, Not Sinful: A Biblical Response to the Black Greek Letter Organizations Debate (2025)",
         description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
         type: "Book",
         url: "https://www.amazon.com/dp/B0DRX93G6Y",
