@@ -5,7 +5,7 @@ import {
   Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar,
   Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target,
   Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt, LogOut,
-  Newspaper, Globe, PenLine, Sparkles, GraduationCap,
+  Newspaper, Globe, PenLine, Sparkles, GraduationCap, Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo.png";
@@ -117,12 +117,17 @@ export function AppSidebar() {
 
   const renderNavItem = (item: { title: string; url: string; icon: any; external?: boolean }) => (
     <SidebarMenuItem key={item.title}>
-      <SidebarMenuButton asChild isActive={!item.external && isActive(item.url)} tooltip={item.title}>
+      <SidebarMenuButton
+        asChild
+        isActive={!item.external && isActive(item.url)}
+        tooltip={item.title}
+        className={`transition-all duration-200 ${!item.external && isActive(item.url) ? '!bg-primary/15 !text-primary font-semibold border-l-2 border-primary' : 'hover:!bg-primary/5'}`}
+      >
         {item.external ? (
           <a href={item.url} target="_blank" rel="noopener noreferrer">
             <item.icon className="shrink-0" />
             <span>{item.title}</span>
-            <ExternalLink className="ml-auto h-3 w-3 opacity-50 shrink-0" />
+            <ExternalLink className="ml-auto h-3 w-3 opacity-40 shrink-0" />
           </a>
         ) : (
           <Link to={item.url}>
@@ -135,8 +140,8 @@ export function AppSidebar() {
   );
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border" aria-label="Main navigation">
-      <SidebarHeader className="p-4">
+    <Sidebar collapsible="icon" className="border-r border-border bg-card" aria-label="Main navigation">
+      <SidebarHeader className="p-4 border-b border-border">
         <Link to="/" className="flex items-center gap-2">
           <img src={logo} alt="CoachLyman.com" className="h-10 w-auto group-data-[collapsible=icon]:h-7" />
         </Link>
@@ -145,7 +150,7 @@ export function AppSidebar() {
       <SidebarContent>
         {/* Explore */}
         <SidebarGroup>
-          <SidebarGroupLabel>Explore</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-xs font-bold uppercase tracking-[0.15em] text-primary/70">Explore</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -155,7 +160,7 @@ export function AppSidebar() {
 
         {/* Ecosystem */}
         <SidebarGroup>
-          <SidebarGroupLabel>Ecosystem</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-xs font-bold uppercase tracking-[0.15em] text-primary/70">Ecosystem</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{ecosystemNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -165,7 +170,7 @@ export function AppSidebar() {
 
         {/* Apps */}
         <SidebarGroup>
-          <SidebarGroupLabel>Apps</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-xs font-bold uppercase tracking-[0.15em] text-primary/70">Apps</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -175,7 +180,7 @@ export function AppSidebar() {
 
         {/* Quick Links */}
         <SidebarGroup>
-          <SidebarGroupLabel>Quick Links</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-xs font-bold uppercase tracking-[0.15em] text-primary/70">Quick Links</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{quickLinksNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -186,7 +191,7 @@ export function AppSidebar() {
           <>
             <SidebarSeparator />
             <SidebarGroup>
-              <SidebarGroupLabel>Admin</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-xs font-bold uppercase tracking-[0.15em] text-secondary/70">Admin</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>{adminNav.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
@@ -195,13 +200,18 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-4 border-t border-border">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="Book a Clarity Call">
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="!bg-secondary !text-secondary-foreground hover:!bg-secondary/90">
-                <Calendar className="shrink-0" />
-                <span className="font-semibold">Book a Clarity Call</span>
+              <a
+                href="https://calendly.com/coachlyman"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="!bg-gradient-to-r !from-primary !to-secondary !text-primary-foreground hover:!shadow-[var(--shadow-glow)] transition-all"
+              >
+                <Zap className="shrink-0" />
+                <span className="font-bold">Book a Clarity Call</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -215,9 +225,9 @@ export function AppSidebar() {
           )}
         </SidebarMenu>
 
-        <div className="flex items-center justify-center gap-3 mt-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2">
+        <div className="flex items-center justify-center gap-3 mt-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2">
           {socialLinks.map((link) => (
-            <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="text-sidebar-foreground/60 hover:text-accent transition-colors" title={link.label}>
+            <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors" title={link.label}>
               {link.customIcon ? (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />

@@ -27,12 +27,12 @@ const BlogPostCard = ({ post }: BlogPostCardProps) => {
   return (
     <Link to={`/blog/${post.slug}`}>
       <motion.div
-        whileHover={{ y: -6, boxShadow: "0 25px 50px -12px rgba(0,0,0,0.15)" }}
+        whileHover={{ y: -6 }}
         whileTap={{ scale: 0.98 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
         className="h-full"
       >
-        <Card className="group overflow-hidden border-2 hover:border-accent/30 transition-colors duration-300 h-full">
+        <Card className="group overflow-hidden border-2 border-border hover:border-primary/40 transition-all duration-300 h-full hover:shadow-[var(--shadow-elegant)]">
           {post.image_url && (
             <div className="aspect-video overflow-hidden">
               <motion.img
@@ -46,15 +46,15 @@ const BlogPostCard = ({ post }: BlogPostCardProps) => {
             </div>
           )}
           <CardHeader>
-            <Badge variant="secondary" className="w-fit mb-2">
+            <Badge className="w-fit mb-2 bg-primary/10 text-primary border-primary/20 font-semibold">
               {post.category}
             </Badge>
-            <CardTitle className="text-xl group-hover:text-accent transition-colors duration-200 line-clamp-2">
+            <CardTitle className="text-xl group-hover:text-primary transition-colors duration-200 line-clamp-2">
               {post.title}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <CardDescription className="line-clamp-3">
+            <CardDescription className="line-clamp-3 leading-relaxed">
               {post.excerpt}
             </CardDescription>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -73,7 +73,7 @@ const BlogPostCard = ({ post }: BlogPostCardProps) => {
                 {estimateReadTime(post.content)}
               </span>
             </div>
-            <Button variant="link" className="px-0 text-accent hover:text-accent/80 group/btn">
+            <Button variant="link" className="px-0 text-secondary hover:text-secondary/80 font-semibold group/btn">
               Read More <ArrowRight className="w-4 h-4 ml-1 transition-transform duration-200 group-hover/btn:translate-x-1" />
             </Button>
           </CardContent>
