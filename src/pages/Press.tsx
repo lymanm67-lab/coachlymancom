@@ -48,6 +48,62 @@ const MEDIA_CATEGORIES = {
         type: "Article",
         url: "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members",
       },
+      {
+        icon: Newspaper,
+        outlet: "Time Business News",
+        title: "From Crisis to Clarity: Dr. Lyman Montgomery's Blueprint for Scaling DODD Agencies",
+        description: "An in-depth feature on Dr. Montgomery's strategic blueprint for scaling Ohio DODD agencies from crisis management to sustainable clarity and growth.",
+        type: "Article",
+        url: "https://timebusinessnews.com/from-crisis-to-clarity-dr-lyman-montgomerys-blueprint-for-scaling-dodd-agencies/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Influencer Daily",
+        title: "Navigating the Compliance Maze: How Dr. Lyman Montgomery and FDCA Empower DODD Agencies to Thrive",
+        description: "Coverage of how Dr. Montgomery and Focused-Driven Compliance & Assurance help DODD agencies navigate complex regulatory landscapes and achieve operational excellence.",
+        type: "Article",
+        url: "https://influencerdaily.com/navigating-the-compliance-maze-how-dr-lyman-montgomery-and-fdca-empower-dodd-agencies-to-thrive/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "USA News",
+        title: "From Compliance to Clarity: Strategies for Scaling with Purpose and Precision",
+        description: "National coverage of Dr. Montgomery's compliance-to-clarity methodology for scaling organizations with purpose-driven precision.",
+        type: "Article",
+        url: "https://usanews.com/newsroom/From_Compliance_To_Clarity_Strategies_For_Scaling_With_Purpose_And_Precision",
+      },
+      {
+        icon: Newspaper,
+        outlet: "The Insider Weekly",
+        title: "Faith-Based Approach to Clarity and Purpose Transforms Lives of High Achievers",
+        description: "A feature on how Dr. Montgomery's faith-based coaching approach helps high-achieving professionals find clarity, purpose, and sustainable success.",
+        type: "Article",
+        url: "https://theinsiderweekly.com/faith-based-approach-to-clarity-and-purpose-transforms-lives-of-high-achievers/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "The NY Telegraph",
+        title: "Finding Clarity in Chaos: How One Coach Helps High Achievers Reclaim Purpose",
+        description: "An editorial profile on Dr. Montgomery's coaching methodology for helping high achievers cut through chaos and reclaim their sense of purpose.",
+        type: "Article",
+        url: "https://thenytelegraph.com/finding-clarity-in-chaos-how-one-coach-helps-high-achievers-reclaim-purpose/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "TechBullion",
+        title: "How to Pass a DODD Site Visit Audit: A Step-by-Step Compliance Guide for Ohio Providers",
+        description: "A comprehensive compliance guide authored by Dr. Montgomery, providing Ohio DODD providers with actionable steps to pass site visit audits with confidence.",
+        type: "Article",
+        url: "https://techbullion.com/how-to-pass-a-dodd-site-visit-audit-a-step-by-step-compliance-guide-for-ohio-providers/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Presentainer Magazine",
+        title: "Featured in Presentainer — Public Speaking & Presentation Excellence",
+        description: "Dr. Montgomery featured in Presentainer magazine for his expertise in public speaking, leadership communication, and presentation mastery.",
+        type: "Magazine Feature",
+        url: "https://heyzine.com/flip-book/c989238e72.html#page/18",
+      },
     ],
   },
   podcasts: {
@@ -299,7 +355,7 @@ const Press = () => {
       <Helmet>
         <title>Press & Media | Dr. Lyman Montgomery — Interviews, Podcasts, Articles</title>
         <meta name="description" content="Explore Dr. Lyman Montgomery's media features: interviews in Resolute Magazine, podcast appearances, Medium articles on faith & Greek life, compliance leadership, and published books." />
-        <meta name="keywords" content="Dr. Lyman Montgomery, press, media, interviews, podcasts, Sacred Greeks, BGLO, Black Greek letter organizations, faith and fraternity, compliance, leadership coaching, Medium articles" />
+        <meta name="keywords" content="Dr. Lyman Montgomery, press, media, interviews, podcasts, Sacred Greeks, BGLO, Black Greek letter organizations, faith and fraternity, compliance, leadership coaching, Medium articles, DODD compliance, Ohio DODD, FDCA, Focused-Driven Compliance, TechBullion, Time Business News" />
         <link rel="canonical" href="https://www.coachlyman.com/press" />
         <meta property="og:title" content="Press & Media | Dr. Lyman Montgomery — Interviews, Podcasts & Articles" />
         <meta property="og:description" content="Media appearances, interviews, podcasts, and published articles by Dr. Lyman Montgomery on faith-driven leadership, Greek life, and compliance." />
@@ -330,7 +386,13 @@ const Press = () => {
                 "https://greekuniversity.org/lyman/",
                 "https://wealthfit.com/expert/lyman-montgomery/",
                 "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
-                "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members"
+                "https://vocal.media/humans/why-we-should-be-thankful-as-black-greek-members",
+                "https://timebusinessnews.com/from-crisis-to-clarity-dr-lyman-montgomerys-blueprint-for-scaling-dodd-agencies/",
+                "https://influencerdaily.com/navigating-the-compliance-maze-how-dr-lyman-montgomery-and-fdca-empower-dodd-agencies-to-thrive/",
+                "https://usanews.com/newsroom/From_Compliance_To_Clarity_Strategies_For_Scaling_With_Purpose_And_Precision",
+                "https://theinsiderweekly.com/faith-based-approach-to-clarity-and-purpose-transforms-lives-of-high-achievers/",
+                "https://thenytelegraph.com/finding-clarity-in-chaos-how-one-coach-helps-high-achievers-reclaim-purpose/",
+                "https://techbullion.com/how-to-pass-a-dodd-site-visit-audit-a-step-by-step-compliance-guide-for-ohio-providers/"
               ],
             },
             hasPart: [
