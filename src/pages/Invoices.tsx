@@ -459,7 +459,7 @@ const Invoices = () => {
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <span className="text-lg font-bold">
-                        ${(inv.amount_due / 100).toFixed(2)}
+                        ${(Math.max(inv.amount_due, inv.amount_paid) / 100).toFixed(2)}
                       </span>
                       {inv.hosted_invoice_url && (
                         <Button size="sm" variant="outline" onClick={() => window.open(inv.hosted_invoice_url!, "_blank")}>
