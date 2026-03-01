@@ -57,6 +57,13 @@ const MEDIA_APPEARANCES = [
     type: "Speaker Profile",
     url: "https://gcplearning.com/control/speakerprofile?speaker_id=62344",
   },
+  {
+    icon: Mic,
+    outlet: "Refine & Shine Podcast",
+    title: "The 5S Framework Nobody Tells You About — Until Now",
+    type: "Podcast",
+    url: "https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now",
+  },
 ];
 
 const PressMedia = () => (

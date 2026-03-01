@@ -108,6 +108,11 @@ const Footer = () => {
                   IMDB
                 </a>
               </li>
+              <li>
+                <a href="https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  Refine & Shine Podcast
+                </a>
+              </li>
             </ul>
           </div>
           
