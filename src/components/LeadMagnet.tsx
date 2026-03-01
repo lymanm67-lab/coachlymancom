@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Download, CheckCircle, ArrowRight } from "lucide-react";
+import bookCover from "@/assets/sacred-not-sinful-book.jpg";
 
 const GUIDE_URL = "/free-guide";
 
@@ -26,7 +27,6 @@ const LeadMagnet = () => {
 
       if (error) {
         if (error.code === "23505") {
-          // Duplicate email — still show success
           setIsSuccess(true);
         } else {
           throw error;
@@ -58,10 +58,23 @@ const LeadMagnet = () => {
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-secondary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left: Value Proposition */}
-            <div className="space-y-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            {/* Left: Book/Guide Image */}
+            <div className="lg:col-span-3 hidden lg:flex justify-center">
+              <div className="relative">
+                <div className="absolute -inset-3 bg-gradient-to-br from-accent/30 to-secondary/20 rounded-2xl blur-xl" />
+                <img
+                  src={bookCover}
+                  alt="The Focused Leader's Starter Guide"
+                  className="relative w-48 rounded-lg shadow-2xl border-2 border-accent/20 transform -rotate-3 hover:rotate-0 transition-transform duration-500"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+
+            {/* Middle: Value Proposition */}
+            <div className="lg:col-span-4 space-y-6">
               <div className="inline-flex items-center gap-2 bg-accent/10 text-accent font-semibold px-4 py-2 rounded-full text-sm">
                 <Download className="w-4 h-4" />
                 Free Resource
@@ -88,7 +101,7 @@ const LeadMagnet = () => {
             </div>
 
             {/* Right: Signup Form */}
-            <div className="bg-card border-2 border-accent/20 rounded-2xl p-8 shadow-lg">
+            <div className="lg:col-span-5 bg-card border-2 border-accent/20 rounded-2xl p-8 shadow-lg">
               {isSuccess ? (
                 <div className="text-center space-y-4 py-6">
                   <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto">
