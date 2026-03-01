@@ -11,8 +11,10 @@ const Hero = () => {
           src={heroImage} 
           alt="Dr. Lyman Montgomery helping leaders achieve clarity" 
           className="w-full h-full object-cover"
+          loading="eager"
+          fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-foreground/95 via-foreground/75 to-foreground/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-foreground/95 via-foreground/80 to-foreground/50" />
       </div>
       
       <div className="container mx-auto px-4 py-20 relative z-10">

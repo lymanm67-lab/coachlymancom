@@ -44,6 +44,7 @@ const About = () => {
                   src={drLymanHeadshot}
                   alt="Dr. Lyman A. Montgomery"
                   className="w-full h-auto object-cover"
+                  loading="lazy"
                 />
               </div>
               <h3 className="font-heading text-2xl md:text-3xl font-bold">

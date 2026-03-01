@@ -123,7 +123,7 @@ export function AppSidebar() {
   const isActive = (path: string) => currentPath === path || (path !== "/" && currentPath.startsWith(path));
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border" aria-label="Main navigation">
       <SidebarHeader className="p-4">
         <Link to="/" className="flex items-center gap-2">
           <img src={logo} alt="CoachLyman.com" className="h-10 w-auto group-data-[collapsible=icon]:h-7" />
