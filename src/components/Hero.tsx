@@ -38,7 +38,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 glass-subtle rounded-full px-5 py-2 text-sm font-medium text-primary-foreground/80"
+            className="inline-flex items-center gap-2 bg-[hsl(220,15%,8%/0.85)] backdrop-blur-md border border-primary-foreground/15 rounded-full px-5 py-2 text-sm font-medium text-primary-foreground"
           >
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
             The Focused Driven Leadership Ecosystem
@@ -111,7 +111,7 @@ const Hero = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="flex flex-wrap gap-x-8 gap-y-2 pt-6 text-sm text-primary-foreground/50 font-medium"
+            className="flex flex-wrap gap-x-8 gap-y-2 pt-6 text-sm text-primary-foreground font-medium"
           >
             {["20+ Years Experience", "Published Author", "PhD Leadership"].map((item) => (
               <span key={item} className="flex items-center gap-2">
