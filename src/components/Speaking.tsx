@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Flame, Users, Heart, ExternalLink } from "lucide-react";
+import speakingImg from "@/assets/speaking-workshop.jpg";
 
 const workshops = [
   {
@@ -39,13 +40,24 @@ const Speaking = () => {
   return (
     <section id="training" className="py-24 bg-muted/30">
       <div className="container mx-auto px-4">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4">
-            Speaking & Workshops
-          </h2>
-          <p className="text-xl text-muted-foreground font-body">
-            Interactive sessions designed to inspire, equip, and transform your team or organization
-          </p>
+        {/* Hero banner for Speaking */}
+        <div className="relative rounded-2xl overflow-hidden mb-16 max-w-6xl mx-auto">
+          <img 
+            src={speakingImg} 
+            alt="Dr. Lyman Montgomery speaking at a leadership workshop" 
+            className="w-full h-64 md:h-80 object-cover"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-foreground/90 via-foreground/70 to-foreground/40 flex items-center">
+            <div className="px-8 md:px-12 max-w-2xl">
+              <h2 className="font-heading text-3xl md:text-5xl font-bold mb-4 text-background">
+                Speaking & Workshops
+              </h2>
+              <p className="text-lg md:text-xl text-background/80 font-body">
+                Interactive sessions designed to inspire, equip, and transform your team or organization
+              </p>
+            </div>
+          </div>
         </div>
         
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">

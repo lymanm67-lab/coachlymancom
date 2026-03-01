@@ -2,12 +2,25 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import heroBackground from "@/assets/hero-background.jpg";
 
 const MotionButton = motion.create(Button);
 
 const CTA = () => {
   return (
-    <section className="py-24 relative overflow-hidden bg-dark-section">
+    <section className="py-24 relative overflow-hidden">
+      {/* Background image */}
+      <div className="absolute inset-0">
+        <img 
+          src={heroBackground} 
+          alt="" 
+          className="w-full h-full object-cover"
+          loading="lazy"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-foreground/85" />
+      </div>
+
       <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
       
@@ -18,7 +31,7 @@ const CTA = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="font-heading text-4xl md:text-5xl font-bold text-dark-section-foreground"
+            className="font-heading text-4xl md:text-5xl font-bold text-background"
           >
             Your next step toward clarity starts here
           </motion.h2>
@@ -27,7 +40,7 @@ const CTA = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-xl text-dark-section-foreground/80 max-w-2xl mx-auto leading-relaxed font-body"
+            className="text-xl text-background/80 max-w-2xl mx-auto leading-relaxed font-body"
           >
             Whether you need to align your identity or strengthen your operations, Dr. Lyman's ecosystem has a pathway designed for you.
           </motion.p>
@@ -59,7 +72,7 @@ const CTA = () => {
             </Link>
           </div>
           
-          <p className="text-sm mt-8 text-dark-section-foreground/60 font-body">
+          <p className="text-sm mt-8 text-background/60 font-body">
             One leader. One philosophy. Two clear pathways to lasting impact.
           </p>
         </div>
