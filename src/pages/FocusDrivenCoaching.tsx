@@ -60,9 +60,9 @@ const FocusDrivenCoaching = () => {
                   Schedule Your Clarity Call
                 </Button>
               </a>
-              <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" variant="outline" className="w-full">
-                  Visit FocusedDriven.com
+                  FocusOS App
                 </Button>
               </a>
             </div>
