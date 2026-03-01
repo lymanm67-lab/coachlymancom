@@ -29,7 +29,7 @@ const BridgeStatement = () => {
             transition={{ duration: 0.6 }}
           >
             <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto mb-10" />
-            <h2 className="font-heading text-3xl md:text-5xl lg:text-6xl font-black leading-tight text-[hsl(30,15%,95%)]">
+            <h2 className="font-heading text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black leading-tight text-[hsl(30,15%,95%)]">
               Two sides of the
               <span className="text-gradient"> same mission</span>
             </h2>

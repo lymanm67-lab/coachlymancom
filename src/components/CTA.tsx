@@ -46,7 +46,7 @@ const CTA = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-heading text-4xl md:text-5xl lg:text-6xl font-black text-[hsl(30,15%,95%)]"
+            className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[hsl(30,15%,95%)]"
           >
             Your next step toward clarity
             <span className="block text-gradient">starts here</span>

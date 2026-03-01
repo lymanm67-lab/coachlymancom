@@ -93,7 +93,7 @@ const LeadMagnet = () => {
                 <Zap className="w-4 h-4" />
                 Free Resource
               </div>
-              <h2 className="text-3xl md:text-4xl font-black leading-tight text-dark-section-foreground font-heading">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black leading-tight text-dark-section-foreground font-heading">
                 The Focused Leader's
                 <span className="block text-gradient">Starter Guide</span>
               </h2>
