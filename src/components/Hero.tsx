@@ -16,8 +16,8 @@ const Hero = () => {
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,15%,8%)] via-[hsl(220,15%,12%/0.92)] to-transparent" />
-        <div className="absolute inset-0 bg-gradient-radial-glow opacity-40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(220,15%,5%)] via-[hsl(220,15%,8%/0.95)] to-[hsl(220,15%,10%/0.6)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,15%,5%/0.5)] to-transparent" />
       </div>
 
       <div className="container mx-auto px-4 py-32 relative z-10">
@@ -71,9 +71,19 @@ const Hero = () => {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-primary-foreground/25 text-primary-foreground hover:bg-primary-foreground/10 font-semibold text-base px-8 py-6 w-full sm:w-auto backdrop-blur-sm group"
+                className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 font-semibold text-base px-8 py-6 w-full sm:w-auto backdrop-blur-sm group"
               >
                 Compliance Solutions
+                <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
+              </Button>
+            </Link>
+            <Link to="/focus-driven-coaching">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-accent/40 text-primary-foreground hover:bg-accent/10 font-semibold text-base px-8 py-6 w-full sm:w-auto backdrop-blur-sm group"
+              >
+                Not Sure? Start Here
                 <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
               </Button>
             </Link>
