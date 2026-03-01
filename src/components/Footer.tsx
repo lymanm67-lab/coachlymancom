@@ -71,7 +71,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/sacred-not-sinful" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                <Link to="/books" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
                   Books
                 </Link>
               </li>

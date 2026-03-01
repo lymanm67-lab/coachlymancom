@@ -34,7 +34,7 @@ const workerNav = [
 
 const resourceNav = [
   { title: "Blog", url: "/blog", icon: Mic },
-  { title: "Books", url: "/sacred-not-sinful", icon: BookOpen },
+  { title: "Books", url: "/books", icon: BookOpen },
   { title: "Free Guide", url: "/free-guide", icon: FileText },
   { title: "Press & Media", url: "/press", icon: Newspaper },
   { title: "Pay Now", url: "/pay", icon: CreditCard },
