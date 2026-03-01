@@ -39,6 +39,7 @@ import PaymentCanceled from "./pages/PaymentCanceled";
 import Pay from "./pages/Pay";
 import Press from "./pages/Press";
 import Books from "./pages/Books";
+import Training from "./pages/Training";
 import TawkToChat from "./components/TawkToChat";
 
 const queryClient = new QueryClient();
@@ -88,6 +89,7 @@ const App = () => (
                 <Route path="/pay" element={<Pay />} />
                 <Route path="/press" element={<Press />} />
                 <Route path="/books" element={<Books />} />
+                <Route path="/training" element={<Training />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

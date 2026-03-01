@@ -5,7 +5,7 @@ import {
   Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar,
   Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target,
   Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt, LogOut,
-  Newspaper, Globe, PenLine, Sparkles,
+  Newspaper, Globe, PenLine, Sparkles, GraduationCap,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo.png";
@@ -24,6 +24,7 @@ const exploreNav = [
   { title: "Press & Media", url: "/press", icon: Newspaper },
   { title: "Medium Articles", url: "https://medium.com/@Lymanmontgomery", icon: PenLine, external: true },
   { title: "FAQs", url: "/faqs", icon: HelpCircle },
+  { title: "Training & Tools", url: "/training", icon: GraduationCap },
 ];
 
 /* ── Ecosystem: external brand backlinks + internal compliance ── */
