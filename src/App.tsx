@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
+import ErrorBoundary from "./components/ErrorBoundary";
 import AppLayout from "./components/AppLayout";
 import Index from "./pages/Index";
 import SacredNotSinful from "./pages/SacredNotSinful";
@@ -42,54 +43,56 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <HelmetProvider>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AppLayout>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/sacred-not-sinful" element={<SacredNotSinful />} />
-              <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
-              <Route path="/sacred-greeks" element={<SacredGreeks />} />
-              <Route path="/sacredgreeks-site" element={<SacredGreeksEmbed />} />
-              <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/blog/:slug" element={<BlogPost />} />
-              <Route path="/faqs" element={<FAQ />} />
-              <Route path="/quizzes" element={<Quizzes />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/terms-of-service" element={<TermsOfService />} />
-              <Route path="/free-guide" element={<FreeGuide />} />
-              <Route path="/content-admin" element={<ContentAdmin />} />
-              <Route path="/clarity-suite" element={<AIWorkers />} />
-              <Route path="/clarity-suite/:slug" element={<WorkerPage />} />
-              {/* Legacy redirects */}
-              <Route path="/ai-workers" element={<AIWorkers />} />
-              <Route path="/ai-workers/:slug" element={<WorkerPage />} />
-              <Route path="/plans" element={<PlansStreaks />} />
-              <Route path="/history" element={<WorkerHistory />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/image-generator" element={<ImageGeneratorPage />} />
-              <Route path="/video-generator" element={<VideoGeneratorPage />} />
-              <Route path="/media-gallery" element={<MediaGallery />} />
-              <Route path="/tts-demo" element={<TTSDemo />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/invoices" element={<Invoices />} />
-              <Route path="/clients" element={<Clients />} />
-              <Route path="/payment-success" element={<PaymentSuccess />} />
-              <Route path="/payment-canceled" element={<PaymentCanceled />} />
-              <Route path="/pay" element={<Pay />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </AppLayout>
-          <TawkToChat />
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AppLayout>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/sacred-not-sinful" element={<SacredNotSinful />} />
+                <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
+                <Route path="/sacred-greeks" element={<SacredGreeks />} />
+                <Route path="/sacredgreeks-site" element={<SacredGreeksEmbed />} />
+                <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
+                <Route path="/faqs" element={<FAQ />} />
+                <Route path="/quizzes" element={<Quizzes />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms-of-service" element={<TermsOfService />} />
+                <Route path="/free-guide" element={<FreeGuide />} />
+                <Route path="/content-admin" element={<ContentAdmin />} />
+                <Route path="/clarity-suite" element={<AIWorkers />} />
+                <Route path="/clarity-suite/:slug" element={<WorkerPage />} />
+                {/* Legacy redirects */}
+                <Route path="/ai-workers" element={<AIWorkers />} />
+                <Route path="/ai-workers/:slug" element={<WorkerPage />} />
+                <Route path="/plans" element={<PlansStreaks />} />
+                <Route path="/history" element={<WorkerHistory />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/image-generator" element={<ImageGeneratorPage />} />
+                <Route path="/video-generator" element={<VideoGeneratorPage />} />
+                <Route path="/media-gallery" element={<MediaGallery />} />
+                <Route path="/tts-demo" element={<TTSDemo />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/invoices" element={<Invoices />} />
+                <Route path="/clients" element={<Clients />} />
+                <Route path="/payment-success" element={<PaymentSuccess />} />
+                <Route path="/payment-canceled" element={<PaymentCanceled />} />
+                <Route path="/pay" element={<Pay />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </AppLayout>
+            <TawkToChat />
+          </BrowserRouter>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   </HelmetProvider>
 );
 
