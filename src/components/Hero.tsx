@@ -43,7 +43,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.45 }}
-            className="font-body text-base sm:text-lg md:text-xl leading-relaxed text-[hsl(35,20%,90%/0.85)] max-w-xl"
+            className="font-body text-base sm:text-lg md:text-xl leading-relaxed text-[hsl(35,30%,95%)] max-w-xl"
           >
             I help faith driven leaders stay compliant, protect what they built,
             and live fully aligned with their values, so they can lead with peace
