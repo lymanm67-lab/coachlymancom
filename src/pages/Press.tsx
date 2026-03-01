@@ -77,6 +77,14 @@ const MEDIA_CATEGORIES = {
         type: "Podcast (Host)",
         url: "https://www.podchaser.com/podcasts/scale-2-the-top-with-dr-lyman-608966/episodes/why-core-values-matter-40227843",
       },
+      {
+        icon: Mic,
+        outlet: "Career Coaching Secrets",
+        title: "From Chaos to Clarity: Lyman Montgomery on Focus-Driven Success",
+        description: "Dr. Montgomery shares how to move from overwhelm to clarity using focused-driven strategies for career and personal breakthroughs.",
+        type: "Podcast",
+        url: "https://podscan.fm/podcasts/career-coaching-secrets/episodes/from-chaos-to-clarity-lyman-montgomery-on-focus-driven-success",
+      },
     ],
   },
   film: {
