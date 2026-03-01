@@ -34,11 +34,11 @@ const ecosystemNav = [
   { title: "Focused Driven Compliance", url: "/focused-driven-compliance", icon: Shield },
 ];
 
-/* ── Apps: external platforms ── */
+/* ── Apps: embedded app pages ── */
 const appsNav = [
-  { title: "FocusOS App", url: "https://www.focusosapp.com", icon: Target, external: true },
-  { title: "Sacred Greeks Life App", url: "https://www.sacredgreekslife.com", icon: Globe, external: true },
-  { title: "Focused Driven Clarity App", url: "/clarity-suite", icon: Bot },
+  { title: "FocusOS App", url: "/focusos-app", icon: Target },
+  { title: "Sacred Greeks Life App", url: "/sacredgreeks-site", icon: Globe },
+  { title: "Focused Driven Clarity App", url: "/clarity-app", icon: Bot },
 ];
 
 /* ── Quick Links: utilities ── */
