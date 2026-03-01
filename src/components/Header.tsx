@@ -72,9 +72,9 @@ const Header = () => {
                       </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '180ms' }}>
-                      <a href="#training" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
-                        Speaking and Media
-                      </a>
+                      <Link to="/press" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">
+                        Press & Media
+                      </Link>
                     </li>
                     <li className="animate-fade-in" style={{ animationDelay: '210ms' }}>
                       <Link to="/#about" onClick={handleLinkClick} className="block px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all duration-200 font-medium active:scale-[0.98]">

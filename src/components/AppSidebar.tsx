@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt, LogOut } from "lucide-react";
+import { Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar, Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target, Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt, LogOut, Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo.png";
 import {
@@ -36,6 +36,7 @@ const resourceNav = [
   { title: "Blog", url: "/blog", icon: Mic },
   { title: "Books", url: "/sacred-not-sinful", icon: BookOpen },
   { title: "Free Guide", url: "/free-guide", icon: FileText },
+  { title: "Press & Media", url: "/press", icon: Newspaper },
   { title: "Pay Now", url: "/pay", icon: CreditCard },
 ];
 

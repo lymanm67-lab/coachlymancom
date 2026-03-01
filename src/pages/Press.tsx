@@ -1,0 +1,248 @@
+import { Helmet } from "react-helmet-async";
+import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap, BookOpen, Calendar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import ScrollReveal from "@/components/ScrollReveal";
+
+const MEDIA_CATEGORIES = {
+  interviews: {
+    label: "Interviews & Articles",
+    items: [
+      {
+        icon: Newspaper,
+        outlet: "Resolute Magazine",
+        title: "Greek Life and Christian Faith Can Coexist. Just Ask Dr. Lyman Montgomery.",
+        description: "An in-depth interview exploring the intersection of Greek-letter organizations and Christian faith, featuring insights from Sacred, Not Sinful.",
+        type: "Interview",
+        url: "https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful",
+      },
+      {
+        icon: Newspaper,
+        outlet: "Journal of Cyber Policy",
+        title: "Dr. Lyman Montgomery Introduces CLEAR Framework for High-Achieving Professionals",
+        description: "Coverage of the CLEAR Framework methodology designed to help leaders achieve sustainable clarity and performance.",
+        type: "Press Release",
+        url: "https://journalofcyberpolicy.com/dr-lyman-montgomery-introduces-clear-framework-for-high-achieving-professionals/",
+      },
+      {
+        icon: Newspaper,
+        outlet: "EINPresswire / Religion Press Releases",
+        title: "New Book Sacred, Not Sinful Challenges Debate on Faith and Greek Life in Black Communities",
+        description: "National press coverage of Sacred, Not Sinful and its groundbreaking perspective on faith integration within historically Black Greek-letter organizations.",
+        type: "Press Release",
+        url: "https://www.religionpressreleases.com/article/859375270-new-book-sacred-not-sinful-challenges-debate-on-faith-and-greek-life-in-black-communities",
+      },
+    ],
+  },
+  podcasts: {
+    label: "Podcast Appearances",
+    items: [
+      {
+        icon: Mic,
+        outlet: "Pipelineology Podcast",
+        title: "AI Partners: Harnessing Technology Without Losing the Human Touch",
+        description: "A conversation about leveraging AI in leadership coaching while maintaining authentic human connection and ethical standards.",
+        type: "Podcast",
+        url: "https://www.pipelineology.com/e4/",
+      },
+      {
+        icon: Mic,
+        outlet: "Refine & Shine Podcast",
+        title: "The 5S Framework Nobody Tells You About — Until Now",
+        description: "Dr. Montgomery shares the 5S Framework for sustainable leadership, covering strategy, structure, systems, staffing, and soul alignment.",
+        type: "Podcast",
+        url: "https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now",
+      },
+      {
+        icon: Mic,
+        outlet: "The Sacred Greeks Podcast",
+        title: "Hosted by Dr. Lyman Montgomery — Faith, Fraternity, and Finding Your Footing",
+        description: "Dr. Montgomery's own podcast exploring real conversations about Christian identity within Greek-letter life. Available on Apple Podcasts, Spotify, and more.",
+        type: "Podcast (Host)",
+        url: "https://sacredgreeks.jellypod.com",
+      },
+    ],
+  },
+  film: {
+    label: "Film & Documentary",
+    items: [
+      {
+        icon: Film,
+        outlet: "IMDB",
+        title: "Featured in the Award-Winning Documentary 'UnMASKing Hope'",
+        description: "Dr. Montgomery appears in the critically acclaimed documentary exploring resilience, faith, and community impact.",
+        type: "Documentary",
+        url: "https://www.imdb.com/name/nm16698372/",
+      },
+    ],
+  },
+  speaking: {
+    label: "Speaker Profiles & Affiliations",
+    items: [
+      {
+        icon: GraduationCap,
+        outlet: "Greek University",
+        title: "Faculty Speaker & Leadership Coach",
+        description: "Official faculty profile at Greek University, where Dr. Montgomery provides leadership development and mentoring for Greek-letter organizations.",
+        type: "Profile",
+        url: "https://greekuniversity.org/lyman/",
+      },
+      {
+        icon: Award,
+        outlet: "TrainHR",
+        title: "Compliance Expert & Featured Speaker",
+        description: "Speaker profile showcasing Dr. Montgomery's expertise in HR compliance, DODD regulations, and organizational leadership.",
+        type: "Speaker Profile",
+        url: "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
+      },
+      {
+        icon: Award,
+        outlet: "GlobalCompliancePanel",
+        title: "Compliance Expert & Featured Speaker",
+        description: "Featured speaker on compliance strategy, risk mitigation, and leadership development for healthcare and human services organizations.",
+        type: "Speaker Profile",
+        url: "https://gcplearning.com/control/speakerprofile?speaker_id=62344",
+      },
+    ],
+  },
+  books: {
+    label: "Published Works",
+    items: [
+      {
+        icon: BookOpen,
+        outlet: "Amazon",
+        title: "Sacred, Not Sinful: Why Your Greek Letters and Your Faith Can Coexist",
+        description: "The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.",
+        type: "Book",
+        url: "https://www.amazon.com/dp/B0DRX93G6Y",
+      },
+    ],
+  },
+};
+
+const Press = () => {
+  return (
+    <>
+      <Helmet>
+        <title>Press & Media | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Media appearances, interviews, podcasts, and press coverage featuring Dr. Lyman Montgomery. Explore articles, speaking profiles, and published works." />
+        <link rel="canonical" href="https://coachlyman.com/press" />
+        <meta property="og:title" content="Press & Media | Dr. Lyman Montgomery" />
+        <meta property="og:description" content="Explore media appearances, interviews, podcasts, and press coverage featuring Dr. Lyman Montgomery." />
+        <meta property="og:url" content="https://coachlyman.com/press" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Press & Media — Dr. Lyman Montgomery",
+            description: "A comprehensive collection of media appearances, interviews, podcasts, and press coverage featuring Dr. Lyman Montgomery.",
+            url: "https://coachlyman.com/press",
+            mainEntity: {
+              "@type": "Person",
+              name: "Dr. Lyman A. Montgomery",
+              jobTitle: "Leadership Coach and Compliance Consultant",
+              url: "https://coachlyman.com",
+            },
+          })}
+        </script>
+      </Helmet>
+
+      {/* Hero */}
+      <section className="relative py-24 md:py-32 bg-gradient-to-b from-primary/10 via-background to-background overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.08),transparent_70%)]" />
+        <div className="container mx-auto px-4 relative z-10">
+          <ScrollReveal>
+            <div className="max-w-3xl mx-auto text-center">
+              <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
+                Press & Media
+              </span>
+              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+                In the News
+              </h1>
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+                Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
+              </p>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* Media Sections */}
+      {Object.entries(MEDIA_CATEGORIES).map(([key, category]) => (
+        <section key={key} className="py-16 even:bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto">
+              <ScrollReveal>
+                <h2 className="font-heading text-2xl md:text-3xl font-bold mb-8 border-l-4 border-accent pl-4">
+                  {category.label}
+                </h2>
+              </ScrollReveal>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {category.items.map((item, i) => {
+                  const Icon = item.icon;
+                  return (
+                    <ScrollReveal key={i} delay={i * 80}>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex flex-col gap-3 rounded-xl border border-border bg-background p-6 hover:border-accent/40 hover:shadow-lg transition-all duration-300 h-full"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Icon className="w-5 h-5 text-accent flex-shrink-0" />
+                          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+                            {item.type}
+                          </span>
+                        </div>
+                        <h3 className="font-heading text-base md:text-lg font-bold leading-snug group-hover:text-accent transition-colors">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed flex-1">
+                          {item.description}
+                        </p>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1 mt-auto pt-2">
+                          {item.outlet} <ExternalLink className="w-3 h-3" />
+                        </span>
+                      </a>
+                    </ScrollReveal>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+
+      {/* CTA */}
+      <section className="py-20 bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4 text-center">
+          <ScrollReveal>
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
+              Media & Speaking Inquiries
+            </h2>
+            <p className="text-primary-foreground/80 text-lg max-w-2xl mx-auto mb-8">
+              Dr. Montgomery is available for podcast interviews, keynote speaking engagements, panel discussions, and media features on leadership, compliance, and faith integration.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild size="lg" variant="secondary" className="font-semibold">
+                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Book a Call
+                </a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 font-semibold">
+                <Link to="/#contact">
+                  Contact for Media Inquiries
+                </Link>
+              </Button>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default Press;
