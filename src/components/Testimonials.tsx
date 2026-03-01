@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Quote } from "lucide-react";
+import { Quote, Play } from "lucide-react";
 
 const testimonials = [
   {
@@ -35,6 +36,7 @@ const testimonials = [
 ];
 
 const Testimonials = () => {
+  const [videoLoaded, setVideoLoaded] = useState(false);
   return (
     <section className="py-24 bg-gradient-to-br from-muted/50 to-background">
       <div className="container mx-auto px-4">
@@ -52,14 +54,34 @@ const Testimonials = () => {
           <Card className="hover:shadow-[var(--shadow-elegant)] transition-all border-2 overflow-hidden">
             <CardContent className="p-0">
               <div className="relative aspect-video bg-muted">
-                <iframe
-                  src="https://www.youtube.com/embed/6jPG8bFetCE"
-                  className="absolute inset-0 w-full h-full"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  title="Client Testimonials – Dr. Lyman Montgomery"
-                />
+                {videoLoaded ? (
+                  <iframe
+                    src="https://www.youtube.com/embed/6jPG8bFetCE?autoplay=1"
+                    className="absolute inset-0 w-full h-full"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title="Client Testimonials – Dr. Lyman Montgomery"
+                  />
+                ) : (
+                  <button
+                    onClick={() => setVideoLoaded(true)}
+                    className="absolute inset-0 w-full h-full cursor-pointer group"
+                    aria-label="Play video testimonial"
+                  >
+                    <img
+                      src="https://img.youtube.com/vi/6jPG8bFetCE/hqdefault.jpg"
+                      alt="Video testimonial thumbnail"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
+                      <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <Play className="w-7 h-7 text-accent-foreground ml-1" />
+                      </div>
+                    </div>
+                  </button>
+                )}
               </div>
             </CardContent>
           </Card>
