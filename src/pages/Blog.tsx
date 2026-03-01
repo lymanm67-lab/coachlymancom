@@ -8,7 +8,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import BlogPostCard from "@/components/blog/BlogPostCard";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
-import speakingWorkshop from "@/assets/speaking-workshop.jpg";
+import { motion } from "framer-motion";
+import heroBackground from "@/assets/hero-background.jpg";
 
 const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -62,21 +63,32 @@ const Blog = () => {
       </Helmet>
       <Header />
       
-      {/* Hero Section with background image */}
-      <section className="relative pt-24 lg:pt-8 pb-16 overflow-hidden">
+      {/* Hero — bold dark */}
+      <section className="relative py-28 md:py-32 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/80 to-background" />
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          <div className="absolute inset-0 bg-foreground/90" />
         </div>
+        <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-primary/10 rounded-full blur-3xl -translate-y-1/2" />
+        <div className="absolute bottom-0 left-0 w-full h-24 bg-background clip-diagonal-top" />
+
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Insights & Resources
+          <motion.div
+            className="max-w-3xl"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+          >
+            <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-energy mb-4">
+              Blog & Insights
+            </span>
+            <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold mb-6 text-background leading-tight">
+              Insights & <span className="text-gradient">Resources</span>
             </h1>
-            <p className="text-xl text-muted-foreground">
+            <p className="text-lg md:text-xl text-background/60 leading-relaxed">
               Practical wisdom on focus, faith, compliance, and leadership from Dr. Lyman Montgomery
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -92,7 +104,7 @@ const Blog = () => {
         <div className="container mx-auto px-4">
           {isLoading ? (
             <div className="flex justify-center py-16">
-              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : filteredPosts.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">
@@ -108,21 +120,27 @@ const Blog = () => {
         </div>
       </section>
 
-      {/* Newsletter CTA */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
+      {/* Newsletter CTA — dark section */}
+      <section className="py-20 bg-dark-section relative overflow-hidden noise-overlay">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl" />
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl font-bold mb-4">Stay Connected</h2>
-            <p className="text-muted-foreground mb-6">
+            <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-energy mb-4">
+              Stay Connected
+            </span>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
+              Never Miss an <span className="text-gradient">Insight</span>
+            </h2>
+            <p className="text-dark-section-foreground/50 mb-8 leading-relaxed">
               Get weekly insights on focus, faith, and leadership delivered straight to your inbox.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <input 
                 type="email" 
                 placeholder="Enter your email"
-                className="flex-1 px-4 py-2 rounded-lg border border-border bg-background"
+                className="flex-1 px-5 py-3 rounded-xl border-2 border-dark-section-foreground/10 bg-dark-section-foreground/5 text-dark-section-foreground placeholder:text-dark-section-foreground/30 focus:border-primary/40 focus:outline-none transition-colors"
               />
-              <Button className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all duration-200 hover:scale-105">
+              <Button className="bg-gradient-to-r from-primary to-secondary text-primary-foreground font-bold px-8 py-3 shadow-[var(--shadow-glow)] hover:shadow-[var(--shadow-glow)]">
                 Subscribe
               </Button>
             </div>
