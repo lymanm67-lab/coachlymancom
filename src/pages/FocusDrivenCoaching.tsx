@@ -32,6 +32,23 @@ const FocusDrivenCoaching = () => {
         <meta name="twitter:title" content="Focused Driven Coaching | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="Sharpen your focus, boost productivity, and build sustainable leadership habits. Explore the FocusOS App at focusosapp.com." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "Focused Driven Coaching",
+          provider: {
+            "@type": "Person",
+            name: "Dr. Lyman A. Montgomery",
+            url: "https://coachlyman.com",
+            sameAs: [
+              "https://journalofcyberpolicy.com/dr-lyman-montgomery-introduces-clear-framework-for-high-achieving-professionals/",
+              "https://www.pipelineology.com/e4/",
+              "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
+              "https://gcplearning.com/control/speakerprofile?speaker_id=62344"
+            ]
+          },
+          url: "https://coachlyman.com/focus-driven-coaching"
+        })}</script>
       </Helmet>
       <Header />
       <EcosystemBanner currentPage="coaching" />

@@ -86,6 +86,29 @@ const Footer = () => {
                 </Link>
               </li>
             </ul>
+            <h4 className="font-heading font-semibold mb-4 mt-6 text-dark-section-foreground">Press & Media</h4>
+            <ul className="space-y-2 font-body">
+              <li>
+                <a href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  Resolute Magazine
+                </a>
+              </li>
+              <li>
+                <a href="https://www.pipelineology.com/e4/" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  Pipelineology Podcast
+                </a>
+              </li>
+              <li>
+                <a href="https://greekuniversity.org/lyman/" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  Greek University
+                </a>
+              </li>
+              <li>
+                <a href="https://www.imdb.com/name/nm16698372/" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
+                  IMDB
+                </a>
+              </li>
+            </ul>
           </div>
           
           <div>
