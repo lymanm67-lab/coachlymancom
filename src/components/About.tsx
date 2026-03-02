@@ -146,7 +146,7 @@ const About = () => {
                   href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col gap-2 rounded-xl border border-white/10 bg-white/5 p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
+                  className="group flex flex-col gap-2 rounded-xl border border-white/15 bg-white/10 backdrop-blur-none p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
                   whileHover={{ y: -4 }}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 >
@@ -154,10 +154,10 @@ const About = () => {
                     <Newspaper className="w-4 h-4 text-accent flex-shrink-0" />
                     <span className="text-xs font-semibold uppercase tracking-wider text-accent">Featured In</span>
                   </div>
-                  <p className="font-heading text-sm font-bold leading-snug group-hover:text-accent transition-colors">
+                  <p className="font-body text-sm font-bold leading-snug text-dark-section-foreground group-hover:text-accent transition-colors">
                     "Greek Life and Christian Faith Can Coexist."
                   </p>
-                  <span className="text-xs text-dark-section-foreground/50 flex items-center gap-1 mt-auto">
+                  <span className="text-xs text-dark-section-foreground/60 flex items-center gap-1 mt-auto">
                     Resolute Magazine <ExternalLink className="w-3 h-3" />
                   </span>
                 </motion.a>
