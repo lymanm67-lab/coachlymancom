@@ -5,18 +5,6 @@ import { Link } from "react-router-dom";
 
 const pillars = [
   {
-    icon: Heart,
-    title: "Sacred Greeks",
-    label: "Identity & Faith Integration",
-    description:
-      "Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction.",
-    gradient: "from-secondary to-secondary/70",
-    iconBg: "from-secondary/20 to-secondary/5",
-    iconColor: "text-secondary",
-    accentBar: "from-secondary via-secondary/60 to-transparent",
-    link: "/sacred-greeks",
-  },
-  {
     icon: Target,
     title: "Focused Driven Coaching",
     label: "Clarity & Leadership Alignment",
@@ -27,6 +15,18 @@ const pillars = [
     iconColor: "text-accent",
     accentBar: "from-accent via-primary-glow to-transparent",
     link: "/focused-driven-coaching",
+  },
+  {
+    icon: Heart,
+    title: "Sacred Greeks",
+    label: "Identity & Faith Integration",
+    description:
+      "Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction.",
+    gradient: "from-secondary to-secondary/70",
+    iconBg: "from-secondary/20 to-secondary/5",
+    iconColor: "text-secondary",
+    accentBar: "from-secondary via-secondary/60 to-transparent",
+    link: "/sacred-greeks",
   },
   {
     icon: Shield,
