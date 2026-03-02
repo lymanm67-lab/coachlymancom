@@ -418,7 +418,7 @@ const Press = () => {
 
       {/* Hero — editorial */}
       <section className="relative py-24 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-secondary/8 via-accent/5 to-background" />
+        <div className="absolute inset-0 bg-muted/30" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--secondary)/0.12),transparent_60%)]" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div

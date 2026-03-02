@@ -134,7 +134,7 @@ const Books = () => {
         </section>
 
         {/* Featured Book */}
-        <section className="py-16 bg-gradient-to-br from-secondary/8 via-muted/30 to-accent/5 section-glow">
+        <section className="py-16 bg-muted/30">
           <div className="container mx-auto px-4 max-w-6xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -231,7 +231,7 @@ const Books = () => {
         </section>
 
         {/* Author CTA */}
-        <section className="py-16 bg-gradient-to-br from-accent/10 via-muted to-secondary/8 section-glow">
+        <section className="py-16 bg-muted/30">
           <div className="container mx-auto px-4 text-center max-w-2xl">
             <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-4">
               View All Books on Amazon
