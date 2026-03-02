@@ -54,13 +54,13 @@
     --charcoal-light: 220 10% 30%;
 
     /* ── Gradients ── */
-    --gradient-hero: linear-gradient(135deg, hsl(220 15% 14%), hsl(220 12% 20%));
+    --gradient-hero: linear-gradient(135deg, hsl(225 30% 14%), hsl(225 25% 20%));
     --gradient-accent: linear-gradient(135deg, hsl(26 65% 46%), hsl(16 80% 50%));
     --gradient-accent-soft: linear-gradient(135deg, hsl(26 65% 46% / 0.1), hsl(16 80% 50% / 0.05));
     --gradient-subtle: linear-gradient(180deg, hsl(40 25% 98%), hsl(38 20% 95%));
     --gradient-warm: linear-gradient(135deg, hsl(38 35% 93%), hsl(40 25% 98%));
     --gradient-glass: linear-gradient(135deg, hsl(0 0% 100% / 0.7), hsl(0 0% 100% / 0.35));
-    --gradient-dark: linear-gradient(135deg, hsl(220 15% 12%), hsl(220 20% 8%));
+    --gradient-dark: linear-gradient(135deg, hsl(225 30% 12%), hsl(225 35% 8%));
     --gradient-radial-glow: radial-gradient(ellipse at 50% 0%, hsl(26 65% 46% / 0.15), transparent 70%);
 
     /* ── Shadows ── */
@@ -76,9 +76,9 @@
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-    /* Dark section background */
-    --dark-section: 220 15% 12%;
-    --dark-section-foreground: 40 20% 96%;
+    /* Navy dark sections — ecosystem cohesion with Sacred Greeks & FocusOS */
+    --dark-section: 225 30% 12%;
+    --dark-section-foreground: 220 20% 96%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -91,48 +91,48 @@
   }
 
   .dark {
-    --background: 220 15% 8%;
-    --foreground: 40 20% 95%;
+    --background: 225 25% 8%;
+    --foreground: 220 20% 95%;
 
-    --card: 220 12% 11%;
-    --card-foreground: 40 20% 95%;
+    --card: 225 22% 11%;
+    --card-foreground: 220 20% 95%;
 
-    --popover: 220 12% 11%;
-    --popover-foreground: 40 20% 95%;
+    --popover: 225 22% 11%;
+    --popover-foreground: 220 20% 95%;
 
     --primary: 26 65% 50%;
-    --primary-foreground: 220 15% 8%;
+    --primary-foreground: 225 25% 8%;
     --primary-glow: 35 75% 55%;
 
     --secondary: 16 80% 52%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 220 12% 16%;
-    --muted-foreground: 40 15% 58%;
+    --muted: 225 18% 16%;
+    --muted-foreground: 220 15% 58%;
 
     --accent: 26 65% 50%;
-    --accent-foreground: 220 15% 8%;
+    --accent-foreground: 225 25% 8%;
 
     --destructive: 0 63% 31%;
-    --destructive-foreground: 40 20% 95%;
+    --destructive-foreground: 220 20% 95%;
 
-    --border: 220 10% 18%;
-    --input: 220 10% 18%;
+    --border: 225 15% 18%;
+    --input: 225 15% 18%;
     --ring: 26 65% 50%;
 
-    --warm-50: 220 12% 12%;
-    --warm-100: 220 10% 16%;
-    --warm-200: 220 8% 22%;
-    --charcoal: 40 20% 95%;
-    --charcoal-light: 40 15% 75%;
+    --warm-50: 225 18% 12%;
+    --warm-100: 225 15% 16%;
+    --warm-200: 225 12% 22%;
+    --charcoal: 220 20% 95%;
+    --charcoal-light: 220 15% 75%;
 
-    --gradient-hero: linear-gradient(135deg, hsl(220 15% 8%), hsl(220 20% 12%));
+    --gradient-hero: linear-gradient(135deg, hsl(225 30% 8%), hsl(225 25% 12%));
     --gradient-accent: linear-gradient(135deg, hsl(26 65% 50%), hsl(16 80% 52%));
     --gradient-accent-soft: linear-gradient(135deg, hsl(26 65% 50% / 0.15), hsl(16 80% 52% / 0.08));
-    --gradient-subtle: linear-gradient(180deg, hsl(220 15% 8%), hsl(220 12% 11%));
-    --gradient-warm: linear-gradient(135deg, hsl(220 12% 11%), hsl(220 15% 8%));
+    --gradient-subtle: linear-gradient(180deg, hsl(225 25% 8%), hsl(225 20% 11%));
+    --gradient-warm: linear-gradient(135deg, hsl(225 20% 11%), hsl(225 25% 8%));
     --gradient-glass: linear-gradient(135deg, hsl(0 0% 100% / 0.08), hsl(0 0% 100% / 0.03));
-    --gradient-dark: linear-gradient(135deg, hsl(220 15% 6%), hsl(220 20% 4%));
+    --gradient-dark: linear-gradient(135deg, hsl(225 30% 6%), hsl(225 35% 4%));
     --gradient-radial-glow: radial-gradient(ellipse at 50% 0%, hsl(26 65% 50% / 0.2), transparent 70%);
 
     --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.15), 0 1px 2px hsl(0 0% 0% / 0.2);
@@ -144,8 +144,8 @@
     --shadow-glow-strong: 0 0 80px hsl(26 65% 50% / 0.35), 0 0 30px hsl(26 65% 50% / 0.2);
     --shadow-glass: 0 8px 32px hsl(0 0% 0% / 0.2), inset 0 1px 0 hsl(0 0% 100% / 0.08);
 
-    --dark-section: 220 15% 6%;
-    --dark-section-foreground: 40 20% 96%;
+    --dark-section: 225 30% 6%;
+    --dark-section-foreground: 220 20% 96%;
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
