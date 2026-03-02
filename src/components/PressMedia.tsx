@@ -1,4 +1,4 @@
-import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap } from "lucide-react";
+import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, lineGrow, textReveal } from "@/lib/motion";
 import { useMagneticHover } from "@/hooks/useMagneticHover";
@@ -13,6 +13,8 @@ const MEDIA_APPEARANCES = [
   { icon: Award, outlet: "TrainHR", title: "Compliance Expert & Featured Speaker", type: "Speaker Profile", url: "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850" },
   { icon: Award, outlet: "GlobalCompliancePanel", title: "Compliance Expert & Featured Speaker", type: "Speaker Profile", url: "https://gcplearning.com/control/speakerprofile?speaker_id=62344" },
   { icon: Mic, outlet: "Refine & Shine Podcast", title: "The 5S Framework Nobody Tells You About — Until Now", type: "Podcast", url: "https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now" },
+  { icon: BookOpen, outlet: "Amazon Author Page", title: "Published Works by Dr. Lyman A. Montgomery III", type: "Author", url: "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443" },
+  { icon: Newspaper, outlet: "Medium", title: "Leadership, Faith & Compliance Insights", type: "Blog", url: "https://medium.com/@Lymanmontgomery" },
 ];
 
 const FeaturedCard = ({ item, i }: { item: typeof MEDIA_APPEARANCES[0]; i: number }) => {
