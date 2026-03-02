@@ -50,7 +50,7 @@ const SacredGreeksAudience = () => (
       </div>
 
       {/* Image side */}
-      <div className="relative h-72 lg:h-auto overflow-hidden order-1 lg:order-2">
+      <div className="relative h-72 lg:h-auto overflow-hidden order-1 lg:order-2 border-l-4 border-[hsl(220,60%,25%)]">
         <img
           src={drLymanPointing}
           alt="Dr. Lyman A. Montgomery"
@@ -59,9 +59,9 @@ const SacredGreeksAudience = () => (
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-l from-transparent to-background/20 hidden lg:block" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent lg:hidden" />
-        <div className="absolute bottom-6 right-6 glass rounded-lg px-4 py-2 hidden lg:block">
-          <p className="text-sm font-bold font-heading">Dr. Lyman A. Montgomery, III</p>
+        <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,60%,25%)]/80 to-transparent" />
+        <div className="absolute bottom-6 left-0 right-0 text-center">
+          <p className="text-sm font-bold font-heading text-white">Dr. Lyman A. Montgomery, III</p>
         </div>
       </div>
     </div>
