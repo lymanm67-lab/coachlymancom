@@ -46,8 +46,8 @@ const CTA = () => {
             className="space-y-4"
           >
             {[
-              { to: "/sacred-greeks", label: "I need identity & faith clarity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
               { to: "/focused-driven-coaching", label: "I need business & life coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
+              { to: "/sacred-greeks", label: "I need identity & faith clarity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
               { to: "/focused-driven-compliance", label: "I need systems & compliance support", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
             ].map((btn) => (
               <motion.div key={btn.to} variants={fadeUp}>
