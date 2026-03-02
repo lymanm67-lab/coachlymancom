@@ -1,6 +1,6 @@
 import { CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
-import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import drLymanPointing from "@/assets/dr-lyman-pointing.png";
 
 const audiences = [
   "You feel torn between your walk with Christ and your organization",
@@ -8,6 +8,7 @@ const audiences = [
   "You want honest conversations about faith and Greek life",
   "You love Jesus AND your letters",
   "You're a pastor or ministry leader seeking to understand and support Greek members",
+  "Dr. Lyman is a proud member of Phi Beta Sigma Fraternity, Incorporated — he's walked this journey himself",
 ];
 
 const SacredGreeksAudience = () => (
@@ -51,7 +52,7 @@ const SacredGreeksAudience = () => (
       {/* Image side */}
       <div className="relative h-72 lg:h-auto overflow-hidden order-1 lg:order-2">
         <img
-          src={drLymanHeadshot}
+          src={drLymanPointing}
           alt="Dr. Lyman A. Montgomery"
           className="absolute inset-0 w-full h-full object-cover object-top"
           loading="lazy"
