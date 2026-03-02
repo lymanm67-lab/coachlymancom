@@ -4,8 +4,6 @@ import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
-import heroImage from "@/assets/hero-background.jpg";
-
 const MotionButton = motion.create(Button);
 
 const Hero = () => {
@@ -20,13 +18,15 @@ const Hero = () => {
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
-        <img
-          src={heroImage}
-          alt="Dr. Lyman Montgomery helping leaders achieve clarity"
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
           className="w-full h-full object-cover scale-110"
-          loading="eager"
-          fetchPriority="high"
-        />
+        >
+          <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
+        </video>
       </motion.div>
       <motion.div
         className="absolute inset-0 bg-gradient-to-r from-foreground/95 via-foreground/80 to-foreground/50"
