@@ -122,7 +122,7 @@ export function AppSidebar() {
           <a href={item.url} target="_blank" rel="noopener noreferrer">
             <item.icon className="shrink-0" />
             <span>{item.title}</span>
-            <ExternalLink className="ml-auto h-3 w-3 opacity-50 shrink-0" />
+            <ExternalLink className="ml-auto h-3 w-3 opacity-40 shrink-0" />
           </a>
         ) : (
           <Link to={item.url}>
@@ -136,46 +136,46 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border" aria-label="Main navigation">
-      <SidebarHeader className="p-4">
-        <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="CoachLyman.com" className="h-10 w-auto group-data-[collapsible=icon]:h-7" />
+      <SidebarHeader className="p-4 border-b border-sidebar-border/50">
+        <Link to="/" className="flex items-center gap-2 group">
+          <img src={logo} alt="CoachLyman.com" className="h-10 w-auto group-data-[collapsible=icon]:h-7 transition-transform duration-300 group-hover:scale-105" />
         </Link>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="px-1">
         {/* Explore */}
         <SidebarGroup>
-          <SidebarGroupLabel>Explore</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Explore</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator />
+        <SidebarSeparator className="opacity-50" />
 
         {/* Ecosystem */}
         <SidebarGroup>
-          <SidebarGroupLabel>Ecosystem</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Ecosystem</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{ecosystemNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator />
+        <SidebarSeparator className="opacity-50" />
 
         {/* Apps */}
         <SidebarGroup>
-          <SidebarGroupLabel>Apps</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Apps</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator />
+        <SidebarSeparator className="opacity-50" />
 
         {/* Quick Links */}
         <SidebarGroup>
-          <SidebarGroupLabel>Quick Links</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Quick Links</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{quickLinksNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -184,9 +184,9 @@ export function AppSidebar() {
         {/* Admin */}
         {!roleLoading && isAdmin && (
           <>
-            <SidebarSeparator />
+            <SidebarSeparator className="opacity-50" />
             <SidebarGroup>
-              <SidebarGroupLabel>Admin</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Admin</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>{adminNav.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
@@ -195,19 +195,19 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-3 border-t border-sidebar-border/50">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="Book a Clarity Call">
-              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="!bg-secondary !text-secondary-foreground hover:!bg-secondary/90">
+              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="!bg-accent/10 !text-accent hover:!bg-accent/20 font-semibold transition-colors duration-200">
                 <Calendar className="shrink-0" />
-                <span className="font-semibold">Book a Clarity Call</span>
+                <span className="font-semibold font-body">Book a Clarity Call</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
           {isAuthenticated && (
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Sign Out" onClick={handleLogout} className="text-muted-foreground hover:text-destructive">
+              <SidebarMenuButton tooltip="Sign Out" onClick={handleLogout} className="text-muted-foreground hover:text-destructive transition-colors duration-200">
                 <LogOut className="shrink-0" />
                 <span>Sign Out</span>
               </SidebarMenuButton>
@@ -217,7 +217,7 @@ export function AppSidebar() {
 
         <div className="flex items-center justify-center gap-3 mt-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2">
           {socialLinks.map((link) => (
-            <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="text-sidebar-foreground/60 hover:text-accent transition-colors" title={link.label}>
+            <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="text-sidebar-foreground/40 hover:text-accent transition-colors duration-200" title={link.label}>
               {link.customIcon ? (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />

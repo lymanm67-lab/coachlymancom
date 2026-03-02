@@ -1,6 +1,7 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -24,8 +25,9 @@ const AppLayout = ({ children }: AppLayoutProps) => {
       <div className="min-h-screen flex w-full">
         <AppSidebar />
         <main id="main-content" className="flex-1 overflow-x-hidden" role="main">
-          <div className="sticky top-0 z-40 flex items-center h-12 px-2 bg-background/95 backdrop-blur-md border-b border-border lg:flex hidden">
+          <div className="sticky top-0 z-40 flex items-center justify-between h-12 px-2 bg-background/95 backdrop-blur-md border-b border-border/50 lg:flex hidden">
             <SidebarTrigger />
+            <ThemeToggle />
           </div>
           {children}
         </main>

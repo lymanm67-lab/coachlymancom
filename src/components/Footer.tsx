@@ -1,150 +1,152 @@
-import { Linkedin, Youtube, Mail, Instagram, Podcast } from "lucide-react";
+import { Linkedin, Youtube, Mail, Instagram, Podcast, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import logo from "@/assets/coachlyman-logo.png";
+
+const footerSections = [
+  {
+    title: "The Ecosystem",
+    links: [
+      { to: "/sacred-greeks", label: "Sacred Greeks" },
+      { href: "https://www.sacredgreekslife.com", label: "Sacred Greeks Life" },
+      { href: "https://www.focusosapp.com", label: "FocusOS Coaching" },
+      { to: "/focused-driven-compliance", label: "FocusOS & Compliance" },
+      { href: "https://medium.com/@Lymanmontgomery", label: "Medium Articles" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { to: "/#about", label: "About Dr. Lyman" },
+      { to: "/training", label: "Training & Tools" },
+      { to: "/books", label: "Books" },
+      { to: "/faqs", label: "FAQs" },
+      { to: "/blog", label: "Blog" },
+    ],
+  },
+  {
+    title: "Press & Media",
+    links: [
+      { to: "/press", label: "View All Press & Media" },
+      { href: "https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful", label: "Resolute Magazine" },
+      { href: "https://www.pipelineology.com/e4/", label: "Pipelineology Podcast" },
+      { href: "https://www.imdb.com/name/nm16698372/", label: "IMDB" },
+    ],
+  },
+  {
+    title: "Connect",
+    links: [
+      { to: "/#contact", label: "Contact Us" },
+      { href: "https://calendly.com/coachlyman", label: "Book a Clarity Call" },
+    ],
+  },
+];
+
+const socialLinks = [
+  { href: "https://www.linkedin.com/in/coachlyman", icon: Linkedin, label: "LinkedIn" },
+  { href: "https://www.instagram.com/coachlyman", icon: Instagram, label: "Instagram" },
+  { href: "https://x.com/Lymanmontgomery", label: "X", customIcon: true },
+  { href: "https://www.youtube.com/@coachlyman", icon: Youtube, label: "YouTube" },
+  { href: "https://sacredgreeks.jellypod.com", icon: Podcast, label: "Podcast" },
+  { href: "mailto:info@coachlyman.com", icon: Mail, label: "Email" },
+];
 
 const Footer = () => {
   return (
-    <footer className="bg-dark-section text-dark-section-foreground">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid md:grid-cols-4 gap-8">
-          <div className="space-y-4">
-            <Link to="/" className="block">
-              <img src={logo} alt="CoachLyman.com" className="h-12 w-auto brightness-0 invert" />
+    <footer className="relative bg-dark-section text-dark-section-foreground overflow-hidden">
+      {/* Top glow accent */}
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[60%] h-32 bg-[radial-gradient(ellipse,hsl(var(--accent)/0.06),transparent_70%)]" />
+
+      <div className="container mx-auto px-4 pt-16 pb-8 relative z-10">
+        {/* Top row: logo + tagline + social */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
+          <div className="space-y-4 max-w-md">
+            <Link to="/" className="inline-block group">
+              <img
+                src={logo}
+                alt="CoachLyman.com"
+                className="h-12 w-auto brightness-0 invert transition-transform duration-300 group-hover:scale-105"
+              />
             </Link>
-            <p className="text-dark-section-foreground/70 font-body">
-              Clarity for your calling. Systems for your mission. One unified leadership ecosystem.
+            <p className="text-dark-section-foreground/60 font-body text-[15px] leading-relaxed">
+              Clarity for your calling. Systems for your mission.
+              <br />
+              One unified leadership ecosystem.
             </p>
-            <div className="flex gap-4">
-              <a href="https://www.linkedin.com/in/coachlyman" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors">
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a href="https://www.instagram.com/coachlyman" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors">
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a href="https://x.com/Lymanmontgomery" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              </a>
-              <a href="https://www.youtube.com/@coachlyman" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors">
-                <Youtube className="w-5 h-5" />
-              </a>
-              <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/60 hover:text-accent transition-colors" title="Podcast">
-                <Podcast className="w-5 h-5" />
-              </a>
-              <a href="mailto:info@coachlyman.com" className="text-dark-section-foreground/60 hover:text-accent transition-colors">
-                <Mail className="w-5 h-5" />
-              </a>
-            </div>
           </div>
-          
-          <div>
-            <h4 className="font-heading font-semibold mb-4 text-dark-section-foreground">The Ecosystem</h4>
-            <ul className="space-y-2 font-body">
-              <li>
-                <Link to="/sacred-greeks" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Sacred Greeks
-                </Link>
-              </li>
-              <li>
-                <a href="https://www.sacredgreekslife.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Sacred Greeks Life ↗
-                </a>
-              </li>
-              <li>
-                <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  FocusOS Coaching ↗
-                </a>
-              </li>
-              <li>
-                <Link to="/focused-driven-compliance" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  FocusOS & Compliance
-                </Link>
-              </li>
-              <li>
-                <a href="https://medium.com/@Lymanmontgomery" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Medium Articles ↗
-                </a>
-              </li>
-            </ul>
-          </div>
-          
-          <div>
-            <h4 className="font-heading font-semibold mb-4 text-dark-section-foreground">Resources</h4>
-            <ul className="space-y-2 font-body">
-              <li>
-                <Link to="/#about" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  About Dr. Lyman
-                </Link>
-              </li>
-              <li>
-                <Link to="/#training" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Speaking and Workshops
-                </Link>
-              </li>
-              <li>
-                <Link to="/books" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Books
-                </Link>
-              </li>
-              <li>
-                <Link to="/faqs" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  FAQs
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Blog
-                </Link>
-              </li>
-            </ul>
-            <h4 className="font-heading font-semibold mb-4 mt-6 text-dark-section-foreground">Press & Media</h4>
-            <ul className="space-y-2 font-body">
-              <li>
-                <Link to="/press" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  View All Press & Media →
-                </Link>
-              </li>
-              <li>
-                <a href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Resolute Magazine
-                </a>
-              </li>
-              <li>
-                <a href="https://www.pipelineology.com/e4/" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Pipelineology Podcast
-                </a>
-              </li>
-              <li>
-                <a href="https://www.imdb.com/name/nm16698372/" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  IMDB
-                </a>
-              </li>
-            </ul>
-          </div>
-          
-          <div>
-            <h4 className="font-heading font-semibold mb-4 text-dark-section-foreground">Connect</h4>
-            <ul className="space-y-2 font-body">
-              <li>
-                <Link to="/#contact" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="text-dark-section-foreground/70 hover:text-accent transition-colors">
-                  Book a Clarity Call
-                </a>
-              </li>
-            </ul>
+
+          {/* Social icons */}
+          <div className="flex items-center gap-3">
+            {socialLinks.map((link) => (
+              <motion.a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full flex items-center justify-center bg-dark-section-foreground/5 hover:bg-accent/15 text-dark-section-foreground/50 hover:text-accent transition-all duration-300 border border-dark-section-foreground/8"
+                whileHover={{ scale: 1.1, y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                title={link.label}
+              >
+                {link.customIcon ? (
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                ) : (
+                  link.icon && <link.icon className="w-4 h-4" />
+                )}
+              </motion.a>
+            ))}
           </div>
         </div>
-        
-        <div className="border-t border-dark-section-foreground/20 mt-8 pt-8 text-center text-dark-section-foreground/60 text-sm font-body space-y-2">
-          <div className="flex justify-center gap-4">
-            <Link to="/privacy-policy" className="hover:text-accent transition-colors">Privacy Policy</Link>
-            <span>•</span>
-            <Link to="/terms-of-service" className="hover:text-accent transition-colors">Terms of Service</Link>
-          </div>
+
+        {/* Link columns */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10 mb-14">
+          {footerSections.map((section) => (
+            <div key={section.title}>
+              <h4 className="font-heading text-sm font-semibold mb-4 text-dark-section-foreground/90 tracking-wide">
+                {section.title}
+              </h4>
+              <ul className="space-y-2.5 font-body">
+                {section.links.map((link) => (
+                  <li key={link.label}>
+                    {link.to ? (
+                      <Link
+                        to={link.to}
+                        className="group inline-flex items-center gap-1 text-[14px] text-dark-section-foreground/50 hover:text-accent transition-colors duration-200"
+                      >
+                        <span>{link.label}</span>
+                      </Link>
+                    ) : (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-1 text-[14px] text-dark-section-foreground/50 hover:text-accent transition-colors duration-200"
+                      >
+                        <span>{link.label}</span>
+                        <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-0.5 group-hover:opacity-60 group-hover:translate-y-0 transition-all duration-200" />
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-dark-section-foreground/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-dark-section-foreground/40 font-body">
           <p>&copy; {new Date().getFullYear()} CoachLyman.com. All rights reserved.</p>
+          <div className="flex items-center gap-5">
+            <Link to="/privacy-policy" className="hover:text-accent transition-colors duration-200">
+              Privacy Policy
+            </Link>
+            <Link to="/terms-of-service" className="hover:text-accent transition-colors duration-200">
+              Terms of Service
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
