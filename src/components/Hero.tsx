@@ -45,7 +45,7 @@ const Hero = () => {
         style={{ opacity: overlayOpacity }}
       />
 
-      <div className="container mx-auto px-4 py-20 relative z-10">
+      <div className="container mx-auto px-4 relative z-10 flex items-center justify-center min-h-screen">
         <motion.div
           variants={staggerContainer(0.12)}
           initial="hidden"
