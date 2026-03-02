@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
+import heroBackground from "@/assets/hero-background.jpg";
 const MotionButton = motion.create(Button);
 
 const Hero = () => {
@@ -23,6 +24,7 @@ const Hero = () => {
           loop
           muted
           playsInline
+          poster={heroBackground}
           className="w-full h-full object-cover scale-110"
         >
           <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
