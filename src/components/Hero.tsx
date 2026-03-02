@@ -75,14 +75,14 @@ const Hero = () => {
             {[
               { to: "/sacred-greeks", label: "Explore Faith & Identity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
               { to: "/focused-driven-compliance", label: "Compliance Solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
-              { to: "/focused-driven-coaching", label: "Business & Lifestyle Coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
+              { to: "/focused-driven-coaching", label: "Business & Life Coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
             ].map((btn) => (
               <motion.div key={btn.to} variants={fadeUp}>
                 <Link to={btn.to}>
                   <MotionButton
                     size="lg"
                     {...buttonSpring}
-                    className={`${btn.cls} font-semibold text-sm px-4 py-6 w-full shadow-lg group`}
+                    className={`${btn.cls} font-semibold text-xs sm:text-sm px-3 py-6 w-full shadow-lg group`}
                   >
                     {btn.label}
                     <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
