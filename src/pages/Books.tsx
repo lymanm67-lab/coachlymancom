@@ -45,6 +45,14 @@ const books = [
     coAuthor: "Dawn D. Fobbs",
   },
   {
+    title: "The 7 Minute Day Lifestyle Journal: Creating A Legacy Through Entrepreneurship",
+    year: "2016",
+    description: "A hands-on lifestyle journal designed to help entrepreneurs build daily habits and create a lasting legacy through focused, intentional action.",
+    url: "https://a.co/d/00EgD2po",
+    category: "Entrepreneurship",
+    coAuthor: "Dawn D. Fobbs",
+  },
+  {
     title: "7 Minutes 2 Success: Creating Your Legacy Through Entrepreneurship",
     year: "2016",
     description: "All about starting, running, and sustaining your business — creating a lasting legacy through entrepreneurship.",
