@@ -61,6 +61,13 @@ const Hero = () => {
             Clarity. Systems. Impact.
           </motion.h1>
 
+          <motion.p
+            variants={fadeUp}
+            className="font-body text-lg md:text-xl leading-relaxed text-background/70"
+          >
+            Coaching & consulting for leaders who refuse to settle.
+          </motion.p>
+
           <motion.div
             variants={staggerContainer(0.08, 0.2)}
             className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl"
