@@ -50,15 +50,16 @@ const SacredGreeksAudience = () => (
       </div>
 
       {/* Image side */}
-      <div className="relative min-h-[400px] lg:min-h-[600px] overflow-hidden order-1 lg:order-2 flex flex-col items-center justify-end bg-gradient-to-b from-accent/5 to-background/50">
+      <div className="relative h-72 lg:h-auto overflow-hidden order-1 lg:order-2">
         <img
           src={drLymanPointing}
           alt="Dr. Lyman A. Montgomery"
-          className="w-[85%] lg:w-[90%] max-w-md lg:max-w-lg object-contain object-bottom"
+          className="absolute inset-0 w-full h-full object-cover object-top"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-l from-transparent to-background/10 hidden lg:block" />
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background/80 to-transparent p-4 text-center">
+        <div className="absolute inset-0 bg-gradient-to-l from-transparent to-background/20 hidden lg:block" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent lg:hidden" />
+        <div className="absolute bottom-6 right-6 glass rounded-lg px-4 py-2 hidden lg:block">
           <p className="text-sm font-bold font-heading">Dr. Lyman A. Montgomery, III</p>
         </div>
       </div>
