@@ -178,7 +178,7 @@ const FAQ = () => {
       </section>
 
       {/* Stats bar */}
-      <section className="py-12 border-y border-border/50 bg-muted/20">
+      <section className="py-12 border-y border-accent/20 bg-gradient-to-r from-accent/10 via-secondary/5 to-accent/10">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             <AnimatedCounter target={3} suffix=" Pathways" label="In the Ecosystem" />
@@ -246,7 +246,7 @@ const FAQ = () => {
 
       {/* CTA */}
       <section className="relative py-16 overflow-hidden section-glow">
-        <div className="absolute inset-0 bg-foreground/90" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(16,80%,22%)]" />
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
             <h2 className="font-heading text-3xl font-bold mb-4 text-background">

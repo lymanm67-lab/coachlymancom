@@ -38,7 +38,7 @@ const ComplianceCTA = () => (
     <section className="relative py-20 overflow-hidden">
       <div className="absolute inset-0">
         <img src={pathwaySystems} alt="" className="w-full h-full object-cover" loading="lazy" />
-        <div className="absolute inset-0 bg-foreground/85" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,12%)]/90 via-[hsl(225,25%,16%)]/85 to-[hsl(26,65%,20%)]/80" />
       </div>
       <div className="container mx-auto px-4 text-center relative z-10">
         <h2 className="text-3xl md:text-4xl font-bold mb-4 text-background">

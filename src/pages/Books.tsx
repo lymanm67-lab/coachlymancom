@@ -112,8 +112,8 @@ const Books = () => {
         <section className="relative py-24 md:py-32 overflow-hidden">
           <div className="absolute inset-0">
             <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-            <div className="absolute inset-0 bg-foreground/85" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.12),transparent_60%)]" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/85 to-[hsl(26,65%,20%)]/75" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.2),transparent_60%)]" />
           </div>
           <div className="container mx-auto px-4 text-center max-w-3xl relative z-10">
             <motion.div
@@ -134,7 +134,7 @@ const Books = () => {
         </section>
 
         {/* Featured Book */}
-        <section className="py-16 bg-muted/30 section-glow">
+        <section className="py-16 bg-gradient-to-br from-secondary/8 via-muted/30 to-accent/5 section-glow">
           <div className="container mx-auto px-4 max-w-6xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -231,7 +231,7 @@ const Books = () => {
         </section>
 
         {/* Author CTA */}
-        <section className="py-16 bg-muted section-glow">
+        <section className="py-16 bg-gradient-to-br from-accent/10 via-muted to-secondary/8 section-glow">
           <div className="container mx-auto px-4 text-center max-w-2xl">
             <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-4">
               View All Books on Amazon

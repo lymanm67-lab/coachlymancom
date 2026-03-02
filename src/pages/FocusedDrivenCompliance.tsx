@@ -46,7 +46,7 @@ const FocusedDrivenCompliance = () => {
       <ComplianceHero />
 
       {/* Stats bar */}
-      <section className="py-12 border-y border-border/50 bg-muted/20">
+      <section className="py-12 border-y border-accent/20 bg-gradient-to-r from-accent/10 via-primary/5 to-accent/10">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             <AnimatedCounter target={100} suffix="%" label="Audit Pass Rate" />

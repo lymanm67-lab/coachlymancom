@@ -37,7 +37,7 @@ const ComplianceBenefits = () => (
       </div>
     </section>
 
-    <section className="py-20 bg-muted/30">
+    <section className="py-20 bg-gradient-to-br from-secondary/5 via-muted/30 to-accent/5">
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
           <div className="bg-gradient-to-br from-accent/10 to-accent/5 rounded-2xl p-8 border border-accent/20">
