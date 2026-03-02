@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight, ArrowLeft } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import logo from "@/assets/coachlyman-logo.png";
@@ -53,6 +53,8 @@ const socialLinks = [
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const isHome = location.pathname === "/";
 
   const handleLinkClick = () => setIsOpen(false);
 
@@ -67,13 +69,26 @@ const Header = () => {
     <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/50 lg:hidden">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 group">
-            <img
-              src={logo}
-              alt="CoachLyman.com"
-              className="h-10 w-auto transition-transform duration-300 group-hover:scale-105"
-            />
-          </Link>
+          <div className="flex items-center gap-2">
+            {!isHome && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-accent/10"
+                onClick={() => navigate(-1)}
+                aria-label="Go back"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            )}
+            <Link to="/" className="flex items-center gap-2 group">
+              <img
+                src={logo}
+                alt="CoachLyman.com"
+                className="h-10 w-auto transition-transform duration-300 group-hover:scale-105"
+              />
+            </Link>
+          </div>
 
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <ThemeToggle className="hover:bg-accent/10" />
