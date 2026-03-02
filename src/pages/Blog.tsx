@@ -67,13 +67,14 @@ const Blog = () => {
         <div className="absolute inset-0">
           <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/80 to-background" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.08),transparent_60%)]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+            <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Insights & Resources
             </h1>
-            <p className="text-xl text-muted-foreground">
+            <p className="text-xl text-muted-foreground font-body">
               Practical wisdom on focus, faith, compliance, and leadership from Dr. Lyman Montgomery
             </p>
           </div>
@@ -109,20 +110,20 @@ const Blog = () => {
       </section>
 
       {/* Newsletter CTA */}
-      <section className="py-16 bg-muted/30">
+      <section className="py-16 bg-muted/30 section-glow">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl font-bold mb-4">Stay Connected</h2>
-            <p className="text-muted-foreground mb-6">
+            <h2 className="font-heading text-3xl font-bold mb-4">Stay Connected</h2>
+            <p className="text-muted-foreground mb-6 font-body">
               Get weekly insights on focus, faith, and leadership delivered straight to your inbox.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <input 
                 type="email" 
                 placeholder="Enter your email"
-                className="flex-1 px-4 py-2 rounded-lg border border-border bg-background"
+                className="flex-1 px-4 py-2 rounded-lg border border-border bg-background font-body"
               />
-              <Button className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all duration-200 hover:scale-105">
+              <Button className="btn-premium font-body">
                 Subscribe
               </Button>
             </div>

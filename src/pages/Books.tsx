@@ -109,10 +109,11 @@ const Books = () => {
 
       <main className="min-h-screen bg-background">
         {/* Hero with background image */}
-        <section className="relative py-20 md:py-28 overflow-hidden">
+        <section className="relative py-24 md:py-32 overflow-hidden">
           <div className="absolute inset-0">
             <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-            <div className="absolute inset-0 bg-foreground/90" />
+            <div className="absolute inset-0 bg-foreground/85" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.12),transparent_60%)]" />
           </div>
           <div className="container mx-auto px-4 text-center max-w-3xl relative z-10">
             <motion.div
@@ -121,10 +122,10 @@ const Books = () => {
               transition={{ duration: 0.6 }}
             >
               <BookOpen className="w-12 h-12 mx-auto mb-6 text-accent" />
-              <h1 className="font-playfair text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-background">
+              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-background">
                 Published Works
               </h1>
-              <p className="text-lg md:text-xl text-background/70 leading-relaxed">
+              <p className="text-lg md:text-xl text-background/70 leading-relaxed font-body">
                 Books by Dr. Lyman Montgomery III spanning faith, leadership,
                 entrepreneurship, and personal transformation.
               </p>
@@ -133,7 +134,7 @@ const Books = () => {
         </section>
 
         {/* Featured Book */}
-        <section className="py-16 bg-muted/30">
+        <section className="py-16 bg-muted/30 section-glow">
           <div className="container mx-auto px-4 max-w-6xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -153,20 +154,20 @@ const Books = () => {
                 </div>
               </div>
               <div className="md:col-span-2 space-y-4">
-                <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full">
+                <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full font-body">
                   Featured • 2025
                 </span>
-                <h2 className="font-playfair text-2xl md:text-3xl font-bold">
+                <h2 className="font-heading text-2xl md:text-3xl font-bold">
                   Sacred, Not Sinful
                 </h2>
-                <p className="text-muted-foreground leading-relaxed text-lg">
+                <p className="text-muted-foreground leading-relaxed text-lg font-body">
                   The groundbreaking book that challenges the false choice between Greek-letter membership and Christian faith, offering a biblical framework for integration.
                 </p>
                 <a
                   href="https://www.amazon.com/dp/B0DRX93G6Y"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors"
+                  className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
                 >
                   Get This Book
                   <ExternalLink className="w-4 h-4" />
@@ -192,31 +193,31 @@ const Books = () => {
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.08 }}
                 >
-                  <div className="bg-card border border-border rounded-xl p-6 md:p-8 hover:shadow-xl hover:border-primary/30 transition-all duration-300">
+                  <div className="bg-card border border-border rounded-xl p-6 md:p-8 card-elevated">
                     <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
                       <div className="flex-1">
                         <div className="flex flex-wrap items-center gap-3 mb-3">
-                          <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full">
+                          <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full font-body">
                             {book.category}
                           </span>
-                          <span className="text-sm text-muted-foreground font-medium">
+                          <span className="text-sm text-muted-foreground font-medium font-body">
                             {book.year}
                           </span>
                         </div>
-                        <h2 className="font-playfair text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors mb-3">
+                        <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors mb-3">
                           {book.title}
                         </h2>
-                        <p className="text-muted-foreground leading-relaxed mb-2">
+                        <p className="text-muted-foreground leading-relaxed mb-2 font-body">
                           {book.description}
                         </p>
                         {book.coAuthor && (
-                          <p className="text-sm text-muted-foreground italic">
+                          <p className="text-sm text-muted-foreground italic font-body">
                             Co-authored with {book.coAuthor}
                           </p>
                         )}
                       </div>
                       <div className="flex-shrink-0 self-center">
-                        <span className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-lg font-semibold text-sm group-hover:bg-secondary transition-colors">
+                        <span className="inline-flex items-center gap-2 btn-premium px-5 py-2.5 rounded-lg font-semibold text-sm font-body">
                           Buy on Amazon
                           <ExternalLink className="w-4 h-4" />
                         </span>
@@ -230,19 +231,19 @@ const Books = () => {
         </section>
 
         {/* Author CTA */}
-        <section className="py-16 bg-muted">
+        <section className="py-16 bg-muted section-glow">
           <div className="container mx-auto px-4 text-center max-w-2xl">
-            <h2 className="font-playfair text-2xl md:text-3xl font-bold text-foreground mb-4">
+            <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-4">
               View All Books on Amazon
             </h2>
-            <p className="text-muted-foreground mb-6">
+            <p className="text-muted-foreground mb-6 font-body">
               Visit Dr. Montgomery's complete Amazon author page for all editions and formats.
             </p>
             <a
               href="https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-lg font-semibold hover:bg-secondary transition-colors"
+              className="inline-flex items-center gap-2 btn-premium px-8 py-3 rounded-lg font-semibold font-body"
             >
               Amazon Author Page
               <ExternalLink className="w-4 h-4" />
