@@ -165,9 +165,9 @@ const About = () => {
                   <Button
                     onClick={openCalendly}
                     size="lg"
-                    className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-base rounded-xl w-full"
+                    className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm md:text-base rounded-xl w-full whitespace-normal text-center leading-snug px-4"
                   >
-                    Schedule a conversation with Dr. Lyman
+                    Schedule a Conversation with Dr. Lyman
                   </Button>
                 </motion.div>
               </motion.div>
