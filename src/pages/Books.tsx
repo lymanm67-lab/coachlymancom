@@ -3,7 +3,7 @@ import { BookOpen, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import sacredBookCover from "@/assets/sacred-not-sinful-book.jpg";
+import sacredBookCover from "@/assets/sacred-not-sinful-book-cover.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
 import shatteredMasks2e from "@/assets/book-shattered-masks-2e.jpg";
 import harmonyHustle from "@/assets/book-harmony-hustle.jpg";

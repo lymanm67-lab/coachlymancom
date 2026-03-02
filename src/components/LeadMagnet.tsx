@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Download, CheckCircle, ArrowRight } from "lucide-react";
-import bookCover from "@/assets/sacred-not-sinful-book.jpg";
+import bookCover from "@/assets/sacred-not-sinful-book-cover.jpg";
 
 const GUIDE_URL = "/free-guide";
 
