@@ -5,6 +5,13 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import sacredBookCover from "@/assets/sacred-not-sinful-book.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
+import shatteredMasks2e from "@/assets/book-shattered-masks-2e.jpg";
+import harmonyHustle from "@/assets/book-harmony-hustle.jpg";
+import focusDriven from "@/assets/book-focused-driven.jpg";
+import questions72 from "@/assets/book-72-questions.jpg";
+import journal7min from "@/assets/book-7min-journal.jpg";
+import success7min from "@/assets/book-7min-success.jpg";
+import shatteredMasks1e from "@/assets/book-shattered-masks-1e.jpg";
 
 const books = [
   {
@@ -14,6 +21,7 @@ const books = [
     url: "https://www.amazon.com/dp/B0DRX93G6Y",
     category: "Faith & Culture",
     featured: true,
+    cover: sacredBookCover,
   },
   {
     title: "SHATTERED MASKS: From Tragedies to Strategies, 7 Keys to Unlock a Focused Driven Lifestyle",
@@ -21,6 +29,7 @@ const books = [
     description: "A powerful second edition exploring how personal tragedies can be transformed into actionable strategies for living a focused, purpose-driven life.",
     url: "https://a.co/d/07KTAs26",
     category: "Personal Development",
+    cover: shatteredMasks2e,
   },
   {
     title: "Harmony in the Hustle: Reimagining Employee Relations for a Modern Workforce",
@@ -28,6 +37,7 @@ const books = [
     description: "A forward-thinking exploration of employee relations, advocating for strategies that foster harmony, inclusivity, and productivity in the modern workplace.",
     url: "https://a.co/d/0eCSieIz",
     category: "Business & HR",
+    cover: harmonyHustle,
   },
   {
     title: "Focused-Driven Lifestyle Strategies: 7 Strategies to Get Focused, Refocus, and Stay Focused in a Distracted World",
@@ -35,6 +45,7 @@ const books = [
     description: "Practical strategies for achieving laser focus in an increasingly distracted world, with actionable tools for personal and professional growth.",
     url: "https://a.co/d/0785z4r5",
     category: "Personal Development",
+    cover: focusDriven,
   },
   {
     title: "72 Questions… To Ask: When Starting, Growing or Sustaining Your Business",
@@ -43,6 +54,7 @@ const books = [
     url: "https://a.co/d/06VQPNo7",
     category: "Entrepreneurship",
     coAuthor: "Dawn D. Fobbs",
+    cover: questions72,
   },
   {
     title: "The 7 Minute Day Lifestyle Journal: Creating A Legacy Through Entrepreneurship",
@@ -51,6 +63,7 @@ const books = [
     url: "https://a.co/d/00EgD2po",
     category: "Entrepreneurship",
     coAuthor: "Dawn D. Fobbs",
+    cover: journal7min,
   },
   {
     title: "7 Minutes 2 Success: Creating Your Legacy Through Entrepreneurship",
@@ -59,6 +72,7 @@ const books = [
     url: "https://a.co/d/07MPuV0V",
     category: "Entrepreneurship",
     coAuthor: "Dawn D. Fobbs",
+    cover: success7min,
   },
   {
     title: "Shattered Masks: 7 Masks We Wear",
@@ -66,6 +80,7 @@ const books = [
     description: "The original exploration of the masks people wear and the transformative power of authenticity, vulnerability, and self-awareness.",
     url: "https://a.co/d/0bgxbmQ6",
     category: "Personal Development",
+    cover: shatteredMasks1e,
   },
 ];
 
@@ -189,7 +204,7 @@ const Books = () => {
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid gap-8 md:gap-10">
-              {books.filter(b => !(b as any).featured).map((book, index) => (
+              {books.filter(b => !b.featured).map((book, index) => (
                 <motion.a
                   key={book.title}
                   href={book.url}
@@ -202,8 +217,20 @@ const Books = () => {
                   transition={{ duration: 0.5, delay: index * 0.08 }}
                 >
                   <div className="bg-card border border-border rounded-xl p-6 md:p-8 card-elevated">
-                    <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
-                      <div className="flex-1">
+                    <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
+                      {/* Book Cover */}
+                      <div className="flex-shrink-0 flex justify-center">
+                        <div className="w-28 md:w-32 rounded-lg overflow-hidden shadow-lg border border-border/50 group-hover:scale-105 transition-transform duration-300">
+                          <img
+                            src={book.cover}
+                            alt={`${book.title} book cover`}
+                            className="w-full h-auto"
+                            loading="lazy"
+                          />
+                        </div>
+                      </div>
+                      {/* Book Info */}
+                      <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-3 mb-3">
                           <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-3 py-1 rounded-full font-body">
                             {book.category}
@@ -224,6 +251,7 @@ const Books = () => {
                           </p>
                         )}
                       </div>
+                      {/* CTA */}
                       <div className="flex-shrink-0 self-center">
                         <span className="inline-flex items-center gap-2 btn-premium px-5 py-2.5 rounded-lg font-semibold text-sm font-body">
                           Buy on Amazon
