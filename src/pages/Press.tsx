@@ -416,10 +416,10 @@ const Press = () => {
       </Helmet>
       <Header />
 
-      {/* Hero — editorial */}
-      <section className="relative py-24 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 bg-muted/30" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--secondary)/0.12),transparent_60%)]" />
+      {/* Hero — Navy Blue */}
+      <section className="relative py-24 md:py-32 overflow-hidden bg-[hsl(220,60%,15%)]">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(220,60%,25%,0.3),transparent_60%)]" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             variants={staggerContainer(0.1)}
@@ -431,10 +431,10 @@ const Press = () => {
             <motion.span variants={fadeUp} className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
               Press & Media
             </motion.span>
-            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6">
+            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-white">
               In the News
             </motion.h1>
-            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-white/70 max-w-2xl mx-auto">
               Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
             </motion.p>
           </motion.div>
