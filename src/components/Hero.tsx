@@ -58,7 +58,7 @@ const Hero = () => {
             variants={textReveal}
             className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-background"
           >
-            Clarity. Systems. Impact.
+            Focus. Systems. Impact.
           </motion.h1>
 
           <motion.p
