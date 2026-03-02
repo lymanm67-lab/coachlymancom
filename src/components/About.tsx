@@ -29,8 +29,8 @@ const About = () => {
   };
 
   return (
-    <section id="about" className="py-16 lg:py-20 bg-background relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-accent/5 to-transparent rounded-full -translate-y-1/2 translate-x-1/3" />
+    <section id="about" className="py-16 lg:py-20 bg-dark-section text-dark-section-foreground relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-accent/10 to-transparent rounded-full -translate-y-1/2 translate-x-1/3" />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
@@ -75,12 +75,12 @@ const About = () => {
                       <motion.div
                         key={index}
                         variants={fadeUp}
-                        className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border/60 shadow-sm"
+                        className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 shadow-sm"
                       >
-                        <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-accent/15 flex items-center justify-center shrink-0">
                           <Icon className="w-4 h-4 text-accent" />
                         </div>
-                        <span className="text-xs font-semibold font-body text-foreground/80 leading-tight">{cred.text}</span>
+                        <span className="text-xs font-semibold font-body text-dark-section-foreground/80 leading-tight">{cred.text}</span>
                       </motion.div>
                     );
                   })}
@@ -93,7 +93,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="mt-6 bg-gradient-to-br from-accent/8 to-accent/3 rounded-2xl p-6 border border-accent/15"
+                className="mt-6 bg-white/5 rounded-2xl p-6 border border-white/10"
               >
                 <h4 className="font-heading text-lg font-bold mb-4">Why leaders trust Dr. Lyman</h4>
                 <motion.ul
@@ -106,7 +106,7 @@ const About = () => {
                   {highlights.map((point, index) => (
                     <motion.li key={index} variants={fadeUp} className="flex items-start gap-3">
                       <CheckCircle className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
-                      <span className="text-sm text-foreground font-body leading-relaxed">{point}</span>
+                      <span className="text-sm text-dark-section-foreground/80 font-body leading-relaxed">{point}</span>
                     </motion.li>
                   ))}
                 </motion.ul>
@@ -125,10 +125,10 @@ const About = () => {
                 <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold mb-6 leading-tight">
                   About Dr. Lyman A. Montgomery
                 </motion.h2>
-                <motion.p variants={fadeUp} className="text-lg text-muted-foreground font-body leading-relaxed mb-4">
+                <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed mb-4">
                   For more than two decades, Dr. Montgomery has helped individuals and organizations achieve alignment in their lives, leadership, and service.
                 </motion.p>
-                <motion.p variants={fadeUp} className="text-lg text-muted-foreground font-body leading-relaxed">
+                <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed">
                   Most consultants focus on systems or soul. Dr. Lyman does both. Through Sacred Greeks he addresses identity, calling, and faith integration. Through FocusOS and Focused Driven Compliance, he builds the structures, training, and systems that help agencies pass audits, retain talent, and scale responsibly.
                 </motion.p>
               </motion.div>
@@ -148,7 +148,7 @@ const About = () => {
               href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
+              className="group flex flex-col gap-2 rounded-xl border border-white/10 bg-white/5 p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
               whileHover={{ y: -4 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
@@ -159,7 +159,7 @@ const About = () => {
               <p className="font-heading text-sm font-bold leading-snug group-hover:text-accent transition-colors">
                 "Greek Life and Christian Faith Can Coexist."
               </p>
-              <span className="text-xs text-muted-foreground flex items-center gap-1 mt-auto">
+              <span className="text-xs text-dark-section-foreground/50 flex items-center gap-1 mt-auto">
                 Resolute Magazine <ExternalLink className="w-3 h-3" />
               </span>
             </motion.a>
