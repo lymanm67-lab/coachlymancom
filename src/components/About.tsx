@@ -114,7 +114,7 @@ const About = () => {
             </div>
 
             {/* Right — editorial text */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 flex flex-col gap-6">
               <motion.div
                 variants={staggerContainer(0.1)}
                 initial="hidden"
@@ -139,7 +139,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="grid sm:grid-cols-2 gap-4"
+                className="grid sm:grid-cols-2 gap-4 mt-auto pt-6"
               >
                 <motion.a
                   variants={fadeUp}
