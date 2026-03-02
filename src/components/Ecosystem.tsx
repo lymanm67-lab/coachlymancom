@@ -10,10 +10,10 @@ const pillars = [
     label: "Identity & Faith Integration",
     description:
       "Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction.",
-    gradient: "from-[hsl(340,70%,50%)] to-[hsl(16,80%,50%)]",
-    iconBg: "from-[hsl(340,70%,50%)/0.2] to-[hsl(16,80%,50%)/0.1]",
-    iconColor: "text-[hsl(340,70%,50%)]",
-    accentBar: "from-[hsl(340,70%,50%)] via-[hsl(16,80%,50%)] to-transparent",
+    gradient: "from-secondary to-secondary/70",
+    iconBg: "from-secondary/20 to-secondary/5",
+    iconColor: "text-secondary",
+    accentBar: "from-secondary via-secondary/60 to-transparent",
     link: "/sacred-greeks",
   },
   {
@@ -22,10 +22,10 @@ const pillars = [
     label: "Clarity & Leadership Alignment",
     description:
       "Coaching frameworks that help high capacity leaders gain mental clarity, discipline, and direction.",
-    gradient: "from-[hsl(26,65%,46%)] to-[hsl(35,75%,55%)]",
-    iconBg: "from-[hsl(26,65%,46%)/0.2] to-[hsl(35,75%,55%)/0.1]",
-    iconColor: "text-[hsl(26,65%,46%)]",
-    accentBar: "from-[hsl(26,65%,46%)] via-[hsl(35,75%,55%)] to-transparent",
+    gradient: "from-accent to-primary-glow",
+    iconBg: "from-accent/20 to-accent/5",
+    iconColor: "text-accent",
+    accentBar: "from-accent via-primary-glow to-transparent",
     link: "/focused-driven-coaching",
   },
   {
@@ -34,10 +34,10 @@ const pillars = [
     label: "Structure & Sustainable Wealth",
     description:
       "Tools and consulting that help DODD and HCBS providers stay audit ready, scale operations, and build long term financial stability.",
-    gradient: "from-[hsl(180,50%,40%)] to-[hsl(200,60%,45%)]",
-    iconBg: "from-[hsl(180,50%,40%)/0.2] to-[hsl(200,60%,45%)/0.1]",
-    iconColor: "text-[hsl(180,50%,40%)]",
-    accentBar: "from-[hsl(180,50%,40%)] via-[hsl(200,60%,45%)] to-transparent",
+    gradient: "from-accent/80 to-secondary/80",
+    iconBg: "from-accent/15 to-secondary/10",
+    iconColor: "text-accent",
+    accentBar: "from-accent via-secondary to-transparent",
     link: "/focused-driven-compliance",
   },
 ];
@@ -51,7 +51,7 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
       className="group relative"
     >
       {/* Glow effect behind card */}
-      <div className={`absolute -inset-1 rounded-3xl bg-gradient-to-br ${pillar.gradient} opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-700`} />
+      <div className={`absolute -inset-1 rounded-3xl bg-gradient-to-br ${pillar.gradient} opacity-0 group-hover:opacity-15 blur-xl transition-opacity duration-700`} />
 
       <motion.div
         whileHover={{ y: -10, transition: { type: "spring", stiffness: 300, damping: 20 } }}
@@ -108,10 +108,10 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
 const Ecosystem = () => {
   return (
     <section className="py-28 relative overflow-hidden bg-gradient-to-b from-background via-background to-muted/30">
-      {/* Decorative background orbs */}
-      <div className="absolute top-20 left-[10%] w-72 h-72 bg-[hsl(340,70%,50%)/0.06] rounded-full blur-3xl" />
-      <div className="absolute top-40 right-[15%] w-96 h-96 bg-[hsl(26,65%,46%)/0.06] rounded-full blur-3xl" />
-      <div className="absolute bottom-20 left-[40%] w-80 h-80 bg-[hsl(180,50%,40%)/0.05] rounded-full blur-3xl" />
+      {/* Decorative background orbs using brand colors */}
+      <div className="absolute top-20 left-[10%] w-72 h-72 bg-secondary/[0.06] rounded-full blur-3xl" />
+      <div className="absolute top-40 right-[15%] w-96 h-96 bg-accent/[0.06] rounded-full blur-3xl" />
+      <div className="absolute bottom-20 left-[40%] w-80 h-80 bg-primary/[0.04] rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Header */}
@@ -127,7 +127,7 @@ const Ecosystem = () => {
               <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full" />
               <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight">
                 The Focused Driven{" "}
-                <span className="bg-gradient-to-r from-accent via-secondary to-[hsl(340,70%,50%)] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
                   Leadership Ecosystem
                 </span>
               </motion.h2>
