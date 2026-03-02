@@ -550,7 +550,7 @@ const Training = () => {
       <div className="border-t border-border" />
 
       {/* Speaking & Workshops */}
-      <section id="speaking" className="py-16 md:py-20 bg-muted/30">
+      <section id="speaking" className="py-16 md:py-20 bg-gradient-to-br from-secondary/5 via-muted/30 to-accent/8">
         <div className="container mx-auto px-4">
           <ScrollReveal>
             <div className="mb-10">
@@ -608,7 +608,7 @@ const Training = () => {
       <section className="relative py-16 md:py-20 overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-foreground/85" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/85 to-[hsl(16,80%,22%)]/80" />
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>

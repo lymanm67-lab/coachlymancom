@@ -102,7 +102,7 @@ const FreeGuide = () => {
       </div>
 
       {/* Cover */}
-      <header className="py-20 bg-gradient-to-br from-primary/15 via-accent/10 to-background">
+      <header className="py-20 bg-gradient-to-br from-primary/15 via-secondary/8 to-accent/10">
         <div className="container mx-auto px-4 max-w-3xl text-center space-y-6">
           <p className="text-accent font-semibold uppercase tracking-widest text-sm">Free Leadership Guide</p>
           <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
@@ -178,7 +178,7 @@ const FreeGuide = () => {
       })}
 
       {/* Closing / CTA */}
-      <section className="py-20 bg-gradient-to-br from-primary/10 via-accent/5 to-background">
+      <section className="py-20 bg-gradient-to-br from-secondary/10 via-accent/8 to-primary/5">
         <div className="container mx-auto px-4 max-w-3xl text-center space-y-8">
           <h2 className="font-heading text-3xl md:text-4xl font-bold">What's Your Next Step?</h2>
           <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">

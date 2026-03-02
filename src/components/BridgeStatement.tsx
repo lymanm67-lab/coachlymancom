@@ -23,7 +23,7 @@ const BridgeStatement = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent lg:hidden" />
         </div>
 
-        <div className="flex items-center bg-gradient-to-br from-muted/50 to-background px-8 lg:px-16 xl:px-24 py-16">
+        <div className="flex items-center bg-gradient-to-br from-secondary/8 via-accent/5 to-background px-8 lg:px-16 xl:px-24 py-16">
           <motion.div
             variants={staggerContainer(0.1)}
             initial="hidden"

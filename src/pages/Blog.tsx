@@ -110,7 +110,7 @@ const Blog = () => {
       </section>
 
       {/* Newsletter CTA */}
-      <section className="py-16 bg-muted/30 section-glow">
+      <section className="py-16 bg-gradient-to-br from-secondary/8 via-accent/5 to-primary/8 section-glow">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="font-heading text-3xl font-bold mb-4">Stay Connected</h2>

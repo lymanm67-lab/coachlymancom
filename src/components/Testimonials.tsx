@@ -43,8 +43,8 @@ const Testimonials = () => {
   const [videoLoaded, setVideoLoaded] = useState(false);
 
   return (
-    <section className="py-28 bg-gradient-to-b from-muted/40 to-background relative overflow-hidden">
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+    <section className="py-28 bg-gradient-to-b from-secondary/5 via-muted/40 to-background relative overflow-hidden">
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/8 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
         {/* Header */}

@@ -41,7 +41,7 @@ const Speaking = () => {
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 80]);
 
   return (
-    <section id="training" className="py-0 bg-muted/30 overflow-hidden">
+    <section id="training" className="py-0 bg-gradient-to-b from-muted/30 via-accent/5 to-muted/30 overflow-hidden">
       {/* Full-bleed hero banner with parallax */}
       <div ref={bannerRef} className="relative h-[40vh] min-h-[320px] overflow-hidden">
         <motion.img
