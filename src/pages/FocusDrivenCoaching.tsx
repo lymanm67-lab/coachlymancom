@@ -12,13 +12,6 @@ import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import heroCoach from "@/assets/hero-coach.jpg";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
-import YouTubeVideoSection from "@/components/YouTubeVideoSection";
-
-const coachingVideos = [
-  { id: "dQw4w9WgXcQ", title: "The CLEAR Framework for Leaders" },
-  { id: "dQw4w9WgXcQ", title: "Building Sustainable Habits" },
-  { id: "dQw4w9WgXcQ", title: "From Distraction to Discipline" },
-];
 
 const MotionButton = motion.create(Button);
 
@@ -238,13 +231,6 @@ const FocusDrivenCoaching = () => {
           </ScrollReveal>
         </div>
       </section>
-
-      {/* Videos */}
-      <YouTubeVideoSection
-        heading="Business & Life Coaching Videos"
-        subtitle="Watch training videos on focus, leadership, and personal transformation."
-        videos={coachingVideos}
-      />
 
       {/* CTA */}
       <section className="relative py-20 overflow-hidden section-glow">

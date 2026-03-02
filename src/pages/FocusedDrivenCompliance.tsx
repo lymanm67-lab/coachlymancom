@@ -8,13 +8,6 @@ import ComplianceBenefits from "@/components/compliance/ComplianceBenefits";
 import ComplianceCTA from "@/components/compliance/ComplianceCTA";
 import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
-import YouTubeVideoSection from "@/components/YouTubeVideoSection";
-
-const complianceVideos = [
-  { id: "dQw4w9WgXcQ", title: "DODD Compliance Essentials" },
-  { id: "dQw4w9WgXcQ", title: "Audit Preparation Walkthrough" },
-  { id: "dQw4w9WgXcQ", title: "Building a Scalable Agency" },
-];
 
 const FocusedDrivenCompliance = () => {
   return (
@@ -70,11 +63,6 @@ const FocusedDrivenCompliance = () => {
       <ScrollReveal direction="left">
         <ComplianceBenefits />
       </ScrollReveal>
-      <YouTubeVideoSection
-        heading="Compliance & Performance Videos"
-        subtitle="Training videos on audits, agency operations, and sustainable growth."
-        videos={complianceVideos}
-      />
       <ScrollReveal direction="none">
         <ComplianceCTA />
       </ScrollReveal>
