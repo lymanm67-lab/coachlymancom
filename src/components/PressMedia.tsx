@@ -37,7 +37,7 @@ const FeaturedCard = ({ item, i }: { item: typeof MEDIA_APPEARANCES[0]; i: numbe
         <Icon className="w-5 h-5 text-accent" />
         <span className="text-xs font-bold uppercase tracking-[0.2em] text-accent">{item.type}</span>
       </div>
-      <h3 className="font-heading text-xl md:text-2xl font-bold text-dark-section-foreground group-hover:text-accent transition-colors leading-snug mb-4">
+      <h3 className="font-body text-xl md:text-2xl font-bold text-dark-section-foreground group-hover:text-accent transition-colors leading-snug mb-4">
         {item.title}
       </h3>
       <span className="text-sm text-dark-section-foreground/50 flex items-center gap-1.5">
@@ -111,7 +111,7 @@ const PressMedia = () => {
                     <Icon className="w-4 h-4 text-accent flex-shrink-0" />
                     <span className="text-xs font-bold uppercase tracking-wider text-accent">{item.type}</span>
                   </div>
-                  <h3 className="font-heading text-sm font-bold leading-snug text-dark-section-foreground group-hover:text-accent transition-colors line-clamp-2">
+                  <h3 className="font-body text-sm font-bold leading-snug text-dark-section-foreground group-hover:text-accent transition-colors line-clamp-2">
                     {item.title}
                   </h3>
                   <span className="mt-auto text-xs text-dark-section-foreground/40 flex items-center gap-1">
