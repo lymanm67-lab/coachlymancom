@@ -11,6 +11,13 @@ import SacredGreeksJourney from "@/components/sacred-greeks/SacredGreeksJourney"
 import SacredGreeksTestimonials from "@/components/sacred-greeks/SacredGreeksTestimonials";
 import SacredGreeksPodcast from "@/components/sacred-greeks/SacredGreeksPodcast";
 import SacredGreeksCTA from "@/components/sacred-greeks/SacredGreeksCTA";
+import YouTubeVideoSection from "@/components/YouTubeVideoSection";
+
+const sacredGreeksVideos = [
+  { id: "dQw4w9WgXcQ", title: "Faith & Greek Life: Finding Your Identity" },
+  { id: "dQw4w9WgXcQ", title: "The P.R.O.O.F. Framework Explained" },
+  { id: "dQw4w9WgXcQ", title: "Sacred Greeks Podcast Highlights" },
+];
 
 const SacredGreeks = () => {
   return (
@@ -76,6 +83,11 @@ const SacredGreeks = () => {
       <SacredGreeksJourney />
       <SacredGreeksTestimonials />
       <SacredGreeksPodcast />
+      <YouTubeVideoSection
+        heading="Faith & Identity Videos"
+        subtitle="Watch training videos on reconciling faith, culture, and calling."
+        videos={sacredGreeksVideos}
+      />
       <SacredGreeksCTA />
       <Footer />
     </div>
