@@ -6,6 +6,8 @@ import ComplianceHero from "@/components/compliance/ComplianceHero";
 import ComplianceServices from "@/components/compliance/ComplianceServices";
 import ComplianceBenefits from "@/components/compliance/ComplianceBenefits";
 import ComplianceCTA from "@/components/compliance/ComplianceCTA";
+import ScrollReveal from "@/components/ScrollReveal";
+import AnimatedCounter from "@/components/AnimatedCounter";
 
 const FocusedDrivenCompliance = () => {
   return (
@@ -42,9 +44,28 @@ const FocusedDrivenCompliance = () => {
       <Header />
       <EcosystemBanner currentPage="compliance" />
       <ComplianceHero />
-      <ComplianceServices />
-      <ComplianceBenefits />
-      <ComplianceCTA />
+
+      {/* Stats bar */}
+      <section className="py-12 border-y border-border/50 bg-muted/20">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+            <AnimatedCounter target={100} suffix="%" label="Audit Pass Rate" />
+            <AnimatedCounter target={50} suffix="+" label="Agencies Served" />
+            <AnimatedCounter target={5} suffix="S" label="Growth Framework" />
+            <AnimatedCounter target={24} suffix="/7" label="Compliance Support" />
+          </div>
+        </div>
+      </section>
+
+      <ScrollReveal>
+        <ComplianceServices />
+      </ScrollReveal>
+      <ScrollReveal direction="left">
+        <ComplianceBenefits />
+      </ScrollReveal>
+      <ScrollReveal direction="none">
+        <ComplianceCTA />
+      </ScrollReveal>
       <Footer />
     </div>
   );

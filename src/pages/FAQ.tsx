@@ -10,8 +10,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Calendar, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
+import ScrollReveal from "@/components/ScrollReveal";
+import AnimatedCounter from "@/components/AnimatedCounter";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
-import heroBackground from "@/assets/hero-background.jpg";
+
+const MotionButton = motion.create(Button);
 
 const faqCategories = [
   {
@@ -116,19 +121,13 @@ const FAQ = () => {
         />
         <link rel="canonical" href="https://coachlyman.com/faqs" />
         <meta property="og:title" content="FAQs | Dr. Lyman Montgomery" />
-        <meta
-          property="og:description"
-          content="Answers to your questions about coaching, compliance consulting, Sacred Greeks, and the Focused Driven Leadership Ecosystem."
-        />
+        <meta property="og:description" content="Answers to your questions about coaching, compliance consulting, Sacred Greeks, and the Focused Driven Leadership Ecosystem." />
         <meta property="og:url" content="https://coachlyman.com/faqs" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="FAQs | Dr. Lyman Montgomery" />
-        <meta
-          name="twitter:description"
-          content="Common questions about coaching, compliance, Sacred Greeks, and the leadership ecosystem."
-        />
+        <meta name="twitter:description" content="Common questions about coaching, compliance, Sacred Greeks, and the leadership ecosystem." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{`
           {
@@ -155,67 +154,89 @@ const FAQ = () => {
       </Helmet>
       <Header />
 
-      {/* Hero with background image */}
-      <section className="relative pt-24 lg:pt-8 pb-16 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/85 to-background" />
-        </div>
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Frequently Asked Questions
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Everything you need to know about the Focused Driven Leadership
-            Ecosystem, coaching, compliance consulting, and Sacred Greeks.
-          </p>
+      {/* Hero — editorial style */}
+      <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-accent/5 via-background to-background" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.08),transparent_70%)]" />
+        <div className="container mx-auto px-4 relative z-10">
+          <motion.div
+            variants={staggerContainer(0.1)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-3xl mx-auto text-center"
+          >
+            <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto mb-6" />
+            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-4">
+              Frequently Asked Questions
+            </motion.h1>
+            <motion.p variants={fadeUp} className="font-body text-lg text-muted-foreground max-w-2xl mx-auto">
+              Everything you need to know about the Focused Driven Leadership
+              Ecosystem, coaching, compliance consulting, and Sacred Greeks.
+            </motion.p>
+          </motion.div>
         </div>
       </section>
 
-      {/* FAQ Sections with side image */}
+      {/* Stats bar */}
+      <section className="py-12 border-y border-border/50 bg-muted/20">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+            <AnimatedCounter target={3} suffix=" Pathways" label="In the Ecosystem" />
+            <AnimatedCounter target={9} suffix="+" label="Greek Organizations" />
+            <AnimatedCounter target={7} suffix=" Books" label="Published Works" />
+            <AnimatedCounter target={100} suffix="%" label="Audit Pass Rate" />
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Sections */}
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto grid lg:grid-cols-4 gap-12">
             <div className="lg:col-span-3 space-y-12">
-              {faqCategories.map((category) => (
-                <div key={category.title}>
-                  <h2 className="text-2xl md:text-3xl font-bold mb-6 text-accent">
-                    {category.title}
-                  </h2>
-                  <Accordion type="single" collapsible className="space-y-2">
-                    {category.faqs.map((faq, index) => (
-                      <AccordionItem
-                        key={index}
-                        value={`${category.title}-${index}`}
-                        className="border rounded-lg px-4"
-                      >
-                        <AccordionTrigger className="text-left font-medium hover:text-accent">
-                          {faq.q}
-                        </AccordionTrigger>
-                        <AccordionContent className="text-muted-foreground leading-relaxed">
-                          {faq.a}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
-                </div>
+              {faqCategories.map((category, catIdx) => (
+                <ScrollReveal key={category.title} delay={catIdx * 0.05}>
+                  <div>
+                    <h2 className="font-heading text-2xl md:text-3xl font-bold mb-6 text-accent">
+                      {category.title}
+                    </h2>
+                    <Accordion type="single" collapsible className="space-y-2">
+                      {category.faqs.map((faq, index) => (
+                        <AccordionItem
+                          key={index}
+                          value={`${category.title}-${index}`}
+                          className="border rounded-lg px-4 card-elevated"
+                        >
+                          <AccordionTrigger className="text-left font-medium font-body hover:text-accent">
+                            {faq.q}
+                          </AccordionTrigger>
+                          <AccordionContent className="text-muted-foreground leading-relaxed font-body">
+                            {faq.a}
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  </div>
+                </ScrollReveal>
               ))}
             </div>
             <div className="hidden lg:block">
               <div className="sticky top-24 space-y-6">
-                <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg">
-                  <img
-                    src={drLymanHeadshot}
-                    alt="Dr. Lyman A. Montgomery"
-                    className="w-full h-auto object-cover"
-                    loading="lazy"
-                  />
-                </div>
+                <ScrollReveal direction="right">
+                  <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg">
+                    <img
+                      src={drLymanHeadshot}
+                      alt="Dr. Lyman A. Montgomery"
+                      className="w-full h-auto object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                </ScrollReveal>
                 <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                  <MotionButton {...buttonSpring} className="w-full btn-premium">
                     <Calendar className="w-4 h-4 mr-2" />
                     Book a Clarity Call
-                  </Button>
+                  </MotionButton>
                 </a>
               </div>
             </div>
@@ -223,45 +244,33 @@ const FAQ = () => {
         </div>
       </section>
 
-      {/* CTA with background image */}
-      <section className="relative py-16 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-foreground/85" />
-        </div>
+      {/* CTA */}
+      <section className="relative py-16 overflow-hidden section-glow">
+        <div className="absolute inset-0 bg-foreground/90" />
         <div className="container mx-auto px-4 text-center relative z-10">
-          <h2 className="text-3xl font-bold mb-4 text-background">
-            Still Have Questions?
-          </h2>
-          <p className="text-background/80 mb-8 max-w-xl mx-auto">
-            Book a free Clarity Call and Dr. Lyman will personally help you find
-            the right path forward.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="https://calendly.com/coachlyman"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button
-                size="lg"
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground w-full"
-              >
-                <Calendar className="w-5 h-5 mr-2" />
-                Book a Clarity Call
-              </Button>
-            </a>
-            <Link to="/#contact">
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-background/30 text-background hover:bg-background/10 w-full"
-              >
-                Contact Us
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-          </div>
+          <ScrollReveal>
+            <h2 className="font-heading text-3xl font-bold mb-4 text-background">
+              Still Have Questions?
+            </h2>
+            <p className="font-body text-background/80 mb-8 max-w-xl mx-auto">
+              Book a free Clarity Call and Dr. Lyman will personally help you find
+              the right path forward.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                <MotionButton size="lg" {...buttonSpring} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground w-full">
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Book a Clarity Call
+                </MotionButton>
+              </a>
+              <Link to="/#contact">
+                <MotionButton size="lg" variant="outline" {...buttonSpring} className="border-background/30 text-background hover:bg-background/10 w-full">
+                  Contact Us
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </MotionButton>
+              </Link>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 

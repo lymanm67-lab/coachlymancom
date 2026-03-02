@@ -2,47 +2,109 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
+import { AnimatePresence } from "framer-motion";
+import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import AppLayout from "./components/AppLayout";
+import PageTransition from "./components/PageTransition";
+// Eager-load critical route
 import Index from "./pages/Index";
-import SacredNotSinful from "./pages/SacredNotSinful";
-import FocusDrivenCoaching from "./pages/FocusDrivenCoaching";
-import SacredGreeks from "./pages/SacredGreeks";
-import SacredGreeksEmbed from "./pages/SacredGreeksEmbed";
-import FocusedDrivenCompliance from "./pages/FocusedDrivenCompliance";
-import Blog from "./pages/Blog";
-import BlogPost from "./pages/BlogPost";
-import FAQ from "./pages/FAQ";
-import Quizzes from "./pages/Quizzes";
-import NotFound from "./pages/NotFound";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsOfService from "./pages/TermsOfService";
-import FreeGuide from "./pages/FreeGuide";
-import ContentAdmin from "./pages/ContentAdmin";
-import AIWorkers from "./pages/AIWorkers";
-import WorkerPage from "./pages/WorkerPage";
-import PlansStreaks from "./pages/PlansStreaks";
-import WorkerHistory from "./pages/WorkerHistory";
-import AdminDashboard from "./pages/AdminDashboard";
-import ImageGeneratorPage from "./pages/ImageGeneratorPage";
-import VideoGeneratorPage from "./pages/VideoGeneratorPage";
-import MediaGallery from "./pages/MediaGallery";
-import TTSDemo from "./pages/TTSDemo";
-import Login from "./pages/Login";
-import ResetPassword from "./pages/ResetPassword";
-import Invoices from "./pages/Invoices";
-import Clients from "./pages/Clients";
-import PaymentSuccess from "./pages/PaymentSuccess";
-import PaymentCanceled from "./pages/PaymentCanceled";
-import Pay from "./pages/Pay";
-import Press from "./pages/Press";
-import Books from "./pages/Books";
-import Training from "./pages/Training";
-import FocusOSEmbed from "./pages/FocusOSEmbed";
-import ClarityAppEmbed from "./pages/ClarityAppEmbed";
+
+// Lazy-load all other routes
+const SacredNotSinful = lazy(() => import("./pages/SacredNotSinful"));
+const FocusDrivenCoaching = lazy(() => import("./pages/FocusDrivenCoaching"));
+const SacredGreeks = lazy(() => import("./pages/SacredGreeks"));
+const SacredGreeksEmbed = lazy(() => import("./pages/SacredGreeksEmbed"));
+const FocusedDrivenCompliance = lazy(() => import("./pages/FocusedDrivenCompliance"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const FAQ = lazy(() => import("./pages/FAQ"));
+const Quizzes = lazy(() => import("./pages/Quizzes"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const FreeGuide = lazy(() => import("./pages/FreeGuide"));
+const ContentAdmin = lazy(() => import("./pages/ContentAdmin"));
+const AIWorkers = lazy(() => import("./pages/AIWorkers"));
+const WorkerPage = lazy(() => import("./pages/WorkerPage"));
+const PlansStreaks = lazy(() => import("./pages/PlansStreaks"));
+const WorkerHistory = lazy(() => import("./pages/WorkerHistory"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const ImageGeneratorPage = lazy(() => import("./pages/ImageGeneratorPage"));
+const VideoGeneratorPage = lazy(() => import("./pages/VideoGeneratorPage"));
+const MediaGallery = lazy(() => import("./pages/MediaGallery"));
+const TTSDemo = lazy(() => import("./pages/TTSDemo"));
+const Login = lazy(() => import("./pages/Login"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Invoices = lazy(() => import("./pages/Invoices"));
+const Clients = lazy(() => import("./pages/Clients"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const PaymentCanceled = lazy(() => import("./pages/PaymentCanceled"));
+const Pay = lazy(() => import("./pages/Pay"));
+const Press = lazy(() => import("./pages/Press"));
+const Books = lazy(() => import("./pages/Books"));
+const Training = lazy(() => import("./pages/Training"));
+const FocusOSEmbed = lazy(() => import("./pages/FocusOSEmbed"));
+const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
 import TawkToChat from "./components/TawkToChat";
+
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+          </div>
+        }
+      >
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<PageTransition><Index /></PageTransition>} />
+          <Route path="/sacred-not-sinful" element={<PageTransition><SacredNotSinful /></PageTransition>} />
+          <Route path="/focus-driven-coaching" element={<PageTransition><FocusDrivenCoaching /></PageTransition>} />
+          <Route path="/sacred-greeks" element={<PageTransition><SacredGreeks /></PageTransition>} />
+          <Route path="/sacredgreeks-site" element={<PageTransition><SacredGreeksEmbed /></PageTransition>} />
+          <Route path="/focused-driven-compliance" element={<PageTransition><FocusedDrivenCompliance /></PageTransition>} />
+          <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
+          <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
+          <Route path="/faqs" element={<PageTransition><FAQ /></PageTransition>} />
+          <Route path="/quizzes" element={<PageTransition><Quizzes /></PageTransition>} />
+          <Route path="/privacy-policy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
+          <Route path="/terms-of-service" element={<PageTransition><TermsOfService /></PageTransition>} />
+          <Route path="/free-guide" element={<PageTransition><FreeGuide /></PageTransition>} />
+          <Route path="/content-admin" element={<PageTransition><ContentAdmin /></PageTransition>} />
+          <Route path="/clarity-suite" element={<PageTransition><AIWorkers /></PageTransition>} />
+          <Route path="/clarity-suite/:slug" element={<PageTransition><WorkerPage /></PageTransition>} />
+          <Route path="/ai-workers" element={<PageTransition><AIWorkers /></PageTransition>} />
+          <Route path="/ai-workers/:slug" element={<PageTransition><WorkerPage /></PageTransition>} />
+          <Route path="/plans" element={<PageTransition><PlansStreaks /></PageTransition>} />
+          <Route path="/history" element={<PageTransition><WorkerHistory /></PageTransition>} />
+          <Route path="/admin" element={<PageTransition><AdminDashboard /></PageTransition>} />
+          <Route path="/image-generator" element={<PageTransition><ImageGeneratorPage /></PageTransition>} />
+          <Route path="/video-generator" element={<PageTransition><VideoGeneratorPage /></PageTransition>} />
+          <Route path="/media-gallery" element={<PageTransition><MediaGallery /></PageTransition>} />
+          <Route path="/tts-demo" element={<PageTransition><TTSDemo /></PageTransition>} />
+          <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
+          <Route path="/reset-password" element={<PageTransition><ResetPassword /></PageTransition>} />
+          <Route path="/invoices" element={<PageTransition><Invoices /></PageTransition>} />
+          <Route path="/clients" element={<PageTransition><Clients /></PageTransition>} />
+          <Route path="/payment-success" element={<PageTransition><PaymentSuccess /></PageTransition>} />
+          <Route path="/payment-canceled" element={<PageTransition><PaymentCanceled /></PageTransition>} />
+          <Route path="/pay" element={<PageTransition><Pay /></PageTransition>} />
+          <Route path="/press" element={<PageTransition><Press /></PageTransition>} />
+          <Route path="/books" element={<PageTransition><Books /></PageTransition>} />
+          <Route path="/training" element={<PageTransition><Training /></PageTransition>} />
+          <Route path="/focusos-app" element={<PageTransition><FocusOSEmbed /></PageTransition>} />
+          <Route path="/clarity-app" element={<PageTransition><ClarityAppEmbed /></PageTransition>} />
+          <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+        </Routes>
+      </Suspense>
+    </AnimatePresence>
+  );
+};
 
 const queryClient = new QueryClient();
 
@@ -55,48 +117,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <AppLayout>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/sacred-not-sinful" element={<SacredNotSinful />} />
-                <Route path="/focus-driven-coaching" element={<FocusDrivenCoaching />} />
-                <Route path="/sacred-greeks" element={<SacredGreeks />} />
-                <Route path="/sacredgreeks-site" element={<SacredGreeksEmbed />} />
-                <Route path="/focused-driven-compliance" element={<FocusedDrivenCompliance />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/blog/:slug" element={<BlogPost />} />
-                <Route path="/faqs" element={<FAQ />} />
-                <Route path="/quizzes" element={<Quizzes />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                <Route path="/terms-of-service" element={<TermsOfService />} />
-                <Route path="/free-guide" element={<FreeGuide />} />
-                <Route path="/content-admin" element={<ContentAdmin />} />
-                <Route path="/clarity-suite" element={<AIWorkers />} />
-                <Route path="/clarity-suite/:slug" element={<WorkerPage />} />
-                {/* Legacy redirects */}
-                <Route path="/ai-workers" element={<AIWorkers />} />
-                <Route path="/ai-workers/:slug" element={<WorkerPage />} />
-                <Route path="/plans" element={<PlansStreaks />} />
-                <Route path="/history" element={<WorkerHistory />} />
-                <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="/image-generator" element={<ImageGeneratorPage />} />
-                <Route path="/video-generator" element={<VideoGeneratorPage />} />
-                <Route path="/media-gallery" element={<MediaGallery />} />
-                <Route path="/tts-demo" element={<TTSDemo />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/invoices" element={<Invoices />} />
-                <Route path="/clients" element={<Clients />} />
-                <Route path="/payment-success" element={<PaymentSuccess />} />
-                <Route path="/payment-canceled" element={<PaymentCanceled />} />
-                <Route path="/pay" element={<Pay />} />
-                <Route path="/press" element={<Press />} />
-                <Route path="/books" element={<Books />} />
-                <Route path="/training" element={<Training />} />
-                <Route path="/focusos-app" element={<FocusOSEmbed />} />
-                <Route path="/clarity-app" element={<ClarityAppEmbed />} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              <AnimatedRoutes />
             </AppLayout>
             <TawkToChat />
           </BrowserRouter>

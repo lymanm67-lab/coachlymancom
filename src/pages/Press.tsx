@@ -2,9 +2,13 @@ import { Helmet } from "react-helmet-async";
 import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap, BookOpen, Calendar, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import ScrollReveal from "@/components/ScrollReveal";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+
+const MotionButton = motion.create(Button);
 
 const MEDIA_CATEGORIES = {
   interviews: {
@@ -412,23 +416,28 @@ const Press = () => {
       </Helmet>
       <Header />
 
-      {/* Hero */}
-      <section className="relative py-24 md:py-32 bg-gradient-to-b from-primary/10 via-background to-background overflow-hidden">
+      {/* Hero — editorial */}
+      <section className="relative py-24 md:py-32 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-accent/5 via-background to-background" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.08),transparent_70%)]" />
         <div className="container mx-auto px-4 relative z-10">
-          <ScrollReveal>
-            <div className="max-w-3xl mx-auto text-center">
-              <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
-                Press & Media
-              </span>
-              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-                In the News
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-                Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
-              </p>
-            </div>
-          </ScrollReveal>
+          <motion.div
+            variants={staggerContainer(0.1)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-3xl mx-auto text-center"
+          >
+            <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto mb-4" />
+            <motion.span variants={fadeUp} className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
+              Press & Media
+            </motion.span>
+            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6">
+              In the News
+            </motion.h1>
+            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+              Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
+            </motion.p>
+          </motion.div>
         </div>
       </section>
 
@@ -452,7 +461,7 @@ const Press = () => {
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex flex-col gap-3 rounded-xl border border-border bg-background p-6 hover:border-accent/40 hover:shadow-lg transition-all duration-300 h-full"
+                        className="group flex flex-col gap-3 rounded-xl border border-border bg-background p-6 hover:border-accent/40 hover:shadow-lg transition-all duration-300 h-full card-elevated"
                       >
                         <div className="flex items-center gap-2">
                           <Icon className="w-5 h-5 text-accent flex-shrink-0" />
@@ -490,7 +499,7 @@ const Press = () => {
               Dr. Montgomery is available for podcast interviews, keynote speaking engagements, panel discussions, and media features on leadership, compliance, and faith integration.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg" variant="secondary" className="font-semibold">
+              <Button asChild size="lg" variant="secondary" className="font-semibold btn-premium">
                 <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
                   <Calendar className="w-4 h-4 mr-2" />
                   Book a Call
