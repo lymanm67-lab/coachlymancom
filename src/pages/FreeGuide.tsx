@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Printer, CheckCircle, Target, Compass, Shield, Users, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import Header from "@/components/Header";
 
 const steps = [
   {
@@ -76,6 +77,8 @@ const FreeGuide = () => {
         <title>The Focused Leader's Starter Guide | Dr. Lyman Montgomery</title>
         <meta name="description" content="5 actionable steps to align your faith, sharpen your leadership, and build systems that protect your mission." />
       </Helmet>
+
+      <Header />
 
       {/* Print-friendly styles */}
       <style>{`

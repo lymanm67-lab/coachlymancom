@@ -3,6 +3,8 @@ import { ExternalLink, Newspaper, Mic, Award, Film, GraduationCap, BookOpen, Cal
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import ScrollReveal from "@/components/ScrollReveal";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const MEDIA_CATEGORIES = {
   interviews: {
@@ -408,6 +410,7 @@ const Press = () => {
           })}
         </script>
       </Helmet>
+      <Header />
 
       {/* Hero */}
       <section className="relative py-24 md:py-32 bg-gradient-to-b from-primary/10 via-background to-background overflow-hidden">
@@ -502,6 +505,7 @@ const Press = () => {
           </ScrollReveal>
         </div>
       </section>
+      <Footer />
     </>
   );
 };

@@ -4,6 +4,7 @@ import BookOfferCards from "@/components/sacred-not-sinful/BookOfferCards";
 import BookAudience from "@/components/sacred-not-sinful/BookAudience";
 import BookFinalCTA from "@/components/sacred-not-sinful/BookFinalCTA";
 import BookPressMention from "@/components/sacred-not-sinful/BookPressMention";
+import Header from "@/components/Header";
 
 const SacredNotSinful = () => {
   return (
@@ -38,6 +39,7 @@ const SacredNotSinful = () => {
           }
         })}</script>
       </Helmet>
+      <Header />
       <BookHero />
       <BookPressMention />
       <BookOfferCards />

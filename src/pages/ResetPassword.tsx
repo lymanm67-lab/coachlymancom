@@ -8,8 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, KeyRound } from "lucide-react";
+import Header from "@/components/Header";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const ResetPassword = () => {
+  const isMobile = useIsMobile();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -57,6 +60,7 @@ const ResetPassword = () => {
   if (!isRecovery) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        {isMobile && <Header />}
         <Helmet>
           <title>Reset Password | Coach Lyman</title>
         </Helmet>
@@ -77,6 +81,7 @@ const ResetPassword = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      {isMobile && <Header />}
       <Helmet>
         <title>Set New Password | Coach Lyman</title>
       </Helmet>

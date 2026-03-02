@@ -12,6 +12,8 @@ import {
   ChevronRight, Loader2, RotateCcw, Sparkles, ArrowRight
 } from "lucide-react";
 import { toast } from "sonner";
+import Header from "@/components/Header";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const VOICES = [
   { id: "JBFqnCBsd6RMkjVDRZzb", name: "George", desc: "Warm & authoritative" },
@@ -99,6 +101,7 @@ const DEMO_DATASETS: DemoDataset[] = [
 ];
 
 export default function TTSDemo() {
+  const isMobile = useIsMobile();
   const [selectedVoice, setSelectedVoice] = useState(VOICES[0].id);
   const [activeDataset, setActiveDataset] = useState(DEMO_DATASETS[0].id);
   const [activeStep, setActiveStep] = useState(0);
@@ -192,6 +195,7 @@ export default function TTSDemo() {
         <title>TTS Overview & Demo | CoachLyman</title>
         <meta name="description" content="Experience AI-narrated walkthroughs of Dr. Lyman's coaching framework with ElevenLabs text-to-speech." />
       </Helmet>
+      {isMobile && <Header />}
 
       <div className="min-h-screen bg-background">
         {/* Hero */}
