@@ -2,13 +2,23 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
 const MotionButton = motion.create(Button);
 
 const Hero = () => {
   const sectionRef = useRef<HTMLDivElement>(null!);
+  const [isFirstVisit, setIsFirstVisit] = useState(false);
+
+  useEffect(() => {
+    const hasVisited = localStorage.getItem("coachlyman_visited");
+    if (!hasVisited) {
+      setIsFirstVisit(true);
+      localStorage.setItem("coachlyman_visited", "true");
+    }
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
@@ -65,7 +75,7 @@ const Hero = () => {
             {[
               { to: "/sacred-greeks", label: "Explore Faith & Identity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
               { to: "/focused-driven-compliance", label: "Compliance Solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
-              { to: "/quizzes", label: "Not Sure? Take Quiz", cls: "border-background/40 text-background hover:bg-background/10 border-2 bg-transparent" },
+              { to: "/focused-driven-coaching", label: "Business & Lifestyle Coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
             ].map((btn) => (
               <motion.div key={btn.to} variants={fadeUp}>
                 <Link to={btn.to}>
@@ -80,6 +90,21 @@ const Hero = () => {
                 </Link>
               </motion.div>
             ))}
+
+            {isFirstVisit && (
+              <motion.div variants={fadeUp} className="sm:col-span-3">
+                <Link to="/quizzes">
+                  <MotionButton
+                    size="lg"
+                    {...buttonSpring}
+                    className="border-background/40 text-background hover:bg-background/10 border-2 bg-transparent font-semibold text-sm px-4 py-6 w-full shadow-lg group"
+                  >
+                    Not Sure? Take the Quiz
+                    <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                  </MotionButton>
+                </Link>
+              </motion.div>
+            )}
           </motion.div>
         </motion.div>
       </div>
