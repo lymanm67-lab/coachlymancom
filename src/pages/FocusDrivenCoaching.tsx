@@ -6,9 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Target, CheckCircle, Calendar, ArrowRight, Heart, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring, scaleIn } from "@/lib/motion";
+import ScrollReveal from "@/components/ScrollReveal";
+import AnimatedCounter from "@/components/AnimatedCounter";
 import heroCoach from "@/assets/hero-coach.jpg";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
-import heroBackground from "@/assets/hero-background.jpg";
+
+const MotionButton = motion.create(Button);
 
 const benefits = [
   "Cut through distractions and choose what really matters",
@@ -56,7 +61,7 @@ const FocusDrivenCoaching = () => {
       <Header />
       <EcosystemBanner currentPage="coaching" />
       
-      {/* Hero Section with background image */}
+      {/* Hero — editorial with parallax image */}
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroCoach} alt="" className="w-full h-full object-cover" fetchPriority="high" />
@@ -64,64 +69,90 @@ const FocusDrivenCoaching = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/60" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
+          <motion.div
+            variants={staggerContainer(0.1)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-4xl mx-auto text-center"
+          >
+            <motion.div variants={scaleIn} className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
               <Target className="w-8 h-8 text-accent-foreground" />
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+            </motion.div>
+            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6">
               Focused Driven Coaching
-            </h1>
-            <p className="text-xl md:text-2xl text-accent font-medium mb-4">
+            </motion.h1>
+            <motion.p variants={fadeUp} className="text-xl md:text-2xl text-accent font-medium mb-4 font-heading">
               Personal Clarity and Leadership Alignment
-            </p>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+            </motion.p>
+            <motion.p variants={fadeUp} className="font-body text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
               Take control of your life with personalized coaching designed to sharpen your focus, 
               boost productivity, and create sustainable habits that lead to real transformation.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-                <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground w-full">
-                  <Calendar className="w-5 h-5 mr-2" />
-                  Schedule Your Clarity Call
-                </Button>
-              </a>
-              <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-                <Button size="lg" variant="outline" className="w-full">
-                  FocusOS App
-                </Button>
-              </a>
-            </div>
+            </motion.p>
+            <motion.div variants={staggerContainer(0.08)} className="flex flex-col sm:flex-row gap-4 justify-center">
+              <motion.div variants={fadeUp}>
+                <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                  <MotionButton size="lg" {...buttonSpring} className="btn-premium w-full">
+                    <Calendar className="w-5 h-5 mr-2" />
+                    Schedule Your Clarity Call
+                  </MotionButton>
+                </a>
+              </motion.div>
+              <motion.div variants={fadeUp}>
+                <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                  <MotionButton size="lg" variant="outline" {...buttonSpring} className="w-full">
+                    FocusOS App
+                  </MotionButton>
+                </a>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section className="py-12 border-y border-border/50 bg-muted/20">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto">
+            <AnimatedCounter target={90} suffix="-Day" label="Sprint Programs" />
+            <AnimatedCounter target={100} suffix="%" label="Virtual Access" />
+            <AnimatedCounter target={6} suffix=" Pillars" label="Of Transformation" />
           </div>
         </div>
       </section>
 
-      {/* What You'll Achieve — with headshot */}
+      {/* What You'll Achieve */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
-              What You Will Achieve
-            </h2>
+            <ScrollReveal>
+              <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-12">
+                What You Will Achieve
+              </h2>
+            </ScrollReveal>
             <div className="grid lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 grid md:grid-cols-2 gap-4">
                 {benefits.map((benefit, index) => (
-                  <Card key={index} className="border-2 hover:border-accent/30 transition-all">
-                    <CardContent className="flex items-start gap-3 p-4">
-                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span>{benefit}</span>
-                    </CardContent>
-                  </Card>
+                  <ScrollReveal key={index} delay={index * 0.06}>
+                    <Card className="border-2 hover:border-accent/30 transition-all card-elevated h-full">
+                      <CardContent className="flex items-start gap-3 p-4">
+                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="font-body">{benefit}</span>
+                      </CardContent>
+                    </Card>
+                  </ScrollReveal>
                 ))}
               </div>
               <div className="hidden lg:block">
-                <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg sticky top-24">
-                  <img
-                    src={drLymanHeadshot}
-                    alt="Dr. Lyman A. Montgomery"
-                    className="w-full h-auto object-cover"
-                    loading="lazy"
-                  />
-                </div>
+                <ScrollReveal direction="right">
+                  <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg sticky top-24">
+                    <img
+                      src={drLymanHeadshot}
+                      alt="Dr. Lyman A. Montgomery"
+                      className="w-full h-auto object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                </ScrollReveal>
               </div>
             </div>
           </div>
@@ -132,34 +163,33 @@ const FocusDrivenCoaching = () => {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-6">
-              Is This For You?
-            </h2>
-            <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-              Focused Driven Coaching is designed for professionals and leaders who are ready to stop surviving and start thriving.
-            </p>
+            <ScrollReveal>
+              <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-6">
+                Is This For You?
+              </h2>
+              <p className="font-body text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+                Focused Driven Coaching is designed for professionals and leaders who are ready to stop surviving and start thriving.
+              </p>
+            </ScrollReveal>
             
-            <div className="bg-gradient-to-br from-accent/10 to-accent/5 rounded-2xl p-8 border border-accent/20">
-              <p className="text-lg mb-4">This coaching is perfect for you if:</p>
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>Life feels scattered and you need to reset</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You are a high performer who wants to achieve more with less stress</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You want biblical, practical, and operational clarity, not just hype</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span>You are ready to take action once you know what to do next</span>
-                </li>
-              </ul>
-            </div>
+            <ScrollReveal delay={0.1}>
+              <div className="bg-gradient-to-br from-accent/10 to-accent/5 rounded-2xl p-8 border border-accent/20 card-elevated">
+                <p className="font-body text-lg mb-4">This coaching is perfect for you if:</p>
+                <ul className="space-y-3">
+                  {[
+                    "Life feels scattered and you need to reset",
+                    "You are a high performer who wants to achieve more with less stress",
+                    "You want biblical, practical, and operational clarity, not just hype",
+                    "You are ready to take action once you know what to do next",
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-3 font-body">
+                      <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -167,58 +197,59 @@ const FocusDrivenCoaching = () => {
       {/* Ecosystem Cross-Reference */}
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
-            <h3 className="font-heading text-2xl md:text-3xl font-bold">
-              Coaching is one part of a larger leadership ecosystem
-            </h3>
-            <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
-              Focused Driven Coaching helps you gain personal clarity. Explore the other pathways Dr. Lyman has built for identity integration and operational excellence.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
-              <Link to="/sacred-greeks">
-                <Button variant="outline" size="lg" className="w-full sm:w-auto">
-                  <Heart className="w-5 h-5 mr-2" />
-                  Explore Sacred Greeks
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-              <Link to="/focused-driven-compliance">
-                <Button variant="outline" size="lg" className="w-full sm:w-auto">
-                  <Shield className="w-5 h-5 mr-2" />
-                  Explore FocusOS and Compliance
+          <ScrollReveal>
+            <div className="max-w-4xl mx-auto text-center space-y-6">
+              <h3 className="font-heading text-2xl md:text-3xl font-bold">
+                Coaching is one part of a larger leadership ecosystem
+              </h3>
+              <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
+                Focused Driven Coaching helps you gain personal clarity. Explore the other pathways Dr. Lyman has built for identity integration and operational excellence.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+                <Link to="/sacred-greeks">
+                  <MotionButton variant="outline" size="lg" {...buttonSpring} className="w-full sm:w-auto">
+                    <Heart className="w-5 h-5 mr-2" />
+                    Explore Sacred Greeks
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </MotionButton>
+                </Link>
+                <Link to="/focused-driven-compliance">
+                  <MotionButton variant="outline" size="lg" {...buttonSpring} className="w-full sm:w-auto">
+                    <Shield className="w-5 h-5 mr-2" />
+                    Explore FocusOS and Compliance
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </MotionButton>
+                </Link>
+              </div>
+              <Link to="/">
+                <Button variant="ghost" size="lg" className="text-accent">
+                  View the Full Ecosystem
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
             </div>
-            <Link to="/">
-              <Button variant="ghost" size="lg" className="text-accent">
-                View the Full Ecosystem
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
-      {/* CTA with background image */}
-      <section className="relative py-20 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-foreground/85" />
-        </div>
+      {/* CTA */}
+      <section className="relative py-20 overflow-hidden section-glow">
+        <div className="absolute inset-0 bg-foreground/90" />
         <div className="container mx-auto px-4 text-center relative z-10">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-background">
-            Ready to Master Your Focus?
-          </h2>
-          <p className="text-xl text-background/80 mb-8 max-w-2xl mx-auto">
-            Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
-          </p>
-          <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-            <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
-              <Calendar className="w-5 h-5 mr-2" />
-              Book Your Free Consultation
-            </Button>
-          </a>
+          <ScrollReveal>
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-background">
+              Ready to Master Your Focus?
+            </h2>
+            <p className="font-body text-xl text-background/80 mb-8 max-w-2xl mx-auto">
+              Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
+            </p>
+            <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+              <MotionButton size="lg" {...buttonSpring} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
+                <Calendar className="w-5 h-5 mr-2" />
+                Book Your Free Consultation
+              </MotionButton>
+            </a>
+          </ScrollReveal>
         </div>
       </section>
 

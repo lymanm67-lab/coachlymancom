@@ -8,8 +8,12 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+
+const MotionButton = motion.create(Button);
 
 /* ─── Data ─── */
 
@@ -338,7 +342,7 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
   };
 
   return (
-    <div className={`group relative flex flex-col rounded-2xl border bg-card p-5 pt-7 transition-all duration-300 hover:shadow-lg hover:border-accent/40 overflow-visible ${item.popular ? "border-accent/50 ring-1 ring-accent/20 mt-4" : "border-border"}`}>
+    <div className={`group relative flex flex-col rounded-2xl border bg-card p-5 pt-7 transition-all duration-300 hover:shadow-lg hover:border-accent/40 overflow-visible card-elevated ${item.popular ? "border-accent/50 ring-1 ring-accent/20 mt-4" : "border-border"}`}>
       {item.popular && (
         <Badge variant="secondary" className="absolute -top-3 left-4 z-10 bg-accent text-accent-foreground whitespace-nowrap">
           <Star className="w-3 h-3 mr-1 flex-shrink-0" /> Popular
@@ -467,7 +471,7 @@ const Training = () => {
 
       <Header />
 
-      {/* Hero */}
+      {/* Hero — editorial with motion */}
       <section className="relative py-28 md:py-36 overflow-hidden">
         <div className="absolute inset-0">
           <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
@@ -475,28 +479,36 @@ const Training = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
-          <ScrollReveal>
-            <div className="max-w-3xl">
-              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-                Proven Training Tools
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl leading-relaxed">
-                Discover faith-centered professional development, speaking, workshops, and business systems from Dr. Lyman Montgomery that address Black Greek Life, Christian faith, leadership, and compliance so your organization can grow with integrity and impact.
-              </p>
-              <div className="flex flex-wrap gap-4">
+          <motion.div
+            variants={staggerContainer(0.1)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-3xl"
+          >
+            <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mb-6" />
+            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 leading-tight">
+              Proven Training Tools
+            </motion.h1>
+            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl leading-relaxed">
+              Discover faith-centered professional development, speaking, workshops, and business systems from Dr. Lyman Montgomery that address Black Greek Life, Christian faith, leadership, and compliance so your organization can grow with integrity and impact.
+            </motion.p>
+            <motion.div variants={staggerContainer(0.08)} className="flex flex-wrap gap-4">
+              <motion.div variants={fadeUp}>
                 <a href="#faith-culture">
-                  <Button size="lg" className="font-semibold">
+                  <MotionButton size="lg" {...buttonSpring} className="font-semibold btn-premium">
                     Explore Courses <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
+                  </MotionButton>
                 </a>
+              </motion.div>
+              <motion.div variants={fadeUp}>
                 <a href="#speaking">
-                  <Button size="lg" variant="outline" className="font-semibold border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+                  <MotionButton size="lg" variant="outline" {...buttonSpring} className="font-semibold border-accent text-accent hover:bg-accent hover:text-accent-foreground">
                     Request This Talk <Mic className="ml-2 w-5 h-5" />
-                  </Button>
+                  </MotionButton>
                 </a>
-              </div>
-            </div>
-          </ScrollReveal>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
