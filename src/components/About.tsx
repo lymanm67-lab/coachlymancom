@@ -29,12 +29,12 @@ const About = () => {
   };
 
   return (
-    <section id="about" className="py-28 bg-background relative overflow-hidden">
+    <section id="about" className="py-16 lg:py-20 bg-background relative overflow-hidden">
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-accent/5 to-transparent rounded-full -translate-y-1/2 translate-x-1/3" />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-12 gap-0 lg:gap-16 items-start">
+          <div className="grid lg:grid-cols-12 gap-0 lg:gap-12 items-start">
 
             {/* Left — image with credentials */}
             <div className="lg:col-span-5 mb-12 lg:mb-0">
@@ -89,7 +89,7 @@ const About = () => {
             </div>
 
             {/* Right — editorial text */}
-            <div className="lg:col-span-7 space-y-8">
+            <div className="lg:col-span-7 space-y-6">
               <motion.div
                 variants={staggerContainer(0.1)}
                 initial="hidden"
