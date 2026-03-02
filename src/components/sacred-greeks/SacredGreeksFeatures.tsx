@@ -1,5 +1,6 @@
 import { BookOpen, Shield, MessageCircle, Search, BookMarked } from "lucide-react";
 import { motion } from "framer-motion";
+import { staggerContainer, fadeUp, lineGrow, textReveal } from "@/lib/motion";
 
 const features = [
   { icon: BookOpen, title: "Daily Devotionals", description: "Scripture tailored to Greek life challenges — start each day grounded in the Word." },
@@ -16,33 +17,42 @@ const SacredGreeksFeatures = () => (
 
     <div className="container mx-auto px-4 relative z-10">
       <div className="max-w-6xl mx-auto">
-        {/* Editorial header */}
-        <div className="mb-20">
+        {/* Header */}
+        <motion.div
+          variants={staggerContainer(0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="mb-20"
+        >
           <div className="grid lg:grid-cols-2 gap-8 items-end">
             <div>
-              <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
-              <h2 className="font-heading text-4xl md:text-5xl font-bold leading-tight">
+              <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
+              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight">
                 Everything You Need to Thrive
-              </h2>
+              </motion.h2>
             </div>
-            <p className="text-lg text-muted-foreground font-body leading-relaxed lg:pb-2">
+            <motion.p variants={fadeUp} className="text-lg text-muted-foreground font-body leading-relaxed lg:pb-2">
               Powerful resources built by Greeks, for Greeks — grounded in faith and designed for your journey.
-            </p>
+            </motion.p>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Alternating feature rows */}
-        <div className="space-y-0">
+        {/* Feature rows with stagger */}
+        <motion.div
+          variants={staggerContainer(0.08)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-50px" }}
+          className="space-y-0"
+        >
           {features.map((feature, index) => {
             const Icon = feature.icon;
             const isEven = index % 2 === 0;
             return (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
+                variants={fadeUp}
                 className={`grid md:grid-cols-12 gap-6 items-center py-8 ${index !== features.length - 1 ? "border-b border-border/40" : ""}`}
               >
                 <div className={`md:col-span-1 ${isEven ? "" : "md:order-last"}`}>
@@ -51,9 +61,13 @@ const SacredGreeksFeatures = () => (
                   </span>
                 </div>
                 <div className={`md:col-span-1 ${isEven ? "" : "md:order-3"}`}>
-                  <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
+                  <motion.div
+                    whileHover={{ scale: 1.15, rotate: 5 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                    className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center"
+                  >
                     <Icon className="w-6 h-6 text-accent" />
-                  </div>
+                  </motion.div>
                 </div>
                 <div className={`md:col-span-10 ${isEven ? "" : "md:order-first md:text-right"}`}>
                   <h3 className="font-heading text-xl font-bold mb-1">{feature.title}</h3>
@@ -62,7 +76,7 @@ const SacredGreeksFeatures = () => (
               </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </div>
   </section>
