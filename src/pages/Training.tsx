@@ -2,6 +2,10 @@ import { Helmet } from "react-helmet-async";
 import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, ShoppingCart } from "lucide-react";
 import speakingWorkshop from "@/assets/speaking-workshop.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
+import trainingFaithCulture from "@/assets/training-faith-culture.jpg";
+import trainingComplianceHr from "@/assets/training-compliance-hr.jpg";
+import trainingBusinessGrowth from "@/assets/training-business-growth.jpg";
+import trainingToolsResources from "@/assets/training-tools-resources.jpg";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -311,12 +315,19 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
   },
 ];
 
-/* ─── Category icons ─── */
+/* ─── Category icons & images ─── */
 const CATEGORY_ICON: Record<string, typeof BookOpen> = {
   "Faith & Culture": BookOpen,
   "Compliance & HR": Shield,
   "Business & Personal Growth": Target,
   "Tools & Resources": Wrench,
+};
+
+const CATEGORY_IMAGE: Record<string, string> = {
+  "Faith & Culture": trainingFaithCulture,
+  "Compliance & HR": trainingComplianceHr,
+  "Business & Personal Growth": trainingBusinessGrowth,
+  "Tools & Resources": trainingToolsResources,
 };
 
 /* ─── Card component ─── */
@@ -342,56 +353,61 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
   };
 
   return (
-    <div className={`group relative flex flex-col rounded-2xl border bg-card p-5 pt-7 transition-all duration-300 hover:shadow-lg hover:border-accent/40 overflow-visible card-elevated ${item.popular ? "border-accent/50 ring-1 ring-accent/20 mt-4" : "border-border"}`}>
+    <div className={`group relative flex flex-col rounded-2xl border bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-accent/40 card-elevated ${item.popular ? "border-accent/50 ring-1 ring-accent/20 mt-4" : "border-border"}`}>
       {item.popular && (
-        <Badge variant="secondary" className="absolute -top-3 left-4 z-10 bg-accent text-accent-foreground whitespace-nowrap">
+        <Badge variant="secondary" className="absolute top-3 right-3 z-10 bg-accent text-accent-foreground whitespace-nowrap">
           <Star className="w-3 h-3 mr-1 flex-shrink-0" /> Popular
         </Badge>
       )}
 
-      <h3 className="font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto">{item.title}</h3>
+      {/* Accent strip */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-accent to-accent/50" />
 
-      {item.price && (
-        <p className="text-xl md:text-2xl font-bold text-foreground mb-1 whitespace-nowrap">{item.price}</p>
-      )}
-      {item.priceNote && (
-        <p className="text-xs text-muted-foreground mb-3 break-words">{item.priceNote}</p>
-      )}
+      <div className="p-5 flex flex-col flex-1">
+        <h3 className="font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto">{item.title}</h3>
 
-      <p className="text-sm text-muted-foreground mb-4 leading-relaxed break-words">{item.description}</p>
-
-      <div className="space-y-2 mb-4">
-        <a
-          href={item.ctaUrl}
-          target={item.ctaUrl.startsWith("http") ? "_blank" : undefined}
-          rel={item.ctaUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-        >
-          <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm">
-            <span className="truncate">{item.cta}</span>
-            {item.ctaUrl.startsWith("http") ? <ExternalLink className="ml-2 w-4 h-4 flex-shrink-0" /> : <ArrowRight className="ml-2 w-4 h-4 flex-shrink-0" />}
-          </Button>
-        </a>
-        {item.priceId && (
-          <Button
-            variant="outline"
-            className="w-full font-semibold text-sm border-accent/40 hover:bg-accent/10"
-            onClick={() => handleBuyNow(item.priceId!)}
-            disabled={loading}
-          >
-            <ShoppingCart className="mr-2 w-4 h-4 flex-shrink-0" />
-            {loading ? "Processing..." : "Buy Now"}
-          </Button>
+        {item.price && (
+          <p className="text-xl md:text-2xl font-bold text-foreground mb-1 whitespace-nowrap">{item.price}</p>
         )}
-      </div>
+        {item.priceNote && (
+          <p className="text-xs text-muted-foreground mb-3 break-words">{item.priceNote}</p>
+        )}
 
-      <ul className="mt-auto space-y-2">
-        {item.bullets.map((b, i) => (
-          <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Check className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
-            <span className="break-words">{b}</span>
-          </li>
-        ))}
-      </ul>
+        <p className="text-sm text-muted-foreground mb-4 leading-relaxed break-words flex-1">{item.description}</p>
+
+        <div className="space-y-2 mb-4">
+          <a
+            href={item.ctaUrl}
+            target={item.ctaUrl.startsWith("http") ? "_blank" : undefined}
+            rel={item.ctaUrl.startsWith("http") ? "noopener noreferrer" : undefined}
+          >
+            <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm">
+              <span className="truncate">{item.cta}</span>
+              {item.ctaUrl.startsWith("http") ? <ExternalLink className="ml-2 w-4 h-4 flex-shrink-0" /> : <ArrowRight className="ml-2 w-4 h-4 flex-shrink-0" />}
+            </Button>
+          </a>
+          {item.priceId && (
+            <Button
+              variant="outline"
+              className="w-full font-semibold text-sm border-accent/40 hover:bg-accent/10"
+              onClick={() => handleBuyNow(item.priceId!)}
+              disabled={loading}
+            >
+              <ShoppingCart className="mr-2 w-4 h-4 flex-shrink-0" />
+              {loading ? "Processing..." : "Buy Now"}
+            </Button>
+          )}
+        </div>
+
+        <ul className="mt-auto space-y-1.5 pt-3 border-t border-border/50">
+          {item.bullets.map((b, i) => (
+            <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+              <Check className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />
+              <span className="break-words">{b}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
@@ -409,18 +425,33 @@ const CategorySection = ({
   id: string;
 }) => {
   const Icon = CATEGORY_ICON[title] || Target;
+  const bannerImage = CATEGORY_IMAGE[title];
   return (
     <section id={id} className="py-16 md:py-20">
       <div className="container mx-auto px-4">
         <ScrollReveal>
-          <div className="mb-10">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 rounded-lg bg-accent/10">
-                <Icon className="w-6 h-6 text-accent" />
+          {/* Category Banner */}
+          <div className="relative rounded-2xl overflow-hidden mb-10">
+            <div className="relative h-48 md:h-56">
+              <img
+                src={bannerImage}
+                alt={`${title} training`}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)]/85 via-[hsl(225,25%,14%)]/70 to-transparent" />
+              <div className="absolute inset-0 flex items-center p-8 md:p-12">
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2 rounded-lg bg-accent/20 backdrop-blur-sm">
+                      <Icon className="w-6 h-6 text-accent" />
+                    </div>
+                    <h2 className="font-heading text-3xl md:text-4xl font-bold text-white">{title}</h2>
+                  </div>
+                  <p className="text-white/70 text-lg max-w-2xl font-body">{subtitle}</p>
+                </div>
               </div>
-              <h2 className="font-heading text-3xl md:text-4xl font-bold">{title}</h2>
             </div>
-            <p className="text-muted-foreground text-lg max-w-2xl">{subtitle}</p>
           </div>
         </ScrollReveal>
 
