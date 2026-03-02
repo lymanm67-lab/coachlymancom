@@ -50,9 +50,9 @@ const Hero = () => {
           variants={staggerContainer(0.12)}
           initial="hidden"
           animate="visible"
-          className="max-w-3xl text-left space-y-6"
+          className="max-w-3xl text-center space-y-6 mx-auto"
         >
-          <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full" />
+          <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
 
           <motion.h1
             variants={textReveal}
@@ -70,7 +70,7 @@ const Hero = () => {
 
           <motion.div
             variants={staggerContainer(0.08, 0.2)}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl mx-auto"
           >
             {[
               { to: "/focused-driven-compliance", label: "Compliance Solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
