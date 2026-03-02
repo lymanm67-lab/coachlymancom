@@ -237,10 +237,10 @@ const FocusDrivenCoaching = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(26,65%,20%)]" />
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-background">
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
               Ready to Master Your Focus?
             </h2>
-            <p className="font-body text-xl text-background/80 mb-8 max-w-2xl mx-auto">
+            <p className="font-body text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
               Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
             </p>
             <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">

@@ -612,10 +612,10 @@ const Training = () => {
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-background">
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
               Ready to Transform Your Organization?
             </h2>
-            <p className="text-background/80 text-lg max-w-2xl mx-auto mb-8">
+            <p className="text-dark-section-foreground/80 text-lg max-w-2xl mx-auto mb-8">
               Book a clarity call with Dr. Lyman to find the right training, workshop, or tool for your team.
             </p>
             <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">

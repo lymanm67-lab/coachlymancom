@@ -122,10 +122,10 @@ const Books = () => {
               transition={{ duration: 0.6 }}
             >
               <BookOpen className="w-12 h-12 mx-auto mb-6 text-accent" />
-              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-background">
+              <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-dark-section-foreground">
                 Published Works
               </h1>
-              <p className="text-lg md:text-xl text-background/70 leading-relaxed font-body">
+              <p className="text-lg md:text-xl text-dark-section-foreground/70 leading-relaxed font-body">
                 Books by Dr. Lyman Montgomery III spanning faith, leadership,
                 entrepreneurship, and personal transformation.
               </p>
