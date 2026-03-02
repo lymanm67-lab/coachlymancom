@@ -121,7 +121,7 @@ const FocusDrivenCoaching = () => {
       </section>
 
       {/* What You'll Achieve */}
-      <section className="py-20 bg-gradient-to-b from-muted/30 via-accent/5 to-muted/30">
+      <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <ScrollReveal>
@@ -195,7 +195,7 @@ const FocusDrivenCoaching = () => {
       </section>
 
       {/* Ecosystem Cross-Reference */}
-      <section className="py-16 bg-gradient-to-br from-secondary/5 via-muted/30 to-accent/5">
+      <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <ScrollReveal>
             <div className="max-w-4xl mx-auto text-center space-y-6">

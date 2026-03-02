@@ -52,7 +52,7 @@ const LeadMagnet = () => {
   };
 
   return (
-    <section className="py-24 bg-gradient-to-br from-primary/10 via-accent/5 to-background relative overflow-hidden">
+    <section className="py-24 bg-muted/30 relative overflow-hidden">
       {/* Decorative element */}
       <div className="absolute top-0 right-0 w-72 h-72 bg-accent/5 rounded-full -translate-y-1/2 translate-x-1/2" />
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-secondary/5 rounded-full translate-y-1/2 -translate-x-1/2" />
