@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import bookCover from "@/assets/sacred-not-sinful-book.jpg";
+import bookCover from "@/assets/sacred-not-sinful-book-cover.jpg";
 
 const BookHero = () => (
   <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
