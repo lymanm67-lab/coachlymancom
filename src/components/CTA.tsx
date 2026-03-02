@@ -47,6 +47,7 @@ const CTA = () => {
           >
             {[
               { to: "/sacred-greeks", label: "I need identity & faith clarity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
+              { to: "/focused-driven-coaching", label: "I need business & life coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
               { to: "/focused-driven-compliance", label: "I need systems & compliance support", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
             ].map((btn) => (
               <motion.div key={btn.to} variants={fadeUp}>
@@ -63,7 +64,7 @@ const CTA = () => {
               </motion.div>
             ))}
             <motion.p variants={fadeUp} className="text-sm text-center text-background/40 font-body pt-4">
-              One leader. One philosophy. Two clear pathways to lasting impact.
+              One leader. One philosophy. Three clear pathways to lasting impact.
             </motion.p>
           </motion.div>
         </div>
