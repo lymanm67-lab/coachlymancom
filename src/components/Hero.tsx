@@ -70,7 +70,7 @@ const Hero = () => {
 
           <motion.div
             variants={staggerContainer(0.08, 0.2)}
-            className="flex flex-wrap gap-3 pt-2"
+            className="flex flex-col sm:flex-row flex-nowrap gap-3 pt-2"
           >
             {[
               { to: "/sacred-greeks", label: "Faith & Identity", cls: "bg-white/10 hover:bg-white/20 text-white border border-white/20" },
