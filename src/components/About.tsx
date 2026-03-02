@@ -1,4 +1,4 @@
-import { Award, BookOpen, Shield, Users, CheckCircle, Globe, ExternalLink, Newspaper } from "lucide-react";
+import { Award, BookOpen, Shield, Users, CheckCircle, Globe, ExternalLink, Newspaper, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, fadeLeft, fadeRight, textReveal, lineGrow, scaleIn } from "@/lib/motion";
@@ -11,6 +11,7 @@ const credentials = [
   { icon: BookOpen, text: "Published Author" },
   { icon: Users, text: "20+ Years Experience" },
   { icon: Globe, text: "Global Training Impact" },
+  { icon: Mic, text: "National Speaker & Consultant" },
 ];
 
 const highlights = [
