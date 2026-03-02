@@ -441,61 +441,63 @@ const Press = () => {
         </div>
       </section>
 
-      {/* Media Sections */}
-      {Object.entries(MEDIA_CATEGORIES).map(([key, category]) => (
-        <section key={key} className="py-16 even:bg-muted/30">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto">
-              <ScrollReveal>
-                <h2 className="font-heading text-2xl md:text-3xl font-bold mb-8 border-l-4 border-accent pl-4">
-                  {category.label}
-                </h2>
-              </ScrollReveal>
+      {/* Media Sections — Navy Blue */}
+      <div className="bg-[hsl(220,60%,15%)]">
+        {Object.entries(MEDIA_CATEGORIES).map(([key, category], catIndex) => (
+          <section key={key} className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''}`}>
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto">
+                <ScrollReveal>
+                  <h2 className="font-heading text-2xl md:text-3xl font-bold mb-8 border-l-4 border-accent pl-4 text-white">
+                    {category.label}
+                  </h2>
+                </ScrollReveal>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                {category.items.map((item, i) => {
-                  const Icon = item.icon;
-                  return (
-                    <ScrollReveal key={i} delay={i * 80}>
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex flex-col gap-3 rounded-xl border border-border bg-background p-6 hover:border-accent/40 hover:shadow-lg transition-all duration-300 h-full card-elevated"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Icon className="w-5 h-5 text-accent flex-shrink-0" />
-                          <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                            {item.type}
+                <div className="grid md:grid-cols-2 gap-6">
+                  {category.items.map((item, i) => {
+                    const Icon = item.icon;
+                    return (
+                      <ScrollReveal key={i} delay={i * 80}>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-6 hover:border-accent/40 hover:bg-white/10 transition-all duration-300 h-full"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Icon className="w-5 h-5 text-accent flex-shrink-0" />
+                            <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+                              {item.type}
+                            </span>
+                          </div>
+                          <h3 className="font-body text-base md:text-lg font-bold leading-snug text-white group-hover:text-accent transition-colors">
+                            {item.title}
+                          </h3>
+                          <p className="text-sm text-white/60 leading-relaxed flex-1">
+                            {item.description}
+                          </p>
+                          <span className="text-xs text-white/40 flex items-center gap-1 mt-auto pt-2">
+                            {item.outlet} <ExternalLink className="w-3 h-3" />
                           </span>
-                        </div>
-                        <h3 className="font-heading text-base md:text-lg font-bold leading-snug group-hover:text-accent transition-colors">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed flex-1">
-                          {item.description}
-                        </p>
-                        <span className="text-xs text-muted-foreground flex items-center gap-1 mt-auto pt-2">
-                          {item.outlet} <ExternalLink className="w-3 h-3" />
-                        </span>
-                      </a>
-                    </ScrollReveal>
-                  );
-                })}
+                        </a>
+                      </ScrollReveal>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        </section>
-      ))}
+          </section>
+        ))}
+      </div>
 
       {/* CTA */}
-      <section className="py-20 bg-primary text-primary-foreground">
+      <section className="py-20 bg-[hsl(220,60%,12%)] border-t border-white/10">
         <div className="container mx-auto px-4 text-center">
           <ScrollReveal>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
+            <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-white">
               Media & Speaking Inquiries
             </h2>
-            <p className="text-primary-foreground/80 text-lg max-w-2xl mx-auto mb-8">
+            <p className="text-white/70 text-lg max-w-2xl mx-auto mb-8">
               Dr. Montgomery is available for podcast interviews, keynote speaking engagements, panel discussions, and media features on leadership, compliance, and faith integration.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -505,7 +507,7 @@ const Press = () => {
                   Book a Call
                 </a>
               </Button>
-              <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 font-semibold">
+              <Button asChild size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 font-semibold">
                 <Link to="/#contact">
                   Contact for Media Inquiries
                 </Link>
