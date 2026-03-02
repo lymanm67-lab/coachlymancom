@@ -132,48 +132,48 @@ const About = () => {
                   Most consultants focus on systems or soul. Dr. Lyman does both. Through Sacred Greeks he addresses identity, calling, and faith integration. Through FocusOS and Focused Driven Compliance, he builds the structures, training, and systems that help agencies pass audits, retain talent, and scale responsibly.
                 </motion.p>
               </motion.div>
+
+              {/* Press + CTA in right column */}
+              <motion.div
+                variants={staggerContainer(0.1)}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="grid sm:grid-cols-2 gap-4"
+              >
+                <motion.a
+                  variants={fadeUp}
+                  href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col gap-2 rounded-xl border border-white/10 bg-white/5 p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
+                  whileHover={{ y: -4 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                >
+                  <div className="flex items-center gap-2">
+                    <Newspaper className="w-4 h-4 text-accent flex-shrink-0" />
+                    <span className="text-xs font-semibold uppercase tracking-wider text-accent">Featured In</span>
+                  </div>
+                  <p className="font-heading text-sm font-bold leading-snug group-hover:text-accent transition-colors">
+                    "Greek Life and Christian Faith Can Coexist."
+                  </p>
+                  <span className="text-xs text-dark-section-foreground/50 flex items-center gap-1 mt-auto">
+                    Resolute Magazine <ExternalLink className="w-3 h-3" />
+                  </span>
+                </motion.a>
+
+                <motion.div variants={fadeUp}>
+                  <Button
+                    onClick={openCalendly}
+                    size="lg"
+                    className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm md:text-base rounded-xl w-full whitespace-normal text-center leading-snug px-4"
+                  >
+                    Schedule a Conversation with Dr. Lyman
+                  </Button>
+                </motion.div>
+              </motion.div>
             </div>
           </div>
-
-          {/* Centered Press + CTA row */}
-          <motion.div
-            variants={staggerContainer(0.1)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="mt-10 grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto"
-          >
-            <motion.a
-              variants={fadeUp}
-              href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex flex-col gap-2 rounded-xl border border-white/10 bg-white/5 p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
-              whileHover={{ y: -4 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            >
-              <div className="flex items-center gap-2">
-                <Newspaper className="w-4 h-4 text-accent flex-shrink-0" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-accent">Featured In</span>
-              </div>
-              <p className="font-heading text-sm font-bold leading-snug group-hover:text-accent transition-colors">
-                "Greek Life and Christian Faith Can Coexist."
-              </p>
-              <span className="text-xs text-dark-section-foreground/50 flex items-center gap-1 mt-auto">
-                Resolute Magazine <ExternalLink className="w-3 h-3" />
-              </span>
-            </motion.a>
-
-            <motion.div variants={fadeUp}>
-              <Button
-                onClick={openCalendly}
-                size="lg"
-                className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm md:text-base rounded-xl w-full whitespace-normal text-center leading-snug px-4"
-              >
-                Schedule a Conversation with Dr. Lyman
-              </Button>
-            </motion.div>
-          </motion.div>
         </div>
       </div>
     </section>
