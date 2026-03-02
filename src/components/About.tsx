@@ -36,7 +36,7 @@ const About = () => {
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-12 gap-0 lg:gap-12 items-start">
 
-            {/* Left — image with credentials */}
+            {/* Left — image, credentials, and trust highlights */}
             <div className="lg:col-span-5 mb-12 lg:mb-0">
               <motion.div
                 variants={fadeLeft}
@@ -86,6 +86,31 @@ const About = () => {
                   })}
                 </motion.div>
               </motion.div>
+
+              {/* Why leaders trust — left column */}
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="mt-6 bg-gradient-to-br from-accent/8 to-accent/3 rounded-2xl p-6 border border-accent/15"
+              >
+                <h4 className="font-heading text-lg font-bold mb-4">Why leaders trust Dr. Lyman</h4>
+                <motion.ul
+                  variants={staggerContainer(0.08)}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true }}
+                  className="space-y-3"
+                >
+                  {highlights.map((point, index) => (
+                    <motion.li key={index} variants={fadeUp} className="flex items-start gap-3">
+                      <CheckCircle className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
+                      <span className="text-sm text-foreground font-body leading-relaxed">{point}</span>
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              </motion.div>
             </div>
 
             {/* Right — editorial text */}
@@ -107,73 +132,48 @@ const About = () => {
                   Most consultants focus on systems or soul. Dr. Lyman does both. Through Sacred Greeks he addresses identity, calling, and faith integration. Through FocusOS and Focused Driven Compliance, he builds the structures, training, and systems that help agencies pass audits, retain talent, and scale responsibly.
                 </motion.p>
               </motion.div>
-
-              {/* Highlights */}
-              <motion.div
-                variants={fadeRight}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="bg-gradient-to-br from-accent/8 to-accent/3 rounded-2xl p-8 border border-accent/15"
-              >
-                <h4 className="font-heading text-lg font-bold mb-5">Why leaders trust Dr. Lyman</h4>
-                <motion.ul
-                  variants={staggerContainer(0.08)}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  className="space-y-4"
-                >
-                  {highlights.map((point, index) => (
-                    <motion.li key={index} variants={fadeUp} className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
-                      <span className="text-foreground font-body leading-relaxed">{point}</span>
-                    </motion.li>
-                  ))}
-                </motion.ul>
-              </motion.div>
-
-              {/* Press + CTA */}
-              <motion.div
-                variants={staggerContainer(0.1)}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="grid sm:grid-cols-2 gap-4"
-              >
-                <motion.a
-                  variants={fadeUp}
-                  href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
-                  whileHover={{ y: -4 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                >
-                  <div className="flex items-center gap-2">
-                    <Newspaper className="w-4 h-4 text-accent flex-shrink-0" />
-                    <span className="text-xs font-semibold uppercase tracking-wider text-accent">Featured In</span>
-                  </div>
-                  <p className="font-heading text-sm font-bold leading-snug group-hover:text-accent transition-colors">
-                    "Greek Life and Christian Faith Can Coexist."
-                  </p>
-                  <span className="text-xs text-muted-foreground flex items-center gap-1 mt-auto">
-                    Resolute Magazine <ExternalLink className="w-3 h-3" />
-                  </span>
-                </motion.a>
-
-                <motion.div variants={fadeUp}>
-                  <Button
-                    onClick={openCalendly}
-                    size="lg"
-                    className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm md:text-base rounded-xl w-full whitespace-normal text-center leading-snug px-4"
-                  >
-                    Schedule a Conversation with Dr. Lyman
-                  </Button>
-                </motion.div>
-              </motion.div>
             </div>
           </div>
+
+          {/* Centered Press + CTA row */}
+          <motion.div
+            variants={staggerContainer(0.1)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="mt-10 grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto"
+          >
+            <motion.a
+              variants={fadeUp}
+              href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
+              whileHover={{ y: -4 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            >
+              <div className="flex items-center gap-2">
+                <Newspaper className="w-4 h-4 text-accent flex-shrink-0" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-accent">Featured In</span>
+              </div>
+              <p className="font-heading text-sm font-bold leading-snug group-hover:text-accent transition-colors">
+                "Greek Life and Christian Faith Can Coexist."
+              </p>
+              <span className="text-xs text-muted-foreground flex items-center gap-1 mt-auto">
+                Resolute Magazine <ExternalLink className="w-3 h-3" />
+              </span>
+            </motion.a>
+
+            <motion.div variants={fadeUp}>
+              <Button
+                onClick={openCalendly}
+                size="lg"
+                className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm md:text-base rounded-xl w-full whitespace-normal text-center leading-snug px-4"
+              >
+                Schedule a Conversation with Dr. Lyman
+              </Button>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>
