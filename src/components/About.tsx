@@ -46,14 +46,14 @@ const About = () => {
               >
                 <div className="absolute -inset-3 bg-gradient-to-br from-accent/10 via-secondary/10 to-transparent rounded-3xl" />
                 <motion.div
-                  className="relative rounded-2xl overflow-hidden shadow-2xl bg-muted aspect-[4/5]"
+                  className="relative rounded-2xl overflow-hidden shadow-2xl bg-muted"
                   whileHover={{ scale: 1.02 }}
                   transition={{ type: "spring", stiffness: 200, damping: 20 }}
                 >
                   <img
                     src={drLymanHeadshot}
                     alt="Dr. Lyman A. Montgomery"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="w-full h-auto object-contain"
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.src = heroCoachFallback;
