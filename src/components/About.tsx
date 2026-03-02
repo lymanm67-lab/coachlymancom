@@ -62,27 +62,27 @@ const About = () => {
                 </motion.div>
 
                 <motion.div
-                  variants={staggerContainer(0.05, 0.3)}
+                  variants={staggerContainer(0.08, 0.3)}
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true }}
-                  className="relative -mt-8 mx-4 z-10"
+                  className="mt-5 grid grid-cols-2 gap-3"
                 >
-                  <div className="glass rounded-xl p-4 flex flex-wrap gap-2 justify-center">
-                    {credentials.map((cred, index) => {
-                      const Icon = cred.icon;
-                      return (
-                        <motion.div
-                          key={index}
-                          variants={scaleIn}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/80 border border-border/50 text-xs font-medium font-body"
-                        >
-                          <Icon className="w-3.5 h-3.5 text-accent flex-shrink-0" />
-                          <span>{cred.text}</span>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
+                  {credentials.map((cred, index) => {
+                    const Icon = cred.icon;
+                    return (
+                      <motion.div
+                        key={index}
+                        variants={fadeUp}
+                        className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border/60 shadow-sm"
+                      >
+                        <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
+                          <Icon className="w-4 h-4 text-accent" />
+                        </div>
+                        <span className="text-xs font-semibold font-body text-foreground/80 leading-tight">{cred.text}</span>
+                      </motion.div>
+                    );
+                  })}
                 </motion.div>
               </motion.div>
             </div>
