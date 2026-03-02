@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Users, Plus, Pencil, Trash2, DollarSign, X } from "lucide-react";
+import Header from "@/components/Header";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const SERVICE_TYPES = ["Speaking", "Consulting", "Book Sales", "Coaching", "Compliance"];
 
@@ -37,6 +39,7 @@ const emptyForm = {
 };
 
 const Clients = () => {
+  const isMobile = useIsMobile();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -137,6 +140,7 @@ const Clients = () => {
         <title>Clients | CoachLyman Admin</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
+      {isMobile && <Header />}
 
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         <div className="flex items-center justify-between mb-8">

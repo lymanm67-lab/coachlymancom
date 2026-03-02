@@ -11,6 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { Send, Plus, RefreshCw, ExternalLink, FileText, DollarSign, Eye, ArrowLeft, Repeat } from "lucide-react";
+import Header from "@/components/Header";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const COMPANIES = [
   "Focused Driven Lifestyle Coaching",
@@ -45,6 +47,7 @@ interface SavedClient {
 }
 
 const Invoices = () => {
+  const isMobile = useIsMobile();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -273,6 +276,7 @@ const Invoices = () => {
         <title>Invoices | CoachLyman Admin</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
+      {isMobile && <Header />}
 
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         <div className="flex items-center justify-between mb-8">

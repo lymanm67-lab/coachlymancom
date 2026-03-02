@@ -10,9 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, LogIn } from "lucide-react";
 import { isPasswordLeaked } from "@/lib/password-check";
+import Header from "@/components/Header";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Login = () => {
   const [email, setEmail] = useState(() => localStorage.getItem("remembered_email") || "");
+  const isMobile = useIsMobile();
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
@@ -88,6 +91,7 @@ const Login = () => {
   if (isForgot) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        {isMobile && <Header />}
         <Helmet>
           <title>Reset Password | Coach Lyman</title>
         </Helmet>
@@ -127,6 +131,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      {isMobile && <Header />}
       <Helmet>
         <title>Admin Login | Coach Lyman</title>
       </Helmet>

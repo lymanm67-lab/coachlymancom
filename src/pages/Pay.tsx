@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { CreditCard, DollarSign, Lock } from "lucide-react";
+import Header from "@/components/Header";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const COMPANIES = [
   "Focused Driven Lifestyle Coaching",
@@ -18,6 +20,7 @@ const COMPANIES = [
 const DESCRIPTION_PRESETS = ["Speaking", "Consulting", "Book Sales"];
 
 const Pay = () => {
+  const isMobile = useIsMobile();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
@@ -63,7 +66,7 @@ const Pay = () => {
         <title>Make a Payment | CoachLyman</title>
         <meta name="description" content="Make a secure payment to CoachLyman for coaching services, books, or speaking engagements." />
       </Helmet>
-
+      {isMobile && <Header />}
       <div className="container mx-auto px-4 py-12 max-w-lg">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold font-heading text-foreground">Make a Payment</h1>

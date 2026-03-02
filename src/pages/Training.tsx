@@ -8,6 +8,8 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 /* ─── Data ─── */
 
@@ -463,6 +465,8 @@ const Training = () => {
         </script>
       </Helmet>
 
+      <Header />
+
       {/* Hero */}
       <section className="relative py-28 md:py-36 overflow-hidden">
         <div className="absolute inset-0">
@@ -610,6 +614,7 @@ const Training = () => {
           </ScrollReveal>
         </div>
       </section>
+      <Footer />
     </>
   );
 };
