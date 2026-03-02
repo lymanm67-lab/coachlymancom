@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, fadeLeft, fadeRight, textReveal, lineGrow, scaleIn } from "@/lib/motion";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import heroCoachFallback from "@/assets/hero-coach.jpg";
 
 const credentials = [
   { icon: Award, text: "PhD in Human Resources Management" },
@@ -45,11 +46,19 @@ const About = () => {
               >
                 <div className="absolute -inset-3 bg-gradient-to-br from-accent/10 via-secondary/10 to-transparent rounded-3xl" />
                 <motion.div
-                  className="relative rounded-2xl overflow-hidden shadow-2xl"
+                  className="relative rounded-2xl overflow-hidden shadow-2xl bg-muted aspect-[4/5]"
                   whileHover={{ scale: 1.02 }}
                   transition={{ type: "spring", stiffness: 200, damping: 20 }}
                 >
-                  <img src={drLymanHeadshot} alt="Dr. Lyman A. Montgomery" className="w-full h-auto object-cover" loading="lazy" />
+                  <img
+                    src={drLymanHeadshot}
+                    alt="Dr. Lyman A. Montgomery"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.src = heroCoachFallback;
+                    }}
+                  />
                 </motion.div>
 
                 <motion.div
