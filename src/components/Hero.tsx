@@ -41,7 +41,7 @@ const Hero = () => {
         </video>
       </motion.div>
       <motion.div
-        className="absolute inset-0 bg-gradient-to-r from-foreground/95 via-foreground/80 to-foreground/50"
+        className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85"
         style={{ opacity: overlayOpacity }}
       />
 
