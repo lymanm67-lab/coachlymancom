@@ -6,6 +6,22 @@ import trainingFaithCulture from "@/assets/training-faith-culture.jpg";
 import trainingComplianceHr from "@/assets/training-compliance-hr.jpg";
 import trainingBusinessGrowth from "@/assets/training-business-growth.jpg";
 import trainingToolsResources from "@/assets/training-tools-resources.jpg";
+import thumbSacredGreeksMovement from "@/assets/thumb-sacred-greeks-movement.jpg";
+import thumbProofFramework from "@/assets/thumb-proof-framework.jpg";
+import thumbSacredGreeksSkool from "@/assets/thumb-sacred-greeks-skool.jpg";
+import thumbSacredGreeksPodcast from "@/assets/thumb-sacred-greeks-podcast.jpg";
+import thumbEngageMe from "@/assets/thumb-engage-me.jpg";
+import thumbCompliancePowerDay from "@/assets/thumb-compliance-power-day.jpg";
+import thumbClarityIntensive from "@/assets/thumb-clarity-intensive.jpg";
+import thumb5sAccelerator from "@/assets/thumb-5s-accelerator.jpg";
+import thumbBusinessTransformation from "@/assets/thumb-business-transformation.jpg";
+import thumbMonetizeMe from "@/assets/thumb-monetize-me.jpg";
+import thumbFastTraining from "@/assets/thumb-fast-training.jpg";
+import thumbStartTraining from "@/assets/thumb-start-training.jpg";
+import thumbStoryCasting from "@/assets/thumb-story-casting.jpg";
+import thumbFocusPlanner from "@/assets/thumb-focus-planner.jpg";
+import thumb5Persona from "@/assets/thumb-5-persona.jpg";
+import thumbPersonaDojo from "@/assets/thumb-persona-dojo.jpg";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -31,6 +47,7 @@ type TrainingItem = {
   cta: string;
   ctaUrl: string;
   popular?: boolean;
+  thumbnail?: string;
 };
 
 const FAITH_CULTURE: TrainingItem[] = [
@@ -44,6 +61,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     ],
     cta: "Learn More",
     ctaUrl: "/sacred-greeks",
+    thumbnail: thumbSacredGreeksMovement,
   },
   {
     title: "The PROOF Framework",
@@ -55,6 +73,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     ],
     cta: "More Info",
     ctaUrl: "/sacred-greeks",
+    thumbnail: thumbProofFramework,
   },
   {
     title: "Sacred Greeks Skool",
@@ -67,6 +86,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     cta: "Enroll Now",
     ctaUrl: "https://www.skool.com/sacred-greeks",
     popular: true,
+    thumbnail: thumbSacredGreeksSkool,
   },
   {
     title: "Sacred Greeks Podcast",
@@ -78,6 +98,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     ],
     cta: "Listen Now",
     ctaUrl: "https://sacredgreeks.jellypod.com",
+    thumbnail: thumbSacredGreeksPodcast,
   },
 ];
 
@@ -95,6 +116,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     ],
     cta: "Learn More",
     ctaUrl: "/focused-driven-compliance",
+    thumbnail: thumbEngageMe,
   },
   {
     title: "Compliance Power Day™",
@@ -111,6 +133,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     cta: "Schedule Your Power Day",
     ctaUrl: "https://calendly.com/coachlyman",
     popular: true,
+    thumbnail: thumbCompliancePowerDay,
   },
   {
     title: "Business Clarity Intensive™",
@@ -125,6 +148,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     ],
     cta: "Learn More",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbClarityIntensive,
   },
   {
     title: "5S Growth Accelerator™",
@@ -139,6 +163,7 @@ const COMPLIANCE_HR: TrainingItem[] = [
     ],
     cta: "Learn More",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumb5sAccelerator,
   },
 ];
 
@@ -156,6 +181,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     ],
     cta: "Learn More",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbBusinessTransformation,
   },
   {
     title: "Monetize Me™",
@@ -170,6 +196,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     ],
     cta: "Explore Services",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbMonetizeMe,
   },
   {
     title: "FAST Training",
@@ -184,6 +211,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     ],
     cta: "Enroll Now",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbFastTraining,
   },
   {
     title: "START Training",
@@ -198,6 +226,7 @@ const BUSINESS_GROWTH: TrainingItem[] = [
     ],
     cta: "Learn More",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbStartTraining,
   },
 ];
 
@@ -215,6 +244,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     ],
     cta: "Explore Services",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbStoryCasting,
   },
   {
     title: "The F.O.C.U.S. Planner™",
@@ -228,6 +258,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     ],
     cta: "Buy Now",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbFocusPlanner,
   },
   {
     title: "The 5 Persona Blueprint™",
@@ -242,6 +273,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     cta: "Learn More",
     ctaUrl: "https://calendly.com/coachlyman",
     popular: true,
+    thumbnail: thumb5Persona,
   },
   {
     title: "Engagement Persona Dojo™",
@@ -256,6 +288,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     ],
     cta: "Learn More",
     ctaUrl: "https://calendly.com/coachlyman",
+    thumbnail: thumbPersonaDojo,
   },
 ];
 
@@ -353,15 +386,28 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
   };
 
   return (
-    <div className={`group relative flex flex-col rounded-2xl border bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-accent/40 card-elevated ${item.popular ? "border-accent/50 ring-1 ring-accent/20 mt-4" : "border-border"}`}>
+    <div className={`group relative flex flex-col rounded-2xl border bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-accent/40 card-elevated ${item.popular ? "border-accent/50 ring-1 ring-accent/20" : "border-border"}`}>
       {item.popular && (
         <Badge variant="secondary" className="absolute top-3 right-3 z-10 bg-accent text-accent-foreground whitespace-nowrap">
           <Star className="w-3 h-3 mr-1 flex-shrink-0" /> Popular
         </Badge>
       )}
 
-      {/* Accent strip */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-accent to-accent/50" />
+      {/* Thumbnail */}
+      {item.thumbnail && (
+        <div className="relative h-36 w-full overflow-hidden">
+          <img
+            src={item.thumbnail}
+            alt={item.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent" />
+        </div>
+      )}
+
+      {/* Accent strip (fallback when no thumbnail) */}
+      {!item.thumbnail && <div className="h-1.5 w-full bg-gradient-to-r from-accent to-accent/50" />}
 
       <div className="p-5 flex flex-col flex-1">
         <h3 className="font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto">{item.title}</h3>
