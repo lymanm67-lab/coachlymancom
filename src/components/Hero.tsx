@@ -56,14 +56,14 @@ const Hero = () => {
 
           <motion.h1
             variants={textReveal}
-            className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-background"
+            className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-dark-section-foreground"
           >
             Focus. Systems. Impact.
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
-            className="font-body text-lg md:text-xl leading-relaxed text-background/70"
+            className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70"
           >
             Coaching & consulting for leaders who refuse to settle.
           </motion.p>
@@ -97,7 +97,7 @@ const Hero = () => {
                   <MotionButton
                     size="lg"
                     {...buttonSpring}
-                    className="border-background/40 text-background hover:bg-background/10 border-2 bg-transparent font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group"
+                    className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group"
                   >
                     Not Sure? Take the Quiz
                     <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />

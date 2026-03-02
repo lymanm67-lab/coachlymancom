@@ -68,13 +68,13 @@ const SacredGreeksCTA = () => (
             transition={{ duration: 0.6 }}
           >
             <div className="w-12 h-1 bg-accent mb-8 rounded-full" />
-            <h2 className="font-heading text-4xl md:text-5xl font-bold text-background leading-tight mb-6">
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-dark-section-foreground leading-tight mb-6">
               Find Peace, Not Pressure
             </h2>
-            <p className="text-xl text-background/70 leading-relaxed font-body mb-2">
+            <p className="text-xl text-dark-section-foreground/70 leading-relaxed font-body mb-2">
               Join the movement proving that faith and culture can coexist with integrity.
             </p>
-            <p className="text-background/50 font-body">
+            <p className="text-dark-section-foreground/50 font-body">
               Free forever. No download needed. Start in your browser right now.
             </p>
           </motion.div>
@@ -96,7 +96,7 @@ const SacredGreeksCTA = () => (
               </Button>
             </a>
             <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="block">
-              <Button size="lg" variant="outline" className="w-full border-background/30 text-background hover:bg-background/10 text-lg px-8 py-7 justify-between group">
+              <Button size="lg" variant="outline" className="w-full border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10 text-lg px-8 py-7 justify-between group">
                 <span className="flex items-center gap-2">
                   <Calendar className="w-5 h-5" />
                   Talk to Dr. Lyman

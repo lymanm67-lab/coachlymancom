@@ -249,10 +249,10 @@ const FAQ = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(16,80%,22%)]" />
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
-            <h2 className="font-heading text-3xl font-bold mb-4 text-background">
+            <h2 className="font-heading text-3xl font-bold mb-4 text-dark-section-foreground">
               Still Have Questions?
             </h2>
-            <p className="font-body text-background/80 mb-8 max-w-xl mx-auto">
+            <p className="font-body text-dark-section-foreground/80 mb-8 max-w-xl mx-auto">
               Book a free Clarity Call and Dr. Lyman will personally help you find
               the right path forward.
             </p>
@@ -264,7 +264,7 @@ const FAQ = () => {
                 </MotionButton>
               </a>
               <Link to="/#contact">
-                <MotionButton size="lg" variant="outline" {...buttonSpring} className="border-background/30 text-background hover:bg-background/10 w-full">
+                <MotionButton size="lg" variant="outline" {...buttonSpring} className="border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10 w-full">
                   Contact Us
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </MotionButton>

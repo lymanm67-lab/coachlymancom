@@ -62,10 +62,10 @@ const Speaking = () => {
               className="max-w-2xl"
             >
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
-              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold text-background">
+              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold text-dark-section-foreground">
                 Speaking & Workshops
               </motion.h2>
-              <motion.p variants={fadeUp} className="text-lg md:text-xl text-background/80 font-body mt-4">
+              <motion.p variants={fadeUp} className="text-lg md:text-xl text-dark-section-foreground/80 font-body mt-4">
                 Interactive sessions designed to inspire, equip, and transform
               </motion.p>
             </motion.div>
