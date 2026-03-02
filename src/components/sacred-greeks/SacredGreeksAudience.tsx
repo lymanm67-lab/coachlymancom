@@ -54,7 +54,8 @@ const SacredGreeksAudience = () => (
         <img
           src={drLymanPointing}
           alt="Dr. Lyman A. Montgomery"
-          className="absolute inset-0 w-full h-full object-cover object-top"
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ objectPosition: "70% top" }}
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-l from-transparent to-background/20 hidden lg:block" />
