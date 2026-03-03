@@ -100,6 +100,7 @@ const Index = () => {
         `}</script>
       </Helmet>
       <Header />
+      <main id="main-content" role="main">
       <Hero />
       <ScrollReveal>
         <Ecosystem />
@@ -131,6 +132,7 @@ const Index = () => {
       <ScrollReveal direction="none">
         <CTA />
       </ScrollReveal>
+      </main>
       <Footer />
     </div>
   );
