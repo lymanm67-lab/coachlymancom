@@ -8,6 +8,7 @@ import ComplianceBenefits from "@/components/compliance/ComplianceBenefits";
 import ComplianceCTA from "@/components/compliance/ComplianceCTA";
 import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
+import ComplianceTestimonials from "@/components/compliance/ComplianceTestimonials";
 
 const FocusedDrivenCompliance = () => {
   return (
@@ -63,6 +64,7 @@ const FocusedDrivenCompliance = () => {
       <ScrollReveal direction="left">
         <ComplianceBenefits />
       </ScrollReveal>
+      <ComplianceTestimonials />
       <ScrollReveal direction="none">
         <ComplianceCTA />
       </ScrollReveal>

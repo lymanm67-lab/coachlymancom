@@ -1,0 +1,104 @@
+import { Quote } from "lucide-react";
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { staggerContainer, fadeUp } from "@/lib/motion";
+
+const testimonials = [
+  {
+    quote: "I've worked with coaches before, but Dr. Lyman is different. He doesn't just motivate — he equips. I now lead with clarity, confidence, and conviction.",
+    name: "Tanya S.",
+    title: "Nonprofit Executive Director",
+    result: "Promoted within 6 months",
+  },
+  {
+    quote: "The coaching experience completely transformed how I approach my career and leadership. I went from feeling stuck to having a clear path forward with actionable strategies.",
+    name: "Jeff T.",
+    title: "Senior Operations Manager",
+    result: "2x revenue in 90 days",
+  },
+  {
+    quote: "Before coaching, I was overwhelmed and reactive. Now I operate from a place of calm focus. My team respects me more because I respect my own time and priorities.",
+    name: "Keisha M.",
+    title: "Healthcare Administrator",
+    result: "Reduced burnout by 80%",
+  },
+  {
+    quote: "Dr. Montgomery helped me see what I couldn't see myself. His 90-day sprint gave me the structure I needed to stop dreaming and start executing.",
+    name: "David L.",
+    title: "Entrepreneur & Author",
+    result: "Launched 2 products in 90 days",
+  },
+];
+
+const CoachingTestimonials = () => (
+  <section className="py-24 bg-background relative overflow-hidden">
+    <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+
+    <div className="container mx-auto px-4 relative z-10">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="mb-16">
+          <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
+          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4">
+            Client Transformations
+          </h2>
+          <p className="text-lg text-muted-foreground font-body max-w-2xl">
+            Leaders who invested in clarity and walked away with results
+          </p>
+        </div>
+
+        {/* Featured + grid */}
+        <div className="grid lg:grid-cols-5 gap-8">
+          {/* Large featured */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-2 flex flex-col justify-center"
+          >
+            <Quote className="w-12 h-12 text-accent/20 mb-6" />
+            <blockquote className="font-heading text-2xl md:text-3xl font-bold leading-snug mb-6 text-foreground/90">
+              "{testimonials[0].quote}"
+            </blockquote>
+            <div>
+              <p className="font-bold">{testimonials[0].name}</p>
+              <p className="text-sm text-muted-foreground">{testimonials[0].title}</p>
+              <p className="text-sm text-accent font-semibold mt-1">{testimonials[0].result}</p>
+            </div>
+          </motion.div>
+
+          {/* Cards */}
+          <div className="lg:col-span-3 space-y-4">
+            {testimonials.slice(1).map((t, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: 15 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
+              >
+                <div className="w-8 h-0.5 bg-accent mb-4" />
+                <p className="text-muted-foreground italic text-sm leading-relaxed mb-4 font-body">
+                  "{t.quote}"
+                </p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-sm">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.title}</p>
+                  </div>
+                  <span className="text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full">
+                    {t.result}
+                  </span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+export default CoachingTestimonials;
