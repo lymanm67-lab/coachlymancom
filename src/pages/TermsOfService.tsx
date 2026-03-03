@@ -11,7 +11,7 @@ const TermsOfService = () => {
         <link rel="canonical" href="https://www.coachlyman.com/terms-of-service" />
       </Helmet>
       <Header />
-      <main className="pt-24 pb-20">
+      <main id="main-content" role="main" className="pt-24 pb-20">
         <div className="container mx-auto px-4 max-w-3xl prose prose-lg prose-headings:font-heading prose-headings:text-foreground prose-p:text-muted-foreground prose-li:text-muted-foreground prose-a:text-accent">
           <h1>Terms of Service</h1>
           <p className="text-sm text-muted-foreground">Last updated: February 16, 2026</p>
