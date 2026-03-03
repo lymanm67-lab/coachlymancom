@@ -1,9 +1,9 @@
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, lazy } from "react";
 import { useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import ScrollReveal from "@/components/ScrollReveal";
+import LazySection from "@/components/LazySection";
 
 // Lazy-load below-the-fold sections to reduce initial bundle
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
@@ -103,43 +103,41 @@ const Index = () => {
       </Helmet>
       <Header />
       <main id="main-content" role="main">
-      <Hero />
-      <Suspense fallback={<div className="min-h-[200px]" />}>
-      <ScrollReveal>
-        <Ecosystem />
-      </ScrollReveal>
-      <ScrollReveal direction="left" delay={0.1}>
-        <Pathways />
-      </ScrollReveal>
-      <ScrollReveal direction="none">
-        <BridgeStatement />
-      </ScrollReveal>
-      <ScrollReveal direction="right" delay={0.1}>
-        <About />
-      </ScrollReveal>
-      <ScrollReveal>
-        <Speaking />
-      </ScrollReveal>
-      <ScrollReveal direction="left">
-        <Testimonials />
-      </ScrollReveal>
-      <ScrollReveal>
-        <LeadMagnet />
-      </ScrollReveal>
-      <ScrollReveal>
-        <PressMedia />
-      </ScrollReveal>
-      <ScrollReveal>
-        <ContactForm />
-      </ScrollReveal>
-      <ScrollReveal direction="none">
-        <CTA />
-      </ScrollReveal>
-      </Suspense>
+        <Hero />
+        <LazySection minHeight="300px">
+          <Ecosystem />
+        </LazySection>
+        <LazySection minHeight="400px">
+          <Pathways />
+        </LazySection>
+        <LazySection minHeight="300px">
+          <BridgeStatement />
+        </LazySection>
+        <LazySection minHeight="500px">
+          <About />
+        </LazySection>
+        <LazySection minHeight="300px">
+          <Speaking />
+        </LazySection>
+        <LazySection minHeight="400px">
+          <Testimonials />
+        </LazySection>
+        <LazySection minHeight="300px">
+          <LeadMagnet />
+        </LazySection>
+        <LazySection minHeight="200px">
+          <PressMedia />
+        </LazySection>
+        <LazySection minHeight="400px">
+          <ContactForm />
+        </LazySection>
+        <LazySection minHeight="200px">
+          <CTA />
+        </LazySection>
       </main>
-      <Suspense fallback={null}>
+      <LazySection minHeight="200px">
         <Footer />
-      </Suspense>
+      </LazySection>
     </div>
   );
 };
