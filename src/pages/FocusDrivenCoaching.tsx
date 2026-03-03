@@ -12,6 +12,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import heroCoach from "@/assets/hero-coach.jpg";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
 
 const MotionButton = motion.create(Button);
 
@@ -193,6 +194,9 @@ const FocusDrivenCoaching = () => {
           </div>
         </div>
       </section>
+
+      {/* Testimonials */}
+      <CoachingTestimonials />
 
       {/* Ecosystem Cross-Reference */}
       <section className="py-16 bg-muted/30">
