@@ -422,15 +422,6 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
               </Button>
             </a>
           )}
-          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-            <Button
-              variant="outline"
-              className="w-full font-semibold text-sm border-accent/40 hover:bg-accent/10"
-            >
-              <Calendar className="mr-2 w-4 h-4 flex-shrink-0" />
-              Book a Call
-            </Button>
-          </a>
         </div>
 
         <ul className="mt-auto space-y-1.5 pt-3 border-t border-border/50">
