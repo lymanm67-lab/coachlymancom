@@ -8,9 +8,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, ExternalLink, CheckCircle, Calendar, FileText, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState, useMemo } from "react";
 import { format } from "date-fns";
 
 const ExampleArticles = () => {
+  const [activeCategory, setActiveCategory] = useState<string>("All");
+
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ["example-articles"],
     queryFn: async () => {
@@ -25,12 +28,22 @@ const ExampleArticles = () => {
     },
   });
 
+  const categories = useMemo(() => {
+    const cats = [...new Set(posts.map(p => p.category))].sort();
+    return ["All", ...cats];
+  }, [posts]);
+
+  const filteredPosts = useMemo(() => {
+    if (activeCategory === "All") return posts;
+    return posts.filter(p => p.category === activeCategory);
+  }, [posts, activeCategory]);
+
   const stats = {
     totalArticles: posts.length,
     avgWordCount: posts.length > 0
       ? Math.round(posts.reduce((sum, p) => sum + (p.word_count || 1800), 0) / posts.length)
       : 0,
-    categories: [...new Set(posts.map(p => p.category))].length,
+    categories: categories.length - 1,
   };
 
   return (
@@ -82,17 +95,35 @@ const ExampleArticles = () => {
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
+            {/* Category Filters */}
+            <div className="flex flex-wrap gap-2 mb-8">
+              {categories.map((cat) => (
+                <Button
+                  key={cat}
+                  size="sm"
+                  variant={activeCategory === cat ? "default" : "outline"}
+                  onClick={() => setActiveCategory(cat)}
+                  className={activeCategory === cat ? "bg-accent text-accent-foreground hover:bg-accent/90" : ""}
+                >
+                  {cat}
+                </Button>
+              ))}
+            </div>
+
             {isLoading ? (
               <div className="flex items-center justify-center py-20">
                 <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
               </div>
+            ) : filteredPosts.length === 0 ? (
+              <div className="text-center py-20 text-muted-foreground">
+                No articles found in this category.
+              </div>
             ) : (
               <div className="space-y-6">
-                {posts.map((post) => (
+                {filteredPosts.map((post) => (
                   <Card key={post.id} className="overflow-hidden hover:shadow-lg transition-shadow border-2">
                     <CardContent className="p-0">
                       <div className="flex flex-col md:flex-row">
-                        {/* Thumbnail */}
                         {post.image_url && (
                           <div className="md:w-64 h-48 md:h-auto flex-shrink-0">
                             <img
@@ -103,8 +134,6 @@ const ExampleArticles = () => {
                             />
                           </div>
                         )}
-
-                        {/* Content */}
                         <div className="flex-1 p-6">
                           <div className="flex flex-wrap items-center gap-2 mb-3">
                             <Badge variant="secondary">{post.category}</Badge>
@@ -114,17 +143,14 @@ const ExampleArticles = () => {
                               </Badge>
                             )}
                           </div>
-
                           <Link to={`/blog/${post.slug}`}>
                             <h2 className="text-xl font-bold mb-2 hover:text-accent transition-colors">
                               {post.title}
                             </h2>
                           </Link>
-
                           <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
                             {post.excerpt || post.seo_description}
                           </p>
-
                           <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                             {post.word_count && (
                               <span className="flex items-center gap-1">
