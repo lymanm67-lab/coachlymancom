@@ -20,6 +20,28 @@ serve(async (req) => {
       throw new Error("Missing required fields: provide priceId or (amount_cents + description)");
     }
 
+    // Input validation
+    if (amount_cents != null && (typeof amount_cents !== "number" || amount_cents < 50 || amount_cents > 99999999)) {
+      return new Response(JSON.stringify({ error: "amount_cents must be between 50 and 99999999" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (description && (typeof description !== "string" || description.length > 500)) {
+      return new Response(JSON.stringify({ error: "description must be under 500 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (customer_email && (typeof customer_email !== "string" || customer_email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer_email))) {
+      return new Response(JSON.stringify({ error: "Invalid email address" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (mode && !["payment", "subscription"].includes(mode)) {
+      return new Response(JSON.stringify({ error: "mode must be 'payment' or 'subscription'" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });

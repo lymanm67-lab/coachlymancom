@@ -156,8 +156,20 @@ serve(async (req) => {
       });
     }
 
-    // Check safety on all input text
+    // Input validation
+    if (typeof worker_slug !== "string" || worker_slug.length > 100) {
+      return new Response(JSON.stringify({ error: "worker_slug must be a string under 100 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const inputText = JSON.stringify(inputs);
+    if (inputText.length > 10000) {
+      return new Response(JSON.stringify({ error: "Input data too large (max 10,000 characters)" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Check safety on all input text
     if (checkSafety(inputText)) {
       // Create escalation if we have auth context
       const supabaseUrl = Deno.env.get("SUPABASE_URL")!;

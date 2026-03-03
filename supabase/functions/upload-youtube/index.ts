@@ -209,6 +209,28 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Input validation
+    if (typeof video_url !== "string" || video_url.length > 2000 || !video_url.startsWith("http")) {
+      return new Response(JSON.stringify({ error: "video_url must be a valid URL" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (typeof title !== "string" || title.length > 200) {
+      return new Response(JSON.stringify({ error: "title must be under 200 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (description && (typeof description !== "string" || description.length > 5000)) {
+      return new Response(JSON.stringify({ error: "description must be under 5000 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (tags && (!Array.isArray(tags) || tags.length > 50)) {
+      return new Response(JSON.stringify({ error: "tags must be an array of max 50 items" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Get YouTube access token
     const accessToken = await getAccessToken();
 

@@ -20,6 +20,18 @@ serve(async (req) => {
       });
     }
 
+    // Input validation
+    if (typeof topic !== "string" || topic.length > 1000) {
+      return new Response(JSON.stringify({ error: "topic must be under 1000 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (style && (typeof style !== "string" || style.length > 500)) {
+      return new Response(JSON.stringify({ error: "style must be under 500 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
