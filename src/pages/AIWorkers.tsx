@@ -60,6 +60,7 @@ const AIWorkers = () => {
       <Helmet>
         <title>Clarity Suite | CoachLyman</title>
         <meta name="description" content="AI-powered coaching tools to help you gain clarity, build discipline, and lead with integrity." />
+        <link rel="canonical" href="https://www.coachlyman.com/ai-workers" />
       </Helmet>
       {isMobile && <Header />}
 

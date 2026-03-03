@@ -50,7 +50,7 @@ const Blog = () => {
       <Helmet>
         <title>Blog | Leadership, Coaching, and Compliance Insights | Dr. Lyman Montgomery</title>
         <meta name="description" content="Insights on leadership coaching, DODD compliance, faith integration, and personal growth from Dr. Lyman Montgomery." />
-        <link rel="canonical" href="https://coachlyman.com/blog" />
+        <link rel="canonical" href="https://www.coachlyman.com/blog" />
         <meta property="og:title" content="Blog | Dr. Lyman Montgomery" />
         <meta property="og:description" content="Leadership, coaching, compliance, and faith integration insights from the Focused Driven Leadership Ecosystem." />
         <meta property="og:url" content="https://coachlyman.com/blog" />

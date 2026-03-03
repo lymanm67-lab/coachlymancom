@@ -231,7 +231,7 @@ const BlogPost = () => {
       <Helmet>
         <title>{post.seo_title || post.title} | Dr. Lyman Montgomery</title>
         <meta name="description" content={post.seo_description || post.excerpt || ""} />
-        <link rel="canonical" href={`https://coachlyman.com/blog/${post.slug}`} />
+        <link rel="canonical" href={`https://www.coachlyman.com/blog/${post.slug}`} />
         <meta property="og:title" content={post.seo_title || post.title} />
         <meta property="og:description" content={post.seo_description || post.excerpt || ""} />
         <meta property="og:image" content={post.image_url || "https://coachlyman.com/og-image.jpg"} />
@@ -263,7 +263,7 @@ const BlogPost = () => {
 
             {post.image_url && (
               <div className="aspect-video rounded-lg overflow-hidden mb-8">
-                <img src={post.image_url} alt={post.title} className="w-full h-full object-cover" />
+                <img src={post.image_url} alt={post.title} className="w-full h-full object-cover" loading="lazy" />
               </div>
             )}
 

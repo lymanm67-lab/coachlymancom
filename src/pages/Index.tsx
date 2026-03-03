@@ -32,7 +32,7 @@ const Index = () => {
       <Helmet>
         <title>Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem</title>
         <meta name="description" content="CoachLyman.com is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance into one unified ecosystem for faith driven leaders." />
-        <link rel="canonical" href="https://coachlyman.com/" />
+        <link rel="canonical" href="https://www.coachlyman.com/" />
         <meta property="og:title" content="Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem" />
         <meta property="og:description" content="Clarity for your calling. Systems for your mission. Explore Sacred Greeks, Focused Driven Coaching at focuseddriven.com, and FocusOS Compliance — one leadership ecosystem." />
         <meta property="og:url" content="https://coachlyman.com/" />

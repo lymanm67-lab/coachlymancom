@@ -34,6 +34,7 @@ const Hero = () => {
           loop
           muted
           playsInline
+          preload="none"
           poster={heroBackground}
           className="w-full h-full object-cover scale-110"
         >

@@ -234,6 +234,7 @@ const Quizzes = () => {
       <Helmet>
         <title>Pathway Quiz | Find Your Leadership Path | Dr. Lyman Montgomery</title>
         <meta name="description" content="Take this short quiz to discover which Focused Driven Leadership pathway is right for you — Sacred Greeks, Coaching, or FocusOS Compliance." />
+        <link rel="canonical" href="https://www.coachlyman.com/quiz" />
         <link rel="canonical" href="https://coachlyman.com/quizzes" />
         <meta property="og:title" content="Pathway Quiz | Which Leadership Path Is Right for You?" />
         <meta property="og:description" content="Answer 5 quick questions to discover your ideal pathway in the Focused Driven Leadership Ecosystem by Dr. Lyman Montgomery." />

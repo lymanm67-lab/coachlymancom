@@ -12,7 +12,7 @@ const SacredNotSinful = () => {
       <Helmet>
         <title>Sacred Not Sinful | Book by Dr. Lyman Montgomery</title>
         <meta name="description" content="Sacred Not Sinful by Dr. Lyman Montgomery explores faith, identity, and Greek life. Featured in Resolute Magazine. A guide for believers navigating culture and conviction." />
-        <link rel="canonical" href="https://coachlyman.com/sacred-not-sinful" />
+        <link rel="canonical" href="https://www.coachlyman.com/sacred-not-sinful" />
         <meta property="og:title" content="Sacred Not Sinful | Book by Dr. Lyman Montgomery" />
         <meta property="og:description" content="A powerful book for believers navigating faith, identity, and Greek life with biblical clarity. Featured in Resolute Magazine." />
         <meta property="og:url" content="https://coachlyman.com/sacred-not-sinful" />
