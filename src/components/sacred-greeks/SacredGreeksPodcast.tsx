@@ -23,7 +23,7 @@ const FALLBACK_EPISODES: Episode[] = [
 
 const SacredGreeksPodcast = () => {
   const [episodes, setEpisodes] = useState<Episode[]>(FALLBACK_EPISODES);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchEpisodes = async () => {
@@ -34,9 +34,10 @@ const SacredGreeksPodcast = () => {
         );
         if (res.ok) {
           const data = await res.json();
-          if (data.success && data.episodes?.length > 0) {
+          if (data.success && Array.isArray(data.episodes) && data.episodes.length > 0) {
             setEpisodes(data.episodes);
           }
+          // If episodes is empty, keep the fallback episodes
         }
       } catch (err) {
         console.warn("Using fallback podcast episodes:", err);
