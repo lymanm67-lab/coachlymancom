@@ -50,3 +50,6 @@ verify_jwt = false
 
 [functions.generate-blog-thumbnails]
 verify_jwt = false
+
+[functions.fetch-podcast-episodes]
+verify_jwt = false

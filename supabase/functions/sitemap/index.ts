@@ -7,6 +7,7 @@ const corsHeaders = {
 };
 
 const SITE_URL = "https://coachlyman.com";
+const RSS_URL = "https://feeds.buzzsprout.com/2533260.rss";
 
 const STATIC_PAGES = [
   { loc: "/", priority: "1.0", changefreq: "weekly" },
@@ -28,20 +29,44 @@ const PODCAST_LINKS = [
   "https://www.buzzsprout.com/2533260",
 ];
 
-const PODCAST_EPISODES = [
-  { url: "https://sacredgreeks.jellypod.com/episodes/3551306b-4aa3-4662-b2e1-a708f88d22f7", date: "2026-01-27" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/ba2eed33-d0f1-40db-940e-7ef84a8ca134", date: "2025-12-24" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/76d49fea-389b-44a6-8e3f-6aaa9640ceca", date: "2025-12-08" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/5fbc676e-e457-4bbd-b52c-794d17316ee4", date: "2025-12-05" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/fc91c5f9-0f4a-4e15-a78a-8410cc4a1ca9", date: "2025-12-04" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/c28cfc27-d9c4-4267-bbc7-cdba3365902b", date: "2025-12-01" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/c0882ead-8780-4e5a-8dbf-24d45fc248fe", date: "2025-11-24" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/ccec6d75-2b89-4136-9c4a-71fd1eecd7b6", date: "2025-11-14" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/a532941a-361f-41ee-a238-367f3742458c", date: "2025-11-13" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/6f0e83c9-c43e-4573-8d3d-de0a6bf87037", date: "2025-09-01" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/396ae75e-da5f-4e3b-9935-a2f4b1f6196c", date: "2025-08-31" },
-  { url: "https://sacredgreeks.jellypod.com/episodes/9c0d7bef-32b7-4372-bab9-b3e4268f78bb", date: "2025-08-29" },
-];
+interface PodcastEpisode {
+  url: string;
+  date: string;
+}
+
+async function fetchPodcastEpisodes(): Promise<PodcastEpisode[]> {
+  try {
+    const rssResponse = await fetch(RSS_URL, {
+      headers: { "User-Agent": "CoachLyman-Sitemap/1.0" },
+    });
+    if (!rssResponse.ok) return [];
+
+    const xml = await rssResponse.text();
+    const episodes: PodcastEpisode[] = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+    let match;
+
+    while ((match = itemRegex.exec(xml)) !== null) {
+      const item = match[1];
+      const linkMatch = item.match(/<link>(.*?)<\/link>/);
+      const pubDateMatch = item.match(/<pubDate>(.*?)<\/pubDate>/);
+
+      if (linkMatch && pubDateMatch) {
+        const d = new Date(pubDateMatch[1]);
+        episodes.push({
+          url: linkMatch[1].trim(),
+          date: d.toISOString().split("T")[0],
+        });
+      }
+    }
+
+    console.log(`Fetched ${episodes.length} podcast episodes from RSS`);
+    return episodes;
+  } catch (err) {
+    console.error("Failed to fetch podcast RSS:", err);
+    return [];
+  }
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -51,12 +76,17 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { data: posts } = await supabase
-      .from("blog_posts")
-      .select("slug, updated_at, published_at")
-      .eq("status", "published")
-      .order("published_at", { ascending: false });
+    // Fetch blog posts and podcast episodes in parallel
+    const [postsResult, podcastEpisodes] = await Promise.all([
+      supabase
+        .from("blog_posts")
+        .select("slug, updated_at, published_at")
+        .eq("status", "published")
+        .order("published_at", { ascending: false }),
+      fetchPodcastEpisodes(),
+    ]);
 
+    const posts = postsResult.data;
     const today = new Date().toISOString().split("T")[0];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -88,8 +118,8 @@ serve(async (req) => {
       }
     }
 
-    // Individual podcast episodes
-    for (const ep of PODCAST_EPISODES) {
+    // Dynamic podcast episodes from RSS
+    for (const ep of podcastEpisodes) {
       xml += `  <url>
     <loc>${ep.url}</loc>
     <lastmod>${ep.date}</lastmod>

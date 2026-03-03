@@ -40,6 +40,9 @@ const BlogPostCard = ({ post }: BlogPostCardProps) => {
                 alt={post.title}
                 className="w-full h-full object-cover"
                 loading="lazy"
+                decoding="async"
+                width={800}
+                height={450}
                 whileHover={{ scale: 1.07 }}
                 transition={{ duration: 0.4, ease: "easeOut" }}
               />
