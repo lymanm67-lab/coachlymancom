@@ -34,12 +34,12 @@ const priceSheet: PriceItem[] = [
     justification: "Workshop-style offering. $500 for self-paced digital, $1,500 for live facilitated sessions. Comparable to niche apologetics courses and cultural leadership workshops.",
   },
   {
-    program: "Sacred Greeks Skool",
+    program: "Sacred Greeks Life App",
     category: "Faith & Culture",
-    price: "$47 – $97/mo",
+    price: "Free (Lead Gen) → $19.99/mo Premium",
     priceId: "—",
-    tier: "mid",
-    justification: "Community membership pricing aligned with Skool platform standards. $47 for basic access, $97 for premium with live calls. Recurring revenue engine.",
+    tier: "entry",
+    justification: "Free tier drives community growth and funnel entry. Optional $19.99/mo premium tier for exclusive devotionals, live coaching calls, and accountability tools. Comparable to faith apps (Hallow $12.99/mo, Pray.com $9.99/mo). Premium pricing reflects added Greek-specific coaching value.",
   },
   {
     program: "Sacred Greeks Podcast",
