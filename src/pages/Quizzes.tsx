@@ -2,10 +2,12 @@ import { useState, useCallback } from "react";
 import confetti from "canvas-confetti";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ArrowLeft, RotateCcw, Heart, Target, Shield, Calendar, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowLeft, RotateCcw, Heart, Target, Shield, Calendar, CheckCircle2, Sparkles, Mail, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Header from "@/components/Header";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Question {
   text: string;
@@ -98,6 +100,10 @@ const Quizzes = () => {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [scores, setScores] = useState({ greeks: 0, coaching: 0, compliance: 0 });
   const [showResult, setShowResult] = useState(false);
+  const [showEmailCapture, setShowEmailCapture] = useState(false);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [emailSubmitting, setEmailSubmitting] = useState(false);
   const [started, setStarted] = useState(false);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -128,7 +134,7 @@ const Quizzes = () => {
         setIsAnimating(false);
       }, 250);
     } else {
-      setShowResult(true);
+      setShowEmailCapture(true);
       // Fire celebration confetti
       const end = Date.now() + 1500;
       const colors = ["#facc15", "#ffffff", "#3b82f6"];
@@ -138,6 +144,35 @@ const Quizzes = () => {
         if (Date.now() < end) requestAnimationFrame(frame);
       })();
     }
+  };
+
+  const handleEmailSubmit = async () => {
+    if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+    setEmailSubmitting(true);
+    try {
+      const result = getResult();
+      await supabase.from("email_subscribers").insert({
+        email: email.trim(),
+        name: name.trim() || null,
+        source: `quiz_result_${result.title.toLowerCase().replace(/\s+/g, "_")}`,
+      });
+      toast.success("Your results have been saved! Check your inbox soon.");
+    } catch (err) {
+      // Silently continue — don't block the user from seeing results
+      console.error(err);
+    } finally {
+      setEmailSubmitting(false);
+      setShowEmailCapture(false);
+      setShowResult(true);
+    }
+  };
+
+  const handleSkipEmail = () => {
+    setShowEmailCapture(false);
+    setShowResult(true);
   };
 
   const handleBack = () => {
@@ -166,6 +201,9 @@ const Quizzes = () => {
     setCurrentQuestion(0);
     setScores({ greeks: 0, coaching: 0, compliance: 0 });
     setShowResult(false);
+    setShowEmailCapture(false);
+    setEmail("");
+    setName("");
     setStarted(false);
     setSelectedOption(null);
     setAnswers([]);
@@ -335,6 +373,65 @@ const Quizzes = () => {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Email Capture */}
+      {showEmailCapture && (
+        <div className="min-h-screen flex items-center justify-center px-4 py-12">
+          <div className="max-w-md mx-auto w-full space-y-8 animate-fade-in text-center">
+            <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-sm font-semibold uppercase tracking-wider">
+              <Sparkles className="w-4 h-4" />
+              Results Ready
+            </div>
+
+            <div className="w-16 h-16 rounded-2xl bg-yellow-400/20 flex items-center justify-center mx-auto">
+              <Mail className="w-8 h-8 text-yellow-400" />
+            </div>
+
+            <h2 className="text-3xl md:text-4xl font-bold">
+              Your pathway is ready!
+            </h2>
+            <p className="text-white/60 text-lg leading-relaxed">
+              Enter your email to receive your personalized recommendation with next steps, resources, and a free guide.
+            </p>
+
+            <div className="space-y-3 text-left">
+              <input
+                type="text"
+                placeholder="Your name (optional)"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-white/5 border-2 border-white/10 text-white placeholder:text-white/30 focus:border-yellow-400 focus:outline-none transition-colors"
+              />
+              <input
+                type="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-white/5 border-2 border-white/10 text-white placeholder:text-white/30 focus:border-yellow-400 focus:outline-none transition-colors"
+              />
+            </div>
+
+            <button
+              onClick={handleEmailSubmit}
+              disabled={emailSubmitting}
+              className="w-full flex items-center justify-center gap-3 px-8 py-4 bg-yellow-400 hover:bg-yellow-300 text-[#0a0e27] font-bold text-lg rounded-xl transition-all hover:scale-[1.01] hover:shadow-[0_0_40px_rgba(250,204,21,0.3)] disabled:opacity-60"
+            >
+              {emailSubmitting ? (
+                <><Loader2 className="w-5 h-5 animate-spin" /> Saving...</>
+              ) : (
+                <>Send My Results <ArrowRight className="w-5 h-5" /></>
+              )}
+            </button>
+
+            <button
+              onClick={handleSkipEmail}
+              className="text-white/40 hover:text-white/60 text-sm transition-colors"
+            >
+              Skip — just show my results
+            </button>
           </div>
         </div>
       )}
