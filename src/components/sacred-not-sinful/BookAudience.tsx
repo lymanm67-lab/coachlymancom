@@ -1,4 +1,4 @@
-import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
 
 const audiences = [
   "BGLO Members seeking biblical clarity",

@@ -2,7 +2,7 @@ import { Award, BookOpen, Shield, Users, CheckCircle, Globe, ExternalLink, Newsp
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, fadeLeft, fadeRight, textReveal, lineGrow, scaleIn } from "@/lib/motion";
-import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
 import heroCoachFallback from "@/assets/hero-coach.jpg";
 
 const credentials = [

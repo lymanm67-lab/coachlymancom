@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Printer, CheckCircle, Target, Compass, Shield, Users, Lightbulb } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
 import Header from "@/components/Header";
 
 const steps = [

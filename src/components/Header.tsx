@@ -5,7 +5,7 @@ import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight, Ar
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import logo from "@/assets/coachlyman-logo.png";
+import logo from "@/assets/coachlyman-logo.webp";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
