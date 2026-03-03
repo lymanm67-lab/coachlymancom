@@ -79,7 +79,7 @@ const SacredGreeksPodcast = () => {
           "@graph": episodeSchema,
         })}</script>
       </Helmet>
-      <section className="py-28 bg-[hsl(220,60%,15%)] text-white relative overflow-hidden">
+      <section id="podcast" className="py-28 bg-[hsl(220,60%,15%)] text-white relative overflow-hidden">
         <div className="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
 
         <div className="container mx-auto px-4 relative z-10">

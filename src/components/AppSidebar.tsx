@@ -21,7 +21,7 @@ const exploreNav = [
   { title: "Sacred Greeks", url: "/sacred-greeks", icon: BookOpen },
   { title: "Books", url: "/books", icon: BookOpen },
   { title: "Blog", url: "/blog", icon: PenLine },
-  { title: "Listen to Podcast", url: "https://sacredgreeks.jellypod.com", icon: Podcast, external: true },
+  { title: "Listen to Podcast", url: "/sacred-greeks#podcast", icon: Podcast },
   { title: "Press & Media", url: "/press", icon: Newspaper },
   { title: "Medium Articles", url: "https://medium.com/@Lymanmontgomery", icon: PenLine, external: true },
   { title: "FAQs", url: "/faqs", icon: HelpCircle },
