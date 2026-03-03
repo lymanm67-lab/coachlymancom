@@ -5,11 +5,14 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
+import { useIsMobile } from "@/hooks/use-mobile";
+
 const MotionButton = motion.create(Button);
 
 const Hero = () => {
   const sectionRef = useRef<HTMLDivElement>(null!);
   const [isFirstVisit, setIsFirstVisit] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const hasVisited = localStorage.getItem("coachlyman_visited");
@@ -28,22 +31,33 @@ const Hero = () => {
 
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0" aria-label="Hero – Focus. Systems. Impact.">
-      <motion.div className="absolute inset-0" style={{ y: bgY }}>
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="none"
-          poster={heroBackground}
-          className="w-full h-full object-cover scale-110"
-          aria-hidden="true"
-          width="1920"
-          height="1080"
-        >
-          <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
-          <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
-        </video>
+      <motion.div className="absolute inset-0" style={{ y: isMobile ? 0 : bgY }}>
+        {isMobile ? (
+          <img
+            src={heroBackground}
+            alt="Dr. Lyman Montgomery speaking at a leadership event"
+            className="w-full h-full object-cover scale-110"
+            fetchPriority="high"
+            width={1920}
+            height={1080}
+          />
+        ) : (
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="none"
+            poster={heroBackground}
+            className="w-full h-full object-cover scale-110"
+            aria-hidden="true"
+            width={1920}
+            height={1080}
+          >
+            <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
+            <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
+          </video>
+        )}
       </motion.div>
       <motion.div
         className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85"

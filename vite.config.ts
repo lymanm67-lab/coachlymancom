@@ -14,10 +14,10 @@ export default defineConfig(({ mode }) => ({
     react(),
     mode === "development" && componentTagger(),
     ViteImageOptimizer({
-      jpg: { quality: 80 },
-      jpeg: { quality: 80 },
-      png: { quality: 80 },
-      webp: { quality: 80 },
+      jpg: { quality: 75 },
+      jpeg: { quality: 75 },
+      png: { quality: 75, effort: 4 },
+      webp: { quality: 75 },
     }),
   ].filter(Boolean),
   resolve: {
@@ -26,11 +26,14 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    cssMinify: "lightningcss",
     rollupOptions: {
       output: {
         manualChunks: {
           vendor: ["react", "react-dom"],
+          router: ["react-router-dom"],
           motion: ["framer-motion"],
+          ui: ["@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-tooltip"],
         },
       },
     },

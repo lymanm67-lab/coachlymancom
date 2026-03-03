@@ -69,6 +69,8 @@ const LeadMagnet = () => {
                   alt="The Focused Leader's Starter Guide"
                   className="relative w-48 rounded-lg shadow-2xl border-2 border-accent/20 transform -rotate-3 hover:rotate-0 transition-transform duration-500"
                   loading="lazy"
+                  width={192}
+                  height={288}
                 />
               </div>
             </div>
@@ -134,6 +136,7 @@ const LeadMagnet = () => {
                       maxLength={100}
                       className="h-12"
                       aria-label="Your first name"
+                      autoComplete="given-name"
                     />
                     <Input
                       type="email"
@@ -144,6 +147,7 @@ const LeadMagnet = () => {
                       maxLength={255}
                       className="h-12"
                       aria-label="Your email address"
+                      autoComplete="email"
                     />
                     <Button
                       type="submit"
