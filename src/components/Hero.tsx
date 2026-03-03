@@ -29,10 +29,16 @@ const Hero = () => {
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const overlayOpacity = useTransform(scrollYProgress, [0, 0.5], [0.8, 0.95]);
 
+  const ctaButtons = [
+    { to: "/focused-driven-coaching", label: "Life & Business Coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
+    { to: "/sacred-greeks", label: "Faith & Identity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
+    { to: "/focused-driven-compliance", label: "Compliance Solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
+  ];
+
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0" aria-label="Hero – Focus. Systems. Impact.">
-      <motion.div className="absolute inset-0" style={{ y: isMobile ? 0 : bgY }}>
-        {isMobile ? (
+      {isMobile ? (
+        <div className="absolute inset-0">
           <img
             src={heroBackground}
             alt="Dr. Lyman Montgomery speaking at a leadership event"
@@ -41,7 +47,9 @@ const Hero = () => {
             width={1920}
             height={1080}
           />
-        ) : (
+        </div>
+      ) : (
+        <motion.div className="absolute inset-0" style={{ y: bgY }}>
           <video
             autoPlay
             loop
@@ -57,8 +65,9 @@ const Hero = () => {
             <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
             <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
           </video>
-        )}
-      </motion.div>
+        </motion.div>
+      )}
+
       {isMobile ? (
         <div className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85" />
       ) : (
@@ -69,59 +78,95 @@ const Hero = () => {
       )}
 
       <div className="container mx-auto px-4 relative z-10 flex items-center justify-center min-h-screen">
-      <motion.div
-          variants={isMobile ? undefined : staggerContainer(0.12)}
-          initial={isMobile ? undefined : "hidden"}
-          animate={isMobile ? undefined : "visible"}
-          className="max-w-3xl text-center space-y-6 mx-auto"
-        >
-          {!isMobile && <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />}
-          {isMobile && <div className="w-16 h-1 bg-accent rounded-full mx-auto" />}
+        {isMobile ? (
+          /* Plain div on mobile — no framer-motion overhead, instant LCP */
+          <div className="max-w-3xl text-center space-y-6 mx-auto">
+            <div className="w-16 h-1 bg-accent rounded-full mx-auto" />
 
-          <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-dark-section-foreground">
-            Focus. Systems. Impact.
-          </h1>
+            <h1 className="font-heading text-4xl font-bold leading-tight text-dark-section-foreground">
+              Focus. Systems. Impact.
+            </h1>
 
-          <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
-            Coaching & consulting for leaders who refuse to settle.
-          </p>
+            <p className="font-body text-lg leading-relaxed text-dark-section-foreground/70">
+              Coaching & consulting for leaders who refuse to settle.
+            </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl mx-auto">
-            {[
-              { to: "/focused-driven-coaching", label: "Life & Business Coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
-              { to: "/sacred-greeks", label: "Faith & Identity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
-              { to: "/focused-driven-compliance", label: "Compliance Solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
-            ].map((btn) => (
-              <div key={btn.to}>
-                <Link to={btn.to}>
-                  <MotionButton
+            <div className="grid grid-cols-1 gap-3 pt-2 max-w-2xl mx-auto">
+              {ctaButtons.map((btn) => (
+                <Link key={btn.to} to={btn.to}>
+                  <Button
                     size="lg"
-                    {...buttonSpring}
-                    className={`${btn.cls} font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group`}
+                    className={`${btn.cls} font-semibold text-xs px-3 py-5 w-full shadow-lg`}
                   >
                     {btn.label}
-                    <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                  </MotionButton>
+                    <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
+                  </Button>
                 </Link>
-              </div>
-            ))}
+              ))}
 
-            {isFirstVisit && (
-              <div className="sm:col-span-3">
+              {isFirstVisit && (
                 <Link to="/quizzes">
-                  <MotionButton
+                  <Button
                     size="lg"
-                    {...buttonSpring}
-                    className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group"
+                    className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs px-3 py-5 w-full shadow-lg"
                   >
                     Not Sure? Take the Quiz
-                    <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                  </MotionButton>
+                    <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
+                  </Button>
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </motion.div>
+        ) : (
+          <motion.div
+            variants={staggerContainer(0.12)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-3xl text-center space-y-6 mx-auto"
+          >
+            <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
+
+            <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-dark-section-foreground">
+              Focus. Systems. Impact.
+            </h1>
+
+            <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
+              Coaching & consulting for leaders who refuse to settle.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl mx-auto">
+              {ctaButtons.map((btn) => (
+                <div key={btn.to}>
+                  <Link to={btn.to}>
+                    <MotionButton
+                      size="lg"
+                      {...buttonSpring}
+                      className={`${btn.cls} font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group`}
+                    >
+                      {btn.label}
+                      <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                    </MotionButton>
+                  </Link>
+                </div>
+              ))}
+
+              {isFirstVisit && (
+                <div className="sm:col-span-3">
+                  <Link to="/quizzes">
+                    <MotionButton
+                      size="lg"
+                      {...buttonSpring}
+                      className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group"
+                    >
+                      Not Sure? Take the Quiz
+                      <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                    </MotionButton>
+                  </Link>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
       </div>
     </section>
   );
