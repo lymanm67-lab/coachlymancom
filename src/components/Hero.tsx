@@ -27,7 +27,7 @@ const Hero = () => {
   const overlayOpacity = useTransform(scrollYProgress, [0, 0.5], [0.8, 0.95]);
 
   return (
-    <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0">
+    <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 lg:pt-0" aria-label="Hero">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <video
           autoPlay
@@ -37,6 +37,7 @@ const Hero = () => {
           preload="none"
           poster={heroBackground}
           className="w-full h-full object-cover scale-110"
+          aria-hidden="true"
         >
           <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
           <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />

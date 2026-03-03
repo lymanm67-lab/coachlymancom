@@ -41,7 +41,7 @@ const ContactForm = () => {
   };
 
   return (
-    <section id="contact" className="py-0 overflow-hidden">
+    <section id="contact" className="py-0 overflow-hidden" aria-label="Contact form">
       <div className="grid lg:grid-cols-2 min-h-[600px]">
         {/* Left panel */}
         <div className="bg-gradient-to-br from-accent/10 via-accent/5 to-background flex items-center px-8 lg:px-16 xl:px-24 py-16 relative">

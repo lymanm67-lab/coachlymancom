@@ -66,7 +66,14 @@ const Header = () => {
     location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/50 lg:hidden">
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/50 lg:hidden" role="banner">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
@@ -188,7 +195,7 @@ const Header = () => {
                     Book a Clarity Call
                   </Button>
 
-                  <div className="flex items-center justify-center gap-4 mt-4">
+                  <div className="flex items-center justify-center gap-4 mt-4" role="list" aria-label="Social media links">
                     {socialLinks.map((link) => (
                       <a
                         key={link.label}
@@ -196,7 +203,7 @@ const Header = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-muted-foreground hover:text-accent transition-colors duration-200"
-                        title={link.label}
+                        aria-label={link.label}
                       >
                         {link.customIcon ? (
                           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -214,7 +221,8 @@ const Header = () => {
           </Sheet>
         </div>
       </div>
-    </header>
+      </header>
+    </>
   );
 };
 
