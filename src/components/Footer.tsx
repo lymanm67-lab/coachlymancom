@@ -1,7 +1,7 @@
 import { Linkedin, Youtube, Mail, Instagram, Podcast, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import logo from "@/assets/coachlyman-logo.png";
+import logo from "@/assets/coachlyman-logo.webp";
 
 const footerSections = [
   {

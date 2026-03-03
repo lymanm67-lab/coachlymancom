@@ -8,7 +8,7 @@ import {
   Newspaper, Globe, PenLine, Sparkles, GraduationCap,
 } from "lucide-react";
 import { toast } from "sonner";
-import logo from "@/assets/coachlyman-logo.png";
+import logo from "@/assets/coachlyman-logo.webp";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
