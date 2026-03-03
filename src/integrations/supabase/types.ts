@@ -87,6 +87,7 @@ export type Database = {
           auto_publish: boolean
           category: string
           content: string
+          content_plan_id: string | null
           created_at: string
           email_summary: string | null
           excerpt: string | null
@@ -98,13 +99,16 @@ export type Database = {
           slug: string
           social_caption: string | null
           status: string
+          target_keyword: string | null
           title: string
           updated_at: string
+          word_count: number | null
         }
         Insert: {
           auto_publish?: boolean
           category?: string
           content: string
+          content_plan_id?: string | null
           created_at?: string
           email_summary?: string | null
           excerpt?: string | null
@@ -116,13 +120,16 @@ export type Database = {
           slug: string
           social_caption?: string | null
           status?: string
+          target_keyword?: string | null
           title: string
           updated_at?: string
+          word_count?: number | null
         }
         Update: {
           auto_publish?: boolean
           category?: string
           content?: string
+          content_plan_id?: string | null
           created_at?: string
           email_summary?: string | null
           excerpt?: string | null
@@ -134,10 +141,20 @@ export type Database = {
           slug?: string
           social_caption?: string | null
           status?: string
+          target_keyword?: string | null
           title?: string
           updated_at?: string
+          word_count?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "blog_posts_content_plan_id_fkey"
+            columns: ["content_plan_id"]
+            isOneToOne: false
+            referencedRelation: "content_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       clients: {
         Row: {
@@ -231,6 +248,36 @@ export type Database = {
           tier?: number
           title?: string
           type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      content_plans: {
+        Row: {
+          created_at: string
+          id: string
+          plan_items: Json
+          site_analysis: Json | null
+          site_url: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          plan_items?: Json
+          site_analysis?: Json | null
+          site_url: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          plan_items?: Json
+          site_analysis?: Json | null
+          site_url?: string
+          status?: string
           updated_at?: string
         }
         Relationships: []

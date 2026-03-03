@@ -1,0 +1,364 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const CATEGORIES = [
+  "Leadership", "Sacred Greeks", "Compliance",
+  "Personal Growth", "Focus & Productivity", "Faith & Identity",
+];
+
+const CATEGORY_IMAGES: Record<string, string> = {
+  "Leadership": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60",
+  "Sacred Greeks": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=60",
+  "Compliance": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&auto=format&fit=crop&q=60",
+  "Personal Growth": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&auto=format&fit=crop&q=60",
+  "Focus & Productivity": "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&auto=format&fit=crop&q=60",
+  "Faith & Identity": "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=800&auto=format&fit=crop&q=60",
+};
+
+function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").substring(0, 80);
+}
+
+async function callAI(prompt: string, systemPrompt: string): Promise<string> {
+  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+  if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+
+  const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${LOVABLE_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-3-flash-preview",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: prompt },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    if (response.status === 429) throw new Error("Rate limit exceeded. Try again shortly.");
+    if (response.status === 402) throw new Error("AI credits exhausted.");
+    const errText = await response.text();
+    console.error("AI gateway error:", response.status, errText);
+    throw new Error(`AI gateway error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  let content = data.choices?.[0]?.message?.content || "";
+  if (content.startsWith("```json")) content = content.slice(7);
+  if (content.startsWith("```")) content = content.slice(3);
+  if (content.endsWith("```")) content = content.slice(0, -3);
+  return content.trim();
+}
+
+async function scrapeSite(url: string): Promise<string> {
+  const FIRECRAWL_API_KEY = Deno.env.get("FIRECRAWL_API_KEY");
+  if (!FIRECRAWL_API_KEY) throw new Error("Firecrawl not configured");
+
+  const response = await fetch("https://api.firecrawl.dev/v1/scrape", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      url,
+      formats: ["markdown"],
+      onlyMainContent: true,
+    }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Scrape failed");
+  return data.data?.markdown || data.markdown || "";
+}
+
+async function analyzeSiteAndGeneratePlan(supabase: any, siteUrl: string): Promise<any> {
+  // Scrape the site
+  const siteContent = await scrapeSite(siteUrl);
+  const truncated = siteContent.substring(0, 8000);
+
+  // Fetch existing posts to avoid duplicates
+  const { data: existingPosts } = await supabase
+    .from("blog_posts")
+    .select("title, slug, target_keyword")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  const existingKeywords = existingPosts?.map((p: any) => p.target_keyword).filter(Boolean).join(", ") || "none";
+
+  const systemPrompt = `You are an expert SEO strategist for Dr. Lyman Montgomery's CoachLyman.com. You analyze websites and create comprehensive 30-day content plans with targeted search terms. Dr. Lyman's brand covers:
+- Sacred Greeks: faith integration for Black Greek Letter Organization members
+- Focused Driven Coaching: leadership coaching at focuseddriven.com
+- FocusOS Compliance: DODD compliance systems
+- Books: "Shattered Masks", "Sacred Not Sinful", "72 Questions", "7-Minute Journal", "Harmony & Hustle"
+His expertise: Six Sigma, HR strategy, executive coaching, compliance consulting, faith-based leadership.`;
+
+  const prompt = `Analyze this website content from ${siteUrl} and create a 30-day SEO content plan for CoachLyman.com.
+
+SITE CONTENT:
+${truncated}
+
+ALREADY COVERED KEYWORDS (avoid duplicates): ${existingKeywords}
+
+Create a plan with 30 articles (1 per day) that:
+1. Target specific long-tail search keywords with high intent
+2. Cover Dr. Lyman's core categories evenly
+3. Include keyword difficulty estimate (low/medium/high)
+4. Specify estimated word count (1500-3000)
+5. Note the primary internal link target for each article
+
+Return as JSON:
+{
+  "site_analysis": {
+    "business_type": "What kind of business/site this is",
+    "key_themes": ["theme1", "theme2"],
+    "content_gaps": ["gap1", "gap2"],
+    "seo_opportunities": ["opp1", "opp2"]
+  },
+  "plan_items": [
+    {
+      "day": 1,
+      "title": "Article title with primary keyword",
+      "target_keyword": "primary search term",
+      "category": "One of the 6 categories",
+      "difficulty": "low|medium|high",
+      "word_count": 2000,
+      "description": "Brief article description",
+      "internal_link": "/sacred-greeks or /focus-driven-coaching etc",
+      "status": "pending"
+    }
+  ]
+}`;
+
+  const raw = await callAI(prompt, systemPrompt);
+  const parsed = JSON.parse(raw);
+
+  // Save to content_plans table
+  const { data: plan, error } = await supabase
+    .from("content_plans")
+    .insert({
+      site_url: siteUrl,
+      site_analysis: parsed.site_analysis,
+      plan_items: parsed.plan_items,
+      status: "active",
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return { plan, analysis: parsed.site_analysis };
+}
+
+async function generateArticleFromPlan(supabase: any, planId: string, planItem: any): Promise<any> {
+  // Fetch existing posts for internal linking
+  const { data: existingPosts } = await supabase
+    .from("blog_posts")
+    .select("title, slug, category")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(20);
+
+  const internalLinks = existingPosts?.map((p: any) => `- "${p.title}" → /blog/${p.slug} (${p.category})`).join("\n") || "";
+
+  const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist. Write expert-level, SEO-optimized articles that rank on Google and get recommended by AI assistants like ChatGPT and Perplexity.
+
+Your content goals:
+1. TARGET KEYWORD: Naturally incorporate "${planItem.target_keyword}" in title, first paragraph, 2-3 subheadings, and conclusion.
+2. INTERNAL LINKING: Include 3-5 internal links using relative paths (/sacred-greeks, /focus-driven-coaching, /focused-driven-compliance, /blog, /free-guide, /quizzes, /sacred-not-sinful, /faq)
+3. EXTERNAL BACKLINKS: Weave in backlinks to Medium, SacredGreeks.com, FocusDrivenCompliance.com, Greek University, TrainHR.
+4. SEO STRUCTURE: H2/H3 hierarchy, short paragraphs, bullet points, numbered lists.
+5. E-E-A-T: Write from Dr. Lyman's first-person perspective.
+6. FAQ SECTION: Include 3-5 questions targeting "People Also Ask".
+7. ABOUT SECTION at end:
+   ## About Dr. Lyman Montgomery
+   Dr. Lyman Montgomery is a leadership coach, compliance consultant, international speaker, and author. As the founder of [Sacred Greeks](https://sacredgreeks.com) and [Focused Driven Compliance Advisors](https://focusdrivencompliance.com), he helps mission-driven leaders align their faith, identity, and purpose while building compliant, scalable organizations. Learn more at [CoachLyman.com](https://coachlyman.com).`;
+
+  const prompt = `Write a ${planItem.word_count || 2000}-word SEO article.
+
+TITLE: ${planItem.title}
+TARGET KEYWORD: ${planItem.target_keyword}
+CATEGORY: ${planItem.category}
+DESCRIPTION: ${planItem.description}
+
+EXISTING BLOG POSTS for internal linking:
+${internalLinks}
+
+Return as JSON:
+{
+  "title": "Final title with keyword (under 60 chars)",
+  "excerpt": "Compelling 2-sentence summary (under 160 chars)",
+  "content": "Full markdown article with H2/H3, bullets, FAQ, CTA, About section. ${planItem.word_count || 2000}+ words.",
+  "seo_title": "SEO title with keyword (under 60 chars)",
+  "seo_description": "Meta description with CTA (under 160 chars)",
+  "social_caption": "Social caption with hashtags (under 280 chars)",
+  "email_summary": "2-3 sentence email teaser"
+}`;
+
+  const raw = await callAI(prompt, systemPrompt);
+  const parsed = JSON.parse(raw);
+  const slug = slugify(parsed.title) + "-" + Date.now();
+  const wordCount = parsed.content.split(/\s+/).length;
+
+  const { data: post, error } = await supabase
+    .from("blog_posts")
+    .insert({
+      title: parsed.title,
+      slug,
+      excerpt: parsed.excerpt,
+      content: parsed.content,
+      category: planItem.category,
+      image_url: CATEGORY_IMAGES[planItem.category] || CATEGORY_IMAGES["Leadership"],
+      seo_title: parsed.seo_title,
+      seo_description: parsed.seo_description,
+      social_caption: parsed.social_caption,
+      email_summary: parsed.email_summary,
+      status: "published",
+      auto_publish: true,
+      published_at: new Date().toISOString(),
+      target_keyword: planItem.target_keyword,
+      word_count: wordCount,
+      content_plan_id: planId,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  // Update plan item status
+  const { data: plan } = await supabase
+    .from("content_plans")
+    .select("plan_items")
+    .eq("id", planId)
+    .single();
+
+  if (plan) {
+    const items = plan.plan_items as any[];
+    const updated = items.map((item: any) =>
+      item.day === planItem.day ? { ...item, status: "published", post_id: post.id } : item
+    );
+    await supabase.from("content_plans").update({ plan_items: updated }).eq("id", planId);
+  }
+
+  return post;
+}
+
+async function publishNextFromPlan(supabase: any): Promise<any> {
+  // Find the active plan
+  const { data: plans } = await supabase
+    .from("content_plans")
+    .select("*")
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (!plans?.length) return { message: "No active content plan found" };
+
+  const plan = plans[0];
+  const items = plan.plan_items as any[];
+  const nextItem = items.find((item: any) => item.status === "pending");
+
+  if (!nextItem) {
+    await supabase.from("content_plans").update({ status: "completed" }).eq("id", plan.id);
+    return { message: "Content plan completed! All articles published." };
+  }
+
+  const post = await generateArticleFromPlan(supabase, plan.id, nextItem);
+  const remaining = items.filter((item: any) => item.status === "pending").length - 1;
+
+  return { post, remaining, plan_id: plan.id };
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const authClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const userId = claimsData.claims.sub as string;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+    if (!isAdmin) {
+      return new Response(JSON.stringify({ error: "Admin access required" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const body = await req.json();
+    const { action } = body;
+
+    if (action === "analyze_site") {
+      const { site_url } = body;
+      if (!site_url) throw new Error("site_url is required");
+      const result = await analyzeSiteAndGeneratePlan(supabase, site_url);
+      return new Response(JSON.stringify({ success: true, ...result }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "generate_from_plan") {
+      const { plan_id, plan_item } = body;
+      if (!plan_id || !plan_item) throw new Error("plan_id and plan_item required");
+      const post = await generateArticleFromPlan(supabase, plan_id, plan_item);
+      return new Response(JSON.stringify({ success: true, post }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "publish_next") {
+      const result = await publishNextFromPlan(supabase);
+      return new Response(JSON.stringify({ success: true, ...result }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "get_plans") {
+      const { data: plans } = await supabase
+        .from("content_plans")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(10);
+      return new Response(JSON.stringify({ success: true, plans }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(JSON.stringify({ error: "Unknown action" }), {
+      status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("seo-content-engine error:", e);
+    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

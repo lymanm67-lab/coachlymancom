@@ -56,3 +56,6 @@ verify_jwt = false
 
 [functions.google-indexing-ping]
 verify_jwt = false
+
+[functions.seo-content-engine]
+verify_jwt = false
