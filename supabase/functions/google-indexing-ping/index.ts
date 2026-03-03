@@ -174,11 +174,20 @@ serve(async (req) => {
     const epData = await epRes.json();
     const episodes = epData.episodes || [];
 
-    // Also include the sitemap and sacred-greeks page
-    const urlsToPing = [
+    // Only ping URLs on www.coachlyman.com (we have verified ownership)
+    const sitePages = [
+      "https://www.coachlyman.com",
       "https://www.coachlyman.com/sacred-greeks",
-      `${supabaseUrl}/functions/v1/sitemap`,
-      ...episodes.map((ep: { url: string }) => ep.url),
+      "https://www.coachlyman.com/books",
+      "https://www.coachlyman.com/training",
+      "https://www.coachlyman.com/coaching",
+      "https://www.coachlyman.com/press",
+      "https://www.coachlyman.com/blog",
+      "https://www.coachlyman.com/sacred-not-sinful",
+      "https://www.coachlyman.com/compliance",
+    ];
+    const urlsToPing = [
+      ...sitePages,
     ];
 
     console.log(`Pinging ${urlsToPing.length} URLs to Google Indexing API`);
