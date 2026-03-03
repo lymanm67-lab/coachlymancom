@@ -43,7 +43,7 @@ const Testimonials = () => {
   const [videoLoaded, setVideoLoaded] = useState(false);
 
   return (
-    <section className="py-28 bg-background relative overflow-hidden">
+    <section className="py-28 bg-background relative overflow-hidden" aria-label="Success stories and testimonials">
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/8 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
@@ -90,7 +90,7 @@ const Testimonials = () => {
                     />
                   ) : (
                     <button onClick={() => setVideoLoaded(true)} className="absolute inset-0 w-full h-full cursor-pointer group" aria-label="Play video testimonial">
-                      <img src="https://img.youtube.com/vi/6jPG8bFetCE/hqdefault.jpg" alt="Video testimonial thumbnail" className="w-full h-full object-cover" loading="lazy" />
+                      <img src="https://img.youtube.com/vi/6jPG8bFetCE/hqdefault.jpg" alt="Video testimonial thumbnail – Dr. Lyman Montgomery client success stories" className="w-full h-full object-cover" loading="lazy" width="480" height="360" />
                       <div className="absolute inset-0 bg-foreground/30 flex items-center justify-center group-hover:bg-foreground/40 transition-colors">
                         <motion.div
                           whileHover={{ scale: 1.15 }}

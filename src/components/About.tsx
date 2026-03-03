@@ -29,7 +29,7 @@ const About = () => {
   };
 
   return (
-    <section id="about" className="py-16 lg:py-20 bg-dark-section text-dark-section-foreground relative overflow-hidden">
+    <section id="about" className="py-16 lg:py-20 bg-dark-section text-dark-section-foreground relative overflow-hidden" aria-label="About Dr. Lyman Montgomery">
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-accent/10 to-transparent rounded-full -translate-y-1/2 translate-x-1/3" />
 
       <div className="container mx-auto px-4 relative z-10">
@@ -53,9 +53,11 @@ const About = () => {
                 >
                   <img
                     src={drLymanHeadshot}
-                    alt="Dr. Lyman A. Montgomery"
+                    alt="Dr. Lyman A. Montgomery – Leadership Coach and Compliance Consultant"
                     className="w-full h-auto object-contain"
                     loading="lazy"
+                    width="600"
+                    height="600"
                     onError={(e) => {
                       e.currentTarget.src = heroCoachFallback;
                     }}
