@@ -61,6 +61,18 @@ serve(async (req) => {
       });
     }
 
+    // Input validation
+    if (typeof prompt !== "string" || prompt.length > 2000) {
+      return new Response(JSON.stringify({ error: "prompt must be under 2000 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (typeof source_image_url !== "string" || source_image_url.length > 2000 || !source_image_url.startsWith("http")) {
+      return new Response(JSON.stringify({ error: "source_image_url must be a valid URL" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
     if (!REPLICATE_API_TOKEN) {
       throw new Error("REPLICATE_API_TOKEN is not configured");

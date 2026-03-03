@@ -40,6 +40,26 @@ serve(async (req) => {
       throw new Error("Missing required fields: customer_email, amount_cents, description");
     }
 
+    // Input validation
+    if (typeof customer_email !== "string" || customer_email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer_email)) {
+      throw new Error("Invalid email address");
+    }
+    if (typeof amount_cents !== "number" || amount_cents < 50 || amount_cents > 99999999) {
+      throw new Error("amount_cents must be between 50 and 99999999");
+    }
+    if (typeof description !== "string" || description.length > 500) {
+      throw new Error("description must be under 500 characters");
+    }
+    if (customer_name && (typeof customer_name !== "string" || customer_name.length > 200)) {
+      throw new Error("customer_name must be under 200 characters");
+    }
+    if (due_days != null && (typeof due_days !== "number" || due_days < 0 || due_days > 365)) {
+      throw new Error("due_days must be between 0 and 365");
+    }
+    if (recurring_interval && !["day", "week", "month", "year"].includes(recurring_interval)) {
+      throw new Error("recurring_interval must be day, week, month, or year");
+    }
+
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });
