@@ -32,7 +32,7 @@ const SacredGreeksTestimonials = () => (
             className="lg:col-span-2 flex flex-col justify-center"
           >
             <Quote className="w-12 h-12 text-accent/20 mb-6" />
-            <blockquote className="font-heading text-2xl md:text-3xl font-bold leading-snug mb-8 text-foreground/90">
+            <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-8 text-foreground/90 break-words">
               "{testimonials[0].quote}"
             </blockquote>
             <div>
