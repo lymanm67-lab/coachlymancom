@@ -5,11 +5,7 @@ const TAWK_WIDGET_ID = "1jhi97bfs";
 
 const TawkToChat = () => {
   useEffect(() => {
-    // Don't load if property ID hasn't been configured
     if (!TAWK_PROPERTY_ID) return;
-
-    // Store original title to prevent Tawk.to from flickering it
-    const originalTitle = document.title;
 
     const script = document.createElement("script");
     script.async = true;
@@ -18,19 +14,31 @@ const TawkToChat = () => {
     script.setAttribute("crossorigin", "*");
     document.head.appendChild(script);
 
-    // Prevent Tawk.to from modifying the page title
-    const titleObserver = new MutationObserver(() => {
-      if (document.title !== originalTitle && document.title.includes("new message")) {
-        document.title = originalTitle;
-      }
+    // Tawk.to hijacks document.title to flash "1 new message".
+    // Override the title setter to silently block any write containing "new message".
+    let lastGoodTitle = document.title;
+    const titleDescriptor = Object.getOwnPropertyDescriptor(Document.prototype, "title")!;
+
+    Object.defineProperty(document, "title", {
+      configurable: true,
+      get() {
+        return titleDescriptor.get!.call(this);
+      },
+      set(value: string) {
+        // Allow normal title changes (e.g. from react-helmet), block Tawk flicker
+        if (typeof value === "string" && /new message/i.test(value)) {
+          // Restore the last good title instead
+          titleDescriptor.set!.call(this, lastGoodTitle);
+          return;
+        }
+        lastGoodTitle = value;
+        titleDescriptor.set!.call(this, value);
+      },
     });
-    const titleEl = document.querySelector("title");
-    if (titleEl) {
-      titleObserver.observe(titleEl, { childList: true, characterData: true, subtree: true });
-    }
 
     return () => {
-      titleObserver.disconnect();
+      // Restore native title behavior
+      delete (document as any).title;
       document.head.removeChild(script);
     };
   }, []);
