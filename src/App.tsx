@@ -51,6 +51,7 @@ const PriceSheet = lazy(() => import("./pages/PriceSheet"));
 const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
 const ExampleArticles = lazy(() => import("./pages/ExampleArticles"));
 const SEODashboard = lazy(() => import("./pages/SEODashboard"));
+const PodcastPromo = lazy(() => import("./pages/PodcastPromo"));
 import TawkToChat from "./components/TawkToChat";
 
 const AnimatedRoutes = () => {
@@ -105,6 +106,7 @@ const AnimatedRoutes = () => {
           <Route path="/clarity-app" element={<PageTransition><ClarityAppEmbed /></PageTransition>} />
           <Route path="/example-articles" element={<PageTransition><ExampleArticles /></PageTransition>} />
           <Route path="/seo-dashboard" element={<PageTransition><SEODashboard /></PageTransition>} />
+          <Route path="/podcast" element={<PageTransition><PodcastPromo /></PageTransition>} />
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
       </Suspense>

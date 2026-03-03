@@ -15,6 +15,7 @@ const navSections = [
     links: [
       { to: "/", label: "Home" },
       { to: "/sacred-greeks", label: "Sacred Greeks" },
+      { to: "/podcast", label: "Podcast" },
       { to: "/books", label: "Books" },
       { to: "/blog", label: "Blog" },
       { to: "/example-articles", label: "SEO Articles" },
