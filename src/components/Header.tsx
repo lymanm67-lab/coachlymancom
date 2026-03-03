@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight, ArrowLeft } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+
 import { ThemeToggle } from "@/components/ThemeToggle";
 import logo from "@/assets/coachlyman-logo.webp";
 
@@ -124,13 +124,9 @@ const Header = () => {
 
                 {/* Nav sections */}
                 <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile navigation">
-                  <AnimatePresence>
-                    {navSections.map((section, sIdx) => (
-                      <motion.div
+                    {navSections.map((section) => (
+                      <div
                         key={section.label}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: sIdx * 0.08, duration: 0.3 }}
                         className="mb-1"
                       >
                         <div className="px-5 pt-4 pb-1.5">
@@ -139,15 +135,10 @@ const Header = () => {
                           </span>
                         </div>
                         <ul>
-                          {section.links.map((link, lIdx) => {
+                          {section.links.map((link) => {
                             const active = link.to ? isActive(link.to) : false;
-                            const content = (
-                              <motion.li
-                                key={link.label}
-                                initial={{ opacity: 0, x: 12 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: sIdx * 0.08 + lIdx * 0.03, duration: 0.25 }}
-                              >
+                            return (
+                              <li key={link.label}>
                                 {link.to ? (
                                   <Link
                                     to={link.to}
@@ -174,14 +165,12 @@ const Header = () => {
                                     <span>{link.label}</span>
                                   </a>
                                 )}
-                              </motion.li>
+                              </li>
                             );
-                            return content;
                           })}
                         </ul>
-                      </motion.div>
+                      </div>
                     ))}
-                  </AnimatePresence>
                 </nav>
 
                 {/* CTA + Socials footer */}
