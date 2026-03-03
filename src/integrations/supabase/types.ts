@@ -82,6 +82,86 @@ export type Database = {
         }
         Relationships: []
       }
+      backlink_submissions: {
+        Row: {
+          created_at: string
+          id: string
+          live_url: string | null
+          notes: string | null
+          status: string
+          submitted_at: string | null
+          target_id: string
+          updated_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          live_url?: string | null
+          notes?: string | null
+          status?: string
+          submitted_at?: string | null
+          target_id: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          live_url?: string | null
+          notes?: string | null
+          status?: string
+          submitted_at?: string | null
+          target_id?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backlink_submissions_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "backlink_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      backlink_targets: {
+        Row: {
+          active: boolean | null
+          category: string
+          created_at: string
+          domain_authority: number | null
+          id: string
+          name: string
+          requires_approval: boolean | null
+          submission_url: string | null
+          url: string
+        }
+        Insert: {
+          active?: boolean | null
+          category?: string
+          created_at?: string
+          domain_authority?: number | null
+          id?: string
+          name: string
+          requires_approval?: boolean | null
+          submission_url?: string | null
+          url: string
+        }
+        Update: {
+          active?: boolean | null
+          category?: string
+          created_at?: string
+          domain_authority?: number | null
+          id?: string
+          name?: string
+          requires_approval?: boolean | null
+          submission_url?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
       blog_posts: {
         Row: {
           auto_publish: boolean
@@ -525,6 +605,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      seo_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       streaks: {
         Row: {

@@ -52,6 +52,7 @@ const quickLinksNav = [
 
 const adminNav = [
   { title: "Admin Dashboard", url: "/admin", icon: Settings },
+  { title: "SEO Dashboard", url: "/seo-dashboard", icon: Target },
   { title: "Price Sheet", url: "/price-sheet", icon: CreditCard },
   { title: "Invoices", url: "/invoices", icon: Receipt },
   { title: "Clients", url: "/clients", icon: Users },
