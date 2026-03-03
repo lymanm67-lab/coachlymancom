@@ -38,12 +38,25 @@ async function createServiceAccountJWT(
   const payloadB64 = base64url(encoder.encode(JSON.stringify(payload)));
   const unsignedToken = `${headerB64}.${payloadB64}`;
 
-  // Import the private key
-  const pemContent = privateKeyPem
+  // Import the private key - handle escaped newlines and quotes from env vars
+  let cleanKey = privateKeyPem;
+  // Remove surrounding quotes if present
+  if (cleanKey.startsWith('"') && cleanKey.endsWith('"')) {
+    cleanKey = cleanKey.slice(1, -1);
+  }
+  cleanKey = cleanKey.replace(/\\n/g, "\n");
+  const pemContent = cleanKey
     .replace(/-----BEGIN PRIVATE KEY-----/g, "")
     .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\s/g, "");
-  const binaryKey = Uint8Array.from(atob(pemContent), (c) => c.charCodeAt(0));
+    .replace(/[\r\n\s]/g, "");
+  
+  console.log("PEM base64 length:", pemContent.length, "first 20 chars:", pemContent.substring(0, 20));
+  
+  const binaryStr = atob(pemContent);
+  const binaryKey = new Uint8Array(binaryStr.length);
+  for (let i = 0; i < binaryStr.length; i++) {
+    binaryKey[i] = binaryStr.charCodeAt(i);
+  }
 
   const cryptoKey = await crypto.subtle.importKey(
     "pkcs8",
