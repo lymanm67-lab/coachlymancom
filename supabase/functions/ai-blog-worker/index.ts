@@ -173,6 +173,11 @@ Return your response in this exact JSON format (no markdown code blocks):
     // Always auto-publish for SEO indexing
     const autoPublish = true;
 
+    // Extract primary keyword from the keywords list
+    const keywords = parsed.keywords || "";
+    const targetKeyword = keywords.split(",")[0]?.trim() || category;
+    const wordCount = parsed.content ? Math.round(parsed.content.split(/\s+/).length) : null;
+
     const { data: post, error: postError } = await supabase
       .from("blog_posts")
       .insert({
@@ -186,6 +191,8 @@ Return your response in this exact JSON format (no markdown code blocks):
         seo_description: parsed.seo_description,
         social_caption: parsed.social_caption,
         email_summary: parsed.email_summary,
+        target_keyword: targetKeyword,
+        word_count: wordCount,
         status: autoPublish ? "published" : "draft",
         auto_publish: autoPublish,
         published_at: autoPublish ? new Date().toISOString() : null,
