@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
@@ -7,11 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown } from "lucide-react";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown, Globe, CalendarDays, Target } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
@@ -26,7 +27,11 @@ const ContentAdmin = () => {
   });
   const batchAbortRef = useRef(false);
   const [regeneratingPostId, setRegeneratingPostId] = useState<string | null>(null);
-
+  const [siteUrl, setSiteUrl] = useState("https://www.coachlyman.com");
+  const [contentPlans, setContentPlans] = useState<any[]>([]);
+  const [analyzingSite, setAnalyzingSite] = useState(false);
+  const [generatingPlanItem, setGeneratingPlanItem] = useState<number | null>(null);
+  const [publishingNext, setPublishingNext] = useState(false);
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
     queryFn: async () => {
@@ -51,6 +56,81 @@ const ContentAdmin = () => {
       return data;
     },
   });
+
+  // Fetch content plans
+  useEffect(() => {
+    const fetchPlans = async () => {
+      const { data, error } = await supabase.functions.invoke("seo-content-engine", {
+        body: { action: "get_plans" },
+      });
+      if (!error && data?.plans) setContentPlans(data.plans);
+    };
+    if (isAdmin) fetchPlans();
+  }, [isAdmin]);
+
+  const handleAnalyzeSite = async () => {
+    if (!siteUrl) return;
+    setAnalyzingSite(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("seo-content-engine", {
+        body: { action: "analyze_site", site_url: siteUrl },
+      });
+      if (error) throw error;
+      toast.success("30-day content plan created!");
+      setContentPlans((prev) => [data.plan, ...prev]);
+      setActiveTab("content-plan");
+    } catch (err) {
+      toast.error("Analysis failed: " + (err as Error).message);
+    } finally {
+      setAnalyzingSite(false);
+    }
+  };
+
+  const handleGenerateFromPlanItem = async (planId: string, item: any) => {
+    setGeneratingPlanItem(item.day);
+    try {
+      const { data, error } = await supabase.functions.invoke("seo-content-engine", {
+        body: { action: "generate_from_plan", plan_id: planId, plan_item: item },
+      });
+      if (error) throw error;
+      toast.success(`Article "${data.post?.title}" published!`);
+      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      // Refresh plans
+      const { data: planData } = await supabase.functions.invoke("seo-content-engine", {
+        body: { action: "get_plans" },
+      });
+      if (planData?.plans) setContentPlans(planData.plans);
+    } catch (err) {
+      toast.error("Generation failed: " + (err as Error).message);
+    } finally {
+      setGeneratingPlanItem(null);
+    }
+  };
+
+  const handlePublishNext = async () => {
+    setPublishingNext(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("seo-content-engine", {
+        body: { action: "publish_next" },
+      });
+      if (error) throw error;
+      if (data.post) {
+        toast.success(`Published: "${data.post.title}" (${data.remaining} remaining)`);
+        queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+        const { data: planData } = await supabase.functions.invoke("seo-content-engine", {
+          body: { action: "get_plans" },
+        });
+        if (planData?.plans) setContentPlans(planData.plans);
+      } else {
+        toast.info(data.message || "No pending articles");
+      }
+    } catch (err) {
+      toast.error("Publish failed: " + (err as Error).message);
+    } finally {
+      setPublishingNext(false);
+    }
+  };
+
 
   const generateBlog = useMutation({
     mutationFn: async () => {
@@ -354,6 +434,42 @@ const ContentAdmin = () => {
         </div>
       </section>
 
+      {/* SEO Content Engine - Site Analysis */}
+      <section className="py-6 border-b border-border bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex items-center gap-2 mb-3">
+              <Globe className="w-5 h-5 text-accent" />
+              <h2 className="text-lg font-semibold">SEO Content Engine</h2>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1 flex items-center border rounded-lg bg-background px-3">
+                <span className="text-muted-foreground text-sm mr-1">https://</span>
+                <Input
+                  value={siteUrl.replace(/^https?:\/\//, "")}
+                  onChange={(e) => setSiteUrl("https://" + e.target.value.replace(/^https?:\/\//, ""))}
+                  placeholder="yourwebsite.com"
+                  className="border-0 focus-visible:ring-0 px-0"
+                />
+              </div>
+              <Button onClick={handleAnalyzeSite} disabled={analyzingSite || !siteUrl} className="bg-accent hover:bg-accent/90">
+                {analyzingSite ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Target className="w-4 h-4 mr-2" />}
+                {analyzingSite ? "Analyzing..." : "Generate 30-Day Plan"}
+              </Button>
+              <Button onClick={handlePublishNext} disabled={publishingNext} variant="outline">
+                {publishingNext ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CalendarDays className="w-4 h-4 mr-2" />}
+                Publish Next Article
+              </Button>
+            </div>
+            {analyzingSite && (
+              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
+                Scraping site, analyzing niche, and generating 30-day keyword-targeted content plan... This may take 30-60 seconds.
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Action Buttons */}
       <section className="py-6 border-b border-border">
         <div className="container mx-auto px-4">
@@ -497,11 +613,84 @@ const ContentAdmin = () => {
                   <TrendingUp className="w-4 h-4 mr-1" /> Trending
                 </TabsTrigger>
                 <TabsTrigger value="scanner">Scanner Results</TabsTrigger>
+                <TabsTrigger value="content-plan">
+                  <CalendarDays className="w-4 h-4 mr-1" /> Content Plan ({contentPlans.length})
+                </TabsTrigger>
                 <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
                 <TabsTrigger value="activity">Activity Log</TabsTrigger>
               </TabsList>
 
-              {/* Drafts */}
+              {/* Content Plan */}
+              <TabsContent value="content-plan" className="space-y-4">
+                {contentPlans.length === 0 ? (
+                  <Card className="border-dashed">
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      <CalendarDays className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                      <p>No content plans yet. Enter a URL above and click "Generate 30-Day Plan" to get started.</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  contentPlans.map((plan: any) => (
+                    <Card key={plan.id} className="border-2">
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <CardTitle className="text-lg flex items-center gap-2">
+                              <Globe className="w-5 h-5" />
+                              {plan.site_url}
+                            </CardTitle>
+                            <CardDescription>
+                              {plan.status === "active" ? "Active" : "Completed"} • Created {new Date(plan.created_at).toLocaleDateString()}
+                            </CardDescription>
+                          </div>
+                          <Badge variant={plan.status === "active" ? "default" : "secondary"}>{plan.status}</Badge>
+                        </div>
+                        {plan.site_analysis && (
+                          <div className="mt-3 p-3 bg-muted/50 rounded-lg text-sm space-y-2">
+                            <p><strong>Business:</strong> {plan.site_analysis.business_type}</p>
+                            {plan.site_analysis.seo_opportunities?.length > 0 && (
+                              <p><strong>SEO Opportunities:</strong> {plan.site_analysis.seo_opportunities.join(", ")}</p>
+                            )}
+                          </div>
+                        )}
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2 max-h-96 overflow-y-auto">
+                          {(plan.plan_items as any[])?.map((item: any) => (
+                            <div key={item.day} className={`flex items-center gap-3 p-3 rounded-lg border ${item.status === "published" ? "bg-accent/5 border-accent/30" : "bg-background"}`}>
+                              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                {item.day}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium text-sm truncate">{item.title}</p>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <Badge variant="outline" className="text-xs">{item.category}</Badge>
+                                  <span className="text-xs text-muted-foreground">🎯 {item.target_keyword}</span>
+                                  <span className="text-xs text-muted-foreground">{item.word_count} words</span>
+                                </div>
+                              </div>
+                              {item.status === "published" ? (
+                                <CheckCircle className="w-5 h-5 text-accent flex-shrink-0" />
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={generatingPlanItem === item.day}
+                                  onClick={() => handleGenerateFromPlanItem(plan.id, item)}
+                                >
+                                  {generatingPlanItem === item.day ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
+              </TabsContent>
+
+
               <TabsContent value="posts" className="space-y-4">
                 {postsLoading ? (
                   <div className="flex items-center justify-center py-12">
