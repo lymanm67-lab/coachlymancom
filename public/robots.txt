@@ -14,5 +14,4 @@ Disallow: /quizzes
 Disallow: /plans-streaks
 Disallow: /media-gallery
 
-Sitemap: https://vbslhjddwpnditniodwh.supabase.co/functions/v1/sitemap
-Sitemap: https://coachlyman.com/sitemap.xml
+Sitemap: https://www.coachlyman.com/sitemap.xml
