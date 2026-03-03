@@ -5,10 +5,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const RSS_URLS = [
-  "https://feeds.buzzsprout.com/2533260.rss",
-  "https://www.buzzsprout.com/2533260.rss",
-];
+const JELLYPOD_URL = "https://sacredgreeks.jellypod.com";
 
 interface PodcastEpisode {
   title: string;
@@ -18,39 +15,60 @@ interface PodcastEpisode {
   description?: string;
 }
 
-function parseRSSDate(dateStr: string): { iso: string; display: string } {
+function parseDate(dateStr: string): { iso: string; display: string } {
   const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return { iso: "", display: dateStr };
   const iso = d.toISOString().split("T")[0];
   const display = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   return { iso, display };
 }
 
-function extractEpisodes(xml: string): PodcastEpisode[] {
+function extractEpisodesFromHTML(html: string): PodcastEpisode[] {
   const episodes: PodcastEpisode[] = [];
-  
-  // Try multiple item patterns - Buzzsprout may use different formats
-  const itemRegex = /<item[\s>]([\s\S]*?)<\/item>/gi;
+
+  // Match episode links with titles: <a href="/episodes/UUID">Title</a>
+  // The Jellypod page has links like: <a ...href="/episodes/UUID"...>Title</a>
+  // And dates appear before episode blocks
+
+  // Strategy: find all episode URLs and titles from anchor tags
+  const episodeLinkRegex = /href="(\/episodes\/[a-f0-9-]+)"[^>]*>([^<]+)</gi;
+  const fullUrlRegex = /href="(https:\/\/sacredgreeks\.jellypod\.com\/episodes\/[a-f0-9-]+)"[^>]*>([^<]+)</gi;
+
+  // Also try to extract dates - they appear as text like "March 3, 2026" before episode blocks
+  const dateRegex = /(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}/g;
+  const dates = html.match(dateRegex) || [];
+
+  const seenUrls = new Set<string>();
   let match;
+  let dateIdx = 0;
 
-  while ((match = itemRegex.exec(xml)) !== null) {
-    const item = match[1];
+  // Try full URLs first
+  while ((match = fullUrlRegex.exec(html)) !== null) {
+    const url = match[1].trim();
+    const title = match[2].trim();
+    if (seenUrls.has(url) || !title || title === "Watch Episode" || title.length < 5) continue;
+    seenUrls.add(url);
 
-    const titleMatch = item.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/s) || item.match(/<title>(.*?)<\/title>/s);
-    const linkMatch = item.match(/<link>(.*?)<\/link>/s);
-    const pubDateMatch = item.match(/<pubDate>(.*?)<\/pubDate>/s);
-    const descMatch = item.match(/<description><!\[CDATA\[([\s\S]*?)\]\]><\/description>/) || item.match(/<description>([\s\S]*?)<\/description>/);
-    const enclosureMatch = item.match(/<enclosure[^>]*url="([^"]*)"[^>]*\/?\s*>/);
+    const dateStr = dates[dateIdx] || "";
+    const { iso, display } = dateStr ? parseDate(dateStr) : { iso: "", display: "" };
+    dateIdx++;
 
-    if (titleMatch && pubDateMatch) {
-      const { iso, display } = parseRSSDate(pubDateMatch[1]);
-      const episodeUrl = linkMatch?.[1]?.trim() || enclosureMatch?.[1]?.trim() || "";
-      episodes.push({
-        title: titleMatch[1].trim(),
-        date: iso,
-        dateDisplay: display,
-        url: episodeUrl,
-        description: descMatch?.[1]?.trim().replace(/<[^>]*>/g, "").substring(0, 200) || undefined,
-      });
+    episodes.push({ title, date: iso, dateDisplay: display, url });
+  }
+
+  // If no full URLs found, try relative
+  if (episodes.length === 0) {
+    while ((match = episodeLinkRegex.exec(html)) !== null) {
+      const url = `${JELLYPOD_URL}${match[1].trim()}`;
+      const title = match[2].trim();
+      if (seenUrls.has(url) || !title || title === "Watch Episode" || title.length < 5) continue;
+      seenUrls.add(url);
+
+      const dateStr = dates[dateIdx] || "";
+      const { iso, display } = dateStr ? parseDate(dateStr) : { iso: "", display: "" };
+      dateIdx++;
+
+      episodes.push({ title, date: iso, dateDisplay: display, url });
     }
   }
 
@@ -64,43 +82,26 @@ serve(async (req) => {
     const url = new URL(req.url);
     const limit = parseInt(url.searchParams.get("limit") || "20", 10);
 
-    let xml = "";
-    let fetchedFrom = "";
+    console.log(`Fetching podcast episodes from ${JELLYPOD_URL}`);
+    const response = await fetch(JELLYPOD_URL, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; CoachLyman/1.0; +https://coachlyman.com)",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      },
+    });
 
-    for (const rssUrl of RSS_URLS) {
-      try {
-        console.log(`Trying RSS from ${rssUrl}`);
-        const rssResponse = await fetch(rssUrl, {
-          headers: {
-            "User-Agent": "Mozilla/5.0 (compatible; CoachLyman/1.0; +https://coachlyman.com)",
-            "Accept": "application/rss+xml, application/xml, text/xml, */*",
-          },
-        });
-
-        if (rssResponse.ok) {
-          xml = await rssResponse.text();
-          fetchedFrom = rssUrl;
-          console.log(`RSS from ${rssUrl}: ${xml.length} chars, has <item>: ${xml.includes("<item")}`);
-          if (xml.includes("<item")) break;
-        }
-      } catch (e) {
-        console.warn(`Failed to fetch ${rssUrl}:`, e);
-      }
+    if (!response.ok) {
+      throw new Error(`Jellypod fetch failed: ${response.status}`);
     }
 
-    if (!xml) {
-      throw new Error("All RSS feeds failed");
-    }
+    const html = await response.text();
+    console.log(`HTML response length: ${html.length} chars`);
 
-    const episodes = extractEpisodes(xml).slice(0, limit);
-    console.log(`Parsed ${episodes.length} episodes from ${fetchedFrom}`);
+    const episodes = extractEpisodesFromHTML(html).slice(0, limit);
+    console.log(`Parsed ${episodes.length} episodes`);
 
-    // Log a snippet around where items should be if none found
-    if (episodes.length === 0) {
-      const channelEnd = xml.indexOf("</channel>");
-      if (channelEnd > 0) {
-        console.log(`Last 500 chars before </channel>: ${xml.substring(Math.max(0, channelEnd - 500), channelEnd)}`);
-      }
+    if (episodes.length > 0) {
+      console.log(`First episode: ${episodes[0].title} (${episodes[0].date})`);
     }
 
     return new Response(JSON.stringify({ success: true, episodes }), {

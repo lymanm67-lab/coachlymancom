@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 
 const SITE_URL = "https://coachlyman.com";
-const RSS_URL = "https://feeds.buzzsprout.com/2533260.rss";
+const JELLYPOD_URL = "https://sacredgreeks.jellypod.com";
 
 const STATIC_PAGES = [
   { loc: "/", priority: "1.0", changefreq: "weekly" },
@@ -36,34 +36,64 @@ interface PodcastEpisode {
 
 async function fetchPodcastEpisodes(): Promise<PodcastEpisode[]> {
   try {
-    const rssResponse = await fetch(RSS_URL, {
-      headers: { "User-Agent": "CoachLyman-Sitemap/1.0" },
+    const response = await fetch(JELLYPOD_URL, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; CoachLyman-Sitemap/1.0; +https://coachlyman.com)",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      },
     });
-    if (!rssResponse.ok) return [];
+    if (!response.ok) return [];
 
-    const xml = await rssResponse.text();
+    const html = await response.text();
     const episodes: PodcastEpisode[] = [];
-    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+    const seenUrls = new Set<string>();
+
+    // Extract dates
+    const dateRegex = /(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}/g;
+    const dates = html.match(dateRegex) || [];
+
+    // Extract episode URLs
+    const fullUrlRegex = /href="(https:\/\/sacredgreeks\.jellypod\.com\/episodes\/[a-f0-9-]+)"[^>]*>([^<]+)</gi;
     let match;
+    let dateIdx = 0;
 
-    while ((match = itemRegex.exec(xml)) !== null) {
-      const item = match[1];
-      const linkMatch = item.match(/<link>(.*?)<\/link>/);
-      const pubDateMatch = item.match(/<pubDate>(.*?)<\/pubDate>/);
+    while ((match = fullUrlRegex.exec(html)) !== null) {
+      const url = match[1].trim();
+      const title = match[2].trim();
+      if (seenUrls.has(url) || !title || title === "Watch Episode" || title.length < 5) continue;
+      seenUrls.add(url);
 
-      if (linkMatch && pubDateMatch) {
-        const d = new Date(pubDateMatch[1]);
-        episodes.push({
-          url: linkMatch[1].trim(),
-          date: d.toISOString().split("T")[0],
-        });
+      const dateStr = dates[dateIdx] || "";
+      dateIdx++;
+      const d = dateStr ? new Date(dateStr) : new Date();
+      const iso = isNaN(d.getTime()) ? new Date().toISOString().split("T")[0] : d.toISOString().split("T")[0];
+
+      episodes.push({ url, date: iso });
+    }
+
+    // Fallback: try relative URLs
+    if (episodes.length === 0) {
+      const relRegex = /href="(\/episodes\/[a-f0-9-]+)"[^>]*>([^<]+)</gi;
+      dateIdx = 0;
+      while ((match = relRegex.exec(html)) !== null) {
+        const url = `${JELLYPOD_URL}${match[1].trim()}`;
+        const title = match[2].trim();
+        if (seenUrls.has(url) || !title || title === "Watch Episode" || title.length < 5) continue;
+        seenUrls.add(url);
+
+        const dateStr = dates[dateIdx] || "";
+        dateIdx++;
+        const d = dateStr ? new Date(dateStr) : new Date();
+        const iso = isNaN(d.getTime()) ? new Date().toISOString().split("T")[0] : d.toISOString().split("T")[0];
+
+        episodes.push({ url, date: iso });
       }
     }
 
-    console.log(`Fetched ${episodes.length} podcast episodes from RSS`);
+    console.log(`Fetched ${episodes.length} podcast episodes from Jellypod`);
     return episodes;
   } catch (err) {
-    console.error("Failed to fetch podcast RSS:", err);
+    console.error("Failed to fetch podcast episodes:", err);
     return [];
   }
 }
@@ -118,7 +148,7 @@ serve(async (req) => {
       }
     }
 
-    // Dynamic podcast episodes from RSS
+    // Dynamic podcast episodes from Jellypod
     for (const ep of podcastEpisodes) {
       xml += `  <url>
     <loc>${ep.url}</loc>
