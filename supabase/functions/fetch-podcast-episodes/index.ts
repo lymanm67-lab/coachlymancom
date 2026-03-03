@@ -5,7 +5,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const RSS_URL = "https://feeds.buzzsprout.com/2533260.rss";
+const RSS_URLS = [
+  "https://feeds.buzzsprout.com/2533260.rss",
+  "https://www.buzzsprout.com/2533260.rss",
+];
 
 interface PodcastEpisode {
   title: string;
@@ -24,24 +27,28 @@ function parseRSSDate(dateStr: string): { iso: string; display: string } {
 
 function extractEpisodes(xml: string): PodcastEpisode[] {
   const episodes: PodcastEpisode[] = [];
-  const itemRegex = /<item>([\s\S]*?)<\/item>/g;
+  
+  // Try multiple item patterns - Buzzsprout may use different formats
+  const itemRegex = /<item[\s>]([\s\S]*?)<\/item>/gi;
   let match;
 
   while ((match = itemRegex.exec(xml)) !== null) {
     const item = match[1];
 
-    const titleMatch = item.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/) || item.match(/<title>(.*?)<\/title>/);
-    const linkMatch = item.match(/<link>(.*?)<\/link>/);
-    const pubDateMatch = item.match(/<pubDate>(.*?)<\/pubDate>/);
-    const descMatch = item.match(/<description><!\[CDATA\[(.*?)\]\]><\/description>/) || item.match(/<description>(.*?)<\/description>/);
+    const titleMatch = item.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/s) || item.match(/<title>(.*?)<\/title>/s);
+    const linkMatch = item.match(/<link>(.*?)<\/link>/s);
+    const pubDateMatch = item.match(/<pubDate>(.*?)<\/pubDate>/s);
+    const descMatch = item.match(/<description><!\[CDATA\[([\s\S]*?)\]\]><\/description>/) || item.match(/<description>([\s\S]*?)<\/description>/);
+    const enclosureMatch = item.match(/<enclosure[^>]*url="([^"]*)"[^>]*\/?\s*>/);
 
     if (titleMatch && pubDateMatch) {
       const { iso, display } = parseRSSDate(pubDateMatch[1]);
+      const episodeUrl = linkMatch?.[1]?.trim() || enclosureMatch?.[1]?.trim() || "";
       episodes.push({
         title: titleMatch[1].trim(),
         date: iso,
         dateDisplay: display,
-        url: linkMatch?.[1]?.trim() || "",
+        url: episodeUrl,
         description: descMatch?.[1]?.trim().replace(/<[^>]*>/g, "").substring(0, 200) || undefined,
       });
     }
@@ -57,26 +64,44 @@ serve(async (req) => {
     const url = new URL(req.url);
     const limit = parseInt(url.searchParams.get("limit") || "20", 10);
 
-    console.log(`Fetching podcast RSS from ${RSS_URL}`);
-    const rssResponse = await fetch(RSS_URL, {
-      headers: {
-        "User-Agent": "CoachLyman-Sitemap/1.0",
-        "Accept": "application/rss+xml, application/xml, text/xml, */*",
-      },
-    });
+    let xml = "";
+    let fetchedFrom = "";
 
-    if (!rssResponse.ok) {
-      throw new Error(`RSS fetch failed: ${rssResponse.status}`);
+    for (const rssUrl of RSS_URLS) {
+      try {
+        console.log(`Trying RSS from ${rssUrl}`);
+        const rssResponse = await fetch(rssUrl, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (compatible; CoachLyman/1.0; +https://coachlyman.com)",
+            "Accept": "application/rss+xml, application/xml, text/xml, */*",
+          },
+        });
+
+        if (rssResponse.ok) {
+          xml = await rssResponse.text();
+          fetchedFrom = rssUrl;
+          console.log(`RSS from ${rssUrl}: ${xml.length} chars, has <item>: ${xml.includes("<item")}`);
+          if (xml.includes("<item")) break;
+        }
+      } catch (e) {
+        console.warn(`Failed to fetch ${rssUrl}:`, e);
+      }
     }
 
-    const xml = await rssResponse.text();
-    console.log(`RSS response length: ${xml.length} chars`);
-    console.log(`Contains <item>: ${xml.includes("<item>")}`);
-    console.log(`First 500 chars: ${xml.substring(0, 500)}`);
+    if (!xml) {
+      throw new Error("All RSS feeds failed");
+    }
 
     const episodes = extractEpisodes(xml).slice(0, limit);
+    console.log(`Parsed ${episodes.length} episodes from ${fetchedFrom}`);
 
-    console.log(`Parsed ${episodes.length} episodes from RSS`);
+    // Log a snippet around where items should be if none found
+    if (episodes.length === 0) {
+      const channelEnd = xml.indexOf("</channel>");
+      if (channelEnd > 0) {
+        console.log(`Last 500 chars before </channel>: ${xml.substring(Math.max(0, channelEnd - 500), channelEnd)}`);
+      }
+    }
 
     return new Response(JSON.stringify({ success: true, episodes }), {
       headers: {
