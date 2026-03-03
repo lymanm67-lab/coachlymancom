@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, ShoppingCart, X, ChevronDown } from "lucide-react";
+import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, Calendar, ChevronDown } from "lucide-react";
 import speakingWorkshop from "@/assets/speaking-workshop.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
 import trainingFaithCulture from "@/assets/training-faith-culture.jpg";
@@ -366,26 +366,7 @@ const CATEGORY_IMAGE: Record<string, string> = {
 
 /* ─── Card component ─── */
 const TrainingCard = ({ item }: { item: TrainingItem }) => {
-  const [loading, setLoading] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
-
-  const handleBuyNow = async (priceId: string) => {
-    setLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId, mode: "payment" },
-      });
-      if (error) throw error;
-      if (data?.url) {
-        window.open(data.url, "_blank");
-      }
-    } catch (err: any) {
-      toast.error("Could not start checkout. Please try again or book a call instead.");
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const isExternal = item.ctaUrl.startsWith("http");
   const isLearnMore = item.cta.toLowerCase().includes("learn more") || item.cta.toLowerCase().includes("more info") || item.cta.toLowerCase().includes("explore");
@@ -418,13 +399,6 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
       <div className="p-5 flex flex-col flex-1">
         <h3 className="font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto">{item.title}</h3>
 
-        {item.price && (
-          <p className="text-lg md:text-xl font-bold text-foreground mb-1 break-words leading-tight">{item.price}</p>
-        )}
-        {item.priceNote && (
-          <p className="text-xs text-muted-foreground mb-3 break-words">{item.priceNote}</p>
-        )}
-
         <p className="text-sm text-muted-foreground mb-4 leading-relaxed break-words flex-1">{item.description}</p>
 
         <div className="space-y-2 mb-4">
@@ -448,17 +422,15 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
               </Button>
             </a>
           )}
-          {item.priceId && (
+          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
             <Button
               variant="outline"
               className="w-full font-semibold text-sm border-accent/40 hover:bg-accent/10"
-              onClick={() => handleBuyNow(item.priceId!)}
-              disabled={loading}
             >
-              <ShoppingCart className="mr-2 w-4 h-4 flex-shrink-0" />
-              {loading ? "Processing..." : "Buy Now"}
+              <Calendar className="mr-2 w-4 h-4 flex-shrink-0" />
+              Book a Call
             </Button>
-          )}
+          </a>
         </div>
 
         <ul className="mt-auto space-y-1.5 pt-3 border-t border-border/50">
@@ -477,12 +449,6 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl font-heading">{item.title}</DialogTitle>
-          {item.price && (
-            <p className="text-lg font-bold text-accent mt-1">{item.price}</p>
-          )}
-          {item.priceNote && (
-            <p className="text-sm text-muted-foreground">{item.priceNote}</p>
-          )}
         </DialogHeader>
         <DialogDescription asChild>
           <div className="space-y-4">
@@ -499,35 +465,27 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
               </ul>
             </div>
             <div className="flex flex-col gap-2 pt-2">
-              {item.ctaUrl.startsWith("http") ? (
-                <a href={item.ctaUrl} target="_blank" rel="noopener noreferrer">
-                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
-                    Get Started <ExternalLink className="ml-2 w-4 h-4" />
-                  </Button>
-                </a>
-              ) : (
-                <a href={item.ctaUrl}>
-                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
-                    Get Started <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </a>
-              )}
-              {item.priceId && (
-                <Button
-                  variant="outline"
-                  className="w-full font-semibold border-accent/40 hover:bg-accent/10"
-                  onClick={() => handleBuyNow(item.priceId!)}
-                  disabled={loading}
-                >
-                  <ShoppingCart className="mr-2 w-4 h-4" />
-                  {loading ? "Processing..." : "Buy Now"}
-                </Button>
-              )}
               <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-                <Button variant="ghost" className="w-full text-sm text-muted-foreground hover:text-foreground">
-                  Book a Clarity Call Instead
+                <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
+                  <Calendar className="mr-2 w-4 h-4" />
+                  Book a Clarity Call
                 </Button>
               </a>
+              {!isLearnMore && (
+                item.ctaUrl.startsWith("http") ? (
+                  <a href={item.ctaUrl} target="_blank" rel="noopener noreferrer">
+                    <Button variant="outline" className="w-full font-semibold border-accent/40 hover:bg-accent/10">
+                      {item.cta} <ExternalLink className="ml-2 w-4 h-4" />
+                    </Button>
+                  </a>
+                ) : (
+                  <a href={item.ctaUrl}>
+                    <Button variant="outline" className="w-full font-semibold border-accent/40 hover:bg-accent/10">
+                      {item.cta} <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+                  </a>
+                )
+              )}
             </div>
           </div>
         </DialogDescription>
