@@ -93,7 +93,7 @@ const Header = () => {
                 src={logo}
                 alt="CoachLyman.com – home"
                 className="h-10 w-auto transition-transform duration-300 group-hover:scale-105"
-                width={160}
+                width={152}
                 height={40}
               />
             </Link>
@@ -119,7 +119,7 @@ const Header = () => {
               <div className="flex flex-col h-full">
                 {/* Logo header */}
                 <div className="flex items-center p-5 border-b border-border/50">
-                  <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" width={160} height={40} />
+                  <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" width={152} height={40} />
                 </div>
 
                 {/* Nav sections */}
