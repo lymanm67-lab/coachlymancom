@@ -44,6 +44,7 @@ const Hero = () => {
             alt="Dr. Lyman Montgomery speaking at a leadership event"
             className="w-full h-full object-cover scale-110"
             fetchPriority="high"
+            decoding="sync"
             width={1920}
             height={1080}
           />

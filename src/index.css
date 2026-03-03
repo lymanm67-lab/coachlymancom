@@ -198,8 +198,8 @@
     text-wrap: pretty;
   }
 
-  /* Lazy-load images */
-  img {
+  /* Lazy-decode non-hero images */
+  img:not([fetchpriority="high"]) {
     content-visibility: auto;
   }
 
