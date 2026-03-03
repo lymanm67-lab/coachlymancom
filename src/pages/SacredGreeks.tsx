@@ -19,7 +19,7 @@ const SacredGreeks = () => {
       <Helmet>
         <title>Sacred Greeks | Faith and Greek Life Integration | Dr. Lyman Montgomery</title>
         <meta name="description" content="Sacred Greeks helps believers in Black Greek Letter Organizations reconcile faith, culture, and calling. Daily devotionals, P.R.O.O.F. framework, and practical tools by Dr. Lyman Montgomery." />
-        <link rel="canonical" href="https://coachlyman.com/sacred-greeks" />
+        <link rel="canonical" href="https://www.coachlyman.com/sacred-greeks" />
         <meta property="og:title" content="Sacred Greeks | Identity and Faith Integration" />
         <meta property="og:description" content="Clarity for Christian Greeks. Daily devotionals, guided reflection, and growth tools built for Greek life." />
         <meta property="og:url" content="https://coachlyman.com/sacred-greeks" />

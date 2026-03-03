@@ -194,6 +194,7 @@ export default function TTSDemo() {
       <Helmet>
         <title>TTS Overview & Demo | CoachLyman</title>
         <meta name="description" content="Experience AI-narrated walkthroughs of Dr. Lyman's coaching framework with ElevenLabs text-to-speech." />
+        <link rel="canonical" href="https://www.coachlyman.com/tts-demo" />
       </Helmet>
       {isMobile && <Header />}
 

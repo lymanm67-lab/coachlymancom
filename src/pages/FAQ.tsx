@@ -119,7 +119,7 @@ const FAQ = () => {
           name="description"
           content="Find answers to common questions about Sacred Greeks, Focused Driven Coaching, FocusOS Compliance consulting, and speaking engagements by Dr. Lyman Montgomery."
         />
-        <link rel="canonical" href="https://coachlyman.com/faqs" />
+        <link rel="canonical" href="https://www.coachlyman.com/faqs" />
         <meta property="og:title" content="FAQs | Dr. Lyman Montgomery" />
         <meta property="og:description" content="Answers to your questions about coaching, compliance consulting, Sacred Greeks, and the Focused Driven Leadership Ecosystem." />
         <meta property="og:url" content="https://coachlyman.com/faqs" />

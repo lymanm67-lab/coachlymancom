@@ -65,6 +65,7 @@ const Pay = () => {
       <Helmet>
         <title>Make a Payment | CoachLyman</title>
         <meta name="description" content="Make a secure payment to CoachLyman for coaching services, books, or speaking engagements." />
+        <link rel="canonical" href="https://www.coachlyman.com/pay" />
       </Helmet>
       {isMobile && <Header />}
       <div className="container mx-auto px-4 py-12 max-w-lg">
