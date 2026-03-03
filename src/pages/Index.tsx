@@ -1,20 +1,22 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Ecosystem from "@/components/Ecosystem";
-import Pathways from "@/components/Pathways";
-import BridgeStatement from "@/components/BridgeStatement";
-import About from "@/components/About";
-import Speaking from "@/components/Speaking";
-import Testimonials from "@/components/Testimonials";
-import ContactForm from "@/components/ContactForm";
-import LeadMagnet from "@/components/LeadMagnet";
-import CTA from "@/components/CTA";
-import Footer from "@/components/Footer";
-import PressMedia from "@/components/PressMedia";
 import ScrollReveal from "@/components/ScrollReveal";
+
+// Lazy-load below-the-fold sections to reduce initial bundle
+const Ecosystem = lazy(() => import("@/components/Ecosystem"));
+const Pathways = lazy(() => import("@/components/Pathways"));
+const BridgeStatement = lazy(() => import("@/components/BridgeStatement"));
+const About = lazy(() => import("@/components/About"));
+const Speaking = lazy(() => import("@/components/Speaking"));
+const Testimonials = lazy(() => import("@/components/Testimonials"));
+const ContactForm = lazy(() => import("@/components/ContactForm"));
+const LeadMagnet = lazy(() => import("@/components/LeadMagnet"));
+const CTA = lazy(() => import("@/components/CTA"));
+const Footer = lazy(() => import("@/components/Footer"));
+const PressMedia = lazy(() => import("@/components/PressMedia"));
 
 const Index = () => {
   const location = useLocation();
@@ -102,6 +104,7 @@ const Index = () => {
       <Header />
       <main id="main-content" role="main">
       <Hero />
+      <Suspense fallback={<div className="min-h-[200px]" />}>
       <ScrollReveal>
         <Ecosystem />
       </ScrollReveal>
@@ -132,8 +135,11 @@ const Index = () => {
       <ScrollReveal direction="none">
         <CTA />
       </ScrollReveal>
+      </Suspense>
       </main>
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </div>
   );
 };
