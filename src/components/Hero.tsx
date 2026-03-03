@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
+import { staggerContainer, lineGrow, buttonSpring } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -59,44 +59,40 @@ const Hero = () => {
           </video>
         )}
       </motion.div>
-      <motion.div
-        className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85"
-        style={{ opacity: overlayOpacity }}
-      />
+      {isMobile ? (
+        <div className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85" />
+      ) : (
+        <motion.div
+          className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85"
+          style={{ opacity: overlayOpacity }}
+        />
+      )}
 
       <div className="container mx-auto px-4 relative z-10 flex items-center justify-center min-h-screen">
-        <motion.div
-          variants={staggerContainer(0.12)}
-          initial="hidden"
-          animate="visible"
+      <motion.div
+          variants={isMobile ? undefined : staggerContainer(0.12)}
+          initial={isMobile ? undefined : "hidden"}
+          animate={isMobile ? undefined : "visible"}
           className="max-w-3xl text-center space-y-6 mx-auto"
         >
-          <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
+          {!isMobile && <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />}
+          {isMobile && <div className="w-16 h-1 bg-accent rounded-full mx-auto" />}
 
-          <motion.h1
-            variants={textReveal}
-            className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-dark-section-foreground"
-          >
+          <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-dark-section-foreground">
             Focus. Systems. Impact.
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            variants={fadeUp}
-            className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70"
-          >
+          <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
             Coaching & consulting for leaders who refuse to settle.
-          </motion.p>
+          </p>
 
-          <motion.div
-            variants={staggerContainer(0.08, 0.2)}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl mx-auto"
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl mx-auto">
             {[
               { to: "/focused-driven-coaching", label: "Life & Business Coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
               { to: "/sacred-greeks", label: "Faith & Identity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
               { to: "/focused-driven-compliance", label: "Compliance Solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
             ].map((btn) => (
-              <motion.div key={btn.to} variants={fadeUp}>
+              <div key={btn.to}>
                 <Link to={btn.to}>
                   <MotionButton
                     size="lg"
@@ -107,11 +103,11 @@ const Hero = () => {
                     <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
                   </MotionButton>
                 </Link>
-              </motion.div>
+              </div>
             ))}
 
             {isFirstVisit && (
-              <motion.div variants={fadeUp} className="sm:col-span-3">
+              <div className="sm:col-span-3">
                 <Link to="/quizzes">
                   <MotionButton
                     size="lg"
@@ -122,9 +118,9 @@ const Hero = () => {
                     <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
                   </MotionButton>
                 </Link>
-              </motion.div>
+              </div>
             )}
-          </motion.div>
+          </div>
         </motion.div>
       </div>
     </section>
