@@ -41,7 +41,11 @@ const LazySection = ({
   }, [rootMargin]);
 
   return (
-    <div ref={ref} className={className}>
+    <div
+      ref={ref}
+      className={className}
+      style={!visible ? { contentVisibility: "auto", containIntrinsicSize: `0 ${minHeight}` } : undefined}
+    >
       {visible ? (
         <Suspense fallback={<div style={{ minHeight }} />}>
           {children}
