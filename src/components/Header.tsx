@@ -17,6 +17,7 @@ const navSections = [
       { to: "/sacred-greeks", label: "Sacred Greeks" },
       { to: "/books", label: "Books" },
       { to: "/blog", label: "Blog" },
+      { to: "/example-articles", label: "SEO Articles" },
       { to: "/press", label: "Press & Media" },
       { to: "/training", label: "Training & Tools" },
       { to: "/faqs", label: "FAQs" },
