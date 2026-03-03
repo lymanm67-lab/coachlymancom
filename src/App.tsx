@@ -50,6 +50,7 @@ const FocusOSEmbed = lazy(() => import("./pages/FocusOSEmbed"));
 const PriceSheet = lazy(() => import("./pages/PriceSheet"));
 const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
 const ExampleArticles = lazy(() => import("./pages/ExampleArticles"));
+const SEODashboard = lazy(() => import("./pages/SEODashboard"));
 import TawkToChat from "./components/TawkToChat";
 
 const AnimatedRoutes = () => {
@@ -103,6 +104,7 @@ const AnimatedRoutes = () => {
           <Route path="/price-sheet" element={<PageTransition><PriceSheet /></PageTransition>} />
           <Route path="/clarity-app" element={<PageTransition><ClarityAppEmbed /></PageTransition>} />
           <Route path="/example-articles" element={<PageTransition><ExampleArticles /></PageTransition>} />
+          <Route path="/seo-dashboard" element={<PageTransition><SEODashboard /></PageTransition>} />
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
       </Suspense>
