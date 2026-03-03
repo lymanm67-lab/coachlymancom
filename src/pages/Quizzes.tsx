@@ -234,12 +234,20 @@ const Quizzes = () => {
       <Helmet>
         <title>Pathway Quiz | Find Your Leadership Path | Dr. Lyman Montgomery</title>
         <meta name="description" content="Take this short quiz to discover which Focused Driven Leadership pathway is right for you — Sacred Greeks, Coaching, or FocusOS Compliance." />
-        <link rel="canonical" href="https://www.coachlyman.com/quiz" />
-        <link rel="canonical" href="https://coachlyman.com/quizzes" />
+        <link rel="canonical" href="https://www.coachlyman.com/quizzes" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Quiz",
+          name: "Pathway Quiz — Find Your Leadership Path",
+          description: "Discover which Focused Driven Leadership pathway is right for you — Sacred Greeks, Coaching, or FocusOS Compliance.",
+          url: "https://www.coachlyman.com/quizzes",
+          author: { "@type": "Person", name: "Dr. Lyman A. Montgomery", url: "https://www.coachlyman.com" },
+          isAccessibleForFree: true
+        })}</script>
         <meta property="og:title" content="Pathway Quiz | Which Leadership Path Is Right for You?" />
         <meta property="og:description" content="Answer 5 quick questions to discover your ideal pathway in the Focused Driven Leadership Ecosystem by Dr. Lyman Montgomery." />
-        <meta property="og:url" content="https://coachlyman.com/quizzes" />
-        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:url" content="https://www.coachlyman.com/quizzes" />
+        <meta property="og:image" content="https://www.coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
       </Helmet>
       {isMobile && <Header />}

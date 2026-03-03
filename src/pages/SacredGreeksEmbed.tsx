@@ -9,7 +9,7 @@ const SacredGreeksEmbed = () => {
       <Helmet>
         <title>SacredGreeksLife.com | Dr. Lyman Montgomery</title>
         <meta name="description" content="Explore SacredGreeksLife.com — faith and Greek life integration resources by Dr. Lyman Montgomery." />
-        <link rel="canonical" href="https://coachlyman.com/sacredgreeks-site" />
+        <link rel="canonical" href="https://www.coachlyman.com/sacredgreeks-site" />
       </Helmet>
       <Header />
       <div className="pt-16 flex-1 flex flex-col">

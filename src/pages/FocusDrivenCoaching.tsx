@@ -32,10 +32,10 @@ const FocusDrivenCoaching = () => {
       <Helmet>
         <title>Focused Driven Coaching | Clarity, Discipline, Purpose | Dr. Lyman Montgomery</title>
         <meta name="description" content="Focused Driven Coaching helps high capacity leaders gain mental clarity, discipline, and direction. Personalized coaching by Dr. Lyman Montgomery. Visit focusosapp.com." />
-        <link rel="canonical" href="https://coachlyman.com/focus-driven-coaching" />
+        <link rel="canonical" href="https://www.coachlyman.com/focus-driven-coaching" />
         <meta property="og:title" content="Focused Driven Coaching | Personal Clarity and Leadership Alignment" />
         <meta property="og:description" content="Coaching frameworks that help leaders cut through distractions and align daily decisions with their deepest values. Explore the FocusOS App at focusosapp.com." />
-        <meta property="og:url" content="https://coachlyman.com/focus-driven-coaching" />
+        <meta property="og:url" content="https://www.coachlyman.com/focus-driven-coaching" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -57,7 +57,7 @@ const FocusDrivenCoaching = () => {
               "https://gcplearning.com/control/speakerprofile?speaker_id=62344"
             ]
           },
-          url: "https://coachlyman.com/focus-driven-coaching"
+          url: "https://www.coachlyman.com/focus-driven-coaching"
         })}</script>
       </Helmet>
       <Header />
