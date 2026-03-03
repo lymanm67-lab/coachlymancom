@@ -7,6 +7,17 @@ import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/
 import ScrollReveal from "@/components/ScrollReveal";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import pressHeroBg from "@/assets/press-hero-bg.jpg";
+
+// Category accent colors for visual variety
+const CATEGORY_ACCENTS: Record<string, { border: string; bg: string; text: string; badge: string }> = {
+  interviews: { border: "border-amber-500/30", bg: "hover:bg-amber-500/10", text: "text-amber-400", badge: "bg-amber-500/15 text-amber-400" },
+  podcasts: { border: "border-emerald-500/30", bg: "hover:bg-emerald-500/10", text: "text-emerald-400", badge: "bg-emerald-500/15 text-emerald-400" },
+  film: { border: "border-rose-500/30", bg: "hover:bg-rose-500/10", text: "text-rose-400", badge: "bg-rose-500/15 text-rose-400" },
+  speaking: { border: "border-sky-500/30", bg: "hover:bg-sky-500/10", text: "text-sky-400", badge: "bg-sky-500/15 text-sky-400" },
+  medium: { border: "border-violet-500/30", bg: "hover:bg-violet-500/10", text: "text-violet-400", badge: "bg-violet-500/15 text-violet-400" },
+  books: { border: "border-orange-500/30", bg: "hover:bg-orange-500/10", text: "text-orange-400", badge: "bg-orange-500/15 text-orange-400" },
+};
 
 const MotionButton = motion.create(Button);
 
@@ -416,10 +427,14 @@ const Press = () => {
       </Helmet>
       <Header />
 
-      {/* Hero — Navy Blue */}
-      <section className="relative py-24 md:py-32 overflow-hidden bg-[hsl(220,60%,15%)]">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(220,60%,25%,0.3),transparent_60%)]" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+      {/* Hero — with background image */}
+      <section className="relative py-28 md:py-40 overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={pressHeroBg} alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[hsl(220,60%,10%,0.75)] via-[hsl(220,60%,12%,0.85)] to-[hsl(220,60%,15%)]" />
+        </div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-emerald-500/8 rounded-full blur-3xl" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             variants={staggerContainer(0.1)}
@@ -427,30 +442,45 @@ const Press = () => {
             animate="visible"
             className="max-w-3xl mx-auto text-center"
           >
-            <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto mb-4" />
+            <motion.div variants={lineGrow} className="w-16 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto mb-4" />
             <motion.span variants={fadeUp} className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
               Press & Media
             </motion.span>
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-white">
               In the News
             </motion.h1>
-            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-white/70 max-w-2xl mx-auto">
+            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-8">
               Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
             </motion.p>
+            <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3">
+              {["Interviews", "Podcasts", "Film", "Speaker", "Medium", "Books"].map((tag, i) => {
+                const colors = ["text-amber-400 border-amber-500/30", "text-emerald-400 border-emerald-500/30", "text-rose-400 border-rose-500/30", "text-sky-400 border-sky-500/30", "text-violet-400 border-violet-500/30", "text-orange-400 border-orange-500/30"];
+                return (
+                  <span key={tag} className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border ${colors[i]} bg-white/5`}>
+                    {tag}
+                  </span>
+                );
+              })}
+            </motion.div>
           </motion.div>
         </div>
       </section>
 
-      {/* Media Sections — Navy Blue */}
+      {/* Media Sections — Navy Blue with category accents */}
       <div className="bg-[hsl(220,60%,15%)]">
-        {Object.entries(MEDIA_CATEGORIES).map(([key, category], catIndex) => (
+        {Object.entries(MEDIA_CATEGORIES).map(([key, category], catIndex) => {
+          const accent = CATEGORY_ACCENTS[key] || CATEGORY_ACCENTS.interviews;
+          return (
           <section key={key} className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''}`}>
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <ScrollReveal>
-                  <h2 className="font-heading text-2xl md:text-3xl font-bold mb-8 border-l-4 border-accent pl-4 text-white">
-                    {category.label}
-                  </h2>
+                  <div className="flex items-center gap-3 mb-8">
+                    <div className={`w-1 h-8 rounded-full bg-gradient-to-b ${key === 'interviews' ? 'from-amber-400 to-amber-600' : key === 'podcasts' ? 'from-emerald-400 to-emerald-600' : key === 'film' ? 'from-rose-400 to-rose-600' : key === 'speaking' ? 'from-sky-400 to-sky-600' : key === 'medium' ? 'from-violet-400 to-violet-600' : 'from-orange-400 to-orange-600'}`} />
+                    <h2 className="font-heading text-2xl md:text-3xl font-bold text-white">
+                      {category.label}
+                    </h2>
+                  </div>
                 </ScrollReveal>
 
                 <div className="grid md:grid-cols-2 gap-6">
@@ -462,15 +492,15 @@ const Press = () => {
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-6 hover:border-accent/40 hover:bg-white/10 transition-all duration-300 h-full"
+                          className={`group flex flex-col gap-3 rounded-xl border border-white/10 bg-[hsl(220,50%,18%)] p-6 hover:${accent.border} ${accent.bg} transition-all duration-300 h-full`}
                         >
                           <div className="flex items-center gap-2">
-                            <Icon className="w-5 h-5 text-accent flex-shrink-0" />
-                            <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+                            <Icon className={`w-5 h-5 ${accent.text} flex-shrink-0`} />
+                            <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${accent.badge}`}>
                               {item.type}
                             </span>
                           </div>
-                          <h3 className="font-body text-base md:text-lg font-bold leading-snug text-white group-hover:text-accent transition-colors">
+                          <h3 className={`font-body text-base md:text-lg font-bold leading-snug text-white group-hover:${accent.text} transition-colors`}>
                             {item.title}
                           </h3>
                           <p className="text-sm text-white/60 leading-relaxed flex-1">
@@ -487,7 +517,8 @@ const Press = () => {
               </div>
             </div>
           </section>
-        ))}
+          );
+        })}
       </div>
 
       {/* CTA */}
