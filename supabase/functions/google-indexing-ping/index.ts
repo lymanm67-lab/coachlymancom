@@ -1,0 +1,200 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const INDEXING_API_URL = "https://indexing.googleapis.com/v3/urlNotifications:publish";
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const SCOPE = "https://www.googleapis.com/auth/indexing";
+
+// Base64url encode
+function base64url(data: Uint8Array): string {
+  return btoa(String.fromCharCode(...data))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+// Create a JWT for Google service account auth
+async function createServiceAccountJWT(
+  clientEmail: string,
+  privateKeyPem: string
+): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "RS256", typ: "JWT" };
+  const payload = {
+    iss: clientEmail,
+    scope: SCOPE,
+    aud: TOKEN_URL,
+    iat: now,
+    exp: now + 3600,
+  };
+
+  const encoder = new TextEncoder();
+  const headerB64 = base64url(encoder.encode(JSON.stringify(header)));
+  const payloadB64 = base64url(encoder.encode(JSON.stringify(payload)));
+  const unsignedToken = `${headerB64}.${payloadB64}`;
+
+  // Import the private key
+  const pemContent = privateKeyPem
+    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
+    .replace(/-----END PRIVATE KEY-----/g, "")
+    .replace(/\s/g, "");
+  const binaryKey = Uint8Array.from(atob(pemContent), (c) => c.charCodeAt(0));
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "pkcs8",
+    binaryKey,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    cryptoKey,
+    encoder.encode(unsignedToken)
+  );
+
+  const signatureB64 = base64url(new Uint8Array(signature));
+  return `${unsignedToken}.${signatureB64}`;
+}
+
+// Exchange JWT for access token
+async function getAccessToken(
+  clientEmail: string,
+  privateKey: string
+): Promise<string> {
+  const jwt = await createServiceAccountJWT(clientEmail, privateKey);
+
+  const res = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Token exchange failed: ${res.status} ${err}`);
+  }
+
+  const data = await res.json();
+  return data.access_token;
+}
+
+// Ping Google Indexing API for a single URL
+async function pingUrl(
+  accessToken: string,
+  url: string,
+  type: "URL_UPDATED" | "URL_DELETED" = "URL_UPDATED"
+): Promise<{ url: string; success: boolean; error?: string }> {
+  try {
+    const res = await fetch(INDEXING_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ url, type }),
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      return { url, success: false, error: `${res.status}: ${err}` };
+    }
+
+    await res.json();
+    return { url, success: true };
+  } catch (e) {
+    return { url, success: false, error: e instanceof Error ? e.message : "Unknown" };
+  }
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const clientEmail = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_EMAIL");
+    const privateKey = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY");
+
+    if (!clientEmail || !privateKey) {
+      throw new Error(
+        "Missing GOOGLE_SERVICE_ACCOUNT_EMAIL or GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY secrets"
+      );
+    }
+
+    // Get podcast episodes from our existing edge function
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    const epRes = await fetch(
+      `${supabaseUrl}/functions/v1/fetch-podcast-episodes?limit=30`,
+      { headers: { Authorization: `Bearer ${anonKey}` } }
+    );
+
+    if (!epRes.ok) {
+      throw new Error(`Failed to fetch episodes: ${epRes.status}`);
+    }
+
+    const epData = await epRes.json();
+    const episodes = epData.episodes || [];
+
+    // Also include the sitemap and sacred-greeks page
+    const urlsToPing = [
+      "https://www.coachlyman.com/sacred-greeks",
+      `${supabaseUrl}/functions/v1/sitemap`,
+      ...episodes.map((ep: { url: string }) => ep.url),
+    ];
+
+    console.log(`Pinging ${urlsToPing.length} URLs to Google Indexing API`);
+
+    // Get access token
+    const accessToken = await getAccessToken(clientEmail, privateKey);
+
+    // Ping all URLs (Google has a daily quota of 200 requests)
+    const results = [];
+    for (const url of urlsToPing.slice(0, 50)) {
+      const result = await pingUrl(accessToken, url);
+      results.push(result);
+      console.log(
+        `${result.success ? "✓" : "✗"} ${url}${result.error ? ` — ${result.error}` : ""}`
+      );
+    }
+
+    const succeeded = results.filter((r) => r.success).length;
+    const failed = results.filter((r) => !r.success).length;
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        total: results.length,
+        succeeded,
+        failed,
+        results,
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
+  } catch (error) {
+    console.error("Google indexing ping error:", error);
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: error instanceof Error ? error.message : "Unknown error",
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
+  }
+});
