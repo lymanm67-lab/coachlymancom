@@ -132,11 +132,11 @@ const Books = () => {
       <Header />
       <Breadcrumbs items={[{ label: "Books" }]} />
 
-      <main className="min-h-screen bg-background">
+      <main id="main-content" role="main" className="min-h-screen bg-background">
         {/* Hero with background image */}
         <section className="relative py-24 md:py-32 overflow-hidden">
           <div className="absolute inset-0">
-            <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+            <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" />
             <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/85 to-[hsl(26,65%,20%)]/75" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.2),transparent_60%)]" />
           </div>

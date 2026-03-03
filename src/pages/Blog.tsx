@@ -67,7 +67,7 @@ const Blog = () => {
       {/* Hero Section with background image */}
       <section className="relative pt-24 lg:pt-8 pb-16 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/80 to-background" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.08),transparent_60%)]" />
         </div>

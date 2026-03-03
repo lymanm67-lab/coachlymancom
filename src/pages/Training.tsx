@@ -606,7 +606,7 @@ const Training = () => {
       {/* Hero — editorial with motion */}
       <section className="relative py-28 md:py-36 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" />
+          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/60" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
         </div>
@@ -739,7 +739,7 @@ const Training = () => {
       {/* Final CTA */}
       <section className="relative py-16 md:py-20 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" />
+          <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/85 to-[hsl(16,80%,22%)]/80" />
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">

@@ -22,7 +22,7 @@ const NotFound = () => {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <Header />
-      <main className="flex-1 flex items-center justify-center py-24">
+      <main id="main-content" role="main" className="flex-1 flex items-center justify-center py-24">
         <div className="container mx-auto px-4 text-center max-w-2xl">
           <p className="text-accent font-semibold text-lg mb-2">404 Error</p>
           <h1 className="text-5xl md:text-7xl font-bold mb-4">Page Not Found</h1>

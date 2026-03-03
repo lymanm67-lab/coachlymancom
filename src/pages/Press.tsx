@@ -430,7 +430,7 @@ const Press = () => {
       {/* Hero — with background image */}
       <section className="relative py-28 md:py-40 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={pressHeroBg} alt="" className="w-full h-full object-cover" />
+          <img src={pressHeroBg} alt="" className="w-full h-full object-cover" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-b from-[hsl(220,60%,10%,0.75)] via-[hsl(220,60%,12%,0.85)] to-[hsl(220,60%,15%)]" />
         </div>
         <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl" />
