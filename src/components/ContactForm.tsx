@@ -110,13 +110,13 @@ const ContactForm = () => {
             </motion.p>
             <form onSubmit={handleSubmit} className="space-y-5">
               {[
-                { id: "name", label: "Full Name", type: "text", placeholder: "Your full name", required: true, maxLength: 100 },
-                { id: "email", label: "Email Address", type: "email", placeholder: "your@email.com", required: true, maxLength: 255 },
-                { id: "phone", label: "Phone Number (Optional)", type: "tel", placeholder: "(555) 123-4567", required: false, maxLength: 20 },
+                { id: "name", label: "Full Name", type: "text", placeholder: "Your full name", required: true, maxLength: 100, autoComplete: "name" },
+                { id: "email", label: "Email Address", type: "email", placeholder: "your@email.com", required: true, maxLength: 255, autoComplete: "email" },
+                { id: "phone", label: "Phone Number (Optional)", type: "tel", placeholder: "(555) 123-4567", required: false, maxLength: 20, autoComplete: "tel" },
               ].map((field) => (
                 <motion.div key={field.id} variants={fadeUp} className="space-y-2">
                   <Label htmlFor={field.id} className="font-body">{field.label}</Label>
-                  <Input id={field.id} name={field.id} type={field.type} value={(formData as any)[field.id]} onChange={handleChange} placeholder={field.placeholder} required={field.required} maxLength={field.maxLength} className="h-12" />
+                  <Input id={field.id} name={field.id} type={field.type} value={(formData as any)[field.id]} onChange={handleChange} placeholder={field.placeholder} required={field.required} maxLength={field.maxLength} autoComplete={field.autoComplete} className="h-12" />
                 </motion.div>
               ))}
               <motion.div variants={fadeUp} className="space-y-2">

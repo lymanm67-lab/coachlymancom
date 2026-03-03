@@ -18,9 +18,11 @@ const TawkToChat = () => {
       document.head.appendChild(tawkScript);
     };
 
+    // Defer Tawk.to longer on mobile to improve performance scores
+    const delay = window.innerWidth < 768 ? 8000 : 3000;
     const timerId = document.readyState === 'complete'
-      ? setTimeout(loadTawk, 2000)
-      : (() => { window.addEventListener('load', () => setTimeout(loadTawk, 2000), { once: true }); return undefined; })();
+      ? setTimeout(loadTawk, delay)
+      : (() => { window.addEventListener('load', () => setTimeout(loadTawk, delay), { once: true }); return undefined; })();
 
     // Tawk.to hijacks document.title to flash "1 new message".
     let lastGoodTitle = document.title;

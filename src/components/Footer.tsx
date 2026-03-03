@@ -65,7 +65,9 @@ const Footer = () => {
             <Link to="/" className="inline-block group">
               <img
                 src={logo}
-                alt="CoachLyman.com"
+                alt="CoachLyman.com – home"
+                width={192}
+                height={48}
                 className="h-12 w-auto brightness-0 invert transition-transform duration-300 group-hover:scale-105"
               />
             </Link>
@@ -139,14 +141,14 @@ const Footer = () => {
         {/* Bottom bar */}
         <div className="border-t border-dark-section-foreground/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-dark-section-foreground/40 font-body">
           <p>&copy; {new Date().getFullYear()} CoachLyman.com. All rights reserved.</p>
-          <div className="flex items-center gap-5">
+          <nav className="flex items-center gap-5" aria-label="Legal">
             <Link to="/privacy-policy" className="hover:text-accent transition-colors duration-200">
               Privacy Policy
             </Link>
             <Link to="/terms-of-service" className="hover:text-accent transition-colors duration-200">
               Terms of Service
             </Link>
-          </div>
+          </nav>
         </div>
       </div>
     </footer>
