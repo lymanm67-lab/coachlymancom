@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, KeyRound } from "lucide-react";
+import { isPasswordLeaked } from "@/lib/password-check";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -42,8 +43,13 @@ const ResetPassword = () => {
       toast({ title: "Passwords don't match", variant: "destructive" });
       return;
     }
-    if (password.length < 6) {
-      toast({ title: "Password must be at least 6 characters", variant: "destructive" });
+    if (password.length < 8) {
+      toast({ title: "Password too short", description: "Password must be at least 8 characters.", variant: "destructive" });
+      return;
+    }
+    const leaked = await isPasswordLeaked(password);
+    if (leaked) {
+      toast({ title: "Compromised password", description: "This password has appeared in a known data breach. Please choose a different password.", variant: "destructive" });
       return;
     }
     setLoading(true);
