@@ -7,15 +7,22 @@ const TawkToChat = () => {
   useEffect(() => {
     if (!TAWK_PROPERTY_ID) return;
 
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = `https://embed.tawk.to/${TAWK_PROPERTY_ID}/${TAWK_WIDGET_ID}`;
-    script.charset = "UTF-8";
-    script.setAttribute("crossorigin", "*");
-    document.head.appendChild(script);
+    // Defer Tawk.to load until after page is interactive
+    let tawkScript: HTMLScriptElement | null = null;
+    const loadTawk = () => {
+      tawkScript = document.createElement("script");
+      tawkScript.async = true;
+      tawkScript.src = `https://embed.tawk.to/${TAWK_PROPERTY_ID}/${TAWK_WIDGET_ID}`;
+      tawkScript.charset = "UTF-8";
+      tawkScript.setAttribute("crossorigin", "*");
+      document.head.appendChild(tawkScript);
+    };
+
+    const timerId = document.readyState === 'complete'
+      ? setTimeout(loadTawk, 2000)
+      : (() => { window.addEventListener('load', () => setTimeout(loadTawk, 2000), { once: true }); return undefined; })();
 
     // Tawk.to hijacks document.title to flash "1 new message".
-    // Override the title setter to silently block any write containing "new message".
     let lastGoodTitle = document.title;
     const titleDescriptor = Object.getOwnPropertyDescriptor(Document.prototype, "title")!;
 
@@ -25,9 +32,7 @@ const TawkToChat = () => {
         return titleDescriptor.get!.call(this);
       },
       set(value: string) {
-        // Allow normal title changes (e.g. from react-helmet), block Tawk flicker
         if (typeof value === "string" && /new message/i.test(value)) {
-          // Restore the last good title instead
           titleDescriptor.set!.call(this, lastGoodTitle);
           return;
         }
@@ -37,9 +42,11 @@ const TawkToChat = () => {
     });
 
     return () => {
-      // Restore native title behavior
       delete (document as any).title;
-      document.head.removeChild(script);
+      if (timerId) clearTimeout(timerId);
+      if (tawkScript && tawkScript.parentNode) {
+        tawkScript.parentNode.removeChild(tawkScript);
+      }
     };
   }, []);
 

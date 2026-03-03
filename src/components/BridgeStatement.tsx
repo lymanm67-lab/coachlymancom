@@ -9,7 +9,7 @@ const BridgeStatement = () => {
   const imgScale = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
 
   return (
-    <section ref={ref} className="py-0 overflow-hidden">
+    <section ref={ref} className="py-0 overflow-hidden" aria-label="Two sides of the same mission">
       <div className="grid lg:grid-cols-2 min-h-[400px]">
         <div className="relative h-64 lg:h-auto overflow-hidden">
           <motion.img
