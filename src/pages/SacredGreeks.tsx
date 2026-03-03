@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
 import SacredGreeksHero from "@/components/sacred-greeks/SacredGreeksHero";
@@ -67,6 +68,7 @@ const SacredGreeks = () => {
         })}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Sacred Greeks" }]} />
       <EcosystemBanner currentPage="sacred-greeks" />
       <SacredGreeksHero />
       <SacredGreeksFeatures />

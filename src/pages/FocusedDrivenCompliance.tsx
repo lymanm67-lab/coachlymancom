@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import ComplianceHero from "@/components/compliance/ComplianceHero";
 import ComplianceServices from "@/components/compliance/ComplianceServices";
 import ComplianceBenefits from "@/components/compliance/ComplianceBenefits";
@@ -43,6 +44,7 @@ const FocusedDrivenCompliance = () => {
         })}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Compliance" }]} />
       <EcosystemBanner currentPage="compliance" />
       <ComplianceHero />
 

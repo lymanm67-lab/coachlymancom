@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import EcosystemBanner from "@/components/EcosystemBanner";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -60,6 +61,7 @@ const FocusDrivenCoaching = () => {
         })}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Focused Driven Coaching" }]} />
       <EcosystemBanner currentPage="coaching" />
       
       {/* Hero — editorial with parallax image */}

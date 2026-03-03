@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
@@ -61,6 +62,7 @@ const Blog = () => {
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Blog" }]} />
       
       {/* Hero Section with background image */}
       <section className="relative pt-24 lg:pt-8 pb-16 overflow-hidden">
