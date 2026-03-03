@@ -571,6 +571,12 @@ const Training = () => {
               jobTitle: "Leadership Coach, Author, and Compliance Consultant",
               url: "https://www.coachlyman.com",
             },
+            hasPart: [...FAITH_CULTURE, ...COMPLIANCE_HR, ...BUSINESS_GROWTH, ...TOOLS_RESOURCES].map(item => ({
+              "@type": "Course",
+              name: item.title,
+              description: item.description,
+              provider: { "@type": "Person", name: "Dr. Lyman A. Montgomery III" },
+            })),
           })}
         </script>
       </Helmet>

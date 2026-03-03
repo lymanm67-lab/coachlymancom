@@ -77,6 +77,20 @@ const FreeGuide = () => {
         <title>The Focused Leader's Starter Guide | Dr. Lyman Montgomery</title>
         <meta name="description" content="5 actionable steps to align your faith, sharpen your leadership, and build systems that protect your mission." />
         <link rel="canonical" href="https://www.coachlyman.com/free-guide" />
+        <meta property="og:title" content="The Focused Leader's Starter Guide | Dr. Lyman Montgomery" />
+        <meta property="og:description" content="5 actionable steps to align your faith, sharpen your leadership, and build systems that protect your mission." />
+        <meta property="og:url" content="https://www.coachlyman.com/free-guide" />
+        <meta property="og:type" content="article" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: "The Focused Leader's Starter Guide",
+          description: "5 actionable steps to align your faith, sharpen your leadership, and build systems that protect your mission.",
+          author: { "@type": "Person", name: "Dr. Lyman A. Montgomery", url: "https://www.coachlyman.com" },
+          publisher: { "@type": "Organization", name: "CoachLyman.com", url: "https://www.coachlyman.com" },
+          url: "https://www.coachlyman.com/free-guide",
+          isAccessibleForFree: true
+        })}</script>
       </Helmet>
 
       <Header />
