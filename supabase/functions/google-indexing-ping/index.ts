@@ -44,13 +44,15 @@ async function createServiceAccountJWT(
   if (cleanKey.startsWith('"') && cleanKey.endsWith('"')) {
     cleanKey = cleanKey.slice(1, -1);
   }
-  cleanKey = cleanKey.replace(/\\n/g, "\n");
-  const pemContent = cleanKey
-    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
-    .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/[\r\n\s]/g, "");
-  
-  console.log("PEM base64 length:", pemContent.length, "first 20 chars:", pemContent.substring(0, 20));
+    cleanKey = cleanKey.replace(/\\n/g, "\n").trim();
+    let pemContent = cleanKey
+      .replace(/-----BEGIN PRIVATE KEY-----/g, "")
+      .replace(/-----END PRIVATE KEY-----/g, "")
+      .replace(/[^A-Za-z0-9+/=]/g, "");
+    
+    // Ensure we start at the correct base64 offset (PKCS8 keys start with "MII")
+    const miiIdx = pemContent.indexOf("MII");
+    if (miiIdx > 0) pemContent = pemContent.substring(miiIdx);
   
   const binaryStr = atob(pemContent);
   const binaryKey = new Uint8Array(binaryStr.length);
