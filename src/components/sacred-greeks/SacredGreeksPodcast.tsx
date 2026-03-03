@@ -1,24 +1,46 @@
+import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Headphones, ArrowRight, Play } from "lucide-react";
 import { motion } from "framer-motion";
 
 const episodes = [
-  { title: "Jesus Paul and Ancient Brotherhoods", date: "Jan 27, 2026", url: "https://sacredgreeks.jellypod.com/episodes/3551306b-4aa3-4662-b2e1-a708f88d22f7" },
-  { title: "Hidden Symbols: Greek and Roman Gods in American Identity", date: "Dec 24, 2025", url: "https://sacredgreeks.jellypod.com/episodes/ba2eed33-d0f1-40db-940e-7ef84a8ca134" },
-  { title: "Why Some Black Clergy Criticize BGLOs Yet Embrace Christianized Pagan Traditions", date: "Dec 8, 2025", url: "https://sacredgreeks.jellypod.com/episodes/76d49fea-389b-44a6-8e3f-6aaa9640ceca" },
-  { title: "Christmas Trees and Greek Letters: Double Standards in the Sanctuary", date: "Dec 5, 2025", url: "https://sacredgreeks.jellypod.com/episodes/5fbc676e-e457-4bbd-b52c-794d17316ee4" },
-  { title: "Makeup, Braids, and Wedding Rings: The Pagan Symbols Christians Forget They Wear", date: "Dec 4, 2025", url: "https://sacredgreeks.jellypod.com/episodes/fc91c5f9-0f4a-4e15-a78a-8410cc4a1ca9" },
-  { title: "A Pastor's Guide to Ethical AI in Ministry", date: "Dec 1, 2025", url: "https://sacredgreeks.jellypod.com/episodes/c28cfc27-d9c4-4267-bbc7-cdba3365902b" },
-  { title: "Mentors Who Shaped Us", date: "Nov 24, 2025", url: "https://sacredgreeks.jellypod.com/episodes/c0882ead-8780-4e5a-8dbf-24d45fc248fe" },
-  { title: "Before They Join Faith and Fraternities", date: "Nov 14, 2025", url: "https://sacredgreeks.jellypod.com/episodes/ccec6d75-2b89-4136-9c4a-71fd1eecd7b6" },
-  { title: "Healing After Denouncing Greek Life", date: "Nov 13, 2025", url: "https://sacredgreeks.jellypod.com/episodes/a532941a-361f-41ee-a238-367f3742458c" },
-  { title: "Can You Be Greek and Christian? Breaking Myth", date: "Sep 1, 2025", url: "https://sacredgreeks.jellypod.com/episodes/6f0e83c9-c43e-4573-8d3d-de0a6bf87037" },
-  { title: "Leveraging Your Letters for Kingdom Impact", date: "Aug 31, 2025", url: "https://sacredgreeks.jellypod.com/episodes/396ae75e-da5f-4e3b-9935-a2f4b1f6196c" },
-  { title: "Sacred, Not Sinful: Why This Conversation Matters", date: "Aug 29, 2025", url: "https://sacredgreeks.jellypod.com/episodes/9c0d7bef-32b7-4372-bab9-b3e4268f78bb" },
+  { title: "Jesus Paul and Ancient Brotherhoods", date: "2026-01-27", dateDisplay: "Jan 27, 2026", url: "https://sacredgreeks.jellypod.com/episodes/3551306b-4aa3-4662-b2e1-a708f88d22f7" },
+  { title: "Hidden Symbols: Greek and Roman Gods in American Identity", date: "2025-12-24", dateDisplay: "Dec 24, 2025", url: "https://sacredgreeks.jellypod.com/episodes/ba2eed33-d0f1-40db-940e-7ef84a8ca134" },
+  { title: "Why Some Black Clergy Criticize BGLOs Yet Embrace Christianized Pagan Traditions", date: "2025-12-08", dateDisplay: "Dec 8, 2025", url: "https://sacredgreeks.jellypod.com/episodes/76d49fea-389b-44a6-8e3f-6aaa9640ceca" },
+  { title: "Christmas Trees and Greek Letters: Double Standards in the Sanctuary", date: "2025-12-05", dateDisplay: "Dec 5, 2025", url: "https://sacredgreeks.jellypod.com/episodes/5fbc676e-e457-4bbd-b52c-794d17316ee4" },
+  { title: "Makeup, Braids, and Wedding Rings: The Pagan Symbols Christians Forget They Wear", date: "2025-12-04", dateDisplay: "Dec 4, 2025", url: "https://sacredgreeks.jellypod.com/episodes/fc91c5f9-0f4a-4e15-a78a-8410cc4a1ca9" },
+  { title: "A Pastor's Guide to Ethical AI in Ministry", date: "2025-12-01", dateDisplay: "Dec 1, 2025", url: "https://sacredgreeks.jellypod.com/episodes/c28cfc27-d9c4-4267-bbc7-cdba3365902b" },
+  { title: "Mentors Who Shaped Us", date: "2025-11-24", dateDisplay: "Nov 24, 2025", url: "https://sacredgreeks.jellypod.com/episodes/c0882ead-8780-4e5a-8dbf-24d45fc248fe" },
+  { title: "Before They Join Faith and Fraternities", date: "2025-11-14", dateDisplay: "Nov 14, 2025", url: "https://sacredgreeks.jellypod.com/episodes/ccec6d75-2b89-4136-9c4a-71fd1eecd7b6" },
+  { title: "Healing After Denouncing Greek Life", date: "2025-11-13", dateDisplay: "Nov 13, 2025", url: "https://sacredgreeks.jellypod.com/episodes/a532941a-361f-41ee-a238-367f3742458c" },
+  { title: "Can You Be Greek and Christian? Breaking Myth", date: "2025-09-01", dateDisplay: "Sep 1, 2025", url: "https://sacredgreeks.jellypod.com/episodes/6f0e83c9-c43e-4573-8d3d-de0a6bf87037" },
+  { title: "Leveraging Your Letters for Kingdom Impact", date: "2025-08-31", dateDisplay: "Aug 31, 2025", url: "https://sacredgreeks.jellypod.com/episodes/396ae75e-da5f-4e3b-9935-a2f4b1f6196c" },
+  { title: "Sacred, Not Sinful: Why This Conversation Matters", date: "2025-08-29", dateDisplay: "Aug 29, 2025", url: "https://sacredgreeks.jellypod.com/episodes/9c0d7bef-32b7-4372-bab9-b3e4268f78bb" },
 ];
 
-const SacredGreeksPodcast = () => (
-  <section className="py-28 bg-[hsl(220,60%,15%)] text-white relative overflow-hidden">
+const SacredGreeksPodcast = () => {
+  const episodeSchema = episodes.map((ep, i) => ({
+    "@type": "PodcastEpisode",
+    name: ep.title,
+    url: ep.url,
+    datePublished: ep.date,
+    episodeNumber: episodes.length - i,
+    partOfSeries: {
+      "@type": "PodcastSeries",
+      name: "The Sacred Greeks Podcast",
+      url: "https://www.buzzsprout.com/2533260",
+    },
+  }));
+
+  return (
+    <>
+    <Helmet>
+      <script type="application/ld+json">{JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": episodeSchema,
+      })}</script>
+    </Helmet>
+    <section className="py-28 bg-[hsl(220,60%,15%)] text-white relative overflow-hidden">
     <div className="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
 
     <div className="container mx-auto px-4 relative z-10">
@@ -77,7 +99,7 @@ const SacredGreeksPodcast = () => (
                   {ep.title}
                 </p>
               </div>
-              <p className="text-xs text-white/50 flex-shrink-0 hidden sm:block">{ep.date}</p>
+              <p className="text-xs text-white/50 flex-shrink-0 hidden sm:block">{ep.dateDisplay}</p>
               <ArrowRight className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors flex-shrink-0" />
             </motion.a>
           ))}
@@ -85,6 +107,8 @@ const SacredGreeksPodcast = () => (
       </div>
     </div>
   </section>
-);
+  </>
+  );
+};
 
 export default SacredGreeksPodcast;
