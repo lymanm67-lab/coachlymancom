@@ -135,13 +135,25 @@ serve(async (req) => {
   }
 
   try {
-    const clientEmail = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_EMAIL");
-    const privateKey = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY");
+    let clientEmail = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_EMAIL");
+    let privateKey = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY");
 
     if (!clientEmail || !privateKey) {
       throw new Error(
         "Missing GOOGLE_SERVICE_ACCOUNT_EMAIL or GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY secrets"
       );
+    }
+
+    // Auto-extract from JSON if the secret contains the full service account JSON
+    try {
+      const parsed = JSON.parse(privateKey);
+      if (parsed.private_key) {
+        privateKey = parsed.private_key;
+        if (parsed.client_email) clientEmail = parsed.client_email;
+        console.log("Extracted private_key from JSON service account");
+      }
+    } catch {
+      // Not JSON, use as-is
     }
 
     // Get podcast episodes from our existing edge function
