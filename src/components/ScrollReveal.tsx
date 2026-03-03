@@ -1,5 +1,6 @@
 import { motion, type Variants } from "framer-motion";
 import { type ReactNode } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Direction = "up" | "down" | "left" | "right" | "none";
 
@@ -42,6 +43,13 @@ const ScrollReveal = ({
   className = "",
   once = true,
 }: ScrollRevealProps) => {
+  const isMobile = useIsMobile();
+
+  // Skip animation wrapper on mobile to reduce TBT and render delay
+  if (isMobile) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
       variants={getVariants(direction, duration)}
