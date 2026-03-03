@@ -38,6 +38,7 @@ const Hero = () => {
           poster={heroBackground}
           className="w-full h-full object-cover scale-110"
         >
+          <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
           <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
         </video>
       </motion.div>
