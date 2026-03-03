@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    cssMinify: "lightningcss",
+    cssMinify: true,
     rollupOptions: {
       output: {
         manualChunks: {
