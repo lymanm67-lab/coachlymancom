@@ -97,7 +97,7 @@ const About = () => {
                 viewport={{ once: true }}
                 className="mt-6 bg-white/5 rounded-2xl p-6 border border-white/10"
               >
-                <h4 className="font-heading text-lg font-bold mb-4">Why leaders trust Dr. Lyman</h4>
+                <h3 className="font-heading text-lg font-bold mb-4">Why leaders trust Dr. Lyman</h3>
                 <motion.ul
                   variants={staggerContainer(0.08)}
                   initial="hidden"

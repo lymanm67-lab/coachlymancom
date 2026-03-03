@@ -87,8 +87,9 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
         <Link
           to={pillar.link}
           className={`mt-8 inline-flex items-center gap-2 text-sm font-semibold font-body group/link bg-gradient-to-r ${pillar.gradient} bg-clip-text text-transparent`}
+          aria-label={`Explore ${pillar.title}`}
         >
-          Explore
+          Explore {pillar.title}
           <ArrowRight className={`w-4 h-4 ${pillar.iconColor} group-hover/link:translate-x-1 transition-transform duration-300`} />
         </Link>
 

@@ -66,12 +66,12 @@ const Footer = () => {
               <img
                 src={logo}
                 alt="CoachLyman.com – home"
-                width={192}
+                width={183}
                 height={48}
                 className="h-12 w-auto brightness-0 invert transition-transform duration-300 group-hover:scale-105"
               />
             </Link>
-            <p className="text-dark-section-foreground/60 font-body text-[15px] leading-relaxed">
+            <p className="text-dark-section-foreground/70 font-body text-[15px] leading-relaxed">
               Clarity for your calling. Systems for your mission.
               <br />
               One unified leadership ecosystem.
@@ -79,37 +79,38 @@ const Footer = () => {
           </div>
 
           {/* Social icons */}
-          <div className="flex items-center gap-3" role="list" aria-label="Social media links">
+          <ul className="flex items-center gap-3 list-none" aria-label="Social media links">
             {socialLinks.map((link) => (
-              <motion.a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full flex items-center justify-center bg-dark-section-foreground/5 hover:bg-accent/15 text-dark-section-foreground/50 hover:text-accent transition-all duration-300 border border-dark-section-foreground/8"
-                whileHover={{ scale: 1.1, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                aria-label={link.label}
-              >
-                {link.customIcon ? (
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                ) : (
-                  link.icon && <link.icon className="w-4 h-4" />
-                )}
-              </motion.a>
+              <li key={link.label}>
+                <motion.a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-dark-section-foreground/5 hover:bg-accent/15 text-dark-section-foreground/50 hover:text-accent transition-all duration-300 border border-dark-section-foreground/8"
+                  whileHover={{ scale: 1.1, y: -2 }}
+                  whileTap={{ scale: 0.95 }}
+                  aria-label={link.label}
+                >
+                  {link.customIcon ? (
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                  ) : (
+                    link.icon && <link.icon className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </motion.a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         {/* Link columns */}
         <nav className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10 mb-14" aria-label="Footer navigation">
           {footerSections.map((section) => (
             <div key={section.title}>
-              <h4 className="font-heading text-sm font-semibold mb-4 text-dark-section-foreground/90 tracking-wide">
+              <h3 className="font-heading text-sm font-semibold mb-4 text-dark-section-foreground/90 tracking-wide">
                 {section.title}
-              </h4>
+              </h3>
               <ul className="space-y-2.5 font-body">
                 {section.links.map((link) => (
                   <li key={link.label}>
@@ -139,13 +140,13 @@ const Footer = () => {
         </nav>
 
         {/* Bottom bar */}
-        <div className="border-t border-dark-section-foreground/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-dark-section-foreground/40 font-body">
+        <div className="border-t border-dark-section-foreground/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-dark-section-foreground/70 font-body">
           <p>&copy; {new Date().getFullYear()} CoachLyman.com. All rights reserved.</p>
           <nav className="flex items-center gap-5" aria-label="Legal">
-            <Link to="/privacy-policy" className="hover:text-accent transition-colors duration-200">
+            <Link to="/privacy-policy" className="hover:text-dark-section-foreground transition-colors duration-200">
               Privacy Policy
             </Link>
-            <Link to="/terms-of-service" className="hover:text-accent transition-colors duration-200">
+            <Link to="/terms-of-service" className="hover:text-dark-section-foreground transition-colors duration-200">
               Terms of Service
             </Link>
           </nav>
