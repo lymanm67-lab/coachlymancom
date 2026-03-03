@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, ShoppingCart } from "lucide-react";
+import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, ShoppingCart, X, ChevronDown } from "lucide-react";
 import speakingWorkshop from "@/assets/speaking-workshop.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
 import trainingFaithCulture from "@/assets/training-faith-culture.jpg";
@@ -28,6 +28,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import Header from "@/components/Header";
@@ -366,6 +367,7 @@ const CATEGORY_IMAGE: Record<string, string> = {
 /* ─── Card component ─── */
 const TrainingCard = ({ item }: { item: TrainingItem }) => {
   const [loading, setLoading] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
 
   const handleBuyNow = async (priceId: string) => {
     setLoading(true);
@@ -385,7 +387,11 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
     }
   };
 
+  const isExternal = item.ctaUrl.startsWith("http");
+  const isLearnMore = item.cta.toLowerCase().includes("learn more") || item.cta.toLowerCase().includes("more info") || item.cta.toLowerCase().includes("explore");
+
   return (
+    <>
     <div className={`group relative flex flex-col rounded-2xl border bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-accent/40 card-elevated ${item.popular ? "border-accent/50 ring-1 ring-accent/20" : "border-border"}`}>
       {item.popular && (
         <Badge variant="secondary" className="absolute top-3 right-3 z-10 bg-accent text-accent-foreground whitespace-nowrap">
@@ -413,7 +419,7 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
         <h3 className="font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto">{item.title}</h3>
 
         {item.price && (
-          <p className="text-xl md:text-2xl font-bold text-foreground mb-1 whitespace-nowrap">{item.price}</p>
+          <p className="text-lg md:text-xl font-bold text-foreground mb-1 break-words leading-tight">{item.price}</p>
         )}
         {item.priceNote && (
           <p className="text-xs text-muted-foreground mb-3 break-words">{item.priceNote}</p>
@@ -422,16 +428,26 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
         <p className="text-sm text-muted-foreground mb-4 leading-relaxed break-words flex-1">{item.description}</p>
 
         <div className="space-y-2 mb-4">
-          <a
-            href={item.ctaUrl}
-            target={item.ctaUrl.startsWith("http") ? "_blank" : undefined}
-            rel={item.ctaUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-          >
-            <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm">
+          {isLearnMore ? (
+            <Button
+              className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm"
+              onClick={() => setDetailOpen(true)}
+            >
               <span className="truncate">{item.cta}</span>
-              {item.ctaUrl.startsWith("http") ? <ExternalLink className="ml-2 w-4 h-4 flex-shrink-0" /> : <ArrowRight className="ml-2 w-4 h-4 flex-shrink-0" />}
+              <ChevronDown className="ml-2 w-4 h-4 flex-shrink-0" />
             </Button>
-          </a>
+          ) : (
+            <a
+              href={item.ctaUrl}
+              target={isExternal ? "_blank" : undefined}
+              rel={isExternal ? "noopener noreferrer" : undefined}
+            >
+              <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm">
+                <span className="truncate">{item.cta}</span>
+                {isExternal ? <ExternalLink className="ml-2 w-4 h-4 flex-shrink-0" /> : <ArrowRight className="ml-2 w-4 h-4 flex-shrink-0" />}
+              </Button>
+            </a>
+          )}
           {item.priceId && (
             <Button
               variant="outline"
@@ -455,6 +471,69 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
         </ul>
       </div>
     </div>
+
+    {/* Detail Dialog */}
+    <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-heading">{item.title}</DialogTitle>
+          {item.price && (
+            <p className="text-lg font-bold text-accent mt-1">{item.price}</p>
+          )}
+          {item.priceNote && (
+            <p className="text-sm text-muted-foreground">{item.priceNote}</p>
+          )}
+        </DialogHeader>
+        <DialogDescription asChild>
+          <div className="space-y-4">
+            <p className="text-foreground leading-relaxed">{item.description}</p>
+            <div>
+              <h4 className="font-semibold text-foreground mb-2">What's Included:</h4>
+              <ul className="space-y-2">
+                {item.bullets.map((b, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <Check className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-2 pt-2">
+              {item.ctaUrl.startsWith("http") ? (
+                <a href={item.ctaUrl} target="_blank" rel="noopener noreferrer">
+                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
+                    Get Started <ExternalLink className="ml-2 w-4 h-4" />
+                  </Button>
+                </a>
+              ) : (
+                <a href={item.ctaUrl}>
+                  <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
+                    Get Started <ArrowRight className="ml-2 w-4 h-4" />
+                  </Button>
+                </a>
+              )}
+              {item.priceId && (
+                <Button
+                  variant="outline"
+                  className="w-full font-semibold border-accent/40 hover:bg-accent/10"
+                  onClick={() => handleBuyNow(item.priceId!)}
+                  disabled={loading}
+                >
+                  <ShoppingCart className="mr-2 w-4 h-4" />
+                  {loading ? "Processing..." : "Buy Now"}
+                </Button>
+              )}
+              <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                <Button variant="ghost" className="w-full text-sm text-muted-foreground hover:text-foreground">
+                  Book a Clarity Call Instead
+                </Button>
+              </a>
+            </div>
+          </div>
+        </DialogDescription>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 };
 
