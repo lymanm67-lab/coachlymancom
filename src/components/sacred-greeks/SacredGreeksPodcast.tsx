@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
-import { Headphones, ArrowRight, Play, Loader2 } from "lucide-react";
-import { motion } from "framer-motion";
+import { Headphones, ArrowRight, Play, Loader2, ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Episode {
   title: string;
@@ -28,9 +28,12 @@ const FALLBACK_EPISODES: Episode[] = [
   { title: "Sacred, Not Sinful Why This Conversation Matters", date: "2025-08-29", dateDisplay: "Aug 29, 2025", url: "https://sacredgreeks.jellypod.com/episodes/9c0d7bef-32b7-4372-bab9-b3e4268f78bb" },
 ];
 
+const INITIAL_VISIBLE = 6;
+
 const SacredGreeksPodcast = () => {
   const [episodes, setEpisodes] = useState<Episode[]>(FALLBACK_EPISODES);
   const [isLoading, setIsLoading] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
 
   useEffect(() => {
     const fetchEpisodes = async () => {
@@ -117,7 +120,7 @@ const SacredGreeksPodcast = () => {
                   <Loader2 className="w-6 h-6 animate-spin text-white/40" />
                 </div>
               ) : (
-                episodes.map((ep, i) => (
+                episodes.slice(0, visibleCount).map((ep, i) => (
                   <motion.a
                     key={ep.url || i}
                     href={ep.url}
@@ -127,7 +130,7 @@ const SacredGreeksPodcast = () => {
                     whileInView={{ opacity: 1 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.3, delay: i * 0.03 }}
-                    className={`flex items-center gap-4 px-6 py-5 hover:bg-white/5 transition-colors group ${i !== episodes.length - 1 ? "border-b border-white/10" : ""}`}
+                    className={`flex items-center gap-4 px-6 py-5 hover:bg-white/5 transition-colors group ${i !== Math.min(visibleCount, episodes.length) - 1 ? "border-b border-white/10" : ""}`}
                   >
                     <span className="text-xs font-heading font-bold text-white/20 w-6 flex-shrink-0">
                       {String(i + 1).padStart(2, "0")}
@@ -146,6 +149,21 @@ const SacredGreeksPodcast = () => {
                 ))
               )}
             </div>
+
+            {/* Show More / Show Less */}
+            {episodes.length > INITIAL_VISIBLE && (
+              <div className="flex justify-center mt-6">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setVisibleCount(prev => prev >= episodes.length ? INITIAL_VISIBLE : episodes.length)}
+                  className="border-white/20 text-white hover:bg-white/10 gap-2"
+                >
+                  {visibleCount >= episodes.length ? "Show Less" : `Show All ${episodes.length} Episodes`}
+                  <ChevronDown className={`w-4 h-4 transition-transform ${visibleCount >= episodes.length ? "rotate-180" : ""}`} />
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </section>
