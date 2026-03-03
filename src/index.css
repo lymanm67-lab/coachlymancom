@@ -399,4 +399,13 @@
     50% { width: 100%; overflow: hidden; white-space: nowrap; }
     100% { width: 100%; overflow: hidden; white-space: nowrap; }
   }
+
+  /* Scrollbar hide utility for mobile nav */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }

@@ -33,6 +33,7 @@ import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 const MotionButton = motion.create(Button);
 
@@ -575,6 +576,26 @@ const Training = () => {
       </Helmet>
 
       <Header />
+      <Breadcrumbs items={[{ label: "Training & Tools" }]} />
+
+      {/* Sticky category nav for mobile */}
+      <nav className="sticky top-16 z-30 bg-background/95 backdrop-blur-sm border-b border-border md:hidden">
+        <div className="container mx-auto px-4 py-2 flex gap-2 overflow-x-auto scrollbar-hide">
+          {[
+            { id: "faith-culture", label: "Faith" },
+            { id: "compliance-hr", label: "Compliance" },
+            { id: "business-growth", label: "Business" },
+            { id: "tools-resources", label: "Tools" },
+            { id: "speaking", label: "Speaking" },
+          ].map((cat) => (
+            <a key={cat.id} href={`#${cat.id}`} className="shrink-0">
+              <Button variant="outline" size="sm" className="text-xs whitespace-nowrap border-accent/30 hover:bg-accent/10 hover:text-accent">
+                {cat.label}
+              </Button>
+            </a>
+          ))}
+        </div>
+      </nav>
 
       {/* Hero — editorial with motion */}
       <section className="relative py-28 md:py-36 overflow-hidden">

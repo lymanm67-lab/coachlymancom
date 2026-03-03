@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { BookOpen, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Footer from "@/components/Footer";
 import sacredBookCover from "@/assets/sacred-not-sinful-book-cover.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
@@ -129,6 +130,7 @@ const Books = () => {
       </Helmet>
 
       <Header />
+      <Breadcrumbs items={[{ label: "Books" }]} />
 
       <main className="min-h-screen bg-background">
         {/* Hero with background image */}

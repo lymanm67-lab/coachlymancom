@@ -23,7 +23,7 @@ const priceSheet: PriceItem[] = [
     price: "Free (Lead Gen)",
     priceId: "—",
     tier: "entry",
-    justification: "Primary brand awareness funnel. Drives traffic to paid programs, podcast, and Skool membership. Value is in audience building, not direct revenue.",
+    justification: "Primary brand awareness funnel. Drives traffic to paid programs, podcast, and Sacred Greeks Life App. Value is in audience building, not direct revenue.",
   },
   {
     program: "The PROOF Framework",
