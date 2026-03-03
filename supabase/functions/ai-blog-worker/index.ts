@@ -96,6 +96,19 @@ async function generateBlogPost(supabase: any, taskId: string, requestedCategory
   const images = CATEGORY_IMAGES[category] || Object.values(CATEGORY_IMAGES)[0];
   const imageUrl = images[Math.floor(Math.random() * images.length)];
 
+  // Fetch existing published posts for internal linking
+  const { data: existingPosts } = await supabase
+    .from("blog_posts")
+    .select("title, slug, category")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(20);
+
+  const internalLinkContext = existingPosts?.length > 0
+    ? `\n\nEXISTING BLOG POSTS for internal linking (use 3-5 of these as contextual internal links within the article body, using markdown links like [title](/blog/slug)):
+${existingPosts.map((p: any) => `- "${p.title}" → /blog/${p.slug} (${p.category})`).join("\n")}`
+    : "";
+
   const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist, PR specialist, and publicist. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers:
 - Sacred Greeks: faith integration for Black Greek Letter Organization members
 - Focused Driven Coaching: leadership coaching for mission-driven leaders
@@ -120,11 +133,12 @@ Your content goals:
 
   const trendContext = trendTopic ? `\n\nIMPORTANT: This blog post is a DIRECT RESPONSE to a trending topic. The trending topic is: "${trendTopic}"${trendAngle ? `\nSuggested angle: ${trendAngle}` : ""}. Address this topic head-on in the post. Reference the trending discussion and provide Dr. Lyman's authoritative perspective.\n` : "";
 
-  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.${trendContext}
+  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.${trendContext}${internalLinkContext}
 
 IMPORTANT SEO REQUIREMENTS:
 - Title must contain a primary keyword for the category
 - Include 2-3 internal links to other pages on coachlyman.com (use relative paths like [Focused Driven Coaching](/focus-driven-coaching))
+- CRITICAL: Include 3-5 contextual internal links to EXISTING blog posts listed above (use format like [post title](/blog/slug)). These cross-links are essential for SEO authority.
 - Include 2-4 external backlinks to Dr. Lyman's profiles and articles (Medium, SacredGreeks.com, FocusDrivenCompliance.com, etc.)
 - Structure content with H2 and H3 headers for featured snippet potential
 - Include a FAQ section with 2-3 questions (great for "People Also Ask" rankings)

@@ -1,24 +1,52 @@
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
-import { Headphones, ArrowRight, Play } from "lucide-react";
+import { Headphones, ArrowRight, Play, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
-const episodes = [
+interface Episode {
+  title: string;
+  date: string;
+  dateDisplay: string;
+  url: string;
+}
+
+// Fallback hardcoded episodes in case RSS fetch fails
+const FALLBACK_EPISODES: Episode[] = [
   { title: "Jesus Paul and Ancient Brotherhoods", date: "2026-01-27", dateDisplay: "Jan 27, 2026", url: "https://sacredgreeks.jellypod.com/episodes/3551306b-4aa3-4662-b2e1-a708f88d22f7" },
   { title: "Hidden Symbols: Greek and Roman Gods in American Identity", date: "2025-12-24", dateDisplay: "Dec 24, 2025", url: "https://sacredgreeks.jellypod.com/episodes/ba2eed33-d0f1-40db-940e-7ef84a8ca134" },
   { title: "Why Some Black Clergy Criticize BGLOs Yet Embrace Christianized Pagan Traditions", date: "2025-12-08", dateDisplay: "Dec 8, 2025", url: "https://sacredgreeks.jellypod.com/episodes/76d49fea-389b-44a6-8e3f-6aaa9640ceca" },
   { title: "Christmas Trees and Greek Letters: Double Standards in the Sanctuary", date: "2025-12-05", dateDisplay: "Dec 5, 2025", url: "https://sacredgreeks.jellypod.com/episodes/5fbc676e-e457-4bbd-b52c-794d17316ee4" },
   { title: "Makeup, Braids, and Wedding Rings: The Pagan Symbols Christians Forget They Wear", date: "2025-12-04", dateDisplay: "Dec 4, 2025", url: "https://sacredgreeks.jellypod.com/episodes/fc91c5f9-0f4a-4e15-a78a-8410cc4a1ca9" },
   { title: "A Pastor's Guide to Ethical AI in Ministry", date: "2025-12-01", dateDisplay: "Dec 1, 2025", url: "https://sacredgreeks.jellypod.com/episodes/c28cfc27-d9c4-4267-bbc7-cdba3365902b" },
-  { title: "Mentors Who Shaped Us", date: "2025-11-24", dateDisplay: "Nov 24, 2025", url: "https://sacredgreeks.jellypod.com/episodes/c0882ead-8780-4e5a-8dbf-24d45fc248fe" },
-  { title: "Before They Join Faith and Fraternities", date: "2025-11-14", dateDisplay: "Nov 14, 2025", url: "https://sacredgreeks.jellypod.com/episodes/ccec6d75-2b89-4136-9c4a-71fd1eecd7b6" },
-  { title: "Healing After Denouncing Greek Life", date: "2025-11-13", dateDisplay: "Nov 13, 2025", url: "https://sacredgreeks.jellypod.com/episodes/a532941a-361f-41ee-a238-367f3742458c" },
-  { title: "Can You Be Greek and Christian? Breaking Myth", date: "2025-09-01", dateDisplay: "Sep 1, 2025", url: "https://sacredgreeks.jellypod.com/episodes/6f0e83c9-c43e-4573-8d3d-de0a6bf87037" },
-  { title: "Leveraging Your Letters for Kingdom Impact", date: "2025-08-31", dateDisplay: "Aug 31, 2025", url: "https://sacredgreeks.jellypod.com/episodes/396ae75e-da5f-4e3b-9935-a2f4b1f6196c" },
-  { title: "Sacred, Not Sinful: Why This Conversation Matters", date: "2025-08-29", dateDisplay: "Aug 29, 2025", url: "https://sacredgreeks.jellypod.com/episodes/9c0d7bef-32b7-4372-bab9-b3e4268f78bb" },
 ];
 
 const SacredGreeksPodcast = () => {
+  const [episodes, setEpisodes] = useState<Episode[]>(FALLBACK_EPISODES);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchEpisodes = async () => {
+      try {
+        const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        const res = await fetch(
+          `https://${projectId}.supabase.co/functions/v1/fetch-podcast-episodes?limit=15`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && data.episodes?.length > 0) {
+            setEpisodes(data.episodes);
+          }
+        }
+      } catch (err) {
+        console.warn("Using fallback podcast episodes:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchEpisodes();
+  }, []);
+
   const episodeSchema = episodes.map((ep, i) => ({
     "@type": "PodcastEpisode",
     name: ep.title,
@@ -34,80 +62,86 @@ const SacredGreeksPodcast = () => {
 
   return (
     <>
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify({
-        "@context": "https://schema.org",
-        "@graph": episodeSchema,
-      })}</script>
-    </Helmet>
-    <section className="py-28 bg-[hsl(220,60%,15%)] text-white relative overflow-hidden">
-    <div className="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
+      <Helmet>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": episodeSchema,
+        })}</script>
+      </Helmet>
+      <section className="py-28 bg-[hsl(220,60%,15%)] text-white relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
 
-    <div className="container mx-auto px-4 relative z-10">
-      <div className="max-w-6xl mx-auto">
-        {/* Editorial header */}
-        <div className="grid lg:grid-cols-2 gap-8 items-end mb-16">
-          <div>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/20 border border-accent/30 text-accent text-sm font-medium mb-6">
-              <Headphones className="w-4 h-4" />
-              New Episodes Weekly
-            </div>
-            <h2 className="font-heading text-4xl md:text-5xl font-bold leading-tight">
-              The Sacred Greeks Podcast
-            </h2>
-          </div>
-          <div className="lg:pb-2">
-            <p className="text-lg text-white/70 font-body leading-relaxed mb-6">
-              Real conversations about faith, fraternity, and finding your footing as a Christian Greek.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href="https://podcasts.apple.com/us/podcast/the-sacred-greeks-podcast/id1780377804" target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> Apple Podcasts</Button>
-              </a>
-              <a href="https://open.spotify.com/show/6VTfgYuCZKkpbN1n4GxSaP" target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> Spotify</Button>
-              </a>
-              <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> More <ArrowRight className="w-3.5 h-3.5 ml-1" /></Button>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Episode list — editorial */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden">
-          {episodes.map((ep, i) => (
-            <motion.a
-              key={i}
-              href={ep.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: i * 0.03 }}
-              className={`flex items-center gap-4 px-6 py-5 hover:bg-white/5 transition-colors group ${i !== episodes.length - 1 ? "border-b border-white/10" : ""}`}
-            >
-              <span className="text-xs font-heading font-bold text-white/20 w-6 flex-shrink-0">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div className="w-9 h-9 rounded-full bg-accent/10 group-hover:bg-accent/20 flex items-center justify-center flex-shrink-0 transition-colors">
-                <Play className="w-4 h-4 text-accent ml-0.5" />
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-6xl mx-auto">
+            {/* Editorial header */}
+            <div className="grid lg:grid-cols-2 gap-8 items-end mb-16">
+              <div>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/20 border border-accent/30 text-accent text-sm font-medium mb-6">
+                  <Headphones className="w-4 h-4" />
+                  New Episodes Weekly
+                </div>
+                <h2 className="font-heading text-4xl md:text-5xl font-bold leading-tight">
+                  The Sacred Greeks Podcast
+                </h2>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-heading font-bold text-sm leading-snug text-white group-hover:text-accent transition-colors" style={{ WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
-                  {ep.title}
+              <div className="lg:pb-2">
+                <p className="text-lg text-white/70 font-body leading-relaxed mb-6">
+                  Real conversations about faith, fraternity, and finding your footing as a Christian Greek.
                 </p>
+                <div className="flex flex-wrap gap-3">
+                  <a href="https://podcasts.apple.com/us/podcast/the-sacred-greeks-podcast/id1780377804" target="_blank" rel="noopener noreferrer">
+                    <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> Apple Podcasts</Button>
+                  </a>
+                  <a href="https://open.spotify.com/show/6VTfgYuCZKkpbN1n4GxSaP" target="_blank" rel="noopener noreferrer">
+                    <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> Spotify</Button>
+                  </a>
+                  <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer">
+                    <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> More <ArrowRight className="w-3.5 h-3.5 ml-1" /></Button>
+                  </a>
+                </div>
               </div>
-              <p className="text-xs text-white/50 flex-shrink-0 hidden sm:block">{ep.dateDisplay}</p>
-              <ArrowRight className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors flex-shrink-0" />
-            </motion.a>
-          ))}
+            </div>
+
+            {/* Episode list — editorial */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden">
+              {isLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-6 h-6 animate-spin text-white/40" />
+                </div>
+              ) : (
+                episodes.map((ep, i) => (
+                  <motion.a
+                    key={ep.url || i}
+                    href={ep.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.3, delay: i * 0.03 }}
+                    className={`flex items-center gap-4 px-6 py-5 hover:bg-white/5 transition-colors group ${i !== episodes.length - 1 ? "border-b border-white/10" : ""}`}
+                  >
+                    <span className="text-xs font-heading font-bold text-white/20 w-6 flex-shrink-0">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div className="w-9 h-9 rounded-full bg-accent/10 group-hover:bg-accent/20 flex items-center justify-center flex-shrink-0 transition-colors">
+                      <Play className="w-4 h-4 text-accent ml-0.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-heading font-bold text-sm leading-snug text-white group-hover:text-accent transition-colors" style={{ WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
+                        {ep.title}
+                      </p>
+                    </div>
+                    <p className="text-xs text-white/50 flex-shrink-0 hidden sm:block">{ep.dateDisplay}</p>
+                    <ArrowRight className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors flex-shrink-0" />
+                  </motion.a>
+                ))
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </section>
-  </>
+      </section>
+    </>
   );
 };
 
