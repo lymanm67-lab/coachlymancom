@@ -148,7 +148,7 @@ export function AppSidebar() {
       <SidebarContent className="px-1 bg-dark-section text-dark-section-foreground">
         {/* Explore */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Explore</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Explore</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -158,7 +158,7 @@ export function AppSidebar() {
 
         {/* Ecosystem */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Ecosystem</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Ecosystem</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{ecosystemNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -168,7 +168,7 @@ export function AppSidebar() {
 
         {/* Apps */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Apps</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Apps</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -178,7 +178,7 @@ export function AppSidebar() {
 
         {/* Quick Links */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Quick Links</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Quick Links</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{quickLinksNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -189,7 +189,7 @@ export function AppSidebar() {
           <>
             <SidebarSeparator className="opacity-50" />
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sidebar-foreground/50 font-body font-semibold">Admin</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Admin</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>{adminNav.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
