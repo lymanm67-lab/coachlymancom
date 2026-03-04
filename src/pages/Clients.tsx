@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +40,7 @@ const emptyForm = {
 };
 
 const Clients = () => {
+  const { checking, isAdmin } = useRequireAdmin();
   const isMobile = useIsMobile();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,7 +65,9 @@ const Clients = () => {
     }
   };
 
-  useEffect(() => { fetchClients(); }, []);
+  useEffect(() => { if (isAdmin) fetchClients(); }, [isAdmin]);
+
+  if (checking || !isAdmin) return null;
 
   const openEdit = (client: Client) => {
     setForm({
