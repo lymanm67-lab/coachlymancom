@@ -7,10 +7,14 @@ import { HelmetProvider } from "react-helmet-async";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
-import AppLayout from "./components/AppLayout";
 import PageTransition from "./components/PageTransition";
 // Eager-load critical route
 import Index from "./pages/Index";
+
+// Lazy-load AppLayout (heavy: sidebar, radix sheet, sidebar context)
+const AppLayout = lazy(() => import("./components/AppLayout"));
+// Lazy-load TawkToChat (deferred anyway, no visual on load)
+const TawkToChat = lazy(() => import("./components/TawkToChat"));
 
 // Lazy-load all other routes
 const SacredNotSinful = lazy(() => import("./pages/SacredNotSinful"));
@@ -52,7 +56,6 @@ const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
 const ExampleArticles = lazy(() => import("./pages/ExampleArticles"));
 const SEODashboard = lazy(() => import("./pages/SEODashboard"));
 const PodcastPromo = lazy(() => import("./pages/PodcastPromo"));
-import TawkToChat from "./components/TawkToChat";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -131,12 +134,14 @@ const App = () => (
             <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:bg-accent focus:text-accent-foreground focus:px-4 focus:py-2 focus:rounded-md focus:text-sm focus:font-semibold">
               Skip to content
             </a>
-            <AppLayout>
-              <div id="main-content">
-                <AnimatedRoutes />
-              </div>
-            </AppLayout>
-            <TawkToChat />
+            <Suspense fallback={null}>
+              <AppLayout>
+                <div id="main-content">
+                  <AnimatedRoutes />
+                </div>
+              </AppLayout>
+              <TawkToChat />
+            </Suspense>
           </BrowserRouter>
         </TooltipProvider>
       </QueryClientProvider>
