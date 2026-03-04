@@ -83,10 +83,11 @@ const AnimatedRoutes = () => {
           <Route path="/terms-of-service" element={<PageTransition><TermsOfService /></PageTransition>} />
           <Route path="/free-guide" element={<PageTransition><FreeGuide /></PageTransition>} />
           <Route path="/content-admin" element={<PageTransition><ContentAdmin /></PageTransition>} />
-          <Route path="/clarity-suite" element={<PageTransition><AIWorkers /></PageTransition>} />
-          <Route path="/clarity-suite/:slug" element={<PageTransition><WorkerPage /></PageTransition>} />
           <Route path="/ai-workers" element={<PageTransition><AIWorkers /></PageTransition>} />
           <Route path="/ai-workers/:slug" element={<PageTransition><WorkerPage /></PageTransition>} />
+          {/* Legacy redirects */}
+          <Route path="/clarity-suite" element={<Navigate to="/ai-workers" replace />} />
+          <Route path="/clarity-suite/:slug" element={<Navigate to="/ai-workers" replace />} />
           <Route path="/plans" element={<PageTransition><PlansStreaks /></PageTransition>} />
           <Route path="/history" element={<PageTransition><WorkerHistory /></PageTransition>} />
           <Route path="/admin" element={<PageTransition><AdminDashboard /></PageTransition>} />
@@ -130,7 +131,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
+          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:bg-accent focus:text-accent-foreground focus:px-4 focus:py-2 focus:rounded-md focus:text-sm focus:font-semibold">
               Skip to content
             </a>

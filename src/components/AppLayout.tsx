@@ -2,6 +2,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import BackToTop from "@/components/BackToTop";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -11,7 +12,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   const isMobile = useIsMobile();
 
   if (isMobile) {
-    return <>{children}</>;
+    return <><BackToTop />{children}</>;
   }
 
   return (
@@ -30,6 +31,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             <ThemeToggle />
           </div>
           {children}
+          <BackToTop />
         </main>
       </div>
     </SidebarProvider>
