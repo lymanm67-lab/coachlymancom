@@ -190,6 +190,7 @@ serve(async (req) => {
       "https://www.coachlyman.com/quiz",
       "https://www.coachlyman.com/privacy-policy",
       "https://www.coachlyman.com/terms-of-service",
+      "https://www.coachlyman.com/roi-calculator",
     ];
     const urlsToPing = [
       ...sitePages,
