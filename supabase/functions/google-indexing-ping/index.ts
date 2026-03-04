@@ -180,11 +180,16 @@ serve(async (req) => {
       "https://www.coachlyman.com/sacred-greeks",
       "https://www.coachlyman.com/books",
       "https://www.coachlyman.com/training",
-      "https://www.coachlyman.com/coaching",
       "https://www.coachlyman.com/press",
       "https://www.coachlyman.com/blog",
       "https://www.coachlyman.com/sacred-not-sinful",
-      "https://www.coachlyman.com/compliance",
+      "https://www.coachlyman.com/faqs",
+      "https://www.coachlyman.com/focus-driven-coaching",
+      "https://www.coachlyman.com/focused-driven-compliance",
+      "https://www.coachlyman.com/podcast",
+      "https://www.coachlyman.com/quiz",
+      "https://www.coachlyman.com/privacy-policy",
+      "https://www.coachlyman.com/terms-of-service",
     ];
     const urlsToPing = [
       ...sitePages,
