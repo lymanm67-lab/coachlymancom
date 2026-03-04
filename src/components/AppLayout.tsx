@@ -3,6 +3,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import BackToTop from "@/components/BackToTop";
+import { GlobalSearch } from "@/components/GlobalSearch";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -28,7 +29,10 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         <main id="main-content" className="flex-1 overflow-x-hidden" role="main">
           <div className="sticky top-0 z-40 flex items-center justify-between h-12 px-2 bg-background/95 backdrop-blur-md border-b border-border/50 lg:flex hidden">
             <SidebarTrigger />
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <GlobalSearch />
+              <ThemeToggle />
+            </div>
           </div>
           {children}
           <BackToTop />
