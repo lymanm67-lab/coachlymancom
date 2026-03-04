@@ -32,17 +32,17 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem</title>
-        <meta name="description" content="CoachLyman.com is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance into one unified ecosystem for faith driven leaders." />
+        <title>Coach Lyman Montgomery | Focused Driven Leadership Ecosystem</title>
+        <meta name="description" content="Coach Lyman Montgomery (CoachLyman.com) is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance into one unified ecosystem for faith driven leaders." />
         <link rel="canonical" href="https://www.coachlyman.com/" />
-        <meta property="og:title" content="Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem" />
-        <meta property="og:description" content="Clarity for your calling. Systems for your mission. Explore Sacred Greeks, Focused Driven Coaching at focuseddriven.com, and FocusOS Compliance — one leadership ecosystem." />
+        <meta property="og:title" content="Coach Lyman Montgomery | Focused Driven Leadership Ecosystem" />
+        <meta property="og:description" content="Coach Lyman — clarity for your calling. Systems for your mission. Explore Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance — one leadership ecosystem." />
         <meta property="og:url" content="https://coachlyman.com/" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Dr. Lyman Montgomery | Focused Driven Leadership Ecosystem" />
-        <meta name="twitter:description" content="One portal. Three pathways. Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance by Dr. Lyman Montgomery." />
+        <meta name="twitter:title" content="Coach Lyman Montgomery | Focused Driven Leadership Ecosystem" />
+        <meta name="twitter:description" content="Coach Lyman — one portal. Three pathways. Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance by Dr. Lyman Montgomery." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{`
           {
@@ -52,9 +52,10 @@ const Index = () => {
                 "@type": "Organization",
                 "@id": "https://coachlyman.com/#organization",
                 "name": "Focused Driven Leadership Ecosystem",
+                "alternateName": ["Coach Lyman", "CoachLyman.com"],
                 "url": "https://coachlyman.com",
                 "logo": "https://coachlyman.com/favicon.png",
-                "description": "A unified leadership ecosystem connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance — led by Dr. Lyman Montgomery.",
+                "description": "A unified leadership ecosystem connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance — led by Coach Lyman Montgomery.",
                 "founder": { "@id": "https://coachlyman.com/#person" },
                 "sameAs": [
                   "https://www.linkedin.com/in/coachlyman",
@@ -73,9 +74,10 @@ const Index = () => {
                 "@type": "Person",
                 "@id": "https://coachlyman.com/#person",
                 "name": "Dr. Lyman A. Montgomery",
+                "alternateName": ["Coach Lyman", "Coach Lyman Montgomery"],
                 "url": "https://coachlyman.com",
                 "jobTitle": "Leadership Coach, Compliance Consultant, Author",
-                "description": "Dr. Lyman Montgomery equips mission driven leaders to align faith, identity, and purpose while building compliant, scalable organizations.",
+                "description": "Coach Lyman Montgomery equips mission driven leaders to align faith, identity, and purpose while building compliant, scalable organizations.",
                 "image": "https://coachlyman.com/og-image.jpg",
                 "sameAs": [
                   "https://www.linkedin.com/in/coachlyman",
@@ -93,9 +95,10 @@ const Index = () => {
                 "@type": "WebSite",
                 "@id": "https://coachlyman.com/#website",
                 "name": "CoachLyman.com",
+                "alternateName": "Coach Lyman Montgomery",
                 "url": "https://coachlyman.com",
                 "publisher": { "@id": "https://coachlyman.com/#organization" },
-                "description": "Clarity for your calling. Systems for your mission. One unified leadership ecosystem by Dr. Lyman Montgomery."
+                "description": "Coach Lyman — clarity for your calling. Systems for your mission. One unified leadership ecosystem by Dr. Lyman Montgomery."
               }
             ]
           }
