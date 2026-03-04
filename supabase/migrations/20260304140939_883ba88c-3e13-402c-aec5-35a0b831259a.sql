@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Allow select for rate limiting" ON public.contact_rate_limits;
