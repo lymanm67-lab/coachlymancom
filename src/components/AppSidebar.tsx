@@ -45,6 +45,7 @@ const appsNav = [
 /* ── Quick Links: utilities ── */
 const quickLinksNav = [
   { title: "Quizzes", url: "/quizzes", icon: ClipboardList },
+  { title: "ROI Calculator", url: "/roi-calculator", icon: Target },
   { title: "Free Guide", url: "/free-guide", icon: Sparkles },
   { title: "Speaking & Workshops", url: "/#training", icon: Mic },
   { title: "Pay Now", url: "/pay", icon: CreditCard },

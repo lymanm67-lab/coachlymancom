@@ -56,6 +56,7 @@ const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
 const ExampleArticles = lazy(() => import("./pages/ExampleArticles"));
 const SEODashboard = lazy(() => import("./pages/SEODashboard"));
 const PodcastPromo = lazy(() => import("./pages/PodcastPromo"));
+const ROICalculatorPage = lazy(() => import("./pages/ROICalculator"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -111,6 +112,7 @@ const AnimatedRoutes = () => {
           <Route path="/example-articles" element={<PageTransition><ExampleArticles /></PageTransition>} />
           <Route path="/seo-dashboard" element={<PageTransition><SEODashboard /></PageTransition>} />
           <Route path="/podcast" element={<PageTransition><PodcastPromo /></PageTransition>} />
+          <Route path="/roi-calculator" element={<PageTransition><ROICalculatorPage /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
