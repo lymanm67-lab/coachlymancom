@@ -60,7 +60,7 @@ const Footer = () => {
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[60%] h-32 bg-[radial-gradient(ellipse,hsl(var(--accent)/0.06),transparent_70%)]" />
 
-      <div className="container mx-auto px-4 pt-16 pb-8 relative z-10">
+      <div className="container mx-auto px-4 pt-16 pb-8 pb-24 lg:pb-8 relative z-10">
         {/* Top row: logo + tagline + social */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
           <div className="space-y-4 max-w-md">

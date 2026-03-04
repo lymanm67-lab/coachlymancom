@@ -4,9 +4,12 @@ import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import LazySection from "@/components/LazySection";
+import StickyMobileCTA from "@/components/StickyMobileCTA";
 
 // Lazy-load below-the-fold sections to reduce initial bundle
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
+const TrustedBy = lazy(() => import("@/components/TrustedBy"));
+const ImpactMetrics = lazy(() => import("@/components/ImpactMetrics"));
 const Pathways = lazy(() => import("@/components/Pathways"));
 const BridgeStatement = lazy(() => import("@/components/BridgeStatement"));
 const About = lazy(() => import("@/components/About"));
@@ -107,8 +110,14 @@ const Index = () => {
       <Header />
       <main id="main-content" role="main">
         <Hero />
+        <LazySection minHeight="100px">
+          <TrustedBy />
+        </LazySection>
         <LazySection minHeight="300px">
           <Ecosystem />
+        </LazySection>
+        <LazySection minHeight="200px">
+          <ImpactMetrics />
         </LazySection>
         <LazySection minHeight="400px">
           <Pathways />
@@ -138,6 +147,7 @@ const Index = () => {
           <CTA />
         </LazySection>
       </main>
+      <StickyMobileCTA />
       <LazySection minHeight="200px">
         <Footer />
       </LazySection>
