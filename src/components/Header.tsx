@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight, ArrowLeft } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight, ArrowLeft, Phone } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -102,39 +102,46 @@ const Header = () => {
             </Link>
           </div>
 
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <div className="flex items-center gap-1">
-              <GlobalSearch />
-              <ThemeToggle className="hover:bg-accent/10" />
-              <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative overflow-hidden hover:bg-accent/10"
-                aria-label="Open navigation menu"
-              >
-                <Menu className="w-6 h-6" />
-              </Button>
-            </SheetTrigger>
-            </div>
-            <SheetContent
-              side="right"
-              className="w-[320px] sm:w-[380px] p-0 bg-background/95 backdrop-blur-xl border-l border-border/50"
+          <div className="flex items-center gap-1">
+            <a
+              href={CALENDLY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sm:inline-flex hidden"
             >
-              <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-              <div className="flex flex-col h-full">
-                {/* Logo header */}
-                <div className="flex items-center p-5 border-b border-border/50">
-                  <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" width={152} height={40} />
-                </div>
+              <Button size="sm" className="btn-premium font-semibold text-xs h-8 px-3 gap-1.5">
+                <Phone className="w-3.5 h-3.5" />
+                Book a Call
+              </Button>
+            </a>
+            <GlobalSearch />
+            <ThemeToggle className="hover:bg-accent/10" />
+            <Sheet open={isOpen} onOpenChange={setIsOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="relative overflow-hidden hover:bg-accent/10"
+                  aria-label="Open navigation menu"
+                >
+                  <Menu className="w-6 h-6" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-[320px] sm:w-[380px] p-0 bg-background/95 backdrop-blur-xl border-l border-border/50"
+              >
+                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+                <div className="flex flex-col h-full">
+                  {/* Logo header */}
+                  <div className="flex items-center p-5 border-b border-border/50">
+                    <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" width={152} height={40} />
+                  </div>
 
-                {/* Nav sections */}
-                <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile navigation">
+                  {/* Nav sections */}
+                  <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile navigation">
                     {navSections.map((section) => (
-                      <div
-                        key={section.label}
-                        className="mb-1"
-                      >
+                      <div key={section.label} className="mb-1">
                         <div className="px-5 pt-4 pb-1.5">
                           <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/70 font-body">
                             {section.label}
@@ -177,45 +184,46 @@ const Header = () => {
                         </ul>
                       </div>
                     ))}
-                </nav>
+                  </nav>
 
-                {/* CTA + Socials footer */}
-                <div className="p-5 border-t border-border/50 bg-muted/20">
-                  <Button
-                    className="w-full btn-premium font-semibold h-11 text-[15px]"
-                    onClick={() => {
-                      handleLinkClick();
-                      openCalendly();
-                    }}
-                  >
-                    <Calendar className="w-4 h-4 mr-2" />
-                    Book a Clarity Call
-                  </Button>
+                  {/* CTA + Socials footer */}
+                  <div className="p-5 border-t border-border/50 bg-muted/20">
+                    <Button
+                      className="w-full btn-premium font-semibold h-11 text-[15px]"
+                      onClick={() => {
+                        handleLinkClick();
+                        openCalendly();
+                      }}
+                    >
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Book a Clarity Call
+                    </Button>
 
-                  <div className="flex items-center justify-center gap-4 mt-4" role="list" aria-label="Social media links">
-                    {socialLinks.map((link) => (
-                      <a
-                        key={link.label}
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-accent transition-colors duration-200"
-                        aria-label={link.label}
-                      >
-                        {link.customIcon ? (
-                          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                          </svg>
-                        ) : (
-                          link.icon && <link.icon className="w-5 h-5" />
-                        )}
-                      </a>
-                    ))}
+                    <div className="flex items-center justify-center gap-4 mt-4" role="list" aria-label="Social media links">
+                      {socialLinks.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-muted-foreground hover:text-accent transition-colors duration-200"
+                          aria-label={link.label}
+                        >
+                          {link.customIcon ? (
+                            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                            </svg>
+                          ) : (
+                            link.icon && <link.icon className="w-5 h-5" />
+                          )}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
       </header>

@@ -382,13 +382,15 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
       )}
 
       {/* Thumbnail */}
-      {item.thumbnail && (
-        <div className="relative h-36 w-full overflow-hidden">
+       {item.thumbnail && (
+        <div className="relative h-40 sm:h-36 w-full overflow-hidden">
           <img
             src={item.thumbnail}
             alt={item.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             loading="lazy"
+            width={400}
+            height={160}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent" />
         </div>
@@ -530,7 +532,7 @@ const CategorySection = ({
           </div>
         </ScrollReveal>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
           {items.map((item, i) => (
             <ScrollReveal key={i} delay={i * 0.08}>
               <TrainingCard item={item} />
