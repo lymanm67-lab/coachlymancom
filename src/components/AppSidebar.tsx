@@ -138,7 +138,7 @@ export function AppSidebar() {
   );
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border [&>div]:bg-dark-section [&>div]:text-dark-section-foreground" aria-label="Main navigation">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border" aria-label="Main navigation">
       <SidebarHeader className="p-4 border-b border-white/10 bg-dark-section">
         <Link to="/" className="flex items-center gap-2 group">
           <img src={logo} alt="CoachLyman.com" className="h-10 w-auto group-data-[collapsible=icon]:h-7 transition-transform duration-300 group-hover:scale-105" width={160} height={40} />
