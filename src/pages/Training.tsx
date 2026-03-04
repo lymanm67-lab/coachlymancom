@@ -606,7 +606,7 @@ const Training = () => {
       {/* Hero — editorial with motion */}
       <section className="relative py-28 md:py-36 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" />
+          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/60" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
         </div>

@@ -28,6 +28,8 @@ const PathwayBlock = ({
           className="absolute inset-0 w-full h-full object-cover"
           style={{ scale: imgScale }}
           loading="lazy"
+          width={1200}
+          height={800}
         />
         <div className={`absolute inset-0 ${reversed ? "bg-gradient-to-l" : "bg-gradient-to-r"} from-transparent to-dark-section/30 lg:bg-none`} />
       </div>

@@ -18,6 +18,8 @@ const BridgeStatement = () => {
             className="absolute inset-0 w-full h-full object-cover"
             style={{ scale: imgScale }}
             loading="lazy"
+            width={1200}
+            height={800}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-transparent to-background/20 hidden lg:block" />
           <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent lg:hidden" />
