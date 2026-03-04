@@ -97,6 +97,7 @@ const Hero = () => {
                 <Link key={btn.to} to={btn.to}>
                   <Button
                     size="lg"
+                    aria-label={btn.label}
                     className={`${btn.cls} font-semibold text-xs px-3 py-5 w-full shadow-lg`}
                   >
                     {btn.label}

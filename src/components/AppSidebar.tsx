@@ -30,9 +30,9 @@ const exploreNav = [
 
 /* ── Ecosystem: core brand pillars ── */
 const ecosystemNav = [
-  { title: "Focused Driven Coaching", url: "/focus-driven-coaching", icon: Target },
+  { title: "FD Coaching", url: "/focus-driven-coaching", icon: Target },
   { title: "Sacred Greeks", url: "/sacred-greeks", icon: BookOpen },
-  { title: "Focused Driven Compliance", url: "/focused-driven-compliance", icon: Shield },
+  { title: "FD Compliance", url: "/focused-driven-compliance", icon: Shield },
 ];
 
 /* ── Apps: embedded app pages ── */
