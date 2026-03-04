@@ -2,6 +2,36 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
+const ADMIN_CC_EMAIL = "Lymanm67@gmail.com";
+
+async function sendCcEmail(invoice: any, customerEmail: string, description: string) {
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  if (!resendKey) {
+    console.warn("[CC-EMAIL] RESEND_API_KEY not set, skipping CC email");
+    return;
+  }
+  try {
+    const amount = invoice.amount_due ? `$${(invoice.amount_due / 100).toFixed(2)}` : "N/A";
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: "Coach Lyman Invoicing <invoices@notify.coachlyman.com>",
+        to: [ADMIN_CC_EMAIL],
+        subject: `Invoice Sent: ${amount} to ${customerEmail}`,
+        html: `<h2>Invoice Sent</h2>
+<p><strong>To:</strong> ${customerEmail}</p>
+<p><strong>Amount:</strong> ${amount}</p>
+<p><strong>Description:</strong> ${description}</p>
+<p><strong>Status:</strong> ${invoice.status}</p>
+<p><a href="${invoice.hosted_invoice_url}">View Invoice</a></p>`,
+      }),
+    });
+  } catch (err) {
+    console.error("[CC-EMAIL] Failed to send CC email:", err);
+  }
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
@@ -107,6 +137,7 @@ serve(async (req) => {
           : subscription.latest_invoice.id;
         const finalizedInvoice = await stripe.invoices.finalizeInvoice(invoiceId);
         await stripe.invoices.sendInvoice(finalizedInvoice.id);
+        await sendCcEmail(finalizedInvoice, customer_email, description);
 
         return new Response(JSON.stringify({
           success: true,
@@ -149,6 +180,7 @@ serve(async (req) => {
 
     const finalizedInvoice = await stripe.invoices.finalizeInvoice(invoice.id);
     await stripe.invoices.sendInvoice(finalizedInvoice.id);
+    await sendCcEmail(finalizedInvoice, customer_email, description);
 
     return new Response(JSON.stringify({
       success: true,
