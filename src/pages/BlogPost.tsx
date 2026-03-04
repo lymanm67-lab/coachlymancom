@@ -263,7 +263,7 @@ const BlogPost = () => {
 
             {post.image_url && (
               <div className="aspect-video rounded-lg overflow-hidden mb-8">
-                <img src={post.image_url} alt={post.title} className="w-full h-full object-cover" loading="lazy" />
+                <img src={post.image_url} alt={post.title} className="w-full h-full object-cover" loading="lazy" width={1200} height={675} />
               </div>
             )}
 
@@ -376,6 +376,8 @@ const BlogPost = () => {
                               alt={rp.title}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               loading="lazy"
+                              width={400}
+                              height={225}
                             />
                           </div>
                         )}

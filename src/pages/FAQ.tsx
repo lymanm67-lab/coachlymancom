@@ -229,6 +229,8 @@ const FAQ = () => {
                       alt="Dr. Lyman A. Montgomery"
                       className="w-full h-auto object-cover"
                       loading="lazy"
+                      width={600}
+                      height={600}
                     />
                   </div>
                 </ScrollReveal>

@@ -127,7 +127,7 @@ const FreeGuide = () => {
             5 actionable steps to align your faith, sharpen your leadership, and build systems that protect your mission.
           </p>
           <div className="flex items-center justify-center gap-4 pt-4">
-            <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-16 h-16 rounded-full object-cover object-top border-2 border-accent/30" loading="lazy" />
+            <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-16 h-16 rounded-full object-cover object-top border-2 border-accent/30" loading="lazy" width={64} height={64} />
             <div className="text-left">
               <p className="font-bold">Dr. Lyman A. Montgomery</p>
               <p className="text-sm text-muted-foreground">Leadership Coach · Compliance Consultant · Author</p>

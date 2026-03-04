@@ -34,6 +34,8 @@ const BookAudience = () => (
                 alt="Dr. Lyman A. Montgomery, author"
                 className="w-full h-auto object-cover"
                 loading="lazy"
+                width={600}
+                height={600}
               />
             </div>
             <p className="text-center text-sm text-gray-400 mt-3 font-medium">
