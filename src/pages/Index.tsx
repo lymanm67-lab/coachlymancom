@@ -15,6 +15,7 @@ const BridgeStatement = lazy(() => import("@/components/BridgeStatement"));
 const About = lazy(() => import("@/components/About"));
 const Speaking = lazy(() => import("@/components/Speaking"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
+const ROICalculator = lazy(() => import("@/components/ROICalculator"));
 const ContactForm = lazy(() => import("@/components/ContactForm"));
 const LeadMagnet = lazy(() => import("@/components/LeadMagnet"));
 const CTA = lazy(() => import("@/components/CTA"));
@@ -133,6 +134,9 @@ const Index = () => {
         </LazySection>
         <LazySection minHeight="400px">
           <Testimonials />
+        </LazySection>
+        <LazySection minHeight="400px">
+          <ROICalculator />
         </LazySection>
         <LazySection minHeight="300px">
           <LeadMagnet />
