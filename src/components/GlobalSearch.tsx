@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "@/components/ui/command";
+import {
+  Home, BookOpen, Shield, Target, Mic, HelpCircle, ClipboardList,
+  PenLine, Newspaper, GraduationCap, CreditCard, Sparkles, Search,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+/** Static pages available to search */
+const staticPages = [
+  { title: "Home", path: "/", icon: Home, keywords: "landing main" },
+  { title: "Sacred Greeks", path: "/sacred-greeks", icon: BookOpen, keywords: "faith identity movement greek" },
+  { title: "Focused Driven Coaching", path: "/focus-driven-coaching", icon: Target, keywords: "business life coaching mentoring" },
+  { title: "Focused Driven Compliance", path: "/focused-driven-compliance", icon: Shield, keywords: "systems compliance HR operations" },
+  { title: "Books", path: "/books", icon: BookOpen, keywords: "author publications shattered masks sacred not sinful" },
+  { title: "Blog", path: "/blog", icon: PenLine, keywords: "articles posts writing" },
+  { title: "Podcast", path: "/podcast", icon: Mic, keywords: "listen episodes audio sacred greeks" },
+  { title: "Press & Media", path: "/press", icon: Newspaper, keywords: "news coverage interviews features" },
+  { title: "Training & Tools", path: "/training", icon: GraduationCap, keywords: "resources workshops courses accelerator" },
+  { title: "FAQs", path: "/faqs", icon: HelpCircle, keywords: "questions answers help" },
+  { title: "Quizzes", path: "/quizzes", icon: ClipboardList, keywords: "assessment test discover" },
+  { title: "Free Guide", path: "/free-guide", icon: Sparkles, keywords: "download lead magnet freebie" },
+  { title: "Pay Now", path: "/pay", icon: CreditCard, keywords: "payment invoice checkout" },
+  { title: "Sacred Not Sinful", path: "/sacred-not-sinful", icon: BookOpen, keywords: "book sexuality faith" },
+];
+
+interface BlogResult {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+}
+
+export function GlobalSearch() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [blogResults, setBlogResults] = useState<BlogResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const navigate = useNavigate();
+
+  // Ctrl/Cmd + K to open
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
+
+  // Debounced blog search
+  useEffect(() => {
+    if (!open) return;
+    if (query.length < 2) {
+      setBlogResults([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      const { data } = await supabase
+        .from("blog_posts")
+        .select("id, title, slug, excerpt")
+        .eq("status", "published")
+        .or(`title.ilike.%${query}%,excerpt.ilike.%${query}%,content.ilike.%${query}%`)
+        .limit(8);
+      setBlogResults(data ?? []);
+      setSearching(false);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query, open]);
+
+  const goTo = useCallback(
+    (path: string) => {
+      setOpen(false);
+      setQuery("");
+      navigate(path);
+    },
+    [navigate]
+  );
+
+  // Filter static pages by query
+  const filteredPages = query.length > 0
+    ? staticPages.filter(
+        (p) =>
+          p.title.toLowerCase().includes(query.toLowerCase()) ||
+          p.keywords.toLowerCase().includes(query.toLowerCase())
+      )
+    : staticPages;
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setOpen(true)}
+        className="gap-2 text-muted-foreground font-normal h-9 px-3"
+        aria-label="Open site search (Ctrl+K)"
+      >
+        <Search className="w-4 h-4" />
+        <span className="hidden sm:inline">Search…</span>
+        <kbd className="hidden md:inline-flex pointer-events-none h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+          ⌘K
+        </kbd>
+      </Button>
+
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <CommandInput
+          placeholder="Search pages, blog posts, resources…"
+          value={query}
+          onValueChange={setQuery}
+        />
+        <CommandList>
+          <CommandEmpty>
+            {searching ? "Searching…" : "No results found."}
+          </CommandEmpty>
+
+          <CommandGroup heading="Pages">
+            {filteredPages.map((page) => (
+              <CommandItem
+                key={page.path}
+                value={`${page.title} ${page.keywords}`}
+                onSelect={() => goTo(page.path)}
+              >
+                <page.icon className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                <span>{page.title}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+
+          {blogResults.length > 0 && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Blog Posts">
+                {blogResults.map((post) => (
+                  <CommandItem
+                    key={post.id}
+                    value={post.title}
+                    onSelect={() => goTo(`/blog/${post.slug}`)}
+                  >
+                    <PenLine className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="flex flex-col">
+                      <span>{post.title}</span>
+                      {post.excerpt && (
+                        <span className="text-xs text-muted-foreground line-clamp-1">
+                          {post.excerpt}
+                        </span>
+                      )}
+                    </div>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          )}
+        </CommandList>
+      </CommandDialog>
+    </>
+  );
+}

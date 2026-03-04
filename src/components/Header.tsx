@@ -5,6 +5,7 @@ import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight, Ar
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { GlobalSearch } from "@/components/GlobalSearch";
 import logo from "@/assets/coachlyman-logo.webp";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
@@ -102,8 +103,10 @@ const Header = () => {
           </div>
 
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <ThemeToggle className="hover:bg-accent/10" />
-            <SheetTrigger asChild>
+            <div className="flex items-center gap-1">
+              <GlobalSearch />
+              <ThemeToggle className="hover:bg-accent/10" />
+              <SheetTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
@@ -113,6 +116,7 @@ const Header = () => {
                 <Menu className="w-6 h-6" />
               </Button>
             </SheetTrigger>
+            </div>
             <SheetContent
               side="right"
               className="w-[320px] sm:w-[380px] p-0 bg-background/95 backdrop-blur-xl border-l border-border/50"
