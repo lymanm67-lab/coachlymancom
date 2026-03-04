@@ -54,7 +54,7 @@ const SacredGreeksCTA = () => (
     {/* Final CTA */}
     <section className="relative py-32 overflow-hidden">
       <div className="absolute inset-0">
-        <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" aria-hidden="true" />
+        <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" aria-hidden="true" width={1920} height={1080} />
         <div className="absolute inset-0 bg-foreground/85" />
       </div>
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/8 rounded-full blur-3xl" />

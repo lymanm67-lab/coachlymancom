@@ -136,7 +136,7 @@ const Books = () => {
         {/* Hero with background image */}
         <section className="relative py-24 md:py-32 overflow-hidden">
           <div className="absolute inset-0">
-            <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" />
+            <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
             <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/85 to-[hsl(26,65%,20%)]/75" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.2),transparent_60%)]" />
           </div>
@@ -175,6 +175,8 @@ const Books = () => {
                     alt="Sacred, Not Sinful book cover"
                     className="w-full h-auto"
                     loading="lazy"
+                    width={224}
+                    height={336}
                   />
                 </div>
               </div>
@@ -228,6 +230,8 @@ const Books = () => {
                             alt={`${book.title} book cover`}
                             className="w-full h-auto"
                             loading="lazy"
+                            width={128}
+                            height={192}
                           />
                         </div>
                       </div>

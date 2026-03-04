@@ -67,7 +67,7 @@ const FocusDrivenCoaching = () => {
       {/* Hero — editorial with parallax image */}
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={heroCoach} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" />
+          <img src={heroCoach} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/70" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/60" />
         </div>
@@ -153,6 +153,8 @@ const FocusDrivenCoaching = () => {
                       alt="Dr. Lyman A. Montgomery"
                       className="w-full h-auto object-cover"
                       loading="lazy"
+                      width={600}
+                      height={600}
                     />
                   </div>
                 </ScrollReveal>

@@ -50,6 +50,8 @@ const Speaking = () => {
           className="absolute inset-0 w-full h-full object-cover scale-110"
           style={{ y: bgY }}
           loading="lazy"
+          width={1920}
+          height={1080}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-muted/100 via-foreground/60 to-foreground/30" />
         <div className="absolute inset-0 flex items-center">

@@ -16,7 +16,7 @@ const CTA = () => {
   return (
     <section ref={ref} className="py-32 relative overflow-hidden" aria-label="Choose your pathway – call to action">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
-        <img src={heroBackground} alt="" className="w-full h-full object-cover scale-110" loading="lazy" aria-hidden="true" />
+        <img src={heroBackground} alt="" className="w-full h-full object-cover scale-110" loading="lazy" aria-hidden="true" width={1920} height={1080} />
       </motion.div>
       <div className="absolute inset-0 bg-foreground/85" />
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/8 rounded-full blur-3xl" />

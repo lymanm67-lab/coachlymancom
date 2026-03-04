@@ -12,7 +12,7 @@ const SacredGreeksSteps = () => (
     <div className="grid lg:grid-cols-2 min-h-[500px]">
       {/* Full-bleed image */}
       <div className="relative h-64 lg:h-auto">
-        <img src={pathwayIdentity} alt="Faith and Greek life integration" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <img src={pathwayIdentity} alt="Faith and Greek life integration" className="absolute inset-0 w-full h-full object-cover" loading="lazy" width={1200} height={800} />
         <div className="absolute inset-0 bg-gradient-to-r from-transparent to-background/20 hidden lg:block" />
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent lg:hidden" />
       </div>

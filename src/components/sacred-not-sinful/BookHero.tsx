@@ -16,6 +16,8 @@ const BookHero = () => (
             alt="Sacred Not Sinful Book Cover"
             className="relative rounded-2xl shadow-2xl w-full max-w-md mx-auto transform group-hover:scale-105 transition-transform duration-500"
             loading="lazy"
+            width={400}
+            height={600}
           />
         </div>
         

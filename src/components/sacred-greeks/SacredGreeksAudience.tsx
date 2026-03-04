@@ -57,6 +57,8 @@ const SacredGreeksAudience = () => (
           className="absolute inset-0 w-full h-full object-cover"
           style={{ objectPosition: "70% top" }}
           loading="lazy"
+          width={1200}
+          height={1600}
         />
         <div className="absolute inset-0 bg-gradient-to-l from-transparent to-background/20 hidden lg:block" />
         <div className="absolute inset-0 bg-gradient-to-t from-[hsl(220,60%,25%)]/80 to-transparent" />
