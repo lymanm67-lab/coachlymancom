@@ -13,5 +13,6 @@ Disallow: /tts-demo
 Disallow: /quizzes
 Disallow: /plans-streaks
 Disallow: /media-gallery
+Disallow: /team
 
 Sitemap: https://www.coachlyman.com/sitemap.xml
