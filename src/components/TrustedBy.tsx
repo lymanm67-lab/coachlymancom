@@ -10,6 +10,7 @@ const trustedOrgs = [
   "Medium",
   "Pipelineology",
   "BBB",
+  "Prism Budget",
 ];
 
 const TrustedBy = () => {
