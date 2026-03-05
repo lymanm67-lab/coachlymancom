@@ -158,21 +158,19 @@ serve(async (req) => {
       // Not JSON, use as-is
     }
 
-    // Get podcast episodes from our existing edge function
+    // Fetch published blog post slugs from database
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, serviceKey);
 
-    const epRes = await fetch(
-      `${supabaseUrl}/functions/v1/fetch-podcast-episodes?limit=30`,
-      { headers: { Authorization: `Bearer ${anonKey}` } }
+    const { data: posts } = await supabase
+      .from("blog_posts")
+      .select("slug")
+      .eq("status", "published");
+
+    const blogUrls = (posts || []).map(
+      (p: { slug: string }) => `https://www.coachlyman.com/blog/${p.slug}`
     );
-
-    if (!epRes.ok) {
-      throw new Error(`Failed to fetch episodes: ${epRes.status}`);
-    }
-
-    const epData = await epRes.json();
-    const episodes = epData.episodes || [];
 
     // Only ping URLs on www.coachlyman.com (we have verified ownership)
     const sitePages = [
@@ -192,9 +190,8 @@ serve(async (req) => {
       "https://www.coachlyman.com/terms-of-service",
       "https://www.coachlyman.com/roi-calculator",
     ];
-    const urlsToPing = [
-      ...sitePages,
-    ];
+
+    const urlsToPing = [...sitePages, ...blogUrls];
 
     console.log(`Pinging ${urlsToPing.length} URLs to Google Indexing API`);
 
