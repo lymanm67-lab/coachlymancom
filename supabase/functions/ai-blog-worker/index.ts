@@ -1,6 +1,44 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const HOST = "www.coachlyman.com";
+
+async function pingSearchEngines(slug: string) {
+  const blogUrl = `https://${HOST}/blog/${slug}`;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+  // Ping Google Indexing API
+  try {
+    const googleRes = await fetch(`${supabaseUrl}/functions/v1/google-indexing-ping`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify({ urls: [blogUrl] }),
+    });
+    console.log(`Google ping for ${blogUrl}: ${googleRes.status}`);
+  } catch (e) {
+    console.error("Google ping failed:", e);
+  }
+
+  // Ping Bing/Yandex via IndexNow
+  try {
+    const bingRes = await fetch(`${supabaseUrl}/functions/v1/bing-indexnow`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify({ urls: [blogUrl] }),
+    });
+    console.log(`Bing IndexNow ping for ${blogUrl}: ${bingRes.status}`);
+  } catch (e) {
+    console.error("Bing IndexNow ping failed:", e);
+  }
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
@@ -211,6 +249,11 @@ Return your response in this exact JSON format (no markdown code blocks):
         completed_at: new Date().toISOString(),
       })
       .eq("id", taskId);
+
+    // Ping search engines for the new post
+    if (autoPublish && post.slug) {
+      await pingSearchEngines(post.slug);
+    }
 
     return post;
   } catch (error) {
