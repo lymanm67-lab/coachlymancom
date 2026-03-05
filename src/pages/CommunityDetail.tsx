@@ -1,0 +1,311 @@
+import { useEffect, useState, useCallback } from "react";
+import { useNavigate, useParams, Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import Header from "@/components/Header";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Heart, MessageCircle, Pin, Send, Loader2, ThumbsUp } from "lucide-react";
+import { motion } from "framer-motion";
+import { formatDistanceToNow } from "date-fns";
+
+const CommunityDetail = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [community, setCommunity] = useState<any>(null);
+  const [posts, setPosts] = useState<any[]>([]);
+  const [isMember, setIsMember] = useState(false);
+  const [userId, setUserId] = useState("");
+  const [newPost, setNewPost] = useState("");
+  const [posting, setPosting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
+  const [showComments, setShowComments] = useState<Record<string, boolean>>({});
+  const [comments, setComments] = useState<Record<string, any[]>>({});
+
+  const loadPosts = useCallback(async (communityId: string) => {
+    const { data } = await supabase
+      .from("community_posts")
+      .select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)")
+      .eq("community_id", communityId)
+      .order("is_pinned", { ascending: false })
+      .order("created_at", { ascending: false });
+    setPosts(data || []);
+  }, []);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { navigate("/login"); return; }
+      setUserId(user.id);
+
+      const { data: comm } = await supabase.from("communities").select("*").eq("slug", slug).single();
+      if (!comm) { navigate("/network/communities"); return; }
+      setCommunity(comm);
+
+      const { data: membership } = await supabase
+        .from("community_members")
+        .select("id")
+        .eq("community_id", comm.id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      setIsMember(!!membership);
+
+      if (membership) {
+        await loadPosts(comm.id);
+      }
+      setLoading(false);
+    };
+    load();
+  }, [slug, navigate, loadPosts]);
+
+  const handleJoin = async () => {
+    if (!community) return;
+    const { error } = await supabase.from("community_members").insert({ community_id: community.id, user_id: userId });
+    if (error) {
+      toast({ title: "Failed to join", description: error.message, variant: "destructive" });
+      return;
+    }
+    setIsMember(true);
+    await loadPosts(community.id);
+    toast({ title: "Welcome to the community!" });
+  };
+
+  const handlePost = async () => {
+    if (!newPost.trim() || !community) return;
+    setPosting(true);
+    const { error } = await supabase.from("community_posts").insert({
+      community_id: community.id,
+      author_id: userId,
+      content: newPost.trim(),
+    });
+    if (error) {
+      toast({ title: "Failed to post", description: error.message, variant: "destructive" });
+    } else {
+      setNewPost("");
+      await loadPosts(community.id);
+    }
+    setPosting(false);
+  };
+
+  const handleReaction = async (postId: string) => {
+    const { error } = await supabase.from("post_reactions").upsert(
+      { post_id: postId, user_id: userId, reaction_type: "👍" },
+      { onConflict: "post_id,user_id,reaction_type" }
+    );
+    if (error && error.code === "23505") {
+      await supabase.from("post_reactions").delete()
+        .eq("post_id", postId).eq("user_id", userId).eq("reaction_type", "👍");
+    }
+  };
+
+  const toggleComments = async (postId: string) => {
+    setShowComments(prev => ({ ...prev, [postId]: !prev[postId] }));
+    if (!comments[postId]) {
+      const { data } = await supabase
+        .from("post_comments")
+        .select("*, profiles!post_comments_author_id_fkey(display_name, avatar_url)")
+        .eq("post_id", postId)
+        .order("created_at");
+      setComments(prev => ({ ...prev, [postId]: data || [] }));
+    }
+  };
+
+  const handleComment = async (postId: string) => {
+    const text = commentInputs[postId]?.trim();
+    if (!text) return;
+    const { data, error } = await supabase
+      .from("post_comments")
+      .insert({ post_id: postId, author_id: userId, content: text })
+      .select("*, profiles!post_comments_author_id_fkey(display_name, avatar_url)")
+      .single();
+    if (error) {
+      toast({ title: "Failed", description: error.message, variant: "destructive" });
+      return;
+    }
+    setComments(prev => ({ ...prev, [postId]: [...(prev[postId] || []), data] }));
+    setCommentInputs(prev => ({ ...prev, [postId]: "" }));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="pt-24 flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!community) return null;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{community.name} | Lyman Leadership Network</title>
+      </Helmet>
+      <Header />
+
+      <main className="pt-20 pb-16">
+        {/* Community Header */}
+        <section className="border-b border-border/30" style={{ backgroundColor: `${community.color}08` }}>
+          <div className="container mx-auto px-4 py-6">
+            <Link to="/network/communities" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
+              <ArrowLeft className="w-3.5 h-3.5" /> Communities
+            </Link>
+            <h1 className="text-2xl md:text-3xl font-heading font-bold" style={{ color: community.color }}>
+              {community.name}
+            </h1>
+            <p className="text-muted-foreground mt-1">{community.description}</p>
+          </div>
+        </section>
+
+        <div className="container mx-auto px-4 py-6 max-w-3xl">
+          {!isMember ? (
+            <Card className="text-center py-12">
+              <CardContent>
+                <p className="text-lg font-heading mb-4">Join this community to see discussions and participate.</p>
+                <Button onClick={handleJoin} size="lg">Join {community.name}</Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              {/* New Post */}
+              <Card className="mb-6">
+                <CardContent className="py-4 space-y-3">
+                  <Textarea
+                    value={newPost}
+                    onChange={e => setNewPost(e.target.value)}
+                    placeholder="Share something with the community..."
+                    className="min-h-[80px]"
+                    maxLength={2000}
+                  />
+                  <div className="flex justify-end">
+                    <Button onClick={handlePost} disabled={posting || !newPost.trim()} size="sm" className="gap-2">
+                      {posting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                      Post
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Posts Feed */}
+              {posts.length === 0 ? (
+                <Card>
+                  <CardContent className="py-12 text-center text-muted-foreground">
+                    <p>No posts yet. Be the first to start a discussion!</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {posts.map((post, i) => (
+                    <motion.div
+                      key={post.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                    >
+                      <Card className="border-border/50">
+                        <CardContent className="py-4">
+                          {post.is_pinned && (
+                            <Badge variant="secondary" className="mb-2 text-[10px] gap-1">
+                              <Pin className="w-2.5 h-2.5" /> Pinned
+                            </Badge>
+                          )}
+                          <div className="flex items-start gap-3">
+                            <Avatar className="w-9 h-9 shrink-0">
+                              <AvatarImage src={post.profiles?.avatar_url} />
+                              <AvatarFallback className="text-xs bg-muted">
+                                {(post.profiles?.display_name || "U").charAt(0)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-semibold text-foreground">
+                                  {post.profiles?.display_name || "Member"}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                                </span>
+                              </div>
+                              <p className="text-sm text-foreground/90 mt-1 whitespace-pre-wrap">{post.content}</p>
+
+                              {/* Actions */}
+                              <div className="flex items-center gap-3 mt-3">
+                                <button
+                                  onClick={() => handleReaction(post.id)}
+                                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-accent transition-colors"
+                                >
+                                  <ThumbsUp className="w-3.5 h-3.5" /> Like
+                                </button>
+                                <button
+                                  onClick={() => toggleComments(post.id)}
+                                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-accent transition-colors"
+                                >
+                                  <MessageCircle className="w-3.5 h-3.5" />
+                                  {showComments[post.id] ? "Hide" : "Comment"}
+                                </button>
+                              </div>
+
+                              {/* Comments */}
+                              {showComments[post.id] && (
+                                <div className="mt-3 pl-2 border-l-2 border-border/50 space-y-3">
+                                  {(comments[post.id] || []).map(comment => (
+                                    <div key={comment.id} className="flex items-start gap-2">
+                                      <Avatar className="w-6 h-6 shrink-0">
+                                        <AvatarImage src={comment.profiles?.avatar_url} />
+                                        <AvatarFallback className="text-[10px] bg-muted">
+                                          {(comment.profiles?.display_name || "U").charAt(0)}
+                                        </AvatarFallback>
+                                      </Avatar>
+                                      <div>
+                                        <span className="text-xs font-semibold text-foreground">
+                                          {comment.profiles?.display_name}
+                                        </span>
+                                        <p className="text-xs text-foreground/80">{comment.content}</p>
+                                      </div>
+                                    </div>
+                                  ))}
+                                  <div className="flex gap-2">
+                                    <input
+                                      value={commentInputs[post.id] || ""}
+                                      onChange={e => setCommentInputs(prev => ({ ...prev, [post.id]: e.target.value }))}
+                                      placeholder="Write a comment..."
+                                      className="flex-1 text-xs bg-muted/50 border border-border/50 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-accent"
+                                      maxLength={500}
+                                      onKeyDown={e => e.key === "Enter" && handleComment(post.id)}
+                                    />
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => handleComment(post.id)}
+                                      className="h-7 px-2"
+                                    >
+                                      <Send className="w-3 h-3" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default CommunityDetail;

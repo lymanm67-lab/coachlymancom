@@ -1,0 +1,247 @@
+import { useEffect, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import Header from "@/components/Header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle } from "lucide-react";
+import { motion } from "framer-motion";
+
+const iconMap: Record<string, any> = {
+  "book-open": BookOpen,
+  shield: Target,
+  heart: Heart,
+  target: Target,
+  users: Users,
+};
+
+const NetworkDashboard = () => {
+  const navigate = useNavigate();
+  const [profile, setProfile] = useState<any>(null);
+  const [communities, setCommunities] = useState<any[]>([]);
+  const [joinedIds, setJoinedIds] = useState<string[]>([]);
+  const [recentPosts, setRecentPosts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { navigate("/login"); return; }
+
+      const [profileRes, commRes, memberRes, postsRes] = await Promise.all([
+        supabase.from("profiles").select("*").eq("user_id", user.id).single(),
+        supabase.from("communities").select("*"),
+        supabase.from("community_members").select("community_id").eq("user_id", user.id),
+        supabase.from("community_posts").select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)").order("created_at", { ascending: false }).limit(5),
+      ]);
+
+      setProfile(profileRes.data);
+      setCommunities(commRes.data || []);
+      setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
+      setRecentPosts(postsRes.data || []);
+      setLoading(false);
+    };
+    load();
+  }, [navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="pt-24 flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Dashboard | Lyman Leadership Network</title>
+        <meta name="description" content="Your Lyman Leadership Network dashboard — connect, learn, and grow with a community of mission-driven leaders." />
+      </Helmet>
+      <Header />
+
+      <main className="pt-20 pb-16">
+        {/* Welcome Banner */}
+        <section className="bg-gradient-to-r from-accent/10 via-primary/5 to-accent/10 border-b border-border/30">
+          <div className="container mx-auto px-4 py-8 md:py-12">
+            <div className="flex items-center gap-4 md:gap-6">
+              <Link to="/network/profile">
+                <Avatar className="w-16 h-16 md:w-20 md:h-20 border-2 border-accent/30 cursor-pointer hover:border-accent transition-colors">
+                  <AvatarImage src={profile?.avatar_url} />
+                  <AvatarFallback className="bg-accent/20 text-accent text-xl font-heading">
+                    {(profile?.display_name || "U").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              </Link>
+              <div className="flex-1">
+                <h1 className="text-2xl md:text-3xl font-heading font-bold text-foreground">
+                  Welcome back, {profile?.display_name || "Leader"}
+                </h1>
+                <p className="text-muted-foreground mt-1 text-sm md:text-base">
+                  "Clarity for your calling. Systems for your mission." — Coach Lyman
+                </p>
+              </div>
+              <Link to="/network/profile" className="hidden md:block">
+                <Button variant="outline" size="sm" className="gap-2">
+                  <UserCircle className="w-4 h-4" />
+                  Edit Profile
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <div className="container mx-auto px-4 py-8 space-y-8">
+          {/* Quick Actions */}
+          {!profile?.bio && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <Card className="border-accent/30 bg-accent/5">
+                <CardContent className="py-4 flex items-center gap-4">
+                  <Sparkles className="w-5 h-5 text-accent shrink-0" />
+                  <p className="text-sm text-foreground flex-1">Complete your profile to connect with other leaders in the network.</p>
+                  <Link to="/network/profile">
+                    <Button size="sm" variant="default">Complete Profile</Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {/* Communities */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-heading font-bold text-foreground">Communities</h2>
+              <Link to="/network/communities">
+                <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
+                  View all <ArrowRight className="w-3.5 h-3.5" />
+                </Button>
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {communities.map((c, i) => {
+                const Icon = iconMap[c.icon] || Users;
+                const isJoined = joinedIds.includes(c.id);
+                return (
+                  <motion.div
+                    key={c.id}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.08 }}
+                  >
+                    <Link to={`/network/communities/${c.slug}`}>
+                      <Card className="h-full hover:shadow-md transition-shadow cursor-pointer group border-border/50">
+                        <CardHeader className="pb-2">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className="w-10 h-10 rounded-lg flex items-center justify-center"
+                              style={{ backgroundColor: `${c.color}20`, color: c.color }}
+                            >
+                              <Icon className="w-5 h-5" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <CardTitle className="text-sm font-heading leading-tight group-hover:text-accent transition-colors">
+                                {c.name}
+                              </CardTitle>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="pt-0">
+                          <p className="text-xs text-muted-foreground line-clamp-2">{c.description}</p>
+                          {isJoined && (
+                            <Badge variant="secondary" className="mt-2 text-[10px]">Joined</Badge>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Recent Activity */}
+          <section>
+            <h2 className="text-xl font-heading font-bold text-foreground mb-4">Recent Activity</h2>
+            {recentPosts.length === 0 ? (
+              <Card>
+                <CardContent className="py-8 text-center text-muted-foreground">
+                  <p>No activity yet. Join a community to see discussions here.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                {recentPosts.map((post) => (
+                  <Card key={post.id} className="hover:shadow-sm transition-shadow">
+                    <CardContent className="py-4 flex items-start gap-3">
+                      <Avatar className="w-8 h-8 shrink-0">
+                        <AvatarImage src={post.profiles?.avatar_url} />
+                        <AvatarFallback className="text-xs bg-muted">
+                          {(post.profiles?.display_name || "U").charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground">
+                          {post.profiles?.display_name || "Member"}
+                        </p>
+                        <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{post.content}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Upcoming from Coach Lyman */}
+          <section>
+            <h2 className="text-xl font-heading font-bold text-foreground mb-4">From Coach Lyman</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="border-border/50">
+                <CardContent className="py-5 flex items-center gap-3">
+                  <Calendar className="w-5 h-5 text-accent shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">Book a Clarity Call</p>
+                    <p className="text-xs text-muted-foreground">1-on-1 with Coach Lyman</p>
+                  </div>
+                  <a href="https://calendly.com/coachlyman/30min" target="_blank" rel="noopener noreferrer" className="ml-auto">
+                    <Button size="sm" variant="outline">Book</Button>
+                  </a>
+                </CardContent>
+              </Card>
+              <Link to="/blog">
+                <Card className="border-border/50 hover:shadow-sm transition-shadow cursor-pointer h-full">
+                  <CardContent className="py-5 flex items-center gap-3 h-full">
+                    <BookOpen className="w-5 h-5 text-accent shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Latest Articles</p>
+                      <p className="text-xs text-muted-foreground">Leadership insights & strategies</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link to="/training">
+                <Card className="border-border/50 hover:shadow-sm transition-shadow cursor-pointer h-full">
+                  <CardContent className="py-5 flex items-center gap-3 h-full">
+                    <Target className="w-5 h-5 text-accent shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Training & Tools</p>
+                      <p className="text-xs text-muted-foreground">Frameworks, courses & resources</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default NetworkDashboard;

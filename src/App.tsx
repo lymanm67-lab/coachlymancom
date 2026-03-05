@@ -58,6 +58,10 @@ const ExampleArticles = lazy(() => import("./pages/ExampleArticles"));
 const SEODashboard = lazy(() => import("./pages/SEODashboard"));
 const PodcastPromo = lazy(() => import("./pages/PodcastPromo"));
 const ROICalculatorPage = lazy(() => import("./pages/ROICalculator"));
+const NetworkDashboard = lazy(() => import("./pages/NetworkDashboard"));
+const NetworkProfile = lazy(() => import("./pages/NetworkProfile"));
+const NetworkCommunities = lazy(() => import("./pages/NetworkCommunities"));
+const CommunityDetail = lazy(() => import("./pages/CommunityDetail"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -115,6 +119,10 @@ const AnimatedRoutes = () => {
           <Route path="/seo-dashboard" element={<PageTransition><SEODashboard /></PageTransition>} />
           <Route path="/podcast" element={<PageTransition><PodcastPromo /></PageTransition>} />
           <Route path="/roi-calculator" element={<PageTransition><ROICalculatorPage /></PageTransition>} />
+          <Route path="/network" element={<PageTransition><NetworkDashboard /></PageTransition>} />
+          <Route path="/network/profile" element={<PageTransition><NetworkProfile /></PageTransition>} />
+          <Route path="/network/communities" element={<PageTransition><NetworkCommunities /></PageTransition>} />
+          <Route path="/network/communities/:slug" element={<PageTransition><CommunityDetail /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />

@@ -43,6 +43,13 @@ const appsNav = [
   { title: "Prism Budget App", url: "/prism-budget", icon: Target },
 ];
 
+/* ── Network: member platform ── */
+const networkNav = [
+  { title: "Dashboard", url: "/network", icon: Home },
+  { title: "My Profile", url: "/network/profile", icon: Users },
+  { title: "Communities", url: "/network/communities", icon: Users },
+];
+
 /* ── Quick Links: utilities ── */
 const quickLinksNav = [
   { title: "Quizzes", url: "/quizzes", icon: ClipboardList },
@@ -173,6 +180,16 @@ export function AppSidebar() {
           <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Apps</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="opacity-50" />
+
+        {/* Leadership Network */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Leadership Network</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{networkNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 

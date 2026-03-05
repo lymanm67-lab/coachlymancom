@@ -84,8 +84,16 @@ const Login = () => {
       localStorage.removeItem("remembered_email");
     }
 
+    // Check if user is admin — if so go to admin, otherwise go to network dashboard
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", (await supabase.auth.getUser()).data.user?.id ?? "")
+      .eq("role", "admin")
+      .maybeSingle();
+
     toast({ title: "Signed in successfully" });
-    navigate("/admin", { replace: true });
+    navigate(roleData ? "/admin" : "/network", { replace: true });
   };
 
   if (isForgot) {
@@ -133,12 +141,12 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       {isMobile && <Header />}
       <Helmet>
-        <title>Admin Login | Coach Lyman</title>
+        <title>Sign In | Lyman Leadership Network</title>
       </Helmet>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">{isSignUp ? "Create Account" : "Admin Login"}</CardTitle>
-          <CardDescription>{isSignUp ? "Sign up for a new account" : "Sign in to access the admin dashboard"}</CardDescription>
+          <CardTitle className="text-2xl font-heading">{isSignUp ? "Join the Network" : "Sign In"}</CardTitle>
+          <CardDescription>{isSignUp ? "Create your Lyman Leadership Network account" : "Access the Lyman Leadership Network"}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
