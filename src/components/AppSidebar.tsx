@@ -50,6 +50,7 @@ const networkNav = [
   { title: "Communities", url: "/network/communities", icon: Users },
   { title: "Learning Center", url: "/network/courses", icon: BookOpen },
   { title: "Events", url: "/network/events", icon: Calendar },
+  { title: "Membership", url: "/network/membership", icon: CreditCard },
 ];
 
 /* ── Quick Links: utilities ── */
