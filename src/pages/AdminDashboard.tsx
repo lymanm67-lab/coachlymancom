@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -148,8 +149,8 @@ const AdminDashboard = () => {
           <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>
         ) : (
           <>
-            {/* Stats */}
-            <div className="grid grid-cols-3 gap-4 mb-8">
+            {/* Quick Access */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               <Card>
                 <CardContent className="pt-6 text-center">
                   <p className="text-3xl font-bold">{stats.totalRuns}</p>
@@ -166,6 +167,22 @@ const AdminDashboard = () => {
                 <CardContent className="pt-6 text-center">
                   <p className="text-3xl font-bold text-destructive">{stats.escalationCount}</p>
                   <p className="text-sm text-muted-foreground">Open Escalations</p>
+                </CardContent>
+              </Card>
+              <Card className="border-accent/30">
+                <CardContent className="pt-6 space-y-3">
+                  <Link to="/admin/courses">
+                    <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                      <span className="flex items-center gap-2"><GraduationCap className="w-4 h-4" /> Courses</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Button>
+                  </Link>
+                  <Link to="/admin/events">
+                    <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                      <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> Events</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Button>
+                  </Link>
                 </CardContent>
               </Card>
             </div>
