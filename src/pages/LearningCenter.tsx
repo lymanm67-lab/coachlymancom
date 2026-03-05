@@ -22,6 +22,7 @@ interface Course {
   category: string;
   tier: string;
   sort_order: number;
+  pathway: string;
 }
 
 interface ModuleCount {
@@ -37,12 +38,18 @@ const LearningCenter = () => {
   const [moduleCounts, setModuleCounts] = useState<Record<string, ModuleCount>>({});
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
+  const [userPathway, setUserPathway] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
+
+      const { data: profileData } = await supabase
+        .from("profiles").select("primary_pathway").eq("user_id", user.id).single();
+      setUserPathway(profileData?.primary_pathway || null);
 
       const { data: coursesData } = await supabase
         .from("courses")
@@ -133,6 +140,23 @@ const LearningCenter = () => {
             </motion.div>
           )}
 
+          {/* Pathway filter */}
+          {userPathway && (
+            <div className="flex items-center gap-2 mb-6">
+              {!showAll ? (
+                <>
+                  <Badge variant="outline" className="text-accent border-accent/30 capitalize">Showing: {userPathway.replace("-", " ")} pathway</Badge>
+                  <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>Explore All</Button>
+                </>
+              ) : (
+                <>
+                  <Badge variant="outline">All courses</Badge>
+                  <Button variant="ghost" size="sm" onClick={() => setShowAll(false)}>Show recommended</Button>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Course grid */}
           {courses.length === 0 ? (
             <div className="text-center py-20 text-muted-foreground">
@@ -142,7 +166,15 @@ const LearningCenter = () => {
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {courses.map((course, i) => {
+              {courses
+                .filter(c => showAll || !userPathway || c.pathway === userPathway || c.pathway === "general")
+                .sort((a, b) => {
+                  if (!userPathway) return 0;
+                  const aMatch = a.pathway === userPathway ? 0 : a.pathway === "general" ? 1 : 2;
+                  const bMatch = b.pathway === userPathway ? 0 : b.pathway === "general" ? 1 : 2;
+                  return aMatch - bMatch;
+                })
+                .map((course, i) => {
                 const counts = moduleCounts[course.id];
                 const pct = counts && counts.total > 0 ? Math.round((counts.completed / counts.total) * 100) : 0;
                 const locked = !canAccess(course.tier);

@@ -41,12 +41,18 @@ const Events = () => {
   const [regCounts, setRegCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
+  const [userPathway, setUserPathway] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
+
+      const { data: profileData } = await supabase
+        .from("profiles").select("primary_pathway").eq("user_id", user.id).single();
+      setUserPathway(profileData?.primary_pathway || null);
 
       const { data: eventsData } = await supabase
         .from("events")
@@ -147,7 +153,24 @@ const Events = () => {
             </p>
           </motion.div>
 
-          {events.length === 0 ? (
+          {/* Pathway filter */}
+          {userPathway && (
+            <div className="flex items-center gap-2 mb-6">
+              {!showAll ? (
+                <>
+                  <Badge variant="outline" className="text-accent border-accent/30 capitalize">Showing: {userPathway.replace("-", " ")} pathway</Badge>
+                  <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>Explore All</Button>
+                </>
+              ) : (
+                <>
+                  <Badge variant="outline">All events</Badge>
+                  <Button variant="ghost" size="sm" onClick={() => setShowAll(false)}>Show recommended</Button>
+                </>
+              )}
+            </div>
+          )}
+
+          {events.filter(e => showAll || !userPathway || e.tier === "free" && e.location_type || true).length === 0 ? (
             <div className="text-center py-20 text-muted-foreground">
               <Calendar className="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p className="text-lg">No upcoming events</p>
@@ -155,7 +178,9 @@ const Events = () => {
             </div>
           ) : (
             <div className="space-y-6">
-              {events.map((evt, i) => {
+              {events
+                .filter((e: any) => showAll || !userPathway || e.pathway === userPathway || e.pathway === "general")
+                .map((evt, i) => {
                 const locked = !canAccess(evt.tier);
                 const registered = registeredIds.has(evt.id);
                 const isFull = evt.capacity ? (regCounts[evt.id] || 0) >= evt.capacity : false;

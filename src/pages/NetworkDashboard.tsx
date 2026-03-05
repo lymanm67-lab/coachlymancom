@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
+import OnboardingSurvey from "@/components/OnboardingSurvey";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,6 +19,12 @@ const iconMap: Record<string, any> = {
   users: Users,
 };
 
+const PATHWAY_LABELS: Record<string, string> = {
+  coaching: "Coaching & Leadership",
+  "sacred-greeks": "Sacred Greeks",
+  compliance: "HR & Compliance",
+};
+
 const NetworkDashboard = () => {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<any>(null);
@@ -25,11 +32,14 @@ const NetworkDashboard = () => {
   const [joinedIds, setJoinedIds] = useState<string[]>([]);
   const [recentPosts, setRecentPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [userId, setUserId] = useState<string>("");
 
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/login"); return; }
+      setUserId(user.id);
 
       const [profileRes, commRes, memberRes, postsRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", user.id).single(),
@@ -38,7 +48,14 @@ const NetworkDashboard = () => {
         supabase.from("community_posts").select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)").order("created_at", { ascending: false }).limit(5),
       ]);
 
-      setProfile(profileRes.data);
+      const prof = profileRes.data;
+      setProfile(prof);
+
+      // Show onboarding if no pathway set
+      if (prof && !prof.primary_pathway) {
+        setShowOnboarding(true);
+      }
+
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
       setRecentPosts(postsRes.data || []);
@@ -46,6 +63,20 @@ const NetworkDashboard = () => {
     };
     load();
   }, [navigate]);
+
+  const handleOnboardingComplete = (pathway: string) => {
+    setShowOnboarding(false);
+    setProfile((prev: any) => ({ ...prev, primary_pathway: pathway }));
+  };
+
+  // Sort communities: pathway-matched first, then general, then others
+  const sortedCommunities = [...communities].sort((a, b) => {
+    const pw = profile?.primary_pathway;
+    if (!pw) return 0;
+    const aMatch = a.pathway === pw || a.pathway === "general" ? 0 : 1;
+    const bMatch = b.pathway === pw || b.pathway === "general" ? 0 : 1;
+    return aMatch - bMatch;
+  });
 
   if (loading) {
     return (
@@ -65,6 +96,9 @@ const NetworkDashboard = () => {
         <meta name="description" content="Your Coach Lyman Leadership Network dashboard — connect, learn, and grow with a community of mission-driven leaders." />
       </Helmet>
       <Header />
+
+      {/* Onboarding survey modal */}
+      <OnboardingSurvey open={showOnboarding} userId={userId} onComplete={handleOnboardingComplete} />
 
       <main className="pt-20 pb-16">
         {/* Welcome Banner */}
@@ -86,6 +120,11 @@ const NetworkDashboard = () => {
                 <p className="text-muted-foreground mt-1 text-sm md:text-base">
                   "Clarity for your calling. Systems for your mission." — Coach Lyman
                 </p>
+                {profile?.primary_pathway && (
+                  <Badge variant="outline" className="mt-2 text-accent border-accent/30">
+                    {PATHWAY_LABELS[profile.primary_pathway] || profile.primary_pathway} Pathway
+                  </Badge>
+                )}
               </div>
               <Link to="/network/profile" className="hidden md:block">
                 <Button variant="outline" size="sm" className="gap-2">
@@ -98,7 +137,7 @@ const NetworkDashboard = () => {
         </section>
 
         <div className="container mx-auto px-4 py-8 space-y-8">
-          {/* Quick Actions */}
+          {/* Complete profile prompt */}
           {!profile?.bio && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
               <Card className="border-accent/30 bg-accent/5">
@@ -113,10 +152,12 @@ const NetworkDashboard = () => {
             </motion.div>
           )}
 
-          {/* Communities */}
+          {/* Recommended Communities */}
           <section>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-heading font-bold text-foreground">Communities</h2>
+              <h2 className="text-xl font-heading font-bold text-foreground">
+                {profile?.primary_pathway ? "Recommended for You" : "Communities"}
+              </h2>
               <Link to="/network/communities">
                 <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
                   View all <ArrowRight className="w-3.5 h-3.5" />
@@ -124,24 +165,18 @@ const NetworkDashboard = () => {
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {communities.map((c, i) => {
+              {sortedCommunities.map((c, i) => {
                 const Icon = iconMap[c.icon] || Users;
                 const isJoined = joinedIds.includes(c.id);
+                const isRecommended = profile?.primary_pathway && (c.pathway === profile.primary_pathway || c.pathway === "general");
                 return (
-                  <motion.div
-                    key={c.id}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 }}
-                  >
+                  <motion.div key={c.id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
                     <Link to={`/network/communities/${c.slug}`}>
-                      <Card className="h-full hover:shadow-md transition-shadow cursor-pointer group border-border/50">
+                      <Card className={`h-full hover:shadow-md transition-shadow cursor-pointer group ${isRecommended ? "border-accent/30" : "border-border/50"}`}>
                         <CardHeader className="pb-2">
                           <div className="flex items-center gap-3">
-                            <div
-                              className="w-10 h-10 rounded-lg flex items-center justify-center"
-                              style={{ backgroundColor: `${c.color}20`, color: c.color }}
-                            >
+                            <div className="w-10 h-10 rounded-lg flex items-center justify-center"
+                              style={{ backgroundColor: `${c.color}20`, color: c.color }}>
                               <Icon className="w-5 h-5" />
                             </div>
                             <div className="flex-1 min-w-0">
@@ -153,9 +188,10 @@ const NetworkDashboard = () => {
                         </CardHeader>
                         <CardContent className="pt-0">
                           <p className="text-xs text-muted-foreground line-clamp-2">{c.description}</p>
-                          {isJoined && (
-                            <Badge variant="secondary" className="mt-2 text-[10px]">Joined</Badge>
-                          )}
+                          <div className="flex gap-1 mt-2">
+                            {isJoined && <Badge variant="secondary" className="text-[10px]">Joined</Badge>}
+                            {isRecommended && <Badge variant="outline" className="text-[10px] border-accent/30 text-accent">Recommended</Badge>}
+                          </div>
                         </CardContent>
                       </Card>
                     </Link>
@@ -186,9 +222,7 @@ const NetworkDashboard = () => {
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground">
-                          {post.profiles?.display_name || "Member"}
-                        </p>
+                        <p className="text-sm font-medium text-foreground">{post.profiles?.display_name || "Member"}</p>
                         <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{post.content}</p>
                       </div>
                     </CardContent>
@@ -198,7 +232,7 @@ const NetworkDashboard = () => {
             )}
           </section>
 
-          {/* Upcoming from Coach Lyman */}
+          {/* Quick Links */}
           <section>
             <h2 className="text-xl font-heading font-bold text-foreground mb-4">From Coach Lyman</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
