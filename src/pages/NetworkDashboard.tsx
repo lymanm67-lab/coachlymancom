@@ -201,7 +201,29 @@ const NetworkDashboard = () => {
           {/* Upcoming from Coach Lyman */}
           <section>
             <h2 className="text-xl font-heading font-bold text-foreground mb-4">From Coach Lyman</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Link to="/network/courses">
+                <Card className="border-border/50 hover:shadow-sm transition-shadow cursor-pointer h-full">
+                  <CardContent className="py-5 flex items-center gap-3 h-full">
+                    <BookOpen className="w-5 h-5 text-accent shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Learning Center</p>
+                      <p className="text-xs text-muted-foreground">Courses & video modules</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+              <Link to="/network/events">
+                <Card className="border-border/50 hover:shadow-sm transition-shadow cursor-pointer h-full">
+                  <CardContent className="py-5 flex items-center gap-3 h-full">
+                    <Calendar className="w-5 h-5 text-accent shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">Events</p>
+                      <p className="text-xs text-muted-foreground">Upcoming workshops & sessions</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
               <Card className="border-border/50">
                 <CardContent className="py-5 flex items-center gap-3">
                   <Calendar className="w-5 h-5 text-accent shrink-0" />
@@ -214,24 +236,13 @@ const NetworkDashboard = () => {
                   </a>
                 </CardContent>
               </Card>
-              <Link to="/blog">
-                <Card className="border-border/50 hover:shadow-sm transition-shadow cursor-pointer h-full">
-                  <CardContent className="py-5 flex items-center gap-3 h-full">
-                    <BookOpen className="w-5 h-5 text-accent shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">Latest Articles</p>
-                      <p className="text-xs text-muted-foreground">Leadership insights & strategies</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
               <Link to="/training">
                 <Card className="border-border/50 hover:shadow-sm transition-shadow cursor-pointer h-full">
                   <CardContent className="py-5 flex items-center gap-3 h-full">
                     <Target className="w-5 h-5 text-accent shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-foreground">Training & Tools</p>
-                      <p className="text-xs text-muted-foreground">Frameworks, courses & resources</p>
+                      <p className="text-xs text-muted-foreground">Frameworks & resources</p>
                     </div>
                   </CardContent>
                 </Card>

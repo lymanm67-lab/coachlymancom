@@ -48,6 +48,8 @@ const networkNav = [
   { title: "Dashboard", url: "/network", icon: Home },
   { title: "My Profile", url: "/network/profile", icon: Users },
   { title: "Communities", url: "/network/communities", icon: Users },
+  { title: "Learning Center", url: "/network/courses", icon: BookOpen },
+  { title: "Events", url: "/network/events", icon: Calendar },
 ];
 
 /* ── Quick Links: utilities ── */

@@ -62,6 +62,9 @@ const NetworkDashboard = lazy(() => import("./pages/NetworkDashboard"));
 const NetworkProfile = lazy(() => import("./pages/NetworkProfile"));
 const NetworkCommunities = lazy(() => import("./pages/NetworkCommunities"));
 const CommunityDetail = lazy(() => import("./pages/CommunityDetail"));
+const LearningCenter = lazy(() => import("./pages/LearningCenter"));
+const CourseDetail = lazy(() => import("./pages/CourseDetail"));
+const Events = lazy(() => import("./pages/Events"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -123,6 +126,9 @@ const AnimatedRoutes = () => {
           <Route path="/network/profile" element={<PageTransition><NetworkProfile /></PageTransition>} />
           <Route path="/network/communities" element={<PageTransition><NetworkCommunities /></PageTransition>} />
           <Route path="/network/communities/:slug" element={<PageTransition><CommunityDetail /></PageTransition>} />
+          <Route path="/network/courses" element={<PageTransition><LearningCenter /></PageTransition>} />
+          <Route path="/network/courses/:slug" element={<PageTransition><CourseDetail /></PageTransition>} />
+          <Route path="/network/events" element={<PageTransition><Events /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
