@@ -287,6 +287,7 @@ export type Database = {
           icon: string | null
           id: string
           name: string
+          pathway: string | null
           slug: string
           updated_at: string
         }
@@ -298,6 +299,7 @@ export type Database = {
           icon?: string | null
           id?: string
           name: string
+          pathway?: string | null
           slug: string
           updated_at?: string
         }
@@ -309,6 +311,7 @@ export type Database = {
           icon?: string | null
           id?: string
           name?: string
+          pathway?: string | null
           slug?: string
           updated_at?: string
         }
@@ -604,6 +607,7 @@ export type Database = {
           description: string | null
           id: string
           is_published: boolean
+          pathway: string | null
           slug: string
           sort_order: number
           thumbnail_url: string | null
@@ -617,6 +621,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_published?: boolean
+          pathway?: string | null
           slug: string
           sort_order?: number
           thumbnail_url?: string | null
@@ -630,6 +635,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_published?: boolean
+          pathway?: string | null
           slug?: string
           sort_order?: number
           thumbnail_url?: string | null
@@ -751,6 +757,7 @@ export type Database = {
           is_published: boolean
           location: string | null
           location_type: string
+          pathway: string | null
           slug: string
           tier: string
           title: string
@@ -767,6 +774,7 @@ export type Database = {
           is_published?: boolean
           location?: string | null
           location_type?: string
+          pathway?: string | null
           slug: string
           tier?: string
           title: string
@@ -783,6 +791,7 @@ export type Database = {
           is_published?: boolean
           location?: string | null
           location_type?: string
+          pathway?: string | null
           slug?: string
           tier?: string
           title?: string
@@ -948,11 +957,14 @@ export type Database = {
           bio: string | null
           created_at: string
           display_name: string | null
+          experience_level: string | null
+          goals: string[] | null
           id: string
           interests: string[] | null
           leadership_focus: string[] | null
           linkedin_url: string | null
           location: string | null
+          primary_pathway: string | null
           professional_background: string | null
           updated_at: string
           user_id: string
@@ -963,11 +975,14 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          experience_level?: string | null
+          goals?: string[] | null
           id?: string
           interests?: string[] | null
           leadership_focus?: string[] | null
           linkedin_url?: string | null
           location?: string | null
+          primary_pathway?: string | null
           professional_background?: string | null
           updated_at?: string
           user_id: string
@@ -978,11 +993,14 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          experience_level?: string | null
+          goals?: string[] | null
           id?: string
           interests?: string[] | null
           leadership_focus?: string[] | null
           linkedin_url?: string | null
           location?: string | null
+          primary_pathway?: string | null
           professional_background?: string | null
           updated_at?: string
           user_id?: string

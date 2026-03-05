@@ -27,20 +27,25 @@ const NetworkCommunities = () => {
   const [userId, setUserId] = useState<string>("");
   const [loading, setLoading] = useState(true);
 
+  const [pathway, setPathway] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
 
-      const [commRes, memberRes, countsRes] = await Promise.all([
+      const [commRes, memberRes, countsRes, profileRes] = await Promise.all([
         supabase.from("communities").select("*").order("created_at"),
         supabase.from("community_members").select("community_id").eq("user_id", user.id),
         supabase.from("community_members").select("community_id"),
+        supabase.from("profiles").select("primary_pathway").eq("user_id", user.id).single(),
       ]);
 
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
+      setPathway(profileRes.data?.primary_pathway || null);
 
       const counts: Record<string, number> = {};
       (countsRes.data || []).forEach((m: any) => {
@@ -94,8 +99,29 @@ const NetworkCommunities = () => {
           <h1 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-2">Communities</h1>
           <p className="text-muted-foreground mb-8">Join a community to connect with leaders who share your mission.</p>
 
+          {pathway && !showAll && (
+            <div className="flex items-center gap-2 mb-4">
+              <Badge variant="outline" className="text-accent border-accent/30">Showing: {pathway.replace("-", " ")} pathway</Badge>
+              <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>Explore All</Button>
+            </div>
+          )}
+          {showAll && pathway && (
+            <div className="flex items-center gap-2 mb-4">
+              <Badge variant="outline">Showing all communities</Badge>
+              <Button variant="ghost" size="sm" onClick={() => setShowAll(false)}>Show recommended</Button>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {communities.map((c, i) => {
+            {communities
+              .filter(c => showAll || !pathway || c.pathway === pathway || c.pathway === "general")
+              .sort((a, b) => {
+                if (!pathway) return 0;
+                const aMatch = a.pathway === pathway ? 0 : a.pathway === "general" ? 1 : 2;
+                const bMatch = b.pathway === pathway ? 0 : b.pathway === "general" ? 1 : 2;
+                return aMatch - bMatch;
+              })
+              .map((c, i) => {
               const Icon = iconMap[c.icon] || Users;
               const isJoined = joinedIds.includes(c.id);
               return (
