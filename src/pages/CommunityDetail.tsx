@@ -148,7 +148,7 @@ const CommunityDetail = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>{community.name} | Lyman Leadership Network</title>
+        <title>{community.name} | Coach Lyman Leadership Network</title>
       </Helmet>
       <Header />
 

@@ -141,12 +141,12 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       {isMobile && <Header />}
       <Helmet>
-        <title>Sign In | Lyman Leadership Network</title>
+        <title>Sign In | Coach Lyman Leadership Network</title>
       </Helmet>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-heading">{isSignUp ? "Join the Network" : "Sign In"}</CardTitle>
-          <CardDescription>{isSignUp ? "Create your Lyman Leadership Network account" : "Access the Lyman Leadership Network"}</CardDescription>
+          <CardDescription>{isSignUp ? "Create your Coach Lyman Leadership Network account" : "Access the Coach Lyman Leadership Network"}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">

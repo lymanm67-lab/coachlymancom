@@ -84,8 +84,8 @@ const NetworkCommunities = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Communities | Lyman Leadership Network</title>
-        <meta name="description" content="Join leadership communities in the Lyman Leadership Network." />
+        <title>Communities | Coach Lyman Leadership Network</title>
+        <meta name="description" content="Join leadership communities in the Coach Lyman Leadership Network." />
       </Helmet>
       <Header />
 

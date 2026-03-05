@@ -138,7 +138,7 @@ const NetworkProfile = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Edit Profile | Lyman Leadership Network</title>
+        <title>Edit Profile | Coach Lyman Leadership Network</title>
       </Helmet>
       <Header />
 
