@@ -91,7 +91,8 @@ const Index = () => {
                   "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443",
                   "https://www.sacredgreekslife.com",
                   "https://greekuniversity.org/lyman/",
-                  "https://www.imdb.com/name/nm16698372/"
+                  "https://www.imdb.com/name/nm16698372/",
+                  "https://www.prismbudget.com"
                 ],
                 "worksFor": { "@id": "https://coachlyman.com/#organization" }
               },
