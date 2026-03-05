@@ -3,13 +3,14 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from "@/hooks/useSubscription";
+import { generateCertificatePDF } from "@/lib/certificate";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, Play, CheckCircle, Circle, Lock, Crown, Clock } from "lucide-react";
+import { ArrowLeft, Play, CheckCircle, Circle, Lock, Crown, Clock, Award, Download } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 
@@ -41,6 +42,9 @@ const CourseDetail = () => {
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [activeModule, setActiveModule] = useState<Module | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [userName, setUserName] = useState("Leader");
+  const [certificateNumber, setCertificateNumber] = useState<string | null>(null);
+  const [generatingCert, setGeneratingCert] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,6 +52,10 @@ const CourseDetail = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
+
+      // Get display name
+      const { data: profile } = await supabase.from("profiles").select("display_name").eq("user_id", user.id).single();
+      if (profile?.display_name) setUserName(profile.display_name);
 
       const { data: courseData } = await supabase
         .from("courses")
@@ -76,6 +84,16 @@ const CourseDetail = () => {
         .eq("completed", true);
 
       setCompletedIds(new Set((progress || []).map((p: any) => p.module_id)));
+
+      // Check for existing certificate
+      const { data: cert } = await supabase
+        .from("certificates")
+        .select("certificate_number")
+        .eq("user_id", user.id)
+        .eq("course_id", courseData.id)
+        .maybeSingle();
+      if (cert) setCertificateNumber(cert.certificate_number);
+
       setLoading(false);
     };
     load();
@@ -97,8 +115,40 @@ const CourseDetail = () => {
         completed: true,
         completed_at: new Date().toISOString(),
       });
-      setCompletedIds(prev => new Set(prev).add(moduleId));
+      const newCompleted = new Set(completedIds).add(moduleId);
+      setCompletedIds(newCompleted);
       toast.success("Module completed! 🎉");
+
+      // Auto-issue certificate when all modules done
+      if (course && modules.length > 0 && newCompleted.size === modules.length && !certificateNumber) {
+        const { data: cert } = await supabase
+          .from("certificates")
+          .insert({ user_id: userId, course_id: course.id })
+          .select("certificate_number")
+          .single();
+        if (cert) {
+          setCertificateNumber(cert.certificate_number);
+          toast.success("🎓 Course completed! Your certificate is ready.");
+        }
+      }
+    }
+  };
+
+  const handleDownloadCertificate = async () => {
+    if (!course || !certificateNumber) return;
+    setGeneratingCert(true);
+    try {
+      await generateCertificatePDF({
+        memberName: userName,
+        courseTitle: course.title,
+        completionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+        certificateNumber,
+      });
+      toast.success("Certificate downloaded!");
+    } catch {
+      toast.error("Failed to generate certificate");
+    } finally {
+      setGeneratingCert(false);
     }
   };
 
@@ -210,6 +260,22 @@ const CourseDetail = () => {
                     </div>
                     <Progress value={pct} className="h-2" />
                   </div>
+
+                  {/* Certificate section */}
+                  {pct === 100 && certificateNumber ? (
+                    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+                      className="p-4 rounded-xl bg-accent/10 border border-accent/20 text-center space-y-2">
+                      <Award className="w-8 h-8 text-accent mx-auto" />
+                      <p className="font-semibold text-sm text-foreground">Course Complete! 🎉</p>
+                      <p className="text-xs text-muted-foreground">Certificate #{certificateNumber}</p>
+                      <Button onClick={handleDownloadCertificate} disabled={generatingCert} size="sm" className="w-full gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
+                        <Download className="w-3.5 h-3.5" />
+                        {generatingCert ? "Generating..." : "Download Certificate"}
+                      </Button>
+                    </motion.div>
+                  ) : modules.length > 0 ? (
+                    <p className="text-xs text-muted-foreground">Complete all modules to earn your certificate.</p>
+                  ) : null}
                 </CardContent>
               </Card>
 
