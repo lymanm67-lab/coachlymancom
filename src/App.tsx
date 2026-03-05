@@ -67,6 +67,7 @@ const CourseDetail = lazy(() => import("./pages/CourseDetail"));
 const Events = lazy(() => import("./pages/Events"));
 const AdminCourses = lazy(() => import("./pages/AdminCourses"));
 const AdminEvents = lazy(() => import("./pages/AdminEvents"));
+const Membership = lazy(() => import("./pages/Membership"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -131,6 +132,7 @@ const AnimatedRoutes = () => {
           <Route path="/network/courses" element={<PageTransition><LearningCenter /></PageTransition>} />
           <Route path="/network/courses/:slug" element={<PageTransition><CourseDetail /></PageTransition>} />
           <Route path="/network/events" element={<PageTransition><Events /></PageTransition>} />
+          <Route path="/network/membership" element={<PageTransition><Membership /></PageTransition>} />
           <Route path="/admin/courses" element={<PageTransition><AdminCourses /></PageTransition>} />
           <Route path="/admin/events" element={<PageTransition><AdminEvents /></PageTransition>} />
           {/* Redirects for SEO / old links */}
