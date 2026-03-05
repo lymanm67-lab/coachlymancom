@@ -40,6 +40,7 @@ const appsNav = [
   { title: "FocusOS App", url: "/focusos-app", icon: Target },
   { title: "Sacred Greeks Life App", url: "/sacredgreeks-site", icon: Globe },
   { title: "Focused Driven Clarity App", url: "/clarity-app", icon: Bot },
+  { title: "Prism Budget App", url: "/prism-budget", icon: Target },
 ];
 
 /* ── Quick Links: utilities ── */
