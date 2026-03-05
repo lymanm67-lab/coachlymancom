@@ -311,7 +311,27 @@ async function publishNextFromPlan(supabase: any): Promise<any> {
 
   if (!nextItem) {
     await supabase.from("content_plans").update({ status: "completed" }).eq("id", plan.id);
-    return { message: "Content plan completed! All articles published." };
+    console.log(`Plan ${plan.id} completed. Checking for next draft plan to auto-promote...`);
+
+    // Auto-promote the oldest draft plan to active
+    const { data: nextPlans } = await supabase
+      .from("content_plans")
+      .select("id, site_url")
+      .eq("status", "draft")
+      .order("created_at", { ascending: true })
+      .limit(1);
+
+    if (nextPlans?.length) {
+      await supabase.from("content_plans").update({ status: "active" }).eq("id", nextPlans[0].id);
+      console.log(`Auto-promoted draft plan ${nextPlans[0].id} to active.`);
+      return {
+        message: "Content plan completed! Next draft plan has been auto-promoted to active.",
+        completed_plan_id: plan.id,
+        promoted_plan_id: nextPlans[0].id,
+      };
+    }
+
+    return { message: "Content plan completed! All articles published. No draft plans remaining." };
   }
 
   const post = await generateArticleFromPlan(supabase, plan.id, nextItem);
