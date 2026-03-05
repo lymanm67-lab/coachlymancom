@@ -71,8 +71,8 @@ const Index = () => {
                   "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443",
                   "https://greekuniversity.org/lyman/",
                   "https://www.imdb.com/name/nm16698372/",
-                  "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850"
-                ]
+                  "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
+                  "https://www.prismbudget.com"
               },
               {
                 "@type": "Person",
