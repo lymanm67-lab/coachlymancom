@@ -117,6 +117,7 @@ const AnimatedRoutes = () => {
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
           <Route path="/faq" element={<Navigate to="/faqs" replace />} />
+          <Route path="/team" element={<Navigate to="/" replace />} />
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
       </Suspense>
