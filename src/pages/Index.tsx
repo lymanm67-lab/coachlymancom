@@ -21,6 +21,7 @@ const LeadMagnet = lazy(() => import("@/components/LeadMagnet"));
 const CTA = lazy(() => import("@/components/CTA"));
 const Footer = lazy(() => import("@/components/Footer"));
 const PressMedia = lazy(() => import("@/components/PressMedia"));
+const CommunityBanner = lazy(() => import("@/components/CommunityBanner"));
 
 const Index = () => {
   const location = useLocation();
@@ -138,6 +139,9 @@ const Index = () => {
         </LazySection>
         <LazySection minHeight="400px">
           <ROICalculator />
+        </LazySection>
+        <LazySection minHeight="300px">
+          <CommunityBanner />
         </LazySection>
         <LazySection minHeight="300px">
           <LeadMagnet />

@@ -1,0 +1,385 @@
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  ArrowRight, CheckCircle, Users, BookOpen, Calendar, Award,
+  Sparkles, Target, Shield, Heart, Zap, Crown,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { staggerContainer, fadeUp, lineGrow } from "@/lib/motion";
+import drLyman from "@/assets/dr-lyman-headshot.png";
+
+const benefits = [
+  { icon: BookOpen, title: "Leadership Courses", desc: "Self-paced training on coaching, compliance, and faith-driven leadership" },
+  { icon: Calendar, title: "Live Events", desc: "Monthly roundtables, workshops, and exclusive retreats" },
+  { icon: Users, title: "Community Spaces", desc: "Connect with like-minded leaders in focused discussion groups" },
+  { icon: Award, title: "Certificates", desc: "Earn completion certificates you can share and download" },
+  { icon: Target, title: "Personalized Pathway", desc: "Content tailored to your goals — coaching, Sacred Greeks, or compliance" },
+  { icon: Sparkles, title: "Free to Start", desc: "Full access to free-tier courses, events, and community — no card required" },
+];
+
+const stats = [
+  { value: "500+", label: "Leaders Impacted" },
+  { value: "3", label: "Focused Pathways" },
+  { value: "15+", label: "Courses & Growing" },
+  { value: "100%", label: "Free to Start" },
+];
+
+const pathways = [
+  { icon: Target, name: "Focused Driven Coaching", desc: "Clarity for your calling", color: "text-accent" },
+  { icon: Heart, name: "Sacred Greeks", desc: "Faith meets fraternal identity", color: "text-secondary" },
+  { icon: Shield, name: "FocusOS Compliance", desc: "Systems for your mission", color: "text-accent" },
+];
+
+const JoinCommunity = () => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleQuickSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !name) {
+      toast.error("Please enter your name and email");
+      return;
+    }
+    setLoading(true);
+    try {
+      // Save as lead first
+      await supabase.from("email_subscribers").insert({
+        email: email.trim(),
+        name: name.trim(),
+        source: "community_landing",
+      });
+      // Redirect to full signup
+      navigate(`/login?signup=true&email=${encodeURIComponent(email.trim())}`);
+      toast.success("Great! Let's create your account.");
+    } catch {
+      navigate(`/login?signup=true&email=${encodeURIComponent(email.trim())}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Join the Leadership Network | Coach Lyman Montgomery</title>
+        <meta name="description" content="Join Coach Lyman's Leadership Network — free courses, live events, community spaces, and personalized pathways for faith-driven leaders. Start free today." />
+        <link rel="canonical" href="https://www.coachlyman.com/join" />
+        <meta property="og:title" content="Join the Leadership Network | Coach Lyman" />
+        <meta property="og:description" content="Free courses, live events, and a community of focused leaders. Join now." />
+        <meta property="og:url" content="https://coachlyman.com/join" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <script type="application/ld+json">{`{
+          "@context":"https://schema.org",
+          "@type":"WebPage",
+          "name":"Join the Leadership Network",
+          "description":"Free membership community for faith-driven leaders — courses, events, coaching, and more.",
+          "url":"https://coachlyman.com/join"
+        }`}</script>
+      </Helmet>
+      <Header />
+
+      <main>
+        {/* ── HERO ── */}
+        <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-dark-section">
+          {/* Background accents */}
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/[0.08] rounded-full blur-[120px]" />
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-secondary/[0.06] rounded-full blur-[100px]" />
+
+          <div className="container mx-auto px-4 relative z-10 py-28">
+            <motion.div
+              variants={staggerContainer(0.12)}
+              initial="hidden"
+              animate="visible"
+              className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center"
+            >
+              {/* Left — copy */}
+              <div className="space-y-6">
+                <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary rounded-full" />
+                <motion.div variants={fadeUp}>
+                  <Badge className="bg-accent/10 text-accent border-accent/20 font-body text-xs tracking-wide mb-4">
+                    Free to Join • No Credit Card
+                  </Badge>
+                </motion.div>
+                <motion.h1 variants={fadeUp} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-[1.1] text-dark-section-foreground">
+                  Your Leadership{" "}
+                  <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
+                    Starts Here
+                  </span>
+                </motion.h1>
+                <motion.p variants={fadeUp} className="font-body text-lg text-dark-section-foreground/70 leading-relaxed max-w-lg">
+                  Join a community of focused, faith-driven leaders getting clarity for their calling and systems for their mission — with free courses, live events, and personalized coaching pathways.
+                </motion.p>
+
+                {/* Quick signup form */}
+                <motion.form variants={fadeUp} onSubmit={handleQuickSignup} className="flex flex-col sm:flex-row gap-3 pt-2 max-w-md">
+                  <Input
+                    type="text"
+                    placeholder="Your first name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="bg-dark-section-foreground/10 border-dark-section-foreground/20 text-dark-section-foreground placeholder:text-dark-section-foreground/40 h-12"
+                    required
+                  />
+                  <Input
+                    type="email"
+                    placeholder="Your best email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="bg-dark-section-foreground/10 border-dark-section-foreground/20 text-dark-section-foreground placeholder:text-dark-section-foreground/40 h-12"
+                    required
+                  />
+                  <Button type="submit" disabled={loading} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold h-12 px-6 whitespace-nowrap">
+                    {loading ? "..." : "Join Free"}
+                    <ArrowRight className="ml-1 w-4 h-4" />
+                  </Button>
+                </motion.form>
+                <motion.p variants={fadeUp} className="text-xs text-dark-section-foreground/40 font-body">
+                  Already a member?{" "}
+                  <Link to="/login" className="text-accent hover:underline">Sign in here</Link>
+                </motion.p>
+              </div>
+
+              {/* Right — social proof card */}
+              <motion.div variants={fadeUp} className="relative hidden lg:block">
+                <div className="absolute -inset-4 bg-gradient-to-br from-accent/20 to-secondary/10 rounded-3xl blur-2xl" />
+                <Card className="relative bg-dark-section-foreground/[0.05] border-dark-section-foreground/10 backdrop-blur-sm rounded-2xl overflow-hidden">
+                  <CardContent className="p-8 space-y-6">
+                    <div className="flex items-center gap-4">
+                      <img src={drLyman} alt="Dr. Lyman Montgomery" className="w-16 h-16 rounded-full object-cover border-2 border-accent/30" />
+                      <div>
+                        <p className="font-heading text-lg font-bold text-dark-section-foreground">Dr. Lyman Montgomery</p>
+                        <p className="text-sm text-dark-section-foreground/60 font-body">Founder & Coach</p>
+                      </div>
+                    </div>
+                    <p className="text-dark-section-foreground/80 font-body italic leading-relaxed">
+                      "I built this network for one reason — to give leaders like you the tools, community, and accountability to stop drifting and start leading with purpose."
+                    </p>
+                    <div className="grid grid-cols-2 gap-4 pt-2">
+                      {stats.map((s) => (
+                        <div key={s.label} className="text-center">
+                          <p className="font-heading text-2xl font-bold text-accent">{s.value}</p>
+                          <p className="text-xs text-dark-section-foreground/50 font-body">{s.label}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── WHAT YOU GET ── */}
+        <section className="py-24 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <motion.div
+              variants={staggerContainer(0.1)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-60px" }}
+              className="max-w-6xl mx-auto"
+            >
+              <motion.div variants={fadeUp} className="text-center mb-16">
+                <div className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mx-auto mb-6 rounded-full" />
+                <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
+                  Everything You Need to{" "}
+                  <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Lead with Clarity</span>
+                </h2>
+                <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
+                  All included in your free membership. Upgrade to Premium for full access to every course, event, and exclusive resource.
+                </p>
+              </motion.div>
+
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {benefits.map((b, i) => (
+                  <motion.div key={b.title} variants={fadeUp}>
+                    <Card className="h-full border-border/40 hover:border-accent/30 hover:shadow-lg transition-all duration-300 group">
+                      <CardContent className="p-6 flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0 group-hover:bg-accent/20 transition-colors">
+                          <b.icon className="w-6 h-6 text-accent" />
+                        </div>
+                        <div>
+                          <h3 className="font-heading text-lg font-bold mb-1">{b.title}</h3>
+                          <p className="text-sm text-muted-foreground font-body leading-relaxed">{b.desc}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── CHOOSE YOUR PATHWAY ── */}
+        <section className="py-24 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div
+              variants={staggerContainer(0.1)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-60px" }}
+              className="max-w-4xl mx-auto text-center"
+            >
+              <motion.div variants={fadeUp} className="mb-12">
+                <div className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mx-auto mb-6 rounded-full" />
+                <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
+                  Choose Your <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Pathway</span>
+                </h2>
+                <p className="text-muted-foreground font-body text-lg max-w-xl mx-auto">
+                  When you join, we'll personalize your dashboard based on your focus area. Not sure? Take the quiz.
+                </p>
+              </motion.div>
+
+              <div className="grid md:grid-cols-3 gap-6 mb-8">
+                {pathways.map((p) => (
+                  <motion.div key={p.name} variants={fadeUp}>
+                    <Card className="h-full border-border/40 hover:border-accent/30 hover:shadow-md transition-all duration-300 text-center">
+                      <CardContent className="p-8">
+                        <div className="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto mb-4">
+                          <p.icon className={`w-7 h-7 ${p.color}`} />
+                        </div>
+                        <h3 className="font-heading text-lg font-bold mb-2">{p.name}</h3>
+                        <p className="text-sm text-muted-foreground font-body">{p.desc}</p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+
+              <motion.div variants={fadeUp}>
+                <Link to="/quizzes">
+                  <Button variant="outline" size="lg" className="border-accent/30 text-accent hover:bg-accent/10 font-semibold gap-2">
+                    <Zap className="w-4 h-4" />
+                    Not Sure? Take the 2-Minute Quiz
+                  </Button>
+                </Link>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── FREE vs PREMIUM ── */}
+        <section className="py-24 bg-dark-section">
+          <div className="container mx-auto px-4">
+            <motion.div
+              variants={staggerContainer(0.1)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-60px" }}
+              className="max-w-4xl mx-auto"
+            >
+              <motion.div variants={fadeUp} className="text-center mb-12">
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-dark-section-foreground mb-4">
+                  Start Free. <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Upgrade When Ready.</span>
+                </h2>
+              </motion.div>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Free */}
+                <motion.div variants={fadeUp}>
+                  <Card className="h-full bg-dark-section-foreground/[0.05] border-dark-section-foreground/10">
+                    <CardContent className="p-8 space-y-4">
+                      <Badge className="bg-dark-section-foreground/10 text-dark-section-foreground/70 border-0">Free Forever</Badge>
+                      <p className="font-heading text-3xl font-bold text-dark-section-foreground">$0<span className="text-lg font-normal text-dark-section-foreground/50">/mo</span></p>
+                      <ul className="space-y-3">
+                        {["Free-tier courses", "Community access", "Monthly events", "Pathway quiz", "Leadership dashboard"].map((f) => (
+                          <li key={f} className="flex items-center gap-2 text-sm text-dark-section-foreground/70 font-body">
+                            <CheckCircle className="w-4 h-4 text-accent shrink-0" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                      <Link to="/login?signup=true" className="block pt-2">
+                        <Button className="w-full bg-dark-section-foreground/10 hover:bg-dark-section-foreground/20 text-dark-section-foreground border border-dark-section-foreground/20" size="lg">
+                          Get Started Free
+                        </Button>
+                      </Link>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+
+                {/* Premium */}
+                <motion.div variants={fadeUp}>
+                  <Card className="h-full bg-gradient-to-br from-accent/10 to-secondary/5 border-accent/30 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-accent/10 rounded-full blur-2xl" />
+                    <CardContent className="p-8 space-y-4 relative">
+                      <Badge className="bg-accent/20 text-accent border-accent/30">
+                        <Crown className="w-3 h-3 mr-1" />
+                        Premium
+                      </Badge>
+                      <p className="font-heading text-3xl font-bold text-dark-section-foreground">$29<span className="text-lg font-normal text-dark-section-foreground/50">/mo</span></p>
+                      <ul className="space-y-3">
+                        {["All free features", "Every premium course", "Priority event access", "Downloadable certificates", "1-on-1 coaching discounts", "Exclusive retreats"].map((f) => (
+                          <li key={f} className="flex items-center gap-2 text-sm text-dark-section-foreground/70 font-body">
+                            <CheckCircle className="w-4 h-4 text-accent shrink-0" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                      <Link to="/network/membership" className="block pt-2">
+                        <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold" size="lg">
+                          Upgrade to Premium
+                          <ArrowRight className="ml-1 w-4 h-4" />
+                        </Button>
+                      </Link>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── FINAL CTA ── */}
+        <section className="py-24 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="max-w-2xl mx-auto text-center space-y-6"
+            >
+              <div className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mx-auto rounded-full" />
+              <h2 className="font-heading text-3xl md:text-4xl font-bold">
+                Ready to Lead with <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Purpose?</span>
+              </h2>
+              <p className="text-muted-foreground font-body text-lg">
+                Stop drifting. Join hundreds of leaders building clarity, community, and impact — for free.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                <Link to="/login?signup=true">
+                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2 px-8">
+                    Join the Network Free
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <Link to="/quizzes">
+                  <Button size="lg" variant="outline" className="border-accent/30 text-accent hover:bg-accent/10 font-semibold gap-2 px-8">
+                    Take the Quiz First
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default JoinCommunity;

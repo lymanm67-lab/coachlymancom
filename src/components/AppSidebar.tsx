@@ -18,6 +18,7 @@ import {
 /* ── Explore: primary visitor navigation ── */
 const exploreNav = [
   { title: "Home", url: "/", icon: Home },
+  { title: "Join the Network", url: "/join", icon: Users },
   { title: "Sacred Greeks", url: "/sacred-greeks", icon: BookOpen },
   { title: "Books", url: "/books", icon: BookOpen },
   { title: "Blog", url: "/blog", icon: PenLine },
