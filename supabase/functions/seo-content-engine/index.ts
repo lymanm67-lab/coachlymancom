@@ -352,7 +352,7 @@ Return as JSON:
   if (plan) {
     const items = plan.plan_items as any[];
     const updated = items.map((item: any) =>
-      item.day === planItem.day ? { ...item, status: "published", post_id: post.id } : item
+      item.title === planItem.title && item.status === "pending" ? { ...item, status: "published", post_id: post.id } : item
     );
     await supabase.from("content_plans").update({ plan_items: updated }).eq("id", planId);
   }
