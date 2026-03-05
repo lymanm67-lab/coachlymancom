@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
@@ -30,6 +30,7 @@ const SITE_URLS = [
   `https://${HOST}/free-guide`,
   `https://${HOST}/example-articles`,
   `https://${HOST}/pay`,
+  `https://${HOST}/prism-budget`,
 ];
 
 serve(async (req) => {
@@ -38,6 +39,20 @@ serve(async (req) => {
   }
 
   try {
+    // Fetch published blog post slugs from database
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, serviceKey);
+
+    const { data: posts } = await supabase
+      .from("blog_posts")
+      .select("slug")
+      .eq("status", "published");
+
+    const blogUrls = (posts || []).map(
+      (p: { slug: string }) => `https://${HOST}/blog/${p.slug}`
+    );
+
     // Optionally accept extra URLs from request body
     let extraUrls: string[] = [];
     try {
@@ -49,7 +64,7 @@ serve(async (req) => {
       // No body or invalid JSON — use defaults only
     }
 
-    const allUrls = [...SITE_URLS, ...extraUrls];
+    const allUrls = [...SITE_URLS, ...blogUrls, ...extraUrls];
 
     console.log(`Submitting ${allUrls.length} URLs to IndexNow (Bing/Yandex)`);
 
