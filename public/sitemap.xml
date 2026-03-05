@@ -108,6 +108,12 @@
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://www.coachlyman.com/prism-budget</loc>
+    <lastmod>2026-03-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
   <!-- Blog Posts -->
   <url>
     <loc>https://coachlyman.com/blog/holistic-personal-growth-strategies-for-mission-driven-leaders-1772338407441</loc>
