@@ -39,6 +39,74 @@ async function pingSearchEngines(slug: string) {
   }
 }
 
+const THUMBNAIL_STYLES: Record<string, string> = {
+  "Personal Growth": "warm golden hour lighting, person journaling or meditating in a serene setting, growth metaphor like a plant or sunrise, soft focus background",
+  "Leadership": "confident professional in a modern office or boardroom, warm tones, motivational atmosphere, clean composition",
+  "Compliance": "organized professional workspace with documents and digital screens, blue-toned corporate setting, structured and trustworthy feel",
+  "Faith & Identity": "spiritual and contemplative scene, soft light through stained glass or sunrise over landscape, warm and reverent tones",
+  "Sacred Greeks": "dignified Greek letter organization imagery, brotherhood/sisterhood, cultural pride, warm community gathering atmosphere",
+  "Focus & Productivity": "clean minimalist desk setup with focused professional, crisp modern aesthetic, productivity tools, sharp lighting",
+};
+
+async function generateThumbnail(supabase: any, postId: string, title: string, category: string, slug: string): Promise<string | null> {
+  try {
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) return null;
+
+    const style = THUMBNAIL_STYLES[category] || "professional, clean, modern business aesthetic";
+    const prompt = `Create a photorealistic blog thumbnail image for an article titled "${title}". Visual style: ${style}. The image should be cinematic, 16:9 aspect ratio, high quality, no text or words overlaid on the image.`;
+
+    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash-image",
+        messages: [{ role: "user", content: prompt }],
+        modalities: ["image", "text"],
+      }),
+    });
+
+    if (!aiResponse.ok) {
+      console.error(`Thumbnail AI error: ${aiResponse.status}`);
+      return null;
+    }
+
+    const aiData = await aiResponse.json();
+    const imageData = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    if (!imageData) return null;
+
+    const base64Match = imageData.match(/^data:image\/(\w+);base64,(.+)$/);
+    if (!base64Match) return null;
+
+    const ext = base64Match[1];
+    const rawBase64 = base64Match[2];
+    const binaryData = Uint8Array.from(atob(rawBase64), (c: string) => c.charCodeAt(0));
+    const fileName = `blog-thumb-${slug.substring(0, 50)}-${crypto.randomUUID().substring(0, 8)}.${ext}`;
+
+    const { error } = await supabase.storage
+      .from("ai-images")
+      .upload(fileName, binaryData, { contentType: `image/${ext}`, upsert: false });
+
+    if (error) {
+      console.error("Thumbnail upload error:", error);
+      return null;
+    }
+
+    const { data: publicUrl } = supabase.storage.from("ai-images").getPublicUrl(fileName);
+    const url = publicUrl.publicUrl;
+
+    await supabase.from("blog_posts").update({ image_url: url }).eq("id", postId);
+    console.log(`✓ AI thumbnail generated for: ${title}`);
+    return url;
+  } catch (e) {
+    console.error("Thumbnail generation failed:", e);
+    return null;
+  }
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
@@ -270,6 +338,9 @@ Return as JSON:
     .single();
 
   if (error) throw error;
+
+  // Generate AI thumbnail to replace Unsplash placeholder
+  await generateThumbnail(supabase, post.id, post.title, planItem.category, slug);
 
   // Update plan item status
   const { data: plan } = await supabase
