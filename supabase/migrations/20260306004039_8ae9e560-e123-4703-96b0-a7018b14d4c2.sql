@@ -1,0 +1,1 @@
+ALTER TABLE public.communities ADD COLUMN member_count_offset integer NOT NULL DEFAULT 0;

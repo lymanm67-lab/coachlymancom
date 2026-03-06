@@ -318,6 +318,7 @@ export type Database = {
           description: string | null
           icon: string | null
           id: string
+          member_count_offset: number
           name: string
           pathway: string | null
           slug: string
@@ -330,6 +331,7 @@ export type Database = {
           description?: string | null
           icon?: string | null
           id?: string
+          member_count_offset?: number
           name: string
           pathway?: string | null
           slug: string
@@ -342,6 +344,7 @@ export type Database = {
           description?: string | null
           icon?: string | null
           id?: string
+          member_count_offset?: number
           name?: string
           pathway?: string | null
           slug?: string
