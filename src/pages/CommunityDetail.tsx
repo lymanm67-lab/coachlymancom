@@ -64,6 +64,49 @@ const CommunityDetail = () => {
     load();
   }, [slug, navigate, loadPosts]);
 
+  // Realtime subscriptions for posts, reactions, and comments
+  useEffect(() => {
+    if (!community?.id || !isMember) return;
+
+    const channel = supabase
+      .channel(`community-${community.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "community_posts", filter: `community_id=eq.${community.id}` },
+        () => { loadPosts(community.id); }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "post_reactions" },
+        () => { loadPosts(community.id); }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "post_comments" },
+        (payload) => {
+          const newComment = payload.new as any;
+          // Fetch the full comment with profile info
+          supabase
+            .from("post_comments")
+            .select("*, profiles!post_comments_author_id_fkey(display_name, avatar_url)")
+            .eq("id", newComment.id)
+            .single()
+            .then(({ data }) => {
+              if (data) {
+                setComments(prev => {
+                  const existing = prev[data.post_id] || [];
+                  if (existing.some((c: any) => c.id === data.id)) return prev;
+                  return { ...prev, [data.post_id]: [...existing, data] };
+                });
+              }
+            });
+        }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [community?.id, isMember, loadPosts]);
+
   const handleJoin = async () => {
     if (!community) return;
     const { error } = await supabase.from("community_members").insert({ community_id: community.id, user_id: userId });
@@ -88,7 +131,6 @@ const CommunityDetail = () => {
       toast({ title: "Failed to post", description: error.message, variant: "destructive" });
     } else {
       setNewPost("");
-      await loadPosts(community.id);
     }
     setPosting(false);
   };
