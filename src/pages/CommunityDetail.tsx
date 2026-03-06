@@ -29,6 +29,7 @@ const CommunityDetail = () => {
   const [comments, setComments] = useState<Record<string, any[]>>({});
   const [replyingTo, setReplyingTo] = useState<Record<string, string | null>>({});
   const [reactionCounts, setReactionCounts] = useState<Record<string, number>>({});
+  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
   const [userLiked, setUserLiked] = useState<Record<string, boolean>>({});
 
   const loadPosts = useCallback(async (communityId: string) => {
@@ -43,9 +44,10 @@ const CommunityDetail = () => {
     // Load reaction counts and user's own reactions
     if (data && data.length > 0) {
       const postIds = data.map((p: any) => p.id);
-      const [countsRes, userRes] = await Promise.all([
+      const [countsRes, userRes, commentsRes] = await Promise.all([
         supabase.from("post_reactions").select("post_id").in("post_id", postIds),
         supabase.from("post_reactions").select("post_id").in("post_id", postIds).eq("user_id", userId || ""),
+        supabase.from("post_comments").select("post_id").in("post_id", postIds),
       ]);
       const counts: Record<string, number> = {};
       (countsRes.data || []).forEach((r: any) => {
@@ -55,6 +57,11 @@ const CommunityDetail = () => {
       const liked: Record<string, boolean> = {};
       (userRes.data || []).forEach((r: any) => { liked[r.post_id] = true; });
       setUserLiked(liked);
+      const cCounts: Record<string, number> = {};
+      (commentsRes.data || []).forEach((r: any) => {
+        cCounts[r.post_id] = (cCounts[r.post_id] || 0) + 1;
+      });
+      setCommentCounts(cCounts);
     }
   }, [userId]);
 
@@ -401,10 +408,10 @@ const CommunityDetail = () => {
                                 </button>
                                 <button
                                   onClick={() => toggleComments(post.id)}
-                                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-accent transition-colors"
+                                  className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-accent transition-colors"
                                 >
                                   <MessageCircle className="w-3.5 h-3.5" />
-                                  {showComments[post.id] ? "Hide" : "Comment"}
+                                  {commentCounts[post.id] ? `${commentCounts[post.id]} ` : ""}{showComments[post.id] ? "Hide" : "Comment"}
                                 </button>
                               </div>
 
