@@ -13,6 +13,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>window.addEventListener('error',function(e){document.getElementById('root').innerHTML='<div style="padding:2rem;font-family:sans-serif"><h1>Loading error</h1><p>'+e.message+'</p></div>'});</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
