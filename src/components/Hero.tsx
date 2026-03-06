@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useRef, useState, useEffect, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import heroBackground from "@/assets/hero-background.jpg";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -15,16 +15,7 @@ const ctaButtons = [
 ];
 
 const Hero = () => {
-  const [isFirstVisit, setIsFirstVisit] = useState(false);
   const isMobile = useIsMobile();
-
-  useEffect(() => {
-    const hasVisited = localStorage.getItem("coachlyman_visited");
-    if (!hasVisited) {
-      setIsFirstVisit(true);
-      localStorage.setItem("coachlyman_visited", "true");
-    }
-  }, []);
 
   if (!isMobile) {
     return (
@@ -36,7 +27,7 @@ const Hero = () => {
           <div className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85" />
         </section>
       }>
-        <DesktopHero isFirstVisit={isFirstVisit} ctaButtons={ctaButtons} heroBackground={heroBackground} />
+        <DesktopHero isFirstVisit={false} ctaButtons={ctaButtons} heroBackground={heroBackground} />
       </Suspense>
     );
   }
@@ -65,6 +56,14 @@ const Hero = () => {
           <p className="font-body text-lg leading-relaxed text-dark-section-foreground/70">
             Coaching & consulting for leaders who refuse to settle.
           </p>
+          {/* Social proof stats - mobile */}
+          <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/80">
+            <span className="text-sm font-bold">500+ Leaders</span>
+            <span className="w-1 h-1 rounded-full bg-accent" />
+            <span className="text-sm font-bold">30+ Orgs</span>
+            <span className="w-1 h-1 rounded-full bg-accent" />
+            <span className="text-sm font-bold">7 Books</span>
+          </div>
           <div className="grid grid-cols-1 gap-3 pt-2 max-w-2xl mx-auto">
             {ctaButtons.map((btn) => (
               <Link key={btn.to} to={btn.to}>
@@ -74,14 +73,13 @@ const Hero = () => {
                 </Button>
               </Link>
             ))}
-            {isFirstVisit && (
-              <Link to="/quizzes">
-                <Button size="lg" className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs px-3 py-5 w-full shadow-lg">
-                  Not Sure? Take the Quiz
-                  <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
-                </Button>
-              </Link>
-            )}
+            {/* Always-visible quiz CTA */}
+            <Link to="/quizzes">
+              <Button size="lg" className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs px-3 py-5 w-full shadow-lg">
+                Not Sure? Take the Quiz
+                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
+              </Button>
+            </Link>
           </div>
         </div>
       </div>

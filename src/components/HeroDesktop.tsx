@@ -1,11 +1,17 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Users, Building2, Award } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { staggerContainer, lineGrow, buttonSpring } from "@/lib/motion";
+import { staggerContainer, lineGrow, buttonSpring, fadeUp } from "@/lib/motion";
 
 const MotionButton = motion.create(Button);
+
+const heroStats = [
+  { icon: Users, value: "500+", label: "Leaders Coached" },
+  { icon: Building2, value: "30+", label: "Organizations Served" },
+  { icon: Award, value: "15+", label: "Years Experience" },
+];
 
 interface Props {
   isFirstVisit: boolean;
@@ -52,6 +58,18 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
           <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
             Coaching & consulting for leaders who refuse to settle.
           </p>
+
+          {/* Social proof stats */}
+          <motion.div variants={fadeUp} className="flex items-center justify-center gap-8 pt-2">
+            {heroStats.map((stat) => (
+              <div key={stat.label} className="flex items-center gap-2">
+                <stat.icon className="w-4 h-4 text-accent" />
+                <span className="font-heading text-lg font-bold text-dark-section-foreground">{stat.value}</span>
+                <span className="text-xs text-dark-section-foreground/50 font-body">{stat.label}</span>
+              </div>
+            ))}
+          </motion.div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl mx-auto">
             {ctaButtons.map((btn) => (
               <div key={btn.to}>
@@ -63,16 +81,15 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
                 </Link>
               </div>
             ))}
-            {isFirstVisit && (
-              <div className="sm:col-span-3">
-                <Link to="/quizzes">
-                  <MotionButton size="lg" {...buttonSpring} className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group">
-                    Not Sure? Take the Quiz
-                    <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                  </MotionButton>
-                </Link>
-              </div>
-            )}
+            {/* Always-visible quiz CTA */}
+            <div className="sm:col-span-3">
+              <Link to="/quizzes">
+                <MotionButton size="lg" {...buttonSpring} className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group">
+                  Not Sure Where to Start? Take the Quiz
+                  <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                </MotionButton>
+              </Link>
+            </div>
           </div>
         </motion.div>
       </div>
