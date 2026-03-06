@@ -5,7 +5,7 @@ import {
   Home, BookOpen, Shield, Users, Mic, HelpCircle, Calendar,
   Linkedin, Youtube, Instagram, Podcast, ExternalLink,
   Bot, Target, Settings, ImageIcon, Video, FolderOpen,
-  CreditCard, Receipt, LogOut, Newspaper, Globe, PenLine,
+  CreditCard, Receipt, LogOut, Newspaper, Globe, PenLine, Mail,
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
@@ -84,6 +84,7 @@ const adminNav = [
   { title: "Invoices", url: "/invoices", icon: Receipt, color: iconColors.admin },
   { title: "Media", url: "/media-gallery", icon: ImageIcon, color: iconColors.admin },
   { title: "Webinar Leads", url: "/admin/webinar", icon: Presentation, color: iconColors.admin },
+  { title: "Broadcasts", url: "/admin/broadcasts", icon: Mail, color: iconColors.admin },
 ];
 
 const socialLinks = [

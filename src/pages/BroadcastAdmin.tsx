@@ -1,0 +1,484 @@
+import { useState, useEffect, useCallback } from "react";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Helmet } from "react-helmet-async";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Upload, Send, Users, Mail, BarChart3, Clock, CheckCircle,
+  XCircle, FileText, Loader2, Plus, Trash2, Play, Eye,
+} from "lucide-react";
+
+type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
+type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
+type Sequence = { id: string; name: string; trigger_type: string; is_active: boolean; created_at: string };
+type SendLog = { id: string; email: string; subject: string; status: string; sent_at: string | null; error_message: string | null; created_at: string };
+
+export default function BroadcastAdmin() {
+  const { isAdmin, checking } = useRequireAdmin();
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [sequences, setSequences] = useState<Sequence[]>([]);
+  const [sendLogs, setSendLogs] = useState<SendLog[]>([]);
+  const [stats, setStats] = useState({ total: 0, active: 0, sent: 0, failed: 0 });
+  const [loading, setLoading] = useState(true);
+
+  // CSV Import state
+  const [csvText, setCsvText] = useState("");
+  const [importTags, setImportTags] = useState("dodd-provider");
+  const [importing, setImporting] = useState(false);
+
+  // Campaign form
+  const [showCampaignForm, setShowCampaignForm] = useState(false);
+  const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "" });
+  const [sending, setSending] = useState(false);
+
+  // Sequence form
+  const [showSeqForm, setShowSeqForm] = useState(false);
+  const [seqForm, setSeqForm] = useState({ name: "", trigger_type: "webinar_registration" });
+
+  const fetchAll = useCallback(async () => {
+    setLoading(true);
+    const [cRes, campRes, seqRes, logRes] = await Promise.all([
+      supabase.from("broadcast_contacts").select("*").order("created_at", { ascending: false }).limit(200),
+      supabase.from("broadcast_campaigns").select("*").order("created_at", { ascending: false }),
+      supabase.from("broadcast_sequences").select("*").order("created_at", { ascending: false }),
+      supabase.from("broadcast_sends").select("id, email, subject, status, sent_at, error_message, created_at").order("created_at", { ascending: false }).limit(100),
+    ]);
+
+    if (cRes.data) setContacts(cRes.data as Contact[]);
+    if (campRes.data) setCampaigns(campRes.data as Campaign[]);
+    if (seqRes.data) setSequences(seqRes.data as Sequence[]);
+    if (logRes.data) setSendLogs(logRes.data as SendLog[]);
+
+    const total = cRes.data?.length || 0;
+    const active = cRes.data?.filter((c: any) => c.status === "active").length || 0;
+    const sent = logRes.data?.filter((l: any) => l.status === "sent").length || 0;
+    const failed = logRes.data?.filter((l: any) => l.status === "failed").length || 0;
+    setStats({ total, active, sent, failed });
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { if (isAdmin) fetchAll(); }, [isAdmin, fetchAll]);
+
+  const handleCsvImport = async () => {
+    if (!csvText.trim()) { toast.error("Paste CSV data first"); return; }
+    setImporting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("broadcast-import", {
+        body: { csv_text: csvText, tags: importTags.split(",").map(t => t.trim()).filter(Boolean), source: "csv_import" },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success(`Imported ${data.imported} of ${data.total_parsed} contacts`);
+      setCsvText("");
+      fetchAll();
+    } catch (err: any) {
+      toast.error(err.message || "Import failed");
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => setCsvText(ev.target?.result as string || "");
+    reader.readAsText(file);
+  };
+
+  const handleCreateCampaign = async () => {
+    if (!campaignForm.name || !campaignForm.subject || !campaignForm.html_body) {
+      toast.error("Fill in all campaign fields"); return;
+    }
+    const segFilter: any = {};
+    if (campaignForm.segment_tags) segFilter.tags = campaignForm.segment_tags.split(",").map(t => t.trim());
+
+    const { error } = await supabase.from("broadcast_campaigns").insert({
+      name: campaignForm.name,
+      subject: campaignForm.subject,
+      html_body: campaignForm.html_body,
+      segment_filter: segFilter,
+      status: "draft",
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Campaign created");
+    setCampaignForm({ name: "", subject: "", html_body: "", segment_tags: "" });
+    setShowCampaignForm(false);
+    fetchAll();
+  };
+
+  const handleSendCampaign = async (campaignId: string) => {
+    if (!confirm("Send this campaign to all matching contacts? This cannot be undone.")) return;
+    setSending(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("broadcast-send", {
+        body: { action: "send_campaign", campaign_id: campaignId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success(`Sent: ${data.sent}, Failed: ${data.failed}`);
+      fetchAll();
+    } catch (err: any) {
+      toast.error(err.message || "Send failed");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleCreateSequence = async () => {
+    if (!seqForm.name) { toast.error("Sequence name is required"); return; }
+    const { error } = await supabase.from("broadcast_sequences").insert({
+      name: seqForm.name,
+      trigger_type: seqForm.trigger_type,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Sequence created");
+    setSeqForm({ name: "", trigger_type: "webinar_registration" });
+    setShowSeqForm(false);
+    fetchAll();
+  };
+
+  const handleProcessSequences = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke("broadcast-send", {
+        body: { action: "process_sequences" },
+      });
+      if (error) throw error;
+      toast.success(`Processed ${data?.processed || 0} sequence emails`);
+      fetchAll();
+    } catch (err: any) {
+      toast.error(err.message || "Processing failed");
+    }
+  };
+
+  const deleteContact = async (id: string) => {
+    await supabase.from("broadcast_contacts").delete().eq("id", id);
+    toast.success("Contact removed");
+    fetchAll();
+  };
+
+  if (checking || !isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-accent" />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Helmet><title>Email Broadcasts | Admin</title></Helmet>
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold font-display text-foreground">Email Broadcast Center</h1>
+            <p className="text-muted-foreground mt-1">Manage contacts, campaigns, and automated sequences</p>
+          </div>
+          <Button onClick={handleProcessSequences} variant="outline" size="sm">
+            <Play className="h-4 w-4 mr-1" /> Process Sequences
+          </Button>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: "Total Contacts", value: stats.total, icon: Users, color: "text-blue-500" },
+            { label: "Active", value: stats.active, icon: CheckCircle, color: "text-green-500" },
+            { label: "Emails Sent", value: stats.sent, icon: Mail, color: "text-accent" },
+            { label: "Failed", value: stats.failed, icon: XCircle, color: "text-destructive" },
+          ].map((s) => (
+            <Card key={s.label}>
+              <CardContent className="pt-6 flex items-center gap-3">
+                <s.icon className={`h-8 w-8 ${s.color}`} />
+                <div>
+                  <p className="text-2xl font-bold">{s.value}</p>
+                  <p className="text-sm text-muted-foreground">{s.label}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <Tabs defaultValue="contacts" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1" />Contacts</TabsTrigger>
+            <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1" />Import</TabsTrigger>
+            <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1" />Campaigns</TabsTrigger>
+            <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1" />Sequences</TabsTrigger>
+          </TabsList>
+
+          {/* CONTACTS TAB */}
+          <TabsContent value="contacts">
+            <Card>
+              <CardHeader>
+                <CardTitle>Broadcast Contacts</CardTitle>
+                <CardDescription>{contacts.length} contacts loaded (showing latest 200)</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {loading ? (
+                  <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
+                ) : contacts.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">No contacts yet. Import a CSV to get started.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b">
+                          <th className="text-left p-2">Email</th>
+                          <th className="text-left p-2">Name</th>
+                          <th className="text-left p-2">Agency</th>
+                          <th className="text-left p-2">Tags</th>
+                          <th className="text-left p-2">Source</th>
+                          <th className="p-2"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {contacts.map((c) => (
+                          <tr key={c.id} className="border-b hover:bg-muted/50">
+                            <td className="p-2 font-mono text-xs">{c.email}</td>
+                            <td className="p-2">{c.name || "—"}</td>
+                            <td className="p-2">{c.agency_name || "—"}</td>
+                            <td className="p-2">
+                              {(c.tags || []).map((t) => (
+                                <Badge key={t} variant="secondary" className="mr-1 text-xs">{t}</Badge>
+                              ))}
+                            </td>
+                            <td className="p-2 text-muted-foreground text-xs">{c.source}</td>
+                            <td className="p-2">
+                              <Button size="icon" variant="ghost" onClick={() => deleteContact(c.id)}>
+                                <Trash2 className="h-3 w-3 text-destructive" />
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* IMPORT TAB */}
+          <TabsContent value="import">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Upload className="h-5 w-5" /> CSV Import</CardTitle>
+                <CardDescription>Upload or paste a CSV with columns: email, name, agency/company</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>Upload CSV File</Label>
+                  <Input type="file" accept=".csv,.txt" onChange={handleFileUpload} className="mt-1" />
+                </div>
+                <div>
+                  <Label>Or Paste CSV Data</Label>
+                  <Textarea
+                    placeholder={`email,name,agency\njohn@example.com,John Smith,ABC Agency\njane@example.com,Jane Doe,XYZ Services`}
+                    value={csvText}
+                    onChange={(e) => setCsvText(e.target.value)}
+                    rows={8}
+                    className="mt-1 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <Label>Tags (comma-separated)</Label>
+                  <Input
+                    value={importTags}
+                    onChange={(e) => setImportTags(e.target.value)}
+                    placeholder="dodd-provider, webinar-lead"
+                    className="mt-1"
+                  />
+                </div>
+                <Button onClick={handleCsvImport} disabled={importing || !csvText.trim()}>
+                  {importing ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
+                  {importing ? "Importing..." : "Import Contacts"}
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* CAMPAIGNS TAB */}
+          <TabsContent value="campaigns">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Campaigns</CardTitle>
+                  <CardDescription>One-off email broadcasts</CardDescription>
+                </div>
+                <Button size="sm" onClick={() => setShowCampaignForm(!showCampaignForm)}>
+                  <Plus className="h-4 w-4 mr-1" /> New Campaign
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {showCampaignForm && (
+                  <Card className="border-accent/30 bg-accent/5">
+                    <CardContent className="pt-4 space-y-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label>Campaign Name</Label>
+                          <Input value={campaignForm.name} onChange={(e) => setCampaignForm({ ...campaignForm, name: e.target.value })} placeholder="March DODD Update" />
+                        </div>
+                        <div>
+                          <Label>Subject Line</Label>
+                          <Input value={campaignForm.subject} onChange={(e) => setCampaignForm({ ...campaignForm, subject: e.target.value })} placeholder="Your compliance deadline is coming up..." />
+                        </div>
+                      </div>
+                      <div>
+                        <Label>Segment by Tags (optional, comma-separated)</Label>
+                        <Input value={campaignForm.segment_tags} onChange={(e) => setCampaignForm({ ...campaignForm, segment_tags: e.target.value })} placeholder="dodd-provider" />
+                      </div>
+                      <div>
+                        <Label>Email Body (HTML) — Use {"{{name}}"}, {"{{agency}}"}, {"{{email}}"} for personalization</Label>
+                        <Textarea value={campaignForm.html_body} onChange={(e) => setCampaignForm({ ...campaignForm, html_body: e.target.value })} rows={10} className="font-mono text-xs" placeholder="<h1>Hey {{name}},</h1><p>Your agency {{agency}} needs to...</p>" />
+                      </div>
+                      <Button onClick={handleCreateCampaign}>Create Campaign</Button>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {campaigns.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">No campaigns yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {campaigns.map((c) => (
+                      <Card key={c.id}>
+                        <CardContent className="pt-4 flex items-center justify-between">
+                          <div>
+                            <p className="font-semibold">{c.name}</p>
+                            <p className="text-sm text-muted-foreground">Subject: {c.subject}</p>
+                            <div className="flex gap-2 mt-1">
+                              <Badge variant={c.status === "sent" ? "default" : "secondary"}>{c.status}</Badge>
+                              {c.sent_at && <span className="text-xs text-muted-foreground">Sent {new Date(c.sent_at).toLocaleDateString()}</span>}
+                            </div>
+                          </div>
+                          {c.status === "draft" && (
+                            <Button onClick={() => handleSendCampaign(c.id)} disabled={sending} size="sm" variant="default">
+                              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 mr-1" />}
+                              Send Now
+                            </Button>
+                          )}
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* SEQUENCES TAB */}
+          <TabsContent value="sequences">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Automated Sequences</CardTitle>
+                  <CardDescription>Drip email sequences triggered by events</CardDescription>
+                </div>
+                <Button size="sm" onClick={() => setShowSeqForm(!showSeqForm)}>
+                  <Plus className="h-4 w-4 mr-1" /> New Sequence
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {showSeqForm && (
+                  <Card className="border-accent/30 bg-accent/5">
+                    <CardContent className="pt-4 space-y-3">
+                      <div>
+                        <Label>Sequence Name</Label>
+                        <Input value={seqForm.name} onChange={(e) => setSeqForm({ ...seqForm, name: e.target.value })} placeholder="Webinar Follow-Up (21 days)" />
+                      </div>
+                      <div>
+                        <Label>Trigger Type</Label>
+                        <Select value={seqForm.trigger_type} onValueChange={(v) => setSeqForm({ ...seqForm, trigger_type: v })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="webinar_registration">Webinar Registration</SelectItem>
+                            <SelectItem value="event_attendance">Event Attendance</SelectItem>
+                            <SelectItem value="signup">Signup / Welcome</SelectItem>
+                            <SelectItem value="manual">Manual Enrollment</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Button onClick={handleCreateSequence}>Create Sequence</Button>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {sequences.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">No sequences yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {sequences.map((s) => (
+                      <Card key={s.id}>
+                        <CardContent className="pt-4 flex items-center justify-between">
+                          <div>
+                            <p className="font-semibold">{s.name}</p>
+                            <div className="flex gap-2 mt-1">
+                              <Badge variant={s.is_active ? "default" : "secondary"}>
+                                {s.is_active ? "Active" : "Paused"}
+                              </Badge>
+                              <Badge variant="outline">{s.trigger_type.replace("_", " ")}</Badge>
+                            </div>
+                          </div>
+                          <Button size="sm" variant="outline" onClick={() => toast.info("Sequence step editor coming soon — add steps via the database for now")}>
+                            <FileText className="h-4 w-4 mr-1" /> Edit Steps
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+
+                {/* Send Log */}
+                <div className="mt-6">
+                  <h3 className="font-semibold mb-3 flex items-center gap-2"><BarChart3 className="h-4 w-4" /> Recent Send Log</h3>
+                  {sendLogs.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No emails sent yet</p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b">
+                            <th className="text-left p-2">Email</th>
+                            <th className="text-left p-2">Subject</th>
+                            <th className="text-left p-2">Status</th>
+                            <th className="text-left p-2">Sent</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sendLogs.map((l) => (
+                            <tr key={l.id} className="border-b">
+                              <td className="p-2 font-mono text-xs">{l.email}</td>
+                              <td className="p-2 text-xs">{l.subject}</td>
+                              <td className="p-2">
+                                <Badge variant={l.status === "sent" ? "default" : "destructive"} className="text-xs">
+                                  {l.status}
+                                </Badge>
+                              </td>
+                              <td className="p-2 text-xs text-muted-foreground">
+                                {l.sent_at ? new Date(l.sent_at).toLocaleString() : "—"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </>
+  );
+}
