@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Heart, MessageCircle, Pin, Send, Loader2 } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Pin, Send, Loader2, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 
@@ -32,6 +32,8 @@ const CommunityDetail = () => {
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
   const [userReactions, setUserReactions] = useState<Record<string, string[]>>({});
   const [showEmojiPicker, setShowEmojiPicker] = useState<string | null>(null);
+  const [members, setMembers] = useState<any[]>([]);
+  const [showMembers, setShowMembers] = useState(false);
 
   const EMOJI_OPTIONS = ["👍", "❤️", "🔥", "💡", "🙌"];
 
@@ -92,6 +94,14 @@ const CommunityDetail = () => {
 
       if (membership) {
         await loadPosts(comm.id);
+        // Load community members
+        const { data: membersData } = await supabase
+          .from("community_members")
+          .select("user_id, role, joined_at, profiles:user_id(display_name, avatar_url, primary_pathway)")
+          .eq("community_id", comm.id)
+          .order("joined_at", { ascending: true })
+          .limit(50);
+        setMembers(membersData || []);
       }
       setLoading(false);
     };
@@ -389,7 +399,10 @@ const CommunityDetail = () => {
           </div>
         </section>
 
-        <div className="container mx-auto px-4 py-6 max-w-3xl">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex gap-6">
+          {/* Main feed */}
+          <div className="flex-1 max-w-3xl">
           {!isMember ? (
             <Card className="text-center py-12">
               <CardContent>
@@ -549,6 +562,65 @@ const CommunityDetail = () => {
               )}
             </>
           )}
+          </div>
+
+          {/* Members Sidebar */}
+          {isMember && (
+            <>
+              {/* Mobile toggle */}
+              <button
+                onClick={() => setShowMembers(!showMembers)}
+                className="lg:hidden fixed bottom-20 right-4 z-30 flex items-center gap-2 px-3 py-2 rounded-full bg-accent text-accent-foreground shadow-lg text-sm font-semibold"
+              >
+                <Users className="w-4 h-4" />
+                {members.length}
+              </button>
+
+              <aside className={`${showMembers ? "fixed inset-0 z-40 bg-background/80 backdrop-blur-sm lg:relative lg:bg-transparent lg:backdrop-blur-none" : "hidden"} lg:block lg:w-64 lg:shrink-0`}>
+                <div className={`${showMembers ? "ml-auto w-72 h-full bg-background border-l border-border p-4 overflow-y-auto" : ""} lg:sticky lg:top-16 lg:w-full lg:p-0`}>
+                  {showMembers && (
+                    <button onClick={() => setShowMembers(false)} className="lg:hidden mb-3 text-sm text-muted-foreground hover:text-foreground">
+                      ← Back
+                    </button>
+                  )}
+                  <Card className="border-border/50">
+                    <CardContent className="py-4">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Users className="w-4 h-4 text-muted-foreground" />
+                        <h3 className="text-sm font-semibold">Members · {members.length + (community?.member_count_offset || 0)}</h3>
+                      </div>
+                      <div className="space-y-2.5">
+                        {members.map((m: any, i: number) => {
+                          // Simulate online status — first ~40% are "online"
+                          const isOnline = i < Math.ceil(members.length * 0.4);
+                          const profile = m.profiles;
+                          const name = profile?.display_name || "Member";
+                          return (
+                            <div key={m.user_id} className="flex items-center gap-2.5">
+                              <div className="relative">
+                                <Avatar className="w-7 h-7">
+                                  <AvatarImage src={profile?.avatar_url} />
+                                  <AvatarFallback className="text-[10px] bg-muted">{name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-background ${isOnline ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-medium truncate">{name}</p>
+                                {m.role !== "member" && (
+                                  <span className="text-[10px] text-accent capitalize">{m.role}</span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </aside>
+            </>
+          )}
+          </div>
         </div>
       </main>
     </div>
