@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Heart, MessageCircle, Pin, Send, Loader2, ThumbsUp } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Pin, Send, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 
@@ -28,9 +28,12 @@ const CommunityDetail = () => {
   const [showComments, setShowComments] = useState<Record<string, boolean>>({});
   const [comments, setComments] = useState<Record<string, any[]>>({});
   const [replyingTo, setReplyingTo] = useState<Record<string, string | null>>({});
-  const [reactionCounts, setReactionCounts] = useState<Record<string, number>>({});
+  const [reactionCounts, setReactionCounts] = useState<Record<string, Record<string, number>>>({});
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
-  const [userLiked, setUserLiked] = useState<Record<string, boolean>>({});
+  const [userReactions, setUserReactions] = useState<Record<string, string[]>>({});
+  const [showEmojiPicker, setShowEmojiPicker] = useState<string | null>(null);
+
+  const EMOJI_OPTIONS = ["👍", "❤️", "🔥", "💡", "🙌"];
 
   const loadPosts = useCallback(async (communityId: string) => {
     const { data } = await supabase
@@ -45,18 +48,22 @@ const CommunityDetail = () => {
     if (data && data.length > 0) {
       const postIds = data.map((p: any) => p.id);
       const [countsRes, userRes, commentsRes] = await Promise.all([
-        supabase.from("post_reactions").select("post_id").in("post_id", postIds),
-        supabase.from("post_reactions").select("post_id").in("post_id", postIds).eq("user_id", userId || ""),
+        supabase.from("post_reactions").select("post_id, reaction_type").in("post_id", postIds),
+        supabase.from("post_reactions").select("post_id, reaction_type").in("post_id", postIds).eq("user_id", userId || ""),
         supabase.from("post_comments").select("post_id").in("post_id", postIds),
       ]);
-      const counts: Record<string, number> = {};
+      const counts: Record<string, Record<string, number>> = {};
       (countsRes.data || []).forEach((r: any) => {
-        counts[r.post_id] = (counts[r.post_id] || 0) + 1;
+        if (!counts[r.post_id]) counts[r.post_id] = {};
+        counts[r.post_id][r.reaction_type] = (counts[r.post_id][r.reaction_type] || 0) + 1;
       });
       setReactionCounts(counts);
-      const liked: Record<string, boolean> = {};
-      (userRes.data || []).forEach((r: any) => { liked[r.post_id] = true; });
-      setUserLiked(liked);
+      const userReacted: Record<string, string[]> = {};
+      (userRes.data || []).forEach((r: any) => {
+        if (!userReacted[r.post_id]) userReacted[r.post_id] = [];
+        if (!userReacted[r.post_id].includes(r.reaction_type)) userReacted[r.post_id].push(r.reaction_type);
+      });
+      setUserReactions(userReacted);
       const cCounts: Record<string, number> = {};
       (commentsRes.data || []).forEach((r: any) => {
         cCounts[r.post_id] = (cCounts[r.post_id] || 0) + 1;
@@ -162,23 +169,29 @@ const CommunityDetail = () => {
     setPosting(false);
   };
 
-  const handleReaction = async (postId: string) => {
-    const alreadyLiked = userLiked[postId];
+  const handleReaction = async (postId: string, emoji: string = "👍") => {
+    const alreadyReacted = (userReactions[postId] || []).includes(emoji);
     // Optimistic update
-    setUserLiked(prev => ({ ...prev, [postId]: !alreadyLiked }));
-    setReactionCounts(prev => ({
-      ...prev,
-      [postId]: Math.max((prev[postId] || 0) + (alreadyLiked ? -1 : 1), 0),
-    }));
+    setUserReactions(prev => {
+      const current = prev[postId] || [];
+      return { ...prev, [postId]: alreadyReacted ? current.filter(e => e !== emoji) : [...current, emoji] };
+    });
+    setReactionCounts(prev => {
+      const postCounts = { ...(prev[postId] || {}) };
+      postCounts[emoji] = Math.max((postCounts[emoji] || 0) + (alreadyReacted ? -1 : 1), 0);
+      if (postCounts[emoji] === 0) delete postCounts[emoji];
+      return { ...prev, [postId]: postCounts };
+    });
+    setShowEmojiPicker(null);
 
-    if (alreadyLiked) {
+    if (alreadyReacted) {
       await supabase.from("post_reactions").delete()
-        .eq("post_id", postId).eq("user_id", userId).eq("reaction_type", "👍");
+        .eq("post_id", postId).eq("user_id", userId).eq("reaction_type", emoji);
     } else {
       await supabase.from("post_reactions").insert(
-        { post_id: postId, user_id: userId, reaction_type: "👍" }
+        { post_id: postId, user_id: userId, reaction_type: emoji }
       );
-      // Notify post author about the like
+      // Notify post author about the reaction
       const post = posts.find((p: any) => p.id === postId);
       if (post && post.author_id !== userId) {
         const { data: profile } = await supabase
@@ -187,7 +200,7 @@ const CommunityDetail = () => {
         await supabase.from("notifications").insert({
           user_id: post.author_id,
           type: "reaction",
-          title: `${name} liked your post`,
+          title: `${name} reacted ${emoji} to your post`,
           body: post.content?.slice(0, 80),
           link: `/network/communities/${slug || ""}`,
           actor_id: userId,
@@ -446,19 +459,50 @@ const CommunityDetail = () => {
                               </div>
                               <p className="text-sm text-foreground/90 mt-1 whitespace-pre-wrap">{post.content}</p>
 
-                              {/* Actions */}
-                              <div className="flex items-center gap-4 mt-3">
-                                <button
-                                  onClick={() => handleReaction(post.id)}
-                                  className={`flex items-center gap-1.5 text-xs transition-colors ${
-                                    userLiked[post.id]
-                                      ? "text-accent font-semibold"
-                                      : "text-muted-foreground hover:text-accent"
-                                  }`}
-                                >
-                                  <ThumbsUp className={`w-3.5 h-3.5 ${userLiked[post.id] ? "fill-current" : ""}`} />
-                                  {reactionCounts[post.id] ? `${reactionCounts[post.id]}` : ""} Like
-                                </button>
+                              {/* Reactions */}
+                              <div className="flex items-center gap-1.5 mt-3 flex-wrap">
+                                {/* Show existing reaction pills */}
+                                {Object.entries(reactionCounts[post.id] || {}).map(([emoji, count]) => (
+                                  <button
+                                    key={emoji}
+                                    onClick={() => handleReaction(post.id, emoji)}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border transition-colors ${
+                                      (userReactions[post.id] || []).includes(emoji)
+                                        ? "border-accent bg-accent/10 text-accent font-semibold"
+                                        : "border-border bg-muted/50 text-muted-foreground hover:border-accent/50"
+                                    }`}
+                                  >
+                                    <span>{emoji}</span>
+                                    <span>{count}</span>
+                                  </button>
+                                ))}
+                                {/* Add reaction button */}
+                                <div className="relative">
+                                  <button
+                                    onClick={() => setShowEmojiPicker(showEmojiPicker === post.id ? null : post.id)}
+                                    className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-dashed border-border text-muted-foreground hover:border-accent hover:text-accent transition-colors text-xs"
+                                    aria-label="Add reaction"
+                                  >
+                                    +
+                                  </button>
+                                  {showEmojiPicker === post.id && (
+                                    <div className="absolute bottom-full left-0 mb-1 flex items-center gap-1 bg-popover border border-border rounded-lg shadow-lg p-1.5 z-10">
+                                      {EMOJI_OPTIONS.map(emoji => (
+                                        <button
+                                          key={emoji}
+                                          onClick={() => handleReaction(post.id, emoji)}
+                                          className={`w-8 h-8 rounded-md flex items-center justify-center text-base hover:bg-accent/10 transition-colors ${
+                                            (userReactions[post.id] || []).includes(emoji) ? "bg-accent/15 ring-1 ring-accent" : ""
+                                          }`}
+                                        >
+                                          {emoji}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+
+                                <span className="mx-1" />
                                 <button
                                   onClick={() => toggleComments(post.id)}
                                   className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-accent transition-colors"
