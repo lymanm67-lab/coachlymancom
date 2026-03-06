@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    // Ensure a single React instance across all chunks in production
+    dedupe: ["react", "react-dom", "react/jsx-runtime"],
   },
   build: {
     cssMinify: true,
