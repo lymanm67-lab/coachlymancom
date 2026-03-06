@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import confetti from "canvas-confetti";
 import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -120,6 +120,31 @@ function useCountdown(target: Date) {
     seconds: Math.floor((diff % 60000) / 1000),
     isExpired: diff <= 0,
   };
+}
+/* Animated counter for the cost-of-inaction section */
+function CostCounter({ prefix, target, suffix, accent }: { prefix: string; target: number; suffix: string; accent?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!isInView) return;
+    if (target === 0) { setCount(0); return; }
+    let start = 0;
+    const step = target / (1.8 * 60);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { setCount(target); clearInterval(timer); }
+      else setCount(Math.floor(start));
+    }, 1000 / 60);
+    return () => clearInterval(timer);
+  }, [isInView, target]);
+
+  return (
+    <div ref={ref} className={`font-heading text-4xl md:text-5xl font-black tabular-nums ${accent ? 'text-emerald-400' : 'text-white'}`}>
+      {prefix}{count.toLocaleString()}{suffix}
+    </div>
+  );
 }
 
 const WebinarRegistration = () => {
@@ -621,43 +646,77 @@ const WebinarRegistration = () => {
         </section>
 
         {/* SECTION: COST OF INACTION — LOSS AVERSION */}
-        <section className="py-16 md:py-20 bg-background">
-          <div className="container mx-auto px-4">
-            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
-              <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
-                <div className="inline-flex items-center gap-2 text-destructive font-semibold text-sm uppercase tracking-wider">
-                  <DollarSign className="w-4 h-4" />
+        <section className="relative py-20 md:py-28 overflow-hidden">
+          {/* Dramatic red/dark gradient background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-red-950 via-red-900/95 to-black" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(239,68,68,0.15)_0%,_transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(185,28,28,0.2)_0%,_transparent_50%)]" />
+          {/* Subtle noise texture */}
+          <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")" }} />
+
+          <div className="container mx-auto px-4 relative z-10">
+            <motion.div variants={staggerContainer(0.12)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-5xl mx-auto">
+              {/* Section header */}
+              <motion.div variants={fadeUp} className="text-center space-y-5 mb-16">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.2 }}
+                  className="inline-flex items-center gap-2 bg-red-500/20 border border-red-500/30 text-red-300 font-bold text-xs uppercase tracking-[0.2em] px-5 py-2 rounded-full backdrop-blur-sm"
+                >
+                  <AlertTriangle className="w-4 h-4 animate-pulse" />
                   The Cost of Doing Nothing
-                </div>
-                <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
-                  What a Failed Review <span className="text-destructive">Actually</span> Costs You
+                </motion.div>
+                <h2 className="font-heading text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight">
+                  What a Failed Review<br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-red-600">Actually Costs You</span>
                 </h2>
-                <p className="text-muted-foreground max-w-2xl mx-auto">
+                <p className="text-red-200/70 max-w-2xl mx-auto text-lg">
                   Most agency owners don't calculate the true cost until it's too late. Here's what's at stake:
                 </p>
               </motion.div>
-              <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+              {/* Animated stat cards */}
+              <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {[
-                  { stat: "$50K–$200K", label: "Lost contracts & corrective action costs per failed review", icon: FileWarning },
-                  { stat: "6–12 months", label: "Recovery time to rebuild trust with DODD after citations", icon: Clock },
-                  { stat: "100%", label: "Of your revenue at risk if certification is revoked", icon: AlertTriangle },
-                  { stat: "$0", label: "Cost to attend this training and prevent it all", icon: ShieldCheck },
+                  { prefix: "$", target: 200, suffix: "K", label: "Lost in contracts & corrective action costs per failed review", icon: FileWarning, color: "from-red-500/20 to-red-700/10 border-red-500/25" },
+                  { prefix: "", target: 12, suffix: " mo", label: "Recovery time to rebuild trust with DODD after citations", icon: Clock, color: "from-red-500/15 to-red-800/10 border-red-500/20" },
+                  { prefix: "", target: 100, suffix: "%", label: "Of your revenue at risk if certification is revoked", icon: AlertTriangle, color: "from-red-600/20 to-red-900/10 border-red-600/25" },
+                  { prefix: "$", target: 0, suffix: "", label: "Cost to attend this training and prevent it all", icon: ShieldCheck, color: "from-emerald-500/20 to-emerald-700/10 border-emerald-500/30", accent: true },
                 ].map((item, i) => {
                   const Icon = item.icon;
                   return (
-                    <motion.div key={i} variants={fadeUp} className={`p-5 rounded-xl border text-center space-y-2 ${i === 3 ? 'bg-accent/10 border-accent/30' : 'bg-destructive/5 border-destructive/15'}`}>
-                      <Icon className={`w-6 h-6 mx-auto ${i === 3 ? 'text-accent' : 'text-destructive'}`} />
-                      <p className={`font-heading text-2xl font-bold ${i === 3 ? 'text-accent' : 'text-destructive'}`}>{item.stat}</p>
-                      <p className="text-xs text-muted-foreground leading-snug">{item.label}</p>
+                    <motion.div
+                      key={i}
+                      variants={fadeUp}
+                      whileHover={{ scale: 1.05, y: -4 }}
+                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                      className={`relative p-6 rounded-2xl border bg-gradient-to-b ${item.color} backdrop-blur-sm text-center space-y-3 group`}
+                    >
+                      {/* Glow effect on hover */}
+                      <div className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${item.accent ? 'shadow-[0_0_40px_rgba(16,185,129,0.2)]' : 'shadow-[0_0_40px_rgba(239,68,68,0.15)]'}`} />
+                      <Icon className={`w-8 h-8 mx-auto ${item.accent ? 'text-emerald-400' : 'text-red-400'}`} />
+                      <CostCounter prefix={item.prefix} target={item.target} suffix={item.suffix} accent={item.accent} />
+                      <p className="text-xs text-red-200/60 leading-relaxed">{item.label}</p>
                     </motion.div>
                   );
                 })}
               </motion.div>
-              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="mt-8 p-6 rounded-xl bg-destructive/5 border border-destructive/20 text-center">
-                <p className="text-foreground font-medium">
-                  "The system cost me <strong>$150,000 in payroll and 2 years</strong> of trial and error to build. I want to save you the pain, the time, and the six figures it cost me to figure this out."
+
+              {/* Dr. Montgomery quote — more dramatic */}
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="mt-12 p-8 rounded-2xl bg-gradient-to-r from-red-950/50 to-red-900/30 border border-red-500/20 text-center backdrop-blur-sm relative overflow-hidden"
+              >
+                <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-red-500 to-red-700" />
+                <p className="text-white/90 text-lg md:text-xl font-medium leading-relaxed max-w-3xl mx-auto">
+                  "The system cost me <strong className="text-red-400 font-bold">$150,000 in payroll</strong> and <strong className="text-red-400 font-bold">2 years of trial and error</strong> to build. I want to save you the pain, the time, and the six figures it cost me to figure this out."
                 </p>
-                <p className="text-sm text-muted-foreground mt-2">— Dr. Lyman A. Montgomery</p>
+                <p className="text-red-300/60 mt-4 font-medium">— Dr. Lyman A. Montgomery</p>
               </motion.div>
             </motion.div>
           </div>
