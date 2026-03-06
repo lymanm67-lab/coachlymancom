@@ -135,30 +135,6 @@ const About = () => {
                 </motion.p>
               </motion.div>
 
-              {/* Why leaders trust — right column */}
-              <motion.div
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="bg-white/5 rounded-2xl p-6 border border-white/10"
-              >
-                <h3 className="font-heading text-lg font-bold mb-4">Why leaders trust Dr. Lyman</h3>
-                <motion.ul
-                  variants={staggerContainer(0.08)}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  className="space-y-3"
-                >
-                  {highlights.map((point, index) => (
-                    <motion.li key={index} variants={fadeUp} className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
-                      <span className="text-sm text-dark-section-foreground/80 font-body leading-relaxed">{point}</span>
-                    </motion.li>
-                  ))}
-                </motion.ul>
-              </motion.div>
 
               {/* Press + CTA cards grid */}
               <motion.div
