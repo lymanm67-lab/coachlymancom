@@ -15,6 +15,7 @@ import Index from "./pages/Index";
 const AppLayout = lazy(() => import("./components/AppLayout"));
 // Lazy-load TawkToChat (deferred anyway, no visual on load)
 const TawkToChat = lazy(() => import("./components/TawkToChat"));
+const AIChatbot = lazy(() => import("./components/AIChatbot"));
 
 // Lazy-load all other routes
 const SacredNotSinful = lazy(() => import("./pages/SacredNotSinful"));
@@ -70,6 +71,8 @@ const AdminEvents = lazy(() => import("./pages/AdminEvents"));
 const Membership = lazy(() => import("./pages/Membership"));
 const JoinCommunity = lazy(() => import("./pages/JoinCommunity"));
 const Referrals = lazy(() => import("./pages/Referrals"));
+const Results = lazy(() => import("./pages/Results"));
+const StartHere = lazy(() => import("./pages/StartHere"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -139,6 +142,8 @@ const AnimatedRoutes = () => {
           <Route path="/admin/courses" element={<PageTransition><AdminCourses /></PageTransition>} />
           <Route path="/admin/events" element={<PageTransition><AdminEvents /></PageTransition>} />
           <Route path="/join" element={<PageTransition><JoinCommunity /></PageTransition>} />
+          <Route path="/results" element={<PageTransition><Results /></PageTransition>} />
+          <Route path="/start-here" element={<PageTransition><StartHere /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
@@ -171,6 +176,7 @@ const App = () => (
                 </div>
               </AppLayout>
               <TawkToChat />
+              <AIChatbot />
             </Suspense>
           </BrowserRouter>
         </TooltipProvider>
