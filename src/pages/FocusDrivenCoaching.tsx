@@ -15,6 +15,8 @@ import heroCoach from "@/assets/hero-coach.jpg";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
 import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
 import IWillFramework from "@/components/coaching/IWillFramework";
+import CoachingPillars from "@/components/coaching/CoachingPillars";
+import CoachingServices from "@/components/coaching/CoachingServices";
 
 const MotionButton = motion.create(Button);
 
@@ -200,8 +202,14 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
+      {/* Clarity → Agency → Influence Pillars */}
+      <CoachingPillars />
+
       {/* From I CAN'T to I WILL Framework */}
       <IWillFramework />
+
+      {/* Coaching Services Breakdown */}
+      <CoachingServices />
 
       {/* Testimonials */}
       <CoachingTestimonials />
