@@ -59,14 +59,10 @@ const communityNav = [
 
 /* ── APPS: Tools & utilities ── */
 const appsNav = [
-  { title: "AI Workers", url: "/ai-workers", icon: Bot, color: "text-cyan-400" },
-  { title: "Plans & Streaks", url: "/plans", icon: Workflow, color: "text-cyan-400" },
-  { title: "FocusOS App", url: "/focusos-app", icon: Target, color: "text-cyan-400" },
-  { title: "Clarity App", url: "/clarity-app", icon: Wand2, color: "text-cyan-400" },
+  { title: "FocusOS", url: "/focusos-app", icon: Target, color: "text-cyan-400" },
   { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: "text-cyan-400" },
-  { title: "Image Generator", url: "/image-generator", icon: ImageIcon, color: "text-cyan-400" },
-  { title: "Video Generator", url: "/video-generator", icon: Video, color: "text-cyan-400" },
-  { title: "TTS Demo", url: "/tts-demo", icon: AudioLines, color: "text-cyan-400" },
+  { title: "Clarity", url: "/clarity-app", icon: Wand2, color: "text-cyan-400" },
+  { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: "text-cyan-400" },
 ];
 
 /* ── RESOURCES: Quick utilities ── */
