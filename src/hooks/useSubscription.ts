@@ -8,6 +8,12 @@ export const TIERS = {
     name: "Premium",
     price: "$29/mo",
   },
+  premiumAnnual: {
+    price_id: "price_1T7mF1KM3bFtsNWNLOLsLmLP",
+    product_id: "prod_U5yBfi9o2fT6hv",
+    name: "Premium Annual",
+    price: "$249/yr",
+  },
 } as const;
 
 interface SubscriptionState {
@@ -43,7 +49,7 @@ export function useSubscription() {
         subscribed: data.subscribed ?? false,
         productId: data.product_id ?? null,
         subscriptionEnd: data.subscription_end ?? null,
-        isPremium: data.product_id === TIERS.premium.product_id,
+        isPremium: data.product_id === TIERS.premium.product_id || data.product_id === TIERS.premiumAnnual.product_id,
       });
     } catch {
       setState(prev => ({ ...prev, loading: false }));
@@ -56,9 +62,9 @@ export function useSubscription() {
     return () => clearInterval(interval);
   }, [checkSubscription]);
 
-  const subscribe = async () => {
+  const subscribe = async (priceId?: string) => {
     const { data, error } = await supabase.functions.invoke("create-checkout", {
-      body: { priceId: TIERS.premium.price_id, mode: "subscription" },
+      body: { priceId: priceId || TIERS.premium.price_id, mode: "subscription" },
     });
     if (error) throw error;
     if (data?.url) window.open(data.url, "_blank");

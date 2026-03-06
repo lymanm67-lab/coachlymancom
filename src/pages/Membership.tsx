@@ -38,11 +38,13 @@ const PREMIUM_FEATURES = [
 const Membership = () => {
   const { loading, subscribed, isPremium, subscribe, manageSubscription } = useSubscription();
   const [checkingOut, setCheckingOut] = useState(false);
+  const [billingInterval, setBillingInterval] = useState<"monthly" | "annual">("monthly");
 
   const handleSubscribe = async () => {
     setCheckingOut(true);
     try {
-      await subscribe();
+      const priceId = billingInterval === "annual" ? TIERS.premiumAnnual.price_id : TIERS.premium.price_id;
+      await subscribe(priceId);
     } catch {
       toast.error("Could not start checkout. Please try again.");
     } finally {
@@ -144,9 +146,51 @@ const Membership = () => {
                     <Crown className="w-6 h-6 text-accent" />
                   </div>
                   <CardTitle className="text-2xl font-heading">Premium</CardTitle>
-                  <div className="mt-2">
-                    <span className="text-4xl font-heading font-bold text-foreground">$29</span>
-                    <span className="text-muted-foreground">/month</span>
+
+                  {/* Billing toggle */}
+                  {!isPremium && (
+                    <div className="flex items-center justify-center gap-1 mt-3 p-1 bg-muted rounded-full max-w-[280px] mx-auto">
+                      <button
+                        onClick={() => setBillingInterval("monthly")}
+                        className={`flex-1 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                          billingInterval === "monthly"
+                            ? "bg-background text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        Monthly
+                      </button>
+                      <button
+                        onClick={() => setBillingInterval("annual")}
+                        className={`flex-1 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 relative ${
+                          billingInterval === "annual"
+                            ? "bg-background text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        Annual
+                        <span className="absolute -top-2.5 -right-2 text-[10px] font-bold bg-accent text-accent-foreground px-1.5 py-0.5 rounded-full leading-none">
+                          -28%
+                        </span>
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="mt-3">
+                    {billingInterval === "monthly" || isPremium ? (
+                      <>
+                        <span className="text-4xl font-heading font-bold text-foreground">$29</span>
+                        <span className="text-muted-foreground">/month</span>
+                      </>
+                    ) : (
+                      <div>
+                        <span className="text-4xl font-heading font-bold text-foreground">$249</span>
+                        <span className="text-muted-foreground">/year</span>
+                        <p className="text-sm text-accent font-medium mt-1">
+                          $20.75/mo — Save $99/year
+                        </p>
+                      </div>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground mt-2">Full access to the leadership ecosystem</p>
                 </CardHeader>
@@ -168,7 +212,7 @@ const Membership = () => {
                       </Button>
                     ) : (
                       <Button onClick={handleSubscribe} disabled={checkingOut} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
-                        {checkingOut ? "Redirecting..." : "Upgrade to Premium"}
+                        {checkingOut ? "Redirecting..." : billingInterval === "annual" ? "Upgrade — $249/year" : "Upgrade to Premium"}
                         <ArrowRight className="w-4 h-4 ml-1" />
                       </Button>
                     )}
