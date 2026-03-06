@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Heart, MessageCircle, Pin, Send, Loader2, Users } from "lucide-react";
+import { ArrowLeft, Heart, MessageCircle, Pin, Send, Loader2, Users, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 
@@ -34,6 +34,7 @@ const CommunityDetail = () => {
   const [showEmojiPicker, setShowEmojiPicker] = useState<string | null>(null);
   const [members, setMembers] = useState<any[]>([]);
   const [showMembers, setShowMembers] = useState(false);
+  const [memberSearch, setMemberSearch] = useState("");
 
   const EMOJI_OPTIONS = ["👍", "❤️", "🔥", "💡", "🙌"];
 
@@ -589,8 +590,21 @@ const CommunityDetail = () => {
                         <Users className="w-4 h-4 text-muted-foreground" />
                         <h3 className="text-sm font-semibold">Members · {members.length + (community?.member_count_offset || 0)}</h3>
                       </div>
+                      <div className="relative mb-3">
+                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                        <input
+                          value={memberSearch}
+                          onChange={e => setMemberSearch(e.target.value)}
+                          placeholder="Search members…"
+                          className="w-full text-xs bg-muted/50 border border-border/50 rounded-md pl-7 pr-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-accent placeholder:text-muted-foreground/60"
+                        />
+                      </div>
                       <div className="space-y-2.5">
-                        {members.map((m: any, i: number) => {
+                        {members.filter((m: any) => {
+                          if (!memberSearch.trim()) return true;
+                          const name = (m.profiles?.display_name || "").toLowerCase();
+                          return name.includes(memberSearch.trim().toLowerCase());
+                        }).map((m: any, i: number) => {
                           // Simulate online status — first ~40% are "online"
                           const isOnline = i < Math.ceil(members.length * 0.4);
                           const profile = m.profiles;
