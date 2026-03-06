@@ -95,11 +95,16 @@ const WebinarRegistration = () => {
     }
     setIsSubmitting(true);
     const { error } = await supabase.from("webinar_registrations" as any).insert([form] as any);
-    setIsSubmitting(false);
     if (error) {
+      setIsSubmitting(false);
       toast.error("Registration failed. Please try again.");
       return;
     }
+    // Send confirmation + admin notification emails (fire-and-forget)
+    supabase.functions.invoke("send-webinar-confirmation", {
+      body: { first_name: form.first_name, last_name: form.last_name, email: form.email, agency_name: form.agency_name },
+    }).catch((err) => console.error("Email send error:", err));
+    setIsSubmitting(false);
     setSubmitted(true);
     toast.success("You're registered! Check your email for details.");
   };

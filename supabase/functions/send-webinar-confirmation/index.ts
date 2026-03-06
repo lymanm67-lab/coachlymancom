@@ -1,0 +1,158 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    if (!RESEND_API_KEY) {
+      throw new Error("RESEND_API_KEY is not configured");
+    }
+
+    const { first_name, last_name, email, agency_name } = await req.json();
+    if (!email || !first_name) {
+      return new Response(JSON.stringify({ error: "Email and first name are required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const displayName = `${first_name} ${last_name || ""}`.trim();
+
+    // Send confirmation to registrant
+    const registrantEmail = fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Coach Lyman <info@coachlyman.com>",
+        to: [email],
+        subject: "You're Registered: DODD Agency Compliance Training",
+        html: `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /></head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:Georgia,'Times New Roman',serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+    <tr><td align="center" style="padding:40px 20px;">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+        <tr><td style="background:hsl(225,30%,14%);padding:32px 40px;border-radius:12px 12px 0 0;text-align:center;">
+          <h1 style="margin:0;color:#ffffff;font-size:24px;font-family:Georgia,serif;">You're Registered!</h1>
+          <p style="margin:8px 0 0;color:hsl(30,80%,55%);font-size:14px;font-weight:bold;">DODD Agency Compliance Training</p>
+        </td></tr>
+        <tr><td style="background:#faf9f7;padding:40px;border:1px solid #e8e5e0;border-top:none;">
+          <h2 style="margin:0 0 16px;color:hsl(30,15%,15%);font-size:20px;">Hello ${displayName},</h2>
+          <p style="margin:0 0 16px;color:hsl(30,10%,35%);font-size:16px;line-height:1.6;">
+            Thank you for registering for <strong>"How Smart DODD Agency Owners Pass State Reviews With Minimal Citations While Building a $1M+ Sustainable Agency."</strong>
+          </p>
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;background:#f0ede8;border-radius:8px;">
+            <tr><td style="padding:20px 24px;">
+              <p style="margin:0 0 8px;color:hsl(30,10%,35%);font-size:14px;"><strong>📅 Format:</strong> Live Online Training</p>
+              <p style="margin:0 0 8px;color:hsl(30,10%,35%);font-size:14px;"><strong>⏱ Duration:</strong> 90 Minutes</p>
+              <p style="margin:0;color:hsl(30,10%,35%);font-size:14px;"><strong>📋 Includes:</strong> Live FocusOS Compliance Framework Walkthrough</p>
+            </td></tr>
+          </table>
+          <p style="margin:0 0 16px;color:hsl(30,10%,35%);font-size:16px;line-height:1.6;">
+            We'll follow up with the exact date, time, and access link shortly. In the meantime, here's what to expect:
+          </p>
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:15px;">✅ How high-performing agencies stay review-ready year round</td></tr>
+            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:15px;">✅ The compliance system that reduces costly citations</td></tr>
+            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:15px;">✅ How to move from survival mode to sustainable growth</td></tr>
+          </table>
+          <p style="margin:0 0 24px;color:hsl(30,10%,35%);font-size:16px;line-height:1.6;">
+            If you'd like to speak with Dr. Lyman before the training, you can book a free clarity call:
+          </p>
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr><td align="center" style="padding:8px 0;">
+              <a href="https://calendly.com/coachlyman"
+                 style="display:inline-block;background:hsl(30,80%,55%);color:#ffffff;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:bold;text-decoration:none;">
+                Book a Clarity Call →
+              </a>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:24px 40px;text-align:center;border:1px solid #e8e5e0;border-top:none;border-radius:0 0 12px 12px;background:#f5f3f0;">
+          <p style="margin:0;color:hsl(30,10%,55%);font-size:13px;">
+            © ${new Date().getFullYear()} Coach Lyman Leadership Network<br/>
+            <a href="https://coachlyman.com" style="color:hsl(30,80%,45%);text-decoration:none;">coachlyman.com</a>
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`,
+      }),
+    });
+
+    // Send notification to Dr. Lyman
+    const adminEmail = fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Coach Lyman System <info@coachlyman.com>",
+        to: ["info@coachlyman.com"],
+        subject: `New Webinar Registration: ${displayName} — ${agency_name}`,
+        html: `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /></head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:Georgia,'Times New Roman',serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+    <tr><td align="center" style="padding:40px 20px;">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+        <tr><td style="background:hsl(225,30%,14%);padding:24px 40px;border-radius:12px 12px 0 0;">
+          <h1 style="margin:0;color:#ffffff;font-size:20px;font-family:Georgia,serif;">🔔 New Webinar Registration</h1>
+        </td></tr>
+        <tr><td style="background:#faf9f7;padding:32px 40px;border:1px solid #e8e5e0;border-top:none;border-radius:0 0 12px 12px;">
+          <p style="margin:0 0 16px;color:hsl(30,10%,35%);font-size:16px;"><strong>${displayName}</strong> just registered for the DODD Compliance Training.</p>
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:14px;"><strong>Agency:</strong> ${agency_name}</td></tr>
+            <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:14px;"><strong>Email:</strong> ${email}</td></tr>
+          </table>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`,
+      }),
+    });
+
+    const [regRes, adminRes] = await Promise.all([registrantEmail, adminEmail]);
+
+    if (!regRes.ok) {
+      const err = await regRes.text();
+      console.error("Registrant email error:", err);
+    }
+    if (!adminRes.ok) {
+      const err = await adminRes.text();
+      console.error("Admin email error:", err);
+    }
+
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    console.error("Webinar email error:", error);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
