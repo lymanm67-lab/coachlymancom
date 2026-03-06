@@ -553,8 +553,8 @@ const WebinarRegistration = () => {
                         "We were getting <strong className="text-destructive not-italic">3-4 citations every single review</strong> and living in fear of losing our certification. Within 6 months of implementing Dr. Montgomery's framework, we passed our state review with <strong className="text-accent not-italic">zero citations</strong> — for the first time in 11 years. Our revenue went from $380K to <strong className="text-accent not-italic">$1.2M in 18 months</strong> because we could finally focus on growth instead of damage control."
                       </blockquote>
                       <div className="pt-3 border-t border-white/10">
-                        <p className="font-heading font-bold text-dark-section-foreground">Marcus & Tanya Williams</p>
-                        <p className="text-sm text-dark-section-foreground/50">Williams Family Care Agency · Columbus, OH · 52 clients served</p>
+                        <p className="font-heading font-bold text-dark-section-foreground">M. & T. W.</p>
+                        <p className="text-sm text-dark-section-foreground/50">Columbus, OH · 52 clients served</p>
                       </div>
                     </div>
                     <div className="flex md:flex-col gap-3 md:gap-2 md:min-w-[140px]">
@@ -584,8 +584,8 @@ const WebinarRegistration = () => {
                         "I was a one-location owner drowning in paperwork, working 70-hour weeks, and terrified of every survey. Dr. Montgomery didn't just fix my compliance — he gave me a <strong className="text-accent not-italic">system that runs on autopilot</strong>. I scaled from 1 to <strong className="text-accent not-italic">3 locations in 14 months</strong> and my team handles reviews without me in the room. That's freedom."
                       </blockquote>
                       <div className="pt-3 border-t border-white/10">
-                        <p className="font-heading font-bold text-dark-section-foreground">Aaron Jenkins</p>
-                        <p className="text-sm text-dark-section-foreground/50">Pathways to Purpose DODD Agency · Dayton, OH · 1→3 locations</p>
+                        <p className="font-heading font-bold text-dark-section-foreground">A. J.</p>
+                        <p className="text-sm text-dark-section-foreground/50">Dayton, OH · 1→3 locations</p>
                       </div>
                     </div>
                     <div className="flex md:flex-col gap-3 md:gap-2 md:min-w-[140px]">
@@ -615,8 +615,8 @@ const WebinarRegistration = () => {
                         "We almost <strong className="text-destructive not-italic">lost our certification</strong> after a devastating review. A colleague recommended Dr. Montgomery and within 90 days we had a complete compliance overhaul. Our next review? <strong className="text-accent not-italic">Perfect score</strong>. We went from netting $190K to <strong className="text-accent not-italic">$1.9M in 8 months</strong> because referral partners started sending us clients — they trusted our compliance record."
                       </blockquote>
                       <div className="pt-3 border-t border-white/10">
-                        <p className="font-heading font-bold text-dark-section-foreground">Nicole & David Patterson</p>
-                        <p className="text-sm text-dark-section-foreground/50">Patterson Care Solutions · Cleveland, OH · 78 clients served</p>
+                        <p className="font-heading font-bold text-dark-section-foreground">N. & D. P.</p>
+                        <p className="text-sm text-dark-section-foreground/50">Cleveland, OH · 78 clients served</p>
                       </div>
                     </div>
                     <div className="flex md:flex-col gap-3 md:gap-2 md:min-w-[140px]">
