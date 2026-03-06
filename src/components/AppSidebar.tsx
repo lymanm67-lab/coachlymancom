@@ -60,6 +60,7 @@ const communityNav = [
 /* ── APPS: Tools & utilities ── */
 const appsNav = [
   { title: "AI Workers", url: "/ai-workers", icon: Bot, color: "text-cyan-400" },
+  { title: "Plans & Streaks", url: "/plans", icon: Workflow, color: "text-cyan-400" },
   { title: "FocusOS App", url: "/focusos-app", icon: Target, color: "text-cyan-400" },
   { title: "Clarity App", url: "/clarity-app", icon: Wand2, color: "text-cyan-400" },
   { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: "text-cyan-400" },
