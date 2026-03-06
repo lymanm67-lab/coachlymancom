@@ -8,7 +8,8 @@ import {
   CreditCard, Receipt, LogOut, Newspaper, Globe, PenLine,
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
-  LayoutDashboard, UserCircle, School, Gift,
+  LayoutDashboard, UserCircle, School, Gift, AppWindow,
+  Workflow, PieChart, Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -54,6 +55,16 @@ const communityNav = [
   { title: "Events", url: "/network/events", icon: Calendar, color: iconColors.community },
   { title: "Membership", url: "/network/membership", icon: CreditCard, color: iconColors.community },
   { title: "Refer & Earn", url: "/network/referrals", icon: Gift, color: "text-amber-400" },
+];
+
+/* ── APPS: Tools & utilities ── */
+const appsNav = [
+  { title: "AI Workers", url: "/ai-workers", icon: Bot, color: "text-cyan-400" },
+  { title: "FocusOS App", url: "/focusos-app", icon: Target, color: "text-cyan-400" },
+  { title: "Clarity App", url: "/clarity-app", icon: Wand2, color: "text-cyan-400" },
+  { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: "text-cyan-400" },
+  { title: "Image Generator", url: "/image-generator", icon: ImageIcon, color: "text-cyan-400" },
+  { title: "Video Generator", url: "/video-generator", icon: Video, color: "text-cyan-400" },
 ];
 
 /* ── RESOURCES: Quick utilities ── */
@@ -200,6 +211,19 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* Apps — show to authenticated users */}
+        {isAuthenticated && (
+          <>
+            <SidebarSeparator className="opacity-30" />
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-cyan-400/70 font-body font-semibold">Apps</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
 
         <SidebarSeparator className="opacity-30" />
 
