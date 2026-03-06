@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
@@ -99,6 +99,8 @@ const pathwayColors: Record<string, string> = {
 
 const JoinCommunity = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const refCode = searchParams.get("ref");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -118,10 +120,11 @@ const JoinCommunity = () => {
       await supabase.from("email_subscribers").insert({
         email: email.trim(),
         name: name.trim(),
-        source: "community_landing",
+        source: refCode ? `referral_${refCode}` : "community_landing",
       });
-      // Redirect to full signup
-      navigate(`/login?signup=true&email=${encodeURIComponent(email.trim())}`);
+      // Redirect to full signup, pass ref code along
+      const refParam = refCode ? `&ref=${encodeURIComponent(refCode)}` : "";
+      navigate(`/login?signup=true&email=${encodeURIComponent(email.trim())}${refParam}`);
       toast.success("Great! Let's create your account.");
     } catch {
       navigate(`/login?signup=true&email=${encodeURIComponent(email.trim())}`);

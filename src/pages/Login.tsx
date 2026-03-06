@@ -60,12 +60,36 @@ const Login = () => {
         setLoading(false);
         return;
       }
-      const { error } = await supabase.auth.signUp({ email, password });
+      const { data: signUpData, error } = await supabase.auth.signUp({ email, password });
       if (error) {
         toast({ title: "Sign up failed", description: error.message, variant: "destructive" });
         setLoading(false);
         return;
       }
+
+      // Track referral if ref code exists
+      const refCode = searchParams.get("ref");
+      if (refCode && signUpData.user) {
+        try {
+          // Look up referrer by code
+          const { data: codeRow } = await supabase
+            .from("referral_codes")
+            .select("user_id")
+            .eq("code", refCode)
+            .single();
+
+          if (codeRow && codeRow.user_id !== signUpData.user.id) {
+            await supabase.from("referrals").insert({
+              referrer_id: codeRow.user_id,
+              referred_user_id: signUpData.user.id,
+              status: "signed_up",
+            });
+          }
+        } catch {
+          // Silently fail — don't block signup
+        }
+      }
+
       toast({ title: "Account created! You can now sign in." });
       setIsSignUp(false);
       setLoading(false);
