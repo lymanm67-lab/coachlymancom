@@ -207,7 +207,7 @@ const WebinarRegistration = () => {
   return (
     <>
       <Helmet>
-        <title>DODD Agency Compliance Training | Dr. Lyman Montgomery</title>
+        <title>The $1M Agency Blueprint — Exclusive DODD Training | Coach Lyman</title>
         <meta name="description" content="Learn how smart DODD agency owners pass state reviews with minimal citations while building a sustainable agency. Private training by Dr. Lyman Montgomery." />
         <meta name="robots" content="index, follow" />
       </Helmet>
@@ -250,10 +250,10 @@ const WebinarRegistration = () => {
                     </motion.div>
                   )}
                   <motion.h1 variants={fadeUp} className="font-heading text-3xl md:text-4xl lg:text-[2.6rem] font-bold leading-tight">
-                    How Smart DODD Agency Owners Pass State Reviews With Minimal Citations While Building a <span className="text-accent">$1M+ Sustainable Agency</span>
+                    By Invitation Only: The <span className="text-accent">$1M Agency Blueprint</span> That Turns State Reviews Into a Competitive Advantage
                   </motion.h1>
                   <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed max-w-2xl">
-                    A private training for serious DODD provider agencies that want to eliminate compliance chaos, protect their certification, and build sustainable operations.
+                    An exclusive 90-minute training revealing the exact compliance system elite DODD agencies use to dominate reviews, eliminate citations, and scale with confidence — while others scramble to survive.
                   </motion.p>
                   <motion.div variants={fadeUp} className="w-full max-w-2xl aspect-video rounded-xl overflow-hidden border border-white/10 shadow-lg">
                     <iframe
@@ -450,10 +450,10 @@ const WebinarRegistration = () => {
           <div className="container mx-auto px-4">
             <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-2xl mx-auto space-y-6 text-center mb-10">
               <motion.h2 variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold">
-                Reserve Your Seat
+                Don't Miss This
               </motion.h2>
               <motion.p variants={fadeUp} className="text-dark-section-foreground/70 leading-relaxed">
-                If you are serious about building a compliant and sustainable DODD agency, this training will give you clarity on the systems required to operate with confidence. Reserve your seat below.
+                Seats are limited to ensure a focused, high-value experience. If you're ready to stop surviving reviews and start dominating them, reserve your seat now.
               </motion.p>
             </motion.div>
             <div className="max-w-2xl mx-auto">
