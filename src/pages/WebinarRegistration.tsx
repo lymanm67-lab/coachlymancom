@@ -184,10 +184,11 @@ const WebinarRegistration = () => {
       toast.error("Registration failed. Please try again.");
       return;
     }
-    // Send confirmation + admin notification emails (fire-and-forget)
+    // Send confirmation + admin notification + auto-enroll in drip sequence (fire-and-forget)
     supabase.functions.invoke("send-webinar-confirmation", {
       body: { first_name: form.first_name, last_name: form.last_name, email: form.email, agency_name: form.agency_name },
     }).catch((err) => console.error("Email send error:", err));
+
     setIsSubmitting(false);
     setSubmitted(true);
     toast.success("You're registered! Check your email for details.");

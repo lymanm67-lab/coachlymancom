@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -158,6 +159,72 @@ serve(async (req) => {
     if (!adminRes.ok) {
       const err = await adminRes.text();
       console.error("Admin email error:", err);
+    }
+
+    // Auto-enroll registrant into broadcast drip sequence
+    try {
+      const serviceClient = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+        { auth: { persistSession: false } }
+      );
+
+      // Upsert as broadcast contact
+      const { data: existing } = await serviceClient
+        .from("broadcast_contacts")
+        .select("id")
+        .eq("email", email)
+        .maybeSingle();
+
+      let contactId: string;
+      if (existing) {
+        contactId = existing.id;
+      } else {
+        const { data: newContact, error: cErr } = await serviceClient
+          .from("broadcast_contacts")
+          .insert({
+            email,
+            name: displayName,
+            agency_name: agency_name || null,
+            source: "webinar_registration",
+            tags: ["webinar", "dodd"],
+          })
+          .select("id")
+          .single();
+        if (cErr || !newContact) throw cErr;
+        contactId = newContact.id;
+      }
+
+      // Find active webinar follow-up sequence
+      const { data: seq } = await serviceClient
+        .from("broadcast_sequences")
+        .select("id")
+        .eq("trigger_type", "webinar_registration")
+        .eq("is_active", true)
+        .limit(1)
+        .maybeSingle();
+
+      if (seq) {
+        const { data: existingEnroll } = await serviceClient
+          .from("broadcast_enrollments")
+          .select("id")
+          .eq("contact_id", contactId)
+          .eq("sequence_id", seq.id)
+          .maybeSingle();
+
+        if (!existingEnroll) {
+          await serviceClient.from("broadcast_enrollments").insert({
+            contact_id: contactId,
+            sequence_id: seq.id,
+            current_step: 0,
+            status: "active",
+            next_send_at: new Date().toISOString(),
+          });
+          console.log(`[ENROLL] ${email} enrolled in sequence ${seq.id}`);
+        }
+      }
+    } catch (enrollErr) {
+      console.error("[ENROLL] Auto-enroll failed:", enrollErr);
     }
 
     return new Response(JSON.stringify({ success: true }), {
