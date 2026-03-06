@@ -29,6 +29,8 @@ import {
   Monitor,
   Flame,
   Lock,
+  XCircle,
+  Gift,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -52,11 +54,26 @@ const problems = [
 ];
 
 const learningOutcomes = [
-  "How high-performing DODD agencies stay review-ready year round",
-  "The compliance monitoring system that reduces costly citations",
-  "How leadership teams reduce documentation errors and operational chaos",
-  "How the FocusOS system supports daily compliance monitoring",
-  "How agencies move from survival mode to sustainable growth",
+  "The exact compliance framework elite agencies use to pass reviews with zero citations",
+  "How to build a 'review-ready' operation that runs on autopilot — not adrenaline",
+  "The documentation system that eliminates 90% of citation risk before surveyors walk in",
+  "A live FocusOS walkthrough: the daily compliance dashboard top agencies rely on",
+  "The 3-step scaling model that grows revenue without adding compliance headaches",
+];
+
+const walkAways = [
+  { icon: ShieldCheck, title: "Your Compliance Audit Checklist", desc: "A plug-and-play checklist to identify and fix gaps before your next review" },
+  { icon: Target, title: "The $1M Agency Roadmap", desc: "A clear growth path from reactive survival to proactive, scalable operations" },
+  { icon: BarChart3, title: "FocusOS Framework Overview", desc: "See exactly how the system works and how to apply it to your agency immediately" },
+  { icon: BookOpen, title: "Citation Prevention Playbook", desc: "The top 10 citation triggers and how to neutralize each one — before surveyors arrive" },
+];
+
+const disqualifiers = [
+  "Agencies just getting started with no revenue or clients yet",
+  "Owners looking for a free quick-fix or 'magic pill' solution",
+  "Anyone not willing to invest in systems, training, or professional development",
+  "Providers who aren't ready to commit $3,000–$5,000/month for real transformation",
+  "People looking for theory — this is for action-takers only",
 ];
 
 const qualifiers = [
@@ -311,24 +328,27 @@ const WebinarRegistration = () => {
           </div>
         </section>
 
-        {/* SECTION 2: WHAT THEY WILL LEARN */}
+        {/* SECTION 2: WHAT YOU WILL LEARN */}
         <section className="py-16 md:py-20 bg-muted/50">
           <div className="container mx-auto px-4">
             <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
               <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
                 <div className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
                   <BookOpen className="w-4 h-4" />
-                  Training Outcomes
+                  What You'll Learn
                 </div>
                 <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
-                  What You Will Discover in This Private Training
+                  Inside This 90-Minute Blueprint Session
                 </h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  This isn't a generic overview. You'll get the exact systems, frameworks, and strategies that separate $1M agencies from those barely surviving.
+                </p>
               </motion.div>
               <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="space-y-4">
                 {learningOutcomes.map((outcome, i) => (
                   <motion.div key={i} variants={fadeUp} className="flex items-start gap-4 p-5 bg-card rounded-xl border border-border shadow-sm">
                     <div className="w-8 h-8 rounded-full bg-accent/15 flex items-center justify-center shrink-0 mt-0.5">
-                      <CheckCircle className="w-4 h-4 text-accent" />
+                      <span className="text-accent font-heading font-bold text-sm">{i + 1}</span>
                     </div>
                     <span className="text-base font-medium text-foreground">{outcome}</span>
                   </motion.div>
@@ -343,7 +363,67 @@ const WebinarRegistration = () => {
           </div>
         </section>
 
-        {/* SECTION 3: ABOUT DR. LYMAN */}
+        {/* SECTION 2B: WHAT YOU WALK AWAY WITH */}
+        <section className="py-16 md:py-20 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
+              <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
+                <div className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                  <Gift className="w-4 h-4" />
+                  What You Walk Away With
+                </div>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                  You Won't Leave Empty-Handed
+                </h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  Every attendee receives actionable tools and resources you can implement the same week.
+                </p>
+              </motion.div>
+              <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid sm:grid-cols-2 gap-5">
+                {walkAways.map((item, i) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.div key={i} variants={fadeUp} className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-3">
+                      <div className="w-10 h-10 rounded-lg bg-accent/15 flex items-center justify-center">
+                        <Icon className="w-5 h-5 text-accent" />
+                      </div>
+                      <h4 className="font-heading font-bold text-foreground">{item.title}</h4>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 2C: DISQUALIFIER — WHO THIS IS NOT FOR */}
+        <section className="py-16 md:py-20 bg-muted/50 border-y border-border">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
+              <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
+                <div className="inline-flex items-center gap-2 text-destructive font-semibold text-sm uppercase tracking-wider">
+                  <XCircle className="w-4 h-4" />
+                  Fair Warning
+                </div>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                  This Training Is NOT For Everyone
+                </h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  We're selective about who attends because the strategies shared are high-level and require commitment. Please do not register if any of the following apply:
+                </p>
+              </motion.div>
+              <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-3xl mx-auto space-y-3">
+                {disqualifiers.map((dq, i) => (
+                  <motion.div key={i} variants={fadeUp} className="flex items-start gap-3 p-4 rounded-xl bg-destructive/5 border border-destructive/15">
+                    <XCircle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
+                    <span className="text-sm font-medium text-foreground">{dq}</span>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
         <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
           <div className="container mx-auto px-4">
             <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
@@ -395,27 +475,6 @@ const WebinarRegistration = () => {
                   <span className="text-sm font-medium text-foreground">{q}</span>
                 </motion.div>
               ))}
-            </motion.div>
-          </div>
-        </section>
-
-        {/* SECTION 5: QUALIFIER */}
-        <section className="py-12 md:py-16 bg-muted/50 border-y border-border">
-          <div className="container mx-auto px-4">
-            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-3xl mx-auto text-center space-y-5">
-              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
-                <ShieldCheck className="w-4 h-4" />
-                Important Qualifier
-              </motion.div>
-              <motion.h3 variants={fadeUp} className="font-heading text-2xl md:text-3xl font-bold text-foreground">
-                This Training Is for Established Agencies
-              </motion.h3>
-              <motion.p variants={fadeUp} className="text-muted-foreground leading-relaxed">
-                Our consulting engagements typically range from <strong className="text-foreground">$3,000 to $5,000 per month</strong> over a six-month engagement. If your agency is not currently positioned to invest at this level, this webinar may not be the best fit.
-              </motion.p>
-              <motion.p variants={fadeUp} className="text-sm text-muted-foreground italic">
-                This helps ensure the training room is filled with serious operators who are ready to take action.
-              </motion.p>
             </motion.div>
           </div>
         </section>
