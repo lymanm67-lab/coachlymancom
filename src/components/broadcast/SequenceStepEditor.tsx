@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Eye, Save, ChevronLeft, ChevronRight, Mail, Clock,
-  Loader2, ArrowLeft, Code, Send,
+  Loader2, ArrowLeft, Code, Send, MessageSquare,
 } from "lucide-react";
 
 type Step = {
@@ -38,6 +38,9 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
   const [testEmail, setTestEmail] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
   const [showTestInput, setShowTestInput] = useState(false);
+  const [testPhone, setTestPhone] = useState("");
+  const [sendingSms, setSendingSms] = useState(false);
+  const [showSmsInput, setShowSmsInput] = useState(false);
 
   // Edit form state
   const [editSubject, setEditSubject] = useState("");
@@ -117,6 +120,33 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
       toast.error(err.message || "Failed to send test email");
     } finally {
       setSendingTest(false);
+    }
+  };
+
+  const sendTestSms = async () => {
+    if (!currentStep || !testPhone.trim()) {
+      toast.error("Enter a valid phone number");
+      return;
+    }
+    setSendingSms(true);
+    try {
+      const subject = editing ? editSubject : currentStep.subject;
+      const smsBody = `[TEST] ${subject} — This is a test of your email sequence step. View the full email at coachlyman.com/admin/broadcasts`;
+      const { data, error } = await supabase.functions.invoke("send-sms", {
+        body: {
+          test: true,
+          phone: testPhone.trim(),
+          name: "Test",
+          message: smsBody,
+        },
+      });
+      if (error) throw error;
+      toast.success(`Test SMS sent to ${testPhone.trim()}`);
+      setShowSmsInput(false);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to send test SMS");
+    } finally {
+      setSendingSms(false);
     }
   };
 
@@ -259,8 +289,11 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
                           />
                         </DialogContent>
                       </Dialog>
-                      <Button size="sm" variant="outline" onClick={() => setShowTestInput(!showTestInput)}>
-                        <Send className="h-3 w-3 mr-1" /> Send Test
+                      <Button size="sm" variant="outline" onClick={() => { setShowTestInput(!showTestInput); setShowSmsInput(false); }}>
+                        <Send className="h-3 w-3 mr-1" /> Send Test Email
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => { setShowSmsInput(!showSmsInput); setShowTestInput(false); }}>
+                        <MessageSquare className="h-3 w-3 mr-1" /> Send Test SMS
                       </Button>
                     </div>
                     {showTestInput && (
@@ -277,6 +310,24 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
                         </div>
                         <Button size="sm" onClick={sendTestEmail} disabled={sendingTest}>
                           {sendingTest ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Send className="h-4 w-4 mr-1" />}
+                          Send
+                        </Button>
+                      </div>
+                    )}
+                    {showSmsInput && (
+                      <div className="flex gap-2 items-end pt-2">
+                        <div className="flex-1">
+                          <Label className="text-xs">Recipient phone</Label>
+                          <Input
+                            type="tel"
+                            placeholder="+1 (555) 123-4567"
+                            value={testPhone}
+                            onChange={e => setTestPhone(e.target.value)}
+                            className="mt-1"
+                          />
+                        </div>
+                        <Button size="sm" onClick={sendTestSms} disabled={sendingSms}>
+                          {sendingSms ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <MessageSquare className="h-4 w-4 mr-1" />}
                           Send
                         </Button>
                       </div>
