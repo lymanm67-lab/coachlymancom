@@ -3,19 +3,24 @@ import { useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, BookOpen, Target, Heart, ArrowRight } from "lucide-react";
+import { Users, BookOpen, Target, Heart, ArrowRight, Shield } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 
 const iconMap: Record<string, any> = {
   "book-open": BookOpen,
-  shield: Target,
+  shield: Shield,
   heart: Heart,
   target: Target,
   users: Users,
+};
+
+const hslBg = (color: string, opacity: number) => {
+  if (!color) return "transparent";
+  if (color.startsWith("hsl")) return color.replace(")", ` / ${opacity})`);
+  return color;
 };
 
 const NetworkCommunities = () => {
@@ -27,31 +32,25 @@ const NetworkCommunities = () => {
   const [userId, setUserId] = useState<string>("");
   const [loading, setLoading] = useState(true);
 
-  const [pathway, setPathway] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
-
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
 
-      const [commRes, memberRes, countsRes, profileRes] = await Promise.all([
+      const [commRes, memberRes, countsRes] = await Promise.all([
         supabase.from("communities").select("*").order("created_at"),
         supabase.from("community_members").select("community_id").eq("user_id", user.id),
         supabase.from("community_members").select("community_id"),
-        supabase.from("profiles").select("primary_pathway").eq("user_id", user.id).single(),
       ]);
 
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
-      setPathway(profileRes.data?.primary_pathway || null);
 
       const counts: Record<string, number> = {};
       (countsRes.data || []).forEach((m: any) => {
         counts[m.community_id] = (counts[m.community_id] || 0) + 1;
       });
-      // Add display offsets from community settings
       (commRes.data || []).forEach((c: any) => {
         if (c.member_count_offset) {
           counts[c.id] = (counts[c.id] || 0) + c.member_count_offset;
@@ -101,87 +100,112 @@ const NetworkCommunities = () => {
       <Header />
 
       <main className="pt-20 pb-16">
-        <div className="container mx-auto px-4 py-8">
-          <h1 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-2">Communities</h1>
-          <p className="text-muted-foreground mb-8">Join a community to connect with leaders who share your mission.</p>
+        <div className="container mx-auto px-4 py-8 max-w-5xl">
+          {/* Hero header */}
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-3">
+              Find Your Community
+            </h1>
+            <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+              Connect with leaders who share your mission. Choose a pillar and grow together.
+            </p>
+          </motion.div>
 
-          {pathway && !showAll && (
-            <div className="flex items-center gap-2 mb-4">
-              <Badge variant="outline" className="text-accent border-accent/30">Showing: {pathway.replace("-", " ")} pathway</Badge>
-              <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>Explore All</Button>
-            </div>
-          )}
-          {showAll && pathway && (
-            <div className="flex items-center gap-2 mb-4">
-              <Badge variant="outline">Showing all communities</Badge>
-              <Button variant="ghost" size="sm" onClick={() => setShowAll(false)}>Show recommended</Button>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {communities
-              .filter(c => showAll || !pathway || c.pathway === pathway || c.pathway === "general")
-              .sort((a, b) => {
-                if (!pathway) return 0;
-                const aMatch = a.pathway === pathway ? 0 : a.pathway === "general" ? 1 : 2;
-                const bMatch = b.pathway === pathway ? 0 : b.pathway === "general" ? 1 : 2;
-                return aMatch - bMatch;
-              })
-              .map((c, i) => {
+          {/* 3-column card grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {communities.map((c, i) => {
               const Icon = iconMap[c.icon] || Users;
               const isJoined = joinedIds.includes(c.id);
+              const color = c.color || "hsl(26, 65%, 46%)";
+
               return (
                 <motion.div
                   key={c.id}
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
+                  transition={{ delay: i * 0.12, duration: 0.4 }}
+                  className="group"
                 >
-                  <Card className="h-full border-border/50 hover:shadow-md transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start gap-4">
-                        <div
-                          className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-                          style={{
-                            backgroundColor: c.color?.startsWith('hsl') 
-                              ? c.color.replace(')', ' / 0.12)') 
-                              : `${c.color}20`,
-                            color: c.color
-                          }}
-                        >
-                          <Icon className="w-6 h-6" />
-                        </div>
-                        <div className="flex-1">
-                          <CardTitle className="text-lg font-heading">{c.name}</CardTitle>
-                          <p className="text-sm text-muted-foreground mt-1">{c.description}</p>
-                          <div className="flex items-center gap-3 mt-3">
-                            <Badge variant="secondary" className="text-xs">
-                              <Users className="w-3 h-3 mr-1" />
-                              {memberCounts[c.id] || 0} members
-                            </Badge>
-                          </div>
-                        </div>
+                  <div
+                    className="relative h-full rounded-2xl border border-border/40 bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col"
+                  >
+                    {/* Colored top accent bar */}
+                    <div
+                      className="h-1.5 w-full"
+                      style={{ background: color }}
+                    />
+
+                    {/* Icon + content */}
+                    <div className="p-6 flex-1 flex flex-col">
+                      {/* Icon circle */}
+                      <div
+                        className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110"
+                        style={{
+                          backgroundColor: hslBg(color, 0.1),
+                          color: color,
+                        }}
+                      >
+                        <Icon className="w-7 h-7" />
                       </div>
-                    </CardHeader>
-                    <CardContent className="flex gap-2">
+
+                      <h2 className="text-xl font-heading font-bold text-foreground mb-2">
+                        {c.name}
+                      </h2>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
+                        {c.description}
+                      </p>
+
+                      {/* Member count */}
+                      <div className="flex items-center gap-2 mb-5">
+                        <div className="flex -space-x-1.5">
+                          {[...Array(3)].map((_, j) => (
+                            <div
+                              key={j}
+                              className="w-6 h-6 rounded-full border-2 border-card"
+                              style={{ backgroundColor: hslBg(color, 0.25 + j * 0.15) }}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-sm text-muted-foreground font-medium">
+                          {memberCounts[c.id] || 0} members
+                        </span>
+                      </div>
+
+                      {/* CTA */}
                       {isJoined ? (
-                        <>
+                        <div className="flex gap-2">
                           <Link to={`/network/communities/${c.slug}`} className="flex-1">
-                            <Button variant="default" className="w-full gap-2">
-                              Enter <ArrowRight className="w-3.5 h-3.5" />
+                            <Button
+                              className="w-full gap-2 font-semibold"
+                              style={{ backgroundColor: color, color: "#fff" }}
+                            >
+                              Enter <ArrowRight className="w-4 h-4" />
                             </Button>
                           </Link>
-                          <Button variant="outline" size="icon" onClick={() => handleLeave(c.id)} title="Leave community">
-                            <span className="text-xs">Leave</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs text-muted-foreground hover:text-destructive"
+                            onClick={() => handleLeave(c.id)}
+                          >
+                            Leave
                           </Button>
-                        </>
+                        </div>
                       ) : (
-                        <Button onClick={() => handleJoin(c.id)} className="w-full">
+                        <Button
+                          className="w-full font-semibold transition-all duration-200 hover:brightness-110"
+                          style={{ backgroundColor: color, color: "#fff" }}
+                          onClick={() => handleJoin(c.id)}
+                        >
                           Join Community
                         </Button>
                       )}
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </motion.div>
               );
             })}
