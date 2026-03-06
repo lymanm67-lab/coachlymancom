@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { NotificationBell } from "@/components/NotificationBell";
 import logo from "@/assets/coachlyman-logo-new.png";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
@@ -115,6 +116,7 @@ const Header = () => {
               </Button>
             </a>
             <GlobalSearch />
+            <NotificationBell />
             <ThemeToggle className="hover:bg-accent/10" />
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
