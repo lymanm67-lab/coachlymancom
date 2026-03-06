@@ -142,7 +142,12 @@ const NetworkCommunities = () => {
                       <div className="flex items-start gap-4">
                         <div
                           className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: `${c.color}20`, color: c.color }}
+                          style={{
+                            backgroundColor: c.color?.startsWith('hsl') 
+                              ? c.color.replace(')', ' / 0.12)') 
+                              : `${c.color}20`,
+                            color: c.color
+                          }}
                         >
                           <Icon className="w-6 h-6" />
                         </div>
