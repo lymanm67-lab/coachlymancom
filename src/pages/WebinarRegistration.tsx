@@ -1,0 +1,407 @@
+import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  ShieldCheck,
+  AlertTriangle,
+  BookOpen,
+  BarChart3,
+  Users,
+  Clock,
+  CheckCircle,
+  ArrowRight,
+  FileWarning,
+  TrendingUp,
+  Target,
+  Award,
+  Monitor,
+  Flame,
+  Lock,
+} from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { fadeUp, staggerContainer } from "@/lib/motion";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
+
+const REVENUE_RANGES = [
+  "Under $250,000",
+  "$250,000 – $500,000",
+  "$500,000 – $1,000,000",
+  "$1,000,000 – $3,000,000",
+  "$3,000,000+",
+];
+
+const problems = [
+  { icon: FileWarning, text: "Citizenship citations that threaten your certification" },
+  { icon: Flame, text: "Leadership burnout from constant crisis management" },
+  { icon: AlertTriangle, text: "Documentation chaos across your entire operation" },
+  { icon: TrendingUp, text: "Revenue loss from failed reviews and corrective actions" },
+  { icon: Lock, text: "Ongoing risk to your agency certification" },
+];
+
+const learningOutcomes = [
+  "How high-performing DODD agencies stay review-ready year round",
+  "The compliance monitoring system that reduces costly citations",
+  "How leadership teams reduce documentation errors and operational chaos",
+  "How the FocusOS system supports daily compliance monitoring",
+  "How agencies move from survival mode to sustainable growth",
+];
+
+const qualifiers = [
+  "Agency owners generating at least several hundred thousand in revenue",
+  "Providers who want to build a serious, scalable operation",
+  "Leaders who want systems instead of constant crisis management",
+  "Owners preparing to scale their agency to the next level",
+];
+
+const WebinarRegistration = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({
+    first_name: "",
+    last_name: "",
+    agency_name: "",
+    email: "",
+    phone: "",
+    clients_served: "",
+    revenue_range: "",
+    biggest_challenge: "",
+  });
+
+  const handleChange = (field: string, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const scrollToForm = () => {
+    document.getElementById("registration-form")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.first_name || !form.last_name || !form.agency_name || !form.email || !form.phone || !form.clients_served || !form.revenue_range || !form.biggest_challenge) {
+      toast.error("Please complete all fields.");
+      return;
+    }
+    setIsSubmitting(true);
+    const { error } = await supabase.from("webinar_registrations" as any).insert([form] as any);
+    setIsSubmitting(false);
+    if (error) {
+      toast.error("Registration failed. Please try again.");
+      return;
+    }
+    setSubmitted(true);
+    toast.success("You're registered! Check your email for details.");
+  };
+
+  const RegistrationForm = ({ id }: { id?: string }) => (
+    <div id={id} className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-xl">
+      {submitted ? (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-12 space-y-4">
+          <div className="w-16 h-16 bg-accent/15 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle className="w-8 h-8 text-accent" />
+          </div>
+          <h3 className="font-heading text-2xl font-bold text-foreground">You're Registered</h3>
+          <p className="text-muted-foreground max-w-md mx-auto">We'll send the training details to your email. We look forward to helping your agency operate with confidence.</p>
+        </motion.div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="first_name">First Name *</Label>
+              <Input id="first_name" value={form.first_name} onChange={(e) => handleChange("first_name", e.target.value)} maxLength={100} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="last_name">Last Name *</Label>
+              <Input id="last_name" value={form.last_name} onChange={(e) => handleChange("last_name", e.target.value)} maxLength={100} required />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="agency_name">Agency Name *</Label>
+            <Input id="agency_name" value={form.agency_name} onChange={(e) => handleChange("agency_name", e.target.value)} maxLength={200} required />
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address *</Label>
+              <Input id="email" type="email" value={form.email} onChange={(e) => handleChange("email", e.target.value)} maxLength={255} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone Number *</Label>
+              <Input id="phone" type="tel" value={form.phone} onChange={(e) => handleChange("phone", e.target.value)} maxLength={20} required />
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="clients_served">Number of Clients Served *</Label>
+              <Input id="clients_served" value={form.clients_served} onChange={(e) => handleChange("clients_served", e.target.value)} placeholder="e.g. 25" maxLength={50} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="revenue_range">Annual Agency Revenue *</Label>
+              <Select value={form.revenue_range} onValueChange={(v) => handleChange("revenue_range", v)}>
+                <SelectTrigger><SelectValue placeholder="Select range" /></SelectTrigger>
+                <SelectContent>
+                  {REVENUE_RANGES.map((r) => (
+                    <SelectItem key={r} value={r}>{r}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="biggest_challenge">Biggest Compliance Challenge *</Label>
+            <Textarea id="biggest_challenge" value={form.biggest_challenge} onChange={(e) => handleChange("biggest_challenge", e.target.value)} maxLength={1000} rows={3} placeholder="Describe your biggest compliance or operational challenge..." required />
+          </div>
+          <Button type="submit" size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6" disabled={isSubmitting}>
+            {isSubmitting ? "Registering..." : "Reserve My Seat"}
+          </Button>
+          <p className="text-xs text-muted-foreground text-center">Limited to serious agency owners only. Your information is kept confidential.</p>
+        </form>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <Helmet>
+        <title>DODD Agency Compliance Training | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Learn how smart DODD agency owners pass state reviews with minimal citations while building a sustainable agency. Private training by Dr. Lyman Montgomery." />
+        <meta name="robots" content="index, follow" />
+      </Helmet>
+
+      <div className="min-h-screen bg-background">
+        {/* HERO */}
+        <section className="relative bg-dark-section text-dark-section-foreground overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/10" />
+          <div className="container mx-auto px-4 py-16 md:py-24 relative z-10">
+            <div className="max-w-5xl mx-auto">
+              <div className="grid lg:grid-cols-5 gap-10 items-start">
+                <motion.div variants={staggerContainer(0.1)} initial="hidden" animate="visible" className="lg:col-span-3 space-y-6">
+                  <motion.div variants={fadeUp} className="inline-flex items-center gap-2 bg-accent/15 text-accent px-4 py-2 rounded-full text-sm font-semibold">
+                    <Monitor className="w-4 h-4" />
+                    Live Online Training · 90 Minutes
+                  </motion.div>
+                  <motion.h1 variants={fadeUp} className="font-heading text-3xl md:text-4xl lg:text-[2.6rem] font-bold leading-tight">
+                    How Smart DODD Agency Owners Pass State Reviews With Minimal Citations While Building a <span className="text-accent">$1M+ Sustainable Agency</span>
+                  </motion.h1>
+                  <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed max-w-2xl">
+                    A private training for serious DODD provider agencies that want to eliminate compliance chaos, protect their certification, and build sustainable operations.
+                  </motion.p>
+                  <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 pt-2">
+                    <Button onClick={scrollToForm} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base px-8 py-6">
+                      Reserve My Seat <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+                    <p className="text-sm text-dark-section-foreground/50 self-center italic">Limited to serious agency owners only</p>
+                  </motion.div>
+                </motion.div>
+                <motion.div variants={fadeUp} initial="hidden" animate="visible" className="lg:col-span-2 hidden lg:block">
+                  <RegistrationForm />
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 1: THE PROBLEM */}
+        <section className="py-16 md:py-20 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto text-center space-y-6">
+              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 text-destructive font-semibold text-sm uppercase tracking-wider">
+                <AlertTriangle className="w-4 h-4" />
+                The Problem
+              </motion.div>
+              <motion.h2 variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                Most DODD Agencies Are Preparing for Reviews the Wrong Way
+              </motion.h2>
+              <motion.p variants={fadeUp} className="text-lg text-muted-foreground max-w-3xl mx-auto">
+                Many agencies operate in constant reaction mode. Reviews create stress because documentation, training, and compliance monitoring are not structured. Without a proactive system, agencies stay vulnerable to citations, corrective action plans, and potential loss of certification.
+              </motion.p>
+            </motion.div>
+            <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {problems.map((p, i) => {
+                const Icon = p.icon;
+                return (
+                  <motion.div key={i} variants={fadeUp} className="flex items-start gap-3 p-5 rounded-xl border border-destructive/20 bg-destructive/5">
+                    <div className="w-10 h-10 rounded-lg bg-destructive/15 flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5 text-destructive" />
+                    </div>
+                    <span className="text-sm font-semibold text-foreground leading-snug pt-2">{p.text}</span>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 2: WHAT THEY WILL LEARN */}
+        <section className="py-16 md:py-20 bg-muted/50">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
+              <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
+                <div className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                  <BookOpen className="w-4 h-4" />
+                  Training Outcomes
+                </div>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                  What You Will Discover in This Private Training
+                </h2>
+              </motion.div>
+              <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="space-y-4">
+                {learningOutcomes.map((outcome, i) => (
+                  <motion.div key={i} variants={fadeUp} className="flex items-start gap-4 p-5 bg-card rounded-xl border border-border shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-accent/15 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle className="w-4 h-4 text-accent" />
+                    </div>
+                    <span className="text-base font-medium text-foreground">{outcome}</span>
+                  </motion.div>
+                ))}
+              </motion.div>
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mt-10">
+                <Button onClick={scrollToForm} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8 py-6">
+                  Reserve My Seat <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 3: ABOUT DR. LYMAN */}
+        <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
+              <div className="grid md:grid-cols-3 gap-8 items-center">
+                <motion.div variants={fadeUp} className="md:col-span-1">
+                  <div className="relative rounded-2xl overflow-hidden shadow-2xl">
+                    <img src={drLymanHeadshot} alt="Dr. Lyman A. Montgomery" className="w-full h-auto object-contain" loading="lazy" width="400" height="400" />
+                  </div>
+                </motion.div>
+                <motion.div variants={fadeUp} className="md:col-span-2 space-y-4">
+                  <div className="inline-flex items-center gap-2 text-accent text-sm font-semibold uppercase tracking-wider">
+                    <Award className="w-4 h-4" />
+                    Your Trainer
+                  </div>
+                  <h2 className="font-heading text-3xl font-bold">Dr. Lyman A. Montgomery</h2>
+                  <p className="text-dark-section-foreground/70 leading-relaxed">
+                    Dr. Lyman Montgomery has spent over two decades working in the developmental disabilities field. He has trained thousands of professionals and helped agencies navigate the complex regulatory environment of the Department of Developmental Disabilities.
+                  </p>
+                  <p className="text-dark-section-foreground/70 leading-relaxed">
+                    He is the creator of the <strong className="text-accent">FocusOS system</strong>, designed to help agencies stay compliant, organized, and operationally strong.
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    {["PhD in HR Management", "50,000+ Trained", "LEAN Six Sigma Black Belt"].map((c) => (
+                      <span key={c} className="text-xs font-semibold bg-white/10 border border-white/15 px-3 py-1.5 rounded-lg">{c}</span>
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 4: WHO THIS IS FOR */}
+        <section className="py-16 md:py-20 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto text-center space-y-4 mb-10">
+              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                <Target className="w-4 h-4" />
+                Who This Is For
+              </motion.div>
+              <motion.h2 variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                This Training Is Designed For
+              </motion.h2>
+            </motion.div>
+            <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-3xl mx-auto grid sm:grid-cols-2 gap-4">
+              {qualifiers.map((q, i) => (
+                <motion.div key={i} variants={fadeUp} className="flex items-start gap-3 p-5 rounded-xl bg-accent/5 border border-accent/15">
+                  <CheckCircle className="w-5 h-5 text-accent mt-0.5 shrink-0" />
+                  <span className="text-sm font-medium text-foreground">{q}</span>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 5: QUALIFIER */}
+        <section className="py-12 md:py-16 bg-muted/50 border-y border-border">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-3xl mx-auto text-center space-y-5">
+              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                <ShieldCheck className="w-4 h-4" />
+                Important Qualifier
+              </motion.div>
+              <motion.h3 variants={fadeUp} className="font-heading text-2xl md:text-3xl font-bold text-foreground">
+                This Training Is for Established Agencies
+              </motion.h3>
+              <motion.p variants={fadeUp} className="text-muted-foreground leading-relaxed">
+                Our consulting engagements typically range from <strong className="text-foreground">$3,000 to $5,000 per month</strong> over a six-month engagement. If your agency is not currently positioned to invest at this level, this webinar may not be the best fit.
+              </motion.p>
+              <motion.p variants={fadeUp} className="text-sm text-muted-foreground italic">
+                This helps ensure the training room is filled with serious operators who are ready to take action.
+              </motion.p>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 6: WEBINAR DETAILS */}
+        <section className="py-12 md:py-16 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-3xl mx-auto">
+              <motion.div variants={fadeUp} className="grid sm:grid-cols-3 gap-6 text-center">
+                <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-3">
+                  <Monitor className="w-8 h-8 text-accent mx-auto" />
+                  <h4 className="font-heading font-bold text-foreground">Live Online</h4>
+                  <p className="text-sm text-muted-foreground">Private virtual training session</p>
+                </div>
+                <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-3">
+                  <Clock className="w-8 h-8 text-accent mx-auto" />
+                  <h4 className="font-heading font-bold text-foreground">90 Minutes</h4>
+                  <p className="text-sm text-muted-foreground">Focused and actionable content</p>
+                </div>
+                <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-3">
+                  <BarChart3 className="w-8 h-8 text-accent mx-auto" />
+                  <h4 className="font-heading font-bold text-foreground">FocusOS Walkthrough</h4>
+                  <p className="text-sm text-muted-foreground">Live compliance framework demo</p>
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 7: FINAL CTA + FORM */}
+        <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-2xl mx-auto space-y-6 text-center mb-10">
+              <motion.h2 variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold">
+                Reserve Your Seat
+              </motion.h2>
+              <motion.p variants={fadeUp} className="text-dark-section-foreground/70 leading-relaxed">
+                If you are serious about building a compliant and sustainable DODD agency, this training will give you clarity on the systems required to operate with confidence. Reserve your seat below.
+              </motion.p>
+            </motion.div>
+            <div className="max-w-2xl mx-auto">
+              <RegistrationForm id="registration-form" />
+            </div>
+          </div>
+        </section>
+
+        {/* FOOTER */}
+        <footer className="py-8 bg-muted/50 border-t border-border">
+          <div className="container mx-auto px-4 text-center">
+            <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Dr. Lyman A. Montgomery · Coach Lyman Leadership Network</p>
+          </div>
+        </footer>
+      </div>
+    </>
+  );
+};
+
+export default WebinarRegistration;

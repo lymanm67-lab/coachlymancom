@@ -73,6 +73,7 @@ const JoinCommunity = lazy(() => import("./pages/JoinCommunity"));
 const Referrals = lazy(() => import("./pages/Referrals"));
 const Results = lazy(() => import("./pages/Results"));
 const StartHere = lazy(() => import("./pages/StartHere"));
+const WebinarRegistration = lazy(() => import("./pages/WebinarRegistration"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -144,6 +145,7 @@ const AnimatedRoutes = () => {
           <Route path="/join" element={<PageTransition><JoinCommunity /></PageTransition>} />
           <Route path="/results" element={<PageTransition><Results /></PageTransition>} />
           <Route path="/start-here" element={<PageTransition><StartHere /></PageTransition>} />
+          <Route path="/webinar" element={<WebinarRegistration />} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
