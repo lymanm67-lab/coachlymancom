@@ -2,7 +2,7 @@ import AnimatedCounter from "@/components/AnimatedCounter";
 import ScrollReveal from "@/components/ScrollReveal";
 
 const metrics = [
-  { target: 500, suffix: "+", label: "Leaders Coached" },
+  { target: 50000, suffix: "+", label: "Coached & Trained Worldwide" },
   { target: 30, suffix: "+", label: "Organizations Served" },
   { target: 15, suffix: "+", label: "Years of Experience" },
   { target: 7, suffix: "", label: "Published Books" },

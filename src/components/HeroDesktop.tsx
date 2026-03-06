@@ -8,7 +8,7 @@ import { staggerContainer, lineGrow, buttonSpring, fadeUp } from "@/lib/motion";
 const MotionButton = motion.create(Button);
 
 const heroStats = [
-  { icon: Users, value: "500+", label: "Leaders Coached" },
+  { icon: Users, value: "50,000+", label: "Coached Worldwide" },
   { icon: Building2, value: "30+", label: "Organizations Served" },
   { icon: Award, value: "15+", label: "Years Experience" },
 ];
