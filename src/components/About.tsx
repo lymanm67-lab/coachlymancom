@@ -135,7 +135,7 @@ const About = () => {
                 </motion.p>
               </motion.div>
 
-              {/* Press + CTA in right column */}
+              {/* Press + CTA cards grid */}
               <motion.div
                 variants={staggerContainer(0.1)}
                 initial="hidden"
@@ -143,12 +143,13 @@ const About = () => {
                 viewport={{ once: true }}
                 className="grid sm:grid-cols-2 gap-4 mt-auto pt-6"
               >
+                {/* Press card 1 */}
                 <motion.a
                   variants={fadeUp}
                   href="https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col gap-2 rounded-xl border border-white/15 bg-white/10 backdrop-blur-none p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
+                  className="group flex flex-col gap-2 rounded-xl border border-white/15 bg-white/10 p-5 hover:border-accent/40 hover:shadow-md transition-all duration-200"
                   whileHover={{ y: -4 }}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 >
@@ -164,6 +165,7 @@ const About = () => {
                   </span>
                 </motion.a>
 
+                {/* CTA card */}
                 <motion.div variants={fadeUp}>
                   <Button
                     onClick={openCalendly}
@@ -172,6 +174,37 @@ const About = () => {
                   >
                     Schedule a Conversation with Dr. Lyman
                   </Button>
+                </motion.div>
+
+                {/* Signature approach card */}
+                <motion.div
+                  variants={fadeUp}
+                  className="rounded-xl border border-white/15 bg-white/10 p-5 flex flex-col gap-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-accent flex-shrink-0" />
+                    <span className="text-xs font-semibold uppercase tracking-wider text-accent">Signature Approach</span>
+                  </div>
+                  <p className="font-body text-sm font-bold leading-snug text-dark-section-foreground">
+                    The FocusOS™ Framework
+                  </p>
+                  <p className="text-xs text-dark-section-foreground/60 leading-relaxed mt-auto">
+                    A proven system combining faith-based identity work with operational excellence to produce measurable, lasting transformation.
+                  </p>
+                </motion.div>
+
+                {/* Impact stat card */}
+                <motion.div
+                  variants={fadeUp}
+                  className="rounded-xl border border-white/15 bg-gradient-to-br from-accent/15 to-accent/5 p-5 flex flex-col gap-3 justify-center items-center text-center"
+                >
+                  <span className="font-heading text-4xl font-bold text-accent">50,000+</span>
+                  <p className="font-body text-sm font-semibold text-dark-section-foreground leading-snug">
+                    Leaders Coached & Trained Worldwide
+                  </p>
+                  <p className="text-xs text-dark-section-foreground/60">
+                    Across churches, agencies, Greek organizations, and Fortune 500 companies
+                  </p>
                 </motion.div>
               </motion.div>
             </div>
