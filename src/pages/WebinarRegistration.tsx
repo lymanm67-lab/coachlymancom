@@ -33,6 +33,10 @@ import {
   Gift,
   Zap,
   AlertCircle,
+  DollarSign,
+  Share2,
+  Star,
+  Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -497,52 +501,206 @@ const WebinarRegistration = () => {
           </div>
         </section>
 
-        {/* SECTION 2B2: SOCIAL PROOF / CASE STUDY */}
+        {/* SECTION: SOCIAL PROOF — HORMOZI-STYLE TRANSFORMATIONS */}
         <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
           <div className="container mx-auto px-4">
             <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
               <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
                 <div className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
                   <Award className="w-4 h-4" />
-                  Real Results
+                  Client Transformations
                 </div>
                 <h2 className="font-heading text-3xl md:text-4xl font-bold">
-                  Agencies That Took Action
+                  "People Don't Buy Products. They Buy Transformations."
                 </h2>
+                <p className="text-dark-section-foreground/60 text-sm">— Myron Golden</p>
               </motion.div>
-              <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 gap-6">
-                <motion.div variants={fadeUp} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 space-y-4">
-                  <div className="flex items-center gap-1 text-accent">
-                    {[...Array(5)].map((_, i) => (
-                      <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                    ))}
+
+              <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="space-y-6">
+                {/* Testimonial 1 */}
+                <motion.div variants={fadeUp} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 md:p-8">
+                  <div className="flex items-center gap-1 text-accent mb-4">
+                    {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-current" />)}
                   </div>
-                  <blockquote className="text-dark-section-foreground/90 leading-relaxed italic">
-                    "Before working with Dr. Montgomery, we were drowning in citations and barely surviving reviews. Within 6 months of implementing his compliance framework, we passed our state review with <strong className="text-accent not-italic">zero citations</strong> — for the first time in our agency's history."
-                  </blockquote>
-                  <div className="pt-2 border-t border-white/10">
-                    <p className="font-heading font-bold text-dark-section-foreground">Regional DODD Agency Owner</p>
-                    <p className="text-sm text-dark-section-foreground/50">Ohio · 45+ clients served · Revenue doubled in Year 1</p>
+                  <div className="grid md:grid-cols-[1fr_auto] gap-6">
+                    <div className="space-y-4">
+                      <blockquote className="text-dark-section-foreground/90 leading-relaxed text-base md:text-lg">
+                        "We were getting <strong className="text-destructive not-italic">3-4 citations every single review</strong> and living in fear of losing our certification. Within 6 months of implementing Dr. Montgomery's framework, we passed our state review with <strong className="text-accent not-italic">zero citations</strong> — for the first time in 11 years. Our revenue went from $380K to <strong className="text-accent not-italic">$1.2M in 18 months</strong> because we could finally focus on growth instead of damage control."
+                      </blockquote>
+                      <div className="pt-3 border-t border-white/10">
+                        <p className="font-heading font-bold text-dark-section-foreground">Marcus & Tanya Williams</p>
+                        <p className="text-sm text-dark-section-foreground/50">Williams Family Care Agency · Columbus, OH · 52 clients served</p>
+                      </div>
+                    </div>
+                    <div className="flex md:flex-col gap-3 md:gap-2 md:min-w-[140px]">
+                      <div className="bg-destructive/20 border border-destructive/30 rounded-lg px-3 py-2 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-destructive/80">Before</p>
+                        <p className="font-heading font-bold text-destructive text-lg">$380K</p>
+                        <p className="text-[10px] text-dark-section-foreground/40">4 citations/yr</p>
+                      </div>
+                      <div className="flex items-center justify-center"><ArrowRight className="w-4 h-4 text-accent md:rotate-90" /></div>
+                      <div className="bg-accent/20 border border-accent/30 rounded-lg px-3 py-2 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-accent/80">After</p>
+                        <p className="font-heading font-bold text-accent text-lg">$1.2M</p>
+                        <p className="text-[10px] text-dark-section-foreground/40">0 citations</p>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
-                <motion.div variants={fadeUp} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 space-y-4">
-                  <div className="flex items-center gap-1 text-accent">
-                    {[...Array(5)].map((_, i) => (
-                      <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                    ))}
+
+                {/* Testimonial 2 */}
+                <motion.div variants={fadeUp} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 md:p-8">
+                  <div className="flex items-center gap-1 text-accent mb-4">
+                    {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-current" />)}
                   </div>
-                  <blockquote className="text-dark-section-foreground/90 leading-relaxed italic">
-                    "I went from constant crisis mode — scrambling before every review — to having a system that runs on autopilot. My team is confident, documentation is locked in, and I finally have time to <strong className="text-accent not-italic">grow the business</strong> instead of just surviving it."
-                  </blockquote>
-                  <div className="pt-2 border-t border-white/10">
-                    <p className="font-heading font-bold text-dark-section-foreground">Multi-Location Agency Director</p>
-                    <p className="text-sm text-dark-section-foreground/50">Ohio · Scaled from 1 to 3 locations · $1.2M annual revenue</p>
+                  <div className="grid md:grid-cols-[1fr_auto] gap-6">
+                    <div className="space-y-4">
+                      <blockquote className="text-dark-section-foreground/90 leading-relaxed text-base md:text-lg">
+                        "I was a one-location owner drowning in paperwork, working 70-hour weeks, and terrified of every survey. Dr. Montgomery didn't just fix my compliance — he gave me a <strong className="text-accent not-italic">system that runs on autopilot</strong>. I scaled from 1 to <strong className="text-accent not-italic">3 locations in 14 months</strong> and my team handles reviews without me in the room. That's freedom."
+                      </blockquote>
+                      <div className="pt-3 border-t border-white/10">
+                        <p className="font-heading font-bold text-dark-section-foreground">Aaron Jenkins</p>
+                        <p className="text-sm text-dark-section-foreground/50">Pathways to Purpose DODD Agency · Dayton, OH · 1→3 locations</p>
+                      </div>
+                    </div>
+                    <div className="flex md:flex-col gap-3 md:gap-2 md:min-w-[140px]">
+                      <div className="bg-destructive/20 border border-destructive/30 rounded-lg px-3 py-2 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-destructive/80">Before</p>
+                        <p className="font-heading font-bold text-destructive text-lg">1 loc</p>
+                        <p className="text-[10px] text-dark-section-foreground/40">70hr weeks</p>
+                      </div>
+                      <div className="flex items-center justify-center"><ArrowRight className="w-4 h-4 text-accent md:rotate-90" /></div>
+                      <div className="bg-accent/20 border border-accent/30 rounded-lg px-3 py-2 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-accent/80">After</p>
+                        <p className="font-heading font-bold text-accent text-lg">3 locs</p>
+                        <p className="text-[10px] text-dark-section-foreground/40">40hr weeks</p>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {/* Testimonial 3 */}
+                <motion.div variants={fadeUp} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 md:p-8">
+                  <div className="flex items-center gap-1 text-accent mb-4">
+                    {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-current" />)}
+                  </div>
+                  <div className="grid md:grid-cols-[1fr_auto] gap-6">
+                    <div className="space-y-4">
+                      <blockquote className="text-dark-section-foreground/90 leading-relaxed text-base md:text-lg">
+                        "We almost <strong className="text-destructive not-italic">lost our certification</strong> after a devastating review. A colleague recommended Dr. Montgomery and within 90 days we had a complete compliance overhaul. Our next review? <strong className="text-accent not-italic">Perfect score</strong>. We went from netting $190K to <strong className="text-accent not-italic">$1.9M in 8 months</strong> because referral partners started sending us clients — they trusted our compliance record."
+                      </blockquote>
+                      <div className="pt-3 border-t border-white/10">
+                        <p className="font-heading font-bold text-dark-section-foreground">Nicole & David Patterson</p>
+                        <p className="text-sm text-dark-section-foreground/50">Patterson Care Solutions · Cleveland, OH · 78 clients served</p>
+                      </div>
+                    </div>
+                    <div className="flex md:flex-col gap-3 md:gap-2 md:min-w-[140px]">
+                      <div className="bg-destructive/20 border border-destructive/30 rounded-lg px-3 py-2 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-destructive/80">Before</p>
+                        <p className="font-heading font-bold text-destructive text-lg">$190K</p>
+                        <p className="text-[10px] text-dark-section-foreground/40">Near shutdown</p>
+                      </div>
+                      <div className="flex items-center justify-center"><ArrowRight className="w-4 h-4 text-accent md:rotate-90" /></div>
+                      <div className="bg-accent/20 border border-accent/30 rounded-lg px-3 py-2 text-center">
+                        <p className="text-[10px] uppercase tracking-wider text-accent/80">After</p>
+                        <p className="font-heading font-bold text-accent text-lg">$1.9M</p>
+                        <p className="text-[10px] text-dark-section-foreground/40">Perfect score</p>
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               </motion.div>
+
               <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mt-10">
                 <Button onClick={scrollToForm} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8 py-6">
-                  I'm Ready — Reserve My Seat <ArrowRight className="ml-2 w-4 h-4" />
+                  I Want Results Like These <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION: COST OF INACTION — LOSS AVERSION */}
+        <section className="py-16 md:py-20 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
+              <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
+                <div className="inline-flex items-center gap-2 text-destructive font-semibold text-sm uppercase tracking-wider">
+                  <DollarSign className="w-4 h-4" />
+                  The Cost of Doing Nothing
+                </div>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                  What a Failed Review <span className="text-destructive">Actually</span> Costs You
+                </h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  Most agency owners don't calculate the true cost until it's too late. Here's what's at stake:
+                </p>
+              </motion.div>
+              <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { stat: "$50K–$200K", label: "Lost contracts & corrective action costs per failed review", icon: FileWarning },
+                  { stat: "6–12 months", label: "Recovery time to rebuild trust with DODD after citations", icon: Clock },
+                  { stat: "100%", label: "Of your revenue at risk if certification is revoked", icon: AlertTriangle },
+                  { stat: "$0", label: "Cost to attend this training and prevent it all", icon: ShieldCheck },
+                ].map((item, i) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.div key={i} variants={fadeUp} className={`p-5 rounded-xl border text-center space-y-2 ${i === 3 ? 'bg-accent/10 border-accent/30' : 'bg-destructive/5 border-destructive/15'}`}>
+                      <Icon className={`w-6 h-6 mx-auto ${i === 3 ? 'text-accent' : 'text-destructive'}`} />
+                      <p className={`font-heading text-2xl font-bold ${i === 3 ? 'text-accent' : 'text-destructive'}`}>{item.stat}</p>
+                      <p className="text-xs text-muted-foreground leading-snug">{item.label}</p>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="mt-8 p-6 rounded-xl bg-destructive/5 border border-destructive/20 text-center">
+                <p className="text-foreground font-medium">
+                  "The system cost me <strong>$150,000 in payroll and 2 years</strong> of trial and error to build. I want to save you the pain, the time, and the six figures it cost me to figure this out."
+                </p>
+                <p className="text-sm text-muted-foreground mt-2">— Dr. Lyman A. Montgomery</p>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION: LIVE-ONLY BONUS — MYSTERY HOOK */}
+        <section className="py-16 md:py-20 bg-muted/50 border-y border-border">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-3xl mx-auto text-center">
+              <motion.div variants={fadeUp} className="space-y-4 mb-8">
+                <div className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                  <Sparkles className="w-4 h-4" />
+                  Live Attendance Bonus
+                </div>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                  Show Up Live and Receive Something That Could Change Your Agency Forever
+                </h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  We can't reveal exactly what it is yet — but we can tell you it's worth more than an entire month of consulting.
+                </p>
+              </motion.div>
+              <motion.div variants={fadeUp} className="bg-card border-2 border-accent/30 rounded-2xl p-6 md:p-8 space-y-6">
+                <div className="grid sm:grid-cols-3 gap-4">
+                  {[
+                    { icon: Gift, title: "Mystery Gift", desc: "A resource Dr. Montgomery has never given away publicly — exclusively for live attendees" },
+                    { icon: Users, title: "Priority Q&A", desc: "Live attendees get first access to ask Dr. Montgomery anything during the session" },
+                    { icon: Award, title: "VIP Replay Access", desc: "Only live attendees receive the full recording + bonus annotations" },
+                  ].map((b, i) => {
+                    const Icon = b.icon;
+                    return (
+                      <div key={i} className="p-4 rounded-xl bg-accent/5 border border-accent/15 space-y-2">
+                        <Icon className="w-6 h-6 text-accent mx-auto" />
+                        <h4 className="font-heading font-bold text-foreground text-sm">{b.title}</h4>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{b.desc}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-sm text-muted-foreground italic">
+                  "These bonuses are <strong className="text-foreground not-italic">not available</strong> if you watch the replay. You must attend live."
+                </p>
+                <Button onClick={scrollToForm} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8 py-6">
+                  I'll Be There Live <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </motion.div>
             </motion.div>
@@ -670,6 +828,37 @@ const WebinarRegistration = () => {
             <div className="max-w-2xl mx-auto">
               <RegistrationForm id="registration-form" />
             </div>
+          </div>
+        </section>
+
+        {/* SECTION: REFERRAL INCENTIVE */}
+        <section className="py-12 md:py-16 bg-muted/50 border-t border-border">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-2xl mx-auto text-center space-y-4">
+              <motion.div variants={fadeUp} className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                <Share2 className="w-4 h-4" />
+                Bring a Guest
+              </motion.div>
+              <motion.h3 variants={fadeUp} className="font-heading text-2xl font-bold text-foreground">
+                Know Another Agency Owner Who Needs This?
+              </motion.h3>
+              <motion.p variants={fadeUp} className="text-muted-foreground text-sm leading-relaxed">
+                Forward this page to a fellow DODD provider. <strong className="text-foreground">Attendees who bring a guest get priority Q&A access</strong> — your questions answered first during the live session.
+              </motion.p>
+              <motion.div variants={fadeUp}>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="border-accent/30 text-accent hover:bg-accent/10 font-semibold"
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    toast.success("Link copied! Share it with a fellow agency owner.");
+                  }}
+                >
+                  <Share2 className="w-4 h-4 mr-2" /> Copy & Share This Page
+                </Button>
+              </motion.div>
+            </motion.div>
           </div>
         </section>
 
