@@ -128,7 +128,7 @@ const About = () => {
                   About Dr. Lyman A. Montgomery
                 </motion.h2>
                 <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed mb-4">
-                  For more than two decades, Dr. Montgomery has helped individuals and organizations achieve alignment in their lives, leadership, and service.
+                  For more than two decades, Dr. Montgomery has coached and trained over 50,000 individuals worldwide, helping them achieve alignment in their lives, leadership, and service.
                 </motion.p>
                 <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed">
                   Most consultants focus on systems or soul. Dr. Lyman does both. Through Sacred Greeks he addresses identity, calling, and faith integration. Through FocusOS and Focused Driven Compliance, he builds the structures, training, and systems that help agencies pass audits, retain talent, and scale responsibly.
