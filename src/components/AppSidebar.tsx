@@ -83,7 +83,7 @@ const adminNav = [
   { title: "Clients", url: "/clients", icon: Users, color: iconColors.admin },
   { title: "Invoices", url: "/invoices", icon: Receipt, color: iconColors.admin },
   { title: "Media", url: "/media-gallery", icon: ImageIcon, color: iconColors.admin },
-  { title: "Webinar Leads", url: "/webinar", icon: Presentation, color: iconColors.admin },
+  { title: "Webinar Leads", url: "/admin/webinar", icon: Presentation, color: iconColors.admin },
 ];
 
 const socialLinks = [
