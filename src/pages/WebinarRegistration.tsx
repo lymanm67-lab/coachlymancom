@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import confetti from "canvas-confetti";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -126,6 +127,15 @@ const WebinarRegistration = () => {
     setIsSubmitting(false);
     setSubmitted(true);
     toast.success("You're registered! Check your email for details.");
+    // Fire confetti celebration
+    const duration = 2500;
+    const end = Date.now() + duration;
+    const frame = () => {
+      confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ["#d4891a", "#1e2a3a", "#ffffff"] });
+      confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ["#d4891a", "#1e2a3a", "#ffffff"] });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    };
+    frame();
   };
 
   const RegistrationForm = ({ id }: { id?: string }) => (
