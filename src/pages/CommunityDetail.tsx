@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +27,7 @@ const CommunityDetail = () => {
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
   const [showComments, setShowComments] = useState<Record<string, boolean>>({});
   const [comments, setComments] = useState<Record<string, any[]>>({});
+  const [replyingTo, setReplyingTo] = useState<Record<string, string | null>>({});
 
   const loadPosts = useCallback(async (communityId: string) => {
     const { data } = await supabase
@@ -158,12 +159,13 @@ const CommunityDetail = () => {
     }
   };
 
-  const handleComment = async (postId: string) => {
-    const text = commentInputs[postId]?.trim();
+  const handleComment = async (postId: string, parentId?: string | null) => {
+    const inputKey = parentId || postId;
+    const text = commentInputs[inputKey]?.trim();
     if (!text) return;
     const { data, error } = await supabase
       .from("post_comments")
-      .insert({ post_id: postId, author_id: userId, content: text })
+      .insert({ post_id: postId, author_id: userId, content: text, parent_id: parentId || null })
       .select("*, profiles!post_comments_author_id_fkey(display_name, avatar_url)")
       .single();
     if (error) {
@@ -171,7 +173,86 @@ const CommunityDetail = () => {
       return;
     }
     setComments(prev => ({ ...prev, [postId]: [...(prev[postId] || []), data] }));
-    setCommentInputs(prev => ({ ...prev, [postId]: "" }));
+    setCommentInputs(prev => ({ ...prev, [inputKey]: "" }));
+    setReplyingTo(prev => ({ ...prev, [postId]: null }));
+  };
+
+  const buildCommentTree = (flatComments: any[]) => {
+    const map = new Map<string, any>();
+    const roots: any[] = [];
+    flatComments.forEach(c => map.set(c.id, { ...c, replies: [] }));
+    flatComments.forEach(c => {
+      const node = map.get(c.id)!;
+      if (c.parent_id && map.has(c.parent_id)) {
+        map.get(c.parent_id)!.replies.push(node);
+      } else {
+        roots.push(node);
+      }
+    });
+    return roots;
+  };
+
+  const renderCommentTree = (nodes: any[], postId: string, depth: number): React.ReactNode => {
+    return nodes.map(comment => (
+      <div key={comment.id} className={depth > 0 ? "ml-6 pl-2 border-l border-border/30" : ""}>
+        <div className="flex items-start gap-2 group">
+          <Avatar className="w-6 h-6 shrink-0">
+            <AvatarImage src={comment.profiles?.avatar_url} />
+            <AvatarFallback className="text-[10px] bg-muted">
+              {(comment.profiles?.display_name || "U").charAt(0)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-foreground">
+                {comment.profiles?.display_name}
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
+              </span>
+            </div>
+            <p className="text-xs text-foreground/80 mt-0.5">{comment.content}</p>
+            {depth < 3 && (
+              <button
+                onClick={() => setReplyingTo(prev => ({
+                  ...prev,
+                  [postId]: prev[postId] === comment.id ? null : comment.id
+                }))}
+                className="text-[10px] text-muted-foreground hover:text-accent mt-1 transition-colors"
+              >
+                {replyingTo[postId] === comment.id ? "Cancel" : "Reply"}
+              </button>
+            )}
+            {replyingTo[postId] === comment.id && (
+              <div className="flex gap-2 mt-2">
+                <input
+                  value={commentInputs[comment.id] || ""}
+                  onChange={e => setCommentInputs(prev => ({ ...prev, [comment.id]: e.target.value }))}
+                  placeholder={`Reply to ${comment.profiles?.display_name}...`}
+                  className="flex-1 text-xs bg-muted/50 border border-border/50 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-accent"
+                  maxLength={500}
+                  autoFocus
+                  onKeyDown={e => e.key === "Enter" && handleComment(postId, comment.id)}
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleComment(postId, comment.id)}
+                  className="h-7 px-2"
+                >
+                  <Send className="w-3 h-3" />
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+        {comment.replies && comment.replies.length > 0 && (
+          <div className="mt-2 space-y-2">
+            {renderCommentTree(comment.replies, postId, depth + 1)}
+          </div>
+        )}
+      </div>
+    ));
   };
 
   if (loading) {
@@ -298,40 +379,28 @@ const CommunityDetail = () => {
                               {/* Comments */}
                               {showComments[post.id] && (
                                 <div className="mt-3 pl-2 border-l-2 border-border/50 space-y-3">
-                                  {(comments[post.id] || []).map(comment => (
-                                    <div key={comment.id} className="flex items-start gap-2">
-                                      <Avatar className="w-6 h-6 shrink-0">
-                                        <AvatarImage src={comment.profiles?.avatar_url} />
-                                        <AvatarFallback className="text-[10px] bg-muted">
-                                          {(comment.profiles?.display_name || "U").charAt(0)}
-                                        </AvatarFallback>
-                                      </Avatar>
-                                      <div>
-                                        <span className="text-xs font-semibold text-foreground">
-                                          {comment.profiles?.display_name}
-                                        </span>
-                                        <p className="text-xs text-foreground/80">{comment.content}</p>
-                                      </div>
+                                  {renderCommentTree(buildCommentTree(comments[post.id] || []), post.id, 0)}
+                                  {/* Top-level comment input (when not replying to a specific comment) */}
+                                  {!replyingTo[post.id] && (
+                                    <div className="flex gap-2">
+                                      <input
+                                        value={commentInputs[post.id] || ""}
+                                        onChange={e => setCommentInputs(prev => ({ ...prev, [post.id]: e.target.value }))}
+                                        placeholder="Write a comment..."
+                                        className="flex-1 text-xs bg-muted/50 border border-border/50 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-accent"
+                                        maxLength={500}
+                                        onKeyDown={e => e.key === "Enter" && handleComment(post.id)}
+                                      />
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => handleComment(post.id)}
+                                        className="h-7 px-2"
+                                      >
+                                        <Send className="w-3 h-3" />
+                                      </Button>
                                     </div>
-                                  ))}
-                                  <div className="flex gap-2">
-                                    <input
-                                      value={commentInputs[post.id] || ""}
-                                      onChange={e => setCommentInputs(prev => ({ ...prev, [post.id]: e.target.value }))}
-                                      placeholder="Write a comment..."
-                                      className="flex-1 text-xs bg-muted/50 border border-border/50 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-accent"
-                                      maxLength={500}
-                                      onKeyDown={e => e.key === "Enter" && handleComment(post.id)}
-                                    />
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      onClick={() => handleComment(post.id)}
-                                      className="h-7 px-2"
-                                    >
-                                      <Send className="w-3 h-3" />
-                                    </Button>
-                                  </div>
+                                  )}
                                 </div>
                               )}
                             </div>
