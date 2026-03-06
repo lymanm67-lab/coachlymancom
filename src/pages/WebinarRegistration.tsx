@@ -397,6 +397,58 @@ const WebinarRegistration = () => {
           </div>
         </section>
 
+        {/* SECTION 2B2: SOCIAL PROOF / CASE STUDY */}
+        <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-4xl mx-auto">
+              <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
+                <div className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                  <Award className="w-4 h-4" />
+                  Real Results
+                </div>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold">
+                  Agencies That Took Action
+                </h2>
+              </motion.div>
+              <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 gap-6">
+                <motion.div variants={fadeUp} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 space-y-4">
+                  <div className="flex items-center gap-1 text-accent">
+                    {[...Array(5)].map((_, i) => (
+                      <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                    ))}
+                  </div>
+                  <blockquote className="text-dark-section-foreground/90 leading-relaxed italic">
+                    "Before working with Dr. Montgomery, we were drowning in citations and barely surviving reviews. Within 6 months of implementing his compliance framework, we passed our state review with <strong className="text-accent not-italic">zero citations</strong> — for the first time in our agency's history."
+                  </blockquote>
+                  <div className="pt-2 border-t border-white/10">
+                    <p className="font-heading font-bold text-dark-section-foreground">Regional DODD Agency Owner</p>
+                    <p className="text-sm text-dark-section-foreground/50">Ohio · 45+ clients served · Revenue doubled in Year 1</p>
+                  </div>
+                </motion.div>
+                <motion.div variants={fadeUp} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 space-y-4">
+                  <div className="flex items-center gap-1 text-accent">
+                    {[...Array(5)].map((_, i) => (
+                      <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                    ))}
+                  </div>
+                  <blockquote className="text-dark-section-foreground/90 leading-relaxed italic">
+                    "I went from constant crisis mode — scrambling before every review — to having a system that runs on autopilot. My team is confident, documentation is locked in, and I finally have time to <strong className="text-accent not-italic">grow the business</strong> instead of just surviving it."
+                  </blockquote>
+                  <div className="pt-2 border-t border-white/10">
+                    <p className="font-heading font-bold text-dark-section-foreground">Multi-Location Agency Director</p>
+                    <p className="text-sm text-dark-section-foreground/50">Ohio · Scaled from 1 to 3 locations · $1.2M annual revenue</p>
+                  </div>
+                </motion.div>
+              </motion.div>
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center mt-10">
+                <Button onClick={scrollToForm} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8 py-6">
+                  I'm Ready — Reserve My Seat <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
         {/* SECTION 2C: DISQUALIFIER — WHO THIS IS NOT FOR */}
         <section className="py-16 md:py-20 bg-muted/50 border-y border-border">
           <div className="container mx-auto px-4">
