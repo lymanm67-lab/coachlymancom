@@ -28,6 +28,24 @@ const testimonials = [
     title: "Entrepreneur & Author",
     result: "Launched 2 products in 90 days",
   },
+  {
+    quote: "Dr. Montgomery's coaching helped me go from 'I can't lead my team' to 'I will build a culture of excellence.' The transformation has been incredible.",
+    name: "Michael R.",
+    title: "Executive Director",
+    result: "Culture transformation",
+  },
+  {
+    quote: "The book coaching process was exactly what I needed. I went from scattered ideas to a published book in 12 months. Highly recommend!",
+    name: "Sarah K.",
+    title: "Author & Consultant",
+    result: "Published in 12 months",
+  },
+  {
+    quote: "His keynote at our conference was powerful. Our members are still talking about it months later. The PROOF Framework resonated deeply.",
+    name: "James L.",
+    title: "Fraternity Chapter President",
+    result: "Lasting audience impact",
+  },
 ];
 
 const CoachingTestimonials = () => (
