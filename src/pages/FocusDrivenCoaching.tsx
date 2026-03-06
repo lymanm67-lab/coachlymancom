@@ -14,6 +14,7 @@ import AnimatedCounter from "@/components/AnimatedCounter";
 import heroCoach from "@/assets/hero-coach.jpg";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
 import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
+import IWillFramework from "@/components/coaching/IWillFramework";
 
 const MotionButton = motion.create(Button);
 
@@ -198,6 +199,9 @@ const FocusDrivenCoaching = () => {
           </div>
         </div>
       </section>
+
+      {/* From I CAN'T to I WILL Framework */}
+      <IWillFramework />
 
       {/* Testimonials */}
       <CoachingTestimonials />
