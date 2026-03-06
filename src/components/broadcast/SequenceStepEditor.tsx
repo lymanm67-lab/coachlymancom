@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Eye, Save, ChevronLeft, ChevronRight, Mail, Clock,
-  Loader2, ArrowLeft, Code,
+  Loader2, ArrowLeft, Code, Send,
 } from "lucide-react";
 
 type Step = {
@@ -35,6 +35,9 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [viewMode, setViewMode] = useState<"preview" | "html">("preview");
+  const [testEmail, setTestEmail] = useState("");
+  const [sendingTest, setSendingTest] = useState(false);
+  const [showTestInput, setShowTestInput] = useState(false);
 
   // Edit form state
   const [editSubject, setEditSubject] = useState("");
@@ -88,6 +91,33 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
 
   const cancelEdit = () => {
     setEditing(false);
+  };
+
+  const sendTestEmail = async () => {
+    if (!currentStep || !testEmail.trim()) {
+      toast.error("Enter a valid email address");
+      return;
+    }
+    setSendingTest(true);
+    try {
+      const html = personalize(editing ? editHtml : currentStep.html_body);
+      const subject = `[TEST] ${editing ? editSubject : currentStep.subject}`;
+      const { data, error } = await supabase.functions.invoke("broadcast-send", {
+        body: {
+          test: true,
+          to: testEmail.trim(),
+          subject,
+          html_body: html,
+        },
+      });
+      if (error) throw error;
+      toast.success(`Test email sent to ${testEmail.trim()}`);
+      setShowTestInput(false);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to send test email");
+    } finally {
+      setSendingTest(false);
+    }
   };
 
   const personalize = (html: string) =>
@@ -207,7 +237,7 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
                       <Label className="text-xs text-muted-foreground">Delay</Label>
                       <p className="text-sm mt-1">{currentStep.delay_hours} hours after previous step</p>
                     </div>
-                    <div className="flex gap-2 pt-2">
+                    <div className="flex gap-2 pt-2 flex-wrap">
                       <Button size="sm" onClick={startEditing}>
                         Edit Step
                       </Button>
@@ -229,7 +259,28 @@ export default function SequenceStepEditor({ sequenceId, sequenceName, onBack }:
                           />
                         </DialogContent>
                       </Dialog>
+                      <Button size="sm" variant="outline" onClick={() => setShowTestInput(!showTestInput)}>
+                        <Send className="h-3 w-3 mr-1" /> Send Test
+                      </Button>
                     </div>
+                    {showTestInput && (
+                      <div className="flex gap-2 items-end pt-2">
+                        <div className="flex-1">
+                          <Label className="text-xs">Recipient email</Label>
+                          <Input
+                            type="email"
+                            placeholder="you@example.com"
+                            value={testEmail}
+                            onChange={e => setTestEmail(e.target.value)}
+                            className="mt-1"
+                          />
+                        </div>
+                        <Button size="sm" onClick={sendTestEmail} disabled={sendingTest}>
+                          {sendingTest ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Send className="h-4 w-4 mr-1" />}
+                          Send
+                        </Button>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <>
