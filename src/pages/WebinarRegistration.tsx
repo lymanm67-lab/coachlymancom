@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,26 @@ const qualifiers = [
   "Owners preparing to scale their agency to the next level",
 ];
 
+const WEBINAR_DATE = new Date("2026-03-31T11:00:00-04:00"); // March 31, 2026 at 11:00 AM ET
+
+function useCountdown(target: Date) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const diff = Math.max(0, target.getTime() - now);
+  return {
+    days: Math.floor(diff / 86400000),
+    hours: Math.floor((diff % 86400000) / 3600000),
+    minutes: Math.floor((diff % 3600000) / 60000),
+    seconds: Math.floor((diff % 60000) / 1000),
+    isExpired: diff <= 0,
+  };
+}
+
 const WebinarRegistration = () => {
+  const countdown = useCountdown(WEBINAR_DATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -195,6 +214,31 @@ const WebinarRegistration = () => {
                     <Monitor className="w-4 h-4" />
                     Live Online Training · 90 Minutes
                   </motion.div>
+                  {/* Countdown Timer */}
+                  {!countdown.isExpired && (
+                    <motion.div variants={fadeUp} className="flex items-center gap-3 flex-wrap">
+                      <Clock className="w-4 h-4 text-accent" />
+                      <span className="text-sm font-semibold text-dark-section-foreground/70">Training starts in:</span>
+                      <div className="flex gap-2">
+                        {[
+                          { value: countdown.days, label: "Days" },
+                          { value: countdown.hours, label: "Hrs" },
+                          { value: countdown.minutes, label: "Min" },
+                          { value: countdown.seconds, label: "Sec" },
+                        ].map((unit) => (
+                          <div key={unit.label} className="flex flex-col items-center bg-white/10 border border-white/15 rounded-lg px-3 py-2 min-w-[52px]">
+                            <span className="font-heading text-xl font-bold text-accent tabular-nums">{String(unit.value).padStart(2, "0")}</span>
+                            <span className="text-[10px] uppercase tracking-wider text-dark-section-foreground/50 font-body">{unit.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                  {countdown.isExpired && (
+                    <motion.div variants={fadeUp} className="inline-flex items-center gap-2 bg-destructive/15 text-destructive px-4 py-2 rounded-full text-sm font-semibold">
+                      Registration has closed
+                    </motion.div>
+                  )}
                   <motion.h1 variants={fadeUp} className="font-heading text-3xl md:text-4xl lg:text-[2.6rem] font-bold leading-tight">
                     How Smart DODD Agency Owners Pass State Reviews With Minimal Citations While Building a <span className="text-accent">$1M+ Sustainable Agency</span>
                   </motion.h1>
