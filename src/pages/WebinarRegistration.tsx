@@ -177,13 +177,13 @@ const WebinarRegistration = () => {
     <div id={id} className="space-y-4">
       {/* Early-Bird Bonus Banner */}
       {!submitted && !countdown.isExpired && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-accent/10 border border-accent/20 rounded-xl p-4 space-y-2">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-accent/20 border border-accent/40 rounded-xl p-4 space-y-2 backdrop-blur-sm">
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-accent shrink-0" />
-            <span className="text-sm font-bold text-foreground">Early-Bird Bonus — Register Today</span>
+            <span className="text-sm font-bold text-white">Early-Bird Bonus — Register Today</span>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            The first 50 registrants receive a <strong className="text-foreground">free 15-minute 1-on-1 Compliance Audit Call</strong> with Dr. Montgomery's team (valued at $500). <span className="text-destructive font-semibold">{seatsRemaining} bonus spots left.</span>
+          <p className="text-xs text-white/80 leading-relaxed">
+            The first 50 registrants receive a <strong className="text-white">free 15-minute 1-on-1 Compliance Audit Call</strong> with Dr. Montgomery's team (valued at $500). <span className="text-accent font-semibold">{seatsRemaining} bonus spots left.</span>
           </p>
         </motion.div>
       )}
