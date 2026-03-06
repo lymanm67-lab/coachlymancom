@@ -13,6 +13,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Diagnostic: show error if React fails to mount
+      window.addEventListener('error', function(e) {
+        var r = document.getElementById('root');
+        if (r && !r.hasChildNodes()) {
+          r.innerHTML = '<div style="padding:2rem;font-family:sans-serif;"><h1>Loading Error</h1><pre style="white-space:pre-wrap;color:red;">' + (e.message || 'Unknown error') + '\n' + (e.filename || '') + ':' + (e.lineno || '') + '</pre><p><a href="javascript:location.reload()">Reload</a></p></div>';
+        }
+      });
+      window.__DIAG_LOAD = Date.now();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
