@@ -1,0 +1,1 @@
+UPDATE public.profiles SET avatar_url = 'https://ui-avatars.com/api/?name=' || replace(display_name, ' ', '+') || '&background=E8863A&color=fff&size=128&bold=true&font-size=0.4' WHERE avatar_url IS NULL AND display_name IS NOT NULL;
