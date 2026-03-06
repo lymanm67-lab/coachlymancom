@@ -245,6 +245,16 @@ const WebinarRegistration = () => {
                   <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed max-w-2xl">
                     A private training for serious DODD provider agencies that want to eliminate compliance chaos, protect their certification, and build sustainable operations.
                   </motion.p>
+                  <motion.div variants={fadeUp} className="w-full max-w-2xl aspect-video rounded-xl overflow-hidden border border-white/10 shadow-lg">
+                    <iframe
+                      src="https://www.youtube.com/embed/6kGaL31M4sA"
+                      title="DODD Agency Compliance Training"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full"
+                      loading="lazy"
+                    />
+                  </motion.div>
                   <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 pt-2">
                     <Button onClick={scrollToForm} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base px-8 py-6">
                       Reserve My Seat <ArrowRight className="ml-2 w-4 h-4" />
