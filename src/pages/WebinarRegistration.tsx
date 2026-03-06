@@ -436,6 +436,67 @@ const WebinarRegistration = () => {
           </div>
         </section>
 
+        {/* SECTION 2B1: VALUE STACK — MYRON GOLDEN STYLE */}
+        <section className="py-16 md:py-20 bg-muted/50 border-y border-border">
+          <div className="container mx-auto px-4">
+            <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="max-w-3xl mx-auto">
+              <motion.div variants={fadeUp} className="text-center space-y-4 mb-12">
+                <div className="inline-flex items-center gap-2 text-accent font-semibold text-sm uppercase tracking-wider">
+                  <TrendingUp className="w-4 h-4" />
+                  Total Value Breakdown
+                </div>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground">
+                  Here's What You're Really Getting
+                </h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  If you hired a compliance consultant to deliver each of these individually, here's what it would cost:
+                </p>
+              </motion.div>
+
+              <motion.div variants={staggerContainer(0.06)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="space-y-3">
+                {[
+                  { item: "90-Minute Live Compliance Blueprint Training", value: "$2,500", desc: "Private consulting rate for a strategy session of this depth" },
+                  { item: "DODD Review-Ready Compliance Checklist", value: "$497", desc: "Custom audit tool used by top-performing agencies" },
+                  { item: "The 5-Point Compliance Framework", value: "$997", desc: "Proprietary system that eliminates citations before they happen" },
+                  { item: "Live Q&A with Dr. Montgomery", value: "$500", desc: "Direct access normally reserved for private coaching clients" },
+                  { item: "BONUS: 15-Min 1-on-1 Compliance Audit Call", value: "$500", desc: "Personalized gap analysis for early-bird registrants" },
+                ].map((row, i) => (
+                  <motion.div key={i} variants={fadeUp} className="flex items-center justify-between gap-4 p-4 md:p-5 rounded-xl bg-card border border-border">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-foreground text-sm md:text-base">{row.item}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{row.desc}</p>
+                    </div>
+                    <span className="text-accent font-heading font-bold text-lg md:text-xl whitespace-nowrap">{row.value}</span>
+                  </motion.div>
+                ))}
+              </motion.div>
+
+              {/* Total + Anchor */}
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="mt-8 text-center space-y-6">
+                <div className="bg-card border-2 border-accent/30 rounded-2xl p-6 md:p-8 space-y-4">
+                  <div className="flex items-center justify-center gap-3">
+                    <span className="text-muted-foreground font-medium">Total Real-World Value:</span>
+                    <span className="font-heading text-2xl md:text-3xl font-bold text-foreground line-through decoration-destructive decoration-2">$4,994</span>
+                  </div>
+                  <div className="w-16 h-px bg-border mx-auto" />
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">Your investment today:</p>
+                    <div className="flex items-baseline justify-center gap-2">
+                      <span className="font-heading text-5xl md:text-6xl font-bold text-accent">FREE</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                    We're offering this at no cost because we know once you see the framework, you'll want to go deeper. No obligation. No bait-and-switch.
+                  </p>
+                </div>
+                <Button onClick={scrollToForm} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8 py-6 text-base">
+                  Claim My Free Seat — $4,994 Value <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
         {/* SECTION 2B2: SOCIAL PROOF / CASE STUDY */}
         <section className="py-16 md:py-20 bg-dark-section text-dark-section-foreground">
           <div className="container mx-auto px-4">
