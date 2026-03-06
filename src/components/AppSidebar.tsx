@@ -2,10 +2,13 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Home, BookOpen, Shield, Users, Mic, HelpCircle, ClipboardList, Calendar,
-  Linkedin, Youtube, Instagram, Podcast, ExternalLink, FileText, Bot, Target,
-  Clock, Settings, ImageIcon, Video, FolderOpen, CreditCard, Receipt, LogOut,
-  Newspaper, Globe, PenLine, Sparkles, GraduationCap,
+  Home, BookOpen, Shield, Users, Mic, HelpCircle, Calendar,
+  Linkedin, Youtube, Instagram, Podcast, ExternalLink,
+  Bot, Target, Settings, ImageIcon, Video, FolderOpen,
+  CreditCard, Receipt, LogOut, Newspaper, Globe, PenLine,
+  Sparkles, GraduationCap, Compass, Heart, BarChart3,
+  BookMarked, Headphones, Calculator, FileDown, Layers,
+  LayoutDashboard, UserCircle, School,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -15,65 +18,61 @@ import {
   SidebarMenuItem, SidebarSeparator,
 } from "@/components/ui/sidebar";
 
-/* ── Explore: primary visitor navigation ── */
-const exploreNav = [
-  { title: "Home", url: "/", icon: Home },
-  { title: "Join the Network", url: "/join", icon: Users },
-  { title: "Sacred Greeks", url: "/sacred-greeks", icon: BookOpen },
-  { title: "Books", url: "/books", icon: BookOpen },
-  { title: "Blog", url: "/blog", icon: PenLine },
-  { title: "Listen to Podcast", url: "/sacred-greeks#podcast", icon: Podcast },
-  { title: "Press & Media", url: "/press", icon: Newspaper },
-  { title: "Medium Articles", url: "https://medium.com/@Lymanmontgomery", icon: PenLine, external: true },
-  { title: "FAQs", url: "/faqs", icon: HelpCircle },
-  { title: "Training & Tools", url: "/training", icon: GraduationCap },
+/* ── Icon color classes by section ── */
+const iconColors = {
+  discover: "text-sky-400",
+  services: "text-amber-400",
+  community: "text-emerald-400",
+  resources: "text-violet-400",
+  admin: "text-rose-400",
+};
+
+/* ── DISCOVER: First-time visitor essentials ── */
+const discoverNav = [
+  { title: "Home", url: "/", icon: Home, color: iconColors.discover },
+  { title: "About & Press", url: "/press", icon: Newspaper, color: iconColors.discover },
+  { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.discover },
+  { title: "Books", url: "/books", icon: BookMarked, color: iconColors.discover },
+  { title: "Podcast", url: "/sacred-greeks#podcast", icon: Headphones, color: iconColors.discover },
+  { title: "FAQs", url: "/faqs", icon: HelpCircle, color: iconColors.discover },
 ];
 
-/* ── Ecosystem: core brand pillars ── */
-const ecosystemNav = [
-  { title: "FD Coaching", url: "/focus-driven-coaching", icon: Target },
-  { title: "Sacred Greeks", url: "/sacred-greeks", icon: BookOpen },
-  { title: "FD Compliance", url: "/focused-driven-compliance", icon: Shield },
+/* ── SERVICES: Brand pillars + apps ── */
+const servicesNav = [
+  { title: "Focused Driven Coaching", url: "/focus-driven-coaching", icon: Compass, color: "text-amber-400" },
+  { title: "Sacred Greeks", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
+  { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
+  { title: "Training & Tools", url: "/training", icon: GraduationCap, color: "text-violet-400" },
 ];
 
-/* ── Apps: embedded app pages ── */
-const appsNav = [
-  { title: "FocusOS App", url: "/focusos-app", icon: Target },
-  { title: "Sacred Greeks Life App", url: "/sacredgreeks-site", icon: Globe },
-  { title: "Focused Driven Clarity App", url: "/clarity-app", icon: Bot },
-  { title: "Prism Budget App", url: "/prism-budget", icon: Target },
+/* ── COMMUNITY: Member-only platform ── */
+const communityNav = [
+  { title: "Dashboard", url: "/network", icon: LayoutDashboard, color: iconColors.community },
+  { title: "My Profile", url: "/network/profile", icon: UserCircle, color: iconColors.community },
+  { title: "Communities", url: "/network/communities", icon: Users, color: iconColors.community },
+  { title: "Courses", url: "/network/courses", icon: School, color: iconColors.community },
+  { title: "Events", url: "/network/events", icon: Calendar, color: iconColors.community },
+  { title: "Membership", url: "/network/membership", icon: CreditCard, color: iconColors.community },
 ];
 
-/* ── Network: member platform ── */
-const networkNav = [
-  { title: "Dashboard", url: "/network", icon: Home },
-  { title: "My Profile", url: "/network/profile", icon: Users },
-  { title: "Communities", url: "/network/communities", icon: Users },
-  { title: "Learning Center", url: "/network/courses", icon: BookOpen },
-  { title: "Events", url: "/network/events", icon: Calendar },
-  { title: "Membership", url: "/network/membership", icon: CreditCard },
+/* ── RESOURCES: Quick utilities ── */
+const resourcesNav = [
+  { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
+  { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
+  { title: "Quizzes", url: "/quizzes", icon: Sparkles, color: iconColors.resources },
+  { title: "Pay Now", url: "/pay", icon: CreditCard, color: iconColors.resources },
 ];
 
-/* ── Quick Links: utilities ── */
-const quickLinksNav = [
-  { title: "Quizzes", url: "/quizzes", icon: ClipboardList },
-  { title: "ROI Calculator", url: "/roi-calculator", icon: Target },
-  { title: "Free Guide", url: "/free-guide", icon: Sparkles },
-  { title: "Speaking & Workshops", url: "/#training", icon: Mic },
-  { title: "Pay Now", url: "/pay", icon: CreditCard },
-];
-
+/* ── ADMIN: Admin-only tools ── */
 const adminNav = [
-  { title: "Admin Dashboard", url: "/admin", icon: Settings },
-  { title: "Manage Courses", url: "/admin/courses", icon: BookOpen },
-  { title: "Manage Events", url: "/admin/events", icon: Calendar },
-  { title: "SEO Dashboard", url: "/seo-dashboard", icon: Target },
-  { title: "Price Sheet", url: "/price-sheet", icon: CreditCard },
-  { title: "Invoices", url: "/invoices", icon: Receipt },
-  { title: "Clients", url: "/clients", icon: Users },
-  { title: "Image Generator", url: "/image-generator", icon: ImageIcon },
-  { title: "Video Generator", url: "/video-generator", icon: Video },
-  { title: "Media Gallery", url: "/media-gallery", icon: FolderOpen },
+  { title: "Admin Panel", url: "/admin", icon: Settings, color: iconColors.admin },
+  { title: "Content Studio", url: "/admin/content", icon: PenLine, color: iconColors.admin },
+  { title: "Courses", url: "/admin/courses", icon: BookOpen, color: iconColors.admin },
+  { title: "Events", url: "/admin/events", icon: Calendar, color: iconColors.admin },
+  { title: "SEO Center", url: "/seo-dashboard", icon: BarChart3, color: iconColors.admin },
+  { title: "Clients", url: "/clients", icon: Users, color: iconColors.admin },
+  { title: "Invoices", url: "/invoices", icon: Receipt, color: iconColors.admin },
+  { title: "Media", url: "/media-gallery", icon: ImageIcon, color: iconColors.admin },
 ];
 
 const socialLinks = [
@@ -133,18 +132,18 @@ export function AppSidebar() {
 
   const isActive = (path: string) => currentPath === path || (path !== "/" && currentPath.startsWith(path));
 
-  const renderNavItem = (item: { title: string; url: string; icon: any; external?: boolean }) => (
-    <SidebarMenuItem key={item.title}>
+  const renderNavItem = (item: { title: string; url: string; icon: any; color?: string; external?: boolean }) => (
+    <SidebarMenuItem key={item.title + item.url}>
       <SidebarMenuButton asChild isActive={!item.external && isActive(item.url)} tooltip={item.title}>
         {item.external ? (
           <a href={item.url} target="_blank" rel="noopener noreferrer">
-            <item.icon className="shrink-0" />
+            <item.icon className={`shrink-0 ${item.color || ""}`} />
             <span>{item.title}</span>
             <ExternalLink className="ml-auto h-3 w-3 opacity-40 shrink-0" />
           </a>
         ) : (
           <Link to={item.url}>
-            <item.icon className="shrink-0" />
+            <item.icon className={`shrink-0 ${item.color || ""}`} />
             <span>{item.title}</span>
           </Link>
         )}
@@ -161,60 +160,62 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-1 bg-dark-section text-dark-section-foreground">
-        {/* Explore */}
+        {/* Discover */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Explore</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sky-400/70 font-body font-semibold">Discover</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{discoverNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator className="opacity-50" />
+        <SidebarSeparator className="opacity-30" />
 
-        {/* Ecosystem */}
+        {/* Services */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Ecosystem</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-amber-400/70 font-body font-semibold">Services</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{ecosystemNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{servicesNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator className="opacity-50" />
+        <SidebarSeparator className="opacity-30" />
 
-        {/* Apps */}
+        {/* Community — show to all but most useful for members */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Apps</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-emerald-400/70 font-body font-semibold">Community</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>
+              {!isAuthenticated && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={isActive("/join")} tooltip="Join the Network">
+                    <Link to="/join">
+                      <Users className={`shrink-0 ${iconColors.community}`} />
+                      <span>Join the Network</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {isAuthenticated && communityNav.map(renderNavItem)}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarSeparator className="opacity-50" />
+        <SidebarSeparator className="opacity-30" />
 
-        {/* Leadership Network */}
+        {/* Resources */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Leadership Network</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-violet-400/70 font-body font-semibold">Resources</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{networkNav.map(renderNavItem)}</SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarSeparator className="opacity-50" />
-
-        {/* Quick Links */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Quick Links</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>{quickLinksNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{resourcesNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         {/* Admin */}
         {!roleLoading && isAdmin && (
           <>
-            <SidebarSeparator className="opacity-50" />
+            <SidebarSeparator className="opacity-30" />
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-dark-section-foreground/70 font-body font-semibold">Admin</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-rose-400/70 font-body font-semibold">Admin</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>{adminNav.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
