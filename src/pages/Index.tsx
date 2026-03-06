@@ -79,6 +79,7 @@ const Index = () => {
                   "https://www.imdb.com/name/nm16698372/",
                   "https://www.trainhrlearning.com/control/speakerprofile?speaker_id=38850",
                   "https://www.prismbudget.com"
+                ]
               },
               {
                 "@type": "Person",
