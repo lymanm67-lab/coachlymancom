@@ -12,6 +12,7 @@ serve(async (req) => {
   }
 
   try {
+    const { template } = await req.json().catch(() => ({ template: "1h" }));
     const accountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
     const authToken = Deno.env.get("TWILIO_AUTH_TOKEN");
     const fromNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
@@ -57,7 +58,9 @@ serve(async (req) => {
       }
 
       const formattedPhone = cleanPhone.startsWith("+") ? cleanPhone : `+1${cleanPhone}`;
-      const body = `${reg.first_name}, we're going LIVE in 1 hour! 🔴 Join Dr. Lyman's $1M Agency Blueprint training now: https://us06web.zoom.us/j/86789439228 — Don't miss this!`;
+      const body = template === "24h"
+        ? `Hey ${reg.first_name}, reminder: Dr. Lyman's $1M Agency Blueprint training is TOMORROW at 11AM ET. Don't miss the framework that's helped agencies go from citations to $1M+. Zoom: https://us06web.zoom.us/j/86789439228`
+        : `${reg.first_name}, we're going LIVE in 1 hour! 🔴 Join Dr. Lyman's $1M Agency Blueprint training now: https://us06web.zoom.us/j/86789439228 — Don't miss this!`;
 
       try {
         const res = await fetch(twilioUrl, {
