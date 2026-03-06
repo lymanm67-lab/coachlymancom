@@ -98,11 +98,28 @@ const CommunityDetail = () => {
         // Load community members
         const { data: membersData } = await supabase
           .from("community_members")
-          .select("user_id, role, joined_at, profiles:user_id(display_name, avatar_url, primary_pathway)")
+          .select("user_id, role, joined_at")
           .eq("community_id", comm.id)
           .order("joined_at", { ascending: true })
           .limit(50);
-        setMembers(membersData || []);
+        
+        // Fetch profiles for these members
+        if (membersData && membersData.length > 0) {
+          const memberIds = membersData.map((m: any) => m.user_id);
+          const { data: profilesData } = await supabase
+            .from("profiles")
+            .select("user_id, display_name, avatar_url, primary_pathway")
+            .in("user_id", memberIds);
+          
+          const profileMap = new Map((profilesData || []).map((p: any) => [p.user_id, p]));
+          const enriched = membersData.map((m: any) => ({
+            ...m,
+            profiles: profileMap.get(m.user_id) || null,
+          }));
+          setMembers(enriched);
+        } else {
+          setMembers([]);
+        }
       }
       setLoading(false);
     };
