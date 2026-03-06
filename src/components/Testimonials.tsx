@@ -195,6 +195,34 @@ const Testimonials = () => {
             <TestimonialCard key={i} t={t} i={i} />
           ))}
         </motion.div>
+
+        {/* Video testimonials grid */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="max-w-6xl mx-auto mt-20"
+        >
+          <div className="mb-10">
+            <div className="w-8 h-0.5 bg-accent mb-4" />
+            <h3 className="font-heading text-2xl md:text-3xl font-bold">Hear It From Them</h3>
+            <p className="text-muted-foreground font-body mt-2">Real clients, real stories, real results</p>
+          </div>
+          <motion.div
+            variants={staggerContainer(0.08)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          >
+            {videoTestimonials.map((v) => (
+              <motion.div key={v.id} variants={fadeUp}>
+                <VideoCard video={v} />
+              </motion.div>
+            ))}
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
