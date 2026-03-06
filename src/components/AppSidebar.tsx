@@ -9,7 +9,7 @@ import {
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
-  Workflow, PieChart, Wand2, AudioLines,
+  Workflow, PieChart, Wand2, AudioLines, Presentation,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -83,6 +83,7 @@ const adminNav = [
   { title: "Clients", url: "/clients", icon: Users, color: iconColors.admin },
   { title: "Invoices", url: "/invoices", icon: Receipt, color: iconColors.admin },
   { title: "Media", url: "/media-gallery", icon: ImageIcon, color: iconColors.admin },
+  { title: "Webinar Leads", url: "/webinar", icon: Presentation, color: iconColors.admin },
 ];
 
 const socialLinks = [
