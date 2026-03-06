@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,8 +10,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   ArrowRight, CheckCircle, Users, BookOpen, Calendar, Award,
-  Sparkles, Target, Shield, Heart, Zap, Crown,
+  Sparkles, Target, Shield, Heart, Zap, Crown, Quote, Star, ChevronLeft, ChevronRight,
 } from "lucide-react";
+import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { staggerContainer, fadeUp, lineGrow } from "@/lib/motion";
@@ -39,11 +40,71 @@ const pathways = [
   { icon: Shield, name: "FocusOS Compliance", desc: "Systems for your mission", color: "text-accent" },
 ];
 
+const testimonials = [
+  {
+    name: "Marcus T.",
+    role: "Executive Coach & Pastor",
+    pathway: "Coaching",
+    badge: "Clarity in 30 days",
+    quote: "Before joining, I was juggling ministry and consulting with no clear direction. The Focused Driven pathway gave me a system to prioritize, and within a month I had my first paid coaching retainer.",
+    stars: 5,
+  },
+  {
+    name: "Keisha R.",
+    role: "HR Director, Healthcare",
+    pathway: "Compliance",
+    badge: "Zero audit findings",
+    quote: "The compliance training modules were exactly what my team needed. We went from scrambling before audits to passing with zero findings. The community support made all the difference.",
+    stars: 5,
+  },
+  {
+    name: "Darnell W.",
+    role: "Fraternity Chapter Advisor",
+    pathway: "Sacred Greeks",
+    badge: "Chapter revitalized",
+    quote: "Sacred Greeks helped me reconnect my fraternal identity with my faith. The podcast episodes and community discussions gave me language for things I'd been feeling for years.",
+    stars: 5,
+  },
+  {
+    name: "Angela M.",
+    role: "Nonprofit Founder",
+    pathway: "Coaching",
+    badge: "2x revenue in 90 days",
+    quote: "Coach Lyman's methods are practical, not theoretical. I doubled my nonprofit's fundraising within a quarter using the PROOF framework from the coaching pathway.",
+    stars: 5,
+  },
+  {
+    name: "James P.",
+    role: "Corporate Trainer",
+    pathway: "Compliance",
+    badge: "Promoted to VP",
+    quote: "The HR compliance courses gave me the edge I needed. My employer noticed the certifications and within 6 months I was promoted to VP of People Operations.",
+    stars: 5,
+  },
+  {
+    name: "Tamara L.",
+    role: "Life Coach & Author",
+    pathway: "Sacred Greeks",
+    badge: "Published first book",
+    quote: "The community here is unlike anything I've experienced. Real accountability, real vulnerability. I finished my first book with encouragement from leaders in this network.",
+    stars: 5,
+  },
+];
+
+const pathwayColors: Record<string, string> = {
+  Coaching: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  "Sacred Greeks": "bg-rose-500/10 text-rose-400 border-rose-500/20",
+  Compliance: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+};
+
 const JoinCommunity = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
 
   const handleQuickSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -266,6 +327,94 @@ const JoinCommunity = () => {
                   </Button>
                 </Link>
               </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── MEMBER TESTIMONIALS ── */}
+        <section className="py-24 bg-muted/20">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6 }}
+              className="max-w-6xl mx-auto"
+            >
+              <div className="text-center mb-12">
+                <div className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mx-auto mb-6 rounded-full" />
+                <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
+                  Real Leaders.{" "}
+                  <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Real Results.</span>
+                </h2>
+                <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
+                  Hear from members who transformed their leadership through the network.
+                </p>
+              </div>
+
+              {/* Carousel */}
+              <div className="relative">
+                <div className="overflow-hidden" ref={emblaRef}>
+                  <div className="flex gap-6">
+                    {testimonials.map((t, i) => (
+                      <div key={i} className="flex-[0_0_100%] min-w-0 sm:flex-[0_0_50%] lg:flex-[0_0_33.33%]">
+                        <Card className="h-full border-border/40 hover:border-accent/20 transition-all duration-300">
+                          <CardContent className="p-6 flex flex-col h-full">
+                            {/* Stars */}
+                            <div className="flex gap-0.5 mb-3">
+                              {Array.from({ length: t.stars }).map((_, si) => (
+                                <Star key={si} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                              ))}
+                            </div>
+
+                            {/* Quote */}
+                            <div className="relative flex-1 mb-4">
+                              <Quote className="absolute -top-1 -left-1 w-6 h-6 text-accent/15" />
+                              <p className="text-sm text-foreground/80 font-body leading-relaxed pl-5 break-words">
+                                {t.quote}
+                              </p>
+                            </div>
+
+                            {/* Result badge */}
+                            <Badge className={`w-fit mb-4 text-xs font-medium border ${pathwayColors[t.pathway] || "bg-accent/10 text-accent border-accent/20"}`}>
+                              {t.badge}
+                            </Badge>
+
+                            {/* Author */}
+                            <div className="border-t border-border/40 pt-3 mt-auto">
+                              <p className="font-heading text-sm font-bold">{t.name}</p>
+                              <p className="text-xs text-muted-foreground font-body">{t.role}</p>
+                              <p className="text-[10px] uppercase tracking-wider text-accent/60 font-semibold mt-1">{t.pathway} Pathway</p>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Nav buttons */}
+                <div className="flex justify-center gap-3 mt-8">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={scrollPrev}
+                    className="rounded-full border-border/50 hover:bg-accent/10 hover:border-accent/30 transition-colors"
+                    aria-label="Previous testimonial"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={scrollNext}
+                    className="rounded-full border-border/50 hover:bg-accent/10 hover:border-accent/30 transition-colors"
+                    aria-label="Next testimonial"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
             </motion.div>
           </div>
         </section>
