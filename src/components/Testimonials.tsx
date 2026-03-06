@@ -5,6 +5,63 @@ import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, fadeRight, scaleIn, lineGrow, textReveal } from "@/lib/motion";
 import { useMagneticHover } from "@/hooks/useMagneticHover";
 
+const videoTestimonials = [
+  { id: "AcAdNtcWZ3M", title: "Client Testimonial" },
+  { id: "lDBaJCenvnU", title: "Client Testimonial" },
+  { id: "Ske3dBM4qc4", title: "Client Testimonial" },
+  { id: "6jPG8bFetCE", title: "Client Testimonial" },
+  { id: "yZwVIMR7AI8", title: "Client Testimonial" },
+  { id: "38pukest3b8", title: "Client Testimonial" },
+  { id: "v8c290Q3YzM", title: "Client Testimonial" },
+  { id: "miB-WXNxeks", title: "Client Testimonial" },
+];
+
+const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <Card className="overflow-hidden border border-border/50 hover:border-accent/30 transition-all duration-300 bg-card/80 backdrop-blur-sm">
+      <CardContent className="p-0">
+        <div className="relative aspect-video bg-muted">
+          {loaded ? (
+            <iframe
+              src={`https://www.youtube.com/embed/${video.id}?autoplay=1`}
+              className="absolute inset-0 w-full h-full"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              title={video.title}
+            />
+          ) : (
+            <button
+              onClick={() => setLoaded(true)}
+              className="absolute inset-0 w-full h-full cursor-pointer group"
+              aria-label={`Play ${video.title}`}
+            >
+              <img
+                src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
+                alt={video.title}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                width="480"
+                height="360"
+              />
+              <div className="absolute inset-0 bg-foreground/30 flex items-center justify-center group-hover:bg-foreground/40 transition-colors">
+                <motion.div
+                  whileHover={{ scale: 1.15 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                  className="w-12 h-12 rounded-full bg-accent flex items-center justify-center shadow-lg"
+                >
+                  <Play className="w-5 h-5 text-accent-foreground ml-0.5" />
+                </motion.div>
+              </div>
+            </button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const testimonials = [
   { quote: "The coaching experience completely transformed how I approach my career and leadership. I went from feeling stuck to having a clear path forward with actionable strategies that actually work.", name: "Jeff T.", title: "Senior Operations Manager", context: "Leadership Coaching Client" },
   { quote: "Dr. Lyman helped me see that my faith and my letters don't have to be at war. For the first time in years, I feel whole — not divided.", name: "Danielle R.", title: "Soror & Youth Pastor", context: "Sacred Greeks Participant" },
@@ -137,6 +194,34 @@ const Testimonials = () => {
           {testimonials.slice(1).map((t, i) => (
             <TestimonialCard key={i} t={t} i={i} />
           ))}
+        </motion.div>
+
+        {/* Video testimonials grid */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="max-w-6xl mx-auto mt-20"
+        >
+          <div className="mb-10">
+            <div className="w-8 h-0.5 bg-accent mb-4" />
+            <h3 className="font-heading text-2xl md:text-3xl font-bold">Hear It From Them</h3>
+            <p className="text-muted-foreground font-body mt-2">Real clients, real stories, real results</p>
+          </div>
+          <motion.div
+            variants={staggerContainer(0.08)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          >
+            {videoTestimonials.map((v) => (
+              <motion.div key={v.id} variants={fadeUp}>
+                <VideoCard video={v} />
+              </motion.div>
+            ))}
+          </motion.div>
         </motion.div>
       </div>
     </section>
