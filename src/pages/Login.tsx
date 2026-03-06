@@ -90,6 +90,11 @@ const Login = () => {
         }
       }
 
+      // Send welcome email (fire-and-forget)
+      supabase.functions.invoke("send-welcome-email", {
+        body: { email, name: email.split("@")[0] },
+      }).catch(() => {});
+
       toast({ title: "Account created! You can now sign in." });
       setIsSignUp(false);
       setLoading(false);
