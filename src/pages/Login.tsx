@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -14,11 +14,12 @@ import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const Login = () => {
-  const [email, setEmail] = useState(() => localStorage.getItem("remembered_email") || "");
+  const [searchParams] = useSearchParams();
+  const [email, setEmail] = useState(() => searchParams.get("email") || localStorage.getItem("remembered_email") || "");
   const isMobile = useIsMobile();
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(() => searchParams.get("signup") === "true");
   const [isForgot, setIsForgot] = useState(false);
   const [rememberMe, setRememberMe] = useState(() => !!localStorage.getItem("remembered_email"));
   const navigate = useNavigate();
