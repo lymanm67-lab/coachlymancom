@@ -178,6 +178,22 @@ const CommunityDetail = () => {
       await supabase.from("post_reactions").insert(
         { post_id: postId, user_id: userId, reaction_type: "👍" }
       );
+      // Notify post author about the like
+      const post = posts.find((p: any) => p.id === postId);
+      if (post && post.author_id !== userId) {
+        const { data: profile } = await supabase
+          .from("profiles").select("display_name").eq("user_id", userId).single();
+        const name = profile?.display_name || "Someone";
+        await supabase.from("notifications").insert({
+          user_id: post.author_id,
+          type: "reaction",
+          title: `${name} liked your post`,
+          body: post.content?.slice(0, 80),
+          link: `/network/communities/${slug || ""}`,
+          actor_id: userId,
+          post_id: postId,
+        } as any);
+      }
     }
   };
 
@@ -209,6 +225,43 @@ const CommunityDetail = () => {
     setComments(prev => ({ ...prev, [postId]: [...(prev[postId] || []), data] }));
     setCommentInputs(prev => ({ ...prev, [inputKey]: "" }));
     setReplyingTo(prev => ({ ...prev, [postId]: null }));
+    // Update comment count
+    setCommentCounts(prev => ({ ...prev, [postId]: (prev[postId] || 0) + 1 }));
+
+    // Send notification to the parent comment author or post author
+    const senderName = data.profiles?.display_name || "Someone";
+    const communitySlug = slug || "";
+    if (parentId) {
+      // Replying to a comment — notify the comment author
+      const parentComment = (comments[postId] || []).find((c: any) => c.id === parentId);
+      if (parentComment && parentComment.author_id !== userId) {
+        await supabase.from("notifications").insert({
+          user_id: parentComment.author_id,
+          type: "reply",
+          title: `${senderName} replied to your comment`,
+          body: text.slice(0, 100),
+          link: `/network/communities/${communitySlug}`,
+          actor_id: userId,
+          post_id: postId,
+          comment_id: data.id,
+        } as any);
+      }
+    } else {
+      // Top-level comment — notify the post author
+      const post = posts.find((p: any) => p.id === postId);
+      if (post && post.author_id !== userId) {
+        await supabase.from("notifications").insert({
+          user_id: post.author_id,
+          type: "comment",
+          title: `${senderName} commented on your post`,
+          body: text.slice(0, 100),
+          link: `/network/communities/${communitySlug}`,
+          actor_id: userId,
+          post_id: postId,
+          comment_id: data.id,
+        } as any);
+      }
+    }
   };
 
   const buildCommentTree = (flatComments: any[]) => {

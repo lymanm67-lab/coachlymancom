@@ -4,6 +4,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import BackToTop from "@/components/BackToTop";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { NotificationBell } from "@/components/NotificationBell";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -31,6 +32,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             <SidebarTrigger />
             <div className="flex items-center gap-2">
               <GlobalSearch />
+              <NotificationBell />
               <ThemeToggle />
             </div>
           </div>
