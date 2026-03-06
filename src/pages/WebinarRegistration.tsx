@@ -186,7 +186,7 @@ const WebinarRegistration = () => {
     }
     // Send confirmation + admin notification + auto-enroll in drip sequence (fire-and-forget)
     supabase.functions.invoke("send-webinar-confirmation", {
-      body: { first_name: form.first_name, last_name: form.last_name, email: form.email, agency_name: form.agency_name },
+      body: { first_name: form.first_name, last_name: form.last_name, email: form.email, agency_name: form.agency_name, phone: form.phone },
     }).catch((err) => console.error("Email send error:", err));
 
     setIsSubmitting(false);
