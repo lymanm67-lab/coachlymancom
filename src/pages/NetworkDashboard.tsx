@@ -89,6 +89,10 @@ const NetworkDashboard = () => {
     );
   }
 
+  if (showOnboarding) {
+    return <OnboardingSurvey open={true} userId={userId} onComplete={handleOnboardingComplete} />;
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
@@ -96,9 +100,6 @@ const NetworkDashboard = () => {
         <meta name="description" content="Your Coach Lyman Leadership Network dashboard — connect, learn, and grow with a community of mission-driven leaders." />
       </Helmet>
       <Header />
-
-      {/* Onboarding survey modal */}
-      <OnboardingSurvey open={showOnboarding} userId={userId} onComplete={handleOnboardingComplete} />
 
       <main className="pt-20 pb-16">
         {/* Welcome Banner */}
