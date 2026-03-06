@@ -63,8 +63,24 @@ serve(async (req) => {
             </td></tr>
           </table>
           <p style="margin:0 0 16px;color:hsl(30,10%,35%);font-size:16px;line-height:1.6;">
-            We'll follow up with the exact date, time, and access link shortly. In the meantime, here's what to expect:
+            We'll follow up with the exact date and time shortly. In the meantime, here's your access link:
           </p>
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr><td align="center" style="padding:8px 0;">
+              <a href="https://us06web.zoom.us/j/86789439228?pwd=roplQq90jjh5fx18zehambBdGK9fl3.1"
+                 style="display:inline-block;background:hsl(30,80%,55%);color:#ffffff;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:bold;text-decoration:none;">
+                Join the Live Training on Zoom →
+              </a>
+            </td></tr>
+          </table>
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;background:#f0ede8;border-radius:8px;">
+            <tr><td style="padding:20px 24px;">
+              <p style="margin:0 0 8px;color:hsl(30,10%,35%);font-size:14px;"><strong>📅 Date:</strong> March 31, 2026 at 11:00 AM ET</p>
+              <p style="margin:0 0 8px;color:hsl(30,10%,35%);font-size:14px;"><strong>⏱ Duration:</strong> 90 Minutes</p>
+              <p style="margin:0;color:hsl(30,10%,35%);font-size:14px;"><strong>📋 Includes:</strong> Live FocusOS Compliance Framework Walkthrough</p>
+            </td></tr>
+          </table>
+          <p style="margin:0 0 16px;color:hsl(30,10%,35%);font-size:16px;line-height:1.6;">Here's what to expect:</p>
           <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
             <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:15px;">✅ How high-performing agencies stay review-ready year round</td></tr>
             <tr><td style="padding:6px 0;color:hsl(30,10%,35%);font-size:15px;">✅ The compliance system that reduces costly citations</td></tr>
@@ -76,7 +92,7 @@ serve(async (req) => {
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr><td align="center" style="padding:8px 0;">
               <a href="https://calendly.com/coachlyman"
-                 style="display:inline-block;background:hsl(30,80%,55%);color:#ffffff;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:bold;text-decoration:none;">
+                 style="display:inline-block;background:hsl(225,30%,14%);color:#ffffff;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:bold;text-decoration:none;">
                 Book a Clarity Call →
               </a>
             </td></tr>
