@@ -18,7 +18,7 @@ serve(async (req) => {
       throw new Error("RESEND_API_KEY is not configured");
     }
 
-    const { first_name, last_name, email, agency_name } = await req.json();
+    const { first_name, last_name, email, agency_name, phone } = await req.json();
     if (!email || !first_name) {
       return new Response(JSON.stringify({ error: "Email and first name are required" }), {
         status: 400,
@@ -159,6 +159,49 @@ serve(async (req) => {
     if (!adminRes.ok) {
       const err = await adminRes.text();
       console.error("Admin email error:", err);
+    }
+
+    // Send SMS confirmation to registrant (if phone provided)
+    if (phone) {
+      try {
+        const accountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
+        const authToken = Deno.env.get("TWILIO_AUTH_TOKEN");
+        const fromNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
+
+        if (accountSid && authToken && fromNumber) {
+          const cleanPhone = phone.replace(/[^\d+]/g, "");
+          const formattedPhone = cleanPhone.startsWith("+") ? cleanPhone : `+1${cleanPhone}`;
+
+          const smsBody = `Hi ${first_name}! 🎯 You're registered for Dr. Lyman's exclusive $1M Agency Blueprint training on March 31 at 11AM ET. Save the Zoom link: https://us06web.zoom.us/j/86789439228 — See you there! - Coach Lyman`;
+
+          const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
+          const credentials = btoa(`${accountSid}:${authToken}`);
+
+          const smsRes = await fetch(twilioUrl, {
+            method: "POST",
+            headers: {
+              Authorization: `Basic ${credentials}`,
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: new URLSearchParams({
+              To: formattedPhone,
+              From: fromNumber,
+              Body: smsBody,
+            }),
+          });
+
+          if (!smsRes.ok) {
+            const smsErr = await smsRes.text();
+            console.error("[SMS] Twilio error:", smsErr);
+          } else {
+            console.log(`[SMS] Confirmation sent to ${formattedPhone}`);
+          }
+        } else {
+          console.warn("[SMS] Twilio credentials not configured, skipping SMS");
+        }
+      } catch (smsErr) {
+        console.error("[SMS] Failed to send confirmation:", smsErr);
+      }
     }
 
     // Auto-enroll registrant into broadcast drip sequence
