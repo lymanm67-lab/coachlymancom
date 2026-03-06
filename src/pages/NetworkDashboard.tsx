@@ -8,7 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle, CheckCircle2, Circle } from "lucide-react";
 import { motion } from "framer-motion";
 
 const iconMap: Record<string, any> = {
@@ -34,6 +35,7 @@ const NetworkDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [userId, setUserId] = useState<string>("");
+  const [hasStartedCourse, setHasStartedCourse] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -41,11 +43,12 @@ const NetworkDashboard = () => {
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
 
-      const [profileRes, commRes, memberRes, postsRes] = await Promise.all([
+      const [profileRes, commRes, memberRes, postsRes, progressRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", user.id).single(),
         supabase.from("communities").select("*"),
         supabase.from("community_members").select("community_id").eq("user_id", user.id),
         supabase.from("community_posts").select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)").order("created_at", { ascending: false }).limit(5),
+        supabase.from("course_progress").select("id").eq("user_id", user.id).limit(1),
       ]);
 
       const prof = profileRes.data;
@@ -59,6 +62,7 @@ const NetworkDashboard = () => {
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
       setRecentPosts(postsRes.data || []);
+      setHasStartedCourse((progressRes.data || []).length > 0);
       setLoading(false);
     };
     load();
@@ -138,20 +142,59 @@ const NetworkDashboard = () => {
         </section>
 
         <div className="container mx-auto px-4 py-8 space-y-8">
-          {/* Complete profile prompt */}
-          {!profile?.bio && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="border-accent/30 bg-accent/5">
-                <CardContent className="py-4 flex items-center gap-4">
-                  <Sparkles className="w-5 h-5 text-accent shrink-0" />
-                  <p className="text-sm text-foreground flex-1">Complete your profile to connect with other leaders in the network.</p>
-                  <Link to="/network/profile">
-                    <Button size="sm" variant="default">Complete Profile</Button>
-                  </Link>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
+          {/* Onboarding Checklist */}
+          {(() => {
+            const profileDone = !!(profile?.bio && profile?.display_name);
+            const communityDone = joinedIds.length > 0;
+            const courseDone = hasStartedCourse;
+            const steps = [
+              { label: "Complete your profile", done: profileDone, href: "/network/profile", cta: "Edit Profile" },
+              { label: "Join a community", done: communityDone, href: "/network/communities", cta: "Browse Communities" },
+              { label: "Start a course", done: courseDone, href: "/network/courses", cta: "Explore Courses" },
+            ];
+            const completed = steps.filter(s => s.done).length;
+            const allDone = completed === steps.length;
+            if (allDone) return null;
+            return (
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                <Card className="border-accent/30 bg-accent/5">
+                  <CardContent className="py-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-5 h-5 text-accent" />
+                        <h3 className="font-heading font-semibold text-foreground text-sm">Getting Started</h3>
+                      </div>
+                      <Badge variant="outline" className="text-accent border-accent/30 text-xs">
+                        {completed}/{steps.length} complete
+                      </Badge>
+                    </div>
+                    <Progress value={(completed / steps.length) * 100} className="h-2" />
+                    <div className="space-y-3">
+                      {steps.map((step, i) => (
+                        <div key={i} className="flex items-center gap-3">
+                          {step.done ? (
+                            <CheckCircle2 className="w-5 h-5 text-accent shrink-0" />
+                          ) : (
+                            <Circle className="w-5 h-5 text-muted-foreground/40 shrink-0" />
+                          )}
+                          <span className={`text-sm flex-1 ${step.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                            {step.label}
+                          </span>
+                          {!step.done && (
+                            <Link to={step.href}>
+                              <Button size="sm" variant="outline" className="text-xs h-7 px-3">
+                                {step.cta}
+                              </Button>
+                            </Link>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })()}
 
           {/* Recommended Communities */}
           <section>
