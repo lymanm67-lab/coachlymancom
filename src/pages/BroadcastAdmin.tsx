@@ -13,8 +13,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Upload, Send, Users, Mail, BarChart3, Clock, CheckCircle,
-  XCircle, FileText, Loader2, Plus, Trash2, Play, Eye,
+  XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
 } from "lucide-react";
+import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
@@ -209,11 +210,12 @@ export default function BroadcastAdmin() {
         </div>
 
         <Tabs defaultValue="contacts" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1" />Contacts</TabsTrigger>
             <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1" />Import</TabsTrigger>
             <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1" />Campaigns</TabsTrigger>
             <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1" />Sequences</TabsTrigger>
+            <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1" />Builder</TabsTrigger>
           </TabsList>
 
           {/* CONTACTS TAB */}
@@ -477,6 +479,32 @@ export default function BroadcastAdmin() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* TEMPLATE BUILDER TAB */}
+          <TabsContent value="builder">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Email Template Builder</CardTitle>
+                <CardDescription>Design branded emails with live preview. Use starter templates or build from scratch.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <EmailTemplateBuilder
+                  onCreateCampaign={async (name, subject, html) => {
+                    const { error } = await supabase.from("broadcast_campaigns").insert({
+                      name,
+                      subject,
+                      html_body: html,
+                      segment_filter: {},
+                      status: "draft",
+                    });
+                    if (error) { toast.error(error.message); return; }
+                    fetchAll();
+                  }}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
         </Tabs>
       </div>
     </>
