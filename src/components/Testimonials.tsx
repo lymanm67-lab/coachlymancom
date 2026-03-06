@@ -13,6 +13,7 @@ const videoTestimonials = [
   { id: "38pukest3b8", title: "Client Testimonial" },
   { id: "v8c290Q3YzM", title: "Client Testimonial" },
   { id: "miB-WXNxeks", title: "Client Testimonial" },
+  { id: "iXYk6snA1tE", title: "Client Testimonial" },
 ];
 
 const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
