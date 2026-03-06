@@ -605,7 +605,7 @@ const CommunityDetail = () => {
                                 <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-background ${isOnline ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="text-xs font-medium truncate">{name}</p>
+                                <Link to="/network/profile" state={{ viewUserId: m.user_id }} className="text-xs font-medium truncate hover:text-accent transition-colors cursor-pointer block">{name}</Link>
                                 {m.role !== "member" && (
                                   <span className="text-[10px] text-accent capitalize">{m.role}</span>
                                 )}
