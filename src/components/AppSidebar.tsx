@@ -8,7 +8,7 @@ import {
   CreditCard, Receipt, LogOut, Newspaper, Globe, PenLine,
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
-  LayoutDashboard, UserCircle, School,
+  LayoutDashboard, UserCircle, School, Gift,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -53,6 +53,7 @@ const communityNav = [
   { title: "Courses", url: "/network/courses", icon: School, color: iconColors.community },
   { title: "Events", url: "/network/events", icon: Calendar, color: iconColors.community },
   { title: "Membership", url: "/network/membership", icon: CreditCard, color: iconColors.community },
+  { title: "Refer & Earn", url: "/network/referrals", icon: Gift, color: "text-amber-400" },
 ];
 
 /* ── RESOURCES: Quick utilities ── */
