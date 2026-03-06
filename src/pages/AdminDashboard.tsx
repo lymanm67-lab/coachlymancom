@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -25,6 +25,7 @@ const AdminDashboard = () => {
   const [stats, setStats] = useState({ totalRuns: 0, completedRuns: 0, escalationCount: 0 });
   const [cleanupResult, setCleanupResult] = useState<any>(null);
   const [cleanupRunning, setCleanupRunning] = useState(false);
+  const [sendingTestEmail, setSendingTestEmail] = useState(false);
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
@@ -258,6 +259,48 @@ const AdminDashboard = () => {
                   </p>
                 )}
               </CardContent>
+            </Card>
+
+            {/* Welcome Email Test */}
+            <Card className="mb-8">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Mail className="w-5 h-5 text-muted-foreground" />
+                    <CardTitle className="text-base">Welcome Email Preview</CardTitle>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={sendingTestEmail}
+                    onClick={async () => {
+                      setSendingTestEmail(true);
+                      try {
+                        const { data: { session } } = await supabase.auth.getSession();
+                        if (!session) throw new Error("Not authenticated");
+                        const { data: profile } = await supabase
+                          .from("profiles")
+                          .select("display_name")
+                          .eq("user_id", session.user.id)
+                          .maybeSingle();
+                        const { error } = await supabase.functions.invoke("send-welcome-email", {
+                          body: { email: session.user.email, name: profile?.display_name || session.user.email?.split("@")[0] },
+                        });
+                        if (error) throw error;
+                        toast({ title: "Test email sent!", description: `Check ${session.user.email}` });
+                      } catch (err: any) {
+                        toast({ title: "Failed to send", description: err.message, variant: "destructive" });
+                      } finally {
+                        setSendingTestEmail(false);
+                      }
+                    }}
+                  >
+                    {sendingTestEmail ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Mail className="w-4 h-4 mr-1" />}
+                    {sendingTestEmail ? "Sending..." : "Send Test to Me"}
+                  </Button>
+                </div>
+                <CardDescription>Send a test welcome email to your own inbox to preview the design.</CardDescription>
+              </CardHeader>
             </Card>
 
             <Tabs defaultValue="content">
