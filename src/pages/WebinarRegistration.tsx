@@ -200,35 +200,35 @@ const WebinarRegistration = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="first_name">First Name *</Label>
+              <Label htmlFor="first_name" className="text-foreground font-semibold text-sm">First Name *</Label>
               <Input id="first_name" value={form.first_name} onChange={(e) => handleChange("first_name", e.target.value)} maxLength={100} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="last_name">Last Name *</Label>
+              <Label htmlFor="last_name" className="text-foreground font-semibold text-sm">Last Name *</Label>
               <Input id="last_name" value={form.last_name} onChange={(e) => handleChange("last_name", e.target.value)} maxLength={100} required />
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="agency_name">Agency Name *</Label>
+            <Label htmlFor="agency_name" className="text-foreground font-semibold text-sm">Agency Name *</Label>
             <Input id="agency_name" value={form.agency_name} onChange={(e) => handleChange("agency_name", e.target.value)} maxLength={200} required />
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address *</Label>
+              <Label htmlFor="email" className="text-foreground font-semibold text-sm">Email Address *</Label>
               <Input id="email" type="email" value={form.email} onChange={(e) => handleChange("email", e.target.value)} maxLength={255} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number *</Label>
+              <Label htmlFor="phone" className="text-foreground font-semibold text-sm">Phone Number *</Label>
               <Input id="phone" type="tel" value={form.phone} onChange={(e) => handleChange("phone", e.target.value)} maxLength={20} required />
             </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="clients_served">Number of Clients Served *</Label>
+              <Label htmlFor="clients_served" className="text-foreground font-semibold text-sm">Number of Clients Served *</Label>
               <Input id="clients_served" value={form.clients_served} onChange={(e) => handleChange("clients_served", e.target.value)} placeholder="e.g. 25" maxLength={50} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="revenue_range">Annual Agency Revenue *</Label>
+              <Label htmlFor="revenue_range" className="text-foreground font-semibold text-sm">Annual Agency Revenue *</Label>
               <Select value={form.revenue_range} onValueChange={(v) => handleChange("revenue_range", v)}>
                 <SelectTrigger><SelectValue placeholder="Select range" /></SelectTrigger>
                 <SelectContent>
@@ -240,7 +240,7 @@ const WebinarRegistration = () => {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="biggest_challenge">Biggest Compliance Challenge *</Label>
+            <Label htmlFor="biggest_challenge" className="text-foreground font-semibold text-sm">Biggest Compliance Challenge *</Label>
             <Textarea id="biggest_challenge" value={form.biggest_challenge} onChange={(e) => handleChange("biggest_challenge", e.target.value)} maxLength={1000} rows={3} placeholder="Describe your biggest compliance or operational challenge..." required />
           </div>
           <Button type="submit" size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base py-6" disabled={isSubmitting}>
