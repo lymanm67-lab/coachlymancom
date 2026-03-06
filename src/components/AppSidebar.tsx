@@ -9,7 +9,7 @@ import {
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
-  Workflow, PieChart, Wand2,
+  Workflow, PieChart, Wand2, AudioLines,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -66,6 +66,7 @@ const appsNav = [
   { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: "text-cyan-400" },
   { title: "Image Generator", url: "/image-generator", icon: ImageIcon, color: "text-cyan-400" },
   { title: "Video Generator", url: "/video-generator", icon: Video, color: "text-cyan-400" },
+  { title: "TTS Demo", url: "/tts-demo", icon: AudioLines, color: "text-cyan-400" },
 ];
 
 /* ── RESOURCES: Quick utilities ── */
