@@ -1357,6 +1357,45 @@ export type Database = {
         }
         Relationships: []
       }
+      webinar_registrations: {
+        Row: {
+          agency_name: string
+          biggest_challenge: string
+          clients_served: string
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          phone: string
+          revenue_range: string
+        }
+        Insert: {
+          agency_name: string
+          biggest_challenge: string
+          clients_served: string
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          last_name: string
+          phone: string
+          revenue_range: string
+        }
+        Update: {
+          agency_name?: string
+          biggest_challenge?: string
+          clients_served?: string
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          phone?: string
+          revenue_range?: string
+        }
+        Relationships: []
+      }
       worker_outputs: {
         Row: {
           created_at: string
