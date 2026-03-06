@@ -52,7 +52,16 @@ serve(async (req) => {
     const resendKey = Deno.env.get("RESEND_API_KEY");
     if (!resendKey) throw new Error("RESEND_API_KEY not configured");
 
-    const { action, campaign_id, sequence_step_id } = await req.json();
+    const body = await req.json();
+    const { action, campaign_id, sequence_step_id, test, to, subject: testSubject, html_body: testHtml } = body;
+
+    // Test send: send a single email to a specified address
+    if (test && to && testSubject && testHtml) {
+      const resendId = await sendEmail(to, testSubject, testHtml, resendKey);
+      return new Response(JSON.stringify({ success: true, resend_id: resendId }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (action === "send_campaign") {
       // Fetch campaign
