@@ -68,6 +68,60 @@ serve(async (req) => {
       subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
       productId = subscription.items.data[0].price.product;
       logStep("Active subscription found", { subscriptionId: subscription.id, productId });
+
+      // --- Referral conversion logic ---
+      // Check if this user was referred and hasn't been marked converted yet
+      const { data: referral } = await supabaseClient
+        .from("referrals")
+        .select("id, referrer_id, status")
+        .eq("referred_user_id", user.id)
+        .eq("status", "signed_up")
+        .maybeSingle();
+
+      if (referral) {
+        logStep("Converting referral", { referralId: referral.id, referrerId: referral.referrer_id });
+
+        // Mark referral as converted
+        await supabaseClient
+          .from("referrals")
+          .update({ status: "converted", converted_at: new Date().toISOString() })
+          .eq("id", referral.id);
+
+        // Count total converted referrals for the referrer
+        const { count } = await supabaseClient
+          .from("referrals")
+          .select("id", { count: "exact", head: true })
+          .eq("referrer_id", referral.referrer_id)
+          .eq("status", "converted");
+
+        const totalConverted = count || 0;
+        const REFERRALS_PER_REWARD = 3;
+
+        // Check how many rewards already exist for this referrer
+        const { count: existingRewards } = await supabaseClient
+          .from("referral_rewards")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", referral.referrer_id);
+
+        const expectedRewards = Math.floor(totalConverted / REFERRALS_PER_REWARD);
+        const currentRewards = existingRewards || 0;
+
+        if (expectedRewards > currentRewards) {
+          // Grant new reward(s)
+          const newRewards = expectedRewards - currentRewards;
+          for (let i = 0; i < newRewards; i++) {
+            await supabaseClient
+              .from("referral_rewards")
+              .insert({
+                user_id: referral.referrer_id,
+                reward_type: "free_month",
+                referral_count: REFERRALS_PER_REWARD,
+              });
+          }
+          logStep("Referral reward(s) granted", { referrerId: referral.referrer_id, newRewards });
+        }
+      }
+      // --- End referral conversion logic ---
     } else {
       logStep("No active subscription found");
     }
