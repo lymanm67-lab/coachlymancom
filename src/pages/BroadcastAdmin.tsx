@@ -16,6 +16,7 @@ import {
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
+import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
@@ -44,6 +45,7 @@ export default function BroadcastAdmin() {
   // Sequence form
   const [showSeqForm, setShowSeqForm] = useState(false);
   const [seqForm, setSeqForm] = useState({ name: "", trigger_type: "webinar_registration" });
+  const [editingSequence, setEditingSequence] = useState<{ id: string; name: string } | null>(null);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -380,6 +382,17 @@ export default function BroadcastAdmin() {
 
           {/* SEQUENCES TAB */}
           <TabsContent value="sequences">
+            {editingSequence ? (
+              <Card>
+                <CardContent className="pt-6">
+                  <SequenceStepEditor
+                    sequenceId={editingSequence.id}
+                    sequenceName={editingSequence.name}
+                    onBack={() => setEditingSequence(null)}
+                  />
+                </CardContent>
+              </Card>
+            ) : (
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
@@ -431,8 +444,8 @@ export default function BroadcastAdmin() {
                               <Badge variant="outline">{s.trigger_type.replace("_", " ")}</Badge>
                             </div>
                           </div>
-                          <Button size="sm" variant="outline" onClick={() => toast.info("Sequence step editor coming soon — add steps via the database for now")}>
-                            <FileText className="h-4 w-4 mr-1" /> Edit Steps
+                          <Button size="sm" variant="outline" onClick={() => setEditingSequence({ id: s.id, name: s.name })}>
+                            <Eye className="h-4 w-4 mr-1" /> View & Edit Steps
                           </Button>
                         </CardContent>
                       </Card>
@@ -478,6 +491,7 @@ export default function BroadcastAdmin() {
                 </div>
               </CardContent>
             </Card>
+            )}
           </TabsContent>
 
           {/* TEMPLATE BUILDER TAB */}
