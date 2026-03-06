@@ -38,7 +38,7 @@ serve(async (req) => {
       body: JSON.stringify({
         from: "Coach Lyman <info@coachlyman.com>",
         to: [email],
-        subject: "You're In: The $1M Agency Blueprint — Live Training Details Inside",
+        subject: "You're In: By Invitation Only — The $1M Agency Blueprint That Turns State Reviews Into a Competitive Advantage",
         html: `
 <!DOCTYPE html>
 <html>
@@ -54,7 +54,7 @@ serve(async (req) => {
         <tr><td style="background:#faf9f7;padding:40px;border:1px solid #e8e5e0;border-top:none;">
           <h2 style="margin:0 0 16px;color:hsl(30,15%,15%);font-size:20px;">Hello ${displayName},</h2>
           <p style="margin:0 0 16px;color:hsl(30,10%,35%);font-size:16px;line-height:1.6;">
-            Thank you for registering for <strong>"How Smart DODD Agency Owners Pass State Reviews With Minimal Citations While Building a $1M+ Sustainable Agency."</strong>
+            Thank you for registering for <strong>"By Invitation Only: The $1M Agency Blueprint That Turns State Reviews Into a Competitive Advantage."</strong>
           </p>
           <table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;background:#f0ede8;border-radius:8px;">
             <tr><td style="padding:20px 24px;">
