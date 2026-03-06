@@ -3,30 +3,18 @@ import { useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import SocialProofBar from "@/components/SocialProofBar";
 import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
 
 // Lazy-load below-the-fold sections
-const AsSeenIn = lazy(() => import("@/components/AsSeenIn"));
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
-const ImpactMetrics = lazy(() => import("@/components/ImpactMetrics"));
-const HomepageBooks = lazy(() => import("@/components/HomepageBooks"));
-const HomepageEvents = lazy(() => import("@/components/HomepageEvents"));
-const HomepageBlog = lazy(() => import("@/components/HomepageBlog"));
-const HomepagePricing = lazy(() => import("@/components/HomepagePricing"));
-const Pathways = lazy(() => import("@/components/Pathways"));
-const BridgeStatement = lazy(() => import("@/components/BridgeStatement"));
-const About = lazy(() => import("@/components/About"));
-const Speaking = lazy(() => import("@/components/Speaking"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
-const ROICalculator = lazy(() => import("@/components/ROICalculator"));
-const ContactForm = lazy(() => import("@/components/ContactForm"));
-const LeadMagnet = lazy(() => import("@/components/LeadMagnet"));
+const About = lazy(() => import("@/components/About"));
 const CTA = lazy(() => import("@/components/CTA"));
+const ContactForm = lazy(() => import("@/components/ContactForm"));
 const Footer = lazy(() => import("@/components/Footer"));
-const PressMedia = lazy(() => import("@/components/PressMedia"));
-const CommunityBanner = lazy(() => import("@/components/CommunityBanner"));
 
 const Index = () => {
   const location = useLocation();
@@ -39,6 +27,7 @@ const Index = () => {
       }
     }
   }, [location.hash]);
+
   return (
     <div className="min-h-screen">
       <Helmet>
@@ -118,61 +107,29 @@ const Index = () => {
       </Helmet>
       <Header />
       <main id="main-content" role="main">
+        {/* 1. Hero */}
         <Hero />
-        {/* Hero → Social Proof → Ecosystem → Books → Pricing → Events → Blog → Testimonials → CTA */}
-        <LazySection minHeight="100px">
-          <AsSeenIn />
-        </LazySection>
-        <LazySection minHeight="200px">
-          <ImpactMetrics />
-        </LazySection>
+        {/* 2. Bold social proof bar */}
+        <SocialProofBar />
+        {/* 3. Three Pathways / Ecosystem */}
         <LazySection minHeight="300px">
           <Ecosystem />
         </LazySection>
+        {/* 4. About / Authority */}
         <LazySection minHeight="400px">
-          <HomepageBooks />
-        </LazySection>
-        <LazySection minHeight="400px">
-          <HomepagePricing />
-        </LazySection>
-        <LazySection minHeight="400px">
-          <Pathways />
-        </LazySection>
-        <LazySection minHeight="300px">
-          <BridgeStatement />
-        </LazySection>
-        <LazySection minHeight="500px">
           <About />
         </LazySection>
-        <LazySection minHeight="300px">
-          <Speaking />
-        </LazySection>
-        <LazySection minHeight="400px">
+        {/* 5. Video Testimonials (hero section) */}
+        <LazySection minHeight="500px">
           <Testimonials />
         </LazySection>
+        {/* 6. Choose Your Path CTA */}
         <LazySection minHeight="300px">
-          <HomepageEvents />
+          <CTA />
         </LazySection>
-        <LazySection minHeight="400px">
-          <HomepageBlog />
-        </LazySection>
-        <LazySection minHeight="400px">
-          <ROICalculator />
-        </LazySection>
-        <LazySection minHeight="300px">
-          <CommunityBanner />
-        </LazySection>
-        <LazySection minHeight="300px">
-          <LeadMagnet />
-        </LazySection>
-        <LazySection minHeight="200px">
-          <PressMedia />
-        </LazySection>
+        {/* 7. Contact */}
         <LazySection minHeight="400px">
           <ContactForm />
-        </LazySection>
-        <LazySection minHeight="200px">
-          <CTA />
         </LazySection>
       </main>
       <StickyMobileCTA />
