@@ -9,7 +9,7 @@ const credentials = [
   { icon: Award, text: "PhD in Human Resources Management" },
   { icon: Shield, text: "LEAN Six Sigma Black Belt" },
   { icon: BookOpen, text: "Published Author" },
-  { icon: Users, text: "20+ Years Experience" },
+  { icon: Users, text: "25+ Years Experience" },
   { icon: Globe, text: "Global Training Impact" },
   { icon: Mic, text: "National Speaker & Consultant" },
 ];

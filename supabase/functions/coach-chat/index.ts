@@ -16,7 +16,7 @@ Dr. Lyman A. Montgomery III leads three interconnected programs:
 3. **FocusOS & Compliance** — HR compliance consulting for DODD/HCBS agency owners who need audit-ready policies, staff training, and operational systems. Includes the FocusOS app and Compliance Power Days.
 
 Key facts:
-- 500+ leaders coached, 30+ organizations served, 15+ years experience, 7 published books
+- 500+ leaders coached, 30+ organizations served, 25+ years experience, 7 published books
 - Free resources: Leadership quiz at /quizzes, free guide at /free-guide
 - Book a call: https://calendly.com/coachlyman
 - Books page: /books
