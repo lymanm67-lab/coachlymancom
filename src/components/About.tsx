@@ -142,7 +142,7 @@ const About = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="grid sm:grid-cols-2 gap-4 mt-auto"
+                className="grid sm:grid-cols-2 gap-4"
               >
                 {/* Press card 1 */}
                 <motion.a
