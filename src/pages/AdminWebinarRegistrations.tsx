@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Download, Search, Users, Calendar, Building2, Filter } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Download, Search, Users, Calendar, Building2, Filter, Mail, Phone, MapPin, Clock, X } from "lucide-react";
 import { format } from "date-fns";
 
 const REVENUE_OPTIONS = ["All", "Under $250,000", "$250,000 – $500,000", "$500,000 – $1,000,000", "$1,000,000 – $3,000,000", "$3,000,000+"];
@@ -20,6 +21,7 @@ const AdminWebinarRegistrations = () => {
   const { isAdmin, checking: authLoading } = useRequireAdmin();
   const [search, setSearch] = useState("");
   const [revenueFilter, setRevenueFilter] = useState("All");
+  const [selected, setSelected] = useState<any>(null);
 
   const { data: registrations = [], isLoading } = useQuery({
     queryKey: ["webinar-registrations"],
@@ -165,7 +167,7 @@ const AdminWebinarRegistrations = () => {
                     </TableHeader>
                     <TableBody>
                       {filtered.map((r) => (
-                        <TableRow key={r.id}>
+                        <TableRow key={r.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setSelected(r)}>
                           <TableCell className="font-medium whitespace-nowrap">{r.first_name} {r.last_name}</TableCell>
                           <TableCell className="whitespace-nowrap">{r.agency_name}</TableCell>
                           <TableCell>
@@ -190,6 +192,75 @@ const AdminWebinarRegistrations = () => {
           </Card>
         </div>
       </main>
+
+      {/* Detail Drawer */}
+      <Sheet open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+        <SheetContent className="sm:max-w-md overflow-y-auto">
+          {selected && (
+            <>
+              <SheetHeader>
+                <SheetTitle className="font-heading text-xl">
+                  {selected.first_name} {selected.last_name}
+                </SheetTitle>
+              </SheetHeader>
+              <div className="mt-6 space-y-6">
+                {/* Agency */}
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Agency</p>
+                  <div className="flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-accent" />
+                    <span className="font-medium text-foreground">{selected.agency_name}</span>
+                  </div>
+                </div>
+
+                {/* Contact */}
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Contact</p>
+                  <div className="space-y-2">
+                    <a href={`mailto:${selected.email}`} className="flex items-center gap-2 text-sm text-foreground hover:text-accent transition-colors">
+                      <Mail className="w-4 h-4 text-muted-foreground" />
+                      {selected.email}
+                    </a>
+                    <a href={`tel:${selected.phone}`} className="flex items-center gap-2 text-sm text-foreground hover:text-accent transition-colors">
+                      <Phone className="w-4 h-4 text-muted-foreground" />
+                      {selected.phone}
+                    </a>
+                  </div>
+                </div>
+
+                {/* Business Details */}
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Business Details</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-muted/50 rounded-lg p-3">
+                      <p className="text-xs text-muted-foreground">Clients Served</p>
+                      <p className="text-lg font-bold text-foreground">{selected.clients_served}</p>
+                    </div>
+                    <div className="bg-muted/50 rounded-lg p-3">
+                      <p className="text-xs text-muted-foreground">Revenue</p>
+                      <Badge variant="default" className="mt-1 text-xs">{selected.revenue_range}</Badge>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Challenge */}
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Biggest Compliance Challenge</p>
+                  <div className="bg-muted/30 border border-border rounded-lg p-4">
+                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{selected.biggest_challenge}</p>
+                  </div>
+                </div>
+
+                {/* Registered Date */}
+                <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2 border-t border-border">
+                  <Clock className="w-4 h-4" />
+                  Registered {format(new Date(selected.created_at), "MMMM d, yyyy 'at' h:mm a")}
+                </div>
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </>
   );
 };
