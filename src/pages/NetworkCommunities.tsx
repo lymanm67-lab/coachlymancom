@@ -51,6 +51,12 @@ const NetworkCommunities = () => {
       (countsRes.data || []).forEach((m: any) => {
         counts[m.community_id] = (counts[m.community_id] || 0) + 1;
       });
+      // Add display offsets from community settings
+      (commRes.data || []).forEach((c: any) => {
+        if (c.member_count_offset) {
+          counts[c.id] = (counts[c.id] || 0) + c.member_count_offset;
+        }
+      });
       setMemberCounts(counts);
       setLoading(false);
     };
