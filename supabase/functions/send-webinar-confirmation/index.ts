@@ -37,7 +37,7 @@ serve(async (req) => {
       body: JSON.stringify({
         from: "Coach Lyman <info@coachlyman.com>",
         to: [email],
-        subject: "You're Registered: DODD Agency Compliance Training",
+        subject: "You're In: The $1M Agency Blueprint — Live Training Details Inside",
         html: `
 <!DOCTYPE html>
 <html>
