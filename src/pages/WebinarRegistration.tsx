@@ -286,8 +286,8 @@ const WebinarRegistration = () => {
   return (
     <>
       <Helmet>
-        <title>The $1M Agency Blueprint — Exclusive DODD Training | Coach Lyman</title>
-        <meta name="description" content="Learn how smart DODD agency owners pass state reviews with minimal citations while building a sustainable agency. Private training by Dr. Lyman Montgomery." />
+        <title>By Invitation Only: $1M Agency Blueprint | Coach Lyman</title>
+        <meta name="description" content="By invitation only — the $1M Agency Blueprint that turns state reviews into a competitive advantage. Exclusive DODD compliance training by Dr. Lyman Montgomery." />
         <meta name="robots" content="index, follow" />
       </Helmet>
 
