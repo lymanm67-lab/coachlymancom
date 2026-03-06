@@ -202,8 +202,14 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
+      {/* Clarity → Agency → Influence Pillars */}
+      <CoachingPillars />
+
       {/* From I CAN'T to I WILL Framework */}
       <IWillFramework />
+
+      {/* Coaching Services Breakdown */}
+      <CoachingServices />
 
       {/* Testimonials */}
       <CoachingTestimonials />
