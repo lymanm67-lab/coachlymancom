@@ -89,30 +89,6 @@ const About = () => {
                 </motion.div>
               </motion.div>
 
-              {/* Why leaders trust — left column */}
-              <motion.div
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="mt-6 bg-white/5 rounded-2xl p-6 border border-white/10"
-              >
-                <h3 className="font-heading text-lg font-bold mb-4">Why leaders trust Dr. Lyman</h3>
-                <motion.ul
-                  variants={staggerContainer(0.08)}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  className="space-y-3"
-                >
-                  {highlights.map((point, index) => (
-                    <motion.li key={index} variants={fadeUp} className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
-                      <span className="text-sm text-dark-section-foreground/80 font-body leading-relaxed">{point}</span>
-                    </motion.li>
-                  ))}
-                </motion.ul>
-              </motion.div>
             </div>
 
             {/* Right — editorial text */}
@@ -135,13 +111,38 @@ const About = () => {
                 </motion.p>
               </motion.div>
 
+              {/* Why leaders trust — right column */}
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="bg-white/5 rounded-2xl p-6 border border-white/10"
+              >
+                <h3 className="font-heading text-lg font-bold mb-4">Why leaders trust Dr. Lyman</h3>
+                <motion.ul
+                  variants={staggerContainer(0.08)}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true }}
+                  className="space-y-3"
+                >
+                  {highlights.map((point, index) => (
+                    <motion.li key={index} variants={fadeUp} className="flex items-start gap-3">
+                      <CheckCircle className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
+                      <span className="text-sm text-dark-section-foreground/80 font-body leading-relaxed">{point}</span>
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              </motion.div>
+
               {/* Press + CTA cards grid */}
               <motion.div
                 variants={staggerContainer(0.1)}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="grid sm:grid-cols-2 gap-4 mt-auto pt-6"
+                className="grid sm:grid-cols-2 gap-4 mt-auto"
               >
                 {/* Press card 1 */}
                 <motion.a
@@ -164,17 +165,6 @@ const About = () => {
                     Resolute Magazine <ExternalLink className="w-3 h-3" />
                   </span>
                 </motion.a>
-
-                {/* CTA card */}
-                <motion.div variants={fadeUp}>
-                  <Button
-                    onClick={openCalendly}
-                    size="lg"
-                    className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm md:text-base rounded-xl w-full whitespace-normal text-center leading-snug px-4"
-                  >
-                    Schedule a Conversation with Dr. Lyman
-                  </Button>
-                </motion.div>
 
                 {/* Signature approach card */}
                 <motion.div
@@ -205,6 +195,17 @@ const About = () => {
                   <p className="text-xs text-dark-section-foreground/60">
                     Across churches, agencies, Greek organizations, and Fortune 500 companies
                   </p>
+                </motion.div>
+
+                {/* CTA card */}
+                <motion.div variants={fadeUp}>
+                  <Button
+                    onClick={openCalendly}
+                    size="lg"
+                    className="h-full min-h-[120px] bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-sm md:text-base rounded-xl w-full whitespace-normal text-center leading-snug px-4"
+                  >
+                    Schedule a Conversation with Dr. Lyman
+                  </Button>
                 </motion.div>
               </motion.div>
             </div>
