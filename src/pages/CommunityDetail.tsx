@@ -28,6 +28,8 @@ const CommunityDetail = () => {
   const [showComments, setShowComments] = useState<Record<string, boolean>>({});
   const [comments, setComments] = useState<Record<string, any[]>>({});
   const [replyingTo, setReplyingTo] = useState<Record<string, string | null>>({});
+  const [reactionCounts, setReactionCounts] = useState<Record<string, number>>({});
+  const [userLiked, setUserLiked] = useState<Record<string, boolean>>({});
 
   const loadPosts = useCallback(async (communityId: string) => {
     const { data } = await supabase
@@ -37,7 +39,24 @@ const CommunityDetail = () => {
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false });
     setPosts(data || []);
-  }, []);
+
+    // Load reaction counts and user's own reactions
+    if (data && data.length > 0) {
+      const postIds = data.map((p: any) => p.id);
+      const [countsRes, userRes] = await Promise.all([
+        supabase.from("post_reactions").select("post_id").in("post_id", postIds),
+        supabase.from("post_reactions").select("post_id").in("post_id", postIds).eq("user_id", userId || ""),
+      ]);
+      const counts: Record<string, number> = {};
+      (countsRes.data || []).forEach((r: any) => {
+        counts[r.post_id] = (counts[r.post_id] || 0) + 1;
+      });
+      setReactionCounts(counts);
+      const liked: Record<string, boolean> = {};
+      (userRes.data || []).forEach((r: any) => { liked[r.post_id] = true; });
+      setUserLiked(liked);
+    }
+  }, [userId]);
 
   useEffect(() => {
     const load = async () => {
@@ -137,13 +156,21 @@ const CommunityDetail = () => {
   };
 
   const handleReaction = async (postId: string) => {
-    const { error } = await supabase.from("post_reactions").upsert(
-      { post_id: postId, user_id: userId, reaction_type: "👍" },
-      { onConflict: "post_id,user_id,reaction_type" }
-    );
-    if (error && error.code === "23505") {
+    const alreadyLiked = userLiked[postId];
+    // Optimistic update
+    setUserLiked(prev => ({ ...prev, [postId]: !alreadyLiked }));
+    setReactionCounts(prev => ({
+      ...prev,
+      [postId]: Math.max((prev[postId] || 0) + (alreadyLiked ? -1 : 1), 0),
+    }));
+
+    if (alreadyLiked) {
       await supabase.from("post_reactions").delete()
         .eq("post_id", postId).eq("user_id", userId).eq("reaction_type", "👍");
+    } else {
+      await supabase.from("post_reactions").insert(
+        { post_id: postId, user_id: userId, reaction_type: "👍" }
+      );
     }
   };
 
@@ -360,12 +387,17 @@ const CommunityDetail = () => {
                               <p className="text-sm text-foreground/90 mt-1 whitespace-pre-wrap">{post.content}</p>
 
                               {/* Actions */}
-                              <div className="flex items-center gap-3 mt-3">
+                              <div className="flex items-center gap-4 mt-3">
                                 <button
                                   onClick={() => handleReaction(post.id)}
-                                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-accent transition-colors"
+                                  className={`flex items-center gap-1.5 text-xs transition-colors ${
+                                    userLiked[post.id]
+                                      ? "text-accent font-semibold"
+                                      : "text-muted-foreground hover:text-accent"
+                                  }`}
                                 >
-                                  <ThumbsUp className="w-3.5 h-3.5" /> Like
+                                  <ThumbsUp className={`w-3.5 h-3.5 ${userLiked[post.id] ? "fill-current" : ""}`} />
+                                  {reactionCounts[post.id] ? `${reactionCounts[post.id]}` : ""} Like
                                 </button>
                                 <button
                                   onClick={() => toggleComments(post.id)}
