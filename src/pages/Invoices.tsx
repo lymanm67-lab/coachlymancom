@@ -760,11 +760,15 @@ const Invoices = () => {
                               <DropdownMenuItem onClick={() => handleDownloadInvoice(inv)}>
                                 <Download className="w-4 h-4 mr-2" /> Save PDF
                               </DropdownMenuItem>
-                              {inv.status === "open" && (
+                              {inv.status === "open" ? (
                                 <DropdownMenuItem className="text-destructive" onClick={() => handleVoidInvoice(inv)}>
                                   <Trash2 className="w-4 h-4 mr-2" /> Void Invoice
                                 </DropdownMenuItem>
-                              )}
+                              ) : inv.status === "paid" ? (
+                                <DropdownMenuItem disabled className="text-muted-foreground opacity-60 cursor-not-allowed">
+                                  <Ban className="w-4 h-4 mr-2" /> Paid – cannot void
+                                </DropdownMenuItem>
+                              ) : null}
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
