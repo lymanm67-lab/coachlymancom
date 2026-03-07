@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow } from "@/lib/motion";
 import ScrollReveal from "@/components/ScrollReveal";
-import { XCircle, CheckCircle2, ChevronDown, Volume2, VolumeX, Play, Loader2 } from "lucide-react";
+import { XCircle, CheckCircle2, ChevronDown, Volume2, VolumeX, Play, Loader2, Hand, Brain, Heart, Frown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
