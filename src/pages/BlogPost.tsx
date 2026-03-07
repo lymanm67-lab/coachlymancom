@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 const BlogPost = () => {
   const [copied, setCopied] = useState(false);
   const [copiedCaption, setCopiedCaption] = useState(false);
+  const [copiedMedium, setCopiedMedium] = useState(false);
   const { slug } = useParams<{ slug: string }>();
 
   const { data: post, isLoading, error } = useQuery({
