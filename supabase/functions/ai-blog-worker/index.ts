@@ -45,50 +45,49 @@ const corsHeaders = {
 };
 
 const CATEGORIES = [
-  "Leadership",
   "Sacred Greeks",
-  "Compliance",
+  "Focused Driven Compliance",
+  "Focused Driven Lifestyle Coaching",
+  "Leadership",
   "Personal Growth",
   "Focus & Productivity",
   "Faith & Identity",
 ];
 
 const CATEGORY_IMAGES: Record<string, string[]> = {
-  "Leadership": [
-    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&auto=format&fit=crop&q=60",
-  ],
   "Sacred Greeks": [
     "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1607013407627-6ee814329547?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1529390079861-591de354faf5?w=800&auto=format&fit=crop&q=60",
   ],
-  "Compliance": [
+  "Focused Driven Compliance": [
     "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=60",
   ],
+  "Focused Driven Lifestyle Coaching": [
+    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&auto=format&fit=crop&q=60",
+  ],
+  "Leadership": [
+    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&auto=format&fit=crop&q=60",
+  ],
   "Personal Growth": [
     "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1493836512294-502baa1986e2?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?w=800&auto=format&fit=crop&q=60",
   ],
   "Focus & Productivity": [
     "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1483058712412-4245e9b90334?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop&q=60",
   ],
   "Faith & Identity": [
     "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1507692049790-de58290a4334?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1545987796-200d7b4e9949?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1476234251042-a5bcaa3f028d?w=800&auto=format&fit=crop&q=60",
   ],
 };
 
@@ -147,14 +146,22 @@ async function generateBlogPost(supabase: any, taskId: string, requestedCategory
 ${existingPosts.map((p: any) => `- "${p.title}" → /blog/${p.slug} (${p.category})`).join("\n")}`
     : "";
 
-  const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist, PR specialist, and publicist. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers:
-- Sacred Greeks: faith integration for Black Greek Letter Organization members
-- Focused Driven Coaching: leadership coaching for mission-driven leaders
-- FocusOS Compliance: DODD compliance systems for agency owners
+  const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist, PR specialist, and publicist. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers THREE PRIMARY NICHES:
+
+1. **Sacred Greeks** (for Pastors & Youth Leaders): Faith integration for Black Greek Letter Organization members. Helping pastors, youth leaders, and university professionals bridge Greek identity with spiritual calling.
+2. **Focused Driven Compliance** (for DODD Agency Leaders): DODD compliance systems, scaling strategies, and operational excellence for developmental disability agency owners.
+3. **Focused Driven Lifestyle Coaching** (for Emerging Coaches): Business coaching for coaches who want to build and scale their practice. Key book: "Shattered Masks" — a transformational guide on identity, authenticity, and breakthrough for business coaching.
+
+KEY BOOKS TO REFERENCE:
+- "Shattered Masks" — Dr. Lyman's popular book on shattering limiting identities. Reference under Coaching (life coaching) and Focused Driven Lifestyle (business coaching) articles.
+- "Sacred, Not Sinful" — For Sacred Greeks articles about faith and Greek life.
+- "72 Questions to Ask Before You Give Up" — For personal growth and coaching articles.
+- "Harmony in the Hustle" — For lifestyle and work-life balance articles.
+- "The 7-Minute Day Lifestyle Journal" — For productivity and daily habit articles.
 
 Your content goals:
 1. KEYWORD TARGETING: Research and naturally incorporate high-volume, low-competition keywords relevant to the category. Include primary keyword in title, first paragraph, and 2-3 subheadings.
-2. INTERNAL LINKING: Always include 2-3 internal links using markdown format linking to relevant pages: /sacred-greeks, /focus-driven-coaching, /focused-driven-compliance, /blog, /free-guide, /quizzes, /sacred-not-sinful, /faq
+2. INTERNAL LINKING: Always include 2-3 internal links using markdown format linking to relevant pages: /sacred-greeks, /focus-driven-coaching, /focused-driven-compliance, /blog, /free-guide, /quizzes, /sacred-not-sinful, /faq, /books
 3. EXTERNAL BACKLINKS: Naturally weave in 2-4 of these high-value external backlinks where contextually relevant:
    - Medium article: https://medium.com/@drlyman/leading-with-faith-in-every-room (faith-based leadership)
    - Greek University speaker profile: reference Dr. Montgomery's speaking credentials
@@ -165,9 +172,11 @@ Your content goals:
 4. SEO STRUCTURE: Use H2/H3 hierarchy, short paragraphs (2-3 sentences), bullet points, numbered lists, and a compelling meta description with a call-to-action.
 5. E-E-A-T SIGNALS: Write from Dr. Lyman's first-person perspective to demonstrate Experience, Expertise, Authoritativeness, and Trustworthiness.
 6. Write in a warm, authoritative, faith-informed voice. Be practical, direct, and inspiring.
-7. ABOUT SECTION: Every article MUST end with an "About Dr. Lyman Montgomery" section (after the CTA) using this template:
+7. BOOK REFERENCES: When writing Coaching/Lifestyle articles, naturally reference "Shattered Masks" and link to /books. For Sacred Greeks, reference "Sacred, Not Sinful". For productivity, reference "The 7-Minute Day Lifestyle Journal".
+8. VIRALITY SCORE: At the end, estimate a virality score (0-100) based on the topic's shareability, emotional resonance, and trending potential.
+9. ABOUT SECTION: Every article MUST end with an "About Dr. Lyman Montgomery" section (after the CTA) using this template:
    ## About Dr. Lyman Montgomery
-   Dr. Lyman Montgomery is a leadership coach, compliance consultant, international speaker, and author. As the founder of [Sacred Greeks](https://sacredgreeks.com) and [Focused Driven Compliance Advisors](https://focusdrivencompliance.com), he helps mission-driven leaders align their faith, identity, and purpose while building compliant, scalable organizations. His integrated ecosystem—the [Focused Driven Leadership Ecosystem](/blog)—bridges personal growth, faith-based identity work, and operational excellence. Dr. Montgomery holds expertise in Six Sigma, HR strategy, and executive coaching, and has been featured on platforms including [Medium](https://medium.com/@drlyman/leading-with-faith-in-every-room), Greek University, and TrainHR Learning. Learn more and explore his work at [CoachLyman.com](https://coachlyman.com).`;
+   Dr. Lyman Montgomery is a leadership coach, compliance consultant, international speaker, and author of *Shattered Masks* and *Sacred, Not Sinful*. As the founder of [Sacred Greeks](https://sacredgreeks.com) and [Focused Driven Compliance Advisors](https://focusdrivencompliance.com), he helps mission-driven leaders align their faith, identity, and purpose while building compliant, scalable organizations. His integrated ecosystem—the [Focused Driven Leadership Ecosystem](/blog)—bridges personal growth, faith-based identity work, and operational excellence. Dr. Montgomery holds expertise in Six Sigma, HR strategy, and executive coaching, and has been featured on platforms including [Medium](https://medium.com/@drlyman/leading-with-faith-in-every-room), Greek University, and TrainHR Learning. Learn more and explore his work at [CoachLyman.com](https://coachlyman.com).`;
 
   const trendContext = trendTopic ? `\n\nIMPORTANT: This blog post is a DIRECT RESPONSE to a trending topic. The trending topic is: "${trendTopic}"${trendAngle ? `\nSuggested angle: ${trendAngle}` : ""}. Address this topic head-on in the post. Reference the trending discussion and provide Dr. Lyman's authoritative perspective.\n` : "";
 
@@ -182,6 +191,8 @@ IMPORTANT SEO REQUIREMENTS:
 - Include a FAQ section with 2-3 questions (great for "People Also Ask" rankings)
 - End with a strong CTA directing readers to /free-guide or booking a clarity call
 - MUST include the "About Dr. Lyman Montgomery" section at the very end of the article
+- For Coaching/Lifestyle categories, reference the book "Shattered Masks" and link to /books
+- For Sacred Greeks, reference "Sacred, Not Sinful" and link to /sacred-not-sinful
 
 Return your response in this exact JSON format (no markdown code blocks):
 {
@@ -192,7 +203,8 @@ Return your response in this exact JSON format (no markdown code blocks):
   "seo_description": "SEO meta description with keyword and CTA (under 160 chars)",
   "social_caption": "An engaging social media caption with relevant hashtags (under 280 chars)",
   "email_summary": "A brief email-friendly summary with a teaser to read more (2-3 sentences)",
-  "keywords": "comma-separated list of 5-8 target keywords for this post"
+  "keywords": "comma-separated list of 5-8 target keywords for this post",
+  "virality_score": 75
 }`;
 
   try {
@@ -231,6 +243,7 @@ Return your response in this exact JSON format (no markdown code blocks):
         email_summary: parsed.email_summary,
         target_keyword: targetKeyword,
         word_count: wordCount,
+        virality_score: typeof parsed.virality_score === "number" ? parsed.virality_score : null,
         status: autoPublish ? "published" : "draft",
         auto_publish: autoPublish,
         published_at: autoPublish ? new Date().toISOString() : null,
