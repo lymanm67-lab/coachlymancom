@@ -1,6 +1,5 @@
 import { Helmet } from "react-helmet-async";
 import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, Calendar, ChevronDown, Sparkles, X } from "lucide-react";
-import speakingWorkshop from "@/assets/speaking-workshop.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
 import trainingFaithCulture from "@/assets/training-faith-culture.jpg";
 import trainingComplianceHr from "@/assets/training-compliance-hr.jpg";
