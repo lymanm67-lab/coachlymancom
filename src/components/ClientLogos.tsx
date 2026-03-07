@@ -42,6 +42,7 @@ import lirmLogo from "@/assets/clients/lirm.jpg";
 import markemLogo from "@/assets/clients/markem-imaje.jpg";
 import mbdcLogo from "@/assets/clients/mbdc.jpg";
 import monsantoLogo from "@/assets/clients/monsanto.png";
+import greekUniversityLogo from "@/assets/clients/greek-university.png";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -64,6 +65,7 @@ const clients = [
   { name: "Georgetown University", logo: georgetownLogo },
   { name: "Global Compliance Institute", logo: globalComplianceLogo },
   { name: "Global Speakers Federation", logo: gsfLogo },
+  { name: "Greek University", logo: greekUniversityLogo },
   { name: "GSDC", logo: gsdcLogo },
   { name: "Hightowers Petroleum", logo: hightowersLogo },
   { name: "Hobart", logo: hobartLogo },
