@@ -17,17 +17,17 @@ const SacredGreeks = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Sacred Greeks | Faith and Greek Life Integration | Dr. Lyman Montgomery</title>
-        <meta name="description" content="Sacred Greeks helps believers in Black Greek Letter Organizations reconcile faith, culture, and calling. Daily devotionals, P.R.O.O.F. framework, and practical tools by Dr. Lyman Montgomery." />
+        <title>Sacred Greeks | Training & Speaking for Pastors, Youth Leaders & Universities</title>
+        <meta name="description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life training. Equip pastors, youth leaders, and campus ministries with the P.R.O.O.F. framework and Sacred Greeks resources." />
         <link rel="canonical" href="https://www.coachlyman.com/sacred-greeks" />
-        <meta property="og:title" content="Sacred Greeks | Identity and Faith Integration" />
-        <meta property="og:description" content="Clarity for Christian Greeks. Daily devotionals, guided reflection, and growth tools built for Greek life." />
+        <meta property="og:title" content="Sacred Greeks | Training & Speaking for Faith Leaders" />
+        <meta property="og:description" content="Equip your ministry with training, speaking, and resources to engage Greek life with biblical clarity. Book Dr. Lyman Montgomery." />
         <meta property="og:url" content="https://coachlyman.com/sacred-greeks" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Sacred Greeks | Faith and Greek Life Integration" />
-        <meta name="twitter:description" content="Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction." />
+        <meta name="twitter:title" content="Sacred Greeks | Training & Speaking for Pastors & Youth Leaders" />
+        <meta name="twitter:description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life curriculum for your church, campus, or conference." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",

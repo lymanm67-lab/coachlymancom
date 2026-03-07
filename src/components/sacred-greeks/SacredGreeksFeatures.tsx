@@ -3,12 +3,12 @@ import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, lineGrow, textReveal } from "@/lib/motion";
 
 const features = [
-  { icon: BookOpen, title: "Daily Devotionals", description: "Scripture tailored to Greek life challenges — start each day grounded in the Word." },
-  { icon: Shield, title: "P.R.O.O.F. Framework", description: "Evaluate practices biblically — Pledge, Ritual, Oaths, Obscurity, Founders." },
-  { icon: MessageCircle, title: "Prayer Journal", description: "A personal space to document prayers, reflections, and answered requests." },
-  { icon: Search, title: "MythBusters", description: "50+ myths debunked with biblical answers about Greek life and faith compatibility." },
-  { icon: BookMarked, title: "Symbols & Rituals Guide", description: "Understand the biblical and historical context behind Greek traditions." },
-  { icon: Shield, title: "Anti-Hazing Resources", description: "Prevention tools, success stories, and memorial resources to keep chapters safe." },
+  { icon: BookOpen, title: "Keynote Speaking", description: "Book Dr. Lyman for your church, conference, or campus event — dynamic messages on faith, identity, and Greek life." },
+  { icon: Shield, title: "P.R.O.O.F. Framework Training", description: "Equip your staff with a biblical framework to evaluate Greek practices — Pledge, Ritual, Oaths, Obscurity, Founders." },
+  { icon: MessageCircle, title: "Pastor & Ministry Workshops", description: "Half-day or full-day workshops designed for church leaders who want to understand and support Greek members." },
+  { icon: Search, title: "Youth Leader Curriculum", description: "Ready-to-use lesson plans and discussion guides for youth pastors navigating Greek life conversations." },
+  { icon: BookMarked, title: "University & Campus Programming", description: "Custom programming for Greek advisors, campus chaplains, and student affairs teams." },
+  { icon: Shield, title: "Sacred Greeks Resources", description: "Free web app with devotionals, MythBusters, anti-hazing tools, and the Symbols & Rituals Guide." },
 ];
 
 const SacredGreeksFeatures = () => (
@@ -29,11 +29,11 @@ const SacredGreeksFeatures = () => (
             <div>
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
               <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight">
-                Everything You Need to Thrive
+                Training &amp; Speaking for Your Ministry
               </motion.h2>
             </div>
             <motion.p variants={fadeUp} className="text-lg text-muted-foreground font-body leading-relaxed lg:pb-2">
-              Powerful resources built by Greeks, for Greeks — grounded in faith and designed for your journey.
+              Keynotes, workshops, and curriculum designed for pastors, youth leaders, and universities ready to engage Greek life with grace and truth.
             </motion.p>
           </div>
         </motion.div>

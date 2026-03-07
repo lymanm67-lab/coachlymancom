@@ -2,10 +2,10 @@ import { Flame, BookOpen, Users, Star } from "lucide-react";
 import { motion } from "framer-motion";
 
 const whySacredGreeks = [
-  { icon: Flame, title: "Purpose-Built for Greek Life", description: "Not a generic devotional app. Every feature addresses real situations you face — from ritual concerns to renouncement pressure." },
-  { icon: BookOpen, title: "P.R.O.O.F. Framework", description: "A unique theological framework to help you evaluate practices biblically and stand firm in your convictions." },
-  { icon: Users, title: "Community Understanding", description: "Created by Dr. Lyman Montgomery, a Greek himself. We understand BGLO, Divine Nine, NPHC, and all Greek traditions." },
-  { icon: Star, title: "Complete Ecosystem", description: "Beyond typical campus ministry apps — we offer book, podcast, coaching, and community all in one journey." },
+  { icon: Flame, title: "Built for Ministry Leaders", description: "Not a generic faith resource. Every tool addresses the real questions pastors, youth leaders, and chaplains hear from Greek members." },
+  { icon: BookOpen, title: "P.R.O.O.F. Framework", description: "A unique theological framework your team can use to evaluate Greek practices biblically and counsel members with confidence." },
+  { icon: Users, title: "Credibility That Connects", description: "Dr. Lyman Montgomery is a Greek himself (Phi Beta Sigma). He speaks from lived experience — not theory — which resonates with your audience." },
+  { icon: Star, title: "Complete Ecosystem", description: "Book, podcast, web app, speaking, and curriculum — everything you need to run a campus or church series on faith and Greek life." },
 ];
 
 const SacredGreeksWhy = () => (
