@@ -375,7 +375,41 @@ const Invoices = () => {
     }
   };
 
-  // Invoice Preview Component
+  const handleVoidInvoice = async (invoiceId: string) => {
+    if (!confirm("Are you sure you want to void this invoice? This cannot be undone.")) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("void-invoice", {
+        body: { invoice_id: invoiceId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success("Invoice voided successfully");
+      fetchInvoices();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to void invoice");
+    }
+  };
+
+  const handleDownloadInvoice = (inv: Invoice) => {
+    if (inv.hosted_invoice_url) {
+      window.open(inv.hosted_invoice_url + "/pdf", "_blank");
+    } else {
+      toast.error("No downloadable PDF available for this invoice");
+    }
+  };
+
+  const handleEditInvoice = (inv: Invoice) => {
+    // Pre-fill the form with this invoice's data for re-sending
+    setEmail(inv.customer_email);
+    setName(inv.customer_name || "");
+    setAmount(((inv.amount_due || inv.amount_paid) / 100).toFixed(2));
+    setDescription(inv.description || "");
+    setShowForm(true);
+    setShowPreview(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+
   const InvoicePreview = () => (
     <Card className="mb-8 border-2 border-primary/30">
       <CardHeader className="pb-2">
