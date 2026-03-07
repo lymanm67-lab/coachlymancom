@@ -483,6 +483,190 @@ const QuizPromptBanner = ({ onDismiss }: { onDismiss: () => void }) => (
   </motion.div>
 );
 
+/* ─── Speaking card icons ─── */
+const TOPIC_ICON: Record<string, typeof BookOpen> = {
+  faith: BookOpen,
+  compliance: Shield,
+  business: Target,
+};
+
+/* ─── Speaking & Workshops interactive section ─── */
+const SpeakingWorkshopsSection = ({ activeFilter, visibleCategories }: { activeFilter: FilterKey; visibleCategories: string[] }) => {
+  const filteredTopics = activeFilter === "all" || activeFilter === "tools"
+    ? SPEAKING_TOPICS
+    : SPEAKING_TOPICS.filter((t) => visibleCategories.includes(t.category));
+
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(filteredTopics.length === 1 ? 0 : null);
+
+  // Reset selection when filter changes
+  useEffect(() => {
+    setSelectedIdx(filteredTopics.length === 1 ? 0 : null);
+  }, [activeFilter, filteredTopics.length]);
+
+  if (filteredTopics.length === 0) return null;
+
+  const selectedTopic = selectedIdx !== null ? filteredTopics[selectedIdx] : null;
+
+  return (
+    <section id="speaking" className="py-16 md:py-20 bg-background">
+      <div className="container mx-auto px-4">
+        <ScrollReveal>
+          <div className="mb-10">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 rounded-lg bg-accent/10">
+                <Users className="w-6 h-6 text-accent" />
+              </div>
+              <h2 className="font-heading text-3xl md:text-4xl font-bold">Speaking & Workshops</h2>
+            </div>
+            <p className="text-muted-foreground text-lg max-w-3xl">Every talk includes a clear framework, real examples, and simple tools your audience can use right away.</p>
+          </div>
+        </ScrollReveal>
+
+        <div className="grid md:grid-cols-12 gap-6">
+          {/* Left: topic selector cards */}
+          <div className={`space-y-4 ${selectedTopic ? "md:col-span-5 lg:col-span-4" : "md:col-span-12"}`}>
+            <div className={`${selectedTopic ? "space-y-4" : "grid gap-6 md:grid-cols-3"}`}>
+              {filteredTopics.map((topic, i) => {
+                const isSelected = selectedIdx === i;
+                const Icon = TOPIC_ICON[topic.category] || Target;
+                return (
+                  <ScrollReveal key={`${activeFilter}-${i}`} delay={i * 0.08}>
+                    <motion.button
+                      onClick={() => setSelectedIdx(isSelected ? null : i)}
+                      className={`w-full text-left rounded-2xl border p-5 transition-all duration-300 group ${
+                        isSelected
+                          ? "border-accent bg-accent/5 shadow-md ring-1 ring-accent/20"
+                          : "border-border bg-card hover:border-accent/30 hover:shadow-sm"
+                      } ${!selectedTopic ? "flex flex-col h-full" : ""}`}
+                      whileHover={{ scale: 1.01 }}
+                      whileTap={{ scale: 0.99 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className={`p-2 rounded-lg shrink-0 transition-colors ${isSelected ? "bg-accent/15" : "bg-muted"}`}>
+                          <Icon className={`w-5 h-5 transition-colors ${isSelected ? "text-accent" : "text-muted-foreground group-hover:text-accent"}`} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="font-heading text-lg font-bold leading-tight">{topic.title}</h3>
+                            <ChevronRight className={`w-4 h-4 shrink-0 transition-transform duration-300 text-muted-foreground ${isSelected ? "rotate-90 text-accent" : "group-hover:text-accent"}`} />
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{topic.subtitle}</p>
+                        </div>
+                      </div>
+
+                      {/* Show bullets inline when no card is expanded (grid mode) */}
+                      {!selectedTopic && (
+                        <div className="mt-4 flex-1 flex flex-col">
+                          <ul className="space-y-1.5 mb-5">
+                            {topic.audiences.map((a, j) => (
+                              <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
+                                <span className="text-accent mt-0.5">•</span>
+                                <span>{a}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-sm font-semibold text-foreground/80 mb-2">{topic.subtopicTitle}</p>
+                          <ul className="space-y-1.5 mb-5">
+                            {topic.subtopicAudiences.map((a, j) => (
+                              <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
+                                <span className="text-accent mt-0.5">•</span>
+                                <span>{a}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="mt-auto" onClick={(e) => e.stopPropagation()}>
+                            <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
+                              Schedule This Talk <ExternalLink className="ml-2 w-4 h-4" />
+                            </Button>
+                          </a>
+                        </div>
+                      )}
+                    </motion.button>
+                  </ScrollReveal>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: expanded detail panel */}
+          <AnimatePresence mode="wait">
+            {selectedTopic && (
+              <motion.div
+                key={selectedIdx}
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 30 }}
+                transition={{ type: "spring", stiffness: 200, damping: 22 }}
+                className="md:col-span-7 lg:col-span-8"
+              >
+                <div className="rounded-2xl border border-border bg-card p-8 md:p-10 h-full flex flex-col shadow-sm">
+                  <div className="flex items-center gap-3 mb-2">
+                    {(() => { const Icon = TOPIC_ICON[selectedTopic.category] || Target; return <Icon className="w-6 h-6 text-accent" />; })()}
+                    <h3 className="font-heading text-2xl md:text-3xl font-bold">{selectedTopic.title}</h3>
+                  </div>
+                  <p className="text-muted-foreground text-base mb-8">{selectedTopic.subtitle}</p>
+
+                  <div className="grid sm:grid-cols-2 gap-8 flex-1">
+                    <div>
+                      <h4 className="font-heading text-sm font-bold uppercase tracking-widest text-accent mb-4">Key Themes</h4>
+                      <ul className="space-y-3">
+                        {selectedTopic.audiences.map((a, j) => (
+                          <motion.li
+                            key={j}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: j * 0.08 }}
+                            className="flex items-start gap-3 text-sm text-foreground/80"
+                          >
+                            <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                            <span>{a}</span>
+                          </motion.li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h4 className="font-heading text-sm font-bold uppercase tracking-widest text-accent mb-4">{selectedTopic.subtopicTitle}</h4>
+                      <ul className="space-y-3">
+                        {selectedTopic.subtopicAudiences.map((a, j) => (
+                          <motion.li
+                            key={j}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.15 + j * 0.08 }}
+                            className="flex items-start gap-3 text-sm text-foreground/80"
+                          >
+                            <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                            <span>{a}</span>
+                          </motion.li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-6 border-t border-border/50 flex flex-wrap gap-3">
+                    <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+                      <MotionButton {...buttonSpring} className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
+                        Schedule This Talk <Calendar className="ml-2 w-4 h-4" />
+                      </MotionButton>
+                    </a>
+                    <a href="https://forms.gle/oKdu9G8QG44kKuZZ6" target="_blank" rel="noopener noreferrer">
+                      <MotionButton {...buttonSpring} variant="outline" className="font-semibold border-accent/30 hover:bg-accent/10">
+                        Speaker Request Form <ExternalLink className="ml-2 w-4 h-4" />
+                      </MotionButton>
+                    </a>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 /* ─── Main page ─── */
 const Training = () => {
   const [searchParams] = useSearchParams();
