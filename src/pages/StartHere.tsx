@@ -81,6 +81,22 @@ const StartHere = () => (
         </div>
       </section>
 
+      {/* Ecosystem Diagram */}
+      <section className="py-12 md:py-16 bg-dark-section">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+            <img
+              src={ecosystemDiagram}
+              alt="The Coach Lyman Leadership Ecosystem diagram showing three pillars: Sacred Greeks, Focused Compliance, and Focused Coaching"
+              className="w-full h-auto rounded-2xl"
+              loading="lazy"
+              width={1920}
+              height={1080}
+            />
+          </motion.div>
+        </div>
+      </section>
+
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4 max-w-4xl">
           <motion.div variants={staggerContainer(0.1)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 gap-6">
