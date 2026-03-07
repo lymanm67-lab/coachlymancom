@@ -209,8 +209,14 @@ const FocusDrivenCoaching = () => {
       {/* Coaching Services Breakdown */}
       <CoachingServices />
 
+      {/* Clarity Score Quiz — dark navy */}
+      <ClarityScoreQuiz />
+
       {/* Testimonials */}
       <CoachingTestimonials />
+
+      {/* FAQ — warm light */}
+      <CoachingFAQ />
 
       {/* Ecosystem Cross-Reference — warm light */}
       <section className="py-16 bg-gradient-to-b from-accent/[0.04] via-background to-accent/[0.06]">
