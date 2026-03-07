@@ -142,7 +142,7 @@ const Ecosystem = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="max-w-4xl mx-auto mb-20 relative"
+          className="max-w-6xl mx-auto mb-20 relative"
         >
           {/* Glow behind diagram */}
           <div className="absolute -inset-8 bg-gradient-to-br from-accent/10 via-secondary/8 to-primary/10 rounded-3xl blur-2xl" />
