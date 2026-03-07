@@ -10,6 +10,7 @@ import ExitIntentPopup from "@/components/ExitIntentPopup";
 
 // Lazy-load below-the-fold sections
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
+const ClientLogos = lazy(() => import("@/components/ClientLogos"));
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
 const About = lazy(() => import("@/components/About"));
@@ -115,6 +116,10 @@ const Index = () => {
         {/* 3. Three Pathways / Ecosystem */}
         <LazySection minHeight="300px">
           <Ecosystem />
+        </LazySection>
+        {/* 3b. Client Logos */}
+        <LazySection minHeight="120px">
+          <ClientLogos />
         </LazySection>
         {/* 4. From I CAN'T to I WILL Framework */}
         <LazySection minHeight="400px">
