@@ -14,7 +14,7 @@ import AnimatedCounter from "@/components/AnimatedCounter";
 import heroCoach from "@/assets/dr-lyman-coaching-hero.png";
 import drLymanHeadshot from "@/assets/dr-lyman-author.jpg";
 import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
-import IWillFramework from "@/components/coaching/IWillFramework";
+import IWillFramework, { type Scenario } from "@/components/coaching/IWillFramework";
 import CoachingPillars from "@/components/coaching/CoachingPillars";
 import CoachingServices from "@/components/coaching/CoachingServices";
 import ClarityScoreQuiz from "@/components/coaching/ClarityScoreQuiz";
