@@ -498,6 +498,10 @@ const ContentAdmin = () => {
 
   const drafts = posts.filter((p: any) => p.status === "draft");
   const published = posts.filter((p: any) => p.status === "published");
+  const unsyndicated = published.filter((p: any) => {
+    const platforms = (p.syndicated_to as string[]) || [];
+    return platforms.length < 3; // Not on all 3: Mastodon, Medium, LinkedIn
+  });
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
   const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending || batchProgress.running;
