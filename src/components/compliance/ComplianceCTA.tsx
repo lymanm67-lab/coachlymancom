@@ -54,7 +54,7 @@ const ComplianceCTA = () => (
           width={1920}
           height={1080}
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/75 via-[hsl(225,25%,14%)]/70 to-[hsl(26,65%,20%)]/60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/95 via-[hsl(225,25%,14%)]/92 to-[hsl(225,30%,10%)]/88" />
       </div>
       <div className="container mx-auto px-4 text-center relative z-10">
         <motion.div

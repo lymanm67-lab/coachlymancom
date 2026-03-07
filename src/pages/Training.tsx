@@ -423,7 +423,7 @@ const CategorySection = ({ title, subtitle, items, id, dark = false }: { title: 
           <div className="relative rounded-2xl overflow-hidden mb-10">
             <div className="relative h-48 md:h-56">
               <img src={bannerImage} alt={`${title} training`} className="w-full h-full object-cover" loading="lazy" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/75 to-[hsl(225,25%,14%)]/40" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)]/95 via-[hsl(225,25%,14%)]/88 to-[hsl(225,25%,14%)]/70" />
               <div className="absolute inset-0 flex items-center p-8 md:p-12">
                 <div>
                   <div className="flex items-center gap-3 mb-3">

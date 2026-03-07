@@ -7,7 +7,7 @@ const SacredGreeksCTA = () => (
   <section className="relative py-32 overflow-hidden">
     <div className="absolute inset-0">
       <img src={ctaBackground} alt="" className="w-full h-full object-cover" style={{ objectPosition: "25% 40%" }} loading="lazy" aria-hidden="true" width={1920} height={1080} />
-      <div className="absolute inset-0 bg-gradient-to-l from-foreground/90 via-foreground/70 to-foreground/40" />
+      <div className="absolute inset-0 bg-gradient-to-l from-foreground/95 via-foreground/88 to-foreground/60" />
     </div>
     <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/8 rounded-full blur-3xl" />
 
