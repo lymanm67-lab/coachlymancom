@@ -137,7 +137,7 @@ const Books = () => {
         <section className="relative py-24 md:py-32 overflow-hidden">
           <div className="absolute inset-0">
             <img src={heroBackground} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
-            <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/85 to-[hsl(26,65%,20%)]/75" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/95 via-[hsl(225,25%,14%)]/92 to-[hsl(225,30%,10%)]/88" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.2),transparent_60%)]" />
           </div>
           <div className="container mx-auto px-4 text-center max-w-3xl relative z-10">
