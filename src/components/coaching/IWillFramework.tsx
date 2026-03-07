@@ -304,10 +304,10 @@ const ScenarioQuiz = ({ tts, scenarios }: { tts: ReturnType<typeof useTTS>; scen
           <p className="text-xs uppercase tracking-[0.25em] text-primary font-body font-bold mb-2">
             Interactive Scenario
           </p>
-          <h3 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">
+          <h3 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground mb-2">
             What Would <span className="text-primary">You</span> Do?
           </h3>
-          <p className="text-sm text-muted-foreground font-body">
+          <p className="text-sm text-dark-section-foreground/60 font-body">
             Read the scenario, then choose your response.
           </p>
         </div>
@@ -429,7 +429,7 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
   const tts = useTTS();
 
   return (
-    <section className="py-24 relative overflow-hidden bg-gradient-to-br from-background via-muted/30 to-background" aria-label="From I CAN'T to I WILL Framework">
+    <section className="py-24 relative overflow-hidden bg-dark-section text-dark-section-foreground" aria-label="From I CAN'T to I WILL Framework">
       {/* Background accents */}
       <div className="absolute top-10 left-[5%] w-80 h-80 bg-destructive/[0.06] rounded-full blur-3xl" />
       <div className="absolute bottom-10 right-[5%] w-80 h-80 bg-accent/[0.08] rounded-full blur-3xl" />
@@ -444,7 +444,7 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
           className="max-w-4xl mx-auto text-center mb-16"
         >
           <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
-          <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-foreground">
+          <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-dark-section-foreground">
             From{" "}
             <span className="text-destructive">&quot;I CAN&apos;T&quot;</span>
             {" "}to{" "}
@@ -453,7 +453,7 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
           <motion.p variants={fadeUp} className="font-heading text-lg md:text-xl text-accent font-medium mb-3">
             Focus creates freedom. Alignment sustains it.
           </motion.p>
-          <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto mb-6">
+          <motion.p variants={fadeUp} className="font-body text-dark-section-foreground/70 max-w-2xl mx-auto mb-6">
             A transformative framework that bridges the worlds of faith, people, and performance to help leaders move from excuses to empowered action.
           </motion.p>
 
@@ -528,10 +528,10 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
                   <p className="text-xs uppercase tracking-[0.25em] text-destructive font-body font-bold mb-2">
                     Why We Stay Stuck
                   </p>
-                  <h3 className="font-heading text-2xl md:text-3xl lg:text-4xl font-bold text-foreground mb-3">
+                  <h3 className="font-heading text-2xl md:text-3xl lg:text-4xl font-bold text-dark-section-foreground mb-3">
                     The <span className="text-destructive">F.I.S.T.</span> Approach
                   </h3>
-                  <p className="font-body text-muted-foreground max-w-2xl mx-auto text-sm md:text-base">
+                  <p className="font-body text-dark-section-foreground/70 max-w-2xl mx-auto text-sm md:text-base">
                     Facts · Interpretation · Stories · Truth
                   </p>
                 </div>
@@ -637,7 +637,7 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
-          className="text-center text-xs text-muted-foreground/60 mt-8"
+          className="text-center text-xs text-dark-section-foreground/40 mt-8"
         >
           Focused Driven Lifestyle® Framework • © Focused Driven Lifestyle Coaching, LLC
         </motion.p>
