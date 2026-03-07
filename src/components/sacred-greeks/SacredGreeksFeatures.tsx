@@ -64,7 +64,7 @@ const features = [
 ];
 
 const SacredGreeksFeatures = () => (
-  <section className="py-28 bg-muted/30 relative overflow-hidden">
+  <section className="py-28 bg-dark-section relative overflow-hidden">
     <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
     <div className="absolute top-20 left-0 w-72 h-72 bg-secondary/5 rounded-full blur-3xl" />
 
@@ -81,11 +81,11 @@ const SacredGreeksFeatures = () => (
           <div className="grid lg:grid-cols-2 gap-8 items-end">
             <div>
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
-              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight">
+              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight text-dark-section-foreground">
                 Training &amp; Speaking for Your Ministry
               </motion.h2>
             </div>
-            <motion.p variants={fadeUp} className="text-lg text-muted-foreground font-body leading-relaxed lg:pb-2">
+            <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/60 font-body leading-relaxed lg:pb-2">
               Keynotes, workshops, and curriculum designed for pastors, youth leaders, and universities ready to engage Greek life with grace and truth.
             </motion.p>
           </div>
@@ -125,8 +125,8 @@ const SacredGreeksFeatures = () => (
                 </div>
 
                 {/* Content */}
-                <h3 className="font-heading text-lg font-bold mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground font-body text-sm leading-relaxed">{feature.description}</p>
+                <h3 className="font-heading text-lg font-bold mb-2 text-dark-section-foreground">{feature.title}</h3>
+                <p className="text-dark-section-foreground/60 font-body text-sm leading-relaxed">{feature.description}</p>
               </motion.div>
             );
           })}
@@ -147,7 +147,7 @@ const SacredGreeksFeatures = () => (
               <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
             </Button>
           </a>
-          <p className="text-sm text-muted-foreground mt-3 font-body">
+          <p className="text-sm text-dark-section-foreground/50 mt-3 font-body">
             Keynotes · Workshops · Campus Programming · Church Events
           </p>
         </motion.div>

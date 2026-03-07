@@ -92,13 +92,13 @@ const SacredGreeks = () => {
       <Breadcrumbs items={[{ label: "Sacred Greeks" }]} />
       <EcosystemBanner currentPage="sacred-greeks" />
       <SacredGreeksHero />
+      <SacredGreeksAudience />
       <SacredGreeksFeatures />
       <SacredGreeksWhy />
-      <SacredGreeksAudience />
-      <SacredGreeksTestimonials />
-      <SacredGreeksPodcast />
       <IWillFramework scenarios={sacredGreeksScenarios} />
+      <SacredGreeksTestimonials />
       <SacredGreeksJourney />
+      <SacredGreeksPodcast />
       <SacredGreeksCTA />
       <Footer />
     </div>
