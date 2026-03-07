@@ -482,9 +482,6 @@ const CoachingModelsLibrary = () => {
             <CategoryAccordion key={cat.id} category={cat} />
           ))}
         </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
 
         {/* CTA */}
         <div className="max-w-3xl mx-auto mt-10">
