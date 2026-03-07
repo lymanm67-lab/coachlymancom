@@ -34,10 +34,13 @@ import itwLogo from "@/assets/clients/itw.gif";
 import jobsPlusLogo from "@/assets/clients/jobs-plus.jpg";
 import kaplanLogo from "@/assets/clients/kaplan-college.gif";
 import intervarsityLogo from "@/assets/clients/intervarsity.png";
-import keybankLogo from "@/assets/clients/keybank.png";
+import keybankLogo from "@/assets/clients/keybank.jpg";
 import wguLogo from "@/assets/clients/western-governors-university.jpg";
 import lenscraftersLogo from "@/assets/clients/lenscrafters.png";
 import lirmLogo from "@/assets/clients/lirm.jpg";
+import markemLogo from "@/assets/clients/markem-imaje.jpg";
+import mbdcLogo from "@/assets/clients/mbdc.jpg";
+import monsantoLogo from "@/assets/clients/monsanto.png";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -74,6 +77,9 @@ const clients = [
   { name: "KeyBank", logo: keybankLogo },
   { name: "LensCrafters", logo: lenscraftersLogo },
   { name: "LIRM", logo: lirmLogo },
+  { name: "Markem-Imaje", logo: markemLogo },
+  { name: "MBDC", logo: mbdcLogo },
+  { name: "Monsanto", logo: monsantoLogo },
   { name: "Indiana Chamber", logo: indianaChamberLogo },
   { name: "SHRM", logo: shrmLogo },
   { name: "Western Governors University", logo: wguLogo },
