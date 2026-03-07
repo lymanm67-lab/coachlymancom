@@ -1,35 +1,35 @@
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow } from "@/lib/motion";
-import { Phone, Search, Rocket, Trophy } from "lucide-react";
+import { UserPlus, Layers, Rocket, Trophy } from "lucide-react";
 
 const steps = [
   {
-    icon: Phone,
+    icon: UserPlus,
     number: "01",
-    title: "Book Your Clarity Call",
-    description: "A free 30-minute discovery session to understand your goals, challenges, and readiness for transformation.",
-    duration: "Free · 30 minutes",
+    title: "Sign Up & Set Up Your Practice",
+    description: "Create your free account, customize your coach profile, and explore the 15+ frameworks available. Your coaching practice is live in minutes.",
+    duration: "Day 1 · Free",
   },
   {
-    icon: Search,
+    icon: Layers,
     number: "02",
-    title: "Deep Discovery",
-    description: "We uncover your blind spots, map your values, and design a personalized coaching roadmap built around your life.",
-    duration: "Week 1",
+    title: "Master the Frameworks",
+    description: "Dive into GROW, OSCAR, Wheel of Life, and our proprietary I WILL framework. The Clarity Guide AI helps you choose the right methodology for each client.",
+    duration: "Week 1–2",
   },
   {
     icon: Rocket,
     number: "03",
-    title: "90-Day Clarity Sprint",
-    description: "Weekly 1:1 sessions, habit tracking, and accountability. This is where the I WILL framework comes alive.",
-    duration: "Weeks 2–13",
+    title: "Grow with Mentorship",
+    description: "Apply for 1:1 mentorship with Dr. Montgomery. Get direct coaching on client acquisition, pricing strategy, framework mastery, and building your brand.",
+    duration: "Ongoing",
   },
   {
     icon: Trophy,
     number: "04",
-    title: "Sustain & Scale",
-    description: "Review your transformation, lock in new habits, and decide your next chapter — continued coaching, book writing, or speaking.",
-    duration: "Ongoing",
+    title: "Scale Your Impact",
+    description: "With systems in place and mentorship guiding you, scale to more clients, higher prices, and greater impact. Many coaches double their revenue within 6 months.",
+    duration: "6+ Months",
   },
 ];
 
@@ -45,11 +45,11 @@ const CoachingJourney = () => (
       >
         <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
         <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-          Your Coaching{" "}
-          <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Journey</span>
+          Your Path to a{" "}
+          <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Thriving Practice</span>
         </motion.h2>
         <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto">
-          Here&apos;s exactly what happens when you take the first step. No mystery, no pressure — just a clear path to transformation.
+          Here&apos;s exactly how coaches go from getting started to building a scalable, impactful coaching business.
         </motion.p>
       </motion.div>
 

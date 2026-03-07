@@ -5,7 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Target, CheckCircle, Calendar, ArrowRight, Heart, Shield } from "lucide-react";
+import { Target, CheckCircle, Calendar, ArrowRight, Heart, Shield, Users, TrendingUp, BookOpen, Layers } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring, scaleIn } from "@/lib/motion";
@@ -25,13 +25,13 @@ import ScrollProgressBar from "@/components/coaching/ScrollProgressBar";
 
 const MotionButton = motion.create(Button);
 
-const benefits = [
-  "Cut through distractions and choose what really matters",
-  "Protect your focus and follow through on priorities",
-  "Align daily decisions with your deepest values",
-  "Build sustainable habits that drive real transformation",
-  "Walk into every room with calm confidence",
-  "Reset, rebuild, and reclaim your purpose",
+const platformHighlights = [
+  "15+ proven coaching frameworks (GROW, OSCAR, Wheel of Life & more)",
+  "Client management, session tools & automated reminders",
+  "Clarity Guide AI — your 24/7 coaching copilot",
+  "Business analytics: revenue, retention & client outcomes",
+  "Built-in video sessions and session recording",
+  "White-label options for your brand",
 ];
 
 const FocusDrivenCoaching = () => {
@@ -39,17 +39,17 @@ const FocusDrivenCoaching = () => {
     <div className="min-h-screen">
       <ScrollProgressBar />
       <Helmet>
-        <title>Focused Driven Coaching | Clarity, Discipline, Purpose | Dr. Lyman Montgomery</title>
-        <meta name="description" content="Focused Driven Coaching helps high capacity leaders gain mental clarity, discipline, and direction. Personalized coaching by Dr. Lyman Montgomery. Visit focusosapp.com." />
+        <title>Focused Driven Coaching | Grow Your Coaching Practice | Dr. Lyman Montgomery</title>
+        <meta name="description" content="The complete coaching ecosystem for professional coaches. 15+ frameworks, client management, AI guidance, and master coach mentorship by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/focus-driven-coaching" />
-        <meta property="og:title" content="Focused Driven Coaching | Personal Clarity and Leadership Alignment" />
-        <meta property="og:description" content="Coaching frameworks that help leaders cut through distractions and align daily decisions with their deepest values. Explore the FocusOS App at focusosapp.com." />
+        <meta property="og:title" content="Focused Driven Coaching | Build & Scale Your Coaching Practice" />
+        <meta property="og:description" content="Stop juggling apps. Get 15+ frameworks, client management, AI guidance & mentorship from Dr. Lyman Montgomery — all in one platform." />
         <meta property="og:url" content="https://www.coachlyman.com/focus-driven-coaching" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Focused Driven Coaching | Dr. Lyman Montgomery" />
-        <meta name="twitter:description" content="Sharpen your focus, boost productivity, and build sustainable leadership habits. Explore the FocusOS App at focusosapp.com." />
+        <meta name="twitter:description" content="The complete coaching ecosystem. Frameworks, AI, mentorship & business tools for coaches ready to scale." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
@@ -75,7 +75,6 @@ const FocusDrivenCoaching = () => {
       
       {/* Hero — split layout */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0d1321] via-[#131b2e] to-[#17203a]">
-        {/* Subtle background accents */}
         <div className="absolute top-20 right-[20%] w-96 h-96 bg-accent/[0.06] rounded-full blur-3xl" />
         <div className="absolute bottom-10 left-[10%] w-72 h-72 bg-secondary/[0.05] rounded-full blur-3xl" />
 
@@ -88,37 +87,42 @@ const FocusDrivenCoaching = () => {
               animate="visible"
               className="order-2 lg:order-1 text-center lg:text-left"
             >
-              <motion.div variants={scaleIn} className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto lg:mx-0 mb-6">
-                <Target className="w-7 h-7 text-accent-foreground" />
+              <motion.div variants={scaleIn} className="inline-flex items-center gap-2 rounded-full bg-accent/10 border border-accent/20 px-4 py-1.5 mb-6">
+                <Users className="w-4 h-4 text-accent" />
+                <span className="text-sm font-medium text-accent">For Professional Coaches</span>
               </motion.div>
               <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-5 text-dark-section-foreground leading-tight">
-                Focused Driven{" "}
-                <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Coaching</span>
+                Grow Your Coaching{" "}
+                <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Practice</span>
               </motion.h1>
               <motion.p variants={fadeUp} className="text-xl md:text-2xl text-accent font-medium mb-4 font-heading">
-                Personal Clarity and Leadership Alignment
+                15+ Frameworks. One Platform. Master Coach Mentorship.
               </motion.p>
               <motion.p variants={fadeUp} className="font-body text-lg text-dark-section-foreground/70 max-w-xl mx-auto lg:mx-0 mb-8">
-                Take control of your life with personalized coaching designed to sharpen your focus, 
-                boost productivity, and create sustainable habits that lead to real transformation.
+                Stop juggling apps. The Focused Driven ecosystem gives you everything you need to 
+                coach with confidence, manage your business, and scale your impact — with direct 
+                mentorship from Dr. Lyman Montgomery.
               </motion.p>
               <motion.div variants={staggerContainer(0.08)} className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <motion.div variants={fadeUp}>
-                  <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.focuseddriven.com/account/signup" target="_blank" rel="noopener noreferrer">
                     <MotionButton size="lg" {...buttonSpring} className="btn-premium w-full">
-                      <Calendar className="w-5 h-5 mr-2" />
-                      Schedule Your Clarity Call
+                      <Target className="w-5 h-5 mr-2" />
+                      Start Your Practice Free
                     </MotionButton>
                   </a>
                 </motion.div>
                 <motion.div variants={fadeUp}>
-                  <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.focuseddriven.com" target="_blank" rel="noopener noreferrer">
                     <MotionButton size="lg" variant="outline" {...buttonSpring} className="w-full border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10">
-                      Clarity App
+                      Explore the Platform
                     </MotionButton>
                   </a>
                 </motion.div>
               </motion.div>
+              <motion.p variants={fadeUp} className="text-sm text-dark-section-foreground/40 mt-4">
+                No credit card required · Free forever plan · 14-day pro trial
+              </motion.p>
             </motion.div>
 
             {/* Image */}
@@ -132,7 +136,7 @@ const FocusDrivenCoaching = () => {
                 <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-accent/20 to-secondary/20 blur-2xl" />
                 <img
                   src={heroCoach}
-                  alt="Dr. Lyman A. Montgomery"
+                  alt="Dr. Lyman A. Montgomery — Master Coach & Mentor"
                   className="relative rounded-2xl border-2 border-white/10 shadow-2xl w-full max-w-md lg:max-w-lg object-cover object-top aspect-[3/4]"
                   fetchPriority="high"
                   width={600}
@@ -147,39 +151,23 @@ const FocusDrivenCoaching = () => {
       {/* Stats — warm accent band */}
       <section className="py-12 border-y border-accent/30 bg-gradient-to-r from-accent/15 via-secondary/10 to-accent/15">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto">
-            <AnimatedCounter target={90} suffix="-Day" label="Sprint Programs" />
-            <AnimatedCounter target={100} suffix="%" label="Virtual Access" />
-            <AnimatedCounter target={6} suffix=" Pillars" label="Of Transformation" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+            <AnimatedCounter target={15} suffix="+" label="Coaching Frameworks" />
+            <AnimatedCounter target={1000} suffix="+" label="Coaches on Platform" />
+            <AnimatedCounter target={25} suffix="+" label="Years of Experience" />
+            <AnimatedCounter target={24} suffix="/7" label="AI Coaching Guide" />
           </div>
         </div>
       </section>
 
-      {/* What You'll Achieve — warm light */}
+      {/* Meet Your Master Coach — warm light */}
       <section className="py-20 bg-gradient-to-b from-accent/[0.04] via-background to-accent/[0.06]">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <ScrollReveal>
-              <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-12">
-                What You Will Achieve
-              </h2>
-            </ScrollReveal>
-            <div className="grid lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 grid md:grid-cols-2 gap-4">
-                {benefits.map((benefit, index) => (
-                  <ScrollReveal key={index} delay={index * 0.06}>
-                    <Card className="border-2 hover:border-accent/30 transition-all card-elevated h-full">
-                      <CardContent className="flex items-start gap-3 p-4">
-                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                        <span className="font-body">{benefit}</span>
-                      </CardContent>
-                    </Card>
-                  </ScrollReveal>
-                ))}
-              </div>
-              <div className="hidden lg:block">
-                <ScrollReveal direction="right">
-                  <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg sticky top-24">
+              <div className="grid lg:grid-cols-3 gap-10 items-center">
+                <div className="hidden lg:block">
+                  <div className="rounded-2xl overflow-hidden border-2 border-accent/20 shadow-lg">
                     <img
                       src={drLymanHeadshot}
                       alt="Dr. Lyman A. Montgomery"
@@ -189,17 +177,78 @@ const FocusDrivenCoaching = () => {
                       height={600}
                     />
                   </div>
-                </ScrollReveal>
+                </div>
+                <div className="lg:col-span-2 space-y-6">
+                  <div className="w-12 h-1 bg-gradient-to-r from-accent to-secondary rounded-full" />
+                  <h2 className="font-heading text-3xl md:text-4xl font-bold">
+                    Your Master Coach &{" "}
+                    <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Mentor</span>
+                  </h2>
+                  <p className="font-body text-muted-foreground text-lg leading-relaxed">
+                    Dr. Lyman A. Montgomery isn't just a coach — he's the architect of the Focused Driven 
+                    ecosystem. With 25+ years of leadership experience, published author of multiple books, 
+                    and creator of the I WILL Framework, he's built the platform he wished existed when he 
+                    started coaching.
+                  </p>
+                  <p className="font-body text-muted-foreground leading-relaxed">
+                    As your mentor, Dr. Montgomery provides direct guidance on building your coaching practice, 
+                    mastering frameworks, and growing your client base. Whether you're a new coach finding 
+                    your footing or an experienced coach ready to scale, his mentorship accelerates your path.
+                  </p>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {[
+                      "Published author & thought leader",
+                      "Created 15+ coaching frameworks",
+                      "Trained hundreds of coaches",
+                      "Built the Focused Driven platform",
+                    ].map((item) => (
+                      <div key={item} className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-accent flex-shrink-0" />
+                        <span className="font-body text-sm">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Platform Highlights — dark navy */}
+      <section className="py-20 relative overflow-hidden bg-gradient-to-br from-[#0d1321] via-[#131b2e] to-[#17203a]">
+        <div className="absolute top-10 right-[10%] w-64 h-64 bg-accent/[0.06] rounded-full blur-3xl" />
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-5xl mx-auto">
+            <ScrollReveal>
+              <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-3 text-dark-section-foreground">
+                Everything You Need in{" "}
+                <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">One Place</span>
+              </h2>
+              <p className="font-body text-center text-dark-section-foreground/60 mb-12 max-w-xl mx-auto">
+                Most coaches waste 10+ hours per month switching between apps. We built the solution.
+              </p>
+            </ScrollReveal>
+            <div className="grid md:grid-cols-2 gap-4">
+              {platformHighlights.map((item, i) => (
+                <ScrollReveal key={i} delay={i * 0.06}>
+                  <Card className="border-white/10 bg-white/[0.05] hover:border-accent/30 transition-all h-full">
+                    <CardContent className="flex items-start gap-3 p-4">
+                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                      <span className="font-body text-dark-section-foreground/80">{item}</span>
+                    </CardContent>
+                  </Card>
+                </ScrollReveal>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Interactive "Is This For You?" Checklist — dark navy */}
+      {/* Interactive "Is This For You?" Checklist — warm light (rewritten for coaches) */}
       <InteractiveChecklist />
 
-      {/* Clarity → Agency → Influence Pillars — warm light */}
+      {/* Clarity → Agency → Influence Pillars — light */}
       <CoachingPillars />
 
       {/* From I CAN'T to I WILL Framework — dark navy */}
@@ -208,14 +257,14 @@ const FocusDrivenCoaching = () => {
       {/* Visual Coaching Journey — warm light */}
       <CoachingJourney />
 
-      {/* Coaching Services Breakdown */}
+      {/* Coaching Services Breakdown — light */}
       <CoachingServices />
+
+      {/* Testimonials — dark */}
+      <CoachingTestimonials />
 
       {/* Clarity Score Quiz — dark navy */}
       <ClarityScoreQuiz />
-
-      {/* Testimonials */}
-      <CoachingTestimonials />
 
       {/* FAQ — warm light */}
       <CoachingFAQ />
@@ -229,7 +278,7 @@ const FocusDrivenCoaching = () => {
                 Coaching is one part of a larger leadership ecosystem
               </h3>
               <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
-                Focused Driven Coaching helps you gain personal clarity. Explore the other pathways Dr. Lyman has built for identity integration and operational excellence.
+                The Focused Driven platform connects coaching with faith-centered identity work and organizational compliance — giving your clients a complete transformation journey.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
                 <Link to="/sacred-greeks">
@@ -264,17 +313,25 @@ const FocusDrivenCoaching = () => {
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
             <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
-              Ready to Master Your Focus?
+              Ready to Build a Coaching Practice That Scales?
             </h2>
             <p className="font-body text-xl text-dark-section-foreground/80 mb-8 max-w-2xl mx-auto">
-              Schedule a free clarity call and discover how focused coaching can transform your life and leadership.
+              Join 1,000+ coaches who stopped juggling apps and started focusing on what matters: their clients.
             </p>
-            <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-              <MotionButton size="lg" {...buttonSpring} className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
-                <Calendar className="w-5 h-5 mr-2" />
-                Book Your Free Consultation
-              </MotionButton>
-            </a>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href="https://www.focuseddriven.com/account/signup" target="_blank" rel="noopener noreferrer">
+                <MotionButton size="lg" {...buttonSpring} className="btn-premium">
+                  <Target className="w-5 h-5 mr-2" />
+                  Start Your Practice Free
+                </MotionButton>
+              </a>
+              <a href="https://www.focuseddriven.com/packages" target="_blank" rel="noopener noreferrer">
+                <MotionButton size="lg" variant="outline" {...buttonSpring} className="border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10">
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Book a Mentorship Call
+                </MotionButton>
+              </a>
+            </div>
           </ScrollReveal>
         </div>
       </section>

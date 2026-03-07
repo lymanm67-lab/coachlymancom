@@ -1,82 +1,85 @@
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
-import { Heart, BookOpen, Mic, ArrowRight, CheckCircle } from "lucide-react";
+import { Users, Crown, Building2, ArrowRight, CheckCircle, Star } from "lucide-react";
 
 const MotionButton = motion.create(Button);
 
 const services = [
   {
-    icon: Heart,
-    title: "Focused Driven Lifestyle Coaching",
-    subtitle: "Transform I CAN'T into I WILL",
+    icon: Users,
+    title: "Coaching Starter",
+    subtitle: "Launch Your Practice with Confidence",
     description:
-      "One-on-one coaching designed to help you break through limiting beliefs and live with intention, worthiness, integrity, learning, and leverage.",
+      "Get everything you need to start coaching professionally. Access the full Focused Driven platform with 15+ frameworks, client management, and AI-powered guidance.",
     features: [
-      "Weekly 1:1 coaching sessions",
-      "GROW Model framework guidance",
-      "Goal setting and accountability",
-      "Daily check-ins and habit tracking",
-      "Access to Focused Driven® methodology",
+      "Full platform access with all 15+ frameworks",
+      "Client management & session tracking",
+      "Clarity Guide AI for framework selection",
+      "Monthly group coaching call with Dr. Montgomery",
+      "Community access with peer coaches",
     ],
     idealFor: [
-      "Leaders struggling with self-doubt",
-      "Professionals seeking clarity and direction",
-      "Anyone ready to transform limiting beliefs",
+      "New coaches building their first practice",
+      "Career changers entering the coaching profession",
+      "Coaches wanting a structured methodology",
     ],
-    investment: "Starting at $500/month",
-    cta: { label: "Schedule Discovery Call", href: "https://www.focuseddriven.com/packages" },
+    investment: "Free – $29/month",
+    cta: { label: "Start Free Today", href: "https://www.focuseddriven.com/account/signup" },
     gradient: "from-accent to-primary-glow",
     iconColor: "text-accent",
     iconBg: "bg-accent/15",
+    badge: null,
   },
   {
-    icon: BookOpen,
-    title: "Book Writing Coaching",
-    subtitle: "From Concept to Published Author",
+    icon: Crown,
+    title: "Master Coach Mentorship",
+    subtitle: "1:1 Guidance from Dr. Montgomery",
     description:
-      "Turn your expertise into a published book. Dr. Montgomery guides you through every step — from clarifying your message to holding your finished book.",
+      "Work directly with Dr. Lyman Montgomery to accelerate your coaching business. Get personalized mentorship on frameworks, client acquisition, pricing strategy, and thought leadership.",
     features: [
-      "Clarify your book's core message",
-      "Create chapter-by-chapter outlines",
-      "Develop consistent writing routines",
-      "Overcome writer's block",
-      "Navigate traditional or self-publishing",
+      "Weekly 1:1 mentorship sessions",
+      "Business strategy & client acquisition coaching",
+      "Framework mastery & certification prep",
+      "Book writing & thought leadership guidance",
+      "Priority platform features & white-labeling",
     ],
     idealFor: [
-      "Experts ready to share their knowledge",
-      "Leaders building thought leadership",
-      "Anyone with a story that needs to be told",
+      "Established coaches ready to scale to 6 figures",
+      "Coaches seeking ICF or certification alignment",
+      "Leaders building a coaching organization",
     ],
-    investment: "Custom packages available",
-    cta: { label: "Book a Coaching Call", href: "https://coachlyman.com/#contact" },
+    investment: "Starting at $500/month",
+    cta: { label: "Apply for Mentorship", href: "https://www.focuseddriven.com/packages" },
     gradient: "from-secondary to-secondary/70",
     iconColor: "text-secondary",
     iconBg: "bg-secondary/15",
+    badge: "Most Popular",
   },
   {
-    icon: Mic,
-    title: "Speaking & Training",
-    subtitle: "Inspire Action Through Powerful Messages",
+    icon: Building2,
+    title: "Enterprise & Organizations",
+    subtitle: "Scale Coaching Across Your Organization",
     description:
-      "Deliver keynotes, workshops, and training that move audiences from inspiration to action. Perfect for conferences, organizations, and Greek Life events.",
+      "Deploy the Focused Driven platform across your coaching organization, church, or corporate training division. Custom branding, team management, and dedicated support.",
     features: [
-      "Customized keynote development",
-      "Interactive workshop design",
-      "Stage presence coaching",
-      "Audience engagement strategies",
-      "Post-event follow-up resources",
+      "Unlimited coaches on a single platform",
+      "Custom branding & white-label portal",
+      "Team analytics & performance dashboards",
+      "Custom framework development",
+      "Dedicated account manager & SLA",
     ],
     idealFor: [
-      "Conference organizers seeking impact",
-      "Organizations wanting leadership development",
-      "Greek Life chapters needing faith-centered training",
+      "Coaching organizations scaling their team",
+      "Churches & nonprofits with coaching ministries",
+      "Corporate L&D departments",
     ],
-    investment: "Contact for speaking fees",
-    cta: { label: "Request a Talk", href: "/training" },
+    investment: "Custom pricing",
+    cta: { label: "Contact for Enterprise", href: "https://coachlyman.com/#contact" },
     gradient: "from-accent/80 to-secondary/80",
     iconColor: "text-accent",
     iconBg: "bg-accent/10",
+    badge: null,
   },
 ];
 
@@ -92,10 +95,10 @@ const CoachingServices = () => (
       >
         <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
         <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-          Coaching Services
+          Choose Your Path
         </motion.h2>
         <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto">
-          Transform your life, write your book, or inspire your audience with proven coaching and training from Dr. Lyman Montgomery.
+          Whether you're launching your first practice or scaling a coaching organization, there's a path designed for you.
         </motion.p>
       </motion.div>
 
@@ -113,8 +116,14 @@ const CoachingServices = () => (
             <motion.div
               key={service.title}
               variants={fadeUp}
-              className={`grid lg:grid-cols-5 gap-8 items-start rounded-2xl border border-border/40 bg-card p-6 lg:p-10 card-elevated`}
+              className={`relative grid lg:grid-cols-5 gap-8 items-start rounded-2xl border border-border/40 bg-card p-6 lg:p-10 card-elevated ${service.badge ? "ring-2 ring-accent/30" : ""}`}
             >
+              {service.badge && (
+                <div className="absolute -top-3 left-8 flex items-center gap-1 bg-accent text-accent-foreground text-xs font-bold px-3 py-1 rounded-full">
+                  <Star className="w-3 h-3" />
+                  {service.badge}
+                </div>
+              )}
               {/* Main content — 3 cols */}
               <div className={`lg:col-span-3 ${isReversed ? "lg:order-2" : ""}`}>
                 <div className="flex items-center gap-3 mb-4">

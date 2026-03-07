@@ -1,50 +1,48 @@
 import { Quote } from "lucide-react";
 import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
-import { staggerContainer, fadeUp } from "@/lib/motion";
 
 const testimonials = [
   {
-    quote: "I've worked with coaches before, but Dr. Lyman is different. He doesn't just motivate — he equips. I now lead with clarity, confidence, and conviction.",
-    name: "Tanya S.",
-    title: "Nonprofit Executive Director",
-    result: "Promoted within 6 months",
+    quote: "Before Focused Driven, I was using 5 different apps to run my coaching practice. Now everything is in one place — frameworks, client notes, scheduling, and analytics. My practice grew 3x in 6 months.",
+    name: "Sarah M.",
+    title: "Life & Wellness Coach",
+    result: "3x client retention",
   },
   {
-    quote: "The coaching experience completely transformed how I approach my career and leadership. I went from feeling stuck to having a clear path forward with actionable strategies.",
-    name: "Jeff T.",
-    title: "Senior Operations Manager",
-    result: "2x revenue in 90 days",
+    quote: "The 15 coaching frameworks saved me hours every week. I can pivot from GROW to OSCAR to Appreciative Inquiry based on what my client needs. It's a game changer for professional coaches.",
+    name: "Marcus J.",
+    title: "Executive Business Coach",
+    result: "$50K+ first year",
   },
   {
-    quote: "Before coaching, I was overwhelmed and reactive. Now I operate from a place of calm focus. My team respects me more because I respect my own time and priorities.",
-    name: "Keisha M.",
-    title: "Healthcare Administrator",
-    result: "Reduced burnout by 80%",
+    quote: "Dr. Montgomery's mentorship transformed my coaching business. He helped me find my niche, price my services correctly, and build systems that let me serve more clients without burning out.",
+    name: "Jennifer L.",
+    title: "Career & Leadership Coach",
+    result: "95% client satisfaction",
   },
   {
-    quote: "Dr. Montgomery helped me see what I couldn't see myself. His 90-day sprint gave me the structure I needed to stop dreaming and start executing.",
-    name: "David L.",
-    title: "Entrepreneur & Author",
-    result: "Launched 2 products in 90 days",
+    quote: "The Clarity Guide AI is like having a coaching mentor available 24/7. It helps me choose the right framework and keeps me organized. My clients see results faster because I'm more prepared.",
+    name: "David T.",
+    title: "Faith-Based Coach",
+    result: "Doubled client base",
   },
   {
-    quote: "Dr. Montgomery's coaching helped me go from 'I can't lead my team' to 'I will build a culture of excellence.' The transformation has been incredible.",
+    quote: "I went from coaching 3 clients to 15 in under a year. The platform handles the business side so I can focus on what I do best — coaching. Dr. Montgomery's mentorship was the catalyst.",
+    name: "Keisha W.",
+    title: "Transformation Coach",
+    result: "5x client growth",
+  },
+  {
+    quote: "The I WILL Framework completely changed how I approach coaching sessions. It gives my clients a clear path from resistance to empowered action. My retention rates have never been higher.",
     name: "Michael R.",
-    title: "Executive Director",
-    result: "Culture transformation",
+    title: "Executive Coach",
+    result: "90% retention rate",
   },
   {
-    quote: "The book coaching process was exactly what I needed. I went from scattered ideas to a published book in 12 months. Highly recommend!",
-    name: "Sarah K.",
-    title: "Author & Consultant",
-    result: "Published in 12 months",
-  },
-  {
-    quote: "His keynote at our conference was powerful. Our members are still talking about it months later. The PROOF Framework resonated deeply.",
-    name: "James L.",
-    title: "Fraternity Chapter President",
-    result: "Lasting audience impact",
+    quote: "As a new coach, I was overwhelmed by all the different methodologies. Focused Driven organized everything into one ecosystem with guided frameworks. I felt confident from my very first session.",
+    name: "Angela P.",
+    title: "New Coach · Cohort 3",
+    result: "First 5 clients in 60 days",
   },
 ];
 
@@ -59,10 +57,10 @@ const CoachingTestimonials = () => (
         <div className="mb-16">
           <div className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full" />
           <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4 text-dark-section-foreground">
-            Client Transformations
+            Coaches Who Transformed Their Practice
           </h2>
           <p className="text-lg text-dark-section-foreground/60 font-body max-w-2xl">
-            Leaders who invested in clarity and walked away with results
+            Real coaches who stopped juggling apps and started scaling their impact
           </p>
         </div>
 

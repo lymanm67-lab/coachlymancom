@@ -11,48 +11,48 @@ const MotionButton = motion.create(Button);
 
 const questions = [
   {
-    question: "How often do you feel overwhelmed by competing priorities?",
+    question: "How many different tools do you use to manage your coaching practice?",
     options: [
-      { label: "Almost every day", score: 1 },
-      { label: "A few times a week", score: 2 },
-      { label: "Occasionally", score: 3 },
-      { label: "Rarely — I feel in control", score: 4 },
+      { label: "5+ tools — I'm drowning in apps", score: 1 },
+      { label: "3–4 tools — it's messy but works", score: 2 },
+      { label: "1–2 tools — fairly organized", score: 3 },
+      { label: "I have one integrated system", score: 4 },
     ],
   },
   {
-    question: "When you set a goal, how often do you follow through?",
+    question: "How confident are you in choosing the right coaching framework for each client?",
     options: [
-      { label: "I rarely finish what I start", score: 1 },
-      { label: "About half the time", score: 2 },
-      { label: "Most of the time", score: 3 },
-      { label: "Almost always", score: 4 },
+      { label: "I mostly wing it with no clear framework", score: 1 },
+      { label: "I know one framework but need more", score: 2 },
+      { label: "I use 2–3 frameworks comfortably", score: 3 },
+      { label: "I confidently deploy 5+ frameworks", score: 4 },
     ],
   },
   {
-    question: "How aligned are your daily actions with your core values?",
+    question: "How would you describe your client pipeline right now?",
     options: [
-      { label: "I haven't identified my core values", score: 1 },
-      { label: "I know them but don't act on them", score: 2 },
-      { label: "Somewhat aligned", score: 3 },
-      { label: "Deeply aligned", score: 4 },
+      { label: "I struggle to find any clients", score: 1 },
+      { label: "Inconsistent — feast or famine", score: 2 },
+      { label: "Steady but want to grow", score: 3 },
+      { label: "Full pipeline — need to scale systems", score: 4 },
     ],
   },
   {
-    question: "How confident are you in your leadership decisions?",
+    question: "Do you have a mentor or master coach guiding your practice?",
     options: [
-      { label: "I second-guess almost everything", score: 1 },
-      { label: "I often seek others' approval first", score: 2 },
-      { label: "Fairly confident with occasional doubt", score: 3 },
-      { label: "I lead with calm conviction", score: 4 },
+      { label: "No — I'm completely on my own", score: 1 },
+      { label: "I've taken some courses but no mentor", score: 2 },
+      { label: "I have peers but no dedicated mentor", score: 3 },
+      { label: "Yes — I have active mentorship", score: 4 },
     ],
   },
   {
-    question: "How would you describe your current energy and motivation?",
+    question: "How would you rate your business systems (pricing, contracts, tracking)?",
     options: [
-      { label: "Burned out and running on fumes", score: 1 },
-      { label: "Up and down — inconsistent", score: 2 },
-      { label: "Steady but could be better", score: 3 },
-      { label: "Energized and purposeful", score: 4 },
+      { label: "Non-existent — I need everything", score: 1 },
+      { label: "Basic — spreadsheets and notebooks", score: 2 },
+      { label: "Decent but not scalable", score: 3 },
+      { label: "Professional and automated", score: 4 },
     ],
   },
 ];
@@ -67,29 +67,29 @@ type ResultTier = {
 const getResult = (score: number): ResultTier => {
   if (score <= 8)
     return {
-      title: "Clarity Crisis",
-      description: "You're operating in survival mode. Without intervention, burnout is inevitable.",
-      recommendation: "You need the full 90-Day Clarity Sprint — 1:1 coaching to rebuild from the ground up.",
+      title: "Foundation Builder",
+      description: "You're in the early stages of building your coaching practice. The right platform and mentorship will accelerate your path dramatically.",
+      recommendation: "Start with the free Focused Driven platform to get your frameworks, tools, and systems in place — then apply for mentorship to fast-track your growth.",
       color: "text-destructive",
     };
   if (score <= 13)
     return {
-      title: "Clarity Gap",
-      description: "You have potential but lack the systems and accountability to unlock it consistently.",
-      recommendation: "The Focused Driven Lifestyle Coaching program will give you the structure you need.",
+      title: "Growing Coach",
+      description: "You have coaching skills but your business infrastructure is holding you back. Systems and mentorship will unlock your next level.",
+      recommendation: "The Starter plan ($29/mo) gives you unlimited clients and all 15+ frameworks. Consider mentorship to solve pricing and positioning.",
       color: "text-secondary",
     };
   if (score <= 17)
     return {
-      title: "Clarity Builder",
-      description: "You're doing well but leaving growth on the table. Small shifts can create big breakthroughs.",
-      recommendation: "A targeted coaching engagement or the Clarity App can accelerate your next level.",
+      title: "Scaling Professional",
+      description: "You're doing well but leaving growth on the table. The right systems and strategic guidance can double your impact.",
+      recommendation: "The Professional plan with 1:1 mentorship will help you scale, systemize, and potentially build a team.",
       color: "text-accent",
     };
   return {
-    title: "Clarity Leader",
-    description: "You're operating at a high level. The next step is multiplying your impact through others.",
-    recommendation: "Consider Speaking & Training or Book Writing Coaching to expand your influence.",
+    title: "Master-Level Coach",
+    description: "You're operating at a high level. The next step is thought leadership, building a team, or creating your own methodology.",
+    recommendation: "Consider Enterprise access or applying for the Master Coach Mentorship to develop your unique framework and scale your organization.",
     color: "text-accent",
   };
 };
@@ -120,7 +120,6 @@ const ClarityScoreQuiz = () => {
       if (currentQ < questions.length - 1) {
         setCurrentQ(currentQ + 1);
       } else {
-        // Last question answered — show lead capture
         setTimeout(() => setShowLeadCapture(true), 300);
       }
     }, 400);
@@ -142,7 +141,7 @@ const ClarityScoreQuiz = () => {
       const { error } = await supabase.from("email_subscribers").insert({
         email: leadEmail.trim(),
         name: leadName.trim() || null,
-        source: `clarity-quiz:${tier}:${finalScore}`,
+        source: `coach-readiness-quiz:${tier}:${finalScore}`,
       });
       if (error) {
         if (error.code === "23505") {
@@ -197,14 +196,13 @@ const ClarityScoreQuiz = () => {
                   <Sparkles className="w-8 h-8 text-white" />
                 </div>
                 <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-dark-section-foreground">
-                  What&apos;s Your{" "}
+                  Coach{" "}
                   <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
-                    Clarity Score
+                    Readiness Score
                   </span>
-                  ?
                 </h2>
                 <p className="font-body text-dark-section-foreground/60 mb-8 max-w-lg mx-auto">
-                  Take this 60-second assessment to discover where you stand on the clarity spectrum — and get a personalized coaching recommendation.
+                  Take this 60-second assessment to discover where your coaching practice stands — and get a personalized growth recommendation.
                 </p>
                 <MotionButton
                   size="lg"
@@ -232,7 +230,7 @@ const ClarityScoreQuiz = () => {
                   Your Results Are Ready!
                 </h3>
                 <p className="font-body text-dark-section-foreground/60 mb-8 max-w-md mx-auto">
-                  Enter your name and email to unlock your personalized Clarity Score and coaching recommendation.
+                  Enter your details to unlock your Coach Readiness Score and personalized growth plan.
                 </p>
                 <form onSubmit={handleLeadSubmit} className="space-y-4 max-w-sm mx-auto">
                   <Input
@@ -307,9 +305,9 @@ const ClarityScoreQuiz = () => {
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.focuseddriven.com/account/signup" target="_blank" rel="noopener noreferrer">
                     <MotionButton size="lg" {...buttonSpring} className="btn-premium w-full">
-                      Schedule Your Clarity Call
+                      Start Your Practice Free
                       <ArrowRight className="w-5 h-5 ml-2" />
                     </MotionButton>
                   </a>

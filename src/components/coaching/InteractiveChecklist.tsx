@@ -1,35 +1,35 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { CheckSquare, Square, ArrowRight, Calendar } from "lucide-react";
+import { CheckSquare, Square, ArrowRight, Target } from "lucide-react";
 import { buttonSpring } from "@/lib/motion";
 import ScrollReveal from "@/components/ScrollReveal";
 
 const MotionButton = motion.create(Button);
 
 const checklistItems = [
-  "Life feels scattered and I need a reset",
-  "I'm a high performer who wants to achieve more with less stress",
-  "I want biblical, practical clarity — not just motivation",
-  "I'm ready to take action once I know what to do next",
-  "I've been stuck in the same patterns for too long",
-  "I know I'm capable of more but can't seem to break through",
+  "I'm juggling 3+ tools to manage my coaching practice",
+  "I want proven frameworks I can use with clients immediately",
+  "I need a mentor who has built what I'm trying to build",
+  "I struggle with pricing, packaging, or positioning my services",
+  "I know I could serve more clients if I had better systems",
+  "I want to build a coaching business, not just have coaching clients",
 ];
 
 const getCTA = (count: number) => {
   if (count === 0) return null;
   if (count <= 2)
     return {
-      message: "You're starting to feel the pull. A free clarity call could confirm your next step.",
+      message: "You're feeling the gaps. A free platform account could be your first step forward.",
       urgency: "low",
     };
   if (count <= 4)
     return {
-      message: "You're in the growth zone. Coaching will accelerate what you're already sensing.",
+      message: "You're ready for a system. The Focused Driven platform was built to solve exactly this.",
       urgency: "medium",
     };
   return {
-    message: "You checked almost everything — this coaching was built for someone exactly like you.",
+    message: "You checked almost everything — this platform and mentorship were built for coaches exactly like you.",
     urgency: "high",
   };
 };
@@ -49,16 +49,15 @@ const InteractiveChecklist = () => {
   const cta = getCTA(checked.size);
 
   return (
-    <section className="py-20 relative overflow-hidden bg-gradient-to-br from-[#0d1321] via-[#131b2e] to-[#17203a]">
-      <div className="absolute top-10 right-[10%] w-64 h-64 bg-accent/[0.06] rounded-full blur-3xl" />
-      <div className="container mx-auto px-4 relative z-10">
+    <section className="py-20 bg-gradient-to-b from-accent/[0.04] via-background to-accent/[0.06]">
+      <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto">
           <ScrollReveal>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-3 text-dark-section-foreground">
-              Is This For You?
+            <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-3">
+              Sound Like You?
             </h2>
-            <p className="font-body text-center text-dark-section-foreground/60 mb-10 max-w-xl mx-auto">
-              Check every statement that resonates. Be honest — this is for you, not us.
+            <p className="font-body text-center text-muted-foreground mb-10 max-w-xl mx-auto">
+              Check every statement that resonates. Be honest — your coaching business deserves better tools.
             </p>
           </ScrollReveal>
 
@@ -70,7 +69,7 @@ const InteractiveChecklist = () => {
                 className={`w-full flex items-start gap-4 rounded-xl border p-4 text-left transition-all duration-300 ${
                   checked.has(i)
                     ? "border-accent/40 bg-accent/10"
-                    : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]"
+                    : "border-border/40 bg-card hover:border-accent/20 hover:bg-muted/50"
                 }`}
                 whileTap={{ scale: 0.98 }}
                 initial={{ opacity: 0, y: 10 }}
@@ -81,9 +80,9 @@ const InteractiveChecklist = () => {
                 {checked.has(i) ? (
                   <CheckSquare className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
                 ) : (
-                  <Square className="w-5 h-5 text-dark-section-foreground/30 flex-shrink-0 mt-0.5" />
+                  <Square className="w-5 h-5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
                 )}
-                <span className={`font-body ${checked.has(i) ? "text-dark-section-foreground" : "text-dark-section-foreground/70"}`}>
+                <span className={`font-body ${checked.has(i) ? "text-foreground" : "text-muted-foreground"}`}>
                   {item}
                 </span>
               </motion.button>
@@ -99,7 +98,7 @@ const InteractiveChecklist = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
-                className="rounded-2xl border border-accent/20 bg-white/[0.05] backdrop-blur-sm p-6 text-center"
+                className="rounded-2xl border border-accent/20 bg-accent/[0.05] p-6 text-center"
               >
                 <div className="flex items-center justify-center gap-2 mb-3">
                   <span className="text-sm font-bold text-accent">
@@ -110,24 +109,24 @@ const InteractiveChecklist = () => {
                       <div
                         key={i}
                         className={`w-2 h-2 rounded-full transition-all ${
-                          i < checked.size ? "bg-accent" : "bg-white/20"
+                          i < checked.size ? "bg-accent" : "bg-muted"
                         }`}
                       />
                     ))}
                   </div>
                 </div>
-                <p className="font-body text-dark-section-foreground/80 mb-4">
+                <p className="font-body text-muted-foreground mb-4">
                   {cta.message}
                 </p>
-                <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.focuseddriven.com/account/signup" target="_blank" rel="noopener noreferrer">
                   <MotionButton
                     size="lg"
                     {...buttonSpring}
                     className={cta.urgency === "high" ? "btn-premium" : ""}
                     variant={cta.urgency === "high" ? "default" : "outline"}
                   >
-                    <Calendar className="w-5 h-5 mr-2" />
-                    {cta.urgency === "high" ? "Book Your Free Clarity Call Now" : "Schedule a Clarity Call"}
+                    <Target className="w-5 h-5 mr-2" />
+                    {cta.urgency === "high" ? "Start Your Practice Free" : "Explore the Platform"}
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </MotionButton>
                 </a>
