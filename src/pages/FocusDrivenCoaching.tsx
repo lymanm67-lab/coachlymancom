@@ -246,31 +246,31 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* 15 Coaching Models Library — warm light */}
-      <CoachingModelsLibrary />
-
-      {/* Interactive "Is This For You?" Checklist — warm light */}
+      {/* 1. Interactive "Is This For You?" Checklist — warm light (qualify) */}
       <InteractiveChecklist />
 
-      {/* Clarity → Agency → Influence Pillars — light */}
+      {/* 2. Coaching Pillars — dark navy (value prop) */}
       <CoachingPillars />
 
-      {/* From I CAN'T to I WILL Framework — dark navy */}
+      {/* 3. 15 Coaching Models Library — warm light (proof of depth) */}
+      <CoachingModelsLibrary />
+
+      {/* 4. I WILL Framework — dark navy (differentiator) */}
       <IWillFramework />
 
-      {/* Visual Coaching Journey — warm light */}
+      {/* 5. Coaching Journey — warm light (path to success) */}
       <CoachingJourney />
 
-      {/* Coaching Services Breakdown — light */}
-      <CoachingServices />
-
-      {/* Testimonials — dark */}
+      {/* 6. Testimonials — dark (social proof before pricing) */}
       <CoachingTestimonials />
 
-      {/* Clarity Score Quiz — dark navy */}
+      {/* 7. Coaching Services / Pricing — warm light (offer) */}
+      <CoachingServices />
+
+      {/* 8. Coach Readiness Quiz — dark navy (re-engage) */}
       <ClarityScoreQuiz />
 
-      {/* FAQ — warm light */}
+      {/* 9. FAQ — warm light (objection handling before final CTA) */}
       <CoachingFAQ />
 
       {/* Ecosystem Cross-Reference — warm light */}
