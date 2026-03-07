@@ -3,7 +3,7 @@ import { Shield, Calendar, ArrowRight, CheckCircle } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { staggerContainer, fadeUp, textReveal, scaleIn, buttonSpring } from "@/lib/motion";
-import heroImage from "@/assets/compliance-hero.jpg";
+import teamCoaching from "@/assets/team-coaching.jpg";
 
 const MotionButton = motion.create(Button);
 
@@ -16,7 +16,7 @@ const ComplianceHero = () => {
     <section ref={ref} className="relative min-h-[85vh] flex items-center overflow-hidden">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img
-          src={heroImage}
+          src={teamCoaching}
           alt="Team coaching session"
           className="w-full h-full object-cover scale-110"
           style={{ objectPosition: "50% 30%" }}
