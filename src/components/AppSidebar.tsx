@@ -76,7 +76,7 @@ const resourcesNav = [
 /* ── ADMIN: Admin-only tools ── */
 const adminNav = [
   { title: "Admin Panel", url: "/admin", icon: Settings, color: iconColors.admin },
-  { title: "Content Studio", url: "/admin/content", icon: PenLine, color: iconColors.admin },
+  { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
   { title: "Courses", url: "/admin/courses", icon: BookOpen, color: iconColors.admin },
   { title: "Events", url: "/admin/events", icon: Calendar, color: iconColors.admin },
   { title: "SEO Center", url: "/seo-dashboard", icon: BarChart3, color: iconColors.admin },
