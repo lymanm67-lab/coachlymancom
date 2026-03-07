@@ -2,6 +2,7 @@ import { Heart, Target, Shield, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, lineGrow, textReveal } from "@/lib/motion";
 import { Link } from "react-router-dom";
+import ecosystemDiagram from "@/assets/ecosystem-diagram.png";
 
 const pillars = [
   {
@@ -115,26 +116,42 @@ const Ecosystem = () => {
       <div className="absolute bottom-20 left-[40%] w-80 h-80 bg-primary/[0.04] rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
+        {/* Ecosystem Diagram */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="max-w-4xl mx-auto mb-20"
+        >
+          <img
+            src={ecosystemDiagram}
+            alt="The Coach Lyman Leadership Ecosystem — Clarity, Compliance, Calling. Three interconnected pillars: Sacred Greeks for Faith Leaders, Focused Compliance for DODD Agency Leaders, and Focused Coaching with the Clarity Coaching App."
+            className="w-full h-auto rounded-2xl"
+            loading="lazy"
+            width={1920}
+            height={1080}
+          />
+        </motion.div>
+
         {/* Header */}
         <motion.div
           variants={staggerContainer(0.1)}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
-          className="max-w-6xl mx-auto mb-20"
+          className="max-w-6xl mx-auto mb-14"
         >
-          <div className="grid lg:grid-cols-2 gap-8 items-end">
-            <div>
-              <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full" />
-              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight">
-                The Focused Driven{" "}
-                <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
-                  Leadership Ecosystem
-                </span>
-              </motion.h2>
-            </div>
-            <motion.p variants={fadeUp} className="text-lg md:text-xl text-dark-section-foreground/70 font-body leading-relaxed lg:pb-2">
-              Three interconnected pillars serving coaches, DODD agency owners, and faith leaders — one unified philosophy for leaders who refuse to separate who they are from how they operate.
+          <div className="text-center">
+            <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
+            <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl font-bold leading-tight mb-4">
+              Explore Each{" "}
+              <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
+                Pillar
+              </span>
+            </motion.h2>
+            <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed max-w-2xl mx-auto">
+              Three interconnected pillars — one unified philosophy for leaders who refuse to separate who they are from how they operate.
             </motion.p>
           </div>
         </motion.div>

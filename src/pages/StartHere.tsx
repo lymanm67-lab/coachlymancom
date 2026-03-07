@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
+import ecosystemDiagram from "@/assets/ecosystem-diagram.png";
 
 const pathways = [
   {
