@@ -67,50 +67,74 @@ const FocusDrivenCoaching = () => {
       <Breadcrumbs items={[{ label: "Focused Driven Coaching" }]} />
       <EcosystemBanner currentPage="coaching" />
       
-      {/* Hero — editorial with parallax image */}
-      <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden min-h-[70vh] flex items-center">
-        <div className="absolute inset-0">
-          <img src={heroCoach} alt="" className="w-full h-full object-cover object-[center_25%]" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-[#141b2d] opacity-90" />
-        </div>
+      {/* Hero — split layout */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0d1321] via-[#131b2e] to-[#17203a]">
+        {/* Subtle background accents */}
+        <div className="absolute top-20 right-[20%] w-96 h-96 bg-accent/[0.06] rounded-full blur-3xl" />
+        <div className="absolute bottom-10 left-[10%] w-72 h-72 bg-secondary/[0.05] rounded-full blur-3xl" />
+
         <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            variants={staggerContainer(0.1)}
-            initial="hidden"
-            animate="visible"
-            className="max-w-4xl mx-auto text-center"
-          >
-            <motion.div variants={scaleIn} className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
-              <Target className="w-8 h-8 text-accent-foreground" />
-            </motion.div>
-            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-dark-section-foreground">
-              Focused Driven Coaching
-            </motion.h1>
-            <motion.p variants={fadeUp} className="text-xl md:text-2xl text-accent font-medium mb-4 font-heading">
-              Personal Clarity and Leadership Alignment
-            </motion.p>
-            <motion.p variants={fadeUp} className="font-body text-lg text-dark-section-foreground/70 max-w-2xl mx-auto mb-8">
-              Take control of your life with personalized coaching designed to sharpen your focus, 
-              boost productivity, and create sustainable habits that lead to real transformation.
-            </motion.p>
-            <motion.div variants={staggerContainer(0.08)} className="flex flex-col sm:flex-row gap-4 justify-center">
-              <motion.div variants={fadeUp}>
-                <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-                  <MotionButton size="lg" {...buttonSpring} className="btn-premium w-full">
-                    <Calendar className="w-5 h-5 mr-2" />
-                    Schedule Your Clarity Call
-                  </MotionButton>
-                </a>
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center min-h-[75vh] py-16 lg:py-8">
+            {/* Text content */}
+            <motion.div
+              variants={staggerContainer(0.1)}
+              initial="hidden"
+              animate="visible"
+              className="order-2 lg:order-1 text-center lg:text-left"
+            >
+              <motion.div variants={scaleIn} className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto lg:mx-0 mb-6">
+                <Target className="w-7 h-7 text-accent-foreground" />
               </motion.div>
-              <motion.div variants={fadeUp}>
-                <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-                  <MotionButton size="lg" variant="outline" {...buttonSpring} className="w-full border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10">
-                    Clarity App
-                  </MotionButton>
-                </a>
+              <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-5 text-dark-section-foreground leading-tight">
+                Focused Driven{" "}
+                <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Coaching</span>
+              </motion.h1>
+              <motion.p variants={fadeUp} className="text-xl md:text-2xl text-accent font-medium mb-4 font-heading">
+                Personal Clarity and Leadership Alignment
+              </motion.p>
+              <motion.p variants={fadeUp} className="font-body text-lg text-dark-section-foreground/70 max-w-xl mx-auto lg:mx-0 mb-8">
+                Take control of your life with personalized coaching designed to sharpen your focus, 
+                boost productivity, and create sustainable habits that lead to real transformation.
+              </motion.p>
+              <motion.div variants={staggerContainer(0.08)} className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <motion.div variants={fadeUp}>
+                  <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                    <MotionButton size="lg" {...buttonSpring} className="btn-premium w-full">
+                      <Calendar className="w-5 h-5 mr-2" />
+                      Schedule Your Clarity Call
+                    </MotionButton>
+                  </a>
+                </motion.div>
+                <motion.div variants={fadeUp}>
+                  <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+                    <MotionButton size="lg" variant="outline" {...buttonSpring} className="w-full border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10">
+                      Clarity App
+                    </MotionButton>
+                  </a>
+                </motion.div>
               </motion.div>
             </motion.div>
-          </motion.div>
+
+            {/* Image */}
+            <motion.div
+              initial={{ opacity: 0, x: 40, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
+              className="order-1 lg:order-2 flex justify-center"
+            >
+              <div className="relative">
+                <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-accent/20 to-secondary/20 blur-2xl" />
+                <img
+                  src={heroCoach}
+                  alt="Dr. Lyman A. Montgomery"
+                  className="relative rounded-2xl border-2 border-white/10 shadow-2xl w-full max-w-md lg:max-w-lg object-cover object-top aspect-[3/4]"
+                  fetchPriority="high"
+                  width={600}
+                  height={800}
+                />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
