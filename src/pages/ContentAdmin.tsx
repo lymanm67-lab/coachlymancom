@@ -837,6 +837,9 @@ const ContentAdmin = () => {
                 </TabsTrigger>
                 <TabsTrigger value="scanner">Scanner</TabsTrigger>
                 <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
+                <TabsTrigger value="syndication-queue">
+                  <Share2 className="w-4 h-4 mr-1" /> Syndicate ({unsyndicated.length})
+                </TabsTrigger>
                 <TabsTrigger value="activity">Activity</TabsTrigger>
               </TabsList>
 
