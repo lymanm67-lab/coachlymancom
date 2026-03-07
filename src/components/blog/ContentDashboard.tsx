@@ -181,9 +181,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">Top: {stats.topCategory}</p>
               </CardContent>
             </Card>
-            <Card className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
+            <Card className="bg-gradient-to-br from-accent/10 to-primary/5 border-accent/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-amber-600 text-xs mb-1">
+                <div className="flex items-center gap-2 text-accent text-xs mb-1">
                   <Zap className="w-3.5 h-3.5" />
                   Avg Virality
                 </div>
@@ -191,9 +191,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">{stats.topViral.length} scored</p>
               </CardContent>
             </Card>
-            <Card className="bg-gradient-to-br from-violet-500/10 to-violet-500/5 border-violet-500/20">
+            <Card className="bg-gradient-to-br from-secondary/10 to-accent/5 border-secondary/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-violet-600 text-xs mb-1">
+                <div className="flex items-center gap-2 text-secondary text-xs mb-1">
                   <Share2 className="w-3.5 h-3.5" />
                   Syndicated
                 </div>
@@ -204,6 +204,56 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
               </CardContent>
             </Card>
           </div>
+
+          {/* Backlink Percentage Cards */}
+          {backlinkStats && (
+            <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
+              <Card className="bg-gradient-to-br from-primary/10 to-secondary/5 border-primary/20">
+                <CardContent className="pt-4 pb-3 px-4">
+                  <div className="flex items-center gap-2 text-primary text-xs mb-1">
+                    <Link2 className="w-3.5 h-3.5" />
+                    Backlinks Submitted
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <p className="text-2xl font-bold">
+                      {backlinkStats.total_targets ? Math.round((backlinkStats.total_submissions / backlinkStats.total_targets) * 100) : 0}%
+                    </p>
+                    <span className="text-xs text-muted-foreground">
+                      {backlinkStats.total_submissions || 0} / {backlinkStats.total_targets || 0} targets
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden mt-2">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all"
+                      style={{ width: `${backlinkStats.total_targets ? Math.min(100, (backlinkStats.total_submissions / backlinkStats.total_targets) * 100) : 0}%` }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="bg-gradient-to-br from-accent/10 to-primary/5 border-accent/20">
+                <CardContent className="pt-4 pb-3 px-4">
+                  <div className="flex items-center gap-2 text-accent text-xs mb-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Backlinks Verified Live
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <p className="text-2xl font-bold">
+                      {backlinkStats.total_submissions ? Math.round((backlinkStats.verified_count / backlinkStats.total_submissions) * 100) : 0}%
+                    </p>
+                    <span className="text-xs text-muted-foreground">
+                      {backlinkStats.verified_count || 0} / {backlinkStats.total_submissions || 0} submitted
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden mt-2">
+                    <div
+                      className="h-full bg-accent rounded-full transition-all"
+                      style={{ width: `${backlinkStats.total_submissions ? Math.min(100, (backlinkStats.verified_count / backlinkStats.total_submissions) * 100) : 0}%` }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           {/* Charts Row */}
           <div className="grid md:grid-cols-3 gap-4">
