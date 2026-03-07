@@ -27,6 +27,7 @@ const ContentAdmin = () => {
   });
   const batchAbortRef = useRef(false);
   const [regeneratingPostId, setRegeneratingPostId] = useState<string | null>(null);
+  const [postingToMastodon, setPostingToMastodon] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState("https://www.coachlyman.com");
   const [contentPlans, setContentPlans] = useState<any[]>([]);
   const [analyzingSite, setAnalyzingSite] = useState(false);
