@@ -125,8 +125,8 @@ const SacredGreeksFeatures = () => (
                 </div>
 
                 {/* Content */}
-                <h3 className="font-heading text-lg font-bold mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground font-body text-sm leading-relaxed">{feature.description}</p>
+                <h3 className="font-heading text-lg font-bold mb-2 text-dark-section-foreground">{feature.title}</h3>
+                <p className="text-dark-section-foreground/60 font-body text-sm leading-relaxed">{feature.description}</p>
               </motion.div>
             );
           })}
