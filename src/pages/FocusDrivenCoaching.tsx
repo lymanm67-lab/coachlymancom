@@ -21,6 +21,7 @@ import ClarityScoreQuiz from "@/components/coaching/ClarityScoreQuiz";
 import CoachingJourney from "@/components/coaching/CoachingJourney";
 import InteractiveChecklist from "@/components/coaching/InteractiveChecklist";
 import CoachingFAQ from "@/components/coaching/CoachingFAQ";
+import ScrollProgressBar from "@/components/coaching/ScrollProgressBar";
 
 const MotionButton = motion.create(Button);
 
