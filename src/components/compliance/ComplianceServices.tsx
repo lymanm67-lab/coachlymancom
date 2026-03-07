@@ -11,7 +11,8 @@ const ComplianceServices = () => (
   <section className="py-20 bg-gradient-to-b from-muted/30 via-accent/5 to-muted/30">
     <div className="container mx-auto px-4">
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">How We Help</h2>
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">Your Transformation</h2>
+        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">We don't sell services — we deliver transformation. From reactive compliance to a <strong className="text-foreground">Rhythmic Lifestyle</strong> of proactive, sustainable operations.</p>
         <div className="grid md:grid-cols-3 gap-6">
           {services.map((service, index) => {
             const Icon = service.icon;
