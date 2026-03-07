@@ -732,7 +732,7 @@ const Invoices = () => {
                             {inv.due_date && ` · Due ${new Date(inv.due_date * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
                           </p>
                         </div>
-                        <div className="flex items-center gap-3 flex-shrink-0">
+                        <div className="flex items-center gap-2 flex-shrink-0">
                           <span className="text-lg font-bold">
                             ${(Math.max(inv.amount_due, inv.amount_paid) / 100).toFixed(2)}
                           </span>
@@ -742,6 +742,26 @@ const Invoices = () => {
                               View
                             </Button>
                           )}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="icon" variant="ghost" className="h-8 w-8">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEditInvoice(inv)}>
+                                <Pencil className="w-4 h-4 mr-2" /> Edit & Resend
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDownloadInvoice(inv)}>
+                                <Download className="w-4 h-4 mr-2" /> Save PDF
+                              </DropdownMenuItem>
+                              {(inv.status === "open" || inv.status === "draft") && (
+                                <DropdownMenuItem className="text-destructive" onClick={() => handleVoidInvoice(inv.id)}>
+                                  <Trash2 className="w-4 h-4 mr-2" /> Void Invoice
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </div>
                     </CardContent>
