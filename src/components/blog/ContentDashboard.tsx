@@ -21,6 +21,17 @@ const NICHE_COLORS: Record<string, string> = {
 };
 
 const ContentDashboard = ({ posts }: ContentDashboardProps) => {
+  const { data: backlinkStats } = useQuery({
+    queryKey: ["backlink-stats-dashboard"],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("backlink-engine", {
+        body: { action: "get_stats" },
+      });
+      if (error) return null;
+      return data;
+    },
+  });
+
   const published = useMemo(() => posts.filter((p) => p.status === "published"), [posts]);
 
   const stats = useMemo(() => {
