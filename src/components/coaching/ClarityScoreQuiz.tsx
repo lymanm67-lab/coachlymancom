@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ArrowLeft, Sparkles, RotateCcw } from "lucide-react";
-import { fadeUp, buttonSpring } from "@/lib/motion";
+import { Input } from "@/components/ui/input";
+import { ArrowRight, ArrowLeft, Sparkles, RotateCcw, Loader2 } from "lucide-react";
+import { buttonSpring } from "@/lib/motion";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const MotionButton = motion.create(Button);
 
@@ -96,10 +99,15 @@ const ClarityScoreQuiz = () => {
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [showLeadCapture, setShowLeadCapture] = useState(false);
+  const [showResult, setShowResult] = useState(false);
+  const [leadName, setLeadName] = useState("");
+  const [leadEmail, setLeadEmail] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const totalScore = answers.reduce((a, b) => a + b, 0);
-  const isComplete = answers.length === questions.length;
-  const result = isComplete ? getResult(totalScore) : null;
+  const quizDone = answers.length === questions.length;
+  const result = quizDone ? getResult(totalScore) : null;
   const progress = ((currentQ) / questions.length) * 100;
 
   const handleSelect = (score: number, index: number) => {
@@ -111,6 +119,9 @@ const ClarityScoreQuiz = () => {
       setSelectedOption(null);
       if (currentQ < questions.length - 1) {
         setCurrentQ(currentQ + 1);
+      } else {
+        // Last question answered — show lead capture
+        setTimeout(() => setShowLeadCapture(true), 300);
       }
     }, 400);
   };
@@ -122,11 +133,48 @@ const ClarityScoreQuiz = () => {
     }
   };
 
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const finalScore = answers.reduce((a, b) => a + b, 0);
+      const tier = getResult(finalScore).title;
+      const { error } = await supabase.from("email_subscribers").insert({
+        email: leadEmail.trim(),
+        name: leadName.trim() || null,
+        source: `clarity-quiz:${tier}:${finalScore}`,
+      });
+      if (error) {
+        if (error.code === "23505") {
+          // duplicate — still show results
+        } else {
+          throw error;
+        }
+      }
+      toast.success("Your results are ready!");
+    } catch {
+      toast.error("Something went wrong. Showing your results anyway.");
+    } finally {
+      setSaving(false);
+      setShowLeadCapture(false);
+      setShowResult(true);
+    }
+  };
+
+  const handleSkip = () => {
+    setShowLeadCapture(false);
+    setShowResult(true);
+  };
+
   const handleReset = () => {
     setStarted(false);
     setCurrentQ(0);
     setAnswers([]);
     setSelectedOption(null);
+    setShowLeadCapture(false);
+    setShowResult(false);
+    setLeadName("");
+    setLeadEmail("");
   };
 
   return (
@@ -168,7 +216,69 @@ const ClarityScoreQuiz = () => {
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </MotionButton>
               </motion.div>
-            ) : isComplete && result ? (
+
+            ) : showLeadCapture && !showResult ? (
+              <motion.div
+                key="lead-capture"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="text-center"
+              >
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-secondary flex items-center justify-center mx-auto mb-6">
+                  <Sparkles className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground mb-2">
+                  Your Results Are Ready!
+                </h3>
+                <p className="font-body text-dark-section-foreground/60 mb-8 max-w-md mx-auto">
+                  Enter your name and email to unlock your personalized Clarity Score and coaching recommendation.
+                </p>
+                <form onSubmit={handleLeadSubmit} className="space-y-4 max-w-sm mx-auto">
+                  <Input
+                    placeholder="Your name"
+                    value={leadName}
+                    onChange={(e) => setLeadName(e.target.value)}
+                    className="bg-white/[0.06] border-white/10 text-dark-section-foreground placeholder:text-dark-section-foreground/40 focus:border-accent"
+                  />
+                  <Input
+                    type="email"
+                    required
+                    placeholder="Your email address"
+                    value={leadEmail}
+                    onChange={(e) => setLeadEmail(e.target.value)}
+                    className="bg-white/[0.06] border-white/10 text-dark-section-foreground placeholder:text-dark-section-foreground/40 focus:border-accent"
+                  />
+                  <MotionButton
+                    type="submit"
+                    size="lg"
+                    disabled={saving}
+                    {...buttonSpring}
+                    className="btn-premium w-full"
+                  >
+                    {saving ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Saving…
+                      </>
+                    ) : (
+                      <>
+                        See My Results
+                        <ArrowRight className="w-5 h-5 ml-2" />
+                      </>
+                    )}
+                  </MotionButton>
+                  <button
+                    type="button"
+                    onClick={handleSkip}
+                    className="text-sm text-dark-section-foreground/40 hover:text-dark-section-foreground/60 transition-colors"
+                  >
+                    Skip — show my results
+                  </button>
+                </form>
+              </motion.div>
+
+            ) : showResult && result ? (
               <motion.div
                 key="result"
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -215,6 +325,7 @@ const ClarityScoreQuiz = () => {
                   </MotionButton>
                 </div>
               </motion.div>
+
             ) : (
               <motion.div
                 key={`q-${currentQ}`}
