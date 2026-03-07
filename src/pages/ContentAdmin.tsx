@@ -488,11 +488,13 @@ const ContentAdmin = () => {
       {!postsLoading && <ContentDashboard posts={posts} />}
 
       {/* SEO Content Engine - Site Analysis */}
-      <section className="py-6 border-b border-border bg-muted/30">
+      <section className="py-6 border-b border-border bg-gradient-to-r from-accent/5 via-background to-secondary/5">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <div className="flex items-center gap-2 mb-3">
-              <Globe className="w-5 h-5 text-accent" />
+              <div className="p-1.5 rounded-lg bg-accent/10">
+                <Globe className="w-5 h-5 text-accent" />
+              </div>
               <h2 className="text-lg font-semibold">SEO Content Engine</h2>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -524,7 +526,7 @@ const ContentAdmin = () => {
       </section>
 
       {/* Action Buttons */}
-      <section className="py-6 border-b border-border">
+      <section className="py-6 border-b border-border bg-gradient-to-br from-muted/30 to-primary/5">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <div className="flex flex-wrap gap-3 mb-3">
