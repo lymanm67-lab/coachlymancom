@@ -1,8 +1,12 @@
-import { motion } from "framer-motion";
+import { useState, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow } from "@/lib/motion";
 import ScrollReveal from "@/components/ScrollReveal";
-import { XCircle, CheckCircle2 } from "lucide-react";
+import { XCircle, CheckCircle2, ChevronDown, Volume2, VolumeX, Play, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
+/* ── Data ── */
 const iCantTraits = [
   { keyword: "Inaction", quote: "I will wait and see" },
   { keyword: "Cost", quote: "It costs too much" },
@@ -19,97 +23,449 @@ const iWillTraits = [
   { keyword: "Leverage", quote: "I use my strengths wisely" },
 ];
 
-const IWillFramework = () => (
-  <section className="py-24 relative overflow-hidden bg-gradient-to-br from-background via-muted/30 to-background" aria-label="From I CAN'T to I WILL Framework">
-    {/* Background accents */}
-    <div className="absolute top-10 left-[5%] w-80 h-80 bg-destructive/[0.06] rounded-full blur-3xl" />
-    <div className="absolute bottom-10 right-[5%] w-80 h-80 bg-accent/[0.08] rounded-full blur-3xl" />
+const iCantText =
+  "In the I CAN'T cycle, you hesitate through inaction and tell yourself, I will wait and see. You focus on cost and loss. You look to others for authority and permission. You insist you do not need support. You struggle with trust, telling yourself you cannot change.";
 
-    <div className="container mx-auto px-4 relative z-10">
-      {/* Header */}
-      <motion.div
-        variants={staggerContainer(0.1)}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-80px" }}
-        className="max-w-4xl mx-auto text-center mb-16"
-      >
-        <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
-        <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-foreground">
-          From{" "}
-          <span className="text-destructive">&quot;I CAN&apos;T&quot;</span>
-          {" "}to{" "}
-          <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">&quot;I WILL&quot;</span>
-        </motion.h2>
-        <motion.p variants={fadeUp} className="font-heading text-lg md:text-xl text-accent font-medium mb-3">
-          Focus creates freedom. Alignment sustains it.
-        </motion.p>
-        <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto">
-          A transformative framework that bridges the worlds of faith, people, and performance to help leaders move from excuses to empowered action.
-        </motion.p>
-      </motion.div>
+const iWillText =
+  "In the I WILL framework, you start with intention and say, I choose my direction. You embrace worthiness and believe you are allowed to grow. You walk in integrity. You stay in a learning posture. You practice leverage, using your strengths wisely.";
 
-      {/* Side-by-side comparison */}
-      <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 lg:gap-8">
-        {/* I CAN'T Cycle */}
-        <ScrollReveal>
-          <div className="rounded-2xl border-2 border-destructive/30 bg-[hsl(225,35%,12%)] p-6 lg:p-8 h-full">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-8 h-8 rounded-full bg-destructive/15 flex items-center justify-center">
-                <XCircle className="w-5 h-5 text-destructive" />
-              </div>
-              <h3 className="font-heading text-xl md:text-2xl font-bold text-white">The I CAN&apos;T Cycle</h3>
+const fullWalkthroughText =
+  "Welcome to the From I CAN'T to I WILL framework by Coach Lyman Montgomery. This transformative framework bridges the worlds of faith, people, and performance to help leaders move from excuses to empowered action. " +
+  iCantText + " Now let's shift to the I WILL framework. " + iWillText +
+  " The choice is yours. Will you stay in the cycle, or step into the framework?";
+
+/* ── Scenarios ── */
+const scenarios = [
+  {
+    title: "Agency owner facing an audit",
+    situation: "Your DODD agency just received notice of a compliance audit in 30 days. Your documentation is incomplete.",
+    iCant: "I'll wait and see what they find. Maybe it won't be that bad. I can't afford a consultant right now.",
+    iWill: "I choose my direction — I'll start a gap analysis today. I deserve to run a compliant agency. I'll leverage my team and seek expert support immediately.",
+  },
+  {
+    title: "Pastor leading a Greek Life ministry",
+    situation: "You've been asked to lead a campus ministry for Greek-letter organizations, but you're unsure how to bridge faith and fraternity culture.",
+    iCant: "I need permission from the denomination first. I don't really need to understand Greek culture. I can't change their traditions.",
+    iWill: "I'll start with intention and learn the history. I'm worthy of leading this conversation. I'll stay in a learning posture and leverage biblical principles that connect.",
+  },
+  {
+    title: "Coach launching a new practice",
+    situation: "You've completed your certification but feel paralyzed about getting your first paying clients.",
+    iCant: "Marketing costs too much. I need more credentials first. I'll wait until I feel ready.",
+    iWill: "I choose to start now with what I have. I deserve to serve others. I'll maintain integrity in my pricing and leverage the frameworks I've learned.",
+  },
+];
+
+/* ── TTS Hook ── */
+const useTTS = () => {
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stop = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setPlayingId(null);
+  }, []);
+
+  const play = useCallback(async (id: string, text: string) => {
+    stop();
+    setPlayingId(id);
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Please sign in to use audio narration");
+        setPlayingId(null);
+        return;
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ text, voiceId: "JBFqnCBsd6RMkjVDRZzb" }),
+        }
+      );
+
+      if (!response.ok) throw new Error("TTS request failed");
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      audio.onended = () => setPlayingId(null);
+      await audio.play();
+    } catch {
+      toast.error("Audio narration unavailable. Please try again later.");
+      setPlayingId(null);
+    }
+  }, [stop]);
+
+  return { play, stop, playingId };
+};
+
+/* ── TTSButton ── */
+const TTSButton = ({ id, text, playingId, onPlay, onStop, label = "Listen", size = "sm" }: {
+  id: string; text: string; playingId: string | null;
+  onPlay: (id: string, text: string) => void;
+  onStop: () => void;
+  label?: string; size?: "sm" | "md";
+}) => {
+  const isPlaying = playingId === id;
+  const isLoading = playingId === id + "-loading";
+
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        isPlaying ? onStop() : onPlay(id, text);
+      }}
+      className={`
+        inline-flex items-center gap-1.5 rounded-full font-body font-medium
+        transition-all duration-300
+        ${size === "md" ? "px-5 py-2.5 text-sm" : "px-3 py-1.5 text-xs"}
+        ${isPlaying
+          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
+          : "bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
+        }
+      `}
+    >
+      {isLoading ? (
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+      ) : isPlaying ? (
+        <VolumeX className="w-3.5 h-3.5" />
+      ) : (
+        <Volume2 className="w-3.5 h-3.5" />
+      )}
+      {isPlaying ? "Stop" : label}
+    </button>
+  );
+};
+
+/* ── FrameworkCard ── */
+const FrameworkCard = ({ type, traits, description, tts }: {
+  type: "cant" | "will";
+  traits: typeof iCantTraits;
+  description: string;
+  tts: ReturnType<typeof useTTS>;
+}) => {
+  const [expanded, setExpanded] = useState(false);
+  const isCant = type === "cant";
+  const color = isCant ? "destructive" : "accent";
+  const Icon = isCant ? XCircle : CheckCircle2;
+  const title = isCant ? "The I CAN'T Cycle" : "The I WILL Framework";
+  const ttsId = isCant ? "cant-card" : "will-card";
+
+  return (
+    <motion.div
+      layout
+      className={`rounded-2xl border-2 bg-[hsl(225,35%,12%)] overflow-hidden cursor-pointer transition-all duration-500
+        ${isCant ? "border-destructive/30 hover:border-destructive/50" : "border-accent/30 hover:border-accent/50"}
+      `}
+      onClick={() => setExpanded(!expanded)}
+      whileHover={{ scale: 1.01 }}
+      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+    >
+      {/* Header — always visible */}
+      <div className="p-6 lg:p-8">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className={`w-10 h-10 rounded-full bg-${color}/15 flex items-center justify-center`}>
+              <Icon className={`w-5 h-5 text-${color}`} />
             </div>
-            <p className="font-body text-white/60 text-sm mb-6 leading-relaxed">
-              &quot;In the I CAN&apos;T cycle, you hesitate through <strong className="text-white">inaction</strong> and tell yourself, I will wait and see. You focus on <strong className="text-white">cost</strong> and loss. You look to others for <strong className="text-white">authority</strong> and permission. You insist you do not <strong className="text-white">need</strong> support. You struggle with <strong className="text-white">trust</strong>, telling yourself you cannot change.&quot;
-            </p>
-            <div className="space-y-3">
-              {iCantTraits.map((trait) => (
-                <div key={trait.keyword} className="flex items-center gap-3 rounded-xl bg-destructive/10 border border-destructive/20 px-4 py-3">
-                  <span className="font-heading font-bold text-destructive text-sm">{trait.keyword}:</span>
-                  <span className="font-body text-white/70 text-sm">&quot;{trait.quote}&quot;</span>
-                </div>
-              ))}
-            </div>
+            <h3 className="font-heading text-xl md:text-2xl font-bold text-white">{title}</h3>
           </div>
-        </ScrollReveal>
-
-        {/* I WILL Framework */}
-        <ScrollReveal delay={0.15}>
-          <div className="rounded-2xl border-2 border-accent/30 bg-[hsl(225,35%,12%)] p-6 lg:p-8 h-full">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-8 h-8 rounded-full bg-accent/15 flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5 text-accent" />
-              </div>
-              <h3 className="font-heading text-xl md:text-2xl font-bold text-white">The I WILL Framework</h3>
-            </div>
-            <p className="font-body text-white/60 text-sm mb-6 leading-relaxed">
-              &quot;In the I WILL framework, you start with <strong className="text-white">intention</strong> and say, I choose my direction. You embrace <strong className="text-white">worthiness</strong> and believe you are allowed to grow. You walk in <strong className="text-white">integrity</strong>. You stay in a <strong className="text-white">learning</strong> posture. You practice <strong className="text-white">leverage</strong>, using your strengths wisely.&quot;
-            </p>
-            <div className="space-y-3">
-              {iWillTraits.map((trait) => (
-                <div key={trait.keyword} className="flex items-center gap-3 rounded-xl bg-accent/10 border border-accent/20 px-4 py-3">
-                  <span className="font-heading font-bold text-accent text-sm">{trait.keyword}:</span>
-                  <span className="font-body text-white/70 text-sm">&quot;{trait.quote}&quot;</span>
-                </div>
-              ))}
-            </div>
+          <div className="flex items-center gap-2">
+            <TTSButton id={ttsId} text={description} playingId={tts.playingId} onPlay={tts.play} onStop={tts.stop} />
+            <motion.div
+              animate={{ rotate: expanded ? 180 : 0 }}
+              transition={{ duration: 0.3 }}
+              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
+            >
+              <ChevronDown className="w-4 h-4 text-white/60" />
+            </motion.div>
           </div>
-        </ScrollReveal>
+        </div>
+
+        <p className="font-body text-white/50 text-sm leading-relaxed line-clamp-2">
+          {description}
+        </p>
       </div>
 
-      {/* Attribution */}
-      <motion.p
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.4 }}
-        className="text-center text-xs text-muted-foreground/60 mt-8"
-      >
-        Focused Driven Lifestyle® Framework • © Focused Driven Lifestyle Coaching, LLC
-      </motion.p>
-    </div>
-  </section>
-);
+      {/* Expandable content */}
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="px-6 lg:px-8 pb-6 lg:pb-8 space-y-3">
+              <div className={`h-px w-full bg-gradient-to-r from-transparent via-${color}/30 to-transparent mb-4`} />
+              {traits.map((trait, i) => (
+                <motion.div
+                  key={trait.keyword}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.08 }}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 border
+                    ${isCant
+                      ? "bg-destructive/10 border-destructive/20"
+                      : "bg-accent/10 border-accent/20"
+                    }
+                  `}
+                >
+                  <span className={`font-heading font-bold text-${color} text-sm`}>{trait.keyword}:</span>
+                  <span className="font-body text-white/70 text-sm">&quot;{trait.quote}&quot;</span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+};
+
+/* ── ScenarioQuiz ── */
+const ScenarioQuiz = ({ tts }: { tts: ReturnType<typeof useTTS> }) => {
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [selectedResponse, setSelectedResponse] = useState<"cant" | "will" | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const scenario = scenarios[currentIdx];
+
+  const handleSelect = (choice: "cant" | "will") => {
+    setSelectedResponse(choice);
+    setShowResult(true);
+  };
+
+  const handleNext = () => {
+    setSelectedResponse(null);
+    setShowResult(false);
+    setCurrentIdx((prev) => (prev + 1) % scenarios.length);
+  };
+
+  return (
+    <ScrollReveal>
+      <div className="max-w-4xl mx-auto mt-16">
+        <div className="text-center mb-8">
+          <p className="text-xs uppercase tracking-[0.25em] text-primary font-body font-bold mb-2">
+            Interactive Scenario
+          </p>
+          <h3 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-2">
+            What Would <span className="text-primary">You</span> Do?
+          </h3>
+          <p className="text-sm text-muted-foreground font-body">
+            Read the scenario, then choose your response.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border-2 border-primary/20 bg-[hsl(225,35%,12%)] overflow-hidden">
+          {/* Scenario header */}
+          <div className="p-6 lg:p-8 border-b border-white/10">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-body font-bold text-primary uppercase tracking-widest">
+                Scenario {currentIdx + 1} of {scenarios.length}
+              </span>
+              <TTSButton
+                id={`scenario-${currentIdx}`}
+                text={`${scenario.title}. ${scenario.situation}`}
+                playingId={tts.playingId}
+                onPlay={tts.play}
+                onStop={tts.stop}
+              />
+            </div>
+            <h4 className="font-heading text-lg font-bold text-white mb-2">{scenario.title}</h4>
+            <p className="font-body text-white/60 text-sm leading-relaxed">{scenario.situation}</p>
+          </div>
+
+          {/* Response options */}
+          <div className="p-6 lg:p-8 grid md:grid-cols-2 gap-4">
+            {/* I CAN'T response */}
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => handleSelect("cant")}
+              disabled={showResult}
+              className={`text-left rounded-xl p-5 border-2 transition-all duration-300
+                ${showResult && selectedResponse === "cant"
+                  ? "border-destructive bg-destructive/15"
+                  : showResult
+                    ? "border-white/10 bg-white/5 opacity-50"
+                    : "border-white/10 bg-white/5 hover:border-destructive/40 hover:bg-destructive/10"
+                }
+              `}
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <XCircle className="w-4 h-4 text-destructive" />
+                <span className="font-heading font-bold text-destructive text-sm">I CAN&apos;T Response</span>
+              </div>
+              <p className="font-body text-white/70 text-sm leading-relaxed">&quot;{scenario.iCant}&quot;</p>
+            </motion.button>
+
+            {/* I WILL response */}
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => handleSelect("will")}
+              disabled={showResult}
+              className={`text-left rounded-xl p-5 border-2 transition-all duration-300
+                ${showResult && selectedResponse === "will"
+                  ? "border-accent bg-accent/15"
+                  : showResult
+                    ? "border-white/10 bg-white/5 opacity-50"
+                    : "border-white/10 bg-white/5 hover:border-accent/40 hover:bg-accent/10"
+                }
+              `}
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <CheckCircle2 className="w-4 h-4 text-accent" />
+                <span className="font-heading font-bold text-accent text-sm">I WILL Response</span>
+              </div>
+              <p className="font-body text-white/70 text-sm leading-relaxed">&quot;{scenario.iWill}&quot;</p>
+            </motion.button>
+          </div>
+
+          {/* Result feedback */}
+          <AnimatePresence>
+            {showResult && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.4 }}
+                className="overflow-hidden"
+              >
+                <div className="px-6 lg:px-8 pb-6 lg:pb-8">
+                  <div className={`rounded-xl p-5 ${selectedResponse === "will" ? "bg-accent/10 border border-accent/20" : "bg-primary/10 border border-primary/20"}`}>
+                    <p className="font-body text-white/80 text-sm leading-relaxed mb-4">
+                      {selectedResponse === "will"
+                        ? "✨ Great choice! You're thinking like an I WILL leader. This response shows intention, worthiness, and leverage — the pillars of the I WILL framework."
+                        : "🔄 That's the I CAN'T cycle at work. Notice the inaction, cost focus, and lack of trust. Now imagine reframing with the I WILL framework — choose intention over hesitation."}
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <TTSButton
+                        id={`result-${currentIdx}`}
+                        text={selectedResponse === "will"
+                          ? "Great choice! You're thinking like an I WILL leader."
+                          : "That's the I CAN'T cycle at work. Notice the inaction, cost focus, and lack of trust. Now imagine reframing with the I WILL framework."}
+                        playingId={tts.playingId}
+                        onPlay={tts.play}
+                        onStop={tts.stop}
+                        label="Hear feedback"
+                      />
+                      <button
+                        onClick={handleNext}
+                        className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-body font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                      >
+                        Next Scenario →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </ScrollReveal>
+  );
+};
+
+/* ── Main Component ── */
+const IWillFramework = () => {
+  const tts = useTTS();
+
+  return (
+    <section className="py-24 relative overflow-hidden bg-gradient-to-br from-background via-muted/30 to-background" aria-label="From I CAN'T to I WILL Framework">
+      {/* Background accents */}
+      <div className="absolute top-10 left-[5%] w-80 h-80 bg-destructive/[0.06] rounded-full blur-3xl" />
+      <div className="absolute bottom-10 right-[5%] w-80 h-80 bg-accent/[0.08] rounded-full blur-3xl" />
+
+      <div className="container mx-auto px-4 relative z-10">
+        {/* Header */}
+        <motion.div
+          variants={staggerContainer(0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          className="max-w-4xl mx-auto text-center mb-16"
+        >
+          <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
+          <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-foreground">
+            From{" "}
+            <span className="text-destructive">&quot;I CAN&apos;T&quot;</span>
+            {" "}to{" "}
+            <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">&quot;I WILL&quot;</span>
+          </motion.h2>
+          <motion.p variants={fadeUp} className="font-heading text-lg md:text-xl text-accent font-medium mb-3">
+            Focus creates freedom. Alignment sustains it.
+          </motion.p>
+          <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto mb-6">
+            A transformative framework that bridges the worlds of faith, people, and performance to help leaders move from excuses to empowered action.
+          </motion.p>
+
+          {/* Full walkthrough TTS button */}
+          <motion.div variants={fadeUp}>
+            <button
+              onClick={() =>
+                tts.playingId === "full-walkthrough"
+                  ? tts.stop()
+                  : tts.play("full-walkthrough", fullWalkthroughText)
+              }
+              className={`
+                inline-flex items-center gap-2 rounded-full px-6 py-3 font-body font-bold text-sm
+                transition-all duration-300 shadow-lg
+                ${tts.playingId === "full-walkthrough"
+                  ? "bg-primary text-primary-foreground shadow-primary/25"
+                  : "bg-[hsl(225,35%,12%)] text-white border border-white/15 hover:border-primary/40 hover:shadow-primary/15"
+                }
+              `}
+            >
+              {tts.playingId === "full-walkthrough" ? (
+                <><VolumeX className="w-4 h-4" /> Stop Walkthrough</>
+              ) : (
+                <><Play className="w-4 h-4" /> Play Full Walkthrough</>
+              )}
+            </button>
+          </motion.div>
+        </motion.div>
+
+        {/* Expandable cards */}
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 lg:gap-8">
+          <ScrollReveal>
+            <FrameworkCard type="cant" traits={iCantTraits} description={iCantText} tts={tts} />
+          </ScrollReveal>
+          <ScrollReveal delay={0.15}>
+            <FrameworkCard type="will" traits={iWillTraits} description={iWillText} tts={tts} />
+          </ScrollReveal>
+        </div>
+
+        {/* Interactive Scenario Quiz */}
+        <ScenarioQuiz tts={tts} />
+
+        {/* Attribution */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.4 }}
+          className="text-center text-xs text-muted-foreground/60 mt-8"
+        >
+          Focused Driven Lifestyle® Framework • © Focused Driven Lifestyle Coaching, LLC
+        </motion.p>
+      </div>
+    </section>
+  );
+};
 
 export default IWillFramework;
