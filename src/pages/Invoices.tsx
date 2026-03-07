@@ -375,11 +375,16 @@ const Invoices = () => {
     }
   };
 
-  const handleVoidInvoice = async (invoiceId: string) => {
+  const handleVoidInvoice = async (inv: Invoice) => {
+    if (inv.status !== "open") {
+      toast.error("Only sent/open invoices can be voided. Paid invoices cannot be voided.");
+      return;
+    }
+
     if (!confirm("Are you sure you want to void this invoice? This cannot be undone.")) return;
     try {
       const { data, error } = await supabase.functions.invoke("void-invoice", {
-        body: { invoice_id: invoiceId },
+        body: { invoice_id: inv.id },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
