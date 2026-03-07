@@ -8,8 +8,6 @@ import ComplianceServices from "@/components/compliance/ComplianceServices";
 import ComplianceBenefits from "@/components/compliance/ComplianceBenefits";
 import ComplianceCTA from "@/components/compliance/ComplianceCTA";
 import ComplianceReadinessQuiz from "@/components/compliance/ComplianceReadinessQuiz";
-import ScrollReveal from "@/components/ScrollReveal";
-import AnimatedCounter from "@/components/AnimatedCounter";
 import ComplianceTestimonials from "@/components/compliance/ComplianceTestimonials";
 import IWillFramework, { type Scenario } from "@/components/coaching/IWillFramework";
 
@@ -36,7 +34,7 @@ const complianceScenarios: Scenario[] = [
 
 const FocusedDrivenCompliance = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <Helmet>
         <title>FocusOS and Compliance Consulting | DODD Agency Support | Dr. Lyman Montgomery</title>
         <meta name="description" content="FocusOS and Focused Driven Compliance helps DODD and HCBS providers stay audit ready, scale operations, and build sustainable wealth. Consulting by Dr. Lyman Montgomery." />
@@ -69,32 +67,28 @@ const FocusedDrivenCompliance = () => {
       <Header />
       <Breadcrumbs items={[{ label: "Compliance" }]} />
       <EcosystemBanner currentPage="compliance" />
+
+      {/* Dark hero with visible background */}
       <ComplianceHero />
 
-      {/* Stats bar */}
-      <section className="py-12 border-y border-accent/20 bg-gradient-to-r from-accent/10 via-primary/5 to-accent/10">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
-            <AnimatedCounter target={100} suffix="%" label="Audit Pass Rate" />
-            <AnimatedCounter target={50} suffix="+" label="Agencies Served" />
-            <AnimatedCounter target={5} suffix="S" label="Growth Framework" />
-            <AnimatedCounter target={24} suffix="/7" label="Compliance Support" />
-          </div>
-        </div>
-      </section>
+      {/* Dark navy — vibrant service cards */}
+      <ComplianceServices />
 
-      <ScrollReveal>
-        <ComplianceServices />
-      </ScrollReveal>
-      <ScrollReveal direction="left">
-        <ComplianceBenefits />
-      </ScrollReveal>
+      {/* Light — benefits + who is this for (combined) */}
+      <ComplianceBenefits />
+
+      {/* Dark navy — social proof */}
       <ComplianceTestimonials />
+
+      {/* Dark — I WILL framework */}
       <IWillFramework scenarios={complianceScenarios} />
+
+      {/* Dark navy gradient — interactive quiz */}
       <ComplianceReadinessQuiz />
-      <ScrollReveal direction="none">
-        <ComplianceCTA />
-      </ScrollReveal>
+
+      {/* Light ecosystem + dark CTA with visible bg */}
+      <ComplianceCTA />
+
       <Footer />
     </div>
   );
