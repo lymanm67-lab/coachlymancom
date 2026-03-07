@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Smartphone, Calendar, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-import heroBackground from "@/assets/hero-background.jpg";
+import ctaBackground from "@/assets/sacred-greeks-cta.jpg";
 
 const SacredGreeksCTA = () => (
   <section className="relative py-32 overflow-hidden">
