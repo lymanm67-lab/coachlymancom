@@ -195,7 +195,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
           {/* Charts Row */}
           <div className="grid md:grid-cols-3 gap-4">
             {/* Niche Distribution */}
-            <Card>
+            <Card className="border-primary/20">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-accent" />
@@ -217,7 +217,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             </Card>
 
             {/* Posts by Category */}
-            <Card>
+            <Card className="border-secondary/20">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-accent" />
@@ -237,7 +237,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             </Card>
 
             {/* Publishing Timeline */}
-            <Card>
+            <Card className="border-accent/20">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-accent" />
