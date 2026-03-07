@@ -73,7 +73,7 @@ function formatDate(dateStr: string): string {
   });
 }
 
-const MediaGallery = () => {
+const MediaGallery = ({ embedded }: { embedded?: boolean }) => {
   const { checking, isAdmin } = useRequireAdmin();
   const isMobile = useIsMobile();
   const { toast } = useToast();
