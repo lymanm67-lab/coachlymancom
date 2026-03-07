@@ -14,8 +14,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import {
   Send, Plus, RefreshCw, ExternalLink, FileText, DollarSign, Eye, ArrowLeft,
-  Repeat, Upload, CheckCircle, Clock, AlertTriangle, XCircle, Ban, Users
+  Repeat, Upload, CheckCircle, Clock, AlertTriangle, XCircle, Ban, Users,
+  Trash2, Pencil, Download
 } from "lucide-react";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import { MoreVertical } from "lucide-react";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import * as XLSX from "xlsx";
