@@ -49,18 +49,19 @@ const testimonials = [
 ];
 
 const CoachingTestimonials = () => (
-  <section className="py-24 bg-background relative overflow-hidden">
-    <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+  <section className="py-24 relative overflow-hidden bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(225,20%,14%)]">
+    <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/[0.06] rounded-full blur-3xl" />
+    <div className="absolute top-20 right-[10%] w-72 h-72 bg-secondary/[0.05] rounded-full blur-3xl" />
 
     <div className="container mx-auto px-4 relative z-10">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-16">
-          <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
-          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4">
+          <div className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full" />
+          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4 text-dark-section-foreground">
             Client Transformations
           </h2>
-          <p className="text-lg text-muted-foreground font-body max-w-2xl">
+          <p className="text-lg text-dark-section-foreground/60 font-body max-w-2xl">
             Leaders who invested in clarity and walked away with results
           </p>
         </div>
@@ -76,12 +77,12 @@ const CoachingTestimonials = () => (
             className="lg:col-span-2 flex flex-col justify-center"
           >
             <Quote className="w-12 h-12 text-accent/20 mb-6" />
-            <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-6 text-foreground/90 break-words">
+            <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-6 text-dark-section-foreground/90 break-words">
               "{testimonials[0].quote}"
             </blockquote>
             <div>
-              <p className="font-bold">{testimonials[0].name}</p>
-              <p className="text-sm text-muted-foreground">{testimonials[0].title}</p>
+              <p className="font-bold text-dark-section-foreground">{testimonials[0].name}</p>
+              <p className="text-sm text-dark-section-foreground/60">{testimonials[0].title}</p>
               <p className="text-sm text-accent font-semibold mt-1">{testimonials[0].result}</p>
             </div>
           </motion.div>
@@ -95,16 +96,16 @@ const CoachingTestimonials = () => (
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
+                className="rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
               >
                 <div className="w-8 h-0.5 bg-accent mb-4" />
-                <p className="text-muted-foreground italic text-sm leading-relaxed mb-4 font-body">
+                <p className="text-dark-section-foreground/70 italic text-sm leading-relaxed mb-4 font-body">
                   "{t.quote}"
                 </p>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-bold text-sm">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.title}</p>
+                    <p className="font-bold text-sm text-dark-section-foreground">{t.name}</p>
+                    <p className="text-xs text-dark-section-foreground/50">{t.title}</p>
                   </div>
                   <span className="text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full">
                     {t.result}

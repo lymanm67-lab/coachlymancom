@@ -36,9 +36,9 @@ const pillars = [
 ];
 
 const CoachingPillars = () => (
-  <section className="py-24 relative overflow-hidden bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(225,20%,14%)]">
-    <div className="absolute top-20 left-[10%] w-72 h-72 bg-accent/[0.06] rounded-full blur-3xl" />
-    <div className="absolute bottom-20 right-[15%] w-80 h-80 bg-secondary/[0.05] rounded-full blur-3xl" />
+  <section className="py-24 relative overflow-hidden bg-gradient-to-b from-accent/[0.06] via-background to-secondary/[0.04]">
+    <div className="absolute top-20 left-[10%] w-72 h-72 bg-accent/[0.08] rounded-full blur-3xl" />
+    <div className="absolute bottom-20 right-[15%] w-80 h-80 bg-secondary/[0.06] rounded-full blur-3xl" />
 
     <div className="container mx-auto px-4 relative z-10">
       <motion.div
@@ -49,11 +49,11 @@ const CoachingPillars = () => (
         className="max-w-4xl mx-auto text-center mb-16"
       >
         <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
-        <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-dark-section-foreground">
+        <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-foreground">
           The Focused Driven{" "}
           <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Framework</span>
         </motion.h2>
-        <motion.p variants={fadeUp} className="font-body text-dark-section-foreground/60 max-w-2xl mx-auto">
+        <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto">
           Built on three foundational pillars that transform how leaders think, act, and lead.
         </motion.p>
       </motion.div>
@@ -76,16 +76,16 @@ const CoachingPillars = () => (
               <div className={`absolute -inset-1 rounded-3xl bg-gradient-to-br ${pillar.gradient} opacity-0 group-hover:opacity-15 blur-xl transition-opacity duration-700`} />
               <motion.div
                 whileHover={{ y: -8, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-                className="relative rounded-2xl border border-white/10 bg-white/[0.05] backdrop-blur-sm p-8 h-full flex flex-col transition-all duration-500 hover:border-white/20"
+                className="relative rounded-2xl border border-border/40 bg-card p-8 h-full flex flex-col transition-all duration-500 hover:border-accent/30 card-elevated"
               >
-                <span className="absolute -top-4 -right-2 text-[7rem] font-heading font-bold text-white/[0.03] leading-none select-none pointer-events-none">
+                <span className="absolute -top-4 -right-2 text-[7rem] font-heading font-bold text-foreground/[0.03] leading-none select-none pointer-events-none">
                   {pillar.number}
                 </span>
                 <div className={`w-14 h-14 rounded-2xl ${pillar.iconBg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500`}>
                   <Icon className={`w-7 h-7 ${pillar.iconColor}`} />
                 </div>
-                <h3 className="font-heading text-2xl font-bold mb-3 text-dark-section-foreground">{pillar.title}</h3>
-                <p className="font-body text-dark-section-foreground/60 leading-relaxed">{pillar.description}</p>
+                <h3 className="font-heading text-2xl font-bold mb-3 text-foreground">{pillar.title}</h3>
+                <p className="font-body text-muted-foreground leading-relaxed">{pillar.description}</p>
               </motion.div>
             </motion.div>
           );

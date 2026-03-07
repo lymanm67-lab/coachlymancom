@@ -81,7 +81,7 @@ const services = [
 ];
 
 const CoachingServices = () => (
-  <section className="py-24 bg-muted/30" aria-label="Coaching Services">
+  <section className="py-24 bg-gradient-to-b from-secondary/[0.04] via-background to-accent/[0.06]" aria-label="Coaching Services">
     <div className="container mx-auto px-4">
       <motion.div
         variants={staggerContainer(0.1)}
