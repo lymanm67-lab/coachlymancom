@@ -1,5 +1,6 @@
 import { Quote, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
+import { staggerContainer, fadeUp } from "@/lib/motion";
 
 const testimonials = [
   {
@@ -9,19 +10,19 @@ const testimonials = [
     result: "Zero citations",
   },
   {
-    quote: "The Compliance Power Day was worth every penny. Our team left that session not just compliant — but confident. We know exactly what to do and when.",
+    quote: "The Compliance Power Day was worth every penny. Our team left that session not just compliant — but confident.",
     name: "LaShonda P.",
     title: "Operations Director",
     result: "100% audit pass",
   },
   {
-    quote: "Dr. Lyman doesn't just fix compliance issues — he builds systems so they never come back. Our turnover dropped 40% after implementing his engagement framework.",
+    quote: "Dr. Lyman doesn't just fix compliance issues — he builds systems so they never come back. Our turnover dropped 40%.",
     name: "Ronald J.",
     title: "HCBS Provider, Columbus OH",
     result: "40% less turnover",
   },
   {
-    quote: "I went from running my agency in crisis mode to running it with clarity and structure. His 5S framework changed everything about how I lead my team.",
+    quote: "I went from running my agency in crisis mode to running it with clarity and structure. His 5S framework changed everything.",
     name: "Patricia A.",
     title: "Multi-Site Agency Owner",
     result: "Scaled to 3 locations",
@@ -36,37 +37,46 @@ const stats = [
 ];
 
 const ComplianceTestimonials = () => (
-  <section className="py-24 bg-background relative overflow-hidden">
-    <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+  <section className="py-24 bg-dark-section relative overflow-hidden">
+    <div className="absolute top-0 right-0 w-96 h-96 bg-accent/[0.05] rounded-full blur-3xl" />
+    <div className="absolute bottom-10 left-10 w-72 h-72 bg-secondary/[0.04] rounded-full blur-3xl" />
 
     <div className="container mx-auto px-4 relative z-10">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="mb-16">
-          <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
-          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4">
-            Agency Owners Trust Us
-          </h2>
-          <p className="text-lg text-muted-foreground font-body max-w-2xl">
-            Real results from real providers who needed compliance clarity
-          </p>
-        </div>
-
-        {/* Social proof stats bar */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={staggerContainer(0.08)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="mb-14"
+        >
+          <motion.div variants={fadeUp} className="w-12 h-1 bg-accent mb-6 rounded-full" />
+          <motion.h2 variants={fadeUp} className="font-heading text-4xl md:text-5xl font-bold mb-4 text-dark-section-foreground">
+            Agency Owners Trust Us
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/60 font-body max-w-2xl">
+            Real results from real providers who needed compliance clarity.
+          </motion.p>
+        </motion.div>
+
+        {/* Stats bar */}
+        <motion.div
+          variants={staggerContainer(0.06)}
+          initial="hidden"
+          whileInView="visible"
           viewport={{ once: true }}
           className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-14"
         >
-          {stats.map((s, i) => (
-            <div
-              key={i}
-              className="rounded-xl border border-accent/20 bg-accent/5 p-5 text-center"
+          {stats.map((s) => (
+            <motion.div
+              key={s.label}
+              variants={fadeUp}
+              className="rounded-xl border border-accent/20 bg-accent/[0.06] p-5 text-center"
             >
               <p className="text-3xl font-bold text-accent font-heading">{s.value}</p>
-              <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
-            </div>
+              <p className="text-xs text-dark-section-foreground/50 mt-1">{s.label}</p>
+            </motion.div>
           ))}
         </motion.div>
 
@@ -81,12 +91,12 @@ const ComplianceTestimonials = () => (
             className="lg:col-span-2 flex flex-col justify-center"
           >
             <Quote className="w-12 h-12 text-accent/20 mb-6" />
-            <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-6 text-foreground/90 break-words">
-              "{testimonials[0].quote}"
+            <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-6 text-dark-section-foreground/90 break-words">
+              &ldquo;{testimonials[0].quote}&rdquo;
             </blockquote>
             <div>
-              <p className="font-bold">{testimonials[0].name}</p>
-              <p className="text-sm text-muted-foreground">{testimonials[0].title}</p>
+              <p className="font-bold text-dark-section-foreground">{testimonials[0].name}</p>
+              <p className="text-sm text-dark-section-foreground/50">{testimonials[0].title}</p>
               <div className="flex items-center gap-2 mt-2">
                 <ShieldCheck className="w-4 h-4 text-accent" />
                 <span className="text-sm text-accent font-semibold">{testimonials[0].result}</span>
@@ -103,16 +113,16 @@ const ComplianceTestimonials = () => (
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
+                className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
               >
                 <div className="w-8 h-0.5 bg-accent mb-4" />
-                <p className="text-muted-foreground italic text-sm leading-relaxed mb-4 font-body">
-                  "{t.quote}"
+                <p className="text-dark-section-foreground/60 italic text-sm leading-relaxed mb-4 font-body">
+                  &ldquo;{t.quote}&rdquo;
                 </p>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-bold text-sm">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.title}</p>
+                    <p className="font-bold text-sm text-dark-section-foreground">{t.name}</p>
+                    <p className="text-xs text-dark-section-foreground/40">{t.title}</p>
                   </div>
                   <span className="text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3" />
