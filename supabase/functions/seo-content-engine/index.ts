@@ -316,7 +316,8 @@ Return as JSON:
   "seo_title": "SEO title with keyword (under 60 chars)",
   "seo_description": "Meta description with CTA (under 160 chars)",
   "social_caption": "Social caption with hashtags (under 280 chars)",
-  "email_summary": "2-3 sentence email teaser"
+  "email_summary": "2-3 sentence email teaser",
+  "virality_score": 75
 }`;
 
   const raw = await callAI(prompt, systemPrompt);
@@ -365,6 +366,7 @@ Return as JSON:
       published_at: new Date().toISOString(),
       target_keyword: planItem.target_keyword,
       word_count: wordCount,
+      virality_score: typeof parsed.virality_score === "number" ? parsed.virality_score : null,
       content_plan_id: planId,
     })
     .select()
