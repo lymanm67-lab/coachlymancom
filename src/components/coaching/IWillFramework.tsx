@@ -34,6 +34,22 @@ const fullWalkthroughText =
   iCantText + " Now let's shift to the I WILL framework. " + iWillText +
   " The choice is yours. Will you stay in the cycle, or step into the framework?";
 
+const fistApproachText =
+  "The FIST Approach stands for Facts, Interpretation, Stories, and Truth. Here is an example: You'd better put a hat on your head, or you will catch a cold. The fallacy is that wet and cold do not cause a cold — a virus does. It is this FIST Approach that holds people back from change, based on environmental influences, mostly how we were raised and socialized in our developmental years. A fist is closed and cannot receive. A fist is used to fight or destroy. When we open our hands, hearts, and heads, we begin to allow success into our lives. We start to think right thoughts with our head, feel empowering emotions with our heart, and handle people and situations positively with our hands.";
+
+const fistLetters = [
+  { letter: "F", word: "Facts", desc: "What actually happened — not what we assume or fear." },
+  { letter: "I", word: "Interpretation", desc: "The meaning we assign based on our upbringing and environment." },
+  { letter: "S", word: "Stories", desc: "The narratives we repeat to ourselves until they feel like truth." },
+  { letter: "T", word: "Truth", desc: "The actual reality — often very different from our interpretation." },
+];
+
+const openTransformation = [
+  { icon: "brain", label: "Head", desc: "Think right thoughts" },
+  { icon: "heart", label: "Heart", desc: "Feel empowering emotions" },
+  { icon: "hand", label: "Hands", desc: "Handle people & situations positively" },
+];
+
 /* ── Scenarios ── */
 const scenarios = [
   {
