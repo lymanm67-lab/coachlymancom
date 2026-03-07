@@ -171,8 +171,8 @@ const MarqueeRow = ({
                   alt={client.name}
                   className={`
                     h-10 md:h-12 w-auto max-w-[80%] object-contain
-                    transition-all duration-500 brightness-0 invert
-                    ${isHovered ? "grayscale-0 opacity-100" : "grayscale opacity-40"}
+                    transition-all duration-500
+                    ${isHovered ? "grayscale-0 opacity-100" : "grayscale opacity-60"}
                   `}
                   loading="lazy"
                 />
