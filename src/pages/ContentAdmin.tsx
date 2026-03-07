@@ -1449,6 +1449,190 @@ const ContentAdmin = () => {
                   ))
                 )}
               </TabsContent>
+              {/* Video Scripts */}
+              <TabsContent value="video-scripts" className="space-y-6">
+                {/* Standalone Script Generator */}
+                <Card className="border-2 border-accent/20">
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <Clapperboard className="w-5 h-5 text-accent" />
+                      Create Video Script
+                    </CardTitle>
+                    <CardDescription>Generate a standalone YouTube script from a topic</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid md:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Topic</label>
+                        <Textarea
+                          value={scriptTopic}
+                          onChange={(e) => setScriptTopic(e.target.value)}
+                          placeholder="e.g., How DODD agencies can avoid compliance fines in 2026"
+                          rows={3}
+                        />
+                      </div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-sm font-medium mb-1 block">Niche</label>
+                          <Select value={scriptNiche} onValueChange={setScriptNiche}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Sacred Greeks">Sacred Greeks</SelectItem>
+                              <SelectItem value="Focused Driven Compliance">Focused Driven Compliance</SelectItem>
+                              <SelectItem value="Focused Driven Lifestyle Coaching">Focused Driven Lifestyle Coaching</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Button
+                          onClick={() => handleGenerateScript("standalone")}
+                          disabled={scriptLoading || !scriptTopic.trim()}
+                          className="w-full bg-accent hover:bg-accent/90"
+                        >
+                          {scriptLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Video className="w-4 h-4 mr-2" />}
+                          {scriptLoading ? "Generating Script..." : "Generate Script"}
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Blog to Script */}
+                <Card className="border-2">
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <FileText className="w-5 h-5 text-accent" />
+                      Convert Blog Post → Video Script
+                    </CardTitle>
+                    <CardDescription>Pick a published post and turn it into a YouTube script</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                      {published.slice(0, 15).map((post: any) => (
+                        <div key={post.id} className="flex items-center justify-between p-2 rounded-lg border hover:bg-muted/50 transition-colors">
+                          <div className="flex-1 min-w-0 mr-2">
+                            <p className="text-sm font-medium truncate">{post.title}</p>
+                            <Badge variant="outline" className="text-xs">{post.category}</Badge>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={scriptLoading && scriptFromPostId === post.id}
+                            onClick={() => { setScriptFromPostId(post.id); handleGenerateScript("blog_to_script", post.id); }}
+                          >
+                            {scriptLoading && scriptFromPostId === post.id ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Video className="w-3 h-3 mr-1" />
+                            )}
+                            Script
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Generated Script Result */}
+                {scriptResult && (
+                  <Card className="border-2 border-accent/30 bg-accent/5">
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Clapperboard className="w-5 h-5 text-accent" />
+                        {scriptResult.youtube_title}
+                      </CardTitle>
+                      <CardDescription>
+                        {scriptResult.estimated_duration} • {scriptResult.tags?.length || 0} tags
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="p-3 bg-accent/10 rounded-lg border border-accent/20">
+                        <p className="text-xs font-medium text-accent mb-1">🎬 Thumbnail Text:</p>
+                        <p className="text-lg font-bold">{scriptResult.thumbnail_text}</p>
+                      </div>
+                      <div className="p-3 bg-muted/50 rounded-lg">
+                        <p className="text-xs font-medium text-muted-foreground mb-1">🎣 Opening Hook:</p>
+                        <p className="text-sm font-medium">{scriptResult.hook}</p>
+                      </div>
+                      <div className="p-3 bg-muted/50 rounded-lg max-h-96 overflow-y-auto">
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="text-xs font-medium text-muted-foreground">📝 Full Script:</p>
+                          <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scriptResult.script, "Video script")}>
+                            <Copy className="w-3 h-3 mr-1" /> Copy
+                          </Button>
+                        </div>
+                        <pre className="text-sm whitespace-pre-wrap font-sans">{scriptResult.script}</pre>
+                      </div>
+                      <div className="p-3 bg-muted/50 rounded-lg">
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="text-xs font-medium text-muted-foreground">📋 YouTube Description:</p>
+                          <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scriptResult.youtube_description, "YouTube description")}>
+                            <Copy className="w-3 h-3 mr-1" /> Copy
+                          </Button>
+                        </div>
+                        <pre className="text-sm whitespace-pre-wrap font-sans">{scriptResult.youtube_description}</pre>
+                      </div>
+                      {scriptResult.tags && (
+                        <div className="flex flex-wrap gap-1">
+                          {scriptResult.tags.map((tag: string, i: number) => (
+                            <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>
+                          ))}
+                          <Button size="sm" variant="ghost" className="h-6 px-2 ml-2" onClick={() => copyToClipboard(scriptResult.tags.join(", "), "Tags")}>
+                            <Copy className="w-3 h-3 mr-1" /> Copy Tags
+                          </Button>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </section>
+
+      {/* Top-Level Section Tabs: SEO, Media, Broadcasts */}
+      <section className="py-6 border-t border-border">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto">
+            <Tabs value={topLevelTab} onValueChange={setTopLevelTab}>
+              <TabsList className="mb-6">
+                <TabsTrigger value="content" className="gap-1.5">
+                  <FileText className="w-4 h-4" /> Content
+                </TabsTrigger>
+                <TabsTrigger value="seo" className="gap-1.5">
+                  <BarChart3 className="w-4 h-4" /> SEO Center
+                </TabsTrigger>
+                <TabsTrigger value="media" className="gap-1.5">
+                  <FolderOpen className="w-4 h-4" /> Media
+                </TabsTrigger>
+                <TabsTrigger value="broadcasts" className="gap-1.5">
+                  <Mail className="w-4 h-4" /> Broadcasts
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="content">
+                <p className="text-sm text-muted-foreground">Content tools are above ↑</p>
+              </TabsContent>
+
+              <TabsContent value="seo">
+                <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
+                  <SEODashboard embedded />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="media">
+                <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
+                  <MediaGallery embedded />
+                </Suspense>
+              </TabsContent>
+
+              <TabsContent value="broadcasts">
+                <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
+                  <BroadcastAdmin embedded />
+                </Suspense>
+              </TabsContent>
             </Tabs>
           </div>
         </div>
