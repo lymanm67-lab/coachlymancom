@@ -36,6 +36,10 @@ const ContentAdmin = () => {
   const [analyzingSite, setAnalyzingSite] = useState(false);
   const [generatingPlanItem, setGeneratingPlanItem] = useState<number | null>(null);
   const [publishingNext, setPublishingNext] = useState(false);
+  // Bulk syndication state
+  const [bulkSyndicating, setBulkSyndicating] = useState(false);
+  const [bulkSyncProgress, setBulkSyncProgress] = useState<{ completed: number; failed: number; total: number }>({ completed: 0, failed: 0, total: 0 });
+  const bulkSyncAbortRef = useRef(false);
   // Video script state
   const [scriptTopic, setScriptTopic] = useState("");
   const [scriptNiche, setScriptNiche] = useState("Focused Driven Lifestyle Coaching");
