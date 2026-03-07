@@ -7,7 +7,7 @@ import ascdLogo from "@/assets/clients/ascd.png";
 import assentLogo from "@/assets/clients/assent-global.png";
 import astdLogo from "@/assets/clients/astd.png";
 import bgsuLogo from "@/assets/clients/bgsu.png";
-import boozAllenLogo from "@/assets/clients/booz-allen-hamilton.png";
+import boozAllenLogo from "@/assets/clients/booz-allen-hamilton.jpg";
 import boysGirlsLogo from "@/assets/clients/boys-girls-clubs.png";
 import butlerTechLogo from "@/assets/clients/butler-tech.jpg";
 import butlerUniLogo from "@/assets/clients/butler-university.png";
