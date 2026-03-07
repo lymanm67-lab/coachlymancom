@@ -20,9 +20,14 @@ import indianaChamberLogo from "@/assets/clients/indiana-chamber.png";
 import drcOhioLogo from "@/assets/clients/drc-ohio.jpg";
 import espeakersLogo from "@/assets/clients/espeakers.jpg";
 import gcpLearningLogo from "@/assets/clients/gcp-learning.png";
-import georgetownLogo from "@/assets/clients/georgetown.png";
+import georgetownLogo from "@/assets/clients/georgetown.jpg";
 import globalComplianceLogo from "@/assets/clients/global-compliance.png";
 import gsfLogo from "@/assets/clients/global-speakers-federation.jpg";
+import gsdcLogo from "@/assets/clients/gsdc.png";
+import hightowersLogo from "@/assets/clients/hightowers-petroleum.jpg";
+import hobartLogo from "@/assets/clients/hobart.png";
+import hockingLogo from "@/assets/clients/hocking-college.jpg";
+import howardLogo from "@/assets/clients/howard-university.jpg";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -45,6 +50,11 @@ const clients = [
   { name: "Georgetown University", logo: georgetownLogo },
   { name: "Global Compliance Institute", logo: globalComplianceLogo },
   { name: "Global Speakers Federation", logo: gsfLogo },
+  { name: "GSDC", logo: gsdcLogo },
+  { name: "Hightowers Petroleum", logo: hightowersLogo },
+  { name: "Hobart", logo: hobartLogo },
+  { name: "Hocking College", logo: hockingLogo },
+  { name: "Howard University", logo: howardLogo },
   { name: "Indiana Chamber", logo: indianaChamberLogo },
   { name: "SHRM", logo: shrmLogo },
 ];
