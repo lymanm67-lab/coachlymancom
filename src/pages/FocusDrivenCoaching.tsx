@@ -71,7 +71,7 @@ const FocusDrivenCoaching = () => {
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden min-h-[70vh] flex items-center">
         <div className="absolute inset-0">
           <img src={heroCoach} alt="" className="w-full h-full object-cover object-[center_25%]" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-[hsl(225,30%,12%)/0.88]" />
+          <div className="absolute inset-0 bg-[#141b2d] opacity-90" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
