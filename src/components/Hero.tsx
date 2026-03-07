@@ -9,9 +9,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 const DesktopHero = lazy(() => import("@/components/HeroDesktop"));
 
 const ctaButtons = [
-  { to: "/focused-driven-coaching", label: "Life & Business Coaching", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
-  { to: "/sacred-greeks", label: "Faith & Identity", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
-  { to: "/focused-driven-compliance", label: "Compliance Solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
+  { to: "/focused-driven-compliance", label: "DODD Leaders", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
+  { to: "/sacred-greeks", label: "Faith Leaders", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
+  { to: "/focused-driven-coaching", label: "Coaches", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
 ];
 
 const Hero = () => {
