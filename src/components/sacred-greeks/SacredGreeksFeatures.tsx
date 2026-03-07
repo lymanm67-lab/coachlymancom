@@ -81,11 +81,11 @@ const SacredGreeksFeatures = () => (
           <div className="grid lg:grid-cols-2 gap-8 items-end">
             <div>
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
-              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight">
+              <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight text-dark-section-foreground">
                 Training &amp; Speaking for Your Ministry
               </motion.h2>
             </div>
-            <motion.p variants={fadeUp} className="text-lg text-muted-foreground font-body leading-relaxed lg:pb-2">
+            <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/60 font-body leading-relaxed lg:pb-2">
               Keynotes, workshops, and curriculum designed for pastors, youth leaders, and universities ready to engage Greek life with grace and truth.
             </motion.p>
           </div>
