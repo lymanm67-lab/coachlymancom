@@ -23,7 +23,7 @@ type Campaign = { id: string; name: string; subject: string; html_body: string; 
 type Sequence = { id: string; name: string; trigger_type: string; is_active: boolean; created_at: string };
 type SendLog = { id: string; email: string; subject: string; status: string; sent_at: string | null; error_message: string | null; created_at: string };
 
-export default function BroadcastAdmin() {
+export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const { isAdmin, checking } = useRequireAdmin();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);

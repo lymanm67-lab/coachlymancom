@@ -44,7 +44,7 @@ const categoryColors: Record<string, string> = {
   author: "bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200",
 };
 
-const SEODashboard = () => {
+const SEODashboard = ({ embedded }: { embedded?: boolean }) => {
   const { checking, isAdmin } = useRequireAdmin();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("backlinks");
@@ -163,6 +163,7 @@ const SEODashboard = () => {
   if (checking || !isAdmin) {
     return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
+
 
   return (
     <div className="min-h-screen">

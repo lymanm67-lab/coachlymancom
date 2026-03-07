@@ -79,12 +79,9 @@ const adminNav = [
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
   { title: "Courses", url: "/admin/courses", icon: BookOpen, color: iconColors.admin },
   { title: "Events", url: "/admin/events", icon: Calendar, color: iconColors.admin },
-  { title: "SEO Center", url: "/seo-dashboard", icon: BarChart3, color: iconColors.admin },
   { title: "Clients", url: "/clients", icon: Users, color: iconColors.admin },
   { title: "Invoices", url: "/invoices", icon: Receipt, color: iconColors.admin },
-  { title: "Media", url: "/media-gallery", icon: ImageIcon, color: iconColors.admin },
   { title: "Webinar Leads", url: "/admin/webinar", icon: Presentation, color: iconColors.admin },
-  { title: "Broadcasts", url: "/admin/broadcasts", icon: Mail, color: iconColors.admin },
 ];
 
 const socialLinks = [
