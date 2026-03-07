@@ -775,11 +775,27 @@ const ContentAdmin = () => {
                 <Video className="w-5 h-5 text-accent" />
                 <span className="text-xs font-medium">Video Generator</span>
               </a>
-              <div className="flex flex-col items-center justify-center gap-1 p-3 rounded-lg border bg-muted/30 text-center">
-                <Share2 className="w-5 h-5 text-muted-foreground" />
-                <span className="text-xs font-medium text-muted-foreground">Syndicate from Published tab</span>
-              </div>
+              <Button
+                onClick={() => bulkSyndicating ? (bulkSyncAbortRef.current = true) : handleBulkSyndicateToMastodon()}
+                variant="outline"
+                className={`h-auto py-3 flex-col gap-1 ${bulkSyndicating ? "border-destructive text-destructive hover:bg-destructive/10" : "border-accent text-accent hover:bg-accent/10"}`}
+              >
+                {bulkSyndicating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Globe className="w-5 h-5" />}
+                <span className="text-xs font-medium">{bulkSyndicating ? "Stop Syndication" : "Bulk → Mastodon"}</span>
+              </Button>
             </div>
+            {bulkSyndicating && (
+              <div className="p-3 rounded-lg border bg-muted/30 mt-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" />
+                  <p className="text-sm font-medium">Syndicating to Mastodon... {bulkSyncProgress.completed + bulkSyncProgress.failed}/{bulkSyncProgress.total}</p>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2 mb-1">
+                  <div className="bg-accent h-2 rounded-full transition-all duration-500" style={{ width: bulkSyncProgress.total > 0 ? `${((bulkSyncProgress.completed + bulkSyncProgress.failed) / bulkSyncProgress.total) * 100}%` : '0%' }} />
+                </div>
+                <p className="text-xs text-muted-foreground">✅ {bulkSyncProgress.completed} posted · ❌ {bulkSyncProgress.failed} failed · 5s delay between posts</p>
+              </div>
+            )}
           </div>
         </div>
       </section>
