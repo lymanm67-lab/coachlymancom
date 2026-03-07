@@ -346,13 +346,14 @@ const ModelAccordionItem = ({ model, color, open, onToggle }: { model: CoachingM
 };
 
 /* ── Main Section ── */
-const CoachingModelsLibrary = () => {
-  const [activeCategory, setActiveCategory] = useState("goal");
+/* ── Category Accordion ── */
+const CategoryAccordion = ({ category }: { category: ModelCategory }) => {
+  const [open, setOpen] = useState(false);
   const [openModels, setOpenModels] = useState<Set<string>>(new Set());
-  const active = categories.find((c) => c.id === activeCategory)!;
-  const c = colorMap[active.color];
+  const c = colorMap[category.color];
+  const Icon = category.icon;
 
-  const allOpen = active.models.every((m) => openModels.has(m.name));
+  const allModelsOpen = category.models.every((m) => openModels.has(m.name));
 
   const toggleModel = (name: string) => {
     setOpenModels((prev) => {
@@ -363,27 +364,92 @@ const CoachingModelsLibrary = () => {
     });
   };
 
-  const expandAll = () => {
-    setOpenModels((prev) => {
-      const next = new Set(prev);
-      active.models.forEach((m) => next.add(m.name));
-      return next;
-    });
+  const expandAllModels = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = new Set<string>();
+    category.models.forEach((m) => next.add(m.name));
+    setOpenModels(next);
   };
 
-  const collapseAll = () => {
-    setOpenModels((prev) => {
-      const next = new Set(prev);
-      active.models.forEach((m) => next.delete(m.name));
-      return next;
-    });
-  };
-
-  const handleCategoryChange = (id: string) => {
-    setActiveCategory(id);
+  const collapseAllModels = (e: React.MouseEvent) => {
+    e.stopPropagation();
     setOpenModels(new Set());
   };
 
+  return (
+    <div className={`rounded-2xl border-2 transition-all duration-300 ${open ? `${c.border} shadow-lg` : "border-border/30 hover:border-border/50"}`}>
+      {/* Category header */}
+      <button
+        onClick={() => setOpen(!open)}
+        className={`w-full text-left px-5 py-5 flex items-center gap-4 rounded-2xl transition-all ${open ? c.bg : "hover:bg-muted/30"}`}
+      >
+        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${c.badge}`}>
+          <Icon className="w-6 h-6" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <span className="font-heading text-lg font-bold block leading-tight">{category.label}</span>
+          <span className="font-body text-sm text-muted-foreground">{category.description}</span>
+        </div>
+        <span className={`text-xs font-bold rounded-full px-2.5 py-1 ${c.badge}`}>
+          {category.models.length}
+        </span>
+        <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}>
+          <ChevronDown className="w-5 h-5 text-muted-foreground" />
+        </motion.div>
+      </button>
+
+      {/* Expanded models */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="px-5 pb-5 pt-1">
+              {/* Expand/Collapse all models */}
+              <div className="flex justify-end mb-2">
+                <button
+                  onClick={allModelsOpen ? collapseAllModels : expandAllModels}
+                  className={`flex items-center gap-1.5 text-xs font-body font-semibold px-3 py-1.5 rounded-lg border transition-all duration-200 ${c.border} ${c.bg} hover:opacity-80`}
+                >
+                  {allModelsOpen ? (
+                    <>
+                      <ChevronsDownUp className={`w-3.5 h-3.5 ${c.stepText}`} />
+                      <span className={c.stepText}>Collapse All</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronsUpDown className={`w-3.5 h-3.5 ${c.stepText}`} />
+                      <span className={c.stepText}>Expand All</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {category.models.map((model) => (
+                  <ModelAccordionItem
+                    key={model.name}
+                    model={model}
+                    color={category.color}
+                    open={openModels.has(model.name)}
+                    onToggle={() => toggleModel(model.name)}
+                  />
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+/* ── Main Section ── */
+const CoachingModelsLibrary = () => {
   return (
     <section
       className="py-24 bg-gradient-to-b from-secondary/[0.04] via-background to-accent/[0.06]"
@@ -410,74 +476,12 @@ const CoachingModelsLibrary = () => {
           </motion.p>
         </motion.div>
 
-        {/* Category Tabs */}
-        <div className="max-w-3xl mx-auto mb-8">
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center">
-            {categories.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              const catColor = colorMap[cat.color];
-              const Icon = cat.icon;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => handleCategoryChange(cat.id)}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-xl border-2 font-body font-bold text-sm transition-all duration-300 ${
-                    isActive ? catColor.tab : catColor.tabInactive
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  {cat.label}
-                  <span className={`ml-1 text-xs font-normal rounded-full px-2 py-0.5 ${isActive ? "bg-white/20" : "bg-muted"}`}>
-                    {cat.models.length}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        {/* Category Accordions */}
+        <div className="max-w-3xl mx-auto space-y-3">
+          {categories.map((cat) => (
+            <CategoryAccordion key={cat.id} category={cat} />
+          ))}
         </div>
-
-        {/* Active Category Content */}
-        <div className="max-w-3xl mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeCategory}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
-            >
-              {/* Expand/Collapse controls */}
-              <div className="flex justify-end mb-2">
-                <button
-                  onClick={allOpen ? collapseAll : expandAll}
-                  className={`flex items-center gap-1.5 text-xs font-body font-semibold px-3 py-1.5 rounded-lg border transition-all duration-200 ${c.border} ${c.bg} hover:opacity-80`}
-                >
-                  {allOpen ? (
-                    <>
-                      <ChevronsDownUp className={`w-3.5 h-3.5 ${c.stepText}`} />
-                      <span className={c.stepText}>Collapse All</span>
-                    </>
-                  ) : (
-                    <>
-                      <ChevronsUpDown className={`w-3.5 h-3.5 ${c.stepText}`} />
-                      <span className={c.stepText}>Expand All</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Model accordions */}
-              <div className="space-y-2">
-                {active.models.map((model) => (
-                  <ModelAccordionItem
-                    key={model.name}
-                    model={model}
-                    color={active.color}
-                    open={openModels.has(model.name)}
-                    onToggle={() => toggleModel(model.name)}
-                  />
-                ))}
-              </div>
             </motion.div>
           </AnimatePresence>
         </div>
