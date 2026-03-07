@@ -155,24 +155,23 @@ const MarqueeRow = ({
                 <div
                 className={`
                   relative flex items-center justify-center
-                  w-28 h-20 md:w-36 md:h-24
+                  w-36 h-24 md:w-44 md:h-28
                   rounded-xl border
                   transition-all duration-500 ease-out
                   ${
                     isHovered
-                      ? "bg-white/15 border-primary/40 shadow-[0_8px_32px_-8px_hsl(var(--primary)/0.35)]"
-                      : "bg-white/5 border-white/10 shadow-sm"
+                      ? "bg-white border-primary/40 shadow-[0_8px_32px_-8px_hsl(var(--primary)/0.35)]"
+                      : "bg-white/90 border-white/20 shadow-sm"
                   }
-                  backdrop-blur-sm
                 `}
               >
                 <img
                   src={client.logo}
                   alt={client.name}
                   className={`
-                    h-10 md:h-12 w-auto max-w-[80%] object-contain
+                    h-14 md:h-16 w-auto max-w-[85%] object-contain
                     transition-all duration-500
-                    ${isHovered ? "grayscale-0 opacity-100" : "grayscale opacity-60"}
+                    ${isHovered ? "grayscale-0 opacity-100 scale-105" : "grayscale opacity-70"}
                   `}
                   loading="lazy"
                 />
