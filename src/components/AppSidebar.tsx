@@ -22,7 +22,7 @@ import {
 /* ── Icon color classes by section ── */
 const iconColors = {
   discover: "text-sky-400",
-  services: "text-amber-400",
+  pathways: "text-amber-400",
   community: "text-emerald-400",
   resources: "text-violet-400",
   admin: "text-rose-400",
@@ -38,7 +38,7 @@ const discoverNav = [
   { title: "FAQs", url: "/faqs", icon: HelpCircle, color: iconColors.discover },
 ];
 
-/* ── SERVICES: Brand pillars + apps ── */
+/* ── PATHWAYS: Brand pillars + apps ── */
 const servicesNav = [
   { title: "Focused Driven Coaching", url: "/focus-driven-coaching", icon: Compass, color: "text-amber-400" },
   { title: "Sacred Greeks", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
@@ -182,9 +182,9 @@ export function AppSidebar() {
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Services */}
+        {/* Pathways */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-amber-400/70 font-body font-semibold">Services</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-amber-400/70 font-body font-semibold">Pathways</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{servicesNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
