@@ -509,7 +509,7 @@ const ContentAdmin = () => {
   const published = posts.filter((p: any) => p.status === "published");
   const unsyndicated = published.filter((p: any) => {
     const platforms = (p.syndicated_to as string[]) || [];
-    return platforms.length < 3; // Not on all 3: Mastodon, Medium, LinkedIn
+    return platforms.length < 5; // Not on all 5: Mastodon, Medium, LinkedIn, Substack, Vocal
   });
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
@@ -1412,6 +1412,8 @@ const ContentAdmin = () => {
                       const needsMastodon = !platforms.includes("Mastodon");
                       const needsMedium = !platforms.includes("Medium");
                       const needsLinkedIn = !platforms.includes("LinkedIn");
+                      const needsSubstack = !platforms.includes("Substack");
+                      const needsVocal = !platforms.includes("Vocal");
                       return (
                         <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
                           <CardHeader className="pb-2">
@@ -1490,6 +1492,61 @@ const ContentAdmin = () => {
                                   }}
                                 >
                                   <ExternalLink className="w-3 h-3 mr-1" /> LinkedIn
+                                </Button>
+                              )}
+                              {needsSubstack && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
+                                    const lines = post.content.split("\n");
+                                    let md = "";
+                                    for (const line of lines) {
+                                      if (line.startsWith("# ")) continue;
+                                      md += line + "\n";
+                                    }
+                                    md += `\n---\n*Originally published at [CoachLyman.com](${canonical})*`;
+                                    navigator.clipboard.writeText(md);
+                                    toast.success("Copied for Substack! Paste into Substack editor.");
+                                    const existing = (post.syndicated_to as string[]) || [];
+                                    if (!existing.includes("Substack")) {
+                                      supabase.from("blog_posts").update({ syndicated_to: [...existing, "Substack"] }).eq("id", post.id).then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                                    }
+                                  }}
+                                >
+                                  <FileText className="w-3 h-3 mr-1" /> Substack
+                                </Button>
+                              )}
+                              {needsVocal && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
+                                    const lines = post.content.split("\n");
+                                    let html = "";
+                                    for (const line of lines) {
+                                      if (line.startsWith("# ")) continue;
+                                      if (line.startsWith("### ")) html += `<h3>${line.slice(4)}</h3>`;
+                                      else if (line.startsWith("## ")) html += `<h2>${line.slice(3)}</h2>`;
+                                      else if (line.startsWith("- ")) html += `<li>${line.slice(2)}</li>`;
+                                      else if (line.trim() === "") html += "";
+                                      else html += `<p>${line}</p>`;
+                                    }
+                                    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+                                    html += `<p><em>Originally published at <a href="${canonical}">CoachLyman.com</a></em></p>`;
+                                    const blob = new Blob([html], { type: "text/html" });
+                                    const textBlob = new Blob([post.content], { type: "text/plain" });
+                                    navigator.clipboard.write([new ClipboardItem({ "text/html": blob, "text/plain": textBlob })]);
+                                    toast.success("Copied for Vocal! Paste into Vocal editor.");
+                                    const existing = (post.syndicated_to as string[]) || [];
+                                    if (!existing.includes("Vocal")) {
+                                      supabase.from("blog_posts").update({ syndicated_to: [...existing, "Vocal"] }).eq("id", post.id).then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                                    }
+                                  }}
+                                >
+                                  <Mic className="w-3 h-3 mr-1" /> Vocal
                                 </Button>
                               )}
                               <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
