@@ -463,6 +463,31 @@ const ContentAdmin = () => {
 
   const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending || batchProgress.running;
 
+  const handleGenerateScript = async (mode: "standalone" | "blog_to_script", postId?: string) => {
+    setScriptLoading(true);
+    try {
+      const body: any = { action: mode };
+      if (mode === "standalone") {
+        if (!scriptTopic.trim()) { toast.error("Enter a topic first"); setScriptLoading(false); return; }
+        body.topic = scriptTopic;
+        body.niche = scriptNiche;
+      } else {
+        body.post_id = postId;
+      }
+      const { data, error } = await supabase.functions.invoke("video-script-generator", { body });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setScriptResult(data);
+      if (topLevelTab === "content") setActiveTab("video-scripts");
+      toast.success("Video script generated!");
+    } catch (err) {
+      toast.error("Script generation failed: " + (err as Error).message);
+    } finally {
+      setScriptLoading(false);
+      setScriptFromPostId(null);
+    }
+  };
+
   if (checking || !isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
