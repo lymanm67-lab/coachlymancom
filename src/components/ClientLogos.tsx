@@ -118,8 +118,8 @@ const MarqueeRow = ({
       }}
     >
       {/* Edge fade masks */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 md:w-24 bg-gradient-to-r from-background to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 md:w-24 bg-gradient-to-l from-background to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 md:w-24 bg-gradient-to-r from-dark-section to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 md:w-24 bg-gradient-to-l from-dark-section to-transparent" />
 
       <motion.div
         className="flex items-center gap-6 md:gap-8 w-max"
@@ -152,7 +152,7 @@ const MarqueeRow = ({
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
               {/* Glass card */}
-              <div
+                <div
                 className={`
                   relative flex items-center justify-center
                   w-28 h-20 md:w-36 md:h-24
@@ -160,8 +160,8 @@ const MarqueeRow = ({
                   transition-all duration-500 ease-out
                   ${
                     isHovered
-                      ? "bg-card/90 border-primary/30 shadow-[0_8px_32px_-8px_hsl(var(--primary)/0.25)]"
-                      : "bg-card/40 border-border/30 shadow-sm"
+                      ? "bg-white/15 border-primary/40 shadow-[0_8px_32px_-8px_hsl(var(--primary)/0.35)]"
+                      : "bg-white/5 border-white/10 shadow-sm"
                   }
                   backdrop-blur-sm
                 `}
@@ -171,8 +171,8 @@ const MarqueeRow = ({
                   alt={client.name}
                   className={`
                     h-10 md:h-12 w-auto max-w-[80%] object-contain
-                    transition-all duration-500
-                    ${isHovered ? "grayscale-0 opacity-100" : "grayscale opacity-50"}
+                    transition-all duration-500 brightness-0 invert
+                    ${isHovered ? "grayscale-0 opacity-100" : "grayscale opacity-40"}
                   `}
                   loading="lazy"
                 />
@@ -228,10 +228,10 @@ const ClientLogos = () => (
           <p className="text-xs uppercase tracking-[0.25em] text-primary font-body font-bold mb-3">
             Trusted Partners
           </p>
-          <h2 className="font-display text-2xl md:text-3xl lg:text-4xl text-foreground font-bold">
+          <h2 className="font-display text-2xl md:text-3xl lg:text-4xl text-dark-section-foreground font-bold">
             Organizations We've Worked With
           </h2>
-          <p className="mt-3 text-sm md:text-base text-muted-foreground font-body max-w-lg mx-auto">
+          <p className="mt-3 text-sm md:text-base text-dark-section-foreground/60 font-body max-w-lg mx-auto">
             From Fortune 500 companies to leading universities — we deliver results across industries.
           </p>
         </div>
@@ -255,7 +255,7 @@ const ClientLogos = () => (
               <p className="text-2xl md:text-3xl font-display font-bold text-primary">
                 {stat.value}
               </p>
-              <p className="text-xs md:text-sm text-muted-foreground font-body mt-1">
+              <p className="text-xs md:text-sm text-dark-section-foreground/60 font-body mt-1">
                 {stat.label}
               </p>
             </div>
