@@ -47,7 +47,7 @@ const questions = [
     ],
   },
   {
-    question: "How would you rate your business systems (pricing, contracts, tracking)?",
+    question: "How would you rate your business systems (positioning, contracts, tracking)?",
     options: [
       { label: "Non-existent — I need everything", score: 1 },
       { label: "Basic — spreadsheets and notebooks", score: 2 },
@@ -76,7 +76,7 @@ const getResult = (score: number): ResultTier => {
     return {
       title: "Growing Coach",
       description: "You have coaching skills but your business infrastructure is holding you back. Systems and mentorship will unlock your next level.",
-      recommendation: "The Starter plan ($29/mo) gives you unlimited clients and all 15+ frameworks. Consider mentorship to solve pricing and positioning.",
+      recommendation: "The Starter investment ($29/mo) gives you unlimited clients and all 15+ frameworks. Consider mentorship to refine positioning and value alignment.",
       color: "text-secondary",
     };
   if (score <= 17)

@@ -15,7 +15,7 @@ const testimonials = [
     result: "$50K+ first year",
   },
   {
-    quote: "Dr. Montgomery's mentorship transformed my coaching business. He helped me find my niche, price my services correctly, and build systems that let me serve more clients without burning out.",
+    quote: "Dr. Montgomery's mentorship transformed my coaching business. He helped me find my niche, position my services with confidence, and build systems that let me serve more clients without burning out.",
     name: "Jennifer L.",
     title: "Career & Leadership Coach",
     result: "95% client satisfaction",

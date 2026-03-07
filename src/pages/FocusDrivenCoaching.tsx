@@ -261,10 +261,10 @@ const FocusDrivenCoaching = () => {
       {/* 5. Coaching Journey — warm light (path to success) */}
       <CoachingJourney />
 
-      {/* 6. Testimonials — dark (social proof before pricing) */}
+      {/* 6. Testimonials — dark (social proof before investment options) */}
       <CoachingTestimonials />
 
-      {/* 7. Coaching Services / Pricing — warm light (offer) */}
+      {/* 7. Coaching Services / Investment Tiers — warm light (transformation paths) */}
       <CoachingServices />
 
       {/* 8. Coach Readiness Quiz — dark navy (re-engage) */}
