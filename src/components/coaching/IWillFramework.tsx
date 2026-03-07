@@ -20,7 +20,7 @@ const iWillTraits = [
 ];
 
 const IWillFramework = () => (
-  <section className="py-24 relative overflow-hidden bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(225,20%,14%)]" aria-label="From I CAN'T to I WILL Framework">
+  <section className="py-24 relative overflow-hidden bg-gradient-to-br from-background via-muted/30 to-background" aria-label="From I CAN'T to I WILL Framework">
     {/* Background accents */}
     <div className="absolute top-10 left-[5%] w-80 h-80 bg-destructive/[0.06] rounded-full blur-3xl" />
     <div className="absolute bottom-10 right-[5%] w-80 h-80 bg-accent/[0.08] rounded-full blur-3xl" />
