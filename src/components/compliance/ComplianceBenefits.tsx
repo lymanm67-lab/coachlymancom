@@ -34,14 +34,14 @@ const ComplianceBenefits = () => (
             </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-start">
+          <div className="grid lg:grid-cols-2 gap-12 items-stretch">
             {/* Benefits */}
-            <motion.div variants={staggerContainer(0.06)} className="space-y-3">
+            <motion.div variants={staggerContainer(0.06)} className="flex flex-col justify-between space-y-3">
               {benefits.map((benefit) => (
                 <motion.div
                   key={benefit}
                   variants={fadeUp}
-                  className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/80 p-4 hover:border-accent/30 transition-colors"
+                  className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/80 p-5 hover:border-accent/30 transition-colors flex-1"
                 >
                   <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
                   <span className="font-body text-foreground/80">{benefit}</span>
@@ -52,10 +52,10 @@ const ComplianceBenefits = () => (
             {/* Who Is This For */}
             <motion.div
               variants={fadeUp}
-              className="rounded-2xl bg-gradient-to-br from-accent/10 to-secondary/5 border border-accent/20 p-8"
+              className="rounded-2xl bg-gradient-to-br from-accent/10 to-secondary/5 border border-accent/20 p-8 flex flex-col justify-center"
             >
               <h3 className="font-heading text-2xl font-bold mb-5">This Is For You If:</h3>
-              <ul className="space-y-4">
+              <ul className="space-y-5">
                 {whoIsFor.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
