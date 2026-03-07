@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { buttonSpring } from "@/lib/motion";
-import { BookOpen, ChevronDown, ChevronUp, ArrowRight, Sparkles } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, ArrowRight, Sparkles, Download } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 
 const MotionButton = motion.create(Button);
@@ -375,18 +375,22 @@ const CoachingModelsLibrary = () => (
           variants={textReveal}
           className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4"
         >
-          15 Coaching Models,{" "}
+          15 Industry-Standard Coaching Models,{" "}
           <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
-            Built Into Every Session
+            One Platform
           </span>
         </motion.h2>
         <motion.p
           variants={fadeUp}
-          className="font-body text-muted-foreground max-w-2xl mx-auto"
+          className="font-body text-muted-foreground max-w-2xl mx-auto mb-2"
         >
-          Every framework below is integrated directly into your session notes on
-          the Focused Driven platform. Select a model, and the form adapts to
-          guide your coaching conversation.
+          These are the most widely used coaching frameworks in the profession — the same models taught in ICF programs and used by top coaches worldwide. Our platform puts them all in one place so you can select your go-to model or explore a new one for any client situation.
+        </motion.p>
+        <motion.p
+          variants={fadeUp}
+          className="font-body text-muted-foreground/70 text-sm max-w-xl mx-auto"
+        >
+          Access all models through the Clarity Coaching Platform (web) or the Clarity App (mobile download).
         </motion.p>
       </motion.div>
 
@@ -409,29 +413,44 @@ const CoachingModelsLibrary = () => (
             <div className="flex items-center justify-center gap-2 mb-3">
               <Sparkles className="w-5 h-5 text-accent" />
               <p className="font-heading font-bold text-lg">
-                Ready to Use These Models?
+                All 15 Models. One Login. Any Device.
               </p>
             </div>
             <p className="font-body text-muted-foreground mb-6 max-w-lg mx-auto">
-              All 15 coaching frameworks are built right into your session notes.
-              Select a model when recording a session, and the form adapts to
-              show you the relevant fields.
+              Use your favorite coaching model or learn a new one — all integrated into your session notes on the Clarity Coaching Platform. Download the Clarity App to coach on the go.
             </p>
-            <a
-              href="https://www.focuseddriven.com/account/signup"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MotionButton
-                size="lg"
-                {...buttonSpring}
-                className="btn-premium"
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <a
+                href="https://www.focuseddriven.com/account/signup"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <BookOpen className="w-5 h-5 mr-2" />
-                Start Coaching with These Frameworks
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </MotionButton>
-            </a>
+                <MotionButton
+                  size="lg"
+                  {...buttonSpring}
+                  className="btn-premium w-full"
+                >
+                  <BookOpen className="w-5 h-5 mr-2" />
+                  Access the Clarity Platform
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </MotionButton>
+              </a>
+              <a
+                href="https://www.focuseddriven.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MotionButton
+                  size="lg"
+                  variant="outline"
+                  {...buttonSpring}
+                  className="w-full"
+                >
+                  <Download className="w-5 h-5 mr-2" />
+                  Download the Clarity App
+                </MotionButton>
+              </a>
+            </div>
           </div>
         </ScrollReveal>
       </div>
