@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, lazy, Suspense } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
@@ -16,11 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ContentDashboard from "@/components/blog/ContentDashboard";
-
-// Lazy-load consolidated pages
-const SEODashboard = lazy(() => import("./SEODashboard"));
-const MediaGallery = lazy(() => import("./MediaGallery"));
-const BroadcastAdmin = lazy(() => import("./BroadcastAdmin"));
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
