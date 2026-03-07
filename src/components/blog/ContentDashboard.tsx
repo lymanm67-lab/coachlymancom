@@ -38,7 +38,15 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
         body: { action: "get_stats" },
       });
       if (error) return null;
-      return data;
+      // Map API response shape to expected dashboard properties
+      const targets = data?.targets || [];
+      const submissions = data?.submissions || [];
+      const verified = submissions.filter((s: any) => s.status === "verified");
+      return {
+        total_targets: targets.length,
+        total_submissions: submissions.filter((s: any) => ["submitted", "verified"].includes(s.status)).length,
+        verified_count: verified.length,
+      };
     },
   });
 
