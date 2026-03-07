@@ -180,18 +180,33 @@ const FrameworkCard = ({ type, traits, description, tts }: {
   const ttsId = isCant ? "cant-card" : "will-card";
 
   return (
-    <motion.div
-      layout
-      className={`rounded-2xl border-2 bg-[hsl(225,35%,12%)] overflow-hidden cursor-pointer transition-all duration-500
-        ${isCant
-          ? "border-destructive/30 hover:border-destructive/60 hover:shadow-[0_0_30px_-5px_hsl(var(--destructive)/0.25)]"
-          : "border-accent/30 hover:border-accent/60 hover:shadow-[0_0_30px_-5px_hsl(var(--accent)/0.25)]"}
-      `}
-      onClick={() => setExpanded(!expanded)}
-      whileHover={{ scale: 1.02, y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 400, damping: 20 }}
-    >
+    <div className="relative group rounded-2xl">
+      {/* Shimmer border overlay */}
+      <div
+        className={`absolute -inset-[2px] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-0
+          ${isCant
+            ? "bg-[conic-gradient(from_var(--shimmer-angle),transparent_40%,hsl(var(--destructive))_50%,transparent_60%)]"
+            : "bg-[conic-gradient(from_var(--shimmer-angle),transparent_40%,hsl(var(--accent))_50%,transparent_60%)]"
+          }
+        `}
+        style={{
+          animation: "shimmer-spin 2.5s linear infinite",
+          // @ts-ignore
+          "--shimmer-angle": "0deg",
+        } as React.CSSProperties}
+      />
+      <motion.div
+        layout
+        className={`relative rounded-2xl border-2 bg-[hsl(225,35%,12%)] overflow-hidden cursor-pointer transition-all duration-500 z-10
+          ${isCant
+            ? "border-destructive/30 group-hover:border-transparent group-hover:shadow-[0_0_30px_-5px_hsl(var(--destructive)/0.25)]"
+            : "border-accent/30 group-hover:border-transparent group-hover:shadow-[0_0_30px_-5px_hsl(var(--accent)/0.25)]"}
+        `}
+        onClick={() => setExpanded(!expanded)}
+        whileHover={{ scale: 1.02, y: -4 }}
+        whileTap={{ scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 400, damping: 20 }}
+      >
       {/* Header — always visible */}
       <div className="p-6 lg:p-8">
         <div className="flex items-center justify-between mb-4">
@@ -251,7 +266,8 @@ const FrameworkCard = ({ type, traits, description, tts }: {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 };
 
