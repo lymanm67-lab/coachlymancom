@@ -3,7 +3,7 @@ import { Shield, Calendar, ArrowRight, CheckCircle } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { staggerContainer, fadeUp, textReveal, scaleIn, buttonSpring } from "@/lib/motion";
-import teamCoaching from "@/assets/team-coaching.jpg";
+import heroImage from "@/assets/compliance-hero.jpg";
 
 const MotionButton = motion.create(Button);
 
