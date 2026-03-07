@@ -9,7 +9,7 @@ const testimonials = [
 ];
 
 const SacredGreeksTestimonials = () => (
-  <section className="py-28 bg-background relative overflow-hidden">
+  <section className="py-28 bg-dark-section relative overflow-hidden">
     <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/5 rounded-full blur-3xl" />
 
     <div className="container mx-auto px-4 relative z-10">
@@ -17,8 +17,8 @@ const SacredGreeksTestimonials = () => (
         {/* Editorial header */}
         <div className="mb-16">
           <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
-          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4">What Others Are Saying</h2>
-          <p className="text-lg text-muted-foreground font-body">Real people finding biblical clarity and peace</p>
+          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4 text-dark-section-foreground">What Others Are Saying</h2>
+          <p className="text-lg text-dark-section-foreground/60 font-body">Real people finding biblical clarity and peace</p>
         </div>
 
         {/* Featured quote + grid */}
@@ -32,12 +32,12 @@ const SacredGreeksTestimonials = () => (
             className="lg:col-span-2 flex flex-col justify-center"
           >
             <Quote className="w-12 h-12 text-accent/20 mb-6" />
-            <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-8 text-foreground/90 break-words">
+            <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-8 text-dark-section-foreground/90 break-words">
               "{testimonials[0].quote}"
             </blockquote>
             <div>
-              <p className="font-bold">{testimonials[0].name}</p>
-              <p className="text-sm text-muted-foreground">{testimonials[0].org}</p>
+              <p className="font-bold text-dark-section-foreground">{testimonials[0].name}</p>
+              <p className="text-sm text-dark-section-foreground/50">{testimonials[0].org}</p>
             </div>
           </motion.div>
 
@@ -50,16 +50,16 @@ const SacredGreeksTestimonials = () => (
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
+                className="rounded-xl border border-dark-section-foreground/10 bg-white/5 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
               >
                 <div className="w-8 h-0.5 bg-accent mb-4" />
-                <p className="text-muted-foreground italic text-sm leading-relaxed mb-4 font-body">
+                <p className="text-dark-section-foreground/60 italic text-sm leading-relaxed mb-4 font-body">
                   "{t.quote}"
                 </p>
                 <div className="flex items-center gap-3">
                   <div>
-                    <p className="font-bold text-sm">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.org}</p>
+                    <p className="font-bold text-sm text-dark-section-foreground">{t.name}</p>
+                    <p className="text-xs text-dark-section-foreground/50">{t.org}</p>
                   </div>
                 </div>
               </motion.div>

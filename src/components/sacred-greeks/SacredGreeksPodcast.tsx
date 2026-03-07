@@ -79,15 +79,15 @@ const SacredGreeksPodcast = () => {
           "@graph": episodeSchema,
         })}</script>
       </Helmet>
-      <section id="podcast" className="py-28 bg-[hsl(220,60%,15%)] text-white relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
+      <section id="podcast" className="py-28 bg-muted/30 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-6xl mx-auto">
             {/* Editorial header */}
             <div className="grid lg:grid-cols-2 gap-8 items-end mb-16">
               <div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/20 border border-accent/30 text-accent text-sm font-medium mb-6">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 text-accent text-sm font-medium mb-6">
                   <Headphones className="w-4 h-4" />
                   New Episodes Weekly
                 </div>
@@ -96,28 +96,28 @@ const SacredGreeksPodcast = () => {
                 </h2>
               </div>
               <div className="lg:pb-2">
-                <p className="text-lg text-white/70 font-body leading-relaxed mb-6">
+                <p className="text-lg text-muted-foreground font-body leading-relaxed mb-6">
                   Real conversations about faith, fraternity, and finding your footing as a Christian Greek.
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <a href="https://podcasts.apple.com/us/podcast/the-sacred-greeks-podcast/id1780377804" target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> Apple Podcasts</Button>
+                    <Button variant="outline" size="sm"><Headphones className="w-4 h-4 mr-1.5" /> Apple Podcasts</Button>
                   </a>
                   <a href="https://open.spotify.com/show/6VTfgYuCZKkpbN1n4GxSaP" target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> Spotify</Button>
+                    <Button variant="outline" size="sm"><Headphones className="w-4 h-4 mr-1.5" /> Spotify</Button>
                   </a>
                   <a href="https://sacredgreeks.jellypod.com" target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10"><Headphones className="w-4 h-4 mr-1.5" /> More <ArrowRight className="w-3.5 h-3.5 ml-1" /></Button>
+                    <Button variant="outline" size="sm"><Headphones className="w-4 h-4 mr-1.5" /> More <ArrowRight className="w-3.5 h-3.5 ml-1" /></Button>
                   </a>
                 </div>
               </div>
             </div>
 
             {/* Episode list — editorial */}
-            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden">
+            <div className="rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 animate-spin text-white/40" />
+                  <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
                 </div>
               ) : (
                 episodes.slice(0, visibleCount).map((ep, i) => (
@@ -130,21 +130,21 @@ const SacredGreeksPodcast = () => {
                     whileInView={{ opacity: 1 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.3, delay: i * 0.03 }}
-                    className={`flex items-center gap-4 px-6 py-5 hover:bg-white/5 transition-colors group ${i !== Math.min(visibleCount, episodes.length) - 1 ? "border-b border-white/10" : ""}`}
+                    className={`flex items-center gap-4 px-6 py-5 hover:bg-muted/50 transition-colors group ${i !== Math.min(visibleCount, episodes.length) - 1 ? "border-b border-border/40" : ""}`}
                   >
-                    <span className="text-xs font-heading font-bold text-white/20 w-6 flex-shrink-0">
+                    <span className="text-xs font-heading font-bold text-foreground/15 w-6 flex-shrink-0">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <div className="w-9 h-9 rounded-full bg-accent/10 group-hover:bg-accent/20 flex items-center justify-center flex-shrink-0 transition-colors">
                       <Play className="w-4 h-4 text-accent ml-0.5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-heading font-bold text-sm leading-snug text-white group-hover:text-accent transition-colors" style={{ WebkitFontSmoothing: 'antialiased', MozOsxFontSmoothing: 'grayscale' }}>
+                      <p className="font-heading font-bold text-sm leading-snug text-foreground group-hover:text-accent transition-colors">
                         {ep.title}
                       </p>
                     </div>
-                    <p className="text-xs text-white/50 flex-shrink-0 hidden sm:block">{ep.dateDisplay}</p>
-                    <ArrowRight className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors flex-shrink-0" />
+                    <p className="text-xs text-muted-foreground flex-shrink-0 hidden sm:block">{ep.dateDisplay}</p>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent transition-colors flex-shrink-0" />
                   </motion.a>
                 ))
               )}
@@ -157,7 +157,7 @@ const SacredGreeksPodcast = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => setVisibleCount(prev => prev >= episodes.length ? INITIAL_VISIBLE : episodes.length)}
-                  className="border-white/20 text-white hover:bg-white/10 gap-2"
+                  className="gap-2"
                 >
                   {visibleCount >= episodes.length ? "Show Less" : `Show All ${episodes.length} Episodes`}
                   <ChevronDown className={`w-4 h-4 transition-transform ${visibleCount >= episodes.length ? "rotate-180" : ""}`} />
