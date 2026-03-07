@@ -75,6 +75,7 @@ const Results = lazy(() => import("./pages/Results"));
 const StartHere = lazy(() => import("./pages/StartHere"));
 const WebinarRegistration = lazy(() => import("./pages/WebinarRegistration"));
 const AdminWebinarRegistrations = lazy(() => import("./pages/AdminWebinarRegistrations"));
+const CoachingForCoaches = lazy(() => import("./pages/CoachingForCoaches"));
 const BroadcastAdmin = lazy(() => import("./pages/BroadcastAdmin"));
 
 const AnimatedRoutes = () => {
