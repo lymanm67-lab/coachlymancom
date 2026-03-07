@@ -3,7 +3,7 @@ import { Heart, Smartphone, Calendar, ArrowRight, CheckCircle } from "lucide-rea
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring, scaleIn } from "@/lib/motion";
-import heroCoach from "@/assets/dr-lyman-fireplace.png";
+import heroCoach from "@/assets/dr-lyman-speaking.jpg";
 
 const MotionButton = motion.create(Button);
 
