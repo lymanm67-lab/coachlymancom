@@ -429,7 +429,7 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
   const tts = useTTS();
 
   return (
-    <section className="py-24 relative overflow-hidden bg-gradient-to-br from-background via-muted/30 to-background" aria-label="From I CAN'T to I WILL Framework">
+    <section className="py-24 relative overflow-hidden bg-dark-section text-dark-section-foreground" aria-label="From I CAN'T to I WILL Framework">
       {/* Background accents */}
       <div className="absolute top-10 left-[5%] w-80 h-80 bg-destructive/[0.06] rounded-full blur-3xl" />
       <div className="absolute bottom-10 right-[5%] w-80 h-80 bg-accent/[0.08] rounded-full blur-3xl" />

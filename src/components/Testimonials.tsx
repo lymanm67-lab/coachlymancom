@@ -72,7 +72,7 @@ const Testimonials = () => {
   const [featuredLoaded, setFeaturedLoaded] = useState(false);
 
   return (
-    <section className="py-24 md:py-32 bg-background relative overflow-hidden" aria-label="Success stories and testimonials">
+    <section className="py-24 md:py-32 bg-dark-section text-dark-section-foreground relative overflow-hidden" aria-label="Success stories and testimonials">
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/8 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">

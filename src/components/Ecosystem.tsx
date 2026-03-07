@@ -108,7 +108,7 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
 
 const Ecosystem = () => {
   return (
-    <section className="py-28 relative overflow-hidden bg-muted/30" aria-label="The Focused Driven Leadership Ecosystem">
+    <section className="py-28 relative overflow-hidden bg-dark-section text-dark-section-foreground" aria-label="The Focused Driven Leadership Ecosystem">
       {/* Decorative background orbs using brand colors */}
       <div className="absolute top-20 left-[10%] w-72 h-72 bg-secondary/[0.06] rounded-full blur-3xl" />
       <div className="absolute top-40 right-[15%] w-96 h-96 bg-accent/[0.06] rounded-full blur-3xl" />
