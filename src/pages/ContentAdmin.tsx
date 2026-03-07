@@ -493,15 +493,16 @@ const ContentAdmin = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Content Admin | AI Blog Worker</title>
+        <title>Content Studio | CoachLyman</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <Header />
 
-      <section className="pt-24 lg:pt-8 pb-8 bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10">
+      {/* ═══════════════ HERO ═══════════════ */}
+      <section className="pt-24 lg:pt-8 pb-6 bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-2">
               <div className="p-2 rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground">
                 <Bot className="w-7 h-7" />
               </div>
@@ -510,168 +511,185 @@ const ContentAdmin = () => {
                 <p className="text-muted-foreground text-sm">Sacred Greeks · Compliance · Lifestyle Coaching</p>
               </div>
             </div>
-            <p className="text-muted-foreground text-lg">
-              Generate, scan, and syndicate content across all three niches. Publish to blog, Medium, LinkedIn, Mastodon, or create video scripts.
-            </p>
+            <p className="text-muted-foreground">Create → Optimize → Distribute → Track — all in one place.</p>
           </div>
         </div>
       </section>
 
-      {/* Content Analytics Dashboard */}
-      {!postsLoading && <ContentDashboard posts={posts} />}
-
-      {/* SEO Content Engine - Site Analysis */}
-      <section className="py-6 border-b border-border bg-gradient-to-r from-accent/5 via-background to-secondary/5">
+      {/* ═══════════════ 1. CREATE ═══════════════ */}
+      <section className="py-6 border-b border-border">
         <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-1.5 rounded-lg bg-accent/10">
-                <Globe className="w-5 h-5 text-accent" />
-              </div>
-              <h2 className="text-lg font-semibold">SEO Content Engine</h2>
+          <div className="max-w-5xl mx-auto space-y-5">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-primary/15 flex items-center justify-center text-xs font-bold text-primary">1</div>
+              <h2 className="text-lg font-semibold">Create</h2>
+              <span className="text-xs text-muted-foreground ml-1">Generate articles, plans & scripts</span>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="flex-1 flex items-center border rounded-lg bg-background px-3">
-                <span className="text-muted-foreground text-sm mr-1">https://</span>
-                <Input
-                  value={siteUrl.replace(/^https?:\/\//, "")}
-                  onChange={(e) => setSiteUrl("https://" + e.target.value.replace(/^https?:\/\//, ""))}
-                  placeholder="yourwebsite.com"
-                  className="border-0 focus-visible:ring-0 px-0"
-                />
-              </div>
-              <Button onClick={handleAnalyzeSite} disabled={analyzingSite || !siteUrl} className="bg-accent hover:bg-accent/90">
-                {analyzingSite ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Target className="w-4 h-4 mr-2" />}
-                {analyzingSite ? "Analyzing..." : "Generate 30-Day Plan"}
-              </Button>
-              <Button onClick={handlePublishNext} disabled={publishingNext} variant="outline">
-                {publishingNext ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CalendarDays className="w-4 h-4 mr-2" />}
-                Publish Next Article
-              </Button>
-            </div>
-            {analyzingSite && (
-              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
-                Scraping site, analyzing niche, and generating 30-day keyword-targeted content plan... This may take 30-60 seconds.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
 
-      {/* Action Buttons */}
-      <section className="py-6 border-b border-border bg-gradient-to-br from-muted/30 to-primary/5">
-        <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
-            <div className="flex flex-wrap gap-3 mb-3">
+            {/* SEO Content Engine */}
+            <Card className="border border-accent/20 bg-gradient-to-r from-accent/5 via-background to-secondary/5">
+              <CardContent className="pt-5 pb-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Globe className="w-5 h-5 text-accent" />
+                  <span className="font-medium text-sm">SEO Content Engine</span>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="flex-1 flex items-center border rounded-lg bg-background px-3">
+                    <span className="text-muted-foreground text-sm mr-1">https://</span>
+                    <Input
+                      value={siteUrl.replace(/^https?:\/\//, "")}
+                      onChange={(e) => setSiteUrl("https://" + e.target.value.replace(/^https?:\/\//, ""))}
+                      placeholder="yourwebsite.com"
+                      className="border-0 focus-visible:ring-0 px-0"
+                    />
+                  </div>
+                  <Button onClick={handleAnalyzeSite} disabled={analyzingSite || !siteUrl} className="bg-accent hover:bg-accent/90">
+                    {analyzingSite ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Target className="w-4 h-4 mr-2" />}
+                    {analyzingSite ? "Analyzing..." : "Generate 30-Day Plan"}
+                  </Button>
+                  <Button onClick={handlePublishNext} disabled={publishingNext} variant="outline">
+                    {publishingNext ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CalendarDays className="w-4 h-4 mr-2" />}
+                    Publish Next
+                  </Button>
+                </div>
+                {analyzingSite && (
+                  <p className="text-sm text-muted-foreground mt-2 animate-pulse">
+                    Scraping site, analyzing niche, and generating 30-day keyword-targeted content plan... 30-60s.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Content Creation Actions — balanced 2×3 grid */}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <Button
                 onClick={() => generateBlog.mutate()}
                 disabled={isGenerating}
-                className="bg-accent hover:bg-accent/90"
+                className="bg-accent hover:bg-accent/90 h-auto py-3 flex-col gap-1"
               >
-                {generateBlog.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
-                Generate Blog Post
+                {generateBlog.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileText className="w-5 h-5" />}
+                <span className="text-xs font-medium">Generate Article</span>
               </Button>
               <Button
                 onClick={() => generateSuggestions.mutate()}
                 disabled={isGenerating}
                 variant="outline"
+                className="h-auto py-3 flex-col gap-1"
               >
-                {generateSuggestions.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Lightbulb className="w-4 h-4 mr-2" />}
-                Get Content Ideas
+                {generateSuggestions.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Lightbulb className="w-5 h-5" />}
+                <span className="text-xs font-medium">Content Ideas</span>
               </Button>
               <Button
                 onClick={() => weeklyBatch.mutate()}
                 disabled={isGenerating}
                 variant="secondary"
+                className="h-auto py-3 flex-col gap-1"
               >
-                {weeklyBatch.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                Run Weekly Batch
+                {weeklyBatch.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+                <span className="text-xs font-medium">Weekly Batch</span>
               </Button>
-            </div>
-            <div className="flex flex-wrap gap-3">
               <Button
                 onClick={() => scanAndRespond.mutate()}
                 disabled={isGenerating}
-                variant="default"
-                className="bg-primary hover:bg-primary/90"
+                className="bg-primary hover:bg-primary/90 h-auto py-3 flex-col gap-1"
               >
-                {scanAndRespond.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
-                {scanAndRespond.isPending ? "Scanning & Generating..." : "Scan Renouncement Content & Respond"}
+                {scanAndRespond.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
+                <span className="text-xs font-medium">Scan & Respond</span>
               </Button>
               <Button
                 onClick={() => evaluateTrends.mutate()}
                 disabled={isGenerating}
                 variant="outline"
-                className="border-accent text-accent hover:bg-accent/10"
+                className="border-accent text-accent hover:bg-accent/10 h-auto py-3 flex-col gap-1"
               >
-                {evaluateTrends.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <TrendingUp className="w-4 h-4 mr-2" />}
-                {evaluateTrends.isPending ? "Evaluating Trends..." : "Evaluate Trending Topics"}
+                {evaluateTrends.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <TrendingUp className="w-5 h-5" />}
+                <span className="text-xs font-medium">Evaluate Trends</span>
               </Button>
+              <Button
+                onClick={() => setActiveTab("video-scripts")}
+                variant="outline"
+                className="h-auto py-3 flex-col gap-1"
+              >
+                <Clapperboard className="w-5 h-5" />
+                <span className="text-xs font-medium">Video Scripts</span>
+              </Button>
+            </div>
+
+            {/* Status messages */}
+            {scanAndRespond.isPending && (
+              <p className="text-sm text-muted-foreground animate-pulse">Scanning the web for renouncement content... 30-60s.</p>
+            )}
+            {evaluateTrends.isPending && (
+              <p className="text-sm text-muted-foreground animate-pulse">Evaluating trending topics... 20-40s.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════ 2. OPTIMIZE ═══════════════ */}
+      <section className="py-6 border-b border-border bg-muted/20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto space-y-4">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-secondary/20 flex items-center justify-center text-xs font-bold text-secondary">2</div>
+              <h2 className="text-lg font-semibold">Optimize</h2>
+              <span className="text-xs text-muted-foreground ml-1">Thumbnails, SEO & quality</span>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <Button
                 onClick={() => scoreThumbnails.mutate()}
                 disabled={isGenerating}
                 variant="outline"
+                className="h-auto py-3 flex-col gap-1"
               >
-                {scoreThumbnails.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-2" />}
-               {scoreThumbnails.isPending ? "Scoring Thumbnails..." : "Score Thumbnails"}
+                {scoreThumbnails.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImageIcon className="w-5 h-5" />}
+                <span className="text-xs font-medium">Score Thumbnails</span>
               </Button>
               <Button
                 onClick={() => runTestThumbnails("fast")}
                 disabled={isGenerating}
                 variant="outline"
-                className="border-accent text-accent hover:bg-accent/10"
+                className="border-accent text-accent hover:bg-accent/10 h-auto py-3 flex-col gap-1"
               >
-                {batchProgress.running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-2" />}
-                Test AI Thumbnails (3 Posts)
+                {batchProgress.running ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImageIcon className="w-5 h-5" />}
+                <span className="text-xs font-medium">Test AI Thumbs (3)</span>
               </Button>
               <Button
                 onClick={() => batchProgress.running ? (batchAbortRef.current = true) : runBatchThumbnails("fast")}
                 disabled={isGenerating && !batchProgress.running}
                 variant="outline"
-                className={batchProgress.running ? "border-destructive text-destructive hover:bg-destructive/10" : "border-primary text-primary hover:bg-primary/10"}
+                className={`h-auto py-3 flex-col gap-1 ${batchProgress.running ? "border-destructive text-destructive hover:bg-destructive/10" : "border-primary text-primary hover:bg-primary/10"}`}
               >
-                {batchProgress.running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                {batchProgress.running ? "Stop Generation" : "Generate All AI Thumbnails"}
+                {batchProgress.running ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+                <span className="text-xs font-medium">{batchProgress.running ? "Stop" : "Generate All Thumbs"}</span>
               </Button>
+              <a href="/seo-dashboard" className="flex flex-col items-center justify-center gap-1 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors text-center">
+                <BarChart3 className="w-5 h-5 text-accent" />
+                <span className="text-xs font-medium">SEO Center</span>
+              </a>
             </div>
-            {scanAndRespond.isPending && (
-              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
-                Scanning the web for renouncement/denouncement content... This may take 30-60 seconds.
-              </p>
-            )}
-            {evaluateTrends.isPending && (
-              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
-                Scanning the web for trending topics... This may take 20-40 seconds.
-              </p>
-            )}
+
+            {/* Thumbnail progress */}
             {scoreThumbnails.isPending && (
-              <p className="text-sm text-muted-foreground mt-2 animate-pulse">
-                Analyzing thumbnail images for click-through potential... This may take 15-30 seconds.
-              </p>
+              <p className="text-sm text-muted-foreground animate-pulse">Analyzing thumbnails for CTR potential... 15-30s.</p>
             )}
             {batchProgress.running && (
-              <div className="mt-3 p-3 rounded-lg border bg-muted/30">
+              <div className="p-3 rounded-lg border bg-muted/30">
                 <div className="flex items-center gap-2 mb-2">
                   <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                  <p className="text-sm font-medium">
-                    Generating AI thumbnails... {batchProgress.completed} of {batchProgress.totalEligible} complete
-                  </p>
+                  <p className="text-sm font-medium">Generating AI thumbnails... {batchProgress.completed}/{batchProgress.totalEligible}</p>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2 mb-2">
-                  <div
-                    className="bg-primary h-2 rounded-full transition-all duration-500"
-                    style={{ width: batchProgress.totalEligible > 0 ? `${(batchProgress.completed / batchProgress.totalEligible) * 100}%` : '0%' }}
-                  />
+                  <div className="bg-primary h-2 rounded-full transition-all duration-500" style={{ width: batchProgress.totalEligible > 0 ? `${(batchProgress.completed / batchProgress.totalEligible) * 100}%` : '0%' }} />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Processing in batches of 4. {batchProgress.remaining} remaining. Don't close this page.
-                </p>
+                <p className="text-xs text-muted-foreground">Batches of 4. {batchProgress.remaining} remaining.</p>
               </div>
             )}
             {batchImageResults.length > 0 && !batchProgress.running && (
-              <div className="mt-3 p-3 rounded-lg border bg-muted/30">
+              <div className="p-3 rounded-lg border bg-muted/30">
                 <p className="text-sm font-medium mb-2">
-                  ✅ Complete: {batchImageResults.filter((r: any) => r.status === "success").length} generated, {batchImageResults.filter((r: any) => r.status === "failed").length} failed
+                  ✅ {batchImageResults.filter((r: any) => r.status === "success").length} generated, {batchImageResults.filter((r: any) => r.status === "failed").length} failed
                 </p>
                 {batchImageResults.filter((r: any) => r.status === "failed").map((r: any, i: number) => (
                   <p key={i} className="text-xs text-destructive">❌ {r.title}: {r.error}</p>
@@ -689,7 +707,53 @@ const ContentAdmin = () => {
         </div>
       </section>
 
-      {/* Content Tabs */}
+      {/* ═══════════════ 3. DISTRIBUTE ═══════════════ */}
+      <section className="py-6 border-b border-border">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto space-y-4">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-accent/15 flex items-center justify-center text-xs font-bold text-accent">3</div>
+              <h2 className="text-lg font-semibold">Distribute</h2>
+              <span className="text-xs text-muted-foreground ml-1">Syndicate, email & social</span>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <a href="/admin/broadcasts" className="flex flex-col items-center justify-center gap-1 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors text-center">
+                <Mail className="w-5 h-5 text-accent" />
+                <span className="text-xs font-medium">Broadcasts</span>
+              </a>
+              <a href="/media-gallery" className="flex flex-col items-center justify-center gap-1 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors text-center">
+                <FolderOpen className="w-5 h-5 text-accent" />
+                <span className="text-xs font-medium">Media Gallery</span>
+              </a>
+              <a href="/video-generator" className="flex flex-col items-center justify-center gap-1 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors text-center">
+                <Video className="w-5 h-5 text-accent" />
+                <span className="text-xs font-medium">Video Generator</span>
+              </a>
+              <div className="flex flex-col items-center justify-center gap-1 p-3 rounded-lg border bg-muted/30 text-center">
+                <Share2 className="w-5 h-5 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground">Syndicate from Published tab</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════ 4. TRACK ═══════════════ */}
+      <section className="py-6 border-b border-border bg-muted/20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">4</div>
+              <h2 className="text-lg font-semibold">Track</h2>
+              <span className="text-xs text-muted-foreground ml-1">Analytics & performance</span>
+            </div>
+          </div>
+        </div>
+        {!postsLoading && <ContentDashboard posts={posts} />}
+      </section>
+
+      {/* ═══════════════ CONTENT TABS ═══════════════ */}
       <section className="py-8">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
@@ -698,17 +762,17 @@ const ContentAdmin = () => {
                 <TabsTrigger value="posts">Drafts ({drafts.length})</TabsTrigger>
                 <TabsTrigger value="published">Published ({published.length})</TabsTrigger>
                 <TabsTrigger value="video-scripts">
-                  <Clapperboard className="w-4 h-4 mr-1" /> Video Scripts
+                  <Clapperboard className="w-4 h-4 mr-1" /> Scripts
+                </TabsTrigger>
+                <TabsTrigger value="content-plan">
+                  <CalendarDays className="w-4 h-4 mr-1" /> Plans ({contentPlans.length})
                 </TabsTrigger>
                 <TabsTrigger value="trends">
-                  <TrendingUp className="w-4 h-4 mr-1" /> Trending
+                  <TrendingUp className="w-4 h-4 mr-1" /> Trends
                 </TabsTrigger>
-                <TabsTrigger value="scanner">Scanner Results</TabsTrigger>
-                <TabsTrigger value="content-plan">
-                  <CalendarDays className="w-4 h-4 mr-1" /> Content Plan ({contentPlans.length})
-                </TabsTrigger>
+                <TabsTrigger value="scanner">Scanner</TabsTrigger>
                 <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
-                <TabsTrigger value="activity">Activity Log</TabsTrigger>
+                <TabsTrigger value="activity">Activity</TabsTrigger>
               </TabsList>
 
               {/* Content Plan */}
@@ -769,7 +833,8 @@ const ContentAdmin = () => {
                                   disabled={generatingPlanItem === item.day}
                                   onClick={() => handleGenerateFromPlanItem(plan.id, item)}
                                 >
-                                  {generatingPlanItem === item.day ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                                  {generatingPlanItem === item.day ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3 mr-1" />}
+                                  Generate
                                 </Button>
                               )}
                             </div>
@@ -781,114 +846,57 @@ const ContentAdmin = () => {
                 )}
               </TabsContent>
 
-
+              {/* Drafts */}
               <TabsContent value="posts" className="space-y-4">
                 {postsLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-                  </div>
+                  <Loader2 className="w-8 h-8 animate-spin mx-auto text-muted-foreground" />
                 ) : drafts.length === 0 ? (
                   <Card className="border-dashed">
                     <CardContent className="py-12 text-center text-muted-foreground">
                       <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                      <p>No drafts yet. Generate a blog post to get started!</p>
+                      <p>No drafts. Generate your first blog post above!</p>
                     </CardContent>
                   </Card>
                 ) : (
                   drafts.map((post: any) => (
                     <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
                       <CardHeader className="pb-2">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              {statusIcon(post.status)}
-                              <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
-                              {thumbnailScores[post.id] && (
-                                <Badge
-                                  variant="outline"
-                                  className={`text-xs font-bold ${
-                                    thumbnailScores[post.id].score >= 80 ? "border-emerald-500 text-emerald-600" :
-                                    thumbnailScores[post.id].score >= 60 ? "border-amber-500 text-amber-600" :
-                                    "border-destructive text-destructive"
-                                  }`}
-                                >
-                                  <ImageIcon className="w-3 h-3 mr-1" />
-                                  {thumbnailScores[post.id].grade} ({thumbnailScores[post.id].score})
-                                </Badge>
-                              )}
-                            </div>
-                            <CardTitle className="text-lg">{post.title}</CardTitle>
-                            <CardDescription>{post.excerpt}</CardDescription>
-                          </div>
+                        <div className="flex items-center gap-2 mb-1">
+                          {statusIcon(post.status)}
+                          <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
+                          {post.auto_publish && <Badge variant="outline" className="text-xs">Auto-publish</Badge>}
+                          {typeof post.virality_score === "number" && (
+                            <Badge variant={post.virality_score >= 80 ? "default" : post.virality_score >= 60 ? "secondary" : "outline"} className="text-xs">
+                              <Zap className="w-3 h-3 mr-1" />{post.virality_score}/100
+                            </Badge>
+                          )}
                         </div>
+                        <CardTitle className="text-lg">{post.title}</CardTitle>
+                        <CardDescription>
+                          {post.word_count ? `${post.word_count} words · ` : ""}
+                          Created {new Date(post.created_at).toLocaleDateString()}
+                        </CardDescription>
                       </CardHeader>
-                      <CardContent>
-                        {post.social_caption && (
-                          <div className="mb-3 p-3 bg-muted/50 rounded-lg">
-                            <div className="flex items-center justify-between mb-1">
-                              <p className="text-xs font-medium text-muted-foreground">Social Caption:</p>
-                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(post.social_caption, "Social caption")}>
-                                <Copy className="w-3 h-3" />
-                              </Button>
-                            </div>
-                            <p className="text-sm">{post.social_caption}</p>
-                          </div>
-                        )}
-                        {post.email_summary && (
-                          <div className="mb-3 p-3 bg-muted/50 rounded-lg">
-                            <div className="flex items-center justify-between mb-1">
-                              <p className="text-xs font-medium text-muted-foreground">Email Summary:</p>
-                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(post.email_summary, "Email summary")}>
-                                <Copy className="w-3 h-3" />
-                              </Button>
-                            </div>
-                            <p className="text-sm">{post.email_summary}</p>
-                          </div>
-                        )}
-                        {thumbnailScores[post.id] && (
-                          <div className="mb-3 p-3 bg-muted/50 rounded-lg text-sm space-y-1">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Thumbnail Score:</p>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-emerald-600">✓</span>
-                              <span>{thumbnailScores[post.id].strengths}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-destructive">✗</span>
-                              <span>{thumbnailScores[post.id].weaknesses}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-accent">💡</span>
-                              <span>{thumbnailScores[post.id].suggestion}</span>
-                            </div>
-                          </div>
-                        )}
-                        <div className="flex gap-2 mt-4">
+                      <CardContent className="pt-0">
+                        <div className="flex gap-2 flex-wrap">
                           <Button size="sm" onClick={() => publishPost.mutate(post.id)} className="bg-accent hover:bg-accent/90">
                             <Send className="w-4 h-4 mr-1" /> Publish
                           </Button>
-                          <Button size="sm" variant="outline" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
+                          <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
                             <Eye className="w-4 h-4 mr-1" /> Preview
                           </Button>
-                          <Button size="sm" variant="destructive" onClick={() => deletePost.mutate(post.id)}>
-                            <Trash2 className="w-4 h-4 mr-1" /> Delete
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={scriptLoading && scriptFromPostId === post.id}
+                            onClick={() => { setScriptFromPostId(post.id); handleGenerateScript("blog_to_script", post.id); }}
+                          >
+                            {scriptLoading && scriptFromPostId === post.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Video className="w-3 h-3 mr-1" />}
+                            Script
                           </Button>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button size="sm" variant="outline" disabled={regeneratingPostId === post.id}>
-                                {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
-                                {regeneratingPostId === post.id ? "Generating..." : "New Thumbnail"}
-                                <ChevronDown className="w-3 h-3 ml-1" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "fast")}>
-                                <Zap className="w-4 h-4 mr-2" /> Fast (Flash)
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "high")}>
-                                <Sparkles className="w-4 h-4 mr-2" /> High Quality (Pro)
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <Button size="sm" variant="destructive" onClick={() => deletePost.mutate(post.id)}>
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -909,20 +917,18 @@ const ContentAdmin = () => {
                   published.map((post: any) => (
                     <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
                       <CardHeader className="pb-2">
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
                           {statusIcon(post.status)}
                           <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
                           {post.auto_publish && <Badge variant="outline" className="text-xs">Auto-published</Badge>}
                           {typeof post.virality_score === "number" && (
                             <Badge variant={post.virality_score >= 80 ? "default" : post.virality_score >= 60 ? "secondary" : "outline"} className="text-xs">
-                              <Zap className="w-3 h-3 mr-1" />
-                              {post.virality_score}/100
+                              <Zap className="w-3 h-3 mr-1" />{post.virality_score}/100
                             </Badge>
                           )}
                           {((post.syndicated_to as string[]) || []).map((platform: string) => (
                             <Badge key={platform} variant="outline" className="text-xs">
-                              <Share2 className="w-3 h-3 mr-1" />
-                              {platform}
+                              <Share2 className="w-3 h-3 mr-1" />{platform}
                             </Badge>
                           ))}
                           {thumbnailScores[post.id] && (
@@ -940,64 +946,38 @@ const ContentAdmin = () => {
                           )}
                         </div>
                         <CardTitle className="text-lg">{post.title}</CardTitle>
-                        <CardDescription>
-                          Published {post.published_at ? new Date(post.published_at).toLocaleDateString() : ""}
-                        </CardDescription>
+                        <CardDescription>Published {post.published_at ? new Date(post.published_at).toLocaleDateString() : ""}</CardDescription>
                       </CardHeader>
                       {thumbnailScores[post.id] && (
                         <CardContent className="pt-0">
                           <div className="p-3 bg-muted/50 rounded-lg text-sm space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-emerald-600">✓</span>
-                              <span>{thumbnailScores[post.id].strengths}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-destructive">✗</span>
-                              <span>{thumbnailScores[post.id].weaknesses}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-accent">💡</span>
-                              <span>{thumbnailScores[post.id].suggestion}</span>
-                            </div>
+                            <div className="flex items-center gap-2"><span className="font-medium text-emerald-600">✓</span><span>{thumbnailScores[post.id].strengths}</span></div>
+                            <div className="flex items-center gap-2"><span className="font-medium text-destructive">✗</span><span>{thumbnailScores[post.id].weaknesses}</span></div>
+                            <div className="flex items-center gap-2"><span className="font-medium text-accent">💡</span><span>{thumbnailScores[post.id].suggestion}</span></div>
                           </div>
                         </CardContent>
                       )}
                       <CardContent className={thumbnailScores[post.id] ? "" : "pt-0"}>
                         <div className="flex gap-2 flex-wrap">
-                          {post.image_url && (
-                            <img src={post.image_url} alt="" className="w-16 h-10 object-cover rounded border" />
-                          )}
+                          {post.image_url && <img src={post.image_url} alt="" className="w-16 h-10 object-cover rounded border" />}
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button size="sm" variant="outline" disabled={regeneratingPostId === post.id}>
                                 {regeneratingPostId === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ImageIcon className="w-4 h-4 mr-1" />}
-                                {regeneratingPostId === post.id ? "Generating..." : "Regenerate Thumbnail"}
+                                {regeneratingPostId === post.id ? "Generating..." : "Regen Thumb"}
                                 <ChevronDown className="w-3 h-3 ml-1" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
-                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "fast")}>
-                                <Zap className="w-4 h-4 mr-2" /> Fast (Flash)
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "high")}>
-                                <Sparkles className="w-4 h-4 mr-2" /> High Quality (Pro)
-                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "fast")}><Zap className="w-4 h-4 mr-2" /> Fast</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => regenerateThumbnail(post.id, "high")}><Sparkles className="w-4 h-4 mr-2" /> High Quality</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                           <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
                             <Eye className="w-4 h-4 mr-1" /> View
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={postingToMastodon === post.id}
-                            onClick={() => handlePostToMastodon(post.id)}
-                          >
-                            {postingToMastodon === post.id ? (
-                              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                            ) : (
-                              <Globe className="w-4 h-4 mr-1" />
-                            )}
+                          <Button size="sm" variant="outline" disabled={postingToMastodon === post.id} onClick={() => handlePostToMastodon(post.id)}>
+                            {postingToMastodon === post.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Globe className="w-4 h-4 mr-1" />}
                             {postingToMastodon === post.id ? "Posting..." : "Mastodon"}
                           </Button>
                           <Button
@@ -1015,25 +995,15 @@ const ContentAdmin = () => {
                                 else if (line.trim() === "") html += "";
                                 else html += `<p>${line}</p>`;
                               }
-                              html = html
-                                .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-                                .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-                                .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+                              html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
                               html += `<p><em>Originally published at <a href="${canonical}">CoachLyman.com</a></em></p>`;
                               const blob = new Blob([html], { type: "text/html" });
                               const textBlob = new Blob([post.content], { type: "text/plain" });
-                              navigator.clipboard.write([
-                                new ClipboardItem({ "text/html": blob, "text/plain": textBlob }),
-                              ]);
-                              toast.success("Copied for Medium! Paste into Medium editor.");
-                              // Track syndication
+                              navigator.clipboard.write([new ClipboardItem({ "text/html": blob, "text/plain": textBlob })]);
+                              toast.success("Copied for Medium!");
                               const existing = (post.syndicated_to as string[]) || [];
                               if (!existing.includes("Medium")) {
-                                supabase
-                                  .from("blog_posts")
-                                  .update({ syndicated_to: [...existing, "Medium"] })
-                                  .eq("id", post.id)
-                                  .then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                                supabase.from("blog_posts").update({ syndicated_to: [...existing, "Medium"] }).eq("id", post.id).then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
                               }
                             }}
                           >
@@ -1044,25 +1014,27 @@ const ContentAdmin = () => {
                             variant="outline"
                             onClick={() => {
                               const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
-                              const hashtags = (post.social_caption || "")
-                                .match(/#\w+/g)
-                                ?.slice(0, 5)
-                                .join(" ") || "#Leadership #Coaching #FocusDriven";
+                              const hashtags = (post.social_caption || "").match(/#\w+/g)?.slice(0, 5).join(" ") || "#Leadership #Coaching #FocusDriven";
                               const excerpt = post.excerpt || post.seo_description || "";
                               const linkedInText = `${post.title}\n\n${excerpt}\n\n${hashtags}\n\n👉 Read the full article: ${canonical}`;
                               navigator.clipboard.writeText(linkedInText);
-                              toast.success("Copied for LinkedIn! Paste into a new post.");
+                              toast.success("Copied for LinkedIn!");
                               const existing = (post.syndicated_to as string[]) || [];
                               if (!existing.includes("LinkedIn")) {
-                                supabase
-                                  .from("blog_posts")
-                                  .update({ syndicated_to: [...existing, "LinkedIn"] })
-                                  .eq("id", post.id)
-                                  .then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                                supabase.from("blog_posts").update({ syndicated_to: [...existing, "LinkedIn"] }).eq("id", post.id).then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
                               }
                             }}
                           >
                             <ExternalLink className="w-4 h-4 mr-1" /> LinkedIn
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={scriptLoading && scriptFromPostId === post.id}
+                            onClick={() => { setScriptFromPostId(post.id); handleGenerateScript("blog_to_script", post.id); }}
+                          >
+                            {scriptLoading && scriptFromPostId === post.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Video className="w-3 h-3 mr-1" />}
+                            Script
                           </Button>
                         </div>
                       </CardContent>
@@ -1077,19 +1049,15 @@ const ContentAdmin = () => {
                   <Card className="border-dashed">
                     <CardContent className="py-12 text-center text-muted-foreground">
                       <TrendingUp className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                      <p>No trend data yet. Click "Evaluate Trending Topics" to scan and score topics by virality potential.</p>
+                      <p>No trend data yet. Click "Evaluate Trends" above to scan and score topics.</p>
                     </CardContent>
                   </Card>
                 ) : (
                   <>
-                    {/* Overall Summary */}
                     {trendResult.overall_summary && (
                       <Card className="border-2 border-accent/30 bg-accent/5">
                         <CardHeader className="pb-2">
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <Zap className="w-5 h-5 text-accent" />
-                            Trend Landscape
-                          </CardTitle>
+                          <CardTitle className="text-base flex items-center gap-2"><Zap className="w-5 h-5 text-accent" />Trend Landscape</CardTitle>
                         </CardHeader>
                         <CardContent>
                           <p className="text-sm">{trendResult.overall_summary}</p>
@@ -1102,13 +1070,10 @@ const ContentAdmin = () => {
                         </CardContent>
                       </Card>
                     )}
-
-                    {/* Trend Cards */}
                     {trendResult.trends?.map((trend: any, i: number) => {
                       const scoreColor = trend.virality_score >= 75 ? "text-red-500" : trend.virality_score >= 50 ? "text-amber-500" : "text-muted-foreground";
                       const urgencyColor = trend.response_urgency === "high" ? "destructive" : trend.response_urgency === "medium" ? "secondary" : "outline";
                       const sentimentEmoji = trend.sentiment === "positive" ? "😊" : trend.sentiment === "negative" ? "😠" : trend.sentiment === "mixed" ? "🤔" : "😐";
-
                       return (
                         <Card key={i} className="border-2 hover:border-accent/30 transition-colors">
                           <CardHeader className="pb-2">
@@ -1126,15 +1091,10 @@ const ContentAdmin = () => {
                                 {trend.source_title && (
                                   <CardDescription className="mt-1">
                                     Source: {trend.source_title}
-                                    {trend.source_url && (
-                                      <a href={trend.source_url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center text-accent hover:underline">
-                                        <ExternalLink className="w-3 h-3 ml-1" />
-                                      </a>
-                                    )}
+                                    {trend.source_url && <a href={trend.source_url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center text-accent hover:underline"><ExternalLink className="w-3 h-3 ml-1" /></a>}
                                   </CardDescription>
                                 )}
                               </div>
-                              {/* Virality Score Circle */}
                               <div className="flex flex-col items-center min-w-[60px]">
                                 <div className={`text-2xl font-bold ${scoreColor}`}>{trend.virality_score}</div>
                                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Virality</p>
@@ -1143,37 +1103,24 @@ const ContentAdmin = () => {
                           </CardHeader>
                           <CardContent className="space-y-3">
                             <div className="w-full bg-muted rounded-full h-2">
-                              <div
-                                className="h-2 rounded-full transition-all bg-accent"
-                                style={{ width: `${Math.min(trend.virality_score, 100)}%` }}
-                              />
+                              <div className="h-2 rounded-full transition-all bg-accent" style={{ width: `${Math.min(trend.virality_score, 100)}%` }} />
                             </div>
                             <div className="p-3 bg-muted/50 rounded-lg">
                               <p className="text-xs font-medium text-muted-foreground mb-1">Why it's trending:</p>
                               <p className="text-sm">{trend.virality_reason}</p>
                             </div>
                             <div className="p-3 bg-accent/5 rounded-lg border border-accent/10">
-                              <p className="text-xs font-medium text-accent mb-1 flex items-center gap-1">
-                                <ArrowUpRight className="w-3 h-3" /> Suggested Response Angle:
-                              </p>
+                              <p className="text-xs font-medium text-accent mb-1 flex items-center gap-1"><ArrowUpRight className="w-3 h-3" /> Suggested Angle:</p>
                               <p className="text-sm">{trend.suggested_angle}</p>
                             </div>
                             <Button
                               size="sm"
                               className="w-full bg-accent hover:bg-accent/90"
                               disabled={isGenerating}
-                              onClick={() => generateFromTrend.mutate({
-                                topic: trend.topic,
-                                angle: trend.suggested_angle,
-                                category: trend.best_format === "blog" ? undefined : undefined,
-                              })}
+                              onClick={() => generateFromTrend.mutate({ topic: trend.topic, angle: trend.suggested_angle })}
                             >
-                              {generateFromTrend.isPending ? (
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              ) : (
-                                <FileText className="w-4 h-4 mr-2" />
-                              )}
-                              Generate Blog Post from This Trend
+                              {generateFromTrend.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
+                              Generate Blog Post
                             </Button>
                           </CardContent>
                         </Card>
@@ -1183,36 +1130,32 @@ const ContentAdmin = () => {
                 )}
               </TabsContent>
 
-
+              {/* Scanner Results */}
               <TabsContent value="scanner" className="space-y-6">
                 {!scanResult ? (
                   <Card className="border-dashed">
                     <CardContent className="py-12 text-center text-muted-foreground">
                       <Search className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                      <p>No scan results yet. Click "Scan Renouncement Content & Respond" to search the web and generate response content.</p>
+                      <p>No scan results yet. Click "Scan & Respond" to find and respond to relevant content.</p>
                     </CardContent>
                   </Card>
                 ) : (
                   <>
-                    {/* Sources Found */}
                     {scanResult.sources?.length > 0 && (
                       <Card className="border-2">
                         <CardHeader>
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <Search className="w-5 h-5 text-accent" />
-                            Sources Scanned ({scanResult.sources.length})
-                          </CardTitle>
+                          <CardTitle className="text-base flex items-center gap-2"><Search className="w-5 h-5 text-accent" />Sources Found ({scanResult.sources.length})</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-2">
-                          {scanResult.sources.map((s: any, i: number) => (
-                            <div key={i} className="flex items-start gap-2 p-2 bg-muted/30 rounded">
-                              <span className="text-xs text-muted-foreground mt-0.5">{i + 1}.</span>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium truncate">{s.title}</p>
-                                {s.url && (
-                                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline flex items-center gap-1">
-                                    {s.url.substring(0, 60)}... <ExternalLink className="w-3 h-3" />
-                                  </a>
+                          {scanResult.sources.map((source: any, i: number) => (
+                            <div key={i} className="p-3 bg-muted/50 rounded-lg">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1">
+                                  <p className="font-medium text-sm">{source.title}</p>
+                                  <p className="text-xs text-muted-foreground mt-1">{source.description?.substring(0, 150)}...</p>
+                                </div>
+                                {source.url && (
+                                  <a href={source.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4 text-accent" /></a>
                                 )}
                               </div>
                             </div>
@@ -1220,117 +1163,75 @@ const ContentAdmin = () => {
                         </CardContent>
                       </Card>
                     )}
-
-                    {/* Blog Response */}
                     {scanResult.outputs?.blog && !scanResult.outputs.blog.error && (
-                      <Card className="border-2 border-accent/20">
+                      <Card className="border-2 border-accent/30">
                         <CardHeader>
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-accent" />
-                            Blog Response Article
-                          </CardTitle>
-                          <CardDescription>Saved as draft — "{scanResult.outputs.blog.title}"</CardDescription>
+                          <CardTitle className="text-base flex items-center gap-2"><FileText className="w-5 h-5 text-accent" />Generated Blog Post</CardTitle>
+                          <CardDescription>{scanResult.outputs.blog.word_count} words • Category: {scanResult.outputs.blog.category}</CardDescription>
                         </CardHeader>
-                        <CardContent>
-                          <div className="flex gap-2">
-                            <Button size="sm" className="bg-accent hover:bg-accent/90" onClick={() => { setActiveTab("posts"); }}>
-                              <Eye className="w-4 h-4 mr-1" /> View in Drafts
-                            </Button>
+                        <CardContent className="space-y-3">
+                          <div className="p-3 bg-accent/5 rounded-lg border border-accent/20">
+                            <p className="font-bold text-lg">{scanResult.outputs.blog.title}</p>
+                            <p className="text-sm text-muted-foreground mt-1">{scanResult.outputs.blog.excerpt}</p>
+                          </div>
+                          <div className="p-3 bg-muted/50 rounded-lg">
+                            <div className="flex items-center justify-between mb-1">
+                              <p className="text-xs font-medium text-muted-foreground">Preview:</p>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.blog.content, "Blog content")}><Copy className="w-3 h-3 mr-1" /> Copy</Button>
+                            </div>
+                            <pre className="text-sm whitespace-pre-wrap font-sans max-h-48 overflow-y-auto">{scanResult.outputs.blog.content?.substring(0, 800)}...</pre>
                           </div>
                         </CardContent>
                       </Card>
                     )}
-
-                    {/* Video Script */}
                     {scanResult.outputs?.video_script && !scanResult.outputs.video_script.error && (
                       <Card className="border-2">
                         <CardHeader>
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <Video className="w-5 h-5 text-accent" />
-                            Video Script
-                          </CardTitle>
-                          <CardDescription>{scanResult.outputs.video_script.video_title}</CardDescription>
+                          <CardTitle className="text-base flex items-center gap-2"><Video className="w-5 h-5 text-accent" />Video Script</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-3">
+                        <CardContent>
                           <div className="p-3 bg-muted/50 rounded-lg">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Thumbnail Text:</p>
-                            <p className="text-sm font-bold">{scanResult.outputs.video_script.thumbnail_text}</p>
-                          </div>
-                          <div className="p-3 bg-muted/50 rounded-lg">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Opening Hook:</p>
-                            <p className="text-sm">{scanResult.outputs.video_script.hook}</p>
-                          </div>
-                          <div className="p-3 bg-muted/50 rounded-lg max-h-64 overflow-y-auto">
                             <div className="flex items-center justify-between mb-1">
-                              <p className="text-xs font-medium text-muted-foreground">Full Script:</p>
-                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.video_script.script, "Video script")}>
-                                <Copy className="w-3 h-3 mr-1" /> Copy
-                              </Button>
+                              <p className="text-xs font-medium text-muted-foreground">Script:</p>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.video_script.script, "Video script")}><Copy className="w-3 h-3 mr-1" /> Copy</Button>
                             </div>
-                            <pre className="text-sm whitespace-pre-wrap font-sans">{scanResult.outputs.video_script.script}</pre>
+                            <pre className="text-sm whitespace-pre-wrap font-sans max-h-48 overflow-y-auto">{scanResult.outputs.video_script.script?.substring(0, 800)}...</pre>
                           </div>
-                          {scanResult.outputs.video_script.tags && (
-                            <div className="flex flex-wrap gap-1">
-                              {scanResult.outputs.video_script.tags.map((tag: string, i: number) => (
-                                <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>
-                              ))}
-                            </div>
-                          )}
                         </CardContent>
                       </Card>
                     )}
-
-                    {/* Medium Article */}
                     {scanResult.outputs?.medium && !scanResult.outputs.medium.error && (
                       <Card className="border-2">
                         <CardHeader>
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <BookOpen className="w-5 h-5 text-accent" />
-                            Medium Article
-                          </CardTitle>
-                          <CardDescription>{scanResult.outputs.medium.title}</CardDescription>
+                          <CardTitle className="text-base flex items-center gap-2"><BookOpen className="w-5 h-5 text-accent" />Medium Article</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                          {scanResult.outputs.medium.subtitle && (
-                            <p className="text-sm italic text-muted-foreground">{scanResult.outputs.medium.subtitle}</p>
-                          )}
-                          <div className="p-3 bg-muted/50 rounded-lg max-h-48 overflow-y-auto">
+                          <div className="p-3 bg-muted/50 rounded-lg">
                             <div className="flex items-center justify-between mb-1">
-                              <p className="text-xs font-medium text-muted-foreground">Article Content:</p>
-                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.medium.content, "Medium article")}>
-                                <Copy className="w-3 h-3 mr-1" /> Copy
-                              </Button>
+                              <p className="text-xs font-medium text-muted-foreground">Article:</p>
+                              <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.medium.content, "Medium article")}><Copy className="w-3 h-3 mr-1" /> Copy</Button>
                             </div>
                             <pre className="text-sm whitespace-pre-wrap font-sans">{scanResult.outputs.medium.content?.substring(0, 800)}...</pre>
                           </div>
                           {scanResult.outputs.medium.tags && (
                             <div className="flex flex-wrap gap-1">
-                              {scanResult.outputs.medium.tags.map((tag: string, i: number) => (
-                                <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>
-                              ))}
+                              {scanResult.outputs.medium.tags.map((tag: string, i: number) => <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>)}
                             </div>
                           )}
                         </CardContent>
                       </Card>
                     )}
-
-                    {/* Social Media */}
                     {scanResult.outputs?.social && !scanResult.outputs.social.error && (
                       <Card className="border-2">
                         <CardHeader>
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <Share2 className="w-5 h-5 text-accent" />
-                            Social Media Content
-                          </CardTitle>
+                          <CardTitle className="text-base flex items-center gap-2"><Share2 className="w-5 h-5 text-accent" />Social Media Content</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                           {scanResult.outputs.social.instagram_caption && (
                             <div className="p-3 bg-muted/50 rounded-lg">
                               <div className="flex items-center justify-between mb-1">
                                 <p className="text-xs font-medium text-muted-foreground">📸 Instagram:</p>
-                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.instagram_caption, "Instagram caption")}>
-                                  <Copy className="w-3 h-3" />
-                                </Button>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.instagram_caption, "Instagram caption")}><Copy className="w-3 h-3" /></Button>
                               </div>
                               <p className="text-sm">{scanResult.outputs.social.instagram_caption}</p>
                             </div>
@@ -1339,14 +1240,10 @@ const ContentAdmin = () => {
                             <div className="p-3 bg-muted/50 rounded-lg">
                               <div className="flex items-center justify-between mb-1">
                                 <p className="text-xs font-medium text-muted-foreground">🐦 X/Twitter Thread:</p>
-                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.twitter_thread.join("\n\n"), "Twitter thread")}>
-                                  <Copy className="w-3 h-3" />
-                                </Button>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.twitter_thread.join("\n\n"), "Twitter thread")}><Copy className="w-3 h-3" /></Button>
                               </div>
                               <div className="space-y-2">
-                                {scanResult.outputs.social.twitter_thread.map((tweet: string, i: number) => (
-                                  <p key={i} className="text-sm border-l-2 border-accent/30 pl-3">{i + 1}/ {tweet}</p>
-                                ))}
+                                {scanResult.outputs.social.twitter_thread.map((tweet: string, i: number) => <p key={i} className="text-sm border-l-2 border-accent/30 pl-3">{i + 1}/ {tweet}</p>)}
                               </div>
                             </div>
                           )}
@@ -1354,9 +1251,7 @@ const ContentAdmin = () => {
                             <div className="p-3 bg-muted/50 rounded-lg">
                               <div className="flex items-center justify-between mb-1">
                                 <p className="text-xs font-medium text-muted-foreground">💼 LinkedIn:</p>
-                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.linkedin_post, "LinkedIn post")}>
-                                  <Copy className="w-3 h-3" />
-                                </Button>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.linkedin_post, "LinkedIn post")}><Copy className="w-3 h-3" /></Button>
                               </div>
                               <p className="text-sm">{scanResult.outputs.social.linkedin_post}</p>
                             </div>
@@ -1365,9 +1260,7 @@ const ContentAdmin = () => {
                             <div className="p-3 bg-muted/50 rounded-lg">
                               <div className="flex items-center justify-between mb-1">
                                 <p className="text-xs font-medium text-muted-foreground">📘 Facebook:</p>
-                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.facebook_post, "Facebook post")}>
-                                  <Copy className="w-3 h-3" />
-                                </Button>
+                                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scanResult.outputs.social.facebook_post, "Facebook post")}><Copy className="w-3 h-3" /></Button>
                               </div>
                               <p className="text-sm">{scanResult.outputs.social.facebook_post}</p>
                             </div>
@@ -1385,7 +1278,7 @@ const ContentAdmin = () => {
                   <Card className="border-dashed">
                     <CardContent className="py-12 text-center text-muted-foreground">
                       <Lightbulb className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                      <p>No content suggestions yet. Click "Get Content Ideas" to generate some!</p>
+                      <p>No content suggestions yet. Click "Content Ideas" to generate some!</p>
                     </CardContent>
                   </Card>
                 ) : (
@@ -1402,9 +1295,7 @@ const ContentAdmin = () => {
                           <div key={i} className="p-3 bg-muted/50 rounded-lg">
                             <div className="flex items-center gap-2 mb-1">
                               <Badge variant="secondary" className="text-xs">{s.category}</Badge>
-                              <Badge variant={s.priority === "high" ? "destructive" : "outline"} className="text-xs">
-                                {s.priority}
-                              </Badge>
+                              <Badge variant={s.priority === "high" ? "destructive" : "outline"} className="text-xs">{s.priority}</Badge>
                             </div>
                             <p className="font-medium">{s.title}</p>
                             <p className="text-sm text-muted-foreground">{s.description}</p>
@@ -1422,9 +1313,7 @@ const ContentAdmin = () => {
                   <Loader2 className="w-8 h-8 animate-spin mx-auto text-muted-foreground" />
                 ) : tasks.length === 0 ? (
                   <Card className="border-dashed">
-                    <CardContent className="py-12 text-center text-muted-foreground">
-                      <p>No activity yet.</p>
-                    </CardContent>
+                    <CardContent className="py-12 text-center text-muted-foreground"><p>No activity yet.</p></CardContent>
                   </Card>
                 ) : (
                   tasks.map((task: any) => (
@@ -1432,46 +1321,32 @@ const ContentAdmin = () => {
                       {statusIcon(task.status)}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium">{task.task_type.replace("_", " ")}</p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {task.error_message || (task.output_data?.title || task.status)}
-                        </p>
+                        <p className="text-xs text-muted-foreground truncate">{task.error_message || (task.output_data?.title || task.status)}</p>
                       </div>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {new Date(task.created_at).toLocaleString()}
-                      </span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(task.created_at).toLocaleString()}</span>
                     </div>
                   ))
                 )}
               </TabsContent>
+
               {/* Video Scripts */}
               <TabsContent value="video-scripts" className="space-y-6">
-                {/* Standalone Script Generator */}
                 <Card className="border-2 border-accent/20">
                   <CardHeader>
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Clapperboard className="w-5 h-5 text-accent" />
-                      Create Video Script
-                    </CardTitle>
+                    <CardTitle className="text-base flex items-center gap-2"><Clapperboard className="w-5 h-5 text-accent" />Create Video Script</CardTitle>
                     <CardDescription>Generate a standalone YouTube script from a topic</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid md:grid-cols-2 gap-3">
                       <div>
                         <label className="text-sm font-medium mb-1 block">Topic</label>
-                        <Textarea
-                          value={scriptTopic}
-                          onChange={(e) => setScriptTopic(e.target.value)}
-                          placeholder="e.g., How DODD agencies can avoid compliance fines in 2026"
-                          rows={3}
-                        />
+                        <Textarea value={scriptTopic} onChange={(e) => setScriptTopic(e.target.value)} placeholder="e.g., How DODD agencies can avoid compliance fines in 2026" rows={3} />
                       </div>
                       <div className="space-y-3">
                         <div>
                           <label className="text-sm font-medium mb-1 block">Niche</label>
                           <Select value={scriptNiche} onValueChange={setScriptNiche}>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
                               <SelectItem value="Sacred Greeks">Sacred Greeks</SelectItem>
                               <SelectItem value="Focused Driven Compliance">Focused Driven Compliance</SelectItem>
@@ -1479,26 +1354,18 @@ const ContentAdmin = () => {
                             </SelectContent>
                           </Select>
                         </div>
-                        <Button
-                          onClick={() => handleGenerateScript("standalone")}
-                          disabled={scriptLoading || !scriptTopic.trim()}
-                          className="w-full bg-accent hover:bg-accent/90"
-                        >
+                        <Button onClick={() => handleGenerateScript("standalone")} disabled={scriptLoading || !scriptTopic.trim()} className="w-full bg-accent hover:bg-accent/90">
                           {scriptLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Video className="w-4 h-4 mr-2" />}
-                          {scriptLoading ? "Generating Script..." : "Generate Script"}
+                          {scriptLoading ? "Generating..." : "Generate Script"}
                         </Button>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                {/* Blog to Script */}
                 <Card className="border-2">
                   <CardHeader>
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <FileText className="w-5 h-5 text-accent" />
-                      Convert Blog Post → Video Script
-                    </CardTitle>
+                    <CardTitle className="text-base flex items-center gap-2"><FileText className="w-5 h-5 text-accent" />Blog → Video Script</CardTitle>
                     <CardDescription>Pick a published post and turn it into a YouTube script</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1509,17 +1376,8 @@ const ContentAdmin = () => {
                             <p className="text-sm font-medium truncate">{post.title}</p>
                             <Badge variant="outline" className="text-xs">{post.category}</Badge>
                           </div>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={scriptLoading && scriptFromPostId === post.id}
-                            onClick={() => { setScriptFromPostId(post.id); handleGenerateScript("blog_to_script", post.id); }}
-                          >
-                            {scriptLoading && scriptFromPostId === post.id ? (
-                              <Loader2 className="w-3 h-3 animate-spin" />
-                            ) : (
-                              <Video className="w-3 h-3 mr-1" />
-                            )}
+                          <Button size="sm" variant="outline" disabled={scriptLoading && scriptFromPostId === post.id} onClick={() => { setScriptFromPostId(post.id); handleGenerateScript("blog_to_script", post.id); }}>
+                            {scriptLoading && scriptFromPostId === post.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Video className="w-3 h-3 mr-1" />}
                             Script
                           </Button>
                         </div>
@@ -1528,17 +1386,11 @@ const ContentAdmin = () => {
                   </CardContent>
                 </Card>
 
-                {/* Generated Script Result */}
                 {scriptResult && (
                   <Card className="border-2 border-accent/30 bg-accent/5">
                     <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <Clapperboard className="w-5 h-5 text-accent" />
-                        {scriptResult.youtube_title}
-                      </CardTitle>
-                      <CardDescription>
-                        {scriptResult.estimated_duration} • {scriptResult.tags?.length || 0} tags
-                      </CardDescription>
+                      <CardTitle className="text-lg flex items-center gap-2"><Clapperboard className="w-5 h-5 text-accent" />{scriptResult.youtube_title}</CardTitle>
+                      <CardDescription>{scriptResult.estimated_duration} • {scriptResult.tags?.length || 0} tags</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="p-3 bg-accent/10 rounded-lg border border-accent/20">
@@ -1552,29 +1404,21 @@ const ContentAdmin = () => {
                       <div className="p-3 bg-muted/50 rounded-lg max-h-96 overflow-y-auto">
                         <div className="flex items-center justify-between mb-2">
                           <p className="text-xs font-medium text-muted-foreground">📝 Full Script:</p>
-                          <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scriptResult.script, "Video script")}>
-                            <Copy className="w-3 h-3 mr-1" /> Copy
-                          </Button>
+                          <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scriptResult.script, "Video script")}><Copy className="w-3 h-3 mr-1" /> Copy</Button>
                         </div>
                         <pre className="text-sm whitespace-pre-wrap font-sans">{scriptResult.script}</pre>
                       </div>
                       <div className="p-3 bg-muted/50 rounded-lg">
                         <div className="flex items-center justify-between mb-1">
                           <p className="text-xs font-medium text-muted-foreground">📋 YouTube Description:</p>
-                          <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scriptResult.youtube_description, "YouTube description")}>
-                            <Copy className="w-3 h-3 mr-1" /> Copy
-                          </Button>
+                          <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyToClipboard(scriptResult.youtube_description, "YouTube description")}><Copy className="w-3 h-3 mr-1" /> Copy</Button>
                         </div>
                         <pre className="text-sm whitespace-pre-wrap font-sans">{scriptResult.youtube_description}</pre>
                       </div>
                       {scriptResult.tags && (
                         <div className="flex flex-wrap gap-1">
-                          {scriptResult.tags.map((tag: string, i: number) => (
-                            <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>
-                          ))}
-                          <Button size="sm" variant="ghost" className="h-6 px-2 ml-2" onClick={() => copyToClipboard(scriptResult.tags.join(", "), "Tags")}>
-                            <Copy className="w-3 h-3 mr-1" /> Copy Tags
-                          </Button>
+                          {scriptResult.tags.map((tag: string, i: number) => <Badge key={i} variant="outline" className="text-xs">{tag}</Badge>)}
+                          <Button size="sm" variant="ghost" className="h-6 px-2 ml-2" onClick={() => copyToClipboard(scriptResult.tags.join(", "), "Tags")}><Copy className="w-3 h-3 mr-1" /> Copy Tags</Button>
                         </div>
                       )}
                     </CardContent>
@@ -1582,33 +1426,6 @@ const ContentAdmin = () => {
                 )}
               </TabsContent>
             </Tabs>
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Links to Consolidated Tools */}
-      <section className="py-6 border-t border-border bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">More Tools</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <a href="/seo-dashboard" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
-                <BarChart3 className="w-5 h-5 text-accent" />
-                <span className="font-medium text-sm">SEO Center</span>
-              </a>
-              <a href="/media-gallery" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
-                <FolderOpen className="w-5 h-5 text-accent" />
-                <span className="font-medium text-sm">Media Gallery</span>
-              </a>
-              <a href="/admin/broadcasts" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
-                <Mail className="w-5 h-5 text-accent" />
-                <span className="font-medium text-sm">Broadcasts</span>
-              </a>
-              <a href="/video-generator" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
-                <Video className="w-5 h-5 text-accent" />
-                <span className="font-medium text-sm">Video Generator</span>
-              </a>
-            </div>
           </div>
         </div>
       </section>
