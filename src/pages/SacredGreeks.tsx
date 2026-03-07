@@ -97,6 +97,7 @@ const SacredGreeks = () => {
       <SacredGreeksAudience />
       <SacredGreeksTestimonials />
       <SacredGreeksPodcast />
+      <IWillFramework scenarios={sacredGreeksScenarios} />
       <SacredGreeksJourney />
       <SacredGreeksCTA />
       <Footer />
