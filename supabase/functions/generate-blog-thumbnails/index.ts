@@ -13,6 +13,7 @@ const CATEGORY_STYLES: Record<string, string> = {
   "Faith & Identity": "spiritual and contemplative scene, soft light through stained glass or sunrise over landscape, warm and reverent tones",
   "Sacred Greeks": "dignified Greek letter organization imagery, brotherhood/sisterhood, cultural pride, warm community gathering atmosphere",
   "Focus & Productivity": "clean minimalist desk setup with focused professional, crisp modern aesthetic, productivity tools, sharp lighting",
+  "coaching": "dynamic one-on-one coaching session, mentor and mentee in conversation, warm professional atmosphere, motivational energy, natural lighting",
 };
 
 function buildPrompt(title: string, category: string): string {
