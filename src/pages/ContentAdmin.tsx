@@ -36,6 +36,10 @@ const ContentAdmin = () => {
   const [analyzingSite, setAnalyzingSite] = useState(false);
   const [generatingPlanItem, setGeneratingPlanItem] = useState<number | null>(null);
   const [publishingNext, setPublishingNext] = useState(false);
+  // Bulk syndication state
+  const [bulkSyndicating, setBulkSyndicating] = useState(false);
+  const [bulkSyncProgress, setBulkSyncProgress] = useState<{ completed: number; failed: number; total: number }>({ completed: 0, failed: 0, total: 0 });
+  const bulkSyncAbortRef = useRef(false);
   // Video script state
   const [scriptTopic, setScriptTopic] = useState("");
   const [scriptNiche, setScriptNiche] = useState("Focused Driven Lifestyle Coaching");
@@ -411,6 +415,47 @@ const ContentAdmin = () => {
     }
   };
 
+  const handleBulkSyndicateToMastodon = useCallback(async () => {
+    const unsyndicated = posts.filter(
+      (p: any) => p.status === "published" && !((p.syndicated_to as string[]) || []).includes("Mastodon")
+    );
+    if (unsyndicated.length === 0) {
+      toast.info("All published posts are already syndicated to Mastodon!");
+      return;
+    }
+    bulkSyncAbortRef.current = false;
+    setBulkSyndicating(true);
+    setBulkSyncProgress({ completed: 0, failed: 0, total: unsyndicated.length });
+
+    let completed = 0;
+    let failed = 0;
+
+    for (const post of unsyndicated) {
+      if (bulkSyncAbortRef.current) {
+        toast.info("Bulk syndication stopped.");
+        break;
+      }
+      try {
+        const { data, error } = await supabase.functions.invoke("post-to-mastodon", {
+          body: { post_id: post.id },
+        });
+        if (error || data?.error) throw new Error(data?.error || error?.message);
+        completed++;
+      } catch {
+        failed++;
+      }
+      setBulkSyncProgress({ completed, failed, total: unsyndicated.length });
+      // 5-second delay between posts to respect Mastodon rate limits
+      if (!bulkSyncAbortRef.current) {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      }
+    }
+
+    setBulkSyndicating(false);
+    queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+    toast.success(`Bulk syndication complete: ${completed} posted, ${failed} failed`);
+  }, [posts, queryClient]);
+
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast.success(`${label} copied to clipboard!`);
@@ -730,11 +775,27 @@ const ContentAdmin = () => {
                 <Video className="w-5 h-5 text-accent" />
                 <span className="text-xs font-medium">Video Generator</span>
               </a>
-              <div className="flex flex-col items-center justify-center gap-1 p-3 rounded-lg border bg-muted/30 text-center">
-                <Share2 className="w-5 h-5 text-muted-foreground" />
-                <span className="text-xs font-medium text-muted-foreground">Syndicate from Published tab</span>
-              </div>
+              <Button
+                onClick={() => bulkSyndicating ? (bulkSyncAbortRef.current = true) : handleBulkSyndicateToMastodon()}
+                variant="outline"
+                className={`h-auto py-3 flex-col gap-1 ${bulkSyndicating ? "border-destructive text-destructive hover:bg-destructive/10" : "border-accent text-accent hover:bg-accent/10"}`}
+              >
+                {bulkSyndicating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Globe className="w-5 h-5" />}
+                <span className="text-xs font-medium">{bulkSyndicating ? "Stop Syndication" : "Bulk → Mastodon"}</span>
+              </Button>
             </div>
+            {bulkSyndicating && (
+              <div className="p-3 rounded-lg border bg-muted/30 mt-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" />
+                  <p className="text-sm font-medium">Syndicating to Mastodon... {bulkSyncProgress.completed + bulkSyncProgress.failed}/{bulkSyncProgress.total}</p>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2 mb-1">
+                  <div className="bg-accent h-2 rounded-full transition-all duration-500" style={{ width: bulkSyncProgress.total > 0 ? `${((bulkSyncProgress.completed + bulkSyncProgress.failed) / bulkSyncProgress.total) * 100}%` : '0%' }} />
+                </div>
+                <p className="text-xs text-muted-foreground">✅ {bulkSyncProgress.completed} posted · ❌ {bulkSyncProgress.failed} failed · 5s delay between posts</p>
+              </div>
+            )}
           </div>
         </div>
       </section>
