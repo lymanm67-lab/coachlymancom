@@ -383,6 +383,25 @@ const ContentAdmin = () => {
     },
   });
 
+  const handlePostToMastodon = async (postId: string) => {
+    setPostingToMastodon(postId);
+    try {
+      const { data, error } = await supabase.functions.invoke("post-to-mastodon", {
+        body: { post_id: postId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success("Posted to Mastodon!", {
+        description: data?.url ? "View your toot" : undefined,
+        action: data?.url ? { label: "Open", onClick: () => window.open(data.url, "_blank") } : undefined,
+      });
+    } catch (err) {
+      toast.error("Mastodon post failed: " + (err as Error).message);
+    } finally {
+      setPostingToMastodon(null);
+    }
+  };
+
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast.success(`${label} copied to clipboard!`);
