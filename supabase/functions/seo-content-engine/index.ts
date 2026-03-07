@@ -280,16 +280,23 @@ async function generateArticleFromPlan(supabase: any, planId: string, planItem: 
 
   const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist. Write expert-level, SEO-optimized articles that rank on Google and get recommended by AI assistants like ChatGPT and Perplexity.
 
+Dr. Lyman's THREE PRIMARY NICHES:
+1. Sacred Greeks (for Pastors & Youth Leaders) - Reference book "Sacred, Not Sinful"
+2. Focused Driven Compliance (for DODD Agency Leaders) - Reference compliance expertise
+3. Focused Driven Lifestyle Coaching (for Emerging Coaches) - Reference book "Shattered Masks"
+
 Your content goals:
 1. TARGET KEYWORD: Naturally incorporate "${planItem.target_keyword}" in title, first paragraph, 2-3 subheadings, and conclusion.
-2. INTERNAL LINKING: Include 3-5 internal links using relative paths (/sacred-greeks, /focus-driven-coaching, /focused-driven-compliance, /blog, /free-guide, /quizzes, /sacred-not-sinful, /faq)
+2. INTERNAL LINKING: Include 3-5 internal links using relative paths (/sacred-greeks, /focus-driven-coaching, /focused-driven-compliance, /blog, /free-guide, /quizzes, /sacred-not-sinful, /faq, /books)
 3. EXTERNAL BACKLINKS: Weave in backlinks to Medium, SacredGreeks.com, FocusDrivenCompliance.com, Greek University, TrainHR.
 4. SEO STRUCTURE: H2/H3 hierarchy, short paragraphs, bullet points, numbered lists.
 5. E-E-A-T: Write from Dr. Lyman's first-person perspective.
 6. FAQ SECTION: Include 3-5 questions targeting "People Also Ask".
-7. ABOUT SECTION at end:
+7. BOOK REFERENCES: For coaching/lifestyle articles reference "Shattered Masks". For Sacred Greeks reference "Sacred, Not Sinful". Link to /books.
+8. VIRALITY SCORE: Estimate a virality score 0-100 based on shareability, emotional resonance, trending potential.
+9. ABOUT SECTION at end:
    ## About Dr. Lyman Montgomery
-   Dr. Lyman Montgomery is a leadership coach, compliance consultant, international speaker, and author. As the founder of [Sacred Greeks](https://sacredgreeks.com) and [Focused Driven Compliance Advisors](https://focusdrivencompliance.com), he helps mission-driven leaders align their faith, identity, and purpose while building compliant, scalable organizations. Learn more at [CoachLyman.com](https://coachlyman.com).`;
+   Dr. Lyman Montgomery is a leadership coach, compliance consultant, international speaker, and author of *Shattered Masks* and *Sacred, Not Sinful*. As the founder of [Sacred Greeks](https://sacredgreeks.com) and [Focused Driven Compliance Advisors](https://focusdrivencompliance.com), he helps mission-driven leaders align their faith, identity, and purpose while building compliant, scalable organizations. Learn more at [CoachLyman.com](https://coachlyman.com).`;
 
   const prompt = `Write a ${planItem.word_count || 2000}-word SEO article.
 
