@@ -425,7 +425,7 @@ const ScenarioQuiz = ({ tts, scenarios }: { tts: ReturnType<typeof useTTS>; scen
 };
 
 /* ── Main Component ── */
-const IWillFramework = ({ compact = false }: { compact?: boolean }) => {
+const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { compact?: boolean; scenarios?: Scenario[] }) => {
   const tts = useTTS();
 
   return (
@@ -627,7 +627,7 @@ const IWillFramework = ({ compact = false }: { compact?: boolean }) => {
             </ScrollReveal>
 
             {/* Interactive Scenario Quiz */}
-            <ScenarioQuiz tts={tts} />
+            <ScenarioQuiz tts={tts} scenarios={scenarios} />
           </>
         )}
 
