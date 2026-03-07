@@ -753,13 +753,13 @@ const ContentAdmin = () => {
                   </Card>
                 ) : (
                   drafts.map((post: any) => (
-                    <Card key={post.id} className="border-2">
+                    <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
                       <CardHeader className="pb-2">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
                               {statusIcon(post.status)}
-                              <Badge variant="secondary">{post.category}</Badge>
+                              <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
                               {thumbnailScores[post.id] && (
                                 <Badge
                                   variant="outline"
@@ -864,11 +864,11 @@ const ContentAdmin = () => {
                   </Card>
                 ) : (
                   published.map((post: any) => (
-                    <Card key={post.id} className="border-2">
+                    <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
                       <CardHeader className="pb-2">
                         <div className="flex items-center gap-2 mb-1">
                           {statusIcon(post.status)}
-                          <Badge variant="secondary">{post.category}</Badge>
+                          <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
                           {post.auto_publish && <Badge variant="outline" className="text-xs">Auto-published</Badge>}
                           {typeof post.virality_score === "number" && (
                             <Badge variant={post.virality_score >= 80 ? "default" : post.virality_score >= 60 ? "secondary" : "outline"} className="text-xs">
