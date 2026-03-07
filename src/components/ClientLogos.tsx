@@ -203,12 +203,16 @@ const MarqueeRow = ({
 };
 
 const ClientLogos = () => (
-  <section className="relative py-16 md:py-24 overflow-hidden bg-background">
-    {/* Subtle background pattern */}
-    <div className="absolute inset-0 opacity-[0.03]" style={{
-      backgroundImage: `radial-gradient(circle at 1px 1px, hsl(var(--foreground)) 1px, transparent 0)`,
-      backgroundSize: '32px 32px',
+  <section className="relative py-16 md:py-24 overflow-hidden bg-dark-section text-dark-section-foreground">
+    {/* Bold gradient background */}
+    <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,35%,10%)] via-[hsl(225,30%,14%)] to-[hsl(260,25%,12%)]" />
+    {/* Animated grid pattern */}
+    <div className="absolute inset-0 opacity-[0.06]" style={{
+      backgroundImage: `radial-gradient(circle at 1px 1px, hsl(var(--primary)) 1px, transparent 0)`,
+      backgroundSize: '28px 28px',
     }} />
+    {/* Accent glow */}
+    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-primary/10 blur-[120px]" />
 
     <div className="container mx-auto px-4 relative z-[1]">
       {/* Header */}
