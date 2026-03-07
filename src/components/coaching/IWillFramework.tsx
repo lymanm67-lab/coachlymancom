@@ -53,21 +53,21 @@ const IWillFramework = () => (
       <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 lg:gap-8">
         {/* I CAN'T Cycle */}
         <ScrollReveal>
-          <div className="rounded-2xl border-2 border-destructive/30 bg-destructive/[0.03] p-6 lg:p-8 h-full">
+          <div className="rounded-2xl border-2 border-destructive/30 bg-[hsl(225,35%,12%)] p-6 lg:p-8 h-full">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-8 h-8 rounded-full bg-destructive/15 flex items-center justify-center">
                 <XCircle className="w-5 h-5 text-destructive" />
               </div>
-              <h3 className="font-heading text-xl md:text-2xl font-bold text-foreground">The I CAN&apos;T Cycle</h3>
+              <h3 className="font-heading text-xl md:text-2xl font-bold text-white">The I CAN&apos;T Cycle</h3>
             </div>
-            <p className="font-body text-muted-foreground text-sm mb-6 leading-relaxed">
-              &quot;In the I CAN&apos;T cycle, you hesitate through <strong className="text-foreground">inaction</strong> and tell yourself, I will wait and see. You focus on <strong className="text-foreground">cost</strong> and loss. You look to others for <strong className="text-foreground">authority</strong> and permission. You insist you do not <strong className="text-foreground">need</strong> support. You struggle with <strong className="text-foreground">trust</strong>, telling yourself you cannot change.&quot;
+            <p className="font-body text-white/60 text-sm mb-6 leading-relaxed">
+              &quot;In the I CAN&apos;T cycle, you hesitate through <strong className="text-white">inaction</strong> and tell yourself, I will wait and see. You focus on <strong className="text-white">cost</strong> and loss. You look to others for <strong className="text-white">authority</strong> and permission. You insist you do not <strong className="text-white">need</strong> support. You struggle with <strong className="text-white">trust</strong>, telling yourself you cannot change.&quot;
             </p>
             <div className="space-y-3">
               {iCantTraits.map((trait) => (
                 <div key={trait.keyword} className="flex items-center gap-3 rounded-xl bg-destructive/10 border border-destructive/20 px-4 py-3">
                   <span className="font-heading font-bold text-destructive text-sm">{trait.keyword}:</span>
-                  <span className="font-body text-muted-foreground text-sm">&quot;{trait.quote}&quot;</span>
+                  <span className="font-body text-white/70 text-sm">&quot;{trait.quote}&quot;</span>
                 </div>
               ))}
             </div>
@@ -76,21 +76,21 @@ const IWillFramework = () => (
 
         {/* I WILL Framework */}
         <ScrollReveal delay={0.15}>
-          <div className="rounded-2xl border-2 border-accent/30 bg-accent/[0.03] p-6 lg:p-8 h-full">
+          <div className="rounded-2xl border-2 border-accent/30 bg-[hsl(225,35%,12%)] p-6 lg:p-8 h-full">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-8 h-8 rounded-full bg-accent/15 flex items-center justify-center">
                 <CheckCircle2 className="w-5 h-5 text-accent" />
               </div>
-              <h3 className="font-heading text-xl md:text-2xl font-bold text-foreground">The I WILL Framework</h3>
+              <h3 className="font-heading text-xl md:text-2xl font-bold text-white">The I WILL Framework</h3>
             </div>
-            <p className="font-body text-muted-foreground text-sm mb-6 leading-relaxed">
-              &quot;In the I WILL framework, you start with <strong className="text-foreground">intention</strong> and say, I choose my direction. You embrace <strong className="text-foreground">worthiness</strong> and believe you are allowed to grow. You walk in <strong className="text-foreground">integrity</strong>. You stay in a <strong className="text-foreground">learning</strong> posture. You practice <strong className="text-foreground">leverage</strong>, using your strengths wisely.&quot;
+            <p className="font-body text-white/60 text-sm mb-6 leading-relaxed">
+              &quot;In the I WILL framework, you start with <strong className="text-white">intention</strong> and say, I choose my direction. You embrace <strong className="text-white">worthiness</strong> and believe you are allowed to grow. You walk in <strong className="text-white">integrity</strong>. You stay in a <strong className="text-white">learning</strong> posture. You practice <strong className="text-white">leverage</strong>, using your strengths wisely.&quot;
             </p>
             <div className="space-y-3">
               {iWillTraits.map((trait) => (
                 <div key={trait.keyword} className="flex items-center gap-3 rounded-xl bg-accent/10 border border-accent/20 px-4 py-3">
                   <span className="font-heading font-bold text-accent text-sm">{trait.keyword}:</span>
-                  <span className="font-body text-muted-foreground text-sm">&quot;{trait.quote}&quot;</span>
+                  <span className="font-body text-white/70 text-sm">&quot;{trait.quote}&quot;</span>
                 </div>
               ))}
             </div>
