@@ -42,6 +42,16 @@ serve(async (req) => {
       apiVersion: "2025-08-27.basil",
     });
 
+    const targetInvoice = await stripe.invoices.retrieve(invoice_id);
+    if (targetInvoice.status !== "open") {
+      return new Response(JSON.stringify({
+        error: `Only open invoices can be voided. Current status: ${targetInvoice.status}.`,
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
+    }
+
     const voidedInvoice = await stripe.invoices.voidInvoice(invoice_id);
 
     return new Response(JSON.stringify({
