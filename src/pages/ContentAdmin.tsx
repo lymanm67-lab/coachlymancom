@@ -498,6 +498,10 @@ const ContentAdmin = () => {
 
   const drafts = posts.filter((p: any) => p.status === "draft");
   const published = posts.filter((p: any) => p.status === "published");
+  const unsyndicated = published.filter((p: any) => {
+    const platforms = (p.syndicated_to as string[]) || [];
+    return platforms.length < 3; // Not on all 3: Mastodon, Medium, LinkedIn
+  });
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
 
   const isGenerating = generateBlog.isPending || generateSuggestions.isPending || weeklyBatch.isPending || scanAndRespond.isPending || evaluateTrends.isPending || generateFromTrend.isPending || scoreThumbnails.isPending || batchProgress.running;
@@ -833,6 +837,9 @@ const ContentAdmin = () => {
                 </TabsTrigger>
                 <TabsTrigger value="scanner">Scanner</TabsTrigger>
                 <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
+                <TabsTrigger value="syndication-queue">
+                  <Share2 className="w-4 h-4 mr-1" /> Syndicate ({unsyndicated.length})
+                </TabsTrigger>
                 <TabsTrigger value="activity">Activity</TabsTrigger>
               </TabsList>
 
@@ -1365,6 +1372,126 @@ const ContentAdmin = () => {
                       </CardContent>
                     </Card>
                   ))
+                )}
+              </TabsContent>
+
+              {/* Syndication Queue */}
+              <TabsContent value="syndication-queue" className="space-y-4">
+                {unsyndicated.length === 0 ? (
+                  <Card className="border-dashed">
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      <CheckCircle className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                      <p>All published posts are fully syndicated! 🎉</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">{unsyndicated.length} posts need syndication</p>
+                      <Button
+                        size="sm"
+                        onClick={() => handleBulkSyndicateToMastodon()}
+                        disabled={bulkSyndicating}
+                        className="bg-accent hover:bg-accent/90"
+                      >
+                        {bulkSyndicating ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Globe className="w-4 h-4 mr-1" />}
+                        Bulk → Mastodon ({published.filter((p: any) => !((p.syndicated_to as string[]) || []).includes("Mastodon")).length})
+                      </Button>
+                    </div>
+                    {unsyndicated.map((post: any) => {
+                      const platforms = (post.syndicated_to as string[]) || [];
+                      const needsMastodon = !platforms.includes("Mastodon");
+                      const needsMedium = !platforms.includes("Medium");
+                      const needsLinkedIn = !platforms.includes("LinkedIn");
+                      return (
+                        <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
+                          <CardHeader className="pb-2">
+                            <div className="flex items-center gap-2 mb-1 flex-wrap">
+                              <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
+                              {platforms.map((p: string) => (
+                                <Badge key={p} variant="secondary" className="text-xs"><CheckCircle className="w-3 h-3 mr-1" />{p}</Badge>
+                              ))}
+                              {typeof post.virality_score === "number" && (
+                                <Badge variant="outline" className="text-xs"><Zap className="w-3 h-3 mr-1" />{post.virality_score}/100</Badge>
+                              )}
+                            </div>
+                            <CardTitle className="text-base">{post.title}</CardTitle>
+                            <CardDescription>Published {post.published_at ? new Date(post.published_at).toLocaleDateString() : ""}</CardDescription>
+                          </CardHeader>
+                          <CardContent className="pt-0">
+                            <div className="flex gap-2 flex-wrap">
+                              {needsMastodon && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={postingToMastodon === post.id}
+                                  onClick={() => handlePostToMastodon(post.id)}
+                                  className="border-accent text-accent hover:bg-accent/10"
+                                >
+                                  {postingToMastodon === post.id ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Globe className="w-3 h-3 mr-1" />}
+                                  Mastodon
+                                </Button>
+                              )}
+                              {needsMedium && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
+                                    const lines = post.content.split("\n");
+                                    let html = "";
+                                    for (const line of lines) {
+                                      if (line.startsWith("# ")) continue;
+                                      if (line.startsWith("### ")) html += `<h3>${line.slice(4)}</h3>`;
+                                      else if (line.startsWith("## ")) html += `<h2>${line.slice(3)}</h2>`;
+                                      else if (line.startsWith("- ")) html += `<li>${line.slice(2)}</li>`;
+                                      else if (line.trim() === "") html += "";
+                                      else html += `<p>${line}</p>`;
+                                    }
+                                    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+                                    html += `<p><em>Originally published at <a href="${canonical}">CoachLyman.com</a></em></p>`;
+                                    const blob = new Blob([html], { type: "text/html" });
+                                    const textBlob = new Blob([post.content], { type: "text/plain" });
+                                    navigator.clipboard.write([new ClipboardItem({ "text/html": blob, "text/plain": textBlob })]);
+                                    toast.success("Copied for Medium! Paste into Medium editor.");
+                                    const existing = (post.syndicated_to as string[]) || [];
+                                    if (!existing.includes("Medium")) {
+                                      supabase.from("blog_posts").update({ syndicated_to: [...existing, "Medium"] }).eq("id", post.id).then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                                    }
+                                  }}
+                                >
+                                  <BookOpen className="w-3 h-3 mr-1" /> Medium
+                                </Button>
+                              )}
+                              {needsLinkedIn && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
+                                    const hashtags = (post.social_caption || "").match(/#\w+/g)?.slice(0, 5).join(" ") || "#Leadership #Coaching #FocusDriven";
+                                    const excerpt = post.excerpt || post.seo_description || "";
+                                    const linkedInText = `${post.title}\n\n${excerpt}\n\n${hashtags}\n\n👉 Read the full article: ${canonical}`;
+                                    navigator.clipboard.writeText(linkedInText);
+                                    toast.success("Copied for LinkedIn!");
+                                    const existing = (post.syndicated_to as string[]) || [];
+                                    if (!existing.includes("LinkedIn")) {
+                                      supabase.from("blog_posts").update({ syndicated_to: [...existing, "LinkedIn"] }).eq("id", post.id).then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                                    }
+                                  }}
+                                >
+                                  <ExternalLink className="w-3 h-3 mr-1" /> LinkedIn
+                                </Button>
+                              )}
+                              <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
+                                <Eye className="w-3 h-3 mr-1" /> View
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </>
                 )}
               </TabsContent>
 
