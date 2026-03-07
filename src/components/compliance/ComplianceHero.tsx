@@ -25,8 +25,8 @@ const ComplianceHero = () => {
           height={1080}
         />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.85] to-[hsl(225,30%,10%)/0.5]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)] via-transparent to-[hsl(225,30%,10%)/0.3]" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.92] to-[hsl(225,30%,10%)/0.7]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.3] to-[hsl(225,30%,10%)/0.5]" />
 
       <div className="container mx-auto px-4 relative z-10 py-24">
         <motion.div
