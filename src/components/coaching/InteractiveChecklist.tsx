@@ -8,28 +8,25 @@ import ScrollReveal from "@/components/ScrollReveal";
 const MotionButton = motion.create(Button);
 
 const checklistItems = [
-  "I'm juggling 3+ tools to manage my coaching practice",
-  "I want proven frameworks I can use with clients immediately",
-  "I need a mentor who has built what I'm trying to build",
-  "I struggle with packaging, positioning, or communicating my value",
-  "I know I could serve more clients if I had better systems",
-  "I want to build a coaching business, not just have coaching clients",
+  "I have the skills to coach — but struggle to attract and retain paying clients consistently",
+  "I know I need better systems, but I'm overwhelmed figuring out which tools, frameworks, or strategies to invest in",
+  "I feel stuck between where I am and where I know I could be — and I need a proven guide to close that gap",
 ];
 
 const getCTA = (count: number) => {
   if (count === 0) return null;
-  if (count <= 2)
+  if (count === 1)
     return {
-      message: "You're feeling the gaps. A free platform account could be your first step forward.",
+      message: "You're feeling the gap. A free platform account could be your first step forward.",
       urgency: "low",
     };
-  if (count <= 4)
+  if (count === 2)
     return {
       message: "You're ready for a system. The Focused Driven platform was built to solve exactly this.",
       urgency: "medium",
     };
   return {
-    message: "You checked almost everything — this platform and mentorship were built for coaches exactly like you.",
+    message: "You checked all three — this platform and mentorship were built for coaches exactly like you.",
     urgency: "high",
   };
 };
