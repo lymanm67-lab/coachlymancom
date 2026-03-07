@@ -126,19 +126,21 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
   }, [published, posts]);
 
   return (
-    <section className="py-6 border-b border-border">
+    <section className="py-6 border-b border-border bg-gradient-to-br from-primary/5 via-background to-accent/5">
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="flex items-center gap-2 mb-1">
-            <BarChart3 className="w-5 h-5 text-accent" />
+            <div className="p-1.5 rounded-lg bg-accent/10">
+              <BarChart3 className="w-5 h-5 text-accent" />
+            </div>
             <h2 className="text-lg font-semibold">Content Analytics</h2>
           </div>
 
           {/* Stat Cards - Row 1 */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <Card>
+            <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                <div className="flex items-center gap-2 text-primary text-xs mb-1">
                   <FileText className="w-3.5 h-3.5" />
                   Published
                 </div>
@@ -146,9 +148,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">{stats.drafts} drafts</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-gradient-to-br from-secondary/10 to-secondary/5 border-secondary/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                <div className="flex items-center gap-2 text-secondary text-xs mb-1">
                   <BookOpen className="w-3.5 h-3.5" />
                   Total Words
                 </div>
@@ -156,9 +158,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">avg {stats.avgWords}/post</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-gradient-to-br from-accent/10 to-accent/5 border-accent/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                <div className="flex items-center gap-2 text-accent text-xs mb-1">
                   <Clock className="w-3.5 h-3.5" />
                   Avg Read Time
                 </div>
@@ -166,9 +168,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">Top: {stats.topCategory}</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                <div className="flex items-center gap-2 text-amber-600 text-xs mb-1">
                   <Zap className="w-3.5 h-3.5" />
                   Avg Virality
                 </div>
@@ -176,9 +178,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">{stats.topViral.length} scored</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-gradient-to-br from-violet-500/10 to-violet-500/5 border-violet-500/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                <div className="flex items-center gap-2 text-violet-600 text-xs mb-1">
                   <Share2 className="w-3.5 h-3.5" />
                   Syndicated
                 </div>
@@ -193,7 +195,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
           {/* Charts Row */}
           <div className="grid md:grid-cols-3 gap-4">
             {/* Niche Distribution */}
-            <Card>
+            <Card className="border-primary/20">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-accent" />
@@ -215,7 +217,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             </Card>
 
             {/* Posts by Category */}
-            <Card>
+            <Card className="border-secondary/20">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-accent" />
@@ -235,7 +237,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             </Card>
 
             {/* Publishing Timeline */}
-            <Card>
+            <Card className="border-accent/20">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-accent" />

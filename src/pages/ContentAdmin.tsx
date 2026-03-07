@@ -419,6 +419,30 @@ const ContentAdmin = () => {
     }
   };
 
+  const nicheColor = (category: string) => {
+    switch (category) {
+      case "Sacred Greeks": return "border-l-4 border-l-primary";
+      case "Focused Driven Compliance": return "border-l-4 border-l-secondary";
+      case "Focused Driven Lifestyle Coaching": return "border-l-4 border-l-accent";
+      case "Faith & Identity": return "border-l-4 border-l-primary/60";
+      case "Personal Growth": return "border-l-4 border-l-emerald-500";
+      case "Focus & Productivity": return "border-l-4 border-l-blue-500";
+      default: return "border-l-4 border-l-muted-foreground/30";
+    }
+  };
+
+  const nicheBadgeClass = (category: string) => {
+    switch (category) {
+      case "Sacred Greeks": return "bg-primary/15 text-primary border-primary/30";
+      case "Focused Driven Compliance": return "bg-secondary/15 text-secondary border-secondary/30";
+      case "Focused Driven Lifestyle Coaching": return "bg-accent/15 text-accent border-accent/30";
+      case "Faith & Identity": return "bg-primary/10 text-primary/80 border-primary/20";
+      case "Personal Growth": return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
+      case "Focus & Productivity": return "bg-blue-500/15 text-blue-700 border-blue-500/30";
+      default: return "";
+    }
+  };
+
   const drafts = posts.filter((p: any) => p.status === "draft");
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
@@ -441,15 +465,20 @@ const ContentAdmin = () => {
       </Helmet>
       <Header />
 
-      <section className="pt-24 lg:pt-8 pb-8 bg-gradient-to-br from-primary/10 to-background">
+      <section className="pt-24 lg:pt-8 pb-8 bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <div className="flex items-center gap-3 mb-4">
-              <Bot className="w-8 h-8 text-accent" />
-              <h1 className="text-3xl md:text-4xl font-bold">AI Content Worker</h1>
+              <div className="p-2 rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground">
+                <Bot className="w-7 h-7" />
+              </div>
+              <div>
+                <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">AI Content Studio</h1>
+                <p className="text-muted-foreground text-sm">Sacred Greeks · Compliance · Lifestyle Coaching</p>
+              </div>
             </div>
             <p className="text-muted-foreground text-lg">
-              Generate, scan, and respond to content across the web. Publish to blog, Medium, social, or create video scripts.
+              Generate, scan, and syndicate content across all three niches. Publish to blog, Medium, LinkedIn, Mastodon, or create video scripts.
             </p>
           </div>
         </div>
@@ -459,11 +488,13 @@ const ContentAdmin = () => {
       {!postsLoading && <ContentDashboard posts={posts} />}
 
       {/* SEO Content Engine - Site Analysis */}
-      <section className="py-6 border-b border-border bg-muted/30">
+      <section className="py-6 border-b border-border bg-gradient-to-r from-accent/5 via-background to-secondary/5">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <div className="flex items-center gap-2 mb-3">
-              <Globe className="w-5 h-5 text-accent" />
+              <div className="p-1.5 rounded-lg bg-accent/10">
+                <Globe className="w-5 h-5 text-accent" />
+              </div>
               <h2 className="text-lg font-semibold">SEO Content Engine</h2>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -495,7 +526,7 @@ const ContentAdmin = () => {
       </section>
 
       {/* Action Buttons */}
-      <section className="py-6 border-b border-border">
+      <section className="py-6 border-b border-border bg-gradient-to-br from-muted/30 to-primary/5">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <div className="flex flex-wrap gap-3 mb-3">
@@ -729,13 +760,13 @@ const ContentAdmin = () => {
                   </Card>
                 ) : (
                   drafts.map((post: any) => (
-                    <Card key={post.id} className="border-2">
+                    <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
                       <CardHeader className="pb-2">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
                               {statusIcon(post.status)}
-                              <Badge variant="secondary">{post.category}</Badge>
+                              <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
                               {thumbnailScores[post.id] && (
                                 <Badge
                                   variant="outline"
@@ -840,11 +871,11 @@ const ContentAdmin = () => {
                   </Card>
                 ) : (
                   published.map((post: any) => (
-                    <Card key={post.id} className="border-2">
+                    <Card key={post.id} className={`border-2 ${nicheColor(post.category)} hover:shadow-md transition-shadow`}>
                       <CardHeader className="pb-2">
                         <div className="flex items-center gap-2 mb-1">
                           {statusIcon(post.status)}
-                          <Badge variant="secondary">{post.category}</Badge>
+                          <Badge variant="outline" className={`text-xs ${nicheBadgeClass(post.category)}`}>{post.category}</Badge>
                           {post.auto_publish && <Badge variant="outline" className="text-xs">Auto-published</Badge>}
                           {typeof post.virality_score === "number" && (
                             <Badge variant={post.virality_score >= 80 ? "default" : post.virality_score >= 60 ? "secondary" : "outline"} className="text-xs">
