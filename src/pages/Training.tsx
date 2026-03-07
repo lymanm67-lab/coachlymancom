@@ -236,6 +236,7 @@ type SpeakingTopic = {
   audiences: string[];
   subtopicTitle: string;
   subtopicAudiences: string[];
+  category: string; // maps to filter keys: "faith" | "compliance" | "business"
 };
 
 const SPEAKING_TOPICS: SpeakingTopic[] = [
@@ -245,6 +246,7 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
     audiences: ["BGLO members, pastors, campus ministers", "Biblical context and respectful dialogue", "A simple framework for conversations"],
     subtopicTitle: "Youth and Campus Partnerships",
     subtopicAudiences: ["Churches, alumni chapters, student affairs teams", "Service projects, mentoring roles, shared ownership", "A repeatable model for first year success"],
+    category: "faith",
   },
   {
     title: "Compliance and HR",
@@ -252,6 +254,7 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
     audiences: ["DODD agencies, HR and operations leaders", "People systems, supervision cadence, SOPs", "A five step playbook that lifts engagement"],
     subtopicTitle: "Background Checks & Monitoring",
     subtopicAudiences: ["Agency owners, compliance officers, supervisors", "Background checks, POC tracking, weekly reviews", "Practical training with ready to use templates"],
+    category: "compliance",
   },
   {
     title: "Focus and Leadership",
@@ -259,6 +262,7 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
     audiences: ["Executives, entrepreneurs, high potential leaders", "One page plan, two sprint work blocks, weekly review", "A simple system that builds focus and results"],
     subtopicTitle: "Fireside Chats & Custom Sessions",
     subtopicAudiences: ["Conferences, retreats, town halls", "Moderated discussion with Q&A by the fire", "Tailored insights, clear takeaways, resource links"],
+    category: "business",
   },
 ];
 
