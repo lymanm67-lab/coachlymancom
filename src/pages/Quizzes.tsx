@@ -167,12 +167,19 @@ const Quizzes = () => {
       setEmailSubmitting(false);
       setShowEmailCapture(false);
       setShowResult(true);
+      // Store pathway result for Training page filtering
+      const pathway = getResult();
+      const pathwayKey = scores.greeks >= scores.coaching && scores.greeks >= scores.compliance ? "greeks" : scores.coaching >= scores.compliance ? "coaching" : "compliance";
+      localStorage.setItem("quiz_pathway", pathwayKey);
     }
   };
 
   const handleSkipEmail = () => {
     setShowEmailCapture(false);
     setShowResult(true);
+    // Store pathway result for Training page filtering
+    const pathwayKey = scores.greeks >= scores.coaching && scores.greeks >= scores.compliance ? "greeks" : scores.coaching >= scores.compliance ? "coaching" : "compliance";
+    localStorage.setItem("quiz_pathway", pathwayKey);
   };
 
   const handleBack = () => {
@@ -494,6 +501,12 @@ const Quizzes = () => {
                     Book a Clarity Call
                   </button>
                 </a>
+                <Link to={`/training?pathway=${scores.greeks >= scores.coaching && scores.greeks >= scores.compliance ? "greeks" : scores.coaching >= scores.compliance ? "coaching" : "compliance"}`}>
+                  <button className="w-full flex items-center justify-center gap-2 px-8 py-4 border-2 border-yellow-400/30 hover:border-yellow-400/50 text-yellow-400 font-bold text-lg rounded-xl transition-all hover:bg-yellow-400/5">
+                    View Your Training Tools
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
+                </Link>
               </div>
 
               {/* Secondary recommendation */}
