@@ -419,6 +419,30 @@ const ContentAdmin = () => {
     }
   };
 
+  const nicheColor = (category: string) => {
+    switch (category) {
+      case "Sacred Greeks": return "border-l-4 border-l-primary";
+      case "Focused Driven Compliance": return "border-l-4 border-l-secondary";
+      case "Focused Driven Lifestyle Coaching": return "border-l-4 border-l-accent";
+      case "Faith & Identity": return "border-l-4 border-l-primary/60";
+      case "Personal Growth": return "border-l-4 border-l-emerald-500";
+      case "Focus & Productivity": return "border-l-4 border-l-blue-500";
+      default: return "border-l-4 border-l-muted-foreground/30";
+    }
+  };
+
+  const nicheBadgeClass = (category: string) => {
+    switch (category) {
+      case "Sacred Greeks": return "bg-primary/15 text-primary border-primary/30";
+      case "Focused Driven Compliance": return "bg-secondary/15 text-secondary border-secondary/30";
+      case "Focused Driven Lifestyle Coaching": return "bg-accent/15 text-accent border-accent/30";
+      case "Faith & Identity": return "bg-primary/10 text-primary/80 border-primary/20";
+      case "Personal Growth": return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
+      case "Focus & Productivity": return "bg-blue-500/15 text-blue-700 border-blue-500/30";
+      default: return "";
+    }
+  };
+
   const drafts = posts.filter((p: any) => p.status === "draft");
   const published = posts.filter((p: any) => p.status === "published");
   const suggestionTasks = tasks.filter((t: any) => t.task_type === "content_suggestion" && t.status === "completed");
