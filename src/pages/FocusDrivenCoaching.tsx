@@ -215,8 +215,8 @@ const FocusDrivenCoaching = () => {
       {/* Testimonials */}
       <CoachingTestimonials />
 
-      {/* Ecosystem Cross-Reference */}
-      <section className="py-16 bg-muted/30">
+      {/* Ecosystem Cross-Reference — warm light */}
+      <section className="py-16 bg-gradient-to-b from-accent/[0.04] via-background to-accent/[0.06]">
         <div className="container mx-auto px-4">
           <ScrollReveal>
             <div className="max-w-4xl mx-auto text-center space-y-6">
