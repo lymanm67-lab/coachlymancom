@@ -21,7 +21,7 @@ const faqs = [
   {
     question: "How does the Master Coach Mentorship work?",
     answer:
-      "The mentorship program pairs you directly with Dr. Lyman Montgomery for weekly 1:1 sessions. He'll guide you on business strategy, framework mastery, client acquisition, pricing, and thought leadership. It's designed for coaches who are serious about building a scalable, profitable practice. Apply through the platform.",
+      "The mentorship program pairs you directly with Dr. Lyman Montgomery for weekly 1:1 sessions. He'll guide you on business strategy, framework mastery, client acquisition, positioning, and thought leadership. It's designed for coaches who are serious about building a scalable, impactful practice. Apply through the platform.",
   },
   {
     question: "I'm a new coach — is this for me?",

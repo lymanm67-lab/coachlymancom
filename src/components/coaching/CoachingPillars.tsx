@@ -18,7 +18,7 @@ const pillars = [
     number: "02",
     title: "Mentorship",
     description:
-      "Direct access to Dr. Lyman Montgomery as your master coach. Get strategic guidance on business growth, framework mastery, pricing, positioning, and thought leadership.",
+      "Direct access to Dr. Lyman Montgomery as your master coach. Get strategic guidance on business growth, framework mastery, positioning, value alignment, and thought leadership.",
     gradient: "from-secondary to-secondary/70",
     iconBg: "bg-secondary/15",
     iconColor: "text-secondary",

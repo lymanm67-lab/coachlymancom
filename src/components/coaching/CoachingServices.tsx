@@ -36,7 +36,7 @@ const services = [
     title: "Master Coach Mentorship",
     subtitle: "1:1 Guidance from Dr. Montgomery",
     description:
-      "Work directly with Dr. Lyman Montgomery to accelerate your coaching business. Get personalized mentorship on frameworks, client acquisition, pricing strategy, and thought leadership.",
+      "Work directly with Dr. Lyman Montgomery to accelerate your coaching business. Get personalized mentorship on frameworks, client acquisition, positioning strategy, and thought leadership.",
     features: [
       "Weekly 1:1 mentorship sessions",
       "Business strategy & client acquisition coaching",
@@ -74,7 +74,7 @@ const services = [
       "Churches & nonprofits with coaching ministries",
       "Corporate L&D departments",
     ],
-    investment: "Custom pricing",
+    investment: "Custom investment",
     cta: { label: "Contact for Enterprise", href: "https://coachlyman.com/#contact" },
     gradient: "from-accent/80 to-secondary/80",
     iconColor: "text-accent",

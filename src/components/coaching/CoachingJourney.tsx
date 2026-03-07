@@ -21,14 +21,14 @@ const steps = [
     icon: Rocket,
     number: "03",
     title: "Grow with Mentorship",
-    description: "Apply for 1:1 mentorship with Dr. Montgomery. Get direct coaching on client acquisition, pricing strategy, framework mastery, and building your brand.",
+    description: "Apply for 1:1 mentorship with Dr. Montgomery. Get direct coaching on client acquisition, positioning strategy, framework mastery, and building your brand.",
     duration: "Ongoing",
   },
   {
     icon: Trophy,
     number: "04",
     title: "Scale Your Impact",
-    description: "With systems in place and mentorship guiding you, scale to more clients, higher prices, and greater impact. Many coaches double their revenue within 6 months.",
+    description: "With systems in place and mentorship guiding you, scale to more clients, greater value, and deeper impact. Many coaches double their revenue within 6 months.",
     duration: "6+ Months",
   },
 ];

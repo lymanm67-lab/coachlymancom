@@ -11,7 +11,7 @@ const checklistItems = [
   "I'm juggling 3+ tools to manage my coaching practice",
   "I want proven frameworks I can use with clients immediately",
   "I need a mentor who has built what I'm trying to build",
-  "I struggle with pricing, packaging, or positioning my services",
+  "I struggle with packaging, positioning, or communicating my value",
   "I know I could serve more clients if I had better systems",
   "I want to build a coaching business, not just have coaching clients",
 ];
