@@ -236,6 +236,7 @@ type SpeakingTopic = {
   audiences: string[];
   subtopicTitle: string;
   subtopicAudiences: string[];
+  category: string; // maps to filter keys: "faith" | "compliance" | "business"
 };
 
 const SPEAKING_TOPICS: SpeakingTopic[] = [
@@ -245,6 +246,7 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
     audiences: ["BGLO members, pastors, campus ministers", "Biblical context and respectful dialogue", "A simple framework for conversations"],
     subtopicTitle: "Youth and Campus Partnerships",
     subtopicAudiences: ["Churches, alumni chapters, student affairs teams", "Service projects, mentoring roles, shared ownership", "A repeatable model for first year success"],
+    category: "faith",
   },
   {
     title: "Compliance and HR",
@@ -252,6 +254,7 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
     audiences: ["DODD agencies, HR and operations leaders", "People systems, supervision cadence, SOPs", "A five step playbook that lifts engagement"],
     subtopicTitle: "Background Checks & Monitoring",
     subtopicAudiences: ["Agency owners, compliance officers, supervisors", "Background checks, POC tracking, weekly reviews", "Practical training with ready to use templates"],
+    category: "compliance",
   },
   {
     title: "Focus and Leadership",
@@ -259,6 +262,7 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
     audiences: ["Executives, entrepreneurs, high potential leaders", "One page plan, two sprint work blocks, weekly review", "A simple system that builds focus and results"],
     subtopicTitle: "Fireside Chats & Custom Sessions",
     subtopicAudiences: ["Conferences, retreats, town halls", "Moderated discussion with Q&A by the fire", "Tailored insights, clear takeaways, resource links"],
+    category: "business",
   },
 ];
 
@@ -664,57 +668,65 @@ const Training = () => {
         </motion.div>
       </AnimatePresence>
 
-      {/* Speaking & Workshops — always visible */}
-      <section id="speaking" className="py-16 md:py-20 bg-background">
-        <div className="container mx-auto px-4">
-          <ScrollReveal>
-            <div className="mb-10">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 rounded-lg bg-accent/10">
-                  <Users className="w-6 h-6 text-accent" />
-                </div>
-                <h2 className="font-heading text-3xl md:text-4xl font-bold">Speaking & Workshops</h2>
-              </div>
-              <p className="text-muted-foreground text-lg max-w-3xl">Every talk includes a clear framework, real examples, and simple tools your audience can use right away.</p>
-            </div>
-          </ScrollReveal>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {SPEAKING_TOPICS.map((topic, i) => (
-              <ScrollReveal key={i} delay={i * 0.1}>
-                <div className="rounded-2xl border border-border bg-card p-6 h-full flex flex-col hover:border-accent/30 transition-colors">
-                  <h3 className="font-heading text-xl font-bold mb-2">{topic.title}</h3>
-                  <p className="text-sm font-semibold text-foreground/80 mb-4">{topic.subtitle}</p>
-                  <ul className="space-y-1.5 mb-6">
-                    {topic.audiences.map((a, j) => (
-                      <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <span className="text-accent mt-0.5">•</span>
-                        <span>{a}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <p className="text-sm font-semibold text-foreground/80 mb-2">{topic.subtopicTitle}</p>
-                  <ul className="space-y-1.5 mb-6">
-                    {topic.subtopicAudiences.map((a, j) => (
-                      <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <span className="text-accent mt-0.5">•</span>
-                        <span>{a}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="mt-auto">
-                    <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
-                      Schedule This Talk <ExternalLink className="ml-2 w-4 h-4" />
-                    </Button>
-                  </a>
+      {/* Speaking & Workshops — filtered by active selection */}
+      {(() => {
+        const filteredTopics = activeFilter === "all" || activeFilter === "tools"
+          ? SPEAKING_TOPICS
+          : SPEAKING_TOPICS.filter((t) => visibleCategories.includes(t.category));
+        if (filteredTopics.length === 0) return null;
+        return (
+          <section id="speaking" className="py-16 md:py-20 bg-background">
+            <div className="container mx-auto px-4">
+              <ScrollReveal>
+                <div className="mb-10">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2 rounded-lg bg-accent/10">
+                      <Users className="w-6 h-6 text-accent" />
+                    </div>
+                    <h2 className="font-heading text-3xl md:text-4xl font-bold">Speaking & Workshops</h2>
+                  </div>
+                  <p className="text-muted-foreground text-lg max-w-3xl">Every talk includes a clear framework, real examples, and simple tools your audience can use right away.</p>
                 </div>
               </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
+
+              <div className={`grid gap-8 ${filteredTopics.length === 1 ? "md:grid-cols-1 max-w-lg" : filteredTopics.length === 2 ? "md:grid-cols-2 max-w-3xl" : "md:grid-cols-3"}`}>
+                {filteredTopics.map((topic, i) => (
+                  <ScrollReveal key={i} delay={i * 0.1}>
+                    <div className="rounded-2xl border border-border bg-card p-6 h-full flex flex-col hover:border-accent/30 transition-colors">
+                      <h3 className="font-heading text-xl font-bold mb-2">{topic.title}</h3>
+                      <p className="text-sm font-semibold text-foreground/80 mb-4">{topic.subtitle}</p>
+                      <ul className="space-y-1.5 mb-6">
+                        {topic.audiences.map((a, j) => (
+                          <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
+                            <span className="text-accent mt-0.5">•</span>
+                            <span>{a}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <p className="text-sm font-semibold text-foreground/80 mb-2">{topic.subtopicTitle}</p>
+                      <ul className="space-y-1.5 mb-6">
+                        {topic.subtopicAudiences.map((a, j) => (
+                          <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
+                            <span className="text-accent mt-0.5">•</span>
+                            <span>{a}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="mt-auto">
+                        <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
+                          Schedule This Talk <ExternalLink className="ml-2 w-4 h-4" />
+                        </Button>
+                      </a>
+                    </div>
+                  </ScrollReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Final CTA — dark navy */}
       <section className="relative py-16 md:py-20 overflow-hidden">
