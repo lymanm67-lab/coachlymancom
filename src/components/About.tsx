@@ -19,6 +19,7 @@ const highlights = [
   "Hundreds of leaders coached to greater clarity, discipline, and sustainable impact.",
   "DODD providers supported through reviews, plans of correction, and audit readiness.",
   "Greek Life members guided to reconcile faith and culture with biblical integrity.",
+  "Published author and keynote speaker with 25+ years of leadership experience.",
 ];
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
