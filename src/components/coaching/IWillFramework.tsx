@@ -50,8 +50,16 @@ const openTransformation = [
   { icon: "hand", label: "Hands", desc: "Handle people & situations positively" },
 ];
 
-/* ── Scenarios ── */
-const scenarios = [
+/* ── Scenario Type ── */
+export interface Scenario {
+  title: string;
+  situation: string;
+  iCant: string;
+  iWill: string;
+}
+
+/* ── Default Scenarios (homepage / general) ── */
+const defaultScenarios: Scenario[] = [
   {
     title: "Agency owner facing an audit",
     situation: "Your DODD agency just received notice of a compliance audit in 30 days. Your documentation is incomplete.",
