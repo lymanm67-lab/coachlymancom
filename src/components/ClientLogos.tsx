@@ -11,6 +11,11 @@ import boozAllenLogo from "@/assets/clients/booz-allen-hamilton.png";
 import boysGirlsLogo from "@/assets/clients/boys-girls-clubs.png";
 import butlerTechLogo from "@/assets/clients/butler-tech.jpg";
 import butlerUniLogo from "@/assets/clients/butler-university.png";
+import centralStateLogo from "@/assets/clients/central-state.jpg";
+import cupaHrLogo from "@/assets/clients/cupa-hr.png";
+import daytonPsLogo from "@/assets/clients/dayton-public-schools.gif";
+import doubletreeLogo from "@/assets/clients/doubletree-hilton.png";
+import shrmLogo from "@/assets/clients/shrm.png";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -23,6 +28,11 @@ const clients = [
   { name: "Boys & Girls Clubs of America", logo: boysGirlsLogo },
   { name: "Butler Tech", logo: butlerTechLogo },
   { name: "Butler University", logo: butlerUniLogo },
+  { name: "Central State University", logo: centralStateLogo },
+  { name: "CUPA-HR", logo: cupaHrLogo },
+  { name: "Dayton Public Schools", logo: daytonPsLogo },
+  { name: "DoubleTree by Hilton", logo: doubletreeLogo },
+  { name: "SHRM", logo: shrmLogo },
 ];
 
 const ClientLogos = () => (
