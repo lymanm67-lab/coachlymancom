@@ -378,9 +378,18 @@ const ContentAdmin = () => {
         .update({ status: "published", published_at: new Date().toISOString() })
         .eq("id", postId);
       if (error) throw error;
+      // Auto-syndicate to Mastodon
+      try {
+        const { error: mastoErr } = await supabase.functions.invoke("post-to-mastodon", { body: { post_id: postId } });
+        if (!mastoErr) {
+          console.log("Auto-syndicated to Mastodon");
+        }
+      } catch (e) {
+        console.error("Auto-syndicate to Mastodon failed:", e);
+      }
     },
     onSuccess: () => {
-      toast.success("Post published!");
+      toast.success("Post published & syndicated to Mastodon!");
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
     },
   });

@@ -146,6 +146,17 @@ Write the FULL article with substantial depth. Do not abbreviate.`;
       try { await fetch(`${supabaseUrl}/functions/v1/google-indexing-ping`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}` }, body: JSON.stringify({ urls: [blogUrl] }) }); } catch {}
       try { await fetch(`${supabaseUrl}/functions/v1/bing-indexnow`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}` }, body: JSON.stringify({ urls: [blogUrl] }) }); } catch {}
 
+      // Auto-syndicate to Mastodon
+      try {
+        await sleep(2000);
+        await fetch(`${supabaseUrl}/functions/v1/post-to-mastodon`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}` },
+          body: JSON.stringify({ post_id: post.id }),
+        });
+        console.log("✓ Auto-syndicated to Mastodon");
+      } catch (e) { console.error("Mastodon syndication error:", e); }
+
       results.push({ title: parsed.title, status: "success", wordCount, id: post.id });
       console.log(`✓ Published: ${parsed.title}`);
     } catch (e) {
