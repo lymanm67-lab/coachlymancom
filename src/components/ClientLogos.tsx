@@ -27,7 +27,12 @@ import gsdcLogo from "@/assets/clients/gsdc.png";
 import hightowersLogo from "@/assets/clients/hightowers-petroleum.jpg";
 import hobartLogo from "@/assets/clients/hobart.png";
 import hockingLogo from "@/assets/clients/hocking-college.jpg";
-import howardLogo from "@/assets/clients/howard-university.jpg";
+import howardLogo from "@/assets/clients/howard-university.png";
+import hrtrainLogo from "@/assets/clients/hrtrainonline.png";
+import inspiringSpeakersLogo from "@/assets/clients/inspiring-speakers.jpg";
+import itwLogo from "@/assets/clients/itw.gif";
+import jobsPlusLogo from "@/assets/clients/jobs-plus.jpg";
+import kaplanLogo from "@/assets/clients/kaplan-college.gif";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -55,6 +60,11 @@ const clients = [
   { name: "Hobart", logo: hobartLogo },
   { name: "Hocking College", logo: hockingLogo },
   { name: "Howard University", logo: howardLogo },
+  { name: "HRTrainOnline", logo: hrtrainLogo },
+  { name: "Inspiring Speakers", logo: inspiringSpeakersLogo },
+  { name: "ITW", logo: itwLogo },
+  { name: "Jobs Plus", logo: jobsPlusLogo },
+  { name: "Kaplan College", logo: kaplanLogo },
   { name: "Indiana Chamber", logo: indianaChamberLogo },
   { name: "SHRM", logo: shrmLogo },
 ];
