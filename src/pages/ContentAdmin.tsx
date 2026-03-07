@@ -972,6 +972,31 @@ const ContentAdmin = () => {
                           >
                             <BookOpen className="w-4 h-4 mr-1" /> Medium
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
+                              const hashtags = (post.social_caption || "")
+                                .match(/#\w+/g)
+                                ?.slice(0, 5)
+                                .join(" ") || "#Leadership #Coaching #FocusDriven";
+                              const excerpt = post.excerpt || post.seo_description || "";
+                              const linkedInText = `${post.title}\n\n${excerpt}\n\n${hashtags}\n\n👉 Read the full article: ${canonical}`;
+                              navigator.clipboard.writeText(linkedInText);
+                              toast.success("Copied for LinkedIn! Paste into a new post.");
+                              const existing = (post.syndicated_to as string[]) || [];
+                              if (!existing.includes("LinkedIn")) {
+                                supabase
+                                  .from("blog_posts")
+                                  .update({ syndicated_to: [...existing, "LinkedIn"] })
+                                  .eq("id", post.id)
+                                  .then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                              }
+                            }}
+                          >
+                            <ExternalLink className="w-4 h-4 mr-1" /> LinkedIn
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>
