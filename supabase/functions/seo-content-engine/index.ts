@@ -113,14 +113,15 @@ const corsHeaders = {
 };
 
 const CATEGORIES = [
-  "Leadership", "Sacred Greeks", "Compliance",
-  "Personal Growth", "Focus & Productivity", "Faith & Identity",
+  "Sacred Greeks", "Focused Driven Compliance", "Focused Driven Lifestyle Coaching",
+  "Leadership", "Personal Growth", "Focus & Productivity", "Faith & Identity",
 ];
 
 const CATEGORY_IMAGES: Record<string, string> = {
-  "Leadership": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60",
   "Sacred Greeks": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=60",
-  "Compliance": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&auto=format&fit=crop&q=60",
+  "Focused Driven Compliance": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&auto=format&fit=crop&q=60",
+  "Focused Driven Lifestyle Coaching": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60",
+  "Leadership": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60",
   "Personal Growth": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&auto=format&fit=crop&q=60",
   "Focus & Productivity": "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&auto=format&fit=crop&q=60",
   "Faith & Identity": "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=800&auto=format&fit=crop&q=60",
@@ -201,12 +202,14 @@ async function analyzeSiteAndGeneratePlan(supabase: any, siteUrl: string): Promi
 
   const existingKeywords = existingPosts?.map((p: any) => p.target_keyword).filter(Boolean).join(", ") || "none";
 
-  const systemPrompt = `You are an expert SEO strategist for Dr. Lyman Montgomery's CoachLyman.com. You analyze websites and create comprehensive 30-day content plans with targeted search terms. Dr. Lyman's brand covers:
-- Sacred Greeks: faith integration for Black Greek Letter Organization members
-- Focused Driven Coaching: leadership coaching at focuseddriven.com
-- FocusOS Compliance: DODD compliance systems
-- Books: "Shattered Masks", "Sacred Not Sinful", "72 Questions", "7-Minute Journal", "Harmony & Hustle"
-His expertise: Six Sigma, HR strategy, executive coaching, compliance consulting, faith-based leadership.`;
+  const systemPrompt = `You are an expert SEO strategist for Dr. Lyman Montgomery's CoachLyman.com. You analyze websites and create comprehensive 30-day content plans with targeted search terms. Dr. Lyman's brand covers THREE PRIMARY NICHES:
+1. Sacred Greeks (for Pastors & Youth Leaders): faith integration for Black Greek Letter Organization members
+2. Focused Driven Compliance (for DODD Agency Leaders): DODD compliance systems and scaling for agency owners
+3. Focused Driven Lifestyle Coaching (for Emerging Coaches): business coaching for coaches building their practice
+- Books: "Shattered Masks" (coaching/lifestyle), "Sacred Not Sinful" (Sacred Greeks), "72 Questions", "7-Minute Journal", "Harmony & Hustle"
+His expertise: Six Sigma, HR strategy, executive coaching, compliance consulting, faith-based leadership.
+
+IMPORTANT: Distribute articles evenly across all three primary niches. Each niche should get roughly 10 of the 30 articles.`;
 
   const prompt = `Analyze this website content from ${siteUrl} and create a 30-day SEO content plan for CoachLyman.com.
 
