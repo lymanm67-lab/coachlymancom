@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ScrollReveal from "@/components/ScrollReveal";
 
@@ -88,130 +88,168 @@ const clients = [
   { name: "Western Governors University", logo: wguLogo },
 ];
 
-// Split clients into two rows for dual-marquee effect
 const mid = Math.ceil(clients.length / 2);
 const row1 = clients.slice(0, mid);
 const row2 = clients.slice(mid);
 
+/* ── Accent colors that cycle per card ── */
+const accentColors = [
+  "hsl(var(--primary))",        // brand orange
+  "hsl(200, 80%, 55%)",         // sky blue
+  "hsl(280, 60%, 60%)",         // violet
+  "hsl(160, 70%, 45%)",         // teal
+  "hsl(340, 75%, 55%)",         // rose
+  "hsl(45, 90%, 55%)",          // amber / gold
+];
+
+const LogoCard = ({ client, index }: { client: typeof clients[0]; index: number }) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const accent = accentColors[index % accentColors.length];
+
+  return (
+    <motion.div
+      className="relative flex-shrink-0 cursor-pointer"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      whileHover={{ scale: 1.08, y: -4 }}
+      transition={{ type: "spring", stiffness: 350, damping: 22 }}
+    >
+      <div
+        className="relative flex items-center justify-center w-36 h-24 md:w-44 md:h-28 rounded-2xl border-2 transition-all duration-500 ease-out overflow-hidden"
+        style={{
+          background: isHovered ? "white" : "rgba(255,255,255,0.92)",
+          borderColor: isHovered ? accent : "rgba(255,255,255,0.15)",
+          boxShadow: isHovered
+            ? `0 8px 30px -6px ${accent}44, 0 0 0 1px ${accent}22`
+            : "0 2px 8px -2px rgba(0,0,0,0.1)",
+        }}
+      >
+        {/* Colored top accent bar */}
+        <div
+          className="absolute top-0 left-0 right-0 h-1 transition-all duration-500"
+          style={{
+            background: isHovered
+              ? `linear-gradient(90deg, transparent, ${accent}, transparent)`
+              : "transparent",
+          }}
+        />
+        {/* Corner glow on hover */}
+        {isHovered && (
+          <div
+            className="absolute -top-4 -right-4 w-16 h-16 rounded-full blur-xl opacity-30"
+            style={{ background: accent }}
+          />
+        )}
+        <img
+          src={client.logo}
+          alt={client.name}
+          className={`
+            h-14 md:h-16 w-auto max-w-[85%] object-contain
+            transition-all duration-500 relative z-[1]
+            ${isHovered ? "grayscale-0 opacity-100" : "grayscale-[0.6] opacity-75"}
+          `}
+          loading="lazy"
+        />
+      </div>
+
+      {/* Tooltip */}
+      <AnimatePresence>
+        {isHovered && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="absolute -bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap z-20"
+          >
+            <span
+              className="px-3 py-1.5 rounded-lg text-xs font-body font-semibold text-white shadow-xl"
+              style={{ background: accent }}
+            >
+              {client.name}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+};
+
 const MarqueeRow = ({
   items,
   reverse = false,
-  speed = 35,
+  durationSec = 80,
 }: {
   items: typeof clients;
   reverse?: boolean;
-  speed?: number;
+  durationSec?: number;
 }) => {
-  const [isPaused, setIsPaused] = useState(false);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-
-  // Duplicate for seamless loop
   const doubled = [...items, ...items];
 
   return (
-    <div
-      className="relative overflow-hidden"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => {
-        setIsPaused(false);
-        setHoveredIdx(null);
-      }}
-    >
-      {/* Edge fade masks */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 md:w-24 bg-gradient-to-r from-dark-section to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 md:w-24 bg-gradient-to-l from-dark-section to-transparent" />
+    <div className="relative overflow-hidden group/marquee">
+      {/* Edge fade masks — using a multi-color gradient */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 md:w-28 bg-gradient-to-r from-[hsl(225,35%,10%)] via-[hsl(225,35%,10%)/80%] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 md:w-28 bg-gradient-to-l from-[hsl(225,35%,10%)] via-[hsl(225,35%,10%)/80%] to-transparent" />
 
-      <motion.div
-        className="flex items-center gap-6 md:gap-8 w-max"
-        animate={{
-          x: reverse ? ["0%", "-50%"] : ["-50%", "0%"],
-        }}
-        transition={{
-          x: {
-            repeat: Infinity,
-            repeatType: "loop",
-            duration: speed,
-            ease: "linear",
-          },
-        }}
+      <div
+        className="flex items-center gap-5 md:gap-6 w-max group-hover/marquee:[animation-play-state:paused]"
         style={{
-          animationPlayState: isPaused ? "paused" : "running",
+          animation: `${reverse ? "marquee-reverse" : "marquee"} ${durationSec}s linear infinite`,
         }}
       >
-        {doubled.map((client, i) => {
-          const isHovered = hoveredIdx === i;
-          return (
-            <motion.div
-              key={`${client.name}-${i}`}
-              className="relative flex-shrink-0 group cursor-pointer"
-              onMouseEnter={() => setHoveredIdx(i)}
-              onMouseLeave={() => setHoveredIdx(null)}
-              animate={{
-                scale: isHovered ? 1.12 : 1,
-              }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            >
-              {/* Glass card */}
-                <div
-                className={`
-                  relative flex items-center justify-center
-                  w-36 h-24 md:w-44 md:h-28
-                  rounded-xl border
-                  transition-all duration-500 ease-out
-                  ${
-                    isHovered
-                      ? "bg-white border-primary/40 shadow-[0_8px_32px_-8px_hsl(var(--primary)/0.35)]"
-                      : "bg-white/90 border-white/20 shadow-sm"
-                  }
-                `}
-              >
-                <img
-                  src={client.logo}
-                  alt={client.name}
-                  className={`
-                    h-14 md:h-16 w-auto max-w-[85%] object-contain
-                    transition-all duration-500
-                    ${isHovered ? "grayscale-0 opacity-100 scale-105" : "grayscale opacity-70"}
-                  `}
-                  loading="lazy"
-                />
-              </div>
-
-              {/* Tooltip */}
-              <AnimatePresence>
-                {isHovered && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap z-20"
-                  >
-                    <span className="px-2.5 py-1 rounded-md bg-foreground text-background text-xs font-body font-medium shadow-lg">
-                      {client.name}
-                    </span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          );
-        })}
-      </motion.div>
+        {doubled.map((client, i) => (
+          <LogoCard key={`${client.name}-${i}`} client={client} index={i} />
+        ))}
+      </div>
     </div>
   );
 };
 
+const StatCard = ({ value, label, color }: { value: string; label: string; color: string }) => (
+  <motion.div
+    className="text-center px-6 py-4 rounded-2xl border border-white/10 backdrop-blur-sm transition-all duration-300 hover:border-white/20"
+    whileHover={{ scale: 1.05, y: -2 }}
+    style={{
+      background: `linear-gradient(135deg, ${color}11, transparent)`,
+    }}
+  >
+    <p className="text-3xl md:text-4xl font-display font-bold" style={{ color }}>
+      {value}
+    </p>
+    <p className="text-xs md:text-sm text-dark-section-foreground/60 font-body mt-1">
+      {label}
+    </p>
+  </motion.div>
+);
+
 const ClientLogos = () => (
   <section className="relative py-16 md:py-24 overflow-hidden bg-dark-section text-dark-section-foreground">
-    {/* Bold gradient background */}
-    <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,35%,10%)] via-[hsl(225,30%,14%)] to-[hsl(260,25%,12%)]" />
-    {/* Animated grid pattern */}
-    <div className="absolute inset-0 opacity-[0.06]" style={{
-      backgroundImage: `radial-gradient(circle at 1px 1px, hsl(var(--primary)) 1px, transparent 0)`,
-      backgroundSize: '28px 28px',
+    {/* Rich multi-color gradient background */}
+    <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,40%,8%)] via-[hsl(240,30%,12%)] to-[hsl(200,35%,10%)]" />
+
+    {/* Animated dot grid with subtle color */}
+    <div className="absolute inset-0 opacity-[0.05]" style={{
+      backgroundImage: `radial-gradient(circle at 1px 1px, hsl(200,80%,60%) 1px, transparent 0)`,
+      backgroundSize: '32px 32px',
     }} />
-    {/* Accent glow */}
-    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-primary/10 blur-[120px]" />
+
+    {/* Multi-color accent glows */}
+    <div className="absolute top-0 left-1/3 -translate-x-1/2 w-[500px] h-[250px] rounded-full bg-primary/12 blur-[100px]" />
+    <div className="absolute bottom-0 right-1/4 w-[400px] h-[200px] rounded-full blur-[100px]" style={{ background: "hsl(200,80%,55%,0.08)" }} />
+    <div className="absolute top-1/2 right-0 w-[300px] h-[300px] rounded-full blur-[120px]" style={{ background: "hsl(280,60%,55%,0.06)" }} />
+
+    {/* CSS keyframes for marquee */}
+    <style>{`
+      @keyframes marquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      @keyframes marquee-reverse {
+        0% { transform: translateX(-50%); }
+        100% { transform: translateX(0); }
+      }
+    `}</style>
 
     <div className="container mx-auto px-4 relative z-[1]">
       {/* Header */}
@@ -222,43 +260,33 @@ const ClientLogos = () => (
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="mx-auto mb-5 h-px w-16 bg-gradient-to-r from-transparent via-primary to-transparent origin-center"
+            className="mx-auto mb-5 h-[2px] w-20 origin-center"
+            style={{ background: "linear-gradient(90deg, hsl(200,80%,55%), hsl(var(--primary)), hsl(280,60%,60%))" }}
           />
-          <p className="text-xs uppercase tracking-[0.25em] text-primary font-body font-bold mb-3">
+          <p className="text-xs uppercase tracking-[0.3em] text-primary font-body font-bold mb-3">
             Trusted Partners
           </p>
           <h2 className="font-display text-2xl md:text-3xl lg:text-4xl text-dark-section-foreground font-bold">
             Organizations We've Worked With
           </h2>
-          <p className="mt-3 text-sm md:text-base text-dark-section-foreground/60 font-body max-w-lg mx-auto">
+          <p className="mt-3 text-sm md:text-base text-dark-section-foreground/50 font-body max-w-lg mx-auto">
             From Fortune 500 companies to leading universities — we deliver results across industries.
           </p>
         </div>
       </ScrollReveal>
 
-      {/* Dual marquee rows */}
+      {/* Dual marquee rows — much slower */}
       <div className="space-y-6 md:space-y-8 pb-6">
-        <MarqueeRow items={row1} speed={40} />
-        <MarqueeRow items={row2} reverse speed={45} />
+        <MarqueeRow items={row1} durationSec={90} />
+        <MarqueeRow items={row2} reverse durationSec={100} />
       </div>
 
-      {/* Bottom stat bar */}
+      {/* Bottom stat bar with color accents */}
       <ScrollReveal>
-        <div className="mt-10 md:mt-14 flex flex-wrap items-center justify-center gap-6 md:gap-12">
-          {[
-            { value: "41+", label: "Organizations" },
-            { value: "15+", label: "Industries" },
-            { value: "30+", label: "Years Experience" },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <p className="text-2xl md:text-3xl font-display font-bold text-primary">
-                {stat.value}
-              </p>
-              <p className="text-xs md:text-sm text-dark-section-foreground/60 font-body mt-1">
-                {stat.label}
-              </p>
-            </div>
-          ))}
+        <div className="mt-10 md:mt-14 flex flex-wrap items-center justify-center gap-4 md:gap-8">
+          <StatCard value="42+" label="Organizations" color="hsl(var(--primary))" />
+          <StatCard value="15+" label="Industries" color="hsl(200,80%,55%)" />
+          <StatCard value="30+" label="Years Experience" color="hsl(280,60%,60%)" />
         </div>
       </ScrollReveal>
     </div>
