@@ -280,7 +280,7 @@ const FrameworkCard = ({ type, traits, description, tts }: {
 };
 
 /* ── ScenarioQuiz ── */
-const ScenarioQuiz = ({ tts }: { tts: ReturnType<typeof useTTS> }) => {
+const ScenarioQuiz = ({ tts, scenarios }: { tts: ReturnType<typeof useTTS>; scenarios: Scenario[] }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedResponse, setSelectedResponse] = useState<"cant" | "will" | null>(null);
   const [showResult, setShowResult] = useState(false);
