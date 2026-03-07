@@ -575,7 +575,7 @@ const ContentAdmin = () => {
       </section>
 
       {/* ═══════════════ 1. CREATE ═══════════════ */}
-      <section className="py-6 border-b border-border">
+      <section className="py-6 border-b border-dark-section-foreground/10 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto space-y-5">
             <div className="flex items-center gap-2">
@@ -766,7 +766,7 @@ const ContentAdmin = () => {
       </section>
 
       {/* ═══════════════ 3. DISTRIBUTE ═══════════════ */}
-      <section className="py-6 border-b border-border">
+      <section className="py-6 border-b border-dark-section-foreground/10 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto space-y-4">
             <div className="flex items-center gap-2">
@@ -828,7 +828,7 @@ const ContentAdmin = () => {
       </section>
 
       {/* ═══════════════ CONTENT TABS ═══════════════ */}
-      <section className="py-8">
+      <section className="py-8 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
