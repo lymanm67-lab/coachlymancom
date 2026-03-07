@@ -26,6 +26,7 @@ const ContentAdmin = () => {
   const queryClient = useQueryClient();
   const { checking, isAdmin } = useRequireAdmin();
   const [activeTab, setActiveTab] = useState("posts");
+  const [topLevelTab, setTopLevelTab] = useState("content");
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
   const [thumbnailScores, setThumbnailScores] = useState<Record<string, any>>({});
