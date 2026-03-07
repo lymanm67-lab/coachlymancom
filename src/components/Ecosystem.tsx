@@ -116,6 +116,26 @@ const Ecosystem = () => {
       <div className="absolute bottom-20 left-[40%] w-80 h-80 bg-primary/[0.04] rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
+        {/* Section Title */}
+        <motion.div
+          variants={staggerContainer(0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+          className="text-center mb-12"
+        >
+          <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
+          <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight mb-4">
+            The Leadership{" "}
+            <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">
+              Ecosystem
+            </span>
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed max-w-2xl mx-auto">
+            Clarity for your calling. Systems for your mission. One unified ecosystem by Coach Lyman Montgomery.
+          </motion.p>
+        </motion.div>
+
         {/* Ecosystem Diagram */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
