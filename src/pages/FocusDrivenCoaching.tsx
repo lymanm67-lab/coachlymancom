@@ -70,9 +70,8 @@ const FocusDrivenCoaching = () => {
       {/* Hero — editorial with parallax image */}
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={heroCoach} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,12%)] via-[hsl(225,30%,12%)/0.92] to-[hsl(225,30%,12%)/0.75]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,12%)] via-transparent to-[hsl(225,30%,12%)/0.60]" />
+          <img src={heroCoach} alt="" className="w-full h-full object-cover object-bottom" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
+          <div className="absolute inset-0 bg-[hsl(225,30%,12%)/0.80]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
