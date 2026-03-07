@@ -732,7 +732,7 @@ const Training = () => {
       <section className="relative py-16 md:py-20 overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" aria-hidden="true" />
-          <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/92 via-[hsl(225,25%,14%)]/88 to-[hsl(225,30%,10%)]/85" />
+          <div className="absolute inset-0 bg-[hsl(225,30%,10%)]/95" />
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
