@@ -76,6 +76,24 @@ serve(async (req) => {
 
     const toot = await mastodonRes.json();
 
+    // Track syndication
+    const serviceSupabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+    const { data: currentPost } = await serviceSupabase
+      .from("blog_posts")
+      .select("syndicated_to")
+      .eq("id", post_id)
+      .single();
+    const existing = (currentPost?.syndicated_to as string[]) || [];
+    if (!existing.includes("Mastodon")) {
+      await serviceSupabase
+        .from("blog_posts")
+        .update({ syndicated_to: [...existing, "Mastodon"] })
+        .eq("id", post_id);
+    }
+
     return new Response(JSON.stringify({ success: true, url: toot.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -179,9 +179,11 @@ export type Database = {
           slug: string
           social_caption: string | null
           status: string
+          syndicated_to: string[] | null
           target_keyword: string | null
           title: string
           updated_at: string
+          virality_score: number | null
           word_count: number | null
         }
         Insert: {
@@ -200,9 +202,11 @@ export type Database = {
           slug: string
           social_caption?: string | null
           status?: string
+          syndicated_to?: string[] | null
           target_keyword?: string | null
           title: string
           updated_at?: string
+          virality_score?: number | null
           word_count?: number | null
         }
         Update: {
@@ -221,9 +225,11 @@ export type Database = {
           slug?: string
           social_caption?: string | null
           status?: string
+          syndicated_to?: string[] | null
           target_keyword?: string | null
           title?: string
           updated_at?: string
+          virality_score?: number | null
           word_count?: number | null
         }
         Relationships: [

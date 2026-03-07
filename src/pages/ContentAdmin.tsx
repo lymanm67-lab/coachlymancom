@@ -846,6 +846,18 @@ const ContentAdmin = () => {
                           {statusIcon(post.status)}
                           <Badge variant="secondary">{post.category}</Badge>
                           {post.auto_publish && <Badge variant="outline" className="text-xs">Auto-published</Badge>}
+                          {typeof post.virality_score === "number" && (
+                            <Badge variant={post.virality_score >= 80 ? "default" : post.virality_score >= 60 ? "secondary" : "outline"} className="text-xs">
+                              <Zap className="w-3 h-3 mr-1" />
+                              {post.virality_score}/100
+                            </Badge>
+                          )}
+                          {((post.syndicated_to as string[]) || []).map((platform: string) => (
+                            <Badge key={platform} variant="outline" className="text-xs">
+                              <Share2 className="w-3 h-3 mr-1" />
+                              {platform}
+                            </Badge>
+                          ))}
                           {thumbnailScores[post.id] && (
                             <Badge
                               variant="outline"
@@ -947,6 +959,15 @@ const ContentAdmin = () => {
                                 new ClipboardItem({ "text/html": blob, "text/plain": textBlob }),
                               ]);
                               toast.success("Copied for Medium! Paste into Medium editor.");
+                              // Track syndication
+                              const existing = (post.syndicated_to as string[]) || [];
+                              if (!existing.includes("Medium")) {
+                                supabase
+                                  .from("blog_posts")
+                                  .update({ syndicated_to: [...existing, "Medium"] })
+                                  .eq("id", post.id)
+                                  .then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                              }
                             }}
                           >
                             <BookOpen className="w-4 h-4 mr-1" /> Medium
