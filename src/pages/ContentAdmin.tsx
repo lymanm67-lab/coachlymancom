@@ -904,6 +904,19 @@ const ContentAdmin = () => {
                           <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
                             <Eye className="w-4 h-4 mr-1" /> View
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={postingToMastodon === post.id}
+                            onClick={() => handlePostToMastodon(post.id)}
+                          >
+                            {postingToMastodon === post.id ? (
+                              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                            ) : (
+                              <Globe className="w-4 h-4 mr-1" />
+                            )}
+                            {postingToMastodon === post.id ? "Posting..." : "Mastodon"}
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>
