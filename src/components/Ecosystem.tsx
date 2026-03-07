@@ -55,13 +55,13 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
 
       <motion.div
         whileHover={{ y: -10, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-        className="relative rounded-2xl border border-border/40 bg-card/90 backdrop-blur-sm p-8 lg:p-10 h-full flex flex-col overflow-hidden transition-all duration-500 hover:border-border/60 hover:shadow-2xl"
+        className="relative rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-8 lg:p-10 h-full flex flex-col overflow-hidden transition-all duration-500 hover:border-white/20 hover:shadow-2xl"
       >
         {/* Top gradient bar */}
         <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${pillar.accentBar}`} />
 
         {/* Large ghost number */}
-        <span className="absolute -top-6 -right-4 text-[9rem] font-heading font-bold text-foreground/[0.03] leading-none select-none pointer-events-none">
+        <span className="absolute -top-6 -right-4 text-[9rem] font-heading font-bold text-dark-section-foreground/[0.03] leading-none select-none pointer-events-none">
           {String(index + 1).padStart(2, "0")}
         </span>
 
@@ -79,7 +79,7 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
         <h3 className="font-heading text-2xl lg:text-[1.65rem] font-bold mb-4 leading-tight">{pillar.title}</h3>
 
         {/* Description */}
-        <p className="text-muted-foreground font-body leading-relaxed flex-grow">
+        <p className="text-dark-section-foreground/70 font-body leading-relaxed flex-grow">
           {pillar.description}
         </p>
 
@@ -133,7 +133,7 @@ const Ecosystem = () => {
                 </span>
               </motion.h2>
             </div>
-            <motion.p variants={fadeUp} className="text-lg md:text-xl text-muted-foreground font-body leading-relaxed lg:pb-2">
+            <motion.p variants={fadeUp} className="text-lg md:text-xl text-dark-section-foreground/70 font-body leading-relaxed lg:pb-2">
               Three interconnected pillars serving coaches, DODD agency owners, and faith leaders — one unified philosophy for leaders who refuse to separate who they are from how they operate.
             </motion.p>
           </div>
@@ -161,7 +161,7 @@ const Ecosystem = () => {
           className="max-w-3xl mx-auto mt-20 text-center"
         >
           <div className="w-8 h-0.5 bg-gradient-to-r from-accent to-secondary mx-auto mb-6" />
-          <p className="text-lg md:text-xl font-heading italic text-foreground/70">
+          <p className="text-lg md:text-xl font-heading italic text-dark-section-foreground/70">
             One leader. One philosophy. Multiple solutions for{" "}
             <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent not-italic font-bold">
               clarity, compliance, and sustainable impact.
