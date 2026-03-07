@@ -703,6 +703,9 @@ const ContentAdmin = () => {
               <TabsList className="mb-6 flex-wrap">
                 <TabsTrigger value="posts">Drafts ({drafts.length})</TabsTrigger>
                 <TabsTrigger value="published">Published ({published.length})</TabsTrigger>
+                <TabsTrigger value="video-scripts">
+                  <Clapperboard className="w-4 h-4 mr-1" /> Video Scripts
+                </TabsTrigger>
                 <TabsTrigger value="trends">
                   <TrendingUp className="w-4 h-4 mr-1" /> Trending
                 </TabsTrigger>
