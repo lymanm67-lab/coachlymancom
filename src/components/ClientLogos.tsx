@@ -33,6 +33,11 @@ import inspiringSpeakersLogo from "@/assets/clients/inspiring-speakers.jpg";
 import itwLogo from "@/assets/clients/itw.gif";
 import jobsPlusLogo from "@/assets/clients/jobs-plus.jpg";
 import kaplanLogo from "@/assets/clients/kaplan-college.gif";
+import intervarsityLogo from "@/assets/clients/intervarsity.png";
+import keybankLogo from "@/assets/clients/keybank.png";
+import wguLogo from "@/assets/clients/western-governors-university.jpg";
+import lenscraftersLogo from "@/assets/clients/lenscrafters.png";
+import lirmLogo from "@/assets/clients/lirm.jpg";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -62,11 +67,16 @@ const clients = [
   { name: "Howard University", logo: howardLogo },
   { name: "HRTrainOnline", logo: hrtrainLogo },
   { name: "Inspiring Speakers", logo: inspiringSpeakersLogo },
+  { name: "InterVarsity", logo: intervarsityLogo },
   { name: "ITW", logo: itwLogo },
   { name: "Jobs Plus", logo: jobsPlusLogo },
   { name: "Kaplan College", logo: kaplanLogo },
+  { name: "KeyBank", logo: keybankLogo },
+  { name: "LensCrafters", logo: lenscraftersLogo },
+  { name: "LIRM", logo: lirmLogo },
   { name: "Indiana Chamber", logo: indianaChamberLogo },
   { name: "SHRM", logo: shrmLogo },
+  { name: "Western Governors University", logo: wguLogo },
 ];
 
 const ClientLogos = () => (
