@@ -7,7 +7,10 @@ import ascdLogo from "@/assets/clients/ascd.png";
 import assentLogo from "@/assets/clients/assent-global.png";
 import astdLogo from "@/assets/clients/astd.png";
 import bgsuLogo from "@/assets/clients/bgsu.png";
-import boozAllenLogo from "@/assets/clients/booz-allen-hamilton.jpg";
+import boozAllenLogo from "@/assets/clients/booz-allen-hamilton.png";
+import boysGirlsLogo from "@/assets/clients/boys-girls-clubs.png";
+import butlerTechLogo from "@/assets/clients/butler-tech.jpg";
+import butlerUniLogo from "@/assets/clients/butler-university.png";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -17,6 +20,9 @@ const clients = [
   { name: "ASTD", logo: astdLogo },
   { name: "Bowling Green State University", logo: bgsuLogo },
   { name: "Booz Allen Hamilton", logo: boozAllenLogo },
+  { name: "Boys & Girls Clubs of America", logo: boysGirlsLogo },
+  { name: "Butler Tech", logo: butlerTechLogo },
+  { name: "Butler University", logo: butlerUniLogo },
 ];
 
 const ClientLogos = () => (
