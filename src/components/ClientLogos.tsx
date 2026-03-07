@@ -16,6 +16,13 @@ import cupaHrLogo from "@/assets/clients/cupa-hr.png";
 import daytonPsLogo from "@/assets/clients/dayton-public-schools.gif";
 import doubletreeLogo from "@/assets/clients/doubletree-hilton.png";
 import shrmLogo from "@/assets/clients/shrm.png";
+import indianaChamberLogo from "@/assets/clients/indiana-chamber.png";
+import drcOhioLogo from "@/assets/clients/drc-ohio.jpg";
+import espeakersLogo from "@/assets/clients/espeakers.jpg";
+import gcpLearningLogo from "@/assets/clients/gcp-learning.png";
+import georgetownLogo from "@/assets/clients/georgetown.png";
+import globalComplianceLogo from "@/assets/clients/global-compliance.png";
+import gsfLogo from "@/assets/clients/global-speakers-federation.jpg";
 
 const clients = [
   { name: "AGC of America", logo: agcLogo },
@@ -32,6 +39,13 @@ const clients = [
   { name: "CUPA-HR", logo: cupaHrLogo },
   { name: "Dayton Public Schools", logo: daytonPsLogo },
   { name: "DoubleTree by Hilton", logo: doubletreeLogo },
+  { name: "Ohio DRC", logo: drcOhioLogo },
+  { name: "eSpeakers", logo: espeakersLogo },
+  { name: "GCP Learning", logo: gcpLearningLogo },
+  { name: "Georgetown University", logo: georgetownLogo },
+  { name: "Global Compliance Institute", logo: globalComplianceLogo },
+  { name: "Global Speakers Federation", logo: gsfLogo },
+  { name: "Indiana Chamber", logo: indianaChamberLogo },
   { name: "SHRM", logo: shrmLogo },
 ];
 
