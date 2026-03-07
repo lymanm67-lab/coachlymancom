@@ -1,8 +1,10 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, BookOpen, Clock, TrendingUp, BarChart3, Calendar, Zap, Share2 } from "lucide-react";
+import { FileText, BookOpen, Clock, TrendingUp, BarChart3, Calendar, Zap, Share2, Link2, CheckCircle2 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ContentDashboardProps {
   posts: any[];
