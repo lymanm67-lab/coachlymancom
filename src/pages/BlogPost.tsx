@@ -329,6 +329,35 @@ const BlogPost = () => {
               </div>
             </div>
 
+            {/* Copy to Medium */}
+            <div className="flex items-center gap-2 mb-8">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => {
+                  // Build clean HTML for Medium paste
+                  const lines = post.content.split("\n").filter((l: string) => !l.startsWith("# "));
+                  const html = lines.map((line: string) => {
+                    if (line.startsWith("## ")) return `<h2>${line.slice(3).replace(/\*\*/g, "")}</h2>`;
+                    if (line.startsWith("### ")) return `<h3>${line.slice(4).replace(/\*\*/g, "")}</h3>`;
+                    if (line.startsWith("- ")) return `<li>${line.slice(2).replace(/\*\*/g, "")}</li>`;
+                    if (line.trim() === "") return "";
+                    return `<p>${line.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')}</p>`;
+                  }).join("\n");
+                  const fullHtml = `<h1>${post.title}</h1>\n${html}\n<p><em>Originally published at <a href="https://coachlyman.com/blog/${post.slug}">CoachLyman.com</a></em></p>`;
+                  const blob = new Blob([fullHtml], { type: "text/html" });
+                  navigator.clipboard.write([new ClipboardItem({ "text/html": blob, "text/plain": new Blob([post.content], { type: "text/plain" }) })]);
+                  setCopiedMedium(true);
+                  setTimeout(() => setCopiedMedium(false), 3000);
+                }}
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>
+                {copiedMedium ? "Copied for Medium!" : "Copy for Medium"}
+              </Button>
+              <span className="text-xs text-muted-foreground">Paste directly into Medium's editor</span>
+            </div>
+
             <div className="prose prose-lg max-w-none">
               {renderContent(post.content)}
             </div>
