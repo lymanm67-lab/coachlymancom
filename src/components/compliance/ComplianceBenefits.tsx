@@ -6,8 +6,6 @@ const benefits = [
   "Build clear policies and simple systems",
   "Prepare confidently for reviews and audits",
   "Close compliance gaps before they become problems",
-  "Train staff who know what to do",
-  "Respond wisely when something goes wrong",
   "Protect your license AND your people",
 ];
 
