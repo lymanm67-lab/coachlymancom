@@ -71,8 +71,8 @@ const FocusDrivenCoaching = () => {
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroCoach} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/95 to-background/70" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/60" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,12%)] via-[hsl(225,30%,12%)/0.92] to-[hsl(225,30%,12%)/0.75]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,12%)] via-transparent to-[hsl(225,30%,12%)/0.60]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -84,13 +84,13 @@ const FocusDrivenCoaching = () => {
             <motion.div variants={scaleIn} className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/70 flex items-center justify-center mx-auto mb-6">
               <Target className="w-8 h-8 text-accent-foreground" />
             </motion.div>
-            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6">
+            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-dark-section-foreground">
               Focused Driven Coaching
             </motion.h1>
             <motion.p variants={fadeUp} className="text-xl md:text-2xl text-accent font-medium mb-4 font-heading">
               Personal Clarity and Leadership Alignment
             </motion.p>
-            <motion.p variants={fadeUp} className="font-body text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+            <motion.p variants={fadeUp} className="font-body text-lg text-dark-section-foreground/70 max-w-2xl mx-auto mb-8">
               Take control of your life with personalized coaching designed to sharpen your focus, 
               boost productivity, and create sustainable habits that lead to real transformation.
             </motion.p>
