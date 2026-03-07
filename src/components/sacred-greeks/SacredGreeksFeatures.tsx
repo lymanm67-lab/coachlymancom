@@ -1,6 +1,7 @@
-import { BookOpen, Shield, MessageCircle, Search, BookMarked } from "lucide-react";
+import { BookOpen, Shield, MessageCircle, Search, BookMarked, Calendar, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, lineGrow, textReveal } from "@/lib/motion";
+import { Button } from "@/components/ui/button";
 
 const features = [
   { icon: BookOpen, title: "Keynote Speaking", description: "Book Dr. Lyman for your church, conference, or campus event — dynamic messages on faith, identity, and Greek life." },
@@ -76,6 +77,26 @@ const SacredGreeksFeatures = () => (
               </motion.div>
             );
           })}
+        </motion.div>
+
+        {/* Prominent Book CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="mt-16 text-center"
+        >
+          <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
+            <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground text-lg px-10 py-7 group">
+              <Calendar className="w-5 h-5 mr-2" />
+              Book Dr. Lyman for Your Event
+              <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
+            </Button>
+          </a>
+          <p className="text-sm text-muted-foreground mt-3 font-body">
+            Keynotes · Workshops · Campus Programming · Church Events
+          </p>
         </motion.div>
       </div>
     </div>
