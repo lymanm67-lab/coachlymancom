@@ -71,13 +71,11 @@ const SacredGreeks = () => {
       <EcosystemBanner currentPage="sacred-greeks" />
       <SacredGreeksHero />
       <SacredGreeksFeatures />
-      <SacredGreeksSteps />
       <SacredGreeksWhy />
       <SacredGreeksAudience />
-      <SacredGreeksJourney />
       <SacredGreeksTestimonials />
       <SacredGreeksPodcast />
-      <IWillFramework scenarios={sacredGreeksScenarios} />
+      <SacredGreeksJourney />
       <SacredGreeksCTA />
       <Footer />
     </div>
