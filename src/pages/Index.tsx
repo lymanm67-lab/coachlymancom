@@ -121,6 +121,21 @@ const Index = () => {
         <LazySection minHeight="120px">
           <ClientLogos />
         </LazySection>
+        {/* 3c. Light bridge break */}
+        <section className="py-16 bg-gradient-to-b from-background via-warm-50 to-background relative overflow-hidden">
+          <div className="absolute inset-0 opacity-30" style={{
+            backgroundImage: `radial-gradient(circle at 20% 50%, hsl(var(--accent) / 0.08), transparent 50%), radial-gradient(circle at 80% 50%, hsl(var(--secondary) / 0.08), transparent 50%)`,
+          }} />
+          <div className="container mx-auto px-4 text-center relative z-10">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-accent font-body mb-3">The Transformation</p>
+            <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground leading-tight max-w-3xl mx-auto mb-4">
+              From excuses to <span className="text-gradient">empowered action</span>
+            </h2>
+            <p className="text-muted-foreground font-body text-lg max-w-xl mx-auto">
+              Discover the proprietary framework that has helped thousands of leaders break free from the I CAN'T cycle.
+            </p>
+          </div>
+        </section>
         {/* 4. From I CAN'T to I WILL Framework */}
         <LazySection minHeight="400px">
           <IWillFramework compact />
@@ -129,15 +144,24 @@ const Index = () => {
         <LazySection minHeight="400px">
           <About />
         </LazySection>
-        {/* 5. Video Testimonials (hero section) */}
+        {/* 5b. Light bridge before testimonials */}
+        <section className="py-12 bg-gradient-to-b from-background to-warm-50 relative">
+          <div className="container mx-auto px-4 text-center">
+            <div className="w-20 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto mb-4" />
+            <p className="font-heading text-2xl md:text-3xl font-bold text-foreground">
+              Don't take our word for it.
+            </p>
+          </div>
+        </section>
+        {/* 6. Video Testimonials */}
         <LazySection minHeight="500px">
           <Testimonials />
         </LazySection>
-        {/* 6. Choose Your Path CTA */}
+        {/* 7. Choose Your Path CTA */}
         <LazySection minHeight="300px">
           <CTA />
         </LazySection>
-        {/* 7. Contact */}
+        {/* 8. Contact */}
         <LazySection minHeight="400px">
           <ContactForm />
         </LazySection>
