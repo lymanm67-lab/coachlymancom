@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow } from "@/lib/motion";
 import ScrollReveal from "@/components/ScrollReveal";
-import { XCircle, CheckCircle2, ChevronDown, Volume2, VolumeX, Play, Loader2 } from "lucide-react";
+import { XCircle, CheckCircle2, ChevronDown, Volume2, VolumeX, Play, Loader2, Hand, Brain, Heart, Frown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -33,6 +33,22 @@ const fullWalkthroughText =
   "Welcome to the From I CAN'T to I WILL framework by Coach Lyman Montgomery. This transformative framework bridges the worlds of faith, people, and performance to help leaders move from excuses to empowered action. " +
   iCantText + " Now let's shift to the I WILL framework. " + iWillText +
   " The choice is yours. Will you stay in the cycle, or step into the framework?";
+
+const fistApproachText =
+  "The FIST Approach stands for Facts, Interpretation, Stories, and Truth. Here is an example: You'd better put a hat on your head, or you will catch a cold. The fallacy is that wet and cold do not cause a cold — a virus does. It is this FIST Approach that holds people back from change, based on environmental influences, mostly how we were raised and socialized in our developmental years. A fist is closed and cannot receive. A fist is used to fight or destroy. When we open our hands, hearts, and heads, we begin to allow success into our lives. We start to think right thoughts with our head, feel empowering emotions with our heart, and handle people and situations positively with our hands.";
+
+const fistLetters = [
+  { letter: "F", word: "Facts", desc: "What actually happened — not what we assume or fear." },
+  { letter: "I", word: "Interpretation", desc: "The meaning we assign based on our upbringing and environment." },
+  { letter: "S", word: "Stories", desc: "The narratives we repeat to ourselves until they feel like truth." },
+  { letter: "T", word: "Truth", desc: "The actual reality — often very different from our interpretation." },
+];
+
+const openTransformation = [
+  { icon: "brain", label: "Head", desc: "Think right thoughts" },
+  { icon: "heart", label: "Heart", desc: "Feel empowering emotions" },
+  { icon: "hand", label: "Hands", desc: "Handle people & situations positively" },
+];
 
 /* ── Scenarios ── */
 const scenarios = [
@@ -452,6 +468,111 @@ const IWillFramework = () => {
             <FrameworkCard type="will" traits={iWillTraits} description={iWillText} tts={tts} />
           </ScrollReveal>
         </div>
+
+        {/* ── FIST Approach Section ── */}
+        <ScrollReveal>
+          <div className="max-w-5xl mx-auto mt-20">
+            <div className="text-center mb-10">
+              <p className="text-xs uppercase tracking-[0.25em] text-destructive font-body font-bold mb-2">
+                Why We Stay Stuck
+              </p>
+              <h3 className="font-heading text-2xl md:text-3xl lg:text-4xl font-bold text-foreground mb-3">
+                The <span className="text-destructive">F.I.S.T.</span> Approach
+              </h3>
+              <p className="font-body text-muted-foreground max-w-2xl mx-auto text-sm md:text-base">
+                Facts · Interpretation · Stories · Truth
+              </p>
+            </div>
+
+            <div className="rounded-2xl border-2 border-destructive/20 bg-[hsl(225,35%,12%)] overflow-hidden">
+              {/* FIST breakdown */}
+              <div className="p-6 lg:p-8">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-destructive/15 flex items-center justify-center">
+                      <Frown className="w-5 h-5 text-destructive" />
+                    </div>
+                    <h4 className="font-heading text-lg font-bold text-white">A Closed Fist Cannot Receive</h4>
+                  </div>
+                  <TTSButton
+                    id="fist-approach"
+                    text={fistApproachText}
+                    playingId={tts.playingId}
+                    onPlay={tts.play}
+                    onStop={tts.stop}
+                    label="Listen"
+                  />
+                </div>
+
+                <div className="bg-white/5 rounded-xl p-5 border border-white/10 mb-6">
+                  <p className="font-body text-white/60 text-sm leading-relaxed italic">
+                    "You'd better put a hat on your head, or you will catch a cold."
+                  </p>
+                  <p className="font-body text-white/40 text-xs mt-2">
+                    The fallacy? Wet and cold don't cause a cold — a <span className="text-destructive font-semibold">virus</span> does. Yet we build entire belief systems on these inherited assumptions.
+                  </p>
+                </div>
+
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {fistLetters.map((item, i) => (
+                    <motion.div
+                      key={item.letter}
+                      initial={{ opacity: 0, y: 12 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.1 }}
+                      className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-center"
+                    >
+                      <span className="font-heading text-2xl font-black text-destructive">{item.letter}</span>
+                      <p className="font-heading text-sm font-bold text-white mt-1">{item.word}</p>
+                      <p className="font-body text-white/50 text-xs mt-1 leading-relaxed">{item.desc}</p>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <p className="font-body text-white/50 text-sm mt-6 leading-relaxed text-center">
+                  It is this FIST Approach that holds people back from change — based on environmental influences, mostly how we were raised and socialized in our developmental years. A fist is used to <span className="text-destructive font-semibold">fight or destroy</span>.
+                </p>
+              </div>
+
+              {/* Transformation: Open Hands */}
+              <div className="border-t border-accent/20 bg-accent/[0.04] p-6 lg:p-8">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-10 h-10 rounded-full bg-accent/15 flex items-center justify-center">
+                    <Hand className="w-5 h-5 text-accent" />
+                  </div>
+                  <h4 className="font-heading text-lg font-bold text-white">Open Your Hands, Heart & Head</h4>
+                </div>
+                <p className="font-body text-white/50 text-sm mb-5 leading-relaxed">
+                  When we open our hands, hearts, and heads, we begin to allow <span className="text-accent font-semibold">success</span> into our lives.
+                </p>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {openTransformation.map((item, i) => {
+                    const IconComp = item.icon === "brain" ? Brain : item.icon === "heart" ? Heart : Hand;
+                    return (
+                      <motion.div
+                        key={item.label}
+                        initial={{ opacity: 0, y: 12 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.2 + i * 0.1 }}
+                        className="rounded-xl border border-accent/20 bg-accent/10 p-4 flex items-center gap-3"
+                      >
+                        <div className="w-9 h-9 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
+                          <IconComp className="w-4 h-4 text-accent" />
+                        </div>
+                        <div>
+                          <p className="font-heading text-sm font-bold text-white">{item.label}</p>
+                          <p className="font-body text-white/50 text-xs">{item.desc}</p>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
 
         {/* Interactive Scenario Quiz */}
         <ScenarioQuiz tts={tts} />
