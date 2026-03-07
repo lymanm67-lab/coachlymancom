@@ -13,6 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import ContentDashboard from "@/components/blog/ContentDashboard";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
@@ -453,6 +454,9 @@ const ContentAdmin = () => {
           </div>
         </div>
       </section>
+
+      {/* Content Analytics Dashboard */}
+      {!postsLoading && <ContentDashboard posts={posts} />}
 
       {/* SEO Content Engine - Site Analysis */}
       <section className="py-6 border-b border-border bg-muted/30">
