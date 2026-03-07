@@ -84,7 +84,7 @@ const services = [
 ];
 
 const CoachingServices = () => (
-  <section className="py-24 bg-gradient-to-b from-secondary/[0.04] via-background to-accent/[0.06]" aria-label="Coaching Services">
+  <section className="py-24 bg-gradient-to-b from-secondary/[0.04] via-background to-accent/[0.06]" aria-label="Coaching Transformation">
     <div className="container mx-auto px-4">
       <motion.div
         variants={staggerContainer(0.1)}
@@ -95,10 +95,10 @@ const CoachingServices = () => (
       >
         <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
         <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-          Choose Your Path
+          Choose Your Transformation
         </motion.h2>
-        <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto">
-          Whether you're launching your first practice or scaling a coaching organization, there's a path designed for you.
+        <motion.p variants={fadeUp} className="font-body text-muted-foreground max-w-2xl mx-auto text-base leading-relaxed">
+          We don't sell products or services — we invest in transformation. Moving you from a balanced lifestyle to a <strong className="text-foreground">Rhythmic Lifestyle</strong> where clarity, discipline, and purpose flow together naturally.
         </motion.p>
       </motion.div>
 
