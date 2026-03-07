@@ -420,3 +420,14 @@
     display: none;
   }
 }
+
+@keyframes shimmer-spin {
+  from { --shimmer-angle: 0deg; }
+  to { --shimmer-angle: 360deg; }
+}
+
+@property --shimmer-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
