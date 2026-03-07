@@ -12,7 +12,7 @@ import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring, scaleIn }
 import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import heroCoach from "@/assets/hero-coach.jpg";
-import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
+import drLymanHeadshot from "@/assets/dr-lyman-author.jpg";
 import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
 import IWillFramework from "@/components/coaching/IWillFramework";
 import CoachingPillars from "@/components/coaching/CoachingPillars";
