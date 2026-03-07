@@ -420,7 +420,7 @@ const CoachingModelsLibrary = () => {
               return (
                 <button
                   key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
+                  onClick={() => handleCategoryChange(cat.id)}
                   className={`flex items-center gap-2 px-5 py-3 rounded-xl border-2 font-body font-bold text-sm transition-all duration-300 ${
                     isActive ? catColor.tab : catColor.tabInactive
                   }`}
