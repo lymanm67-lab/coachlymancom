@@ -164,17 +164,6 @@ const SEODashboard = ({ embedded }: { embedded?: boolean }) => {
     return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
 
-  if (embedded) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3 mb-2">
-          <BarChart3 className="w-6 h-6 text-accent" />
-          <h2 className="text-2xl font-bold">SEO Command Center</h2>
-        </div>
-        {renderContent()}
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen">
