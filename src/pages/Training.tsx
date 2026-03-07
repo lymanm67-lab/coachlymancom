@@ -1,6 +1,5 @@
 import { Helmet } from "react-helmet-async";
 import { Check, ExternalLink, ArrowRight, Star, Mic, BookOpen, Shield, Target, Wrench, Users, Calendar, ChevronDown, Sparkles, X } from "lucide-react";
-import speakingWorkshop from "@/assets/speaking-workshop.jpg";
 import heroBackground from "@/assets/hero-background.jpg";
 import trainingFaithCulture from "@/assets/training-faith-culture.jpg";
 import trainingComplianceHr from "@/assets/training-compliance-hr.jpg";
@@ -614,9 +613,18 @@ const Training = () => {
       {/* Hero — dark navy with visible background */}
       <section className="relative py-28 md:py-36 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.92] to-[hsl(225,30%,10%)/0.7]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.3] to-[hsl(225,30%,10%)/0.5]" />
+          <img
+            src={trainingBusinessGrowth}
+            alt=""
+            className="w-full h-full object-cover"
+            style={{ objectPosition: "72% center" }}
+            fetchPriority="high"
+            aria-hidden="true"
+            width={1920}
+            height={1080}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.98] to-[hsl(225,30%,10%)/0.84]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)/0.96] via-[hsl(225,30%,10%)/0.62] to-[hsl(225,30%,10%)/0.72]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div variants={staggerContainer(0.1)} initial="hidden" animate="visible" className="max-w-3xl">
