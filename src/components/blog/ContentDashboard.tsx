@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, BookOpen, Clock, TrendingUp, BarChart3, Calendar, Zap, Share2, Link2, CheckCircle2 } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
+import { FileText, BookOpen, Clock, TrendingUp, BarChart3, Calendar, Zap, Share2, Link2, CheckCircle2, ImageOff, Search, RefreshCw, Target } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell, Legend } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -18,6 +18,16 @@ const NICHE_COLORS: Record<string, string> = {
   "Personal Growth": "hsl(150, 60%, 45%)",
   "Focus & Productivity": "hsl(210, 70%, 50%)",
   "Faith & Identity": "hsl(270, 50%, 55%)",
+};
+
+const SHORT_NAMES: Record<string, string> = {
+  "Sacred Greeks": "Sacred Greeks",
+  "Focused Driven Compliance": "Compliance",
+  "Focused Driven Lifestyle Coaching": "Lifestyle",
+  "Leadership": "Leadership",
+  "Personal Growth": "Growth",
+  "Focus & Productivity": "Focus",
+  "Faith & Identity": "Faith",
 };
 
 const ContentDashboard = ({ posts }: ContentDashboardProps) => {
@@ -63,7 +73,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
         count,
       }));
 
-    // Publishing streak
+    // Publishing streak & freshness
     const publishDates = new Set(
       published.map((p) => {
         const d = p.published_at ? new Date(p.published_at) : new Date(p.created_at);
@@ -85,12 +95,23 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
       .filter((p) => p.published_at)
       .sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime())[0];
 
+    // Days since last publish
+    const daysSincePublish = lastPublished
+      ? Math.floor((today.getTime() - new Date(lastPublished.published_at).getTime()) / (1000 * 60 * 60 * 24))
+      : null;
+
+    // Posts per week (last 30 days)
+    const thirtyDaysAgo = new Date(today);
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const recentPosts = published.filter((p) => new Date(p.published_at || p.created_at) >= thirtyDaysAgo).length;
+    const postsPerWeek = (recentPosts / 4.3).toFixed(1);
+
     // Virality scores
     const scoredPosts = published.filter((p) => typeof p.virality_score === "number");
     const avgVirality = scoredPosts.length
       ? Math.round(scoredPosts.reduce((s, p) => s + p.virality_score, 0) / scoredPosts.length)
       : 0;
-    const topViral = scoredPosts.sort((a, b) => (b.virality_score || 0) - (a.virality_score || 0)).slice(0, 5);
+    const topViral = [...scoredPosts].sort((a, b) => (b.virality_score || 0) - (a.virality_score || 0)).slice(0, 5);
 
     // Syndication stats
     const syndicationMap: Record<string, number> = {};
@@ -103,21 +124,44 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
     const syndicationData = Object.entries(syndicationMap).map(([name, count]) => ({ name, count }));
     const totalSyndicated = published.filter((p) => (p.syndicated_to as string[])?.length > 0).length;
 
-    // Niche distribution for pie chart
-    const nicheMap: Record<string, number> = {};
-    const PRIMARY_NICHES = ["Sacred Greeks", "Focused Driven Compliance", "Focused Driven Lifestyle Coaching"];
-    published.forEach((p) => {
-      if (PRIMARY_NICHES.includes(p.category)) {
-        nicheMap[p.category] = (nicheMap[p.category] || 0) + 1;
-      } else {
-        nicheMap["Other"] = (nicheMap["Other"] || 0) + 1;
-      }
-    });
-    const nicheData = Object.entries(nicheMap).map(([name, value]) => ({
-      name: name.replace("Focused Driven ", "FD "),
+    // Niche distribution — show ALL categories, no "Other" bucket
+    const nicheData = Object.entries(catMap).map(([name, value]) => ({
+      name: SHORT_NAMES[name] || name,
+      fullName: name,
       value,
       fill: NICHE_COLORS[name] || "hsl(var(--muted-foreground))",
-    }));
+    })).sort((a, b) => b.value - a.value);
+
+    // Posts missing thumbnails
+    const missingThumbnails = published.filter((p) => !p.image_url).length;
+
+    // Top keywords
+    const keywordMap: Record<string, number> = {};
+    published.forEach((p) => {
+      if (p.target_keyword) {
+        const kw = p.target_keyword.toLowerCase().trim();
+        keywordMap[kw] = (keywordMap[kw] || 0) + 1;
+      }
+    });
+    const topKeywords = Object.entries(keywordMap)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 8)
+      .map(([keyword, count]) => ({ keyword, count }));
+
+    // Engagement by niche (avg virality per category)
+    const PRIMARY_NICHES = ["Sacred Greeks", "Focused Driven Compliance", "Focused Driven Lifestyle Coaching"];
+    const nicheEngagement = PRIMARY_NICHES.map((niche) => {
+      const nichePosts = scoredPosts.filter((p) => p.category === niche);
+      const avg = nichePosts.length
+        ? Math.round(nichePosts.reduce((s, p) => s + p.virality_score, 0) / nichePosts.length)
+        : 0;
+      return {
+        name: SHORT_NAMES[niche] || niche,
+        avgVirality: avg,
+        count: nichePosts.length,
+        fill: NICHE_COLORS[niche],
+      };
+    });
 
     return {
       totalPosts: published.length,
@@ -129,12 +173,17 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
       streak,
       topCategory,
       lastPublished,
+      daysSincePublish,
+      postsPerWeek,
       drafts: posts.filter((p) => p.status === "draft").length,
       avgVirality,
       topViral,
       syndicationData,
       totalSyndicated,
       nicheData,
+      missingThumbnails,
+      topKeywords,
+      nicheEngagement,
     };
   }, [published, posts]);
 
@@ -150,7 +199,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
           </div>
 
           {/* Stat Cards - Row 1 */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
               <CardContent className="pt-4 pb-3 px-4">
                 <div className="flex items-center gap-2 text-primary text-xs mb-1">
@@ -174,16 +223,6 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             <Card className="bg-gradient-to-br from-accent/10 to-accent/5 border-accent/20">
               <CardContent className="pt-4 pb-3 px-4">
                 <div className="flex items-center gap-2 text-accent text-xs mb-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  Avg Read Time
-                </div>
-                <p className="text-2xl font-bold">{stats.avgReadTime} min</p>
-                <p className="text-xs text-muted-foreground">Top: {stats.topCategory}</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-gradient-to-br from-accent/10 to-primary/5 border-accent/20">
-              <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-accent text-xs mb-1">
                   <Zap className="w-3.5 h-3.5" />
                   Avg Virality
                 </div>
@@ -205,59 +244,81 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             </Card>
           </div>
 
-          {/* Backlink Percentage Cards */}
-          {backlinkStats && (
-            <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
-              <Card className="bg-gradient-to-br from-primary/10 to-secondary/5 border-primary/20">
-                <CardContent className="pt-4 pb-3 px-4">
-                  <div className="flex items-center gap-2 text-primary text-xs mb-1">
-                    <Link2 className="w-3.5 h-3.5" />
-                    Backlinks Submitted
-                  </div>
-                  <div className="flex items-baseline gap-2">
+          {/* Row 2: Freshness, Missing Thumbnails, Backlinks */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Card className="bg-gradient-to-br from-primary/10 to-accent/5 border-primary/20">
+              <CardContent className="pt-4 pb-3 px-4">
+                <div className="flex items-center gap-2 text-primary text-xs mb-1">
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Content Freshness
+                </div>
+                <p className="text-2xl font-bold">
+                  {stats.daysSincePublish !== null ? `${stats.daysSincePublish}d` : "—"}
+                </p>
+                <p className="text-xs text-muted-foreground">{stats.postsPerWeek}/wk pace · {stats.streak}d streak</p>
+              </CardContent>
+            </Card>
+            <Card className="bg-gradient-to-br from-accent/10 to-secondary/5 border-accent/20">
+              <CardContent className="pt-4 pb-3 px-4">
+                <div className="flex items-center gap-2 text-accent text-xs mb-1">
+                  <ImageOff className="w-3.5 h-3.5" />
+                  Missing Thumbnails
+                </div>
+                <p className="text-2xl font-bold">{stats.missingThumbnails}</p>
+                <p className="text-xs text-muted-foreground">
+                  {stats.totalPosts ? Math.round(((stats.totalPosts - stats.missingThumbnails) / stats.totalPosts) * 100) : 0}% have images
+                </p>
+              </CardContent>
+            </Card>
+            {backlinkStats && (
+              <>
+                <Card className="bg-gradient-to-br from-primary/10 to-secondary/5 border-primary/20">
+                  <CardContent className="pt-4 pb-3 px-4">
+                    <div className="flex items-center gap-2 text-primary text-xs mb-1">
+                      <Link2 className="w-3.5 h-3.5" />
+                      Backlinks Submitted
+                    </div>
                     <p className="text-2xl font-bold">
                       {backlinkStats.total_targets ? Math.round((backlinkStats.total_submissions / backlinkStats.total_targets) * 100) : 0}%
                     </p>
-                    <span className="text-xs text-muted-foreground">
-                      {backlinkStats.total_submissions || 0} / {backlinkStats.total_targets || 0} targets
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden mt-2">
-                    <div
-                      className="h-full bg-primary rounded-full transition-all"
-                      style={{ width: `${backlinkStats.total_targets ? Math.min(100, (backlinkStats.total_submissions / backlinkStats.total_targets) * 100) : 0}%` }}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="bg-gradient-to-br from-accent/10 to-primary/5 border-accent/20">
-                <CardContent className="pt-4 pb-3 px-4">
-                  <div className="flex items-center gap-2 text-accent text-xs mb-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Backlinks Verified Live
-                  </div>
-                  <div className="flex items-baseline gap-2">
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden mt-1">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: `${backlinkStats.total_targets ? Math.min(100, (backlinkStats.total_submissions / backlinkStats.total_targets) * 100) : 0}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {backlinkStats.total_submissions || 0}/{backlinkStats.total_targets || 0} targets
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-br from-accent/10 to-primary/5 border-accent/20">
+                  <CardContent className="pt-4 pb-3 px-4">
+                    <div className="flex items-center gap-2 text-accent text-xs mb-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Backlinks Verified
+                    </div>
                     <p className="text-2xl font-bold">
                       {backlinkStats.total_submissions ? Math.round((backlinkStats.verified_count / backlinkStats.total_submissions) * 100) : 0}%
                     </p>
-                    <span className="text-xs text-muted-foreground">
-                      {backlinkStats.verified_count || 0} / {backlinkStats.total_submissions || 0} submitted
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden mt-2">
-                    <div
-                      className="h-full bg-accent rounded-full transition-all"
-                      style={{ width: `${backlinkStats.total_submissions ? Math.min(100, (backlinkStats.verified_count / backlinkStats.total_submissions) * 100) : 0}%` }}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden mt-1">
+                      <div
+                        className="h-full bg-accent rounded-full transition-all"
+                        style={{ width: `${backlinkStats.total_submissions ? Math.min(100, (backlinkStats.verified_count / backlinkStats.total_submissions) * 100) : 0}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {backlinkStats.verified_count || 0}/{backlinkStats.total_submissions || 0} live
+                    </p>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+          </div>
 
           {/* Charts Row */}
           <div className="grid md:grid-cols-3 gap-4">
-            {/* Niche Distribution */}
+            {/* Niche Distribution - fixed overflow */}
             <Card className="border-primary/20">
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
@@ -266,14 +327,35 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-2 pb-3">
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={220}>
                   <PieChart>
-                    <Pie data={stats.nicheData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} label={({ name, value }) => `${name}: ${value}`}>
+                    <Pie
+                      data={stats.nicheData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="45%"
+                      outerRadius={55}
+                      innerRadius={25}
+                      paddingAngle={2}
+                    >
                       {stats.nicheData.map((entry, i) => (
                         <Cell key={i} fill={entry.fill} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
+                    <Tooltip
+                      formatter={(value: number, name: string) => {
+                        const full = stats.nicheData.find((n) => n.name === name)?.fullName || name;
+                        return [`${value} posts`, full];
+                      }}
+                      contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
+                    />
+                    <Legend
+                      layout="horizontal"
+                      verticalAlign="bottom"
+                      wrapperStyle={{ fontSize: 10, paddingTop: 4 }}
+                      formatter={(value) => <span className="text-muted-foreground">{value}</span>}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -288,10 +370,10 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-2 pb-3">
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={stats.categoryData} layout="vertical" margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={stats.categoryData.map(c => ({ ...c, name: SHORT_NAMES[c.name] || c.name }))} layout="vertical" margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
                     <XAxis type="number" tick={{ fontSize: 11 }} />
-                    <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 10 }} />
+                    <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: 10 }} />
                     <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
                     <Bar dataKey="count" fill="hsl(var(--accent))" radius={[0, 4, 4, 0]} />
                   </BarChart>
@@ -308,7 +390,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-2 pb-3">
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={220}>
                   <LineChart data={stats.timelineData} margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis dataKey="month" tick={{ fontSize: 11 }} />
@@ -317,6 +399,66 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                     <Line type="monotone" dataKey="count" stroke="hsl(var(--accent))" strokeWidth={2} dot={{ fill: "hsl(var(--accent))", r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Row 3: Keywords, Engagement by Niche, Top Viral, Syndication */}
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* Top Keywords */}
+            {stats.topKeywords.length > 0 && (
+              <Card>
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <CardTitle className="text-sm font-medium flex items-center gap-2">
+                    <Search className="w-4 h-4 text-accent" />
+                    Top Keywords
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="px-4 pb-3 space-y-1.5">
+                  {stats.topKeywords.map((kw) => (
+                    <div key={kw.keyword} className="flex items-center justify-between text-sm">
+                      <span className="truncate flex-1 mr-2 text-muted-foreground">{kw.keyword}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-primary rounded-full"
+                            style={{ width: `${Math.min(100, (kw.count / (stats.topKeywords[0]?.count || 1)) * 100)}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-medium w-6 text-right">{kw.count}</span>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Engagement by Niche */}
+            <Card>
+              <CardHeader className="pb-2 pt-4 px-4">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Target className="w-4 h-4 text-accent" />
+                  Engagement by Niche
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-4 pb-3 space-y-3">
+                {stats.nicheEngagement.map((n) => (
+                  <div key={n.name}>
+                    <div className="flex items-center justify-between text-sm mb-1">
+                      <span className="font-medium">{n.name}</span>
+                      <span className="text-xs text-muted-foreground">{n.avgVirality}/100 avg · {n.count} scored</span>
+                    </div>
+                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${n.avgVirality}%`, backgroundColor: n.fill }}
+                      />
+                    </div>
+                  </div>
+                ))}
+                {stats.nicheEngagement.every((n) => n.count === 0) && (
+                  <p className="text-xs text-muted-foreground">No virality scores yet for primary niches</p>
+                )}
               </CardContent>
             </Card>
           </div>
