@@ -167,12 +167,19 @@ const Quizzes = () => {
       setEmailSubmitting(false);
       setShowEmailCapture(false);
       setShowResult(true);
+      // Store pathway result for Training page filtering
+      const pathway = getResult();
+      const pathwayKey = scores.greeks >= scores.coaching && scores.greeks >= scores.compliance ? "greeks" : scores.coaching >= scores.compliance ? "coaching" : "compliance";
+      localStorage.setItem("quiz_pathway", pathwayKey);
     }
   };
 
   const handleSkipEmail = () => {
     setShowEmailCapture(false);
     setShowResult(true);
+    // Store pathway result for Training page filtering
+    const pathwayKey = scores.greeks >= scores.coaching && scores.greeks >= scores.compliance ? "greeks" : scores.coaching >= scores.compliance ? "coaching" : "compliance";
+    localStorage.setItem("quiz_pathway", pathwayKey);
   };
 
   const handleBack = () => {
