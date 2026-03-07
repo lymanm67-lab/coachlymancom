@@ -11,6 +11,28 @@ import ComplianceReadinessQuiz from "@/components/compliance/ComplianceReadiness
 import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import ComplianceTestimonials from "@/components/compliance/ComplianceTestimonials";
+import IWillFramework, { type Scenario } from "@/components/coaching/IWillFramework";
+
+const complianceScenarios: Scenario[] = [
+  {
+    title: "Agency owner notified of surprise audit",
+    situation: "Ohio DODD just scheduled an unannounced audit for next week. Your incident reports are inconsistent and your staff training logs have gaps.",
+    iCant: "I'll wait and see what they flag. Maybe they won't look too closely. I can't afford to fix everything right now.",
+    iWill: "I choose to act now — I'll pull my team together today for a gap review. I deserve to run a compliant agency. I'll leverage expert support to prioritize the highest-risk areas first.",
+  },
+  {
+    title: "HR director facing high staff turnover",
+    situation: "Your HCBS agency has lost 40% of direct support professionals in the past year. Exit interviews point to burnout, unclear policies, and lack of training.",
+    iCant: "Good staff are impossible to find. I can't change the industry. Training costs too much when people keep leaving anyway.",
+    iWill: "I choose to build a retention-first culture. My team deserves clear policies and growth paths. I'll leverage compliance frameworks to create structured onboarding and accountability systems.",
+  },
+  {
+    title: "Provider struggling with Medicaid documentation",
+    situation: "Your billing team keeps getting claims rejected due to documentation errors. Revenue is down 15% and you're falling behind on payroll.",
+    iCant: "The system is too complicated. I need to hire a billing specialist I can't afford. Maybe I should just accept lower reimbursement rates.",
+    iWill: "I choose to master the documentation standards. I'm worthy of every dollar my services earn. I'll leverage compliance checklists and FocusOS to eliminate preventable errors.",
+  },
+];
 
 const FocusedDrivenCompliance = () => {
   return (
@@ -68,6 +90,7 @@ const FocusedDrivenCompliance = () => {
         <ComplianceBenefits />
       </ScrollReveal>
       <ComplianceTestimonials />
+      <IWillFramework scenarios={complianceScenarios} />
       <ComplianceReadinessQuiz />
       <ScrollReveal direction="none">
         <ComplianceCTA />
