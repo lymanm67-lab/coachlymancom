@@ -216,36 +216,6 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* Platform Highlights — dark navy */}
-      <section className="py-20 relative overflow-hidden bg-gradient-to-br from-[#0d1321] via-[#131b2e] to-[#17203a]">
-        <div className="absolute top-10 right-[10%] w-64 h-64 bg-accent/[0.06] rounded-full blur-3xl" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-5xl mx-auto">
-            <ScrollReveal>
-              <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-3 text-dark-section-foreground">
-                Everything You Need in{" "}
-                <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">One Place</span>
-              </h2>
-              <p className="font-body text-center text-dark-section-foreground/60 mb-12 max-w-xl mx-auto">
-                Most coaches waste 10+ hours per month switching between apps. We built the solution.
-              </p>
-            </ScrollReveal>
-            <div className="grid md:grid-cols-2 gap-4">
-              {platformHighlights.map((item, i) => (
-                <ScrollReveal key={i} delay={i * 0.06}>
-                  <Card className="border-white/10 bg-white/[0.05] hover:border-accent/30 transition-all h-full">
-                    <CardContent className="flex items-start gap-3 p-4">
-                      <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span className="font-body text-dark-section-foreground/80">{item}</span>
-                    </CardContent>
-                  </Card>
-                </ScrollReveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 1. Interactive "Is This For You?" Checklist — warm light (qualify) */}
       <InteractiveChecklist />
 
