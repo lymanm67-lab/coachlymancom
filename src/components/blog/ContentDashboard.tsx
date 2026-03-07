@@ -168,9 +168,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">Top: {stats.topCategory}</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                <div className="flex items-center gap-2 text-amber-600 text-xs mb-1">
                   <Zap className="w-3.5 h-3.5" />
                   Avg Virality
                 </div>
@@ -178,9 +178,9 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <p className="text-xs text-muted-foreground">{stats.topViral.length} scored</p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-gradient-to-br from-violet-500/10 to-violet-500/5 border-violet-500/20">
               <CardContent className="pt-4 pb-3 px-4">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                <div className="flex items-center gap-2 text-violet-600 text-xs mb-1">
                   <Share2 className="w-3.5 h-3.5" />
                   Syndicated
                 </div>
