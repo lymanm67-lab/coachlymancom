@@ -1,6 +1,7 @@
-import { BookOpen, Shield, MessageCircle, Search, BookMarked } from "lucide-react";
+import { BookOpen, Shield, MessageCircle, Search, BookMarked, Calendar, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, lineGrow, textReveal } from "@/lib/motion";
+import { Button } from "@/components/ui/button";
 
 const features = [
   { icon: BookOpen, title: "Keynote Speaking", description: "Book Dr. Lyman for your church, conference, or campus event — dynamic messages on faith, identity, and Greek life." },

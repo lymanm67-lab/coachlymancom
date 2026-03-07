@@ -7,6 +7,7 @@ import ComplianceHero from "@/components/compliance/ComplianceHero";
 import ComplianceServices from "@/components/compliance/ComplianceServices";
 import ComplianceBenefits from "@/components/compliance/ComplianceBenefits";
 import ComplianceCTA from "@/components/compliance/ComplianceCTA";
+import ComplianceReadinessQuiz from "@/components/compliance/ComplianceReadinessQuiz";
 import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import ComplianceTestimonials from "@/components/compliance/ComplianceTestimonials";
@@ -67,6 +68,7 @@ const FocusedDrivenCompliance = () => {
         <ComplianceBenefits />
       </ScrollReveal>
       <ComplianceTestimonials />
+      <ComplianceReadinessQuiz />
       <ScrollReveal direction="none">
         <ComplianceCTA />
       </ScrollReveal>
