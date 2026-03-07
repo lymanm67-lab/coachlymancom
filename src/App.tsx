@@ -75,6 +75,7 @@ const Results = lazy(() => import("./pages/Results"));
 const StartHere = lazy(() => import("./pages/StartHere"));
 const WebinarRegistration = lazy(() => import("./pages/WebinarRegistration"));
 const AdminWebinarRegistrations = lazy(() => import("./pages/AdminWebinarRegistrations"));
+const CoachingForCoaches = lazy(() => import("./pages/CoachingForCoaches"));
 const BroadcastAdmin = lazy(() => import("./pages/BroadcastAdmin"));
 
 const AnimatedRoutes = () => {
@@ -92,6 +93,7 @@ const AnimatedRoutes = () => {
           <Route path="/" element={<PageTransition><Index /></PageTransition>} />
           <Route path="/sacred-not-sinful" element={<PageTransition><SacredNotSinful /></PageTransition>} />
           <Route path="/focus-driven-coaching" element={<PageTransition><FocusDrivenCoaching /></PageTransition>} />
+          <Route path="/coaching-for-coaches" element={<PageTransition><CoachingForCoaches /></PageTransition>} />
           <Route path="/sacred-greeks" element={<PageTransition><SacredGreeks /></PageTransition>} />
           <Route path="/sacredgreeks-site" element={<PageTransition><SacredGreeksEmbed /></PageTransition>} />
           <Route path="/focused-driven-compliance" element={<PageTransition><FocusedDrivenCompliance /></PageTransition>} />
