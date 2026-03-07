@@ -446,16 +446,36 @@ const CoachingModelsLibrary = () => {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.25 }}
             >
-              {/* Category description */}
-              <div className={`rounded-xl border ${c.border} ${c.bg} p-4 mb-4 flex items-center gap-3`}>
-                <active.icon className={`w-5 h-5 ${c.stepText}`} />
-                <p className="font-body text-sm text-muted-foreground">{active.description}</p>
+              {/* Expand/Collapse controls */}
+              <div className="flex justify-end mb-2">
+                <button
+                  onClick={allOpen ? collapseAll : expandAll}
+                  className={`flex items-center gap-1.5 text-xs font-body font-semibold px-3 py-1.5 rounded-lg border transition-all duration-200 ${c.border} ${c.bg} hover:opacity-80`}
+                >
+                  {allOpen ? (
+                    <>
+                      <ChevronsDownUp className={`w-3.5 h-3.5 ${c.stepText}`} />
+                      <span className={c.stepText}>Collapse All</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronsUpDown className={`w-3.5 h-3.5 ${c.stepText}`} />
+                      <span className={c.stepText}>Expand All</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               {/* Model accordions */}
               <div className="space-y-2">
                 {active.models.map((model) => (
-                  <ModelAccordionItem key={model.name} model={model} color={active.color} />
+                  <ModelAccordionItem
+                    key={model.name}
+                    model={model}
+                    color={active.color}
+                    open={openModels.has(model.name)}
+                    onToggle={() => toggleModel(model.name)}
+                  />
                 ))}
               </div>
             </motion.div>
