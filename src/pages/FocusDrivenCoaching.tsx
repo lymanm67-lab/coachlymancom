@@ -27,7 +27,7 @@ import ScrollProgressBar from "@/components/coaching/ScrollProgressBar";
 const MotionButton = motion.create(Button);
 
 const platformHighlights = [
-  "15+ proven coaching frameworks (GROW, OSCAR, Wheel of Life & more)",
+  "15+ proven coaching frameworks integrated into one platform (GROW, OSCAR, Wheel of Life & more)",
   "Client management, session tools & automated reminders",
   "Clarity Guide AI — your 24/7 coaching copilot",
   "Business analytics: revenue, retention & client outcomes",
@@ -41,10 +41,10 @@ const FocusDrivenCoaching = () => {
       <ScrollProgressBar />
       <Helmet>
         <title>Focused Driven Coaching | Grow Your Coaching Practice | Dr. Lyman Montgomery</title>
-        <meta name="description" content="The complete coaching ecosystem for professional coaches. 15+ frameworks, client management, AI guidance, and master coach mentorship by Dr. Lyman Montgomery." />
+        <meta name="description" content="The complete coaching ecosystem for professional coaches. 15+ integrated frameworks, client management, AI guidance, and master coach mentorship by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/focus-driven-coaching" />
         <meta property="og:title" content="Focused Driven Coaching | Build & Scale Your Coaching Practice" />
-        <meta property="og:description" content="Stop juggling apps. Get 15+ frameworks, client management, AI guidance & mentorship from Dr. Lyman Montgomery — all in one platform." />
+        <meta property="og:description" content="Stop juggling apps. Get 15+ integrated frameworks, client management, AI guidance & mentorship from Dr. Lyman Montgomery — all in one platform." />
         <meta property="og:url" content="https://www.coachlyman.com/focus-driven-coaching" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
@@ -155,7 +155,7 @@ const FocusDrivenCoaching = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             <AnimatedCounter target={15} suffix="+" label="Coaching Frameworks" />
             <AnimatedCounter target={1000} suffix="+" label="Coaches on Platform" />
-            <AnimatedCounter target={25} suffix="+" label="Years of Experience" />
+            <AnimatedCounter target={30} suffix="+" label="Years of Experience" />
             <AnimatedCounter target={24} suffix="/7" label="AI Coaching Guide" />
           </div>
         </div>
@@ -199,7 +199,7 @@ const FocusDrivenCoaching = () => {
                   <div className="grid sm:grid-cols-2 gap-3">
                     {[
                       "Published author & thought leader",
-                      "Created 15+ coaching frameworks",
+                      "Curated 15+ coaching frameworks into one platform",
                       "Trained hundreds of coaches",
                       "Built the Focused Driven platform",
                     ].map((item) => (

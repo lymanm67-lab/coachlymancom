@@ -9,7 +9,7 @@ const testimonials = [
     result: "3x client retention",
   },
   {
-    quote: "The 15 coaching frameworks saved me hours every week. I can pivot from GROW to OSCAR to Appreciative Inquiry based on what my client needs. It's a game changer for professional coaches.",
+    quote: "Having 15 coaching frameworks in one platform saved me hours every week. I can pivot from GROW to OSCAR to Appreciative Inquiry based on what my client needs. It's a game changer for professional coaches.",
     name: "Marcus J.",
     title: "Executive Business Coach",
     result: "$50K+ first year",
