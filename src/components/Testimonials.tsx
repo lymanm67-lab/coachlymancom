@@ -19,7 +19,7 @@ const videoTestimonials = [
 const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
   const [loaded, setLoaded] = useState(false);
   return (
-    <Card className="overflow-hidden border border-border/50 hover:border-accent/30 transition-all duration-300 bg-card/80 backdrop-blur-sm">
+    <Card className="overflow-hidden border border-white/10 hover:border-accent/30 transition-all duration-300 bg-white/5 backdrop-blur-sm">
       <CardContent className="p-0">
         <div className="relative aspect-video bg-muted">
           {loaded ? (
@@ -89,7 +89,7 @@ const Testimonials = () => {
             <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl font-bold leading-tight mb-4">
               Hear From Real Clients
             </motion.h2>
-            <motion.p variants={fadeUp} className="text-lg text-muted-foreground font-body max-w-2xl">
+            <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body max-w-2xl">
               Watch the transformations. Read the testimonials. See why leaders trust Dr. Lyman.
             </motion.p>
           </motion.div>
@@ -142,12 +142,12 @@ const Testimonials = () => {
               className="lg:col-span-2 flex flex-col justify-center"
             >
               <Quote className="w-10 h-10 text-accent/20 mb-4" />
-              <blockquote className="font-heading text-xl md:text-2xl font-bold leading-snug mb-6 text-foreground/90 break-words">
+              <blockquote className="font-heading text-xl md:text-2xl font-bold leading-snug mb-6 text-dark-section-foreground/90 break-words">
                 "The coaching experience completely transformed how I approach my career and leadership."
               </blockquote>
               <div>
                 <p className="font-bold">Jeff T.</p>
-                <p className="text-sm text-muted-foreground">Senior Operations Manager</p>
+                <p className="text-sm text-dark-section-foreground/60">Senior Operations Manager</p>
                 <p className="text-sm text-accent font-medium mt-1">Leadership Coaching Client</p>
               </div>
             </motion.div>
@@ -180,16 +180,16 @@ const Testimonials = () => {
               <motion.div
                 key={i}
                 variants={fadeUp}
-                className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
+                className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 hover:border-accent/30 transition-all duration-300"
               >
                 <div className="w-8 h-0.5 bg-accent mb-4" />
-                <p className="text-muted-foreground italic text-sm leading-relaxed mb-4 font-body">
+                <p className="text-dark-section-foreground/70 italic text-sm leading-relaxed mb-4 font-body">
                   "{q.quote}"
                 </p>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-bold text-sm">{q.name}</p>
-                    <p className="text-xs text-muted-foreground">{q.title}</p>
+                    <p className="text-xs text-dark-section-foreground/60">{q.title}</p>
                   </div>
                   <span className="text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full">
                     {q.context}
