@@ -164,25 +164,25 @@ const CoachingForCoaches = () => {
 
               <motion.div variants={staggerContainer(0.08)} className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <motion.div variants={fadeUp}>
-                  <a href="https://www.focuseddriven.com/account/signup" target="_blank" rel="noopener noreferrer">
+                  <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
                     <MotionButton size="lg" {...buttonSpring} className="btn-premium w-full text-base px-8 py-6">
-                      <Target className="w-5 h-5 mr-2" />
-                      Start Your Practice Free
+                      <Calendar className="w-5 h-5 mr-2" />
+                      Book a Mentorship Call
                     </MotionButton>
                   </a>
                 </motion.div>
                 <motion.div variants={fadeUp}>
-                  <a href="https://www.focuseddriven.com/packages" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.focuseddriven.com/account/signup" target="_blank" rel="noopener noreferrer">
                     <MotionButton size="lg" variant="outline" {...buttonSpring} className="w-full text-base px-8 py-6 border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10">
-                      <Calendar className="w-5 h-5 mr-2" />
-                      Book a Mentorship Call
+                      <Target className="w-5 h-5 mr-2" />
+                      Start Your Practice Free
                     </MotionButton>
                   </a>
                 </motion.div>
               </motion.div>
 
               <motion.p variants={fadeUp} className="text-sm text-dark-section-foreground/40 mt-4">
-                No credit card required · Free forever plan · Cancel anytime
+                Book a free discovery call · No commitment · Free platform plan available
               </motion.p>
             </motion.div>
 
