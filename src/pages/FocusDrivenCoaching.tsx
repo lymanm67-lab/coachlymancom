@@ -115,8 +115,8 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-12 border-y border-accent/20 bg-gradient-to-r from-accent/10 via-primary/5 to-accent/10">
+      {/* Stats — warm accent band */}
+      <section className="py-12 border-y border-accent/30 bg-gradient-to-r from-accent/15 via-secondary/10 to-accent/15">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto">
             <AnimatedCounter target={90} suffix="-Day" label="Sprint Programs" />
@@ -126,8 +126,8 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* What You'll Achieve */}
-      <section className="py-20 bg-muted/30">
+      {/* What You'll Achieve — warm light */}
+      <section className="py-20 bg-gradient-to-b from-accent/[0.04] via-background to-accent/[0.06]">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <ScrollReveal>
