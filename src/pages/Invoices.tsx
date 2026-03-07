@@ -755,7 +755,7 @@ const Invoices = () => {
                               <DropdownMenuItem onClick={() => handleDownloadInvoice(inv)}>
                                 <Download className="w-4 h-4 mr-2" /> Save PDF
                               </DropdownMenuItem>
-                              {(inv.status === "open" || inv.status === "draft") && (
+                              {inv.status !== "void" && inv.status !== "voided" && (
                                 <DropdownMenuItem className="text-destructive" onClick={() => handleVoidInvoice(inv.id)}>
                                   <Trash2 className="w-4 h-4 mr-2" /> Void Invoice
                                 </DropdownMenuItem>
@@ -859,9 +859,14 @@ const Invoices = () => {
                 )}
 
                 {/* Existing Clients Count */}
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Users className="w-4 h-4" />
-                  {clients.length} clients currently in database
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Users className="w-4 h-4" />
+                    {clients.length} clients currently in database
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => window.location.href = "/clients"}>
+                    <Users className="w-4 h-4 mr-1.5" /> View All Clients
+                  </Button>
                 </div>
               </CardContent>
             </Card>
