@@ -167,11 +167,14 @@ const FrameworkCard = ({ type, traits, description, tts }: {
     <motion.div
       layout
       className={`rounded-2xl border-2 bg-[hsl(225,35%,12%)] overflow-hidden cursor-pointer transition-all duration-500
-        ${isCant ? "border-destructive/30 hover:border-destructive/50" : "border-accent/30 hover:border-accent/50"}
+        ${isCant
+          ? "border-destructive/30 hover:border-destructive/60 hover:shadow-[0_0_30px_-5px_hsl(var(--destructive)/0.25)]"
+          : "border-accent/30 hover:border-accent/60 hover:shadow-[0_0_30px_-5px_hsl(var(--accent)/0.25)]"}
       `}
       onClick={() => setExpanded(!expanded)}
-      whileHover={{ scale: 1.01 }}
-      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+      whileHover={{ scale: 1.02, y: -4 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 400, damping: 20 }}
     >
       {/* Header — always visible */}
       <div className="p-6 lg:p-8">
