@@ -472,7 +472,7 @@ const ContentAdmin = () => {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       setScriptResult(data);
-      if (topLevelTab === "content") setActiveTab("video-scripts");
+      setActiveTab("video-scripts");
       toast.success("Video script generated!");
     } catch (err) {
       toast.error("Script generation failed: " + (err as Error).message);
