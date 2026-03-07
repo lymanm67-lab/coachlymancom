@@ -65,6 +65,7 @@ const clients = [
   { name: "Georgetown University", logo: georgetownLogo },
   { name: "Global Compliance Institute", logo: globalComplianceLogo },
   { name: "Global Speakers Federation", logo: gsfLogo },
+  { name: "Greek University", logo: greekUniversityLogo },
   { name: "GSDC", logo: gsdcLogo },
   { name: "Hightowers Petroleum", logo: hightowersLogo },
   { name: "Hobart", logo: hobartLogo },
