@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
+import ecosystemDiagram from "@/assets/ecosystem-diagram.png";
 
 const pathways = [
   {
@@ -76,6 +77,22 @@ const StartHere = () => (
             <p className="text-lg md:text-xl text-dark-section-foreground/70 leading-relaxed font-body">
               Dr. Lyman Montgomery has helped 500+ leaders gain clarity, build systems, and create lasting impact. Which describes you?
             </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Ecosystem Diagram */}
+      <section className="py-12 md:py-16 bg-dark-section">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+            <img
+              src={ecosystemDiagram}
+              alt="The Coach Lyman Leadership Ecosystem diagram showing three pillars: Sacred Greeks, Focused Compliance, and Focused Coaching"
+              className="w-full h-auto rounded-2xl"
+              loading="lazy"
+              width={1920}
+              height={1080}
+            />
           </motion.div>
         </div>
       </section>
