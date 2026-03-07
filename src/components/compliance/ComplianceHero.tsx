@@ -16,7 +16,7 @@ const ComplianceHero = () => {
     <section ref={ref} className="relative min-h-[85vh] flex items-center overflow-hidden">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img
-          src={teamCoaching}
+          src={heroImage}
           alt="Team coaching session"
           className="w-full h-full object-cover scale-110"
           style={{ objectPosition: "50% 30%" }}
