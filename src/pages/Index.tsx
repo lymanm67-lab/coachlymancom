@@ -117,6 +117,10 @@ const Index = () => {
         <LazySection minHeight="300px">
           <Ecosystem />
         </LazySection>
+        {/* 3b. Client Logos */}
+        <LazySection minHeight="120px">
+          <ClientLogos />
+        </LazySection>
         {/* 4. From I CAN'T to I WILL Framework */}
         <LazySection minHeight="400px">
           <IWillFramework />
