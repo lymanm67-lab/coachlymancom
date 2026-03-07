@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { buttonSpring } from "@/lib/motion";
-import { BookOpen, ChevronDown, ArrowRight, Sparkles, Download, Target, Users, Brain } from "lucide-react";
+import { BookOpen, ChevronDown, ArrowRight, Sparkles, Download, Target, Users, Brain, ChevronsUpDown, ChevronsDownUp } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 
 const MotionButton = motion.create(Button);
