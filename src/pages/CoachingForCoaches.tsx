@@ -36,7 +36,7 @@ const painPoints = [
 const socialProof = [
   { stat: "1,000+", label: "Coaches on Platform" },
   { stat: "15", label: "Coaching Frameworks" },
-  { stat: "25+", label: "Years of Experience" },
+  { stat: "30+", label: "Years of Experience" },
   { stat: "24/7", label: "AI Coaching Guide" },
 ];
 
@@ -121,7 +121,7 @@ const CoachingForCoaches = () => {
           mainEntity: [
             { "@type": "Question", name: "What coaching frameworks are included?", acceptedAnswer: { "@type": "Answer", text: "15 industry-standard frameworks: GROW, CLEAR, OSKAR, FUEL, POSITIVE, PRACTICE, Solution-Focused, Cognitive Behavioral, Appreciative Inquiry, Wheel of Life, TGROW, OSCAR, ACHIEVE, SMART+, and WOOP." } },
             { "@type": "Question", name: "Is the platform free?", acceptedAnswer: { "@type": "Answer", text: "Yes — the Free plan is free forever with up to 5 clients, the GROW framework, daily check-ins, and AI access. No credit card required." } },
-            { "@type": "Question", name: "Who is Dr. Lyman Montgomery?", acceptedAnswer: { "@type": "Answer", text: "Dr. Montgomery is a master coach with 25+ years of experience, published author, and creator of the Focused Driven coaching ecosystem." } }
+            { "@type": "Question", name: "Who is Dr. Lyman Montgomery?", acceptedAnswer: { "@type": "Answer", text: "Dr. Montgomery is a master coach with 30+ years of experience, published author, and creator of the Focused Driven coaching ecosystem." } }
           ]
         })}</script>
       </Helmet>
@@ -208,7 +208,7 @@ const CoachingForCoaches = () => {
                       <Award className="w-5 h-5 text-accent" />
                     </div>
                     <div>
-                      <p className="font-heading font-bold text-sm text-dark-section-foreground">25+ Years Experience</p>
+                      <p className="font-heading font-bold text-sm text-dark-section-foreground">30+ Years Experience</p>
                       <p className="text-xs text-dark-section-foreground/60">Published Author · Master Coach</p>
                     </div>
                   </div>
@@ -351,7 +351,7 @@ const CoachingForCoaches = () => {
                   </h2>
                   <p className="font-body text-muted-foreground text-lg leading-relaxed">
                     Dr. Lyman A. Montgomery didn't just create a coaching platform — he built the ecosystem 
-                    he wished existed when he started. With 25+ years of leadership, multiple published books, 
+                    he wished existed when he started. With 30+ years of leadership, multiple published books, 
                     and the proprietary I WILL Framework, he mentors coaches who are serious about building 
                     practices that transform lives.
                   </p>

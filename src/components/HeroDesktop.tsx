@@ -10,7 +10,7 @@ const MotionButton = motion.create(Button);
 const heroStats = [
   { icon: Users, value: "50,000+", label: "Coached Worldwide" },
   { icon: Building2, value: "30+", label: "Organizations Served" },
-  { icon: Award, value: "25+", label: "Years Experience" },
+  { icon: Award, value: "30+", label: "Years Experience" },
 ];
 
 interface Props {

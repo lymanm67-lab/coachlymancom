@@ -4,7 +4,7 @@ const stats = [
   { value: "50,000+", label: "Leaders Coached" },
   { value: "7", label: "Bestselling Books" },
   { value: "30+", label: "Organizations Transformed" },
-  { value: "25+", label: "Years of Impact" },
+  { value: "30+", label: "Years of Impact" },
 ];
 
 const SocialProofBar = () => (
