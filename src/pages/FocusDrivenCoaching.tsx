@@ -187,7 +187,7 @@ const FocusDrivenCoaching = () => {
                   </h2>
                   <p className="font-body text-muted-foreground text-lg leading-relaxed">
                     Dr. Lyman A. Montgomery isn't just a coach — he's the architect of the Focused Driven 
-                    ecosystem. With 25+ years of leadership experience, published author of multiple books, 
+                    ecosystem. With 30+ years of leadership experience, published author of multiple books, 
                     and creator of the I WILL Framework, he's built the platform he wished existed when he 
                     started coaching.
                   </p>
