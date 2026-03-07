@@ -947,6 +947,15 @@ const ContentAdmin = () => {
                                 new ClipboardItem({ "text/html": blob, "text/plain": textBlob }),
                               ]);
                               toast.success("Copied for Medium! Paste into Medium editor.");
+                              // Track syndication
+                              const existing = (post.syndicated_to as string[]) || [];
+                              if (!existing.includes("Medium")) {
+                                supabase
+                                  .from("blog_posts")
+                                  .update({ syndicated_to: [...existing, "Medium"] })
+                                  .eq("id", post.id)
+                                  .then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
+                              }
                             }}
                           >
                             <BookOpen className="w-4 h-4 mr-1" /> Medium
