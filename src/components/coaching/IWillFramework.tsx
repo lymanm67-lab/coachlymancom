@@ -50,8 +50,16 @@ const openTransformation = [
   { icon: "hand", label: "Hands", desc: "Handle people & situations positively" },
 ];
 
-/* ── Scenarios ── */
-const scenarios = [
+/* ── Scenario Type ── */
+export interface Scenario {
+  title: string;
+  situation: string;
+  iCant: string;
+  iWill: string;
+}
+
+/* ── Default Scenarios (homepage / general) ── */
+const defaultScenarios: Scenario[] = [
   {
     title: "Agency owner facing an audit",
     situation: "Your DODD agency just received notice of a compliance audit in 30 days. Your documentation is incomplete.",
@@ -272,7 +280,7 @@ const FrameworkCard = ({ type, traits, description, tts }: {
 };
 
 /* ── ScenarioQuiz ── */
-const ScenarioQuiz = ({ tts }: { tts: ReturnType<typeof useTTS> }) => {
+const ScenarioQuiz = ({ tts, scenarios }: { tts: ReturnType<typeof useTTS>; scenarios: Scenario[] }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedResponse, setSelectedResponse] = useState<"cant" | "will" | null>(null);
   const [showResult, setShowResult] = useState(false);
@@ -417,7 +425,7 @@ const ScenarioQuiz = ({ tts }: { tts: ReturnType<typeof useTTS> }) => {
 };
 
 /* ── Main Component ── */
-const IWillFramework = ({ compact = false }: { compact?: boolean }) => {
+const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { compact?: boolean; scenarios?: Scenario[] }) => {
   const tts = useTTS();
 
   return (
@@ -619,7 +627,7 @@ const IWillFramework = ({ compact = false }: { compact?: boolean }) => {
             </ScrollReveal>
 
             {/* Interactive Scenario Quiz */}
-            <ScenarioQuiz tts={tts} />
+            <ScenarioQuiz tts={tts} scenarios={scenarios} />
           </>
         )}
 

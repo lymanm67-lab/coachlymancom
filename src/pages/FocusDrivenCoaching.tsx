@@ -14,7 +14,7 @@ import AnimatedCounter from "@/components/AnimatedCounter";
 import heroCoach from "@/assets/dr-lyman-coaching-hero.png";
 import drLymanHeadshot from "@/assets/dr-lyman-author.jpg";
 import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
-import IWillFramework from "@/components/coaching/IWillFramework";
+import IWillFramework, { type Scenario } from "@/components/coaching/IWillFramework";
 import CoachingPillars from "@/components/coaching/CoachingPillars";
 import CoachingServices from "@/components/coaching/CoachingServices";
 import ClarityScoreQuiz from "@/components/coaching/ClarityScoreQuiz";
@@ -33,6 +33,27 @@ const platformHighlights = [
   "Business analytics: revenue, retention & client outcomes",
   "Built-in video sessions and session recording",
   "White-label options for your brand",
+];
+
+const coachingScenarios: Scenario[] = [
+  {
+    title: "Coach struggling with client retention",
+    situation: "Three of your coaching clients have cancelled in the past month. You're starting to doubt your effectiveness and questioning whether you should lower your rates.",
+    iCant: "I'll wait and see if more clients leave. Maybe coaching isn't for me. I can't compete with cheaper coaches online.",
+    iWill: "I choose to seek feedback and grow. I deserve to run a thriving practice. I'll leverage my frameworks to create more structured client journeys and track outcomes.",
+  },
+  {
+    title: "New coach afraid to charge premium rates",
+    situation: "You've completed your ICF certification and have strong results, but you keep discounting your sessions because you feel guilty charging what you're worth.",
+    iCant: "I need more experience first. People won't pay premium rates. I'll wait until I feel more confident.",
+    iWill: "I choose to own my value. I'm worthy of premium positioning. I'll maintain integrity in my pricing and leverage my results as proof of impact.",
+  },
+  {
+    title: "Coach overwhelmed by business operations",
+    situation: "You love coaching but hate the admin — scheduling, invoicing, session notes, and follow-ups are consuming half your week. You're burning out.",
+    iCant: "I can't afford to hire help. Tools cost too much. I'll just push through and hope it gets better.",
+    iWill: "I choose to work smarter, not harder. I deserve systems that support me. I'll leverage the Focused Driven platform to automate what's draining my energy.",
+  },
 ];
 
 const FocusDrivenCoaching = () => {
@@ -226,7 +247,7 @@ const FocusDrivenCoaching = () => {
       <CoachingModelsLibrary />
 
       {/* 4. I WILL Framework — dark navy (differentiator) */}
-      <IWillFramework />
+      <IWillFramework scenarios={coachingScenarios} />
 
       {/* 5. Coaching Journey — warm light (path to success) */}
       <CoachingJourney />
