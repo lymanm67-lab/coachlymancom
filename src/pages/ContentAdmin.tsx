@@ -27,6 +27,7 @@ const ContentAdmin = () => {
   });
   const batchAbortRef = useRef(false);
   const [regeneratingPostId, setRegeneratingPostId] = useState<string | null>(null);
+  const [postingToMastodon, setPostingToMastodon] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState("https://www.coachlyman.com");
   const [contentPlans, setContentPlans] = useState<any[]>([]);
   const [analyzingSite, setAnalyzingSite] = useState(false);
@@ -381,6 +382,25 @@ const ContentAdmin = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
     },
   });
+
+  const handlePostToMastodon = async (postId: string) => {
+    setPostingToMastodon(postId);
+    try {
+      const { data, error } = await supabase.functions.invoke("post-to-mastodon", {
+        body: { post_id: postId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success("Posted to Mastodon!", {
+        description: data?.url ? "View your toot" : undefined,
+        action: data?.url ? { label: "Open", onClick: () => window.open(data.url, "_blank") } : undefined,
+      });
+    } catch (err) {
+      toast.error("Mastodon post failed: " + (err as Error).message);
+    } finally {
+      setPostingToMastodon(null);
+    }
+  };
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -883,6 +903,19 @@ const ContentAdmin = () => {
                           </DropdownMenu>
                           <Button size="sm" variant="ghost" onClick={() => window.open(`/blog/${post.slug}`, "_blank")}>
                             <Eye className="w-4 h-4 mr-1" /> View
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={postingToMastodon === post.id}
+                            onClick={() => handlePostToMastodon(post.id)}
+                          >
+                            {postingToMastodon === post.id ? (
+                              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                            ) : (
+                              <Globe className="w-4 h-4 mr-1" />
+                            )}
+                            {postingToMastodon === post.id ? "Posting..." : "Mastodon"}
                           </Button>
                         </div>
                       </CardContent>
