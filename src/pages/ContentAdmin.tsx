@@ -42,6 +42,12 @@ const ContentAdmin = () => {
   const [analyzingSite, setAnalyzingSite] = useState(false);
   const [generatingPlanItem, setGeneratingPlanItem] = useState<number | null>(null);
   const [publishingNext, setPublishingNext] = useState(false);
+  // Video script state
+  const [scriptTopic, setScriptTopic] = useState("");
+  const [scriptNiche, setScriptNiche] = useState("Focused Driven Lifestyle Coaching");
+  const [scriptResult, setScriptResult] = useState<any>(null);
+  const [scriptLoading, setScriptLoading] = useState(false);
+  const [scriptFromPostId, setScriptFromPostId] = useState<string | null>(null);
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: ["admin-blog-posts"],
     queryFn: async () => {
