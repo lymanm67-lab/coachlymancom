@@ -3,12 +3,10 @@ import { motion } from "framer-motion";
 import drLymanPointing from "@/assets/dr-lyman-pointing.png";
 
 const audiences = [
-  "You're a pastor who wants to understand and support Greek members in your congregation",
-  "You're a youth leader seeking faith-based resources for students in Greek organizations",
-  "You lead a campus ministry and want to bridge the gap between Greek life and the Gospel",
-  "You're a university chaplain or Greek advisor looking for culturally relevant faith programming",
-  "You want to book a speaker who has lived the Greek and Christian journey firsthand",
-  "Dr. Lyman is a proud member of Phi Beta Sigma Fraternity, Incorporated — he's walked this journey and now equips leaders like you",
+  "Pastors who want to understand and support Greek members in their congregation",
+  "Youth leaders seeking faith-based resources for students in Greek organizations",
+  "Campus chaplains and Greek advisors looking for culturally relevant faith programming",
+  "Conference organizers seeking a speaker who's lived the Greek and Christian journey firsthand",
 ];
 
 const SacredGreeksAudience = () => (
@@ -26,8 +24,7 @@ const SacredGreeksAudience = () => (
           <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
           <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 leading-tight">Who We Serve</h2>
           <p className="text-muted-foreground font-body mb-8 leading-relaxed">
-            Pastors, youth leaders, and university staff are on the front lines when Greek members ask hard questions about faith.
-            Sacred Greeks gives you the language, framework, and resources to lead those conversations with confidence.
+            Sacred Greeks gives you the language, framework, and resources to lead faith-and-Greek-life conversations with confidence.
           </p>
 
           <p className="text-sm font-bold uppercase tracking-[0.15em] text-accent mb-4 font-body">Sacred Greeks training is for you if:</p>
