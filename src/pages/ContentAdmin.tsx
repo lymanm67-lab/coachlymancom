@@ -921,6 +921,36 @@ const ContentAdmin = () => {
                             )}
                             {postingToMastodon === post.id ? "Posting..." : "Mastodon"}
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
+                              const lines = post.content.split("\n");
+                              let html = "";
+                              for (const line of lines) {
+                                if (line.startsWith("# ")) continue;
+                                if (line.startsWith("### ")) html += `<h3>${line.slice(4)}</h3>`;
+                                else if (line.startsWith("## ")) html += `<h2>${line.slice(3)}</h2>`;
+                                else if (line.startsWith("- ")) html += `<li>${line.slice(2)}</li>`;
+                                else if (line.trim() === "") html += "";
+                                else html += `<p>${line}</p>`;
+                              }
+                              html = html
+                                .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+                                .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+                                .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+                              html += `<p><em>Originally published at <a href="${canonical}">CoachLyman.com</a></em></p>`;
+                              const blob = new Blob([html], { type: "text/html" });
+                              const textBlob = new Blob([post.content], { type: "text/plain" });
+                              navigator.clipboard.write([
+                                new ClipboardItem({ "text/html": blob, "text/plain": textBlob }),
+                              ]);
+                              toast.success("Copied for Medium! Paste into Medium editor.");
+                            }}
+                          >
+                            <BookOpen className="w-4 h-4 mr-1" /> Medium
+                          </Button>
                         </div>
                       </CardContent>
                     </Card>
