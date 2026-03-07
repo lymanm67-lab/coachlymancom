@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { buttonSpring } from "@/lib/motion";
-import { BookOpen, ChevronDown, ArrowRight, Sparkles, Download, Target, Users, Brain } from "lucide-react";
+import { BookOpen, ChevronDown, ArrowRight, Sparkles, Download, Target, Users, Brain, ChevronsUpDown, ChevronsDownUp } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 
 const MotionButton = motion.create(Button);
@@ -288,14 +288,13 @@ const colorMap = {
 };
 
 /* ── Model Accordion Item ── */
-const ModelAccordionItem = ({ model, color }: { model: CoachingModel; color: "accent" | "secondary" | "primary" }) => {
-  const [open, setOpen] = useState(false);
+const ModelAccordionItem = ({ model, color, open, onToggle }: { model: CoachingModel; color: "accent" | "secondary" | "primary"; open: boolean; onToggle: () => void }) => {
   const c = colorMap[color];
 
   return (
     <div className={`rounded-xl border transition-all duration-300 ${open ? `${c.border} ${c.bg}` : "border-border/30 hover:border-border/50"}`}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={onToggle}
         className="w-full text-left px-4 py-3.5 flex items-center gap-3"
       >
         <span className={`w-8 h-8 rounded-lg flex items-center justify-center font-heading font-bold text-xs ${c.badge}`}>
@@ -349,8 +348,41 @@ const ModelAccordionItem = ({ model, color }: { model: CoachingModel; color: "ac
 /* ── Main Section ── */
 const CoachingModelsLibrary = () => {
   const [activeCategory, setActiveCategory] = useState("goal");
+  const [openModels, setOpenModels] = useState<Set<string>>(new Set());
   const active = categories.find((c) => c.id === activeCategory)!;
   const c = colorMap[active.color];
+
+  const allOpen = active.models.every((m) => openModels.has(m.name));
+
+  const toggleModel = (name: string) => {
+    setOpenModels((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
+
+  const expandAll = () => {
+    setOpenModels((prev) => {
+      const next = new Set(prev);
+      active.models.forEach((m) => next.add(m.name));
+      return next;
+    });
+  };
+
+  const collapseAll = () => {
+    setOpenModels((prev) => {
+      const next = new Set(prev);
+      active.models.forEach((m) => next.delete(m.name));
+      return next;
+    });
+  };
+
+  const handleCategoryChange = (id: string) => {
+    setActiveCategory(id);
+    setOpenModels(new Set());
+  };
 
   return (
     <section
@@ -388,7 +420,7 @@ const CoachingModelsLibrary = () => {
               return (
                 <button
                   key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
+                  onClick={() => handleCategoryChange(cat.id)}
                   className={`flex items-center gap-2 px-5 py-3 rounded-xl border-2 font-body font-bold text-sm transition-all duration-300 ${
                     isActive ? catColor.tab : catColor.tabInactive
                   }`}
@@ -414,16 +446,36 @@ const CoachingModelsLibrary = () => {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.25 }}
             >
-              {/* Category description */}
-              <div className={`rounded-xl border ${c.border} ${c.bg} p-4 mb-4 flex items-center gap-3`}>
-                <active.icon className={`w-5 h-5 ${c.stepText}`} />
-                <p className="font-body text-sm text-muted-foreground">{active.description}</p>
+              {/* Expand/Collapse controls */}
+              <div className="flex justify-end mb-2">
+                <button
+                  onClick={allOpen ? collapseAll : expandAll}
+                  className={`flex items-center gap-1.5 text-xs font-body font-semibold px-3 py-1.5 rounded-lg border transition-all duration-200 ${c.border} ${c.bg} hover:opacity-80`}
+                >
+                  {allOpen ? (
+                    <>
+                      <ChevronsDownUp className={`w-3.5 h-3.5 ${c.stepText}`} />
+                      <span className={c.stepText}>Collapse All</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronsUpDown className={`w-3.5 h-3.5 ${c.stepText}`} />
+                      <span className={c.stepText}>Expand All</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               {/* Model accordions */}
               <div className="space-y-2">
                 {active.models.map((model) => (
-                  <ModelAccordionItem key={model.name} model={model} color={active.color} />
+                  <ModelAccordionItem
+                    key={model.name}
+                    model={model}
+                    color={active.color}
+                    open={openModels.has(model.name)}
+                    onToggle={() => toggleModel(model.name)}
+                  />
                 ))}
               </div>
             </motion.div>
