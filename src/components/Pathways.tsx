@@ -100,10 +100,10 @@ const Pathways = () => {
         iconBg="bg-secondary/15"
         label="Pathway One"
         labelColor="text-secondary"
-        title="Lead with Identity & Calling"
-        description="For faith driven leaders and Greek Life members seeking clarity between faith, culture, and purpose. Discover how your identity fuels your leadership."
+        title="Equip Your Ministry for Greek Life"
+        description="For pastors, youth leaders, and universities seeking training, speaking, and resources to engage Greek members with biblical clarity and cultural understanding."
         to="/sacred-greeks"
-        cta="Enter the Sacred Greeks Experience"
+        cta="Explore Sacred Greeks Training"
       />
 
       <PathwayBlock

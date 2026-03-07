@@ -69,13 +69,13 @@ const SacredGreeksCTA = () => (
           >
             <div className="w-12 h-1 bg-accent mb-8 rounded-full" />
             <h2 className="font-heading text-4xl md:text-5xl font-bold text-dark-section-foreground leading-tight mb-6">
-              Find Peace, Not Pressure
+              Equip Your Ministry Today
             </h2>
             <p className="text-xl text-dark-section-foreground/70 leading-relaxed font-body mb-2">
-              Join the movement proving that faith and culture can coexist with integrity.
+              Bring Dr. Lyman Montgomery to your church, campus, or conference — and give your leaders the tools to engage Greek life with truth and compassion.
             </p>
             <p className="text-dark-section-foreground/50 font-body">
-              Free forever. No download needed. Start in your browser right now.
+              Speaking inquiries, workshop bookings, and free resources — start here.
             </p>
           </motion.div>
 
@@ -86,20 +86,20 @@ const SacredGreeksCTA = () => (
             transition={{ duration: 0.6, delay: 0.15 }}
             className="space-y-4"
           >
-            <a href="https://www.sacredgreekslife.com" target="_blank" rel="noopener noreferrer" className="block">
+            <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="block">
               <Button size="lg" className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground text-lg px-8 py-7 justify-between group">
                 <span className="flex items-center gap-2">
-                  <Smartphone className="w-5 h-5" />
-                  Start Free on SacredGreeksLife
+                  <Calendar className="w-5 h-5" />
+                  Book Dr. Lyman for Your Event
                 </span>
                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </Button>
             </a>
-            <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer" className="block">
+            <a href="https://www.sacredgreekslife.com" target="_blank" rel="noopener noreferrer" className="block">
               <Button size="lg" variant="outline" className="w-full border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10 text-lg px-8 py-7 justify-between group">
                 <span className="flex items-center gap-2">
-                  <Calendar className="w-5 h-5" />
-                  Talk to Dr. Lyman
+                  <Smartphone className="w-5 h-5" />
+                  Explore Free Resources
                 </span>
                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </Button>

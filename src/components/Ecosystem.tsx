@@ -19,9 +19,9 @@ const pillars = [
   {
     icon: Heart,
     title: "Sacred Greeks",
-    label: "Identity & Faith Integration",
+    label: "Training & Speaking for Faith Leaders",
     description:
-      "Helping Greek Life members and faith driven leaders reconcile calling, culture, and conviction.",
+      "Equipping pastors, youth leaders, and universities with training, speaking, and resources to engage Greek life with biblical clarity.",
     gradient: "from-secondary to-secondary/70",
     iconBg: "from-secondary/20 to-secondary/5",
     iconColor: "text-secondary",
@@ -134,7 +134,7 @@ const Ecosystem = () => {
               </motion.h2>
             </div>
             <motion.p variants={fadeUp} className="text-lg md:text-xl text-muted-foreground font-body leading-relaxed lg:pb-2">
-              Three interconnected pillars. One unified philosophy for leaders who refuse to separate who they are from how they operate.
+              Three interconnected pillars serving coaches, DODD agency owners, and faith leaders — one unified philosophy for leaders who refuse to separate who they are from how they operate.
             </motion.p>
           </div>
         </motion.div>
