@@ -288,14 +288,13 @@ const colorMap = {
 };
 
 /* ── Model Accordion Item ── */
-const ModelAccordionItem = ({ model, color }: { model: CoachingModel; color: "accent" | "secondary" | "primary" }) => {
-  const [open, setOpen] = useState(false);
+const ModelAccordionItem = ({ model, color, open, onToggle }: { model: CoachingModel; color: "accent" | "secondary" | "primary"; open: boolean; onToggle: () => void }) => {
   const c = colorMap[color];
 
   return (
     <div className={`rounded-xl border transition-all duration-300 ${open ? `${c.border} ${c.bg}` : "border-border/30 hover:border-border/50"}`}>
       <button
-        onClick={() => setOpen(!open)}
+        onClick={onToggle}
         className="w-full text-left px-4 py-3.5 flex items-center gap-3"
       >
         <span className={`w-8 h-8 rounded-lg flex items-center justify-center font-heading font-bold text-xs ${c.badge}`}>
