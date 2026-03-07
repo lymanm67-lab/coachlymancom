@@ -21,6 +21,7 @@ import ClarityScoreQuiz from "@/components/coaching/ClarityScoreQuiz";
 import CoachingJourney from "@/components/coaching/CoachingJourney";
 import InteractiveChecklist from "@/components/coaching/InteractiveChecklist";
 import CoachingFAQ from "@/components/coaching/CoachingFAQ";
+import CoachingModelsLibrary from "@/components/coaching/CoachingModelsLibrary";
 import ScrollProgressBar from "@/components/coaching/ScrollProgressBar";
 
 const MotionButton = motion.create(Button);
@@ -245,7 +246,10 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* Interactive "Is This For You?" Checklist — warm light (rewritten for coaches) */}
+      {/* 15 Coaching Models Library — warm light */}
+      <CoachingModelsLibrary />
+
+      {/* Interactive "Is This For You?" Checklist — warm light */}
       <InteractiveChecklist />
 
       {/* Clarity → Agency → Influence Pillars — light */}
