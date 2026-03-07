@@ -21,6 +21,7 @@ import ClarityScoreQuiz from "@/components/coaching/ClarityScoreQuiz";
 import CoachingJourney from "@/components/coaching/CoachingJourney";
 import InteractiveChecklist from "@/components/coaching/InteractiveChecklist";
 import CoachingFAQ from "@/components/coaching/CoachingFAQ";
+import ScrollProgressBar from "@/components/coaching/ScrollProgressBar";
 
 const MotionButton = motion.create(Button);
 
@@ -36,6 +37,7 @@ const benefits = [
 const FocusDrivenCoaching = () => {
   return (
     <div className="min-h-screen">
+      <ScrollProgressBar />
       <Helmet>
         <title>Focused Driven Coaching | Clarity, Discipline, Purpose | Dr. Lyman Montgomery</title>
         <meta name="description" content="Focused Driven Coaching helps high capacity leaders gain mental clarity, discipline, and direction. Personalized coaching by Dr. Lyman Montgomery. Visit focusosapp.com." />
