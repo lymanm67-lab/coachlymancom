@@ -508,7 +508,7 @@ const Training = () => {
     all: ["faith", "compliance", "business", "tools"],
     faith: ["faith"],
     compliance: ["compliance"],
-    business: ["business"],
+    business: ["business", "tools"],
     tools: ["tools"],
   };
 
