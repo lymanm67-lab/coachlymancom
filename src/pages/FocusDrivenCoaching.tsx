@@ -17,6 +17,10 @@ import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
 import IWillFramework from "@/components/coaching/IWillFramework";
 import CoachingPillars from "@/components/coaching/CoachingPillars";
 import CoachingServices from "@/components/coaching/CoachingServices";
+import ClarityScoreQuiz from "@/components/coaching/ClarityScoreQuiz";
+import CoachingJourney from "@/components/coaching/CoachingJourney";
+import InteractiveChecklist from "@/components/coaching/InteractiveChecklist";
+import CoachingFAQ from "@/components/coaching/CoachingFAQ";
 
 const MotionButton = motion.create(Button);
 
@@ -190,47 +194,17 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* Who This Is For — dark navy */}
-      <section className="py-20 relative overflow-hidden bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(225,20%,14%)]">
-        <div className="absolute top-10 right-[10%] w-64 h-64 bg-accent/[0.06] rounded-full blur-3xl" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
-            <ScrollReveal>
-              <h2 className="font-heading text-3xl md:text-4xl font-bold text-center mb-6 text-dark-section-foreground">
-                Is This For You?
-              </h2>
-              <p className="font-body text-center text-dark-section-foreground/60 mb-12 max-w-2xl mx-auto">
-                Focused Driven Coaching is designed for professionals and leaders who are ready to stop surviving and start thriving.
-              </p>
-            </ScrollReveal>
-            
-            <ScrollReveal delay={0.1}>
-              <div className="bg-white/[0.05] backdrop-blur-sm rounded-2xl p-8 border border-accent/20">
-                <p className="font-body text-lg mb-4 text-dark-section-foreground">This coaching is perfect for you if:</p>
-                <ul className="space-y-3">
-                  {[
-                    "Life feels scattered and you need to reset",
-                    "You are a high performer who wants to achieve more with less stress",
-                    "You want biblical, practical, and operational clarity, not just hype",
-                    "You are ready to take action once you know what to do next",
-                  ].map((item, i) => (
-                    <li key={i} className="flex items-start gap-3 font-body text-dark-section-foreground/80">
-                      <ArrowRight className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
+      {/* Interactive "Is This For You?" Checklist — dark navy */}
+      <InteractiveChecklist />
 
-      {/* Clarity → Agency → Influence Pillars */}
+      {/* Clarity → Agency → Influence Pillars — warm light */}
       <CoachingPillars />
 
-      {/* From I CAN'T to I WILL Framework */}
+      {/* From I CAN'T to I WILL Framework — dark navy */}
       <IWillFramework />
+
+      {/* Visual Coaching Journey — warm light */}
+      <CoachingJourney />
 
       {/* Coaching Services Breakdown */}
       <CoachingServices />
