@@ -465,15 +465,20 @@ const ContentAdmin = () => {
       </Helmet>
       <Header />
 
-      <section className="pt-24 lg:pt-8 pb-8 bg-gradient-to-br from-primary/10 to-background">
+      <section className="pt-24 lg:pt-8 pb-8 bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <div className="flex items-center gap-3 mb-4">
-              <Bot className="w-8 h-8 text-accent" />
-              <h1 className="text-3xl md:text-4xl font-bold">AI Content Worker</h1>
+              <div className="p-2 rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground">
+                <Bot className="w-7 h-7" />
+              </div>
+              <div>
+                <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">AI Content Studio</h1>
+                <p className="text-muted-foreground text-sm">Sacred Greeks · Compliance · Lifestyle Coaching</p>
+              </div>
             </div>
             <p className="text-muted-foreground text-lg">
-              Generate, scan, and respond to content across the web. Publish to blog, Medium, social, or create video scripts.
+              Generate, scan, and syndicate content across all three niches. Publish to blog, Medium, LinkedIn, Mastodon, or create video scripts.
             </p>
           </div>
         </div>
