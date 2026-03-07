@@ -455,6 +455,9 @@ const ContentAdmin = () => {
         </div>
       </section>
 
+      {/* Content Analytics Dashboard */}
+      {!postsLoading && <ContentDashboard posts={posts} />}
+
       {/* SEO Content Engine - Site Analysis */}
       <section className="py-6 border-b border-border bg-muted/30">
         <div className="container mx-auto px-4">
