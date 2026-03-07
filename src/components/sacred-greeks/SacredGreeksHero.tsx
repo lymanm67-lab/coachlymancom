@@ -17,8 +17,8 @@ const SacredGreeksHero = () => {
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img src={heroCoach} alt="" className="w-full h-full object-cover scale-110" style={{ objectPosition: "75% 20%" }} fetchPriority="high" width={1200} height={1600} />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/50" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/30" />
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/20" />
 
       <div className="container mx-auto px-4 relative z-10 py-24">
         <motion.div
