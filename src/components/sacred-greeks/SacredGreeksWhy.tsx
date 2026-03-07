@@ -9,17 +9,17 @@ const whySacredGreeks = [
 ];
 
 const SacredGreeksWhy = () => (
-  <section className="py-28 bg-dark-section relative overflow-hidden">
+  <section className="py-28 bg-muted/30 relative overflow-hidden">
     <div className="absolute top-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
 
     <div className="container mx-auto px-4 relative z-10">
       <div className="max-w-6xl mx-auto">
         <div className="mb-16">
           <div className="w-12 h-1 bg-accent mb-6 rounded-full" />
-          <h2 className="font-heading text-4xl md:text-5xl font-bold text-dark-section-foreground mb-4">
+          <h2 className="font-heading text-4xl md:text-5xl font-bold mb-4">
             Why Sacred Greeks?
           </h2>
-          <p className="text-lg text-dark-section-foreground/60 font-body max-w-2xl">
+          <p className="text-lg text-muted-foreground font-body max-w-2xl">
             Unlike generic faith apps, we're built specifically for the unique challenges of Greek life.
           </p>
         </div>
@@ -36,12 +36,12 @@ const SacredGreeksWhy = () => (
                 transition={{ duration: 0.4, delay: index * 0.08 }}
                 className="group flex gap-5"
               >
-                <div className="w-14 h-14 rounded-xl bg-card/5 border border-dark-section-foreground/10 flex items-center justify-center flex-shrink-0 group-hover:border-accent/30 transition-colors">
+                <div className="w-14 h-14 rounded-xl bg-accent/10 border border-border/50 flex items-center justify-center flex-shrink-0 group-hover:border-accent/30 transition-colors">
                   <Icon className="w-6 h-6 text-accent" />
                 </div>
                 <div>
-                  <h3 className="font-heading text-lg font-bold text-dark-section-foreground mb-2">{item.title}</h3>
-                  <p className="text-dark-section-foreground/60 font-body leading-relaxed">{item.description}</p>
+                  <h3 className="font-heading text-lg font-bold mb-2">{item.title}</h3>
+                  <p className="text-muted-foreground font-body leading-relaxed">{item.description}</p>
                 </div>
               </motion.div>
             );

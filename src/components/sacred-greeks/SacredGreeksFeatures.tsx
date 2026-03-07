@@ -64,7 +64,7 @@ const features = [
 ];
 
 const SacredGreeksFeatures = () => (
-  <section className="py-28 bg-muted/30 relative overflow-hidden">
+  <section className="py-28 bg-dark-section relative overflow-hidden">
     <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
     <div className="absolute top-20 left-0 w-72 h-72 bg-secondary/5 rounded-full blur-3xl" />
 
