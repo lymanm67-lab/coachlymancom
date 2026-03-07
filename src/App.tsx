@@ -110,7 +110,7 @@ const AnimatedRoutes = () => {
           <Route path="/ai-workers/:slug" element={<PageTransition><WorkerPage /></PageTransition>} />
           {/* Legacy redirects */}
           <Route path="/clarity-suite" element={<Navigate to="/ai-workers" replace />} />
-          <Route path="/plans" element={<PageTransition><PlansStreaks /></PageTransition>} />
+          <Route path="/clarity-suite/:slug" element={<Navigate to="/ai-workers" replace />} />
           <Route path="/history" element={<PageTransition><WorkerHistory /></PageTransition>} />
           <Route path="/admin" element={<PageTransition><AdminDashboard /></PageTransition>} />
           <Route path="/image-generator" element={<PageTransition><ImageGeneratorPage /></PageTransition>} />
