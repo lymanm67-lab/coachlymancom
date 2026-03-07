@@ -142,16 +142,20 @@ const Ecosystem = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="max-w-4xl mx-auto mb-20"
+          className="max-w-4xl mx-auto mb-20 relative"
         >
-          <img
-            src={ecosystemDiagram}
-            alt="The Coach Lyman Leadership Ecosystem — Clarity, Compliance, Calling. Three interconnected pillars: Sacred Greeks for Faith Leaders, Focused Compliance for DODD Agency Leaders, and Focused Coaching with the Clarity Coaching App."
-            className="w-full h-auto rounded-2xl"
-            loading="lazy"
-            width={1920}
-            height={1080}
-          />
+          {/* Glow behind diagram */}
+          <div className="absolute -inset-8 bg-gradient-to-br from-accent/10 via-secondary/8 to-primary/10 rounded-3xl blur-2xl" />
+          <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+            <img
+              src={ecosystemDiagram}
+              alt="The Coach Lyman Leadership Ecosystem — Clarity, Compliance, Calling. Three interconnected pillars: Sacred Greeks for Faith Leaders, Focused Compliance for DODD Agency Leaders, and Focused Coaching with the Clarity Coaching App."
+              className="w-full h-auto"
+              loading="lazy"
+              width={1920}
+              height={1080}
+            />
+          </div>
         </motion.div>
 
         {/* Header */}
