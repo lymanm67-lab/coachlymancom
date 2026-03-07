@@ -348,8 +348,41 @@ const ModelAccordionItem = ({ model, color, open, onToggle }: { model: CoachingM
 /* ── Main Section ── */
 const CoachingModelsLibrary = () => {
   const [activeCategory, setActiveCategory] = useState("goal");
+  const [openModels, setOpenModels] = useState<Set<string>>(new Set());
   const active = categories.find((c) => c.id === activeCategory)!;
   const c = colorMap[active.color];
+
+  const allOpen = active.models.every((m) => openModels.has(m.name));
+
+  const toggleModel = (name: string) => {
+    setOpenModels((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
+
+  const expandAll = () => {
+    setOpenModels((prev) => {
+      const next = new Set(prev);
+      active.models.forEach((m) => next.add(m.name));
+      return next;
+    });
+  };
+
+  const collapseAll = () => {
+    setOpenModels((prev) => {
+      const next = new Set(prev);
+      active.models.forEach((m) => next.delete(m.name));
+      return next;
+    });
+  };
+
+  const handleCategoryChange = (id: string) => {
+    setActiveCategory(id);
+    setOpenModels(new Set());
+  };
 
   return (
     <section
