@@ -246,7 +246,10 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
-      {/* Interactive "Is This For You?" Checklist — warm light (rewritten for coaches) */}
+      {/* 15 Coaching Models Library — warm light */}
+      <CoachingModelsLibrary />
+
+      {/* Interactive "Is This For You?" Checklist — warm light */}
       <InteractiveChecklist />
 
       {/* Clarity → Agency → Influence Pillars — light */}
