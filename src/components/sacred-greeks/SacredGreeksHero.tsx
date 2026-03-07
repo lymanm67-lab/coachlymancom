@@ -3,7 +3,7 @@ import { Heart, Smartphone, Calendar, ArrowRight, CheckCircle } from "lucide-rea
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring, scaleIn } from "@/lib/motion";
-import heroCoach from "@/assets/dr-lyman-fireplace.png";
+import heroCoach from "@/assets/dr-lyman-speaking.jpg";
 
 const MotionButton = motion.create(Button);
 
@@ -15,7 +15,7 @@ const SacredGreeksHero = () => {
   return (
     <section ref={ref} className="relative min-h-[85vh] flex items-center overflow-hidden">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
-        <img src={heroCoach} alt="" className="w-full h-full object-cover scale-110" style={{ objectPosition: "75% 20%" }} fetchPriority="high" width={1200} height={1600} />
+        <img src={heroCoach} alt="Dr. Lyman Montgomery speaking" className="w-full h-full object-cover scale-110" style={{ objectPosition: "60% 15%" }} fetchPriority="high" width={1200} height={900} />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/20" />
