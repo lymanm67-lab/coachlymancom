@@ -1592,48 +1592,29 @@ const ContentAdmin = () => {
         </div>
       </section>
 
-      {/* Top-Level Section Tabs: SEO, Media, Broadcasts */}
-      <section className="py-6 border-t border-border">
+      {/* Quick Links to Consolidated Tools */}
+      <section className="py-6 border-t border-border bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
-            <Tabs value={topLevelTab} onValueChange={setTopLevelTab}>
-              <TabsList className="mb-6">
-                <TabsTrigger value="content" className="gap-1.5">
-                  <FileText className="w-4 h-4" /> Content
-                </TabsTrigger>
-                <TabsTrigger value="seo" className="gap-1.5">
-                  <BarChart3 className="w-4 h-4" /> SEO Center
-                </TabsTrigger>
-                <TabsTrigger value="media" className="gap-1.5">
-                  <FolderOpen className="w-4 h-4" /> Media
-                </TabsTrigger>
-                <TabsTrigger value="broadcasts" className="gap-1.5">
-                  <Mail className="w-4 h-4" /> Broadcasts
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="content">
-                <p className="text-sm text-muted-foreground">Content tools are above ↑</p>
-              </TabsContent>
-
-              <TabsContent value="seo">
-                <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
-                  <SEODashboard embedded />
-                </Suspense>
-              </TabsContent>
-
-              <TabsContent value="media">
-                <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
-                  <MediaGallery embedded />
-                </Suspense>
-              </TabsContent>
-
-              <TabsContent value="broadcasts">
-                <Suspense fallback={<div className="flex items-center justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>}>
-                  <BroadcastAdmin embedded />
-                </Suspense>
-              </TabsContent>
-            </Tabs>
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">More Tools</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <a href="/seo-dashboard" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
+                <BarChart3 className="w-5 h-5 text-accent" />
+                <span className="font-medium text-sm">SEO Center</span>
+              </a>
+              <a href="/media-gallery" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
+                <FolderOpen className="w-5 h-5 text-accent" />
+                <span className="font-medium text-sm">Media Gallery</span>
+              </a>
+              <a href="/admin/broadcasts" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
+                <Mail className="w-5 h-5 text-accent" />
+                <span className="font-medium text-sm">Broadcasts</span>
+              </a>
+              <a href="/video-generator" className="flex items-center gap-2 p-3 rounded-lg border bg-background hover:border-accent/50 transition-colors">
+                <Video className="w-5 h-5 text-accent" />
+                <span className="font-medium text-sm">Video Generator</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
