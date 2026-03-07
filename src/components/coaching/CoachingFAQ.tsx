@@ -9,39 +9,39 @@ import {
 
 const faqs = [
   {
-    question: "Is $500/month worth it for coaching?",
+    question: "Is the platform really free to start?",
     answer:
-      "Consider the cost of staying stuck — missed promotions, stalled businesses, strained relationships. Most clients report measurable breakthroughs within the first 30 days. This isn't an expense — it's an investment in the clarity that drives every other result in your life.",
+      "Yes — the Free plan is free forever with up to 5 clients, 3 sessions per month, the GROW framework, daily check-ins, and Clarity Guide AI access. No credit card required. Upgrade to Starter ($29/mo) or Professional ($79/mo) when you're ready for unlimited clients and all 15+ frameworks.",
   },
   {
-    question: "How long before I see results?",
+    question: "What coaching frameworks are included?",
     answer:
-      "Most clients experience a noticeable shift in mindset and productivity within the first 2–3 weeks. The 90-Day Clarity Sprint is designed for tangible transformation: new habits, clearer decision-making, and measurable progress toward your goals.",
+      "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL Framework developed by Dr. Montgomery. The Clarity Guide AI helps you choose the right framework for each client situation.",
   },
   {
-    question: "Is coaching done virtually or in-person?",
+    question: "How does the Master Coach Mentorship work?",
     answer:
-      "All coaching sessions are conducted virtually via Zoom, giving you 100% access from anywhere in the world. This flexibility means no commute time and sessions that fit your schedule, not the other way around.",
+      "The mentorship program pairs you directly with Dr. Lyman Montgomery for weekly 1:1 sessions. He'll guide you on business strategy, framework mastery, client acquisition, pricing, and thought leadership. It's designed for coaches who are serious about building a scalable, profitable practice. Apply through the platform.",
   },
   {
-    question: "What makes this different from other coaching programs?",
+    question: "I'm a new coach — is this for me?",
     answer:
-      "Three things: (1) The I WILL Framework is rooted in both behavioral science and biblical principles — not just motivational fluff. (2) Dr. Montgomery brings real-world leadership experience, not just certifications. (3) You get a personalized system, not a cookie-cutter curriculum.",
+      "Absolutely. Many of our most successful coaches started with zero clients. The platform gives you the frameworks, tools, and confidence to start coaching professionally from day one. The free plan lets you learn and practice with up to 5 clients before committing to a paid plan.",
   },
   {
-    question: "What if I'm not sure I need coaching?",
+    question: "How is this different from other coaching platforms?",
     answer:
-      "That's exactly what the free Clarity Call is for. In 30 minutes, we'll explore where you are, where you want to be, and whether coaching is the right path. There's zero pressure — just honest conversation.",
+      "Three things set us apart: (1) 15+ built-in frameworks you can use in sessions — not just CRM features. (2) Clarity Guide AI that acts as a 24/7 coaching companion. (3) Direct access to mentorship from Dr. Montgomery, who built the platform from 25+ years of coaching experience.",
   },
   {
-    question: "Can my organization sponsor my coaching?",
+    question: "Can I white-label the platform for my clients?",
     answer:
-      "Absolutely. Many clients have their coaching sponsored by their employer as part of professional development. We can provide invoicing and documentation to support corporate sponsorship requests.",
+      "Yes — the Professional plan ($79/mo) includes custom branding and white-label options. Your clients will see your brand, not ours. Enterprise plans offer even deeper customization for coaching organizations.",
   },
   {
-    question: "What's included between sessions?",
+    question: "What if I already have my own coaching methodology?",
     answer:
-      "Coaching doesn't stop when the call ends. You'll have access to daily habit tracking, the Clarity App for goal management, and async check-ins with Dr. Montgomery throughout the week.",
+      "Great — you can use the platform alongside your own frameworks. Many coaches use our 15+ frameworks as a complement, or work with Dr. Montgomery in the mentorship program to formalize and digitize their own proprietary methodology.",
   },
 ];
 
@@ -60,7 +60,7 @@ const CoachingFAQ = () => (
           Common Questions
         </motion.h2>
         <motion.p variants={fadeUp} className="font-body text-muted-foreground">
-          Everything you need to know before taking the first step.
+          Everything coaches ask before joining the Focused Driven ecosystem.
         </motion.p>
       </motion.div>
 
