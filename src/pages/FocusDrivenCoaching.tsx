@@ -70,7 +70,7 @@ const FocusDrivenCoaching = () => {
       {/* Hero — editorial with parallax image */}
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={heroCoach} alt="" className="w-full h-full object-cover object-bottom" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
+          <img src={heroCoach} alt="" className="w-full h-full object-cover object-top" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
           <div className="absolute inset-0 bg-[hsl(225,30%,12%)/0.80]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
@@ -104,8 +104,8 @@ const FocusDrivenCoaching = () => {
               </motion.div>
               <motion.div variants={fadeUp}>
                 <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-                  <MotionButton size="lg" variant="outline" {...buttonSpring} className="w-full">
-                    FocusOS App
+                  <MotionButton size="lg" variant="outline" {...buttonSpring} className="w-full border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10">
+                    Clarity App
                   </MotionButton>
                 </a>
               </motion.div>
