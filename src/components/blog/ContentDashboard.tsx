@@ -1,11 +1,22 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, BookOpen, Clock, TrendingUp, BarChart3, Calendar } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from "recharts";
+import { Badge } from "@/components/ui/badge";
+import { FileText, BookOpen, Clock, TrendingUp, BarChart3, Calendar, Zap, Share2 } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 
 interface ContentDashboardProps {
   posts: any[];
 }
+
+const NICHE_COLORS: Record<string, string> = {
+  "Sacred Greeks": "hsl(var(--accent))",
+  "Focused Driven Compliance": "hsl(var(--primary))",
+  "Focused Driven Lifestyle Coaching": "hsl(var(--secondary))",
+  "Leadership": "hsl(30, 80%, 55%)",
+  "Personal Growth": "hsl(150, 60%, 45%)",
+  "Focus & Productivity": "hsl(210, 70%, 50%)",
+  "Faith & Identity": "hsl(270, 50%, 55%)",
+};
 
 const ContentDashboard = ({ posts }: ContentDashboardProps) => {
   const published = useMemo(() => posts.filter((p) => p.status === "published"), [posts]);
@@ -21,7 +32,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
       catMap[p.category] = (catMap[p.category] || 0) + 1;
     });
     const categoryData = Object.entries(catMap)
-      .map(([name, count]) => ({ name, count }))
+      .map(([name, count]) => ({ name, count, fill: NICHE_COLORS[name] || "hsl(var(--muted-foreground))" }))
       .sort((a, b) => b.count - a.count);
 
     // Monthly timeline
@@ -39,7 +50,7 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
         count,
       }));
 
-    // Publishing streak (consecutive days with published content)
+    // Publishing streak
     const publishDates = new Set(
       published.map((p) => {
         const d = p.published_at ? new Date(p.published_at) : new Date(p.created_at);
@@ -56,13 +67,44 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
       } else if (i > 0) break;
     }
 
-    // Top category
     const topCategory = categoryData[0]?.name || "—";
-
-    // Last published
     const lastPublished = published
       .filter((p) => p.published_at)
       .sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime())[0];
+
+    // Virality scores
+    const scoredPosts = published.filter((p) => typeof p.virality_score === "number");
+    const avgVirality = scoredPosts.length
+      ? Math.round(scoredPosts.reduce((s, p) => s + p.virality_score, 0) / scoredPosts.length)
+      : 0;
+    const topViral = scoredPosts.sort((a, b) => (b.virality_score || 0) - (a.virality_score || 0)).slice(0, 5);
+
+    // Syndication stats
+    const syndicationMap: Record<string, number> = {};
+    published.forEach((p) => {
+      const platforms = (p.syndicated_to as string[]) || [];
+      platforms.forEach((platform) => {
+        syndicationMap[platform] = (syndicationMap[platform] || 0) + 1;
+      });
+    });
+    const syndicationData = Object.entries(syndicationMap).map(([name, count]) => ({ name, count }));
+    const totalSyndicated = published.filter((p) => (p.syndicated_to as string[])?.length > 0).length;
+
+    // Niche distribution for pie chart
+    const nicheMap: Record<string, number> = {};
+    const PRIMARY_NICHES = ["Sacred Greeks", "Focused Driven Compliance", "Focused Driven Lifestyle Coaching"];
+    published.forEach((p) => {
+      if (PRIMARY_NICHES.includes(p.category)) {
+        nicheMap[p.category] = (nicheMap[p.category] || 0) + 1;
+      } else {
+        nicheMap["Other"] = (nicheMap["Other"] || 0) + 1;
+      }
+    });
+    const nicheData = Object.entries(nicheMap).map(([name, value]) => ({
+      name: name.replace("Focused Driven ", "FD "),
+      value,
+      fill: NICHE_COLORS[name] || "hsl(var(--muted-foreground))",
+    }));
 
     return {
       totalPosts: published.length,
@@ -75,6 +117,11 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
       topCategory,
       lastPublished,
       drafts: posts.filter((p) => p.status === "draft").length,
+      avgVirality,
+      topViral,
+      syndicationData,
+      totalSyndicated,
+      nicheData,
     };
   }, [published, posts]);
 
@@ -87,8 +134,8 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             <h2 className="text-lg font-semibold">Content Analytics</h2>
           </div>
 
-          {/* Stat Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {/* Stat Cards - Row 1 */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <Card>
               <CardContent className="pt-4 pb-3 px-4">
                 <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
@@ -122,25 +169,56 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
             <Card>
               <CardContent className="pt-4 pb-3 px-4">
                 <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  Streak
+                  <Zap className="w-3.5 h-3.5" />
+                  Avg Virality
                 </div>
-                <p className="text-2xl font-bold">{stats.streak} day{stats.streak !== 1 ? "s" : ""}</p>
+                <p className="text-2xl font-bold">{stats.avgVirality}<span className="text-sm font-normal text-muted-foreground">/100</span></p>
+                <p className="text-xs text-muted-foreground">{stats.topViral.length} scored</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-4 pb-3 px-4">
+                <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                  <Share2 className="w-3.5 h-3.5" />
+                  Syndicated
+                </div>
+                <p className="text-2xl font-bold">{stats.totalSyndicated}</p>
                 <p className="text-xs text-muted-foreground">
-                  {stats.lastPublished
-                    ? `Last: ${new Date(stats.lastPublished.published_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
-                    : "No posts yet"}
+                  {stats.syndicationData.map((s) => s.name).join(", ") || "None yet"}
                 </p>
               </CardContent>
             </Card>
           </div>
 
-          {/* Charts */}
-          <div className="grid md:grid-cols-2 gap-4">
+          {/* Charts Row */}
+          <div className="grid md:grid-cols-3 gap-4">
+            {/* Niche Distribution */}
             <Card>
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-accent" />
+                  Niche Distribution
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-2 pb-3">
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie data={stats.nicheData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} label={({ name, value }) => `${name}: ${value}`}>
+                      {stats.nicheData.map((entry, i) => (
+                        <Cell key={i} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            {/* Posts by Category */}
+            <Card>
+              <CardHeader className="pb-2 pt-4 px-4">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-accent" />
                   Posts by Category
                 </CardTitle>
               </CardHeader>
@@ -148,16 +226,15 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={stats.categoryData} layout="vertical" margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
                     <XAxis type="number" tick={{ fontSize: 11 }} />
-                    <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
-                    />
+                    <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 10 }} />
+                    <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
                     <Bar dataKey="count" fill="hsl(var(--accent))" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
+            {/* Publishing Timeline */}
             <Card>
               <CardHeader className="pb-2 pt-4 px-4">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
@@ -171,15 +248,74 @@ const ContentDashboard = ({ posts }: ContentDashboardProps) => {
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
-                    />
+                    <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
                     <Line type="monotone" dataKey="count" stroke="hsl(var(--accent))" strokeWidth={2} dot={{ fill: "hsl(var(--accent))", r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
           </div>
+
+          {/* Top Viral Posts & Syndication */}
+          {(stats.topViral.length > 0 || stats.syndicationData.length > 0) && (
+            <div className="grid md:grid-cols-2 gap-4">
+              {stats.topViral.length > 0 && (
+                <Card>
+                  <CardHeader className="pb-2 pt-4 px-4">
+                    <CardTitle className="text-sm font-medium flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-accent" />
+                      Top Viral Posts
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="px-4 pb-3 space-y-2">
+                    {stats.topViral.map((p: any) => (
+                      <div key={p.id} className="flex items-center justify-between text-sm">
+                        <span className="truncate flex-1 mr-2">{p.title}</span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Badge variant={p.virality_score >= 80 ? "default" : p.virality_score >= 60 ? "secondary" : "outline"}>
+                            {p.virality_score}/100
+                          </Badge>
+                          {((p.syndicated_to as string[]) || []).map((s: string) => (
+                            <Badge key={s} variant="outline" className="text-xs">{s}</Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {stats.syndicationData.length > 0 && (
+                <Card>
+                  <CardHeader className="pb-2 pt-4 px-4">
+                    <CardTitle className="text-sm font-medium flex items-center gap-2">
+                      <Share2 className="w-4 h-4 text-accent" />
+                      Where Posted
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="px-4 pb-3 space-y-3">
+                    {stats.syndicationData.map((s) => (
+                      <div key={s.name} className="flex items-center justify-between">
+                        <span className="text-sm font-medium">{s.name}</span>
+                        <div className="flex items-center gap-2">
+                          <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-accent rounded-full"
+                              style={{ width: `${Math.min(100, (s.count / stats.totalPosts) * 100)}%` }}
+                            />
+                          </div>
+                          <span className="text-xs text-muted-foreground w-8 text-right">{s.count}</span>
+                        </div>
+                      </div>
+                    ))}
+                    <p className="text-xs text-muted-foreground pt-1">
+                      {stats.totalSyndicated} of {stats.totalPosts} posts syndicated ({stats.totalPosts ? Math.round((stats.totalSyndicated / stats.totalPosts) * 100) : 0}%)
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>
