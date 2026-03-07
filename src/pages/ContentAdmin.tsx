@@ -415,6 +415,47 @@ const ContentAdmin = () => {
     }
   };
 
+  const handleBulkSyndicateToMastodon = useCallback(async () => {
+    const unsyndicated = posts.filter(
+      (p: any) => p.status === "published" && !((p.syndicated_to as string[]) || []).includes("Mastodon")
+    );
+    if (unsyndicated.length === 0) {
+      toast.info("All published posts are already syndicated to Mastodon!");
+      return;
+    }
+    bulkSyncAbortRef.current = false;
+    setBulkSyndicating(true);
+    setBulkSyncProgress({ completed: 0, failed: 0, total: unsyndicated.length });
+
+    let completed = 0;
+    let failed = 0;
+
+    for (const post of unsyndicated) {
+      if (bulkSyncAbortRef.current) {
+        toast.info("Bulk syndication stopped.");
+        break;
+      }
+      try {
+        const { data, error } = await supabase.functions.invoke("post-to-mastodon", {
+          body: { post_id: post.id },
+        });
+        if (error || data?.error) throw new Error(data?.error || error?.message);
+        completed++;
+      } catch {
+        failed++;
+      }
+      setBulkSyncProgress({ completed, failed, total: unsyndicated.length });
+      // 5-second delay between posts to respect Mastodon rate limits
+      if (!bulkSyncAbortRef.current) {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      }
+    }
+
+    setBulkSyndicating(false);
+    queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+    toast.success(`Bulk syndication complete: ${completed} posted, ${failed} failed`);
+  }, [posts, queryClient]);
+
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast.success(`${label} copied to clipboard!`);
