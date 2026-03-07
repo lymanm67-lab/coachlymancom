@@ -14,8 +14,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import {
   Send, Plus, RefreshCw, ExternalLink, FileText, DollarSign, Eye, ArrowLeft,
-  Repeat, Upload, CheckCircle, Clock, AlertTriangle, XCircle, Ban, Users
+  Repeat, Upload, CheckCircle, Clock, AlertTriangle, XCircle, Ban, Users,
+  Trash2, Pencil, Download
 } from "lucide-react";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import { MoreVertical } from "lucide-react";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import * as XLSX from "xlsx";
@@ -370,7 +375,41 @@ const Invoices = () => {
     }
   };
 
-  // Invoice Preview Component
+  const handleVoidInvoice = async (invoiceId: string) => {
+    if (!confirm("Are you sure you want to void this invoice? This cannot be undone.")) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("void-invoice", {
+        body: { invoice_id: invoiceId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success("Invoice voided successfully");
+      fetchInvoices();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to void invoice");
+    }
+  };
+
+  const handleDownloadInvoice = (inv: Invoice) => {
+    if (inv.hosted_invoice_url) {
+      window.open(inv.hosted_invoice_url + "/pdf", "_blank");
+    } else {
+      toast.error("No downloadable PDF available for this invoice");
+    }
+  };
+
+  const handleEditInvoice = (inv: Invoice) => {
+    // Pre-fill the form with this invoice's data for re-sending
+    setEmail(inv.customer_email);
+    setName(inv.customer_name || "");
+    setAmount(((inv.amount_due || inv.amount_paid) / 100).toFixed(2));
+    setDescription(inv.description || "");
+    setShowForm(true);
+    setShowPreview(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+
   const InvoicePreview = () => (
     <Card className="mb-8 border-2 border-primary/30">
       <CardHeader className="pb-2">
@@ -693,7 +732,7 @@ const Invoices = () => {
                             {inv.due_date && ` · Due ${new Date(inv.due_date * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
                           </p>
                         </div>
-                        <div className="flex items-center gap-3 flex-shrink-0">
+                        <div className="flex items-center gap-2 flex-shrink-0">
                           <span className="text-lg font-bold">
                             ${(Math.max(inv.amount_due, inv.amount_paid) / 100).toFixed(2)}
                           </span>
@@ -703,6 +742,26 @@ const Invoices = () => {
                               View
                             </Button>
                           )}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="icon" variant="ghost" className="h-8 w-8">
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEditInvoice(inv)}>
+                                <Pencil className="w-4 h-4 mr-2" /> Edit & Resend
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDownloadInvoice(inv)}>
+                                <Download className="w-4 h-4 mr-2" /> Save PDF
+                              </DropdownMenuItem>
+                              {(inv.status === "open" || inv.status === "draft") && (
+                                <DropdownMenuItem className="text-destructive" onClick={() => handleVoidInvoice(inv.id)}>
+                                  <Trash2 className="w-4 h-4 mr-2" /> Void Invoice
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </div>
                     </CardContent>
