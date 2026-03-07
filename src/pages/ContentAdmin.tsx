@@ -846,6 +846,18 @@ const ContentAdmin = () => {
                           {statusIcon(post.status)}
                           <Badge variant="secondary">{post.category}</Badge>
                           {post.auto_publish && <Badge variant="outline" className="text-xs">Auto-published</Badge>}
+                          {typeof post.virality_score === "number" && (
+                            <Badge variant={post.virality_score >= 80 ? "default" : post.virality_score >= 60 ? "secondary" : "outline"} className="text-xs">
+                              <Zap className="w-3 h-3 mr-1" />
+                              {post.virality_score}/100
+                            </Badge>
+                          )}
+                          {((post.syndicated_to as string[]) || []).map((platform: string) => (
+                            <Badge key={platform} variant="outline" className="text-xs">
+                              <Share2 className="w-3 h-3 mr-1" />
+                              {platform}
+                            </Badge>
+                          ))}
                           {thumbnailScores[post.id] && (
                             <Badge
                               variant="outline"
