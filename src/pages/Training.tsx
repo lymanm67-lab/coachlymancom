@@ -266,7 +266,7 @@ const TOOLS_RESOURCES: TrainingItem[] = [
     title: "The 5 Persona Blueprint™",
     priceId: "price_1T66EMKM3bFtsNWNkxruoSoi",
     price: "$750",
-    description: "Decode five core engagement types — Chemist, Construction Worker, Chess Player, Commander, and Cheerleader — to build focused, high-performing teams.",
+    description: "Decode five core engagement types to build focused, high-performing teams.",
     bullets: [
       "Identify strengths and motivations in your team",
       "Build trust and collaboration across work styles",
@@ -280,13 +280,13 @@ const TOOLS_RESOURCES: TrainingItem[] = [
   {
     title: "Engagement Persona Dojo™",
     price: "$750 – $1,250",
-    priceNote: "(Includes the Engagement Persona Dojo™ Assessment for up to 10 employees, persona report summaries, and a 30-minute debrief session.).",
+    priceNote: "(Includes assessment for up to 10 employees, persona reports, and 30-min debrief).",
     priceId: "price_1T66EOKM3bFtsNWNWpnNjAle",
-    description: "Explore the Engagement Persona Dojo Assessment™, a martial arts-inspired assessment that helps leaders understand, motivate, and engage their teams with purpose.",
+    description: "A martial arts-inspired assessment that helps leaders understand, motivate, and engage their teams.",
     bullets: [
-      "Conduct employee pulse surveys to gauge motivation and morale",
-      "Analyze engagement data with a clear, visual analytics dashboard",
-      "Implement targeted performance strategies",
+      "Employee pulse surveys to gauge motivation",
+      "Clear visual analytics dashboard",
+      "Targeted performance strategies",
     ],
     cta: "Learn More",
     ctaUrl: "https://calendly.com/coachlyman",
@@ -311,11 +311,11 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
       "Biblical context and respectful dialogue",
       "A simple framework for conversations",
     ],
-    subtopicTitle: "Youth and Campus Partnerships, Mentoring That Works.",
+    subtopicTitle: "Youth and Campus Partnerships",
     subtopicAudiences: [
       "Churches, alumni chapters, student affairs teams",
       "Service projects, mentoring roles, shared ownership",
-      "Outcome, a repeatable model for first year success",
+      "A repeatable model for first year success",
     ],
   },
   {
@@ -326,7 +326,7 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
       "People systems, supervision cadence, SOPs",
       "A five step playbook that lifts engagement",
     ],
-    subtopicTitle: "Background Checks, POCs, and Monitoring Workshop.",
+    subtopicTitle: "Background Checks & Monitoring",
     subtopicAudiences: [
       "Agency owners, compliance officers, supervisors",
       "Background checks, POC tracking, weekly reviews",
@@ -335,16 +335,16 @@ const SPEAKING_TOPICS: SpeakingTopic[] = [
   },
   {
     title: "Focus and Leadership",
-    subtitle: "The Focused Driven Life, Systems for Clarity and Daily Execution.",
+    subtitle: "The Focused Driven Life — Systems for Clarity and Execution.",
     audiences: [
       "Executives, entrepreneurs, high potential leaders",
       "One page plan, two sprint work blocks, weekly review",
       "A simple system that builds focus and results",
     ],
-    subtopicTitle: "Fireside Chats, Custom Conversational Sessions:",
+    subtopicTitle: "Fireside Chats & Custom Sessions",
     subtopicAudiences: [
       "Conferences, retreats, town halls",
-      "Moderated discussion with Q and A by the fire",
+      "Moderated discussion with Q&A by the fire",
       "Tailored insights, clear takeaways, resource links",
     ],
   },
@@ -366,7 +366,7 @@ const CATEGORY_IMAGE: Record<string, string> = {
 };
 
 /* ─── Card component ─── */
-const TrainingCard = ({ item }: { item: TrainingItem }) => {
+const TrainingCard = ({ item, dark }: { item: TrainingItem; dark?: boolean }) => {
   const [detailOpen, setDetailOpen] = useState(false);
 
   const isExternal = item.ctaUrl.startsWith("http");
@@ -374,7 +374,11 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
 
   return (
     <>
-    <div className={`group relative flex flex-col rounded-2xl border bg-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-accent/40 card-elevated ${item.popular ? "border-accent/50 ring-1 ring-accent/20" : "border-border"}`}>
+    <div className={`group relative flex flex-col rounded-2xl border overflow-hidden transition-all duration-300 hover:shadow-lg card-elevated ${
+      dark
+        ? `bg-[hsl(225,30%,16%)] border-[hsl(225,20%,25%)] hover:border-accent/40`
+        : `bg-card border-border hover:border-accent/40`
+    } ${item.popular ? "ring-1 ring-accent/30" : ""}`}>
       {item.popular && (
         <Badge variant="secondary" className="absolute top-3 right-3 z-10 bg-accent text-accent-foreground whitespace-nowrap">
           <Star className="w-3 h-3 mr-1 flex-shrink-0" /> Popular
@@ -392,7 +396,7 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
             width={400}
             height={160}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent" />
+          <div className={`absolute inset-0 bg-gradient-to-t ${dark ? "from-[hsl(225,30%,16%)]/80" : "from-card/80"} to-transparent`} />
         </div>
       )}
 
@@ -400,9 +404,9 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
       {!item.thumbnail && <div className="h-1.5 w-full bg-gradient-to-r from-accent to-accent/50" />}
 
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto">{item.title}</h3>
+        <h3 className={`font-heading text-base font-bold mb-2 group-hover:text-accent transition-colors break-words hyphens-auto ${dark ? "text-dark-section-foreground" : ""}`}>{item.title}</h3>
 
-        <p className="text-sm text-muted-foreground mb-4 leading-relaxed break-words flex-1">{item.description}</p>
+        <p className={`text-sm mb-4 leading-relaxed break-words flex-1 ${dark ? "text-dark-section-foreground/60" : "text-muted-foreground"}`}>{item.description}</p>
 
         <div className="space-y-2 mb-4">
           {isLearnMore ? (
@@ -427,9 +431,9 @@ const TrainingCard = ({ item }: { item: TrainingItem }) => {
           )}
         </div>
 
-        <ul className="mt-auto space-y-1.5 pt-3 border-t border-border/50">
+        <ul className={`mt-auto space-y-1.5 pt-3 border-t ${dark ? "border-[hsl(225,20%,25%)]" : "border-border/50"}`}>
           {item.bullets.map((b, i) => (
-            <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+            <li key={i} className={`flex items-start gap-2 text-xs ${dark ? "text-dark-section-foreground/50" : "text-muted-foreground"}`}>
               <Check className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />
               <span className="break-words">{b}</span>
             </li>
@@ -495,16 +499,18 @@ const CategorySection = ({
   subtitle,
   items,
   id,
+  dark = false,
 }: {
   title: string;
   subtitle: string;
   items: TrainingItem[];
   id: string;
+  dark?: boolean;
 }) => {
   const Icon = CATEGORY_ICON[title] || Target;
   const bannerImage = CATEGORY_IMAGE[title];
   return (
-    <section id={id} className="py-16 md:py-20">
+    <section id={id} className={`py-16 md:py-20 ${dark ? "bg-dark-section" : "bg-background"}`}>
       <div className="container mx-auto px-4">
         <ScrollReveal>
           {/* Category Banner */}
@@ -516,7 +522,7 @@ const CategorySection = ({
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)]/85 via-[hsl(225,25%,14%)]/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/75 to-[hsl(225,25%,14%)]/40" />
               <div className="absolute inset-0 flex items-center p-8 md:p-12">
                 <div>
                   <div className="flex items-center gap-3 mb-3">
@@ -535,7 +541,7 @@ const CategorySection = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
           {items.map((item, i) => (
             <ScrollReveal key={i} delay={i * 0.08}>
-              <TrainingCard item={item} />
+              <TrainingCard item={item} dark={dark} />
             </ScrollReveal>
           ))}
         </div>
@@ -605,12 +611,12 @@ const Training = () => {
         </div>
       </nav>
 
-      {/* Hero — editorial with motion */}
+      {/* Hero — dark navy with visible background */}
       <section className="relative py-28 md:py-36 overflow-hidden">
         <div className="absolute inset-0">
           <img src={speakingWorkshop} alt="" className="w-full h-full object-cover" fetchPriority="high" aria-hidden="true" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/60" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.92] to-[hsl(225,30%,10%)/0.7]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.3] to-[hsl(225,30%,10%)/0.5]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -620,23 +626,23 @@ const Training = () => {
             className="max-w-3xl"
           >
             <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mb-6" />
-            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 leading-tight">
+            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 leading-tight text-dark-section-foreground">
               Proven Training Tools
             </motion.h1>
-            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl leading-relaxed">
-              Discover faith-centered professional development, speaking, workshops, and business systems from Dr. Lyman Montgomery that address Black Greek Life, Christian faith, leadership, and compliance so your organization can grow with integrity and impact.
+            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-dark-section-foreground/70 mb-8 max-w-2xl leading-relaxed">
+              Faith-centered professional development, speaking, workshops, and business systems that address leadership, compliance, and culture — so your organization can grow with integrity.
             </motion.p>
             <motion.div variants={staggerContainer(0.08)} className="flex flex-wrap gap-4">
               <motion.div variants={fadeUp}>
                 <a href="#faith-culture">
-                  <MotionButton size="lg" {...buttonSpring} className="font-semibold btn-premium">
+                  <MotionButton size="lg" {...buttonSpring} className="font-semibold bg-accent hover:bg-accent/90 text-accent-foreground">
                     Explore Courses <ArrowRight className="ml-2 w-5 h-5" />
                   </MotionButton>
                 </a>
               </motion.div>
               <motion.div variants={fadeUp}>
                 <a href="#speaking">
-                  <MotionButton size="lg" variant="outline" {...buttonSpring} className="font-semibold border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+                  <MotionButton size="lg" variant="outline" {...buttonSpring} className="font-semibold border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10">
                     Request This Talk <Mic className="ml-2 w-5 h-5" />
                   </MotionButton>
                 </a>
@@ -646,7 +652,7 @@ const Training = () => {
         </div>
       </section>
 
-      {/* Category Sections */}
+      {/* Category Sections — alternating dark/light */}
       <CategorySection
         id="faith-culture"
         title="Faith & Culture"
@@ -654,16 +660,13 @@ const Training = () => {
         items={FAITH_CULTURE}
       />
 
-      <div className="border-t border-border" />
-
       <CategorySection
         id="compliance-hr"
         title="Compliance & HR"
         subtitle="Building trust, structure, and engagement within organizations."
         items={COMPLIANCE_HR}
+        dark
       />
-
-      <div className="border-t border-border" />
 
       <CategorySection
         id="business-growth"
@@ -672,19 +675,16 @@ const Training = () => {
         items={BUSINESS_GROWTH}
       />
 
-      <div className="border-t border-border" />
-
       <CategorySection
         id="tools-resources"
         title="Tools & Resources"
         subtitle="Practical frameworks that help you implement what you learn."
         items={TOOLS_RESOURCES}
+        dark
       />
 
-      <div className="border-t border-border" />
-
-      {/* Speaking & Workshops */}
-      <section id="speaking" className="py-16 md:py-20 bg-muted/30">
+      {/* Speaking & Workshops — light section */}
+      <section id="speaking" className="py-16 md:py-20 bg-background">
         <div className="container mx-auto px-4">
           <ScrollReveal>
             <div className="mb-10">
@@ -692,10 +692,10 @@ const Training = () => {
                 <div className="p-2 rounded-lg bg-accent/10">
                   <Users className="w-6 h-6 text-accent" />
                 </div>
-                <h2 className="font-heading text-3xl md:text-4xl font-bold">Speaking and Workshops with Dr. Lyman</h2>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold">Speaking & Workshops</h2>
               </div>
-              <p className="text-muted-foreground text-lg max-w-4xl">
-                Meeting planners choose Dr. Lyman when they need practical content, an engaging voice, and outcomes that last. Every talk includes a clear framework, real examples, and simple tools your audience can use right away.
+              <p className="text-muted-foreground text-lg max-w-3xl">
+                Every talk includes a clear framework, real examples, and simple tools your audience can use right away.
               </p>
             </div>
           </ScrollReveal>
@@ -703,24 +703,23 @@ const Training = () => {
           <div className="grid md:grid-cols-3 gap-8">
             {SPEAKING_TOPICS.map((topic, i) => (
               <ScrollReveal key={i} delay={i * 0.1}>
-                <div className="rounded-2xl border border-border bg-card p-6 h-full flex flex-col">
+                <div className="rounded-2xl border border-border bg-card p-6 h-full flex flex-col hover:border-accent/30 transition-colors">
                   <h3 className="font-heading text-xl font-bold mb-2">{topic.title}</h3>
-                  <p className="text-sm font-semibold text-foreground mb-3">{topic.subtitle}</p>
-                  <p className="text-xs text-muted-foreground mb-1">Audiences:</p>
+                  <p className="text-sm font-semibold text-foreground/80 mb-4">{topic.subtitle}</p>
                   <ul className="space-y-1.5 mb-6">
                     {topic.audiences.map((a, j) => (
                       <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <span className="text-accent mt-1">•</span>
+                        <span className="text-accent mt-0.5">•</span>
                         <span>{a}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <p className="text-sm font-semibold text-foreground mb-2">{topic.subtopicTitle}</p>
+                  <p className="text-sm font-semibold text-foreground/80 mb-2">{topic.subtopicTitle}</p>
                   <ul className="space-y-1.5 mb-6">
                     {topic.subtopicAudiences.map((a, j) => (
                       <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <span className="text-accent mt-1">•</span>
+                        <span className="text-accent mt-0.5">•</span>
                         <span>{a}</span>
                       </li>
                     ))}
@@ -738,22 +737,22 @@ const Training = () => {
         </div>
       </section>
 
-      {/* Final CTA */}
+      {/* Final CTA — dark navy */}
       <section className="relative py-16 md:py-20 overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroBackground} alt="" className="w-full h-full object-cover" loading="lazy" aria-hidden="true" />
-          <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/90 via-[hsl(225,25%,14%)]/85 to-[hsl(16,80%,22%)]/80" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,10%)]/92 via-[hsl(225,25%,14%)]/88 to-[hsl(225,30%,10%)]/85" />
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <ScrollReveal>
             <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-dark-section-foreground">
               Ready to Transform Your Organization?
             </h2>
-            <p className="text-dark-section-foreground/80 text-lg max-w-2xl mx-auto mb-8">
-              Book a clarity call with Dr. Lyman to find the right training, workshop, or tool for your team.
+            <p className="text-dark-section-foreground/70 text-lg max-w-2xl mx-auto mb-8">
+              Book a clarity call to find the right training, workshop, or tool for your team.
             </p>
             <a href="https://calendly.com/coachlyman" target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-lg px-8">
+              <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-lg px-8">
                 Book a Clarity Call <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </a>
