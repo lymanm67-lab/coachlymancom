@@ -134,7 +134,6 @@ const ContactForm = () => {
                 </MotionButton>
               </motion.div>
               <TrustBadges variant="compact" className="justify-center pt-2" />
-              </motion.div>
             </form>
           </motion.div>
         </div>
