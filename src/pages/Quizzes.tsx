@@ -82,7 +82,7 @@ const pathways = {
     subtitle: "Personal Clarity and Leadership Alignment",
     description: "You are ready to sharpen your focus, build sustainable habits, and lead with intention. The Focused Driven Clarity App and personalized coaching will transform your leadership.",
     icon: Target,
-    link: "/focused-driven-coaching",
+    link: "/focus-driven-coaching",
     color: "bg-yellow-400",
   },
   compliance: {
