@@ -1,11 +1,15 @@
 import { Quote } from "lucide-react";
 import { motion } from "framer-motion";
+import avatarPastorLogwood from "@/assets/avatars/avatar-pastor-logwood.jpg";
+import avatarAlexis from "@/assets/avatars/avatar-alexis.jpg";
+import avatarDrWilliams from "@/assets/avatars/avatar-dr-williams.jpg";
+import avatarRevBrooks from "@/assets/avatars/avatar-rev-brooks.jpg";
 
 const testimonials = [
-  { quote: "This rigorous research bridges the gap between Black Greek Letter Organizations and the church community. Sacred Greeks reminds us that spreading the gospel takes on many forms.", name: "Pastor Demetrius Logwood", org: "Charity Missionary Baptist Church" },
-  { quote: "Ignorance has had the mic too long, and Sacred Greeks finally cuts it off. You get biblical guidance, clarity, and confidence to walk boldly in your calling without apology.", name: "Alexis Allen", org: "Zeta Phi Beta Sorority, Inc." },
-  { quote: "As a chapter chaplain, I've recommended Sacred Greeks to every brother seeking spiritual clarity. It's theologically sound and culturally relevant.", name: "Dr. Marcus Williams", org: "Alpha Phi Alpha Fraternity, Inc." },
-  { quote: "Finally, a resource that doesn't make students choose between their faith and their letters. Sacred Greeks is a game-changer for campus ministry.", name: "Rev. Tanya Brooks", org: "HBCU Campus Ministry" },
+  { quote: "This rigorous research bridges the gap between Black Greek Letter Organizations and the church community. Sacred Greeks reminds us that spreading the gospel takes on many forms.", name: "Pastor Demetrius Logwood", org: "Charity Missionary Baptist Church", avatar: avatarPastorLogwood },
+  { quote: "Ignorance has had the mic too long, and Sacred Greeks finally cuts it off. You get biblical guidance, clarity, and confidence to walk boldly in your calling without apology.", name: "Alexis Allen", org: "Zeta Phi Beta Sorority, Inc.", avatar: avatarAlexis },
+  { quote: "As a chapter chaplain, I've recommended Sacred Greeks to every brother seeking spiritual clarity. It's theologically sound and culturally relevant.", name: "Dr. Marcus Williams", org: "Alpha Phi Alpha Fraternity, Inc.", avatar: avatarDrWilliams },
+  { quote: "Finally, a resource that doesn't make students choose between their faith and their letters. Sacred Greeks is a game-changer for campus ministry.", name: "Rev. Tanya Brooks", org: "HBCU Campus Ministry", avatar: avatarRevBrooks },
 ];
 
 const SacredGreeksTestimonials = () => (
@@ -35,9 +39,12 @@ const SacredGreeksTestimonials = () => (
             <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-8 text-foreground/90 break-words">
               "{testimonials[0].quote}"
             </blockquote>
-            <div>
-              <p className="font-bold">{testimonials[0].name}</p>
-              <p className="text-sm text-muted-foreground">{testimonials[0].org}</p>
+            <div className="flex items-center gap-3">
+              <img src={testimonials[0].avatar} alt={testimonials[0].name} className="w-12 h-12 rounded-full object-cover border-2 border-accent/30" width={48} height={48} loading="lazy" />
+              <div>
+                <p className="font-bold">{testimonials[0].name}</p>
+                <p className="text-sm text-muted-foreground">{testimonials[0].org}</p>
+              </div>
             </div>
           </motion.div>
 
@@ -57,6 +64,7 @@ const SacredGreeksTestimonials = () => (
                   "{t.quote}"
                 </p>
                 <div className="flex items-center gap-3">
+                  <img src={t.avatar} alt={t.name} className="w-9 h-9 rounded-full object-cover border border-accent/20" width={36} height={36} loading="lazy" />
                   <div>
                     <p className="font-bold text-sm">{t.name}</p>
                     <p className="text-xs text-muted-foreground">{t.org}</p>
