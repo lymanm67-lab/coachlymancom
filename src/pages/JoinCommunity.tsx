@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -152,6 +153,7 @@ const JoinCommunity = () => {
         }`}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Join Community" }]} />
 
       <main>
         {/* ── HERO ── */}

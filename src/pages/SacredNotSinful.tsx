@@ -5,6 +5,7 @@ import BookAudience from "@/components/sacred-not-sinful/BookAudience";
 import BookFinalCTA from "@/components/sacred-not-sinful/BookFinalCTA";
 import BookPressMention from "@/components/sacred-not-sinful/BookPressMention";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 const SacredNotSinful = () => {
   return (
@@ -40,6 +41,7 @@ const SacredNotSinful = () => {
         })}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Books", href: "/books" }, { label: "Sacred Not Sinful" }]} />
       <BookHero />
       <BookPressMention />
       <BookOfferCards />
