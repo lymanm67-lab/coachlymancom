@@ -7,6 +7,7 @@ import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/
 import ScrollReveal from "@/components/ScrollReveal";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import pressHeroBg from "@/assets/press-hero-bg.jpg";
 
 // Category accent colors for visual variety
@@ -426,6 +427,7 @@ const Press = () => {
         </script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Press & Media" }]} />
 
       {/* Hero — with background image */}
       <section className="relative py-28 md:py-40 overflow-hidden">

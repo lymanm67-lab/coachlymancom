@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import {
   Accordion,
   AccordionContent,
@@ -153,6 +154,7 @@ const FAQ = () => {
         `}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "FAQs" }]} />
 
       {/* Hero — editorial style */}
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">

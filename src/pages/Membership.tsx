@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { useSubscription, TIERS } from "@/hooks/useSubscription";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -67,6 +68,7 @@ const Membership = () => {
         <meta name="description" content="Choose your membership tier — Free access to community and foundational courses, or Premium for the full Coach Lyman leadership experience." />
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Membership" }]} />
 
       <main className="pt-20 pb-16">
         {/* Hero */}
