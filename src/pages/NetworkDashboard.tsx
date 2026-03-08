@@ -212,6 +212,81 @@ const NetworkDashboard = () => {
             );
           })()}
 
+          {/* Quick Stats Row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">{courseProgress}</p>
+                  <p className="text-xs text-muted-foreground">{totalModules > 0 ? `of ${totalModules} modules` : "Modules done"}</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                  <Users className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">{joinedIds.length}</p>
+                  <p className="text-xs text-muted-foreground">Communities</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center">
+                  <Flame className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">
+                    {streaks.length > 0 ? streaks[0].current_count : 0}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Day streak</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-destructive" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">{upcomingEvents.length}</p>
+                  <p className="text-xs text-muted-foreground">Upcoming events</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Upcoming Events */}
+          {upcomingEvents.length > 0 && (
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-heading font-bold text-foreground">Upcoming Events</h2>
+                <Link to="/events"><Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">View all <ArrowRight className="w-3.5 h-3.5" /></Button></Link>
+              </div>
+              <div className="grid sm:grid-cols-3 gap-4">
+                {upcomingEvents.map((ev) => (
+                  <Link key={ev.id} to="/events">
+                    <Card className="hover:shadow-md transition-shadow border-border/50 cursor-pointer">
+                      <CardContent className="py-4">
+                        <Badge variant="outline" className="text-[10px] mb-2">{ev.location_type}</Badge>
+                        <p className="text-sm font-semibold text-foreground line-clamp-2">{ev.title}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {new Date(ev.event_date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Recommended Communities */}
           <section>
             <div className="flex items-center justify-between mb-4">
