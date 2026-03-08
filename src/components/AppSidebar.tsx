@@ -73,15 +73,11 @@ const resourcesNav = [
   { title: "Pay Now", url: "/pay", icon: CreditCard, color: iconColors.resources },
 ];
 
-/* ── ADMIN: Admin-only tools ── */
+/* ── ADMIN: Consolidated admin hub ── */
 const adminNav = [
-  { title: "Admin Panel", url: "/admin", icon: Settings, color: iconColors.admin },
+  { title: "Admin Hub", url: "/admin", icon: Settings, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
-  { title: "Courses", url: "/admin/courses", icon: BookOpen, color: iconColors.admin },
-  { title: "Events", url: "/admin/events", icon: Calendar, color: iconColors.admin },
-  { title: "Clients", url: "/clients", icon: Users, color: iconColors.admin },
-  { title: "Invoices", url: "/invoices", icon: Receipt, color: iconColors.admin },
-  { title: "Webinar Leads", url: "/admin/webinar", icon: Presentation, color: iconColors.admin },
+  { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
 ];
 
 const socialLinks = [

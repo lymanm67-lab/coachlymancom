@@ -138,6 +138,40 @@ const Events = () => {
       <Helmet>
         <title>Events | Coach Lyman Leadership Network</title>
         <meta name="description" content="Register for upcoming leadership events, workshops, and training sessions." />
+        <link rel="canonical" href="https://www.coachlyman.com/network/events" />
+        {events.length > 0 && (
+          <script type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": "Upcoming Leadership Events",
+            "itemListElement": events.map((evt, i) => ({
+              "@type": "ListItem",
+              "position": i + 1,
+              "item": {
+                "@type": "Event",
+                "name": evt.title,
+                "description": evt.description || "Leadership event by Coach Lyman",
+                "startDate": evt.event_date,
+                ...(evt.end_date ? { endDate: evt.end_date } : {}),
+                "eventAttendanceMode": evt.location_type === "virtual"
+                  ? "https://schema.org/OnlineEventAttendanceMode"
+                  : evt.location_type === "hybrid"
+                  ? "https://schema.org/MixedEventAttendanceMode"
+                  : "https://schema.org/OfflineEventAttendanceMode",
+                "location": evt.location_type === "virtual"
+                  ? { "@type": "VirtualLocation", "url": "https://coachlyman.com/network/events" }
+                  : { "@type": "Place", "name": evt.location || "TBD" },
+                ...(evt.image_url ? { image: evt.image_url } : {}),
+                "organizer": {
+                  "@type": "Organization",
+                  "name": "Focused Driven Leadership Ecosystem",
+                  "url": "https://coachlyman.com"
+                },
+                "isAccessibleForFree": evt.tier === "free",
+              }
+            }))
+          })}</script>
+        )}
       </Helmet>
       <Header />
       <main className="min-h-screen bg-background pt-24 pb-16">
