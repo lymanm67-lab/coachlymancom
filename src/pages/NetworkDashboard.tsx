@@ -119,8 +119,9 @@ const NetworkDashboard = () => {
         <meta name="description" content="Your Coach Lyman Leadership Network dashboard — connect, learn, and grow with a community of mission-driven leaders." />
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Dashboard" }]} />
 
-      <main className="pt-20 pb-16">
+      <main className="pt-4 pb-16">
         {/* Welcome Banner */}
         <section className="bg-gradient-to-r from-accent/10 via-primary/5 to-accent/10 border-b border-border/30">
           <div className="container mx-auto px-4 py-8 md:py-12">
