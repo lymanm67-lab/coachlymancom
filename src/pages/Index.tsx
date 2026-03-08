@@ -12,7 +12,7 @@ import ExitIntentPopup from "@/components/ExitIntentPopup";
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
 const ClientLogos = lazy(() => import("@/components/ClientLogos"));
 const HomepageCaseStudies = lazy(() => import("@/components/HomepageCaseStudies"));
-const HomepageFeaturedLogos = lazy(() => import("@/components/HomepageFeaturedLogos"));
+
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
 const About = lazy(() => import("@/components/About"));
