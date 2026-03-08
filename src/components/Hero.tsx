@@ -64,8 +64,8 @@ const Hero = () => {
             <span className="w-1 h-1 rounded-full bg-accent" />
             <span className="text-sm font-bold">7 Books</span>
           </div>
-          <div className="grid grid-cols-1 gap-3 pt-2 max-w-2xl mx-auto">
-            {ctaButtons.map((btn) => (
+          <div className="grid grid-cols-2 gap-3 pt-2 max-w-md mx-auto">
+            {ctaButtons.slice(0, 2).map((btn) => (
               <Link key={btn.to} to={btn.to}>
                 <Button size="lg" aria-label={btn.label} className={`${btn.cls} font-semibold text-xs px-3 py-5 w-full shadow-lg`}>
                   {btn.label}
@@ -73,8 +73,7 @@ const Hero = () => {
                 </Button>
               </Link>
             ))}
-            {/* Always-visible quiz CTA */}
-            <Link to="/quizzes">
+            <Link to="/quizzes" className="col-span-2">
               <Button size="lg" className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs px-3 py-5 w-full shadow-lg">
                 Not Sure? Take the Quiz
                 <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
