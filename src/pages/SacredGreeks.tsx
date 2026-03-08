@@ -87,6 +87,15 @@ const SacredGreeks = () => {
             "https://sacredgreeks.jellypod.com"
           ]
         })}</script>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            { "@type": "Question", name: "What is Sacred Greeks?", acceptedAnswer: { "@type": "Answer", text: "Sacred Greeks is a training and speaking ministry by Dr. Lyman Montgomery that equips pastors, youth leaders, and campus ministries to engage Greek-letter life with biblical clarity using the P.R.O.O.F. framework." }},
+            { "@type": "Question", name: "Is Greek life compatible with Christian faith?", acceptedAnswer: { "@type": "Answer", text: "Dr. Montgomery's book 'Sacred, Not Sinful' provides a biblical framework showing that Greek-letter membership and Christian faith can coexist. The Sacred Greeks program equips leaders to navigate this conversation with wisdom." }},
+            { "@type": "Question", name: "Who is this program for?", acceptedAnswer: { "@type": "Answer", text: "Pastors, campus chaplains, youth leaders, BGLO members, and university administrators who want to create faith-centered dialogue around Greek-letter organizations." }},
+          ]
+        })}</script>
       </Helmet>
       <Header />
       <Breadcrumbs items={[{ label: "Sacred Greeks" }]} />

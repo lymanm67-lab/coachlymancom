@@ -6,6 +6,7 @@ import { ArrowRight, ArrowLeft, RotateCcw, Heart, Target, Shield, Calendar, Chec
 import { Link } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
