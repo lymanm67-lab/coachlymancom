@@ -28,7 +28,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
       <div className="min-h-screen flex w-full">
         <AppSidebar />
         <main id="main-content" className="flex-1 overflow-x-hidden" role="main">
-          <div className="sticky top-0 z-40 hidden lg:flex items-center justify-between h-12 px-2 bg-dark-section text-dark-section-foreground backdrop-blur-md border-b border-dark-section/80">
+          <div className="sticky top-0 z-40 flex items-center justify-between h-12 px-2 bg-dark-section text-dark-section-foreground backdrop-blur-md border-b border-dark-section/80">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
               <GlobalSearch />
