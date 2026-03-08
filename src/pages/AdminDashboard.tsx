@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -150,8 +150,8 @@ const AdminDashboard = () => {
           <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>
         ) : (
           <>
-            {/* Quick Access */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            {/* Quick Access — consolidated admin hub */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
               <Card>
                 <CardContent className="pt-6 text-center">
                   <p className="text-3xl font-bold">{stats.totalRuns}</p>
@@ -170,23 +170,46 @@ const AdminDashboard = () => {
                   <p className="text-sm text-muted-foreground">Open Escalations</p>
                 </CardContent>
               </Card>
-              <Card className="border-accent/30">
-                <CardContent className="pt-6 space-y-3">
-                  <Link to="/admin/courses">
-                    <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                      <span className="flex items-center gap-2"><GraduationCap className="w-4 h-4" /> Courses</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Button>
-                  </Link>
-                  <Link to="/admin/events">
-                    <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                      <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> Events</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Button>
-                  </Link>
+              <Card>
+                <CardContent className="pt-6 text-center">
+                  <p className="text-3xl font-bold">{contentItems.length}</p>
+                  <p className="text-sm text-muted-foreground">Content Items</p>
                 </CardContent>
               </Card>
             </div>
+
+            {/* Admin Tools Grid */}
+            <Card className="mb-8">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Admin Tools</CardTitle>
+                <CardDescription>Quick access to all admin areas</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                  {[
+                    { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
+                    { to: "/admin/events", icon: Calendar, label: "Events" },
+                    { to: "/admin/webinar", icon: FileText, label: "Webinar Leads" },
+                    { to: "/admin/broadcasts", icon: Mail, label: "Broadcasts" },
+                    { to: "/invoices", icon: Receipt, label: "Invoices" },
+                    { to: "/ai-workers", icon: Bot, label: "AI Workers" },
+                    { to: "/history", icon: Clock, label: "Worker History" },
+                    { to: "/media-gallery", icon: FileText, label: "Media Gallery" },
+                    { to: "/image-generator", icon: FileText, label: "Image Gen" },
+                    { to: "/video-generator", icon: FileText, label: "Video Gen" },
+                    { to: "/seo-dashboard", icon: FileText, label: "SEO Center" },
+                    { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
+                  ].map((item) => (
+                    <Link key={item.to} to={item.to}>
+                      <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                        <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Button>
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Data Cleanup Panel */}
             <Card className="mb-8">

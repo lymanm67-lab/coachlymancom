@@ -105,6 +105,31 @@ const LearningCenter = () => {
       <Helmet>
         <title>Learning Center | Coach Lyman Leadership Network</title>
         <meta name="description" content="Access courses, video modules, and leadership training in the Coach Lyman Leadership Network Learning Center." />
+        <link rel="canonical" href="https://www.coachlyman.com/network/courses" />
+        {courses.length > 0 && (
+          <script type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": "Coach Lyman Leadership Courses",
+            "itemListElement": courses.map((c, i) => ({
+              "@type": "ListItem",
+              "position": i + 1,
+              "item": {
+                "@type": "Course",
+                "name": c.title,
+                "description": c.description || `${c.category} leadership course`,
+                "url": `https://www.coachlyman.com/network/courses/${c.slug}`,
+                "provider": {
+                  "@type": "Organization",
+                  "name": "Focused Driven Leadership Ecosystem",
+                  "url": "https://coachlyman.com"
+                },
+                ...(c.thumbnail_url ? { image: c.thumbnail_url } : {}),
+                "isAccessibleForFree": c.tier === "free",
+              }
+            }))
+          })}</script>
+        )}
       </Helmet>
       <Header />
       <main className="min-h-screen bg-background pt-24 pb-16">
