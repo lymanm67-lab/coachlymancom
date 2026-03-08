@@ -45,6 +45,7 @@ const SacredNotSinful = () => {
       <Breadcrumbs items={[{ label: "Books", href: "/books" }, { label: "Sacred Not Sinful" }]} />
       <BookHero />
       <BookPressMention />
+      <BookEndorsements />
       <BookOfferCards />
       <BookAudience />
       <BookFinalCTA />
