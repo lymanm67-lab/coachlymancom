@@ -137,9 +137,19 @@ const BlogPost = () => {
     // Remove H1 if it duplicates the title
     const lines = content.split("\n").filter((line) => !line.startsWith("# "));
     
-    return lines.map((line, i) => {
-      if (line.startsWith("## ")) return <h2 key={i} className="text-2xl font-bold mt-8 mb-4">{parseInline(line.slice(3), `h2-${i}`)}</h2>;
-      if (line.startsWith("### ")) return <h3 key={i} className="text-xl font-bold mt-6 mb-3">{parseInline(line.slice(4), `h3-${i}`)}</h3>;
+    const contentLines = content.split("\n").filter((line) => !line.startsWith("# "));
+    let lineIdx = -1;
+    // Track original line indices for heading IDs
+    const origLines = content.split("\n");
+    
+    return contentLines.map((line, i) => {
+      // Find original line index for stable heading IDs
+      const origIdx = origLines.indexOf(line, lineIdx + 1);
+      if (origIdx >= 0) lineIdx = origIdx;
+      const headingId = `heading-${origIdx >= 0 ? origIdx : i}`;
+      
+      if (line.startsWith("## ") && !line.startsWith("### ")) return <h2 key={i} id={headingId} className="text-2xl font-bold mt-8 mb-4 scroll-mt-24">{parseInline(line.slice(3), `h2-${i}`)}</h2>;
+      if (line.startsWith("### ")) return <h3 key={i} id={headingId} className="text-xl font-bold mt-6 mb-3 scroll-mt-24">{parseInline(line.slice(4), `h3-${i}`)}</h3>;
       if (line.startsWith("- ")) return <li key={i} className="ml-6 mb-2 list-disc text-muted-foreground">{parseInline(line.slice(2), `li-${i}`)}</li>;
       if (/^\d+\.\s/.test(line)) return <li key={i} className="ml-6 mb-2 list-decimal text-muted-foreground">{parseInline(line.replace(/^\d+\.\s/, ""), `ol-${i}`)}</li>;
       if (line.trim() === "") return <br key={i} />;
@@ -257,9 +267,11 @@ const BlogPost = () => {
       </Helmet>
       <Header />
 
+      <ReadingProgress />
       <article className="pt-24 lg:pt-8 pb-16">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto">
+          <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} />
+          <div className="max-w-5xl mx-auto grid xl:grid-cols-[1fr_220px] gap-8">
             <Link to="/blog">
               <Button variant="ghost" size="sm" className="mb-6">
                 <ArrowLeft className="w-4 h-4 mr-2" /> Back to Blog
