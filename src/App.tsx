@@ -7,6 +7,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
+const MobileBottomNav = lazy(() => import("./components/MobileBottomNav"));
 import PageTransition from "./components/PageTransition";
 // Eager-load critical route
 import Index from "./pages/Index";
@@ -186,6 +187,7 @@ const App = () => (
               </AppLayout>
               <TawkToChat />
               <AIChatbot />
+              <MobileBottomNav />
             </Suspense>
           </BrowserRouter>
         </TooltipProvider>
