@@ -113,6 +113,8 @@ const Index = () => {
         <Hero />
         {/* 2. Bold social proof bar */}
         <SocialProofBar />
+        {/* Decorative gradient divider */}
+        <div className="h-1 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
         {/* 3. Three Pathways / Ecosystem */}
         <LazySection minHeight="300px">
           <Ecosystem />
