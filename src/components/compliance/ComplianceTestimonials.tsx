@@ -122,7 +122,7 @@ const ComplianceTestimonials = () => (
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-bold text-sm text-dark-section-foreground">{t.name}</p>
-                    <p className="text-xs text-dark-section-foreground/40">{t.title}</p>
+                    <p className="text-xs text-dark-section-foreground/60">{t.title}</p>
                   </div>
                   <span className="text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3" />

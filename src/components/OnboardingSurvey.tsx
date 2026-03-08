@@ -186,7 +186,7 @@ export default function OnboardingSurvey({ open, userId, onComplete }: Props) {
             </div>
           ))}
         </div>
-        <span className="text-xs text-dark-section-foreground/40 font-body">
+        <span className="text-xs text-dark-section-foreground/60 font-body">
           Step {step + 1} of {STEPS.length}
         </span>
       </div>
@@ -245,7 +245,7 @@ export default function OnboardingSurvey({ open, userId, onComplete }: Props) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-heading font-bold text-dark-section-foreground text-lg">{p.label}</p>
-                        <p className="text-sm text-dark-section-foreground/50 font-body">{p.description}</p>
+                        <p className="text-sm text-dark-section-foreground/60 font-body">{p.description}</p>
                       </div>
                       <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-300 ${
                         pathway === p.id ? "border-accent bg-accent" : "border-white/20"
@@ -287,7 +287,7 @@ export default function OnboardingSurvey({ open, userId, onComplete }: Props) {
                       <span className="text-3xl shrink-0">{e.emoji}</span>
                       <div className="flex-1">
                         <p className="font-heading font-bold text-dark-section-foreground text-lg">{e.label}</p>
-                        <p className="text-sm text-dark-section-foreground/50 font-body">{e.description}</p>
+                        <p className="text-sm text-dark-section-foreground/60 font-body">{e.description}</p>
                       </div>
                       <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
                         experience === e.id ? "border-accent bg-accent" : "border-white/20"
@@ -333,7 +333,7 @@ export default function OnboardingSurvey({ open, userId, onComplete }: Props) {
                   ))}
                 </div>
 
-                <p className="text-sm text-dark-section-foreground/40 font-body">
+                <p className="text-sm text-dark-section-foreground/60 font-body">
                   {selectedGoals.length}/3 selected
                 </p>
               </div>
@@ -474,7 +474,7 @@ export default function OnboardingSurvey({ open, userId, onComplete }: Props) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.8 }}
-                  className="text-sm text-dark-section-foreground/40 font-body"
+                  className="text-sm text-dark-section-foreground/60 font-body"
                 >
                   Redirecting to your dashboard...
                 </motion.p>

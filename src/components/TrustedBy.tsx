@@ -31,7 +31,7 @@ const TrustedBy = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08, duration: 0.4 }}
-              className="text-lg md:text-xl font-heading font-bold text-foreground/40 hover:text-accent transition-colors duration-300 cursor-default select-none"
+              className="text-lg md:text-xl font-heading font-bold text-foreground/60 hover:text-accent transition-colors duration-300 cursor-default select-none"
             >
               {org}
             </motion.span>

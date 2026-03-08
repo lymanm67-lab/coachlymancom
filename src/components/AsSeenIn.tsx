@@ -34,10 +34,10 @@ const AsSeenIn = () => (
             transition={{ delay: i * 0.06, duration: 0.4 }}
             className="group flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-accent/5 transition-colors"
           >
-            <span className="w-10 h-10 rounded-lg bg-foreground/[0.06] flex items-center justify-center text-xs font-heading font-bold text-foreground/40 group-hover:text-accent group-hover:bg-accent/10 transition-colors">
+            <span className="w-10 h-10 rounded-lg bg-foreground/[0.06] flex items-center justify-center text-xs font-heading font-bold text-foreground/60 group-hover:text-accent group-hover:bg-accent/10 transition-colors">
               {logo.svg}
             </span>
-            <span className="text-sm md:text-base font-heading font-bold text-foreground/40 group-hover:text-accent transition-colors duration-300">
+            <span className="text-sm md:text-base font-heading font-bold text-foreground/60 group-hover:text-accent transition-colors duration-300">
               {logo.name}
             </span>
           </motion.a>

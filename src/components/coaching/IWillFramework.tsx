@@ -637,7 +637,7 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
-          className="text-center text-xs text-dark-section-foreground/40 mt-8"
+          className="text-center text-xs text-dark-section-foreground/60 mt-8"
         >
           Focused Driven Lifestyle® Framework • © Focused Driven Lifestyle Coaching, LLC
         </motion.p>

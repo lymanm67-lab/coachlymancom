@@ -114,7 +114,7 @@ const PressMedia = () => {
                   <h3 className="font-body text-sm font-bold leading-snug text-dark-section-foreground group-hover:text-accent transition-colors line-clamp-2">
                     {item.title}
                   </h3>
-                  <span className="mt-auto text-xs text-dark-section-foreground/40 flex items-center gap-1">
+                  <span className="mt-auto text-xs text-dark-section-foreground/60 flex items-center gap-1">
                     {item.outlet} <ExternalLink className="w-3 h-3" />
                   </span>
                 </motion.a>
