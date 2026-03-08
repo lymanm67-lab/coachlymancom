@@ -12,7 +12,7 @@ import ExitIntentPopup from "@/components/ExitIntentPopup";
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
 const ClientLogos = lazy(() => import("@/components/ClientLogos"));
 const HomepageCaseStudies = lazy(() => import("@/components/HomepageCaseStudies"));
-const HomepageFeaturedLogos = lazy(() => import("@/components/HomepageFeaturedLogos"));
+
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
 const About = lazy(() => import("@/components/About"));
@@ -121,11 +121,7 @@ const Index = () => {
         <LazySection minHeight="300px">
           <Ecosystem />
         </LazySection>
-        {/* 3b. Featured Client Logos */}
-        <LazySection minHeight="80px">
-          <HomepageFeaturedLogos />
-        </LazySection>
-        {/* 3c. Full Client Logos Marquee */}
+        {/* 3b. Client Logos Marquee */}
         <LazySection minHeight="120px">
           <ClientLogos />
         </LazySection>
