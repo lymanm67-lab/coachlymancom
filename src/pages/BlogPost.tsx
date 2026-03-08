@@ -272,7 +272,7 @@ const BlogPost = () => {
         <div className="container mx-auto px-4">
           <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} />
           <div className="max-w-5xl mx-auto grid xl:grid-cols-[1fr_220px] gap-8">
-            <Link to="/blog">
+          <div>
               <Button variant="ghost" size="sm" className="mb-6">
                 <ArrowLeft className="w-4 h-4 mr-2" /> Back to Blog
               </Button>
