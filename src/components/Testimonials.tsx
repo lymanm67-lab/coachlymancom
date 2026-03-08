@@ -18,6 +18,7 @@ const videoTestimonials = [
 
 const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
   const [loaded, setLoaded] = useState(false);
+  const label = `${video.name} – ${video.title}`;
   return (
     <Card className="overflow-hidden border border-white/10 hover:border-accent/30 transition-all duration-300 bg-white/5 backdrop-blur-sm">
       <CardContent className="p-0">
@@ -29,17 +30,17 @@ const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              title={video.title}
+              title={label}
             />
           ) : (
             <button
               onClick={() => setLoaded(true)}
               className="absolute inset-0 w-full h-full cursor-pointer group"
-              aria-label={`Play ${video.title}`}
+              aria-label={`Play ${label}`}
             >
               <img
                 src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
-                alt={video.title}
+                alt={label}
                 className="w-full h-full object-cover"
                 loading="lazy"
                 width="480"
@@ -56,6 +57,10 @@ const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
               </div>
             </button>
           )}
+        </div>
+        <div className="px-3 py-2.5">
+          <p className="font-bold text-sm text-dark-section-foreground truncate">{video.name}</p>
+          <p className="text-xs text-dark-section-foreground/60 truncate">{video.title}</p>
         </div>
       </CardContent>
     </Card>
