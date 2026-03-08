@@ -3,13 +3,17 @@ import { useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import OnboardingSurvey from "@/components/OnboardingSurvey";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle, CheckCircle2, Circle } from "lucide-react";
+import {
+  Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle,
+  CheckCircle2, Circle, Flame, Gift, Crown, TrendingUp,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 const iconMap: Record<string, any> = {
@@ -36,6 +40,10 @@ const NetworkDashboard = () => {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [userId, setUserId] = useState<string>("");
   const [hasStartedCourse, setHasStartedCourse] = useState(false);
+  const [streaks, setStreaks] = useState<any[]>([]);
+  const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
+  const [courseProgress, setCourseProgress] = useState<number>(0);
+  const [totalModules, setTotalModules] = useState<number>(0);
 
   useEffect(() => {
     const load = async () => {
@@ -43,12 +51,14 @@ const NetworkDashboard = () => {
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
 
-      const [profileRes, commRes, memberRes, postsRes, progressRes] = await Promise.all([
+      const [profileRes, commRes, memberRes, postsRes, progressRes, streakRes, eventsRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", user.id).single(),
         supabase.from("communities").select("*"),
         supabase.from("community_members").select("community_id").eq("user_id", user.id),
         supabase.from("community_posts").select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)").order("created_at", { ascending: false }).limit(5),
-        supabase.from("course_progress").select("id").eq("user_id", user.id).limit(1),
+        supabase.from("course_progress").select("id, completed").eq("user_id", user.id),
+        supabase.from("streaks").select("*").eq("user_id", user.id).order("current_count", { ascending: false }).limit(3),
+        supabase.from("events").select("id, title, slug, event_date, location_type").eq("is_published", true).gte("event_date", new Date().toISOString()).order("event_date").limit(3),
       ]);
 
       const prof = profileRes.data;
@@ -62,7 +72,12 @@ const NetworkDashboard = () => {
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
       setRecentPosts(postsRes.data || []);
-      setHasStartedCourse((progressRes.data || []).length > 0);
+      const progressData = progressRes.data || [];
+      setHasStartedCourse(progressData.length > 0);
+      setCourseProgress(progressData.filter((p: any) => p.completed).length);
+      setTotalModules(progressData.length);
+      setStreaks(streakRes.data || []);
+      setUpcomingEvents(eventsRes.data || []);
       setLoading(false);
     };
     load();
