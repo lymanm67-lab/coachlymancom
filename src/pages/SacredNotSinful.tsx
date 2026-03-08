@@ -4,6 +4,7 @@ import BookOfferCards from "@/components/sacred-not-sinful/BookOfferCards";
 import BookAudience from "@/components/sacred-not-sinful/BookAudience";
 import BookFinalCTA from "@/components/sacred-not-sinful/BookFinalCTA";
 import BookPressMention from "@/components/sacred-not-sinful/BookPressMention";
+import BookEndorsements from "@/components/sacred-not-sinful/BookEndorsements";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
