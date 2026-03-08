@@ -26,7 +26,7 @@ const packages = [
     description: "Ongoing 1-on-1 coaching for sustained transformation and accountability.",
     features: ["Weekly 60-min sessions", "Unlimited Voxer access", "Custom growth roadmap", "Quarterly strategy reviews", "Community access included"],
     cta: "Apply Now",
-    ctaUrl: "/focused-driven-coaching#contact",
+    ctaUrl: "/focus-driven-coaching#contact",
     popular: true,
     pillar: "Coaching",
     cls: "border-accent/50 shadow-lg shadow-accent/10",

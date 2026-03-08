@@ -15,7 +15,7 @@ const pillars = [
     iconBg: "from-accent/20 to-accent/5",
     iconColor: "text-accent",
     accentBar: "from-accent via-primary-glow to-transparent",
-    link: "/focused-driven-coaching",
+    link: "/focus-driven-coaching",
   },
   {
     icon: Heart,

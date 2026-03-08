@@ -16,7 +16,7 @@ const pathways = [
     icon: Target,
     title: "I need coaching & clarity",
     description: "1-on-1 life & business coaching for high-capacity leaders who feel stuck, unfocused, or overwhelmed.",
-    link: "/focused-driven-coaching",
+    link: "/focus-driven-coaching",
     cta: "Explore Coaching",
     cls: "border-primary/30 hover:border-primary",
   },
