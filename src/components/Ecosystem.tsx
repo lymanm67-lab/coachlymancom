@@ -146,11 +146,11 @@ const Ecosystem = () => {
         >
           {/* Glow behind diagram */}
           <div className="absolute -inset-8 bg-gradient-to-br from-accent/10 via-secondary/8 to-primary/10 rounded-3xl blur-2xl" />
-          <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+          <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10 group/diagram cursor-pointer">
             <img
               src={ecosystemDiagram}
               alt="The Coach Lyman Leadership Ecosystem — Clarity, Compliance, Calling. Three interconnected pillars: Sacred Greeks for Faith Leaders, Focused Compliance for DODD Agency Leaders, and Focused Coaching with the Clarity Coaching App."
-              className="w-full h-auto"
+              className="w-full h-auto transition-transform duration-700 ease-out group-hover/diagram:scale-[1.03]"
               loading="lazy"
               width={1920}
               height={1080}
