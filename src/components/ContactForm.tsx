@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TrustBadges from "@/components/TrustBadges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -131,6 +132,8 @@ const ContactForm = () => {
                 <MotionButton type="submit" {...buttonSpring} className="w-full h-12 bg-secondary hover:bg-secondary/90 text-secondary-foreground font-semibold text-base" disabled={isSubmitting}>
                   {isSubmitting ? "Sending..." : (<><Send className="w-4 h-4 mr-2" /> Send Message</>)}
                 </MotionButton>
+              </motion.div>
+              <TrustBadges variant="compact" className="justify-center pt-2" />
               </motion.div>
             </form>
           </motion.div>
