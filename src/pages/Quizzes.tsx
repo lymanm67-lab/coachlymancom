@@ -259,6 +259,7 @@ const Quizzes = () => {
         <meta property="og:type" content="website" />
       </Helmet>
       {isMobile && <Header />}
+      {isMobile && <Breadcrumbs items={[{ label: "Pathway Quiz" }]} />}
 
       {/* Top bar with progress */}
       {started && !showResult && (
