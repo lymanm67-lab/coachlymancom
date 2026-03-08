@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Users, Building2, Award } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { staggerContainer, lineGrow, buttonSpring, fadeUp } from "@/lib/motion";
 
 const MotionButton = motion.create(Button);
@@ -21,6 +21,8 @@ interface Props {
 
 const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
   const sectionRef = useRef<HTMLDivElement>(null!);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoVisible, setVideoVisible] = useState(false);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
@@ -28,20 +30,47 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const overlayOpacity = useTransform(scrollYProgress, [0, 0.5], [0.8, 0.95]);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVideoVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (videoVisible && videoRef.current) {
+      videoRef.current.play().catch(() => {});
+    }
+  }, [videoVisible]);
+
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden" aria-label="Hero – Focus. Systems. Impact.">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
-        <video
-          autoPlay loop muted playsInline
-          preload="none"
-          poster={heroBackground}
-          className="w-full h-full object-cover scale-110"
-          aria-hidden="true"
-          width={1920} height={1080}
-        >
-          <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
-          <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
-        </video>
+        {videoVisible ? (
+          <video
+            ref={videoRef}
+            loop muted playsInline
+            preload="none"
+            poster={heroBackground}
+            className="w-full h-full object-cover scale-110"
+            aria-hidden="true"
+            width={1920} height={1080}
+          >
+            <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
+            <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
+          </video>
+        ) : (
+          <img src={heroBackground} alt="" className="w-full h-full object-cover scale-110" width={1920} height={1080} />
+        )}
       </motion.div>
 
       <motion.div
