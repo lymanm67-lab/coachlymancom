@@ -11,6 +11,7 @@ import ExitIntentPopup from "@/components/ExitIntentPopup";
 // Lazy-load below-the-fold sections
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
 const ClientLogos = lazy(() => import("@/components/ClientLogos"));
+const HomepageCaseStudies = lazy(() => import("@/components/HomepageCaseStudies"));
 const HomepageFeaturedLogos = lazy(() => import("@/components/HomepageFeaturedLogos"));
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
@@ -150,6 +151,10 @@ const Index = () => {
         {/* 5. About / Authority */}
         <LazySection minHeight="400px">
           <About />
+        </LazySection>
+        {/* 5b. Case Studies */}
+        <LazySection minHeight="300px">
+          <HomepageCaseStudies />
         </LazySection>
         {/* 5b. Light bridge before testimonials */}
         <section className="py-12 bg-gradient-to-b from-background to-warm-50 relative">

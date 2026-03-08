@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
+import UrgencyBanner from "@/components/UrgencyBanner";
 
 const MotionButton = motion.create(Button);
 
@@ -33,9 +34,12 @@ const CTA = () => {
             <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold text-dark-section-foreground leading-tight mb-6">
               Your next step toward clarity starts here
             </motion.h2>
-            <motion.p variants={fadeUp} className="text-xl text-dark-section-foreground/70 leading-relaxed font-body">
+            <motion.p variants={fadeUp} className="text-xl text-dark-section-foreground/80 leading-relaxed font-body">
               Whether you need to align your identity or strengthen your operations, Dr. Lyman's ecosystem has a pathway designed for you.
             </motion.p>
+            <motion.div variants={fadeUp} className="mt-6">
+              <UrgencyBanner spotsLeft={7} totalSpots={25} />
+            </motion.div>
           </motion.div>
 
           <motion.div
@@ -64,7 +68,7 @@ const CTA = () => {
                 </Link>
               </motion.div>
             ))}
-            <motion.p variants={fadeUp} className="text-sm text-center text-dark-section-foreground/40 font-body pt-4">
+            <motion.p variants={fadeUp} className="text-sm text-center text-dark-section-foreground/70 font-body pt-4">
               One leader. One philosophy. Three clear pathways to lasting impact.
             </motion.p>
           </motion.div>

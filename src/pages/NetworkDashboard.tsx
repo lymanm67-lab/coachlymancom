@@ -3,13 +3,17 @@ import { useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import OnboardingSurvey from "@/components/OnboardingSurvey";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle, CheckCircle2, Circle } from "lucide-react";
+import {
+  Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle,
+  CheckCircle2, Circle, Flame, Gift, Crown, TrendingUp,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 const iconMap: Record<string, any> = {
@@ -36,6 +40,10 @@ const NetworkDashboard = () => {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [userId, setUserId] = useState<string>("");
   const [hasStartedCourse, setHasStartedCourse] = useState(false);
+  const [streaks, setStreaks] = useState<any[]>([]);
+  const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
+  const [courseProgress, setCourseProgress] = useState<number>(0);
+  const [totalModules, setTotalModules] = useState<number>(0);
 
   useEffect(() => {
     const load = async () => {
@@ -43,12 +51,14 @@ const NetworkDashboard = () => {
       if (!user) { navigate("/login"); return; }
       setUserId(user.id);
 
-      const [profileRes, commRes, memberRes, postsRes, progressRes] = await Promise.all([
+      const [profileRes, commRes, memberRes, postsRes, progressRes, streakRes, eventsRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("user_id", user.id).single(),
         supabase.from("communities").select("*"),
         supabase.from("community_members").select("community_id").eq("user_id", user.id),
         supabase.from("community_posts").select("*, profiles!community_posts_author_id_fkey(display_name, avatar_url)").order("created_at", { ascending: false }).limit(5),
-        supabase.from("course_progress").select("id").eq("user_id", user.id).limit(1),
+        supabase.from("course_progress").select("id, completed").eq("user_id", user.id),
+        supabase.from("streaks").select("*").eq("user_id", user.id).order("current_count", { ascending: false }).limit(3),
+        supabase.from("events").select("id, title, slug, event_date, location_type").eq("is_published", true).gte("event_date", new Date().toISOString()).order("event_date").limit(3),
       ]);
 
       const prof = profileRes.data;
@@ -62,7 +72,12 @@ const NetworkDashboard = () => {
       setCommunities(commRes.data || []);
       setJoinedIds((memberRes.data || []).map((m: any) => m.community_id));
       setRecentPosts(postsRes.data || []);
-      setHasStartedCourse((progressRes.data || []).length > 0);
+      const progressData = progressRes.data || [];
+      setHasStartedCourse(progressData.length > 0);
+      setCourseProgress(progressData.filter((p: any) => p.completed).length);
+      setTotalModules(progressData.length);
+      setStreaks(streakRes.data || []);
+      setUpcomingEvents(eventsRes.data || []);
       setLoading(false);
     };
     load();
@@ -104,8 +119,9 @@ const NetworkDashboard = () => {
         <meta name="description" content="Your Coach Lyman Leadership Network dashboard — connect, learn, and grow with a community of mission-driven leaders." />
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Dashboard" }]} />
 
-      <main className="pt-20 pb-16">
+      <main className="pt-4 pb-16">
         {/* Welcome Banner */}
         <section className="bg-gradient-to-r from-accent/10 via-primary/5 to-accent/10 border-b border-border/30">
           <div className="container mx-auto px-4 py-8 md:py-12">
@@ -195,6 +211,81 @@ const NetworkDashboard = () => {
               </motion.div>
             );
           })()}
+
+          {/* Quick Stats Row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">{courseProgress}</p>
+                  <p className="text-xs text-muted-foreground">{totalModules > 0 ? `of ${totalModules} modules` : "Modules done"}</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                  <Users className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">{joinedIds.length}</p>
+                  <p className="text-xs text-muted-foreground">Communities</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center">
+                  <Flame className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">
+                    {streaks.length > 0 ? streaks[0].current_count : 0}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Day streak</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-border/50">
+              <CardContent className="py-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-destructive" />
+                </div>
+                <div>
+                  <p className="text-2xl font-heading font-bold text-foreground">{upcomingEvents.length}</p>
+                  <p className="text-xs text-muted-foreground">Upcoming events</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Upcoming Events */}
+          {upcomingEvents.length > 0 && (
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-heading font-bold text-foreground">Upcoming Events</h2>
+                <Link to="/events"><Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">View all <ArrowRight className="w-3.5 h-3.5" /></Button></Link>
+              </div>
+              <div className="grid sm:grid-cols-3 gap-4">
+                {upcomingEvents.map((ev) => (
+                  <Link key={ev.id} to="/events">
+                    <Card className="hover:shadow-md transition-shadow border-border/50 cursor-pointer">
+                      <CardContent className="py-4">
+                        <Badge variant="outline" className="text-[10px] mb-2">{ev.location_type}</Badge>
+                        <p className="text-sm font-semibold text-foreground line-clamp-2">{ev.title}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {new Date(ev.event_date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Recommended Communities */}
           <section>

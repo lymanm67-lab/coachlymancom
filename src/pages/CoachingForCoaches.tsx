@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -126,6 +127,7 @@ const CoachingForCoaches = () => {
         })}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Coaching", href: "/focus-driven-coaching" }, { label: "For Coaches" }]} />
 
       {/* HERO — bold, coach-specific */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[hsl(225,30%,8%)] via-[hsl(225,25%,12%)] to-[hsl(225,20%,16%)]">

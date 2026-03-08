@@ -219,7 +219,7 @@ const ROICalculator = () => {
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </a>
-              <p className="text-center text-[11px] text-dark-section-foreground/40 font-body mt-3">
+              <p className="text-center text-[11px] text-dark-section-foreground/60 font-body mt-3">
                 Free 30-minute clarity call. No obligation.
               </p>
             </div>

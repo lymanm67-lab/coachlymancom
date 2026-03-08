@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription, TIERS } from "@/hooks/useSubscription";
@@ -132,7 +133,8 @@ const LearningCenter = () => {
         )}
       </Helmet>
       <Header />
-      <main className="min-h-screen bg-background pt-24 pb-16">
+      <Breadcrumbs items={[{ label: "Network", href: "/network" }, { label: "Learning Center" }]} />
+      <main className="min-h-screen bg-background pt-4 pb-16">
         <div className="container max-w-6xl mx-auto px-4">
           {/* Hero */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
