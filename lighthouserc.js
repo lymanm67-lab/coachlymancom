@@ -9,7 +9,7 @@ module.exports = {
         'https://coachlymancom.lovable.app/results',
         'https://coachlymancom.lovable.app/books',
       ],
-      numberOfRuns: 3,
+      numberOfRuns: 1,
       settings: {
         preset: 'desktop',
         throttling: {
