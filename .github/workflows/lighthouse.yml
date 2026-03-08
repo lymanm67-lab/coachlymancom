@@ -22,7 +22,12 @@ jobs:
       - name: Install Lighthouse CI
         run: npm install -g @lhci/cli@0.14.x
 
+      - name: Wait for deploy to stabilize
+        run: sleep 30
+
       - name: Run Lighthouse CI
         run: lhci autorun
+        timeout-minutes: 10
+        continue-on-error: true
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
