@@ -1,6 +1,10 @@
 import { Quote, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp } from "@/lib/motion";
+import avatarMarcus from "@/assets/avatars/avatar-marcus.jpg";
+import avatarLashonda from "@/assets/avatars/avatar-lashonda.jpg";
+import avatarRonald from "@/assets/avatars/avatar-ronald.jpg";
+import avatarPatricia from "@/assets/avatars/avatar-patricia.jpg";
 
 const testimonials = [
   {
@@ -8,24 +12,28 @@ const testimonials = [
     name: "Marcus W.",
     title: "DODD Agency Owner",
     result: "Zero citations",
+    avatar: avatarMarcus,
   },
   {
     quote: "The Compliance Power Day was worth every penny. Our team left that session not just compliant — but confident.",
     name: "LaShonda P.",
     title: "Operations Director",
     result: "100% audit pass",
+    avatar: avatarLashonda,
   },
   {
     quote: "Dr. Lyman doesn't just fix compliance issues — he builds systems so they never come back. Our turnover dropped 40%.",
     name: "Ronald J.",
     title: "HCBS Provider, Columbus OH",
     result: "40% less turnover",
+    avatar: avatarRonald,
   },
   {
     quote: "I went from running my agency in crisis mode to running it with clarity and structure. His 5S framework changed everything.",
     name: "Patricia A.",
     title: "Multi-Site Agency Owner",
     result: "Scaled to 3 locations",
+    avatar: avatarPatricia,
   },
 ];
 
@@ -94,12 +102,15 @@ const ComplianceTestimonials = () => (
             <blockquote className="font-heading text-lg sm:text-2xl md:text-3xl font-bold leading-snug mb-6 text-dark-section-foreground/90 break-words">
               &ldquo;{testimonials[0].quote}&rdquo;
             </blockquote>
-            <div>
-              <p className="font-bold text-dark-section-foreground">{testimonials[0].name}</p>
-              <p className="text-sm text-dark-section-foreground/50">{testimonials[0].title}</p>
-              <div className="flex items-center gap-2 mt-2">
-                <ShieldCheck className="w-4 h-4 text-accent" />
-                <span className="text-sm text-accent font-semibold">{testimonials[0].result}</span>
+            <div className="flex items-center gap-3">
+              <img src={testimonials[0].avatar} alt={testimonials[0].name} className="w-12 h-12 rounded-full object-cover border-2 border-accent/30" width={48} height={48} loading="lazy" />
+              <div>
+                <p className="font-bold text-dark-section-foreground">{testimonials[0].name}</p>
+                <p className="text-sm text-dark-section-foreground/50">{testimonials[0].title}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <ShieldCheck className="w-4 h-4 text-accent" />
+                  <span className="text-sm text-accent font-semibold">{testimonials[0].result}</span>
+                </div>
               </div>
             </div>
           </motion.div>
@@ -120,9 +131,12 @@ const ComplianceTestimonials = () => (
                   &ldquo;{t.quote}&rdquo;
                 </p>
                 <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-bold text-sm text-dark-section-foreground">{t.name}</p>
-                    <p className="text-xs text-dark-section-foreground/60">{t.title}</p>
+                  <div className="flex items-center gap-3">
+                    <img src={t.avatar} alt={t.name} className="w-9 h-9 rounded-full object-cover border border-accent/20" width={36} height={36} loading="lazy" />
+                    <div>
+                      <p className="font-bold text-sm text-dark-section-foreground">{t.name}</p>
+                      <p className="text-xs text-dark-section-foreground/60">{t.title}</p>
+                    </div>
                   </div>
                   <span className="text-xs font-semibold text-accent bg-accent/10 px-3 py-1 rounded-full flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3" />

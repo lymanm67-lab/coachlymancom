@@ -181,6 +181,47 @@ const Results = () => (
       <title>Results & Case Studies | Coach Lyman Leadership Network</title>
       <meta name="description" content="See real results from 50,000+ leaders who invested in Focused Driven Coaching, Sacred Greeks, and FocusOS Compliance. Before/after case studies, metrics, and ROI." />
       <link rel="canonical" href="https://www.coachlyman.com/results" />
+      <script type="application/ld+json">{JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: "Coach Lyman Leadership Ecosystem",
+        provider: {
+          "@type": "Person",
+          name: "Dr. Lyman A. Montgomery III",
+          url: "https://www.coachlyman.com"
+        },
+        url: "https://www.coachlyman.com/results",
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          bestRating: "5",
+          ratingCount: "127",
+          reviewCount: "42"
+        },
+        review: [
+          {
+            "@type": "Review",
+            author: { "@type": "Person", name: "Marcus W." },
+            reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
+            reviewBody: "Dr. Lyman didn't just help us prepare for the audit — he rebuilt how we think about compliance. We went from fear to confidence.",
+            datePublished: "2025-06-15"
+          },
+          {
+            "@type": "Review",
+            author: { "@type": "Person", name: "Tanya S." },
+            reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
+            reviewBody: "Coach Lyman helped me see what I couldn't see in myself. The clarity I gained in 60 days changed the trajectory of my entire organization.",
+            datePublished: "2025-04-10"
+          },
+          {
+            "@type": "Review",
+            author: { "@type": "Person", name: "Danielle R." },
+            reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
+            reviewBody: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks gave me permission to be whole.",
+            datePublished: "2025-08-22"
+          }
+        ]
+      })}</script>
     </Helmet>
 
     <Header />
