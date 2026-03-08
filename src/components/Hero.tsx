@@ -53,14 +53,14 @@ const Hero = () => {
           <h1 className="font-heading text-4xl font-bold leading-tight text-dark-section-foreground">
             Focus. Systems. Impact.
           </h1>
-          <p className="font-body text-lg leading-relaxed text-dark-section-foreground/70">
+          <p className="font-body text-lg leading-relaxed text-dark-section-foreground/80">
             Coaching & consulting for leaders who refuse to settle.
           </p>
           {/* Social proof stats - mobile */}
-          <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/80">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/90">
             <span className="text-sm font-bold">50,000+ Coached Worldwide</span>
             <span className="w-1 h-1 rounded-full bg-accent" />
-            <span className="text-sm font-bold">30+ Orgs</span>
+            <span className="text-sm font-bold">42+ Orgs Transformed</span>
             <span className="w-1 h-1 rounded-full bg-accent" />
             <span className="text-sm font-bold">7 Books</span>
           </div>

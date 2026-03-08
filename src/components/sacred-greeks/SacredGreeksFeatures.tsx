@@ -147,7 +147,7 @@ const SacredGreeksFeatures = () => (
               <ArrowRight className="w-5 h-5 ml-2 transition-transform group-hover:translate-x-1" />
             </Button>
           </a>
-          <p className="text-sm text-dark-section-foreground/50 mt-3 font-body">
+          <p className="text-sm text-dark-section-foreground/70 mt-3 font-body">
             Keynotes · Workshops · Campus Programming · Church Events
           </p>
         </motion.div>

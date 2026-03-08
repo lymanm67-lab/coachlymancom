@@ -7,7 +7,7 @@ import { toast } from "sonner";
 const stats = [
   { value: "50,000+", label: "Leaders Coached" },
   { value: "7", label: "Bestselling Books" },
-  { value: "30+", label: "Organizations Transformed" },
+  { value: "42+", label: "Organizations Transformed" },
   { value: "30+", label: "Years of Impact" },
 ];
 
