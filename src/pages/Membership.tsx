@@ -68,6 +68,7 @@ const Membership = () => {
         <meta name="description" content="Choose your membership tier — Free access to community and foundational courses, or Premium for the full Coach Lyman leadership experience." />
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Membership" }]} />
 
       <main className="pt-20 pb-16">
         {/* Hero */}

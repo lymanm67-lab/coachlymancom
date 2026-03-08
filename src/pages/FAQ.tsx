@@ -154,6 +154,7 @@ const FAQ = () => {
         `}</script>
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "FAQs" }]} />
 
       {/* Hero — editorial style */}
       <section className="relative pt-24 lg:pt-8 pb-20 overflow-hidden">
