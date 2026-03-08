@@ -508,7 +508,7 @@ const IWillFramework = ({ compact = false, scenarios = defaultScenarios }: { com
                   A closed fist cannot receive. When we open our <span className="text-accent font-semibold">hands, hearts, and heads</span>, we begin to allow success into our lives.
                 </p>
                 <a
-                  href="/focused-driven-coaching#framework"
+                  href="/focus-driven-coaching#framework"
                   className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-body font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                   Explore the Full Framework →

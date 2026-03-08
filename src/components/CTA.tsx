@@ -46,7 +46,7 @@ const CTA = () => {
             className="space-y-4"
           >
             {[
-              { to: "/focused-driven-coaching", label: "I need business & life coaching", ariaLabel: "Start your coaching journey with Dr. Lyman", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
+              { to: "/focus-driven-coaching", label: "I need business & life coaching", ariaLabel: "Start your coaching journey with Dr. Lyman", cls: "bg-primary hover:bg-primary/90 text-primary-foreground" },
               { to: "/sacred-greeks", label: "I need identity & faith clarity", ariaLabel: "Explore the Sacred Greeks faith pathway", cls: "bg-secondary hover:bg-secondary/90 text-secondary-foreground" },
               { to: "/focused-driven-compliance", label: "I need systems & compliance support", ariaLabel: "Learn about compliance and systems solutions", cls: "bg-accent hover:bg-accent/90 text-accent-foreground" },
             ].map((btn) => (
