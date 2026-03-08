@@ -7,6 +7,7 @@ import SocialProofBar from "@/components/SocialProofBar";
 import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import TrustBadges from "@/components/TrustBadges";
 
 // Lazy-load below-the-fold sections
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));

@@ -399,6 +399,13 @@ const BlogPost = () => {
               </div>
             )}
           </div>
+          {/* Sticky TOC sidebar */}
+          <aside className="hidden xl:block">
+            <Suspense fallback={null}>
+              <BlogTableOfContents content={post.content} />
+            </Suspense>
+          </aside>
+          </div>
         </div>
       </article>
 
