@@ -200,6 +200,12 @@ const Index = () => {
         <LazySection minHeight="500px">
           <Testimonials />
         </LazySection>
+        {/* Trust badges before CTA */}
+        <div className="py-8 bg-muted/20">
+          <div className="container mx-auto px-4">
+            <TrustBadges />
+          </div>
+        </div>
         {/* 7. Choose Your Path CTA */}
         <LazySection minHeight="300px">
           <CTA />
