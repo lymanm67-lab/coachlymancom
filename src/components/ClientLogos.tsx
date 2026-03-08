@@ -269,7 +269,7 @@ const ClientLogos = () => (
           <h2 className="font-display text-2xl md:text-3xl lg:text-4xl text-dark-section-foreground font-bold">
             Organizations We've Worked With
           </h2>
-          <p className="mt-3 text-sm md:text-base text-dark-section-foreground/50 font-body max-w-lg mx-auto">
+          <p className="mt-3 text-sm md:text-base text-dark-section-foreground/70 font-body max-w-lg mx-auto">
             From Fortune 500 companies to leading universities — we deliver results across industries.
           </p>
         </div>

@@ -168,6 +168,30 @@ const CourseDetail = () => {
     <>
       <Helmet>
         <title>{course.title} | Learning Center</title>
+        <meta name="description" content={course.description || `Learn ${course.title} with Coach Lyman Montgomery`} />
+        <link rel="canonical" href={`https://www.coachlyman.com/network/courses/${course.slug}`} />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Course",
+          "name": course.title,
+          "description": course.description || `Learn ${course.title} with Coach Lyman Montgomery`,
+          "provider": {
+            "@type": "Organization",
+            "name": "Focused Driven Leadership Ecosystem",
+            "url": "https://coachlyman.com"
+          },
+          "isAccessibleForFree": course.tier === "free",
+          ...(modules.length > 0 ? {
+            "hasCourseInstance": {
+              "@type": "CourseInstance",
+              "courseMode": "online",
+              "instructor": {
+                "@type": "Person",
+                "name": "Dr. Lyman Montgomery"
+              }
+            }
+          } : {})
+        })}</script>
       </Helmet>
       <Header />
       <main className="min-h-screen bg-background pt-24 pb-16">

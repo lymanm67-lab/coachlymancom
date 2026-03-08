@@ -90,7 +90,7 @@ const Footer = () => {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full flex items-center justify-center bg-dark-section-foreground/5 hover:bg-accent/15 text-dark-section-foreground/50 hover:text-accent transition-all duration-300 border border-dark-section-foreground/8"
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-dark-section-foreground/5 hover:bg-accent/15 text-dark-section-foreground/70 hover:text-accent transition-all duration-300 border border-dark-section-foreground/8"
                   whileHover={{ scale: 1.1, y: -2 }}
                   whileTap={{ scale: 0.95 }}
                   aria-label={link.label}
@@ -121,7 +121,7 @@ const Footer = () => {
                     {link.to ? (
                       <Link
                         to={link.to}
-                        className="group inline-flex items-center gap-1 text-[14px] text-dark-section-foreground/50 hover:text-accent transition-colors duration-200"
+                        className="group inline-flex items-center gap-1 text-[14px] text-dark-section-foreground/70 hover:text-accent transition-colors duration-200"
                       >
                         <span>{link.label}</span>
                       </Link>
@@ -130,7 +130,7 @@ const Footer = () => {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-1 text-[14px] text-dark-section-foreground/50 hover:text-accent transition-colors duration-200"
+                        className="group inline-flex items-center gap-1 text-[14px] text-dark-section-foreground/70 hover:text-accent transition-colors duration-200"
                       >
                         <span>{link.label}</span>
                         <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-0.5 group-hover:opacity-60 group-hover:translate-y-0 transition-all duration-200" />
