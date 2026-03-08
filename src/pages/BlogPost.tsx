@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import ReadingProgress from "@/components/ReadingProgress";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, ArrowLeft, ArrowRight, Share2, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +12,8 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/com
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+
+const BlogTableOfContents = lazy(() => import("@/components/BlogTableOfContents"));
 
 const BlogPost = () => {
   const [copied, setCopied] = useState(false);
