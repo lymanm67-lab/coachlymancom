@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { useReferral } from "@/hooks/useReferral";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -64,8 +65,9 @@ const Referrals = () => {
         <meta name="description" content="Invite friends to the Coach Lyman Leadership Network and earn free months of Premium membership." />
       </Helmet>
       <Header />
+      <Breadcrumbs items={[{ label: "Network", href: "/network" }, { label: "Referrals" }]} />
 
-      <main className="pt-20 pb-16">
+      <main className="pt-4 pb-16">
         {/* Hero */}
         <section className="bg-gradient-to-br from-accent/10 via-secondary/5 to-accent/10 border-b border-border/30">
           <div className="container mx-auto px-4 py-12 md:py-20 text-center">

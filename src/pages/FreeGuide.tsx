@@ -4,6 +4,7 @@ import { ArrowLeft, Printer, CheckCircle, Target, Compass, Shield, Users, Lightb
 import { useNavigate } from "react-router-dom";
 import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 const steps = [
   {
@@ -94,6 +95,7 @@ const FreeGuide = () => {
       </Helmet>
 
       <Header />
+      <Breadcrumbs items={[{ label: "Free Guide" }]} />
 
       {/* Print-friendly styles */}
       <style>{`
