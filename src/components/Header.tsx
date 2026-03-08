@@ -158,7 +158,8 @@ const Header = () => {
                                   <Link
                                     to={link.to}
                                     onClick={handleLinkClick}
-                                    className={`flex items-center gap-3 px-5 py-2.5 text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${
+                                    aria-current={active ? "page" : undefined}
+                                    className={`flex items-center gap-3 px-5 py-2.5 min-h-[44px] text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${
                                       active
                                         ? "text-accent bg-accent/8 border-l-2 border-accent"
                                         : "text-foreground/80 hover:text-foreground hover:bg-muted/50 border-l-2 border-transparent"

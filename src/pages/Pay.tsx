@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { CreditCard, DollarSign, Lock } from "lucide-react";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const COMPANIES = [
@@ -68,6 +69,7 @@ const Pay = () => {
         <link rel="canonical" href="https://www.coachlyman.com/pay" />
       </Helmet>
       {isMobile && <Header />}
+      {isMobile && <Breadcrumbs items={[{ label: "Pay" }]} />}
       <div className="container mx-auto px-4 py-12 max-w-lg">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold font-heading text-foreground">Make a Payment</h1>
