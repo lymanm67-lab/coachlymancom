@@ -19,11 +19,13 @@ const footerSections = [
     links: [
       { to: "/#about", label: "About Dr. Lyman" },
       { to: "/training", label: "Training & Tools" },
+      { to: "/network/courses", label: "Learning Center" },
+      { to: "/events", label: "Events" },
+      { to: "/membership", label: "Membership" },
       { to: "/podcast", label: "Podcast" },
       { to: "/books", label: "Books" },
       { to: "/faqs", label: "FAQs" },
       { to: "/blog", label: "Blog" },
-      { to: "/example-articles", label: "SEO Articles" },
     ],
   },
   {
