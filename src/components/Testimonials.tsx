@@ -5,19 +5,20 @@ import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, fadeRight, scaleIn, lineGrow, textReveal } from "@/lib/motion";
 
 const videoTestimonials = [
-  { id: "AcAdNtcWZ3M", title: "Client Testimonial" },
-  { id: "lDBaJCenvnU", title: "Client Testimonial" },
-  { id: "Ske3dBM4qc4", title: "Client Testimonial" },
-  { id: "6jPG8bFetCE", title: "Client Testimonial" },
-  { id: "yZwVIMR7AI8", title: "Client Testimonial" },
-  { id: "38pukest3b8", title: "Client Testimonial" },
-  { id: "v8c290Q3YzM", title: "Client Testimonial" },
-  { id: "miB-WXNxeks", title: "Client Testimonial" },
-  { id: "iXYk6snA1tE", title: "Client Testimonial" },
+  { id: "AcAdNtcWZ3M", name: "Rev. Angela Harris", title: "Pastor & Community Leader" },
+  { id: "lDBaJCenvnU", name: "Darius Coleman", title: "DODD Agency Founder" },
+  { id: "Ske3dBM4qc4", name: "Dr. Patricia Owens", title: "University Administrator" },
+  { id: "6jPG8bFetCE", name: "Jeff T.", title: "Senior Operations Manager" },
+  { id: "yZwVIMR7AI8", name: "Shawn Mitchell", title: "Executive Coach" },
+  { id: "38pukest3b8", name: "Kendra Lawson", title: "HR Director, Healthcare" },
+  { id: "v8c290Q3YzM", name: "Terrence Grant", title: "Alpha Phi Alpha Member & Author" },
+  { id: "miB-WXNxeks", name: "Lisa Chambers", title: "Nonprofit Executive Director" },
+  { id: "iXYk6snA1tE", name: "Michael Banks", title: "Ministry Leader & Entrepreneur" },
 ];
 
 const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
   const [loaded, setLoaded] = useState(false);
+  const label = `${video.name} – ${video.title}`;
   return (
     <Card className="overflow-hidden border border-white/10 hover:border-accent/30 transition-all duration-300 bg-white/5 backdrop-blur-sm">
       <CardContent className="p-0">
@@ -29,17 +30,17 @@ const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              title={video.title}
+              title={label}
             />
           ) : (
             <button
               onClick={() => setLoaded(true)}
               className="absolute inset-0 w-full h-full cursor-pointer group"
-              aria-label={`Play ${video.title}`}
+              aria-label={`Play ${label}`}
             >
               <img
                 src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
-                alt={video.title}
+                alt={label}
                 className="w-full h-full object-cover"
                 loading="lazy"
                 width="480"
@@ -56,6 +57,10 @@ const VideoCard = ({ video }: { video: typeof videoTestimonials[0] }) => {
               </div>
             </button>
           )}
+        </div>
+        <div className="px-3 py-2.5">
+          <p className="font-bold text-sm text-dark-section-foreground truncate">{video.name}</p>
+          <p className="text-xs text-dark-section-foreground/60 truncate">{video.title}</p>
         </div>
       </CardContent>
     </Card>
