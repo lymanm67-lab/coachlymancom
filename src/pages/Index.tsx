@@ -104,7 +104,41 @@ const Index = () => {
                 "alternateName": "Coach Lyman Montgomery",
                 "url": "https://coachlyman.com",
                 "publisher": { "@id": "https://coachlyman.com/#organization" },
-                "description": "Coach Lyman — clarity for your calling. Systems for your mission. One unified leadership ecosystem by Dr. Lyman Montgomery."
+                "description": "Coach Lyman — clarity for your calling. Systems for your mission. One unified leadership ecosystem by Dr. Lyman Montgomery.",
+                "potentialAction": {
+                  "@type": "SearchAction",
+                  "target": "https://coachlyman.com/blog?q={search_term_string}",
+                  "query-input": "required name=search_term_string"
+                }
+              },
+              {
+                "@type": "FAQPage",
+                "mainEntity": [
+                  {
+                    "@type": "Question",
+                    "name": "What is the Focused Driven Leadership Ecosystem?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "The ecosystem is a unified platform of three interconnected pathways: Sacred Greeks (faith and identity integration), Focused Driven Coaching (personal clarity and leadership alignment), and FocusOS Compliance (structure, compliance, and sustainable wealth for DODD/HCBS providers)."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "Who is Coach Lyman Montgomery?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Dr. Lyman Montgomery is a leadership coach, compliance consultant, author of 7 books, and speaker who has coached over 50,000 leaders worldwide. He helps mission-driven leaders align faith, identity, and purpose."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "How do I get started with coaching?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "The best first step is to book a free Clarity Call. During this call, Dr. Lyman will help you identify which pathway or combination of services fits your needs. You can also take the pathway quiz on the website."
+                    }
+                  }
+                ]
               }
             ]
           }
