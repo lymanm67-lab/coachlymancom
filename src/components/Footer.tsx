@@ -1,6 +1,5 @@
 import { Linkedin, Youtube, Mail, Instagram, Podcast, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import logo from "@/assets/coachlyman-logo-new.png";
 
 const footerSections = [
@@ -86,13 +85,11 @@ const Footer = () => {
           <ul className="flex items-center gap-3 list-none" aria-label="Social media links">
             {socialLinks.map((link) => (
               <li key={link.label}>
-                <motion.a
+                <a
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full flex items-center justify-center bg-dark-section-foreground/5 hover:bg-accent/15 text-dark-section-foreground/70 hover:text-accent transition-all duration-300 border border-dark-section-foreground/8"
-                  whileHover={{ scale: 1.1, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
+                  className="w-10 h-10 rounded-full flex items-center justify-center bg-dark-section-foreground/5 hover:bg-accent/15 text-dark-section-foreground/70 hover:text-accent transition-all duration-300 border border-dark-section-foreground/8 hover:scale-110 hover:-translate-y-0.5 active:scale-95"
                   aria-label={link.label}
                 >
                   {link.customIcon ? (
@@ -102,7 +99,7 @@ const Footer = () => {
                   ) : (
                     link.icon && <link.icon className="w-4 h-4" aria-hidden="true" />
                   )}
-                </motion.a>
+                </a>
               </li>
             ))}
           </ul>
