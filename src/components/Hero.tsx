@@ -51,10 +51,10 @@ const Hero = () => {
         <div className="max-w-3xl text-center space-y-6 mx-auto">
           <div className="w-16 h-1 bg-accent rounded-full mx-auto" />
           <h1 className="font-heading text-4xl font-bold leading-tight text-dark-section-foreground">
-            Focus. Systems. Impact.
+            Your Calling. A Proven System. A Lasting Legacy.
           </h1>
           <p className="font-body text-lg leading-relaxed text-dark-section-foreground/80">
-            Coaching & consulting for leaders who refuse to settle.
+            Coaching, compliance & faith-based frameworks for mission-driven leaders ready to scale their impact.
           </p>
           {/* Social proof stats - mobile */}
           <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/90">
@@ -65,17 +65,17 @@ const Hero = () => {
             <span className="text-sm font-bold">7 Books</span>
           </div>
           <div className="grid grid-cols-2 gap-3 pt-2 max-w-md mx-auto">
-            {ctaButtons.slice(0, 2).map((btn) => (
-              <Link key={btn.to} to={btn.to}>
+            {ctaButtons.map((btn, i) => (
+              <Link key={btn.to} to={btn.to} className={i === 2 ? "col-span-2" : ""}>
                 <Button size="lg" aria-label={btn.label} className={`${btn.cls} font-semibold text-xs px-3 py-5 w-full shadow-lg`}>
                   {btn.label}
                   <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
                 </Button>
               </Link>
             ))}
-            <Link to="/quizzes" className="col-span-2">
-              <Button size="lg" className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs px-3 py-5 w-full shadow-lg">
-                Not Sure? Take the Quiz
+            <Link to="/free-guide" className="col-span-2">
+              <Button size="lg" className="bg-white/15 border border-white/30 text-white hover:bg-white/25 font-semibold text-xs px-3 py-5 w-full shadow-lg">
+                🎁 Free Clarity Checklist
                 <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
               </Button>
             </Link>
