@@ -9,7 +9,7 @@ import StickyMobileCTA from "@/components/StickyMobileCTA";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
 import TrustBadges from "@/components/TrustBadges";
 import AnnouncementBar from "@/components/AnnouncementBar";
-import AsSeenIn from "@/components/AsSeenIn";
+
 import CookieConsent from "@/components/CookieConsent";
 
 // Lazy-load below-the-fold sections
@@ -156,8 +156,6 @@ const Index = () => {
         <Hero />
         {/* 2. Bold social proof bar */}
         <SocialProofBar />
-        {/* 2b. Press/media strip */}
-        <AsSeenIn />
         {/* Decorative gradient divider */}
         <div className="h-1 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
         {/* 3. Three Pathways / Ecosystem */}
