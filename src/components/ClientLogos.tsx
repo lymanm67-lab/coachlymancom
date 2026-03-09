@@ -143,6 +143,8 @@ const LogoCard = ({ client, index }: { client: typeof clients[0]; index: number 
         <img
           src={client.logo}
           alt={client.name}
+          width={136}
+          height={64}
           className={`
             h-14 md:h-16 w-auto max-w-[85%] object-contain
             transition-all duration-500 relative z-[1]
@@ -239,17 +241,6 @@ const ClientLogos = () => (
     <div className="absolute bottom-0 right-1/4 w-[400px] h-[200px] rounded-full blur-[100px]" style={{ background: "hsl(200,80%,55%,0.08)" }} />
     <div className="absolute top-1/2 right-0 w-[300px] h-[300px] rounded-full blur-[120px]" style={{ background: "hsl(280,60%,55%,0.06)" }} />
 
-    {/* CSS keyframes for marquee */}
-    <style>{`
-      @keyframes marquee {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-      }
-      @keyframes marquee-reverse {
-        0% { transform: translateX(-50%); }
-        100% { transform: translateX(0); }
-      }
-    `}</style>
 
     <div className="container mx-auto px-4 relative z-[1]">
       {/* Header */}
