@@ -99,32 +99,19 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
             ))}
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-2xl mx-auto">
-            {ctaButtons.map((btn) => (
-              <div key={btn.to}>
-                <Link to={btn.to}>
-                  <MotionButton size="lg" {...buttonSpring} className={`${btn.cls} font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group`}>
-                    {btn.label}
-                    <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                  </MotionButton>
-                </Link>
-              </div>
-            ))}
-            {/* Free guide + quiz CTAs */}
-            <div className="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Link to="/free-guide">
-                <MotionButton size="lg" {...buttonSpring} className="bg-white/15 border border-white/30 text-white hover:bg-white/25 font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group">
-                  🎁 Free Clarity Checklist
-                  <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                </MotionButton>
-              </Link>
-              <Link to="/quizzes">
-                <MotionButton size="lg" {...buttonSpring} className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 bg-transparent font-semibold text-xs sm:text-sm px-3 py-5 w-full shadow-lg group">
-                  Not Sure? Take the Quiz
-                  <ArrowRight className="ml-1 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                </MotionButton>
-              </Link>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 max-w-lg mx-auto">
+            <Link to="/free-guide">
+              <MotionButton size="lg" {...buttonSpring} className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-5 w-full shadow-lg group">
+                🎁 Get Free Clarity Checklist
+                <ArrowRight className="ml-2 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+              </MotionButton>
+            </Link>
+            <Link to="/quizzes">
+              <MotionButton size="lg" {...buttonSpring} variant="outline" className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 font-semibold text-sm px-4 py-5 w-full shadow-lg group">
+                Take Quiz → Find Your Path
+                <ArrowRight className="ml-2 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+              </MotionButton>
+            </Link>
           </div>
         </motion.div>
       </div>
