@@ -64,19 +64,17 @@ const Hero = () => {
             <span className="w-1 h-1 rounded-full bg-accent" />
             <span className="text-sm font-bold">7 Books</span>
           </div>
-          <div className="grid grid-cols-2 gap-3 pt-2 max-w-md mx-auto">
-            {ctaButtons.map((btn, i) => (
-              <Link key={btn.to} to={btn.to} className={i === 2 ? "col-span-2" : ""}>
-                <Button size="lg" aria-label={btn.label} className={`${btn.cls} font-semibold text-xs px-3 py-5 w-full shadow-lg`}>
-                  {btn.label}
-                  <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
-                </Button>
-              </Link>
-            ))}
-            <Link to="/free-guide" className="col-span-2">
-              <Button size="lg" className="bg-white/15 border border-white/30 text-white hover:bg-white/25 font-semibold text-xs px-3 py-5 w-full shadow-lg">
-                🎁 Free Clarity Checklist
-                <ArrowRight className="ml-1 w-4 h-4 shrink-0" />
+          <div className="grid grid-cols-1 gap-3 pt-2 max-w-sm mx-auto">
+            <Link to="/free-guide">
+              <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-5 w-full shadow-lg">
+                🎁 Get Free Clarity Checklist
+                <ArrowRight className="ml-2 w-4 h-4 shrink-0" />
+              </Button>
+            </Link>
+            <Link to="/quizzes">
+              <Button size="lg" variant="outline" className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 font-semibold text-sm px-4 py-5 w-full shadow-lg">
+                Take Quiz → Find Your Path
+                <ArrowRight className="ml-2 w-4 h-4 shrink-0" />
               </Button>
             </Link>
           </div>
