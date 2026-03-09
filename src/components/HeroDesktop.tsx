@@ -82,10 +82,10 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
         <motion.div variants={staggerContainer(0.12)} initial="hidden" animate="visible" className="max-w-3xl text-center space-y-6 mx-auto">
           <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
           <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-dark-section-foreground">
-            Your Calling. A Proven System. A Lasting Legacy.
+            Focus. Systems. Legacy.
           </h1>
           <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
-            Coaching, compliance & faith-based frameworks for mission-driven leaders ready to scale their impact.
+            Coaching, compliance & faith for mission-driven leaders who refuse to settle.
           </p>
 
           {/* Social proof stats */}
