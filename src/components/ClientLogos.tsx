@@ -239,17 +239,6 @@ const ClientLogos = () => (
     <div className="absolute bottom-0 right-1/4 w-[400px] h-[200px] rounded-full blur-[100px]" style={{ background: "hsl(200,80%,55%,0.08)" }} />
     <div className="absolute top-1/2 right-0 w-[300px] h-[300px] rounded-full blur-[120px]" style={{ background: "hsl(280,60%,55%,0.06)" }} />
 
-    {/* CSS keyframes for marquee */}
-    <style>{`
-      @keyframes marquee {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-      }
-      @keyframes marquee-reverse {
-        0% { transform: translateX(-50%); }
-        100% { transform: translateX(0); }
-      }
-    `}</style>
 
     <div className="container mx-auto px-4 relative z-[1]">
       {/* Header */}
