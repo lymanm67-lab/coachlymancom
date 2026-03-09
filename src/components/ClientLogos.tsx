@@ -143,6 +143,8 @@ const LogoCard = ({ client, index }: { client: typeof clients[0]; index: number 
         <img
           src={client.logo}
           alt={client.name}
+          width={136}
+          height={64}
           className={`
             h-14 md:h-16 w-auto max-w-[85%] object-contain
             transition-all duration-500 relative z-[1]
