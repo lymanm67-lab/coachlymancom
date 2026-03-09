@@ -8,12 +8,17 @@ import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
 import TrustBadges from "@/components/TrustBadges";
+import AnnouncementBar from "@/components/AnnouncementBar";
+import AsSeenIn from "@/components/AsSeenIn";
+import CookieConsent from "@/components/CookieConsent";
 
 // Lazy-load below-the-fold sections
 const Ecosystem = lazy(() => import("@/components/Ecosystem"));
 const ClientLogos = lazy(() => import("@/components/ClientLogos"));
 const HomepageCaseStudies = lazy(() => import("@/components/HomepageCaseStudies"));
-
+const HomepageBooks = lazy(() => import("@/components/HomepageBooks"));
+const HomepageBlog = lazy(() => import("@/components/HomepageBlog"));
+const HomepagePodcastStrip = lazy(() => import("@/components/HomepagePodcastStrip"));
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
 const About = lazy(() => import("@/components/About"));
@@ -35,6 +40,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
+      <AnnouncementBar />
       <Helmet>
         <title>Coach Lyman Montgomery | Focused Driven Leadership Ecosystem</title>
         <meta name="description" content="Coach Lyman Montgomery (CoachLyman.com) is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance into one unified ecosystem for faith driven leaders." />
@@ -150,6 +156,8 @@ const Index = () => {
         <Hero />
         {/* 2. Bold social proof bar */}
         <SocialProofBar />
+        {/* 2b. Press/media strip */}
+        <AsSeenIn />
         {/* Decorative gradient divider */}
         <div className="h-1 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
         {/* 3. Three Pathways / Ecosystem */}
@@ -200,6 +208,18 @@ const Index = () => {
         <LazySection minHeight="500px">
           <Testimonials />
         </LazySection>
+        {/* 6b. Published Works */}
+        <LazySection minHeight="400px">
+          <HomepageBooks />
+        </LazySection>
+        {/* 6c. Podcast Strip */}
+        <LazySection minHeight="120px">
+          <HomepagePodcastStrip />
+        </LazySection>
+        {/* 6d. Latest Insights / Blog */}
+        <LazySection minHeight="400px">
+          <HomepageBlog />
+        </LazySection>
         {/* Trust badges before CTA */}
         <div className="py-8 bg-muted/20">
           <div className="container mx-auto px-4">
@@ -217,6 +237,7 @@ const Index = () => {
       </main>
       <StickyMobileCTA />
       <ExitIntentPopup />
+      <CookieConsent />
       <LazySection minHeight="200px">
         <Footer />
       </LazySection>

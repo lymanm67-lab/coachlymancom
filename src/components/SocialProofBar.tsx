@@ -1,15 +1,66 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, CheckCircle } from "lucide-react";
+import { ArrowRight, CheckCircle, Star } from "lucide-react";
 import { toast } from "sonner";
 
 const stats = [
-  { value: "50,000+", label: "Leaders Coached" },
-  { value: "7", label: "Bestselling Books" },
-  { value: "42+", label: "Organizations Transformed" },
-  { value: "30+", label: "Years of Impact" },
+  { target: 50000, suffix: "+", label: "Leaders Coached" },
+  { target: 7, suffix: "", label: "Bestselling Books" },
+  { target: 42, suffix: "+", label: "Organizations Transformed" },
+  { target: 30, suffix: "+", label: "Years of Impact" },
 ];
+
+const useCountUp = (target: number, duration: number = 2) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [count, setCount] = useState(0);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
+
+  useEffect(() => {
+    if (!isInView) return;
+    let start = 0;
+    const step = target / (duration * 60);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) {
+        setCount(target);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(start));
+      }
+    }, 1000 / 60);
+    return () => clearInterval(timer);
+  }, [isInView, target, duration]);
+
+  return { ref, count };
+};
+
+const CountStat = ({ target, suffix, label }: { target: number; suffix: string; label: string }) => {
+  const { ref, count } = useCountUp(target);
+  
+  const displayValue = target >= 1000 
+    ? count.toLocaleString() 
+    : count;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4 }}
+      className="flex items-center gap-2 sm:gap-0"
+    >
+      <div className="flex items-baseline gap-1.5 sm:px-6">
+        <span ref={ref} className="font-heading text-xl sm:text-2xl font-bold text-white drop-shadow-md">
+          {displayValue}{suffix}
+        </span>
+        <span className="text-white/80 text-sm font-body font-medium">
+          {label}
+        </span>
+      </div>
+    </motion.div>
+  );
+};
 
 const SocialProofBar = () => {
   const [email, setEmail] = useState("");
@@ -42,31 +93,27 @@ const SocialProofBar = () => {
       }} />
       <div className="container mx-auto px-4 relative z-10">
         {/* Stats row */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-0 pt-6 sm:pt-5 pb-2 sm:pb-3">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-0 pt-6 sm:pt-5 pb-2">
           {stats.map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.4 }}
-              className="flex items-center gap-2 sm:gap-0"
-            >
-              <div className="flex items-baseline gap-1.5 sm:px-6">
-                <span className="font-heading text-xl sm:text-2xl font-bold text-white drop-shadow-md">
-                  {stat.value}
-                </span>
-                <span className="text-white/80 text-sm font-body font-medium">
-                  {stat.label}
-                </span>
-              </div>
+            <div key={stat.label} className="flex items-center gap-2 sm:gap-0">
+              <CountStat target={stat.target} suffix={stat.suffix} label={stat.label} />
               {i < stats.length - 1 && (
                 <span className="hidden sm:block text-white/30 text-lg font-light select-none">
                   |
                 </span>
               )}
-            </motion.div>
+            </div>
           ))}
+        </div>
+
+        {/* Star rating row */}
+        <div className="flex items-center justify-center gap-2 pb-2 pt-1">
+          <div className="flex gap-0.5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+            ))}
+          </div>
+          <span className="text-white/80 text-sm font-body font-medium">4.9/5 · Rated by 500+ leaders worldwide</span>
         </div>
 
         {/* Inline email capture */}
