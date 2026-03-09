@@ -289,6 +289,16 @@ const WebinarRegistration = () => {
         <title>By Invitation Only: $1M Agency Blueprint | Coach Lyman</title>
         <meta name="description" content="By invitation only — the $1M Agency Blueprint that turns state reviews into a competitive advantage. Exclusive DODD compliance training by Dr. Lyman Montgomery." />
         <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://www.coachlyman.com/webinar" />
+        <meta property="og:title" content="$1M Agency Blueprint | Coach Lyman" />
+        <meta property="og:description" content="Turn state reviews into a competitive advantage. Exclusive DODD compliance training by Dr. Lyman Montgomery." />
+        <meta property="og:url" content="https://www.coachlyman.com/webinar" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="$1M Agency Blueprint | Coach Lyman" />
+        <meta name="twitter:description" content="The compliance training that turns state reviews into your agency's competitive advantage." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       </Helmet>
 
       <div className="min-h-screen bg-background">

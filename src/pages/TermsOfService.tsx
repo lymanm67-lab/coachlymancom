@@ -9,6 +9,10 @@ const TermsOfService = () => {
         <title>Terms of Service | CoachLyman.com</title>
         <meta name="description" content="Terms of Service for CoachLyman.com — the terms and conditions governing your use of our website and services." />
         <link rel="canonical" href="https://www.coachlyman.com/terms-of-service" />
+        <meta property="og:title" content="Terms of Service | CoachLyman.com" />
+        <meta property="og:description" content="Terms and conditions governing your use of CoachLyman.com and its services." />
+        <meta property="og:url" content="https://www.coachlyman.com/terms-of-service" />
+        <meta property="og:type" content="website" />
       </Helmet>
       <Header />
       <main id="main-content" role="main" className="pt-24 pb-20">

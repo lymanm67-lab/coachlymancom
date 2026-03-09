@@ -107,6 +107,15 @@ const LearningCenter = () => {
         <title>Learning Center | Coach Lyman Leadership Network</title>
         <meta name="description" content="Access courses, video modules, and leadership training in the Coach Lyman Leadership Network Learning Center." />
         <link rel="canonical" href="https://www.coachlyman.com/network/courses" />
+        <meta property="og:title" content="Learning Center | Coach Lyman Leadership Network" />
+        <meta property="og:description" content="Courses, video modules, and leadership training from Dr. Lyman Montgomery." />
+        <meta property="og:url" content="https://www.coachlyman.com/network/courses" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Learning Center | Coach Lyman" />
+        <meta name="twitter:description" content="Leadership courses and training modules by Dr. Lyman Montgomery." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         {courses.length > 0 && (
           <script type="application/ld+json">{JSON.stringify({
             "@context": "https://schema.org",

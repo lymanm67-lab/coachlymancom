@@ -140,6 +140,15 @@ const Events = () => {
         <title>Events | Coach Lyman Leadership Network</title>
         <meta name="description" content="Register for upcoming leadership events, workshops, and training sessions." />
         <link rel="canonical" href="https://www.coachlyman.com/network/events" />
+        <meta property="og:title" content="Events | Coach Lyman Leadership Network" />
+        <meta property="og:description" content="Register for upcoming leadership events, workshops, and training sessions by Dr. Lyman Montgomery." />
+        <meta property="og:url" content="https://www.coachlyman.com/network/events" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Events | Coach Lyman Leadership Network" />
+        <meta name="twitter:description" content="Upcoming leadership events, workshops, and training sessions." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         {events.length > 0 && (
           <script type="application/ld+json">{JSON.stringify({
             "@context": "https://schema.org",
