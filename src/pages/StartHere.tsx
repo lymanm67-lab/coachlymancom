@@ -58,6 +58,15 @@ const StartHere = () => (
       <title>Start Here | Coach Lyman Montgomery</title>
       <meta name="description" content="New to Coach Lyman? Start here to find the right pathway — coaching, faith & identity, or compliance — based on your needs." />
       <link rel="canonical" href="https://www.coachlyman.com/start-here" />
+      <meta property="og:title" content="Start Here | Coach Lyman Montgomery" />
+      <meta property="og:description" content="New to Coach Lyman? Discover which pathway is right for you — coaching, faith & identity, or compliance." />
+      <meta property="og:url" content="https://www.coachlyman.com/start-here" />
+      <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+      <meta property="og:type" content="website" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content="Start Here | Coach Lyman Montgomery" />
+      <meta name="twitter:description" content="Find the right leadership pathway — coaching, faith & identity, or compliance." />
+      <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
     </Helmet>
 
     <Header />

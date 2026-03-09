@@ -9,6 +9,10 @@ const PrivacyPolicy = () => {
         <title>Privacy Policy | CoachLyman.com</title>
         <meta name="description" content="Privacy Policy for CoachLyman.com — how we collect, use, and protect your personal information." />
         <link rel="canonical" href="https://www.coachlyman.com/privacy-policy" />
+        <meta property="og:title" content="Privacy Policy | CoachLyman.com" />
+        <meta property="og:description" content="How CoachLyman.com collects, uses, and protects your personal information." />
+        <meta property="og:url" content="https://www.coachlyman.com/privacy-policy" />
+        <meta property="og:type" content="website" />
       </Helmet>
       <Header />
       <main id="main-content" role="main" className="pt-24 pb-20">

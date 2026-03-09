@@ -181,6 +181,15 @@ const Results = () => (
       <title>Results & Case Studies | Coach Lyman Leadership Network</title>
       <meta name="description" content="See real results from 50,000+ leaders who invested in Focused Driven Coaching, Sacred Greeks, and FocusOS Compliance. Before/after case studies, metrics, and ROI." />
       <link rel="canonical" href="https://www.coachlyman.com/results" />
+      <meta property="og:title" content="Results & Case Studies | Coach Lyman" />
+      <meta property="og:description" content="Real before/after case studies from 50,000+ leaders. See the measurable impact of coaching, compliance, and faith alignment." />
+      <meta property="og:url" content="https://www.coachlyman.com/results" />
+      <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+      <meta property="og:type" content="website" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content="Results & Case Studies | Coach Lyman" />
+      <meta name="twitter:description" content="50,000+ leaders transformed. See real case studies with before/after metrics." />
+      <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Service",

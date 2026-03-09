@@ -66,6 +66,16 @@ const Membership = () => {
       <Helmet>
         <title>Membership Plans | Coach Lyman Leadership Network</title>
         <meta name="description" content="Choose your membership tier — Free access to community and foundational courses, or Premium for the full Coach Lyman leadership experience." />
+        <link rel="canonical" href="https://www.coachlyman.com/membership" />
+        <meta property="og:title" content="Membership Plans | Coach Lyman Leadership Network" />
+        <meta property="og:description" content="Free or Premium — choose the membership tier that fits your leadership journey with Coach Lyman." />
+        <meta property="og:url" content="https://www.coachlyman.com/membership" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Membership Plans | Coach Lyman" />
+        <meta name="twitter:description" content="Join the leadership network. Start free or go Premium for the full experience." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       </Helmet>
       <Header />
       <Breadcrumbs items={[{ label: "Membership" }]} />

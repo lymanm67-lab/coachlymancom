@@ -96,6 +96,16 @@ const NetworkCommunities = () => {
       <Helmet>
         <title>Communities | Coach Lyman Leadership Network</title>
         <meta name="description" content="Join leadership communities in the Coach Lyman Leadership Network." />
+        <link rel="canonical" href="https://www.coachlyman.com/network/communities" />
+        <meta property="og:title" content="Communities | Coach Lyman Leadership Network" />
+        <meta property="og:description" content="Join pathway-matched leadership communities with Coach Lyman Montgomery." />
+        <meta property="og:url" content="https://www.coachlyman.com/network/communities" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Communities | Coach Lyman" />
+        <meta name="twitter:description" content="Join leadership communities matched to your pathway." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       </Helmet>
       <Header />
 

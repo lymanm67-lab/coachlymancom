@@ -22,6 +22,15 @@ const ClarityAppEmbed = () => {
         <title>Focused Driven Clarity App | Dr. Lyman Montgomery</title>
         <meta name="description" content="Access the Focused Driven Clarity App — the complete coaching platform for clarity, growth, and transformation by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/clarity-app" />
+        <meta property="og:title" content="Focused Driven Clarity App | Dr. Lyman Montgomery" />
+        <meta property="og:description" content="The complete coaching platform for clarity, growth, and transformation." />
+        <meta property="og:url" content="https://www.coachlyman.com/clarity-app" />
+        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Focused Driven Clarity App" />
+        <meta name="twitter:description" content="Coaching platform for clarity, growth, and transformation by Dr. Lyman Montgomery." />
+        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
       </Helmet>
 
       {/* Hero */}
