@@ -32,6 +32,7 @@ const navSections = [
       { to: "/focus-driven-coaching", label: "Focused Driven Coaching" },
       { to: "/focused-driven-compliance", label: "Focused Driven Compliance" },
       { href: "https://www.focusosapp.com", label: "FocusOS Coaching ↗" },
+      { href: "https://www.focusoshr.com", label: "FocusOS HR ↗" },
       { href: "https://www.sacredgreekslife.com", label: "Sacred Greeks Life ↗" },
       { href: "https://medium.com/@Lymanmontgomery", label: "Medium Articles ↗" },
     ],

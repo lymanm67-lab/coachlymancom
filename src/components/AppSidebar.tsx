@@ -9,7 +9,7 @@ import {
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
-  Workflow, PieChart, Wand2, AudioLines, Presentation,
+  Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -60,6 +60,7 @@ const communityNav = [
 /* ── APPS: Tools & utilities ── */
 const appsNav = [
   { title: "FocusOS", url: "/focusos-app", icon: Target, color: "text-cyan-400" },
+  { title: "FocusOS HR", url: "/focusos-hr", icon: ShieldCheck, color: "text-cyan-400" },
   { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: "text-cyan-400" },
   { title: "Clarity", url: "/clarity-app", icon: Wand2, color: "text-cyan-400" },
   { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: "text-cyan-400" },

@@ -53,6 +53,7 @@ const Press = lazy(() => import("./pages/Press"));
 const Books = lazy(() => import("./pages/Books"));
 const Training = lazy(() => import("./pages/Training"));
 const FocusOSEmbed = lazy(() => import("./pages/FocusOSEmbed"));
+const FocusOSHREmbed = lazy(() => import("./pages/FocusOSHREmbed"));
 const PrismBudgetEmbed = lazy(() => import("./pages/PrismBudgetEmbed"));
 const PriceSheet = lazy(() => import("./pages/PriceSheet"));
 const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
@@ -129,6 +130,7 @@ const AnimatedRoutes = () => {
           <Route path="/books" element={<PageTransition><Books /></PageTransition>} />
           <Route path="/training" element={<PageTransition><Training /></PageTransition>} />
           <Route path="/focusos-app" element={<PageTransition><FocusOSEmbed /></PageTransition>} />
+          <Route path="/focusos-hr" element={<PageTransition><FocusOSHREmbed /></PageTransition>} />
           <Route path="/prism-budget" element={<PageTransition><PrismBudgetEmbed /></PageTransition>} />
           <Route path="/price-sheet" element={<PageTransition><PriceSheet /></PageTransition>} />
           <Route path="/clarity-app" element={<PageTransition><ClarityAppEmbed /></PageTransition>} />
