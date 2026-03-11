@@ -130,6 +130,7 @@ const AnimatedRoutes = () => {
           <Route path="/books" element={<PageTransition><Books /></PageTransition>} />
           <Route path="/training" element={<PageTransition><Training /></PageTransition>} />
           <Route path="/focusos-app" element={<PageTransition><FocusOSEmbed /></PageTransition>} />
+          <Route path="/focusos-hr" element={<PageTransition><FocusOSHREmbed /></PageTransition>} />
           <Route path="/prism-budget" element={<PageTransition><PrismBudgetEmbed /></PageTransition>} />
           <Route path="/price-sheet" element={<PageTransition><PriceSheet /></PageTransition>} />
           <Route path="/clarity-app" element={<PageTransition><ClarityAppEmbed /></PageTransition>} />
