@@ -53,6 +53,7 @@ const Press = lazy(() => import("./pages/Press"));
 const Books = lazy(() => import("./pages/Books"));
 const Training = lazy(() => import("./pages/Training"));
 const FocusOSEmbed = lazy(() => import("./pages/FocusOSEmbed"));
+const FocusOSHREmbed = lazy(() => import("./pages/FocusOSHREmbed"));
 const PrismBudgetEmbed = lazy(() => import("./pages/PrismBudgetEmbed"));
 const PriceSheet = lazy(() => import("./pages/PriceSheet"));
 const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
