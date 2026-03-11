@@ -1,0 +1,18 @@
+{
+  "name": "Coach Lyman Montgomery",
+  "short_name": "CoachLyman",
+  "description": "Leadership Coaching, Compliance Consulting & Faith-Centered Growth Systems",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
