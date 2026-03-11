@@ -9,7 +9,7 @@ import {
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
-  Workflow, PieChart, Wand2, AudioLines, Presentation,
+  Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
