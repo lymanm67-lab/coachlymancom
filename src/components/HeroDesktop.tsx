@@ -28,7 +28,7 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
     offset: ["start start", "end start"],
   });
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 150]);
-  const overlayOpacity = useTransform(scrollYProgress, [0, 0.5], [0.9, 0.98]);
+  const overlayOpacity = useTransform(scrollYProgress, [0, 0.5], [0.95, 0.98]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -74,7 +74,7 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
       </motion.div>
 
       <motion.div
-        className="absolute inset-0 bg-gradient-to-b from-foreground/95 via-foreground/85 to-foreground/90"
+        className="absolute inset-0 bg-gradient-to-b from-[hsl(225,30%,8%)] via-[hsl(225,30%,12%)] to-[hsl(225,30%,10%)]"
         style={{ opacity: overlayOpacity }}
       />
 
