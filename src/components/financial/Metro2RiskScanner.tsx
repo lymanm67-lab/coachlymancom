@@ -129,6 +129,7 @@ const severityConfig: Record<Severity, { color: string; bgColor: string; icon: t
 const toBureauLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 
 const Metro2RiskScanner = () => {
+  const [scanOpen, setScanOpen] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Severity | "all">("all");
   const [issues, setIssues] = useState<Metro2Issue[]>([]);
