@@ -336,6 +336,29 @@ const modules = [
   { id: "compliance-ai", title: "AI Compliance Officer", desc: "Predict DODD audit risk before a review happens", icon: ShieldCheck, color: "text-emerald-500", ready: true },
 ];
 
+/* ── Time-ago helper ── */
+const timeAgo = (dateStr: string | null) => {
+  if (!dateStr) return null;
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "yesterday";
+  return `${days}d ago`;
+};
+
+/* ── KPI snapshot type ── */
+interface KpiSnapshot {
+  payroll_runway_days: number | null;
+  funding_readiness_score: number | null;
+  survival_index_score: number | null;
+  snapshot_date: string;
+  created_at: string;
+}
+
 const FinancialCommandCenter = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(() => {
@@ -343,6 +366,9 @@ const FinancialCommandCenter = () => {
   });
   const [user, setUser] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [kpi, setKpi] = useState<KpiSnapshot | null>(null);
+  const [openDisputes, setOpenDisputes] = useState<number>(0);
+  const [lastSnapshotTime, setLastSnapshotTime] = useState<string | null>(null);
 
   // Auth listener
   useEffect(() => {
@@ -356,6 +382,32 @@ const FinancialCommandCenter = () => {
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  // Fetch KPI data
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const [snapRes, disputeRes] = await Promise.all([
+        supabase
+          .from("financial_snapshots")
+          .select("payroll_runway_days, funding_readiness_score, survival_index_score, snapshot_date, created_at")
+          .eq("user_id", user.id)
+          .order("snapshot_date", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("credit_disputes")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .in("status", ["draft", "submitted", "under_review"]),
+      ]);
+      if (snapRes.data) {
+        setKpi(snapRes.data as KpiSnapshot);
+        setLastSnapshotTime(snapRes.data.created_at);
+      }
+      if (disputeRes.count !== null) setOpenDisputes(disputeRes.count);
+    })();
+  }, [user]);
 
   const [celebrated, setCelebrated] = useState(() => completedSteps.size >= GETTING_STARTED_STEPS.length);
 
@@ -383,6 +435,48 @@ const FinancialCommandCenter = () => {
   }, [completedSteps, celebrated]);
 
   const progressPercent = (completedSteps.size / GETTING_STARTED_STEPS.length) * 100;
+
+  // PDF Export
+  const handleExportPDF = useCallback(() => {
+    const runway = kpi?.payroll_runway_days ?? "—";
+    const funding = kpi?.funding_readiness_score ?? "—";
+    const survival = kpi?.survival_index_score ?? "—";
+    const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>FocusOS Capital Report</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:700px;margin:40px auto;color:#1a1a2e;padding:0 24px}
+  h1{font-size:22px;border-bottom:3px solid #c8a97e;padding-bottom:8px;margin-bottom:4px}
+  .date{color:#666;font-size:13px;margin-bottom:32px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+  .kpi{background:#f8f6f3;border-radius:12px;padding:20px;text-align:center}
+  .kpi .value{font-size:36px;font-weight:800;color:#c8a97e}
+  .kpi .label{font-size:12px;color:#666;margin-top:4px}
+  .section{margin-top:28px}
+  .section h2{font-size:16px;margin-bottom:8px;color:#333}
+  .note{background:#fffbe6;border:1px solid #f0d060;border-radius:8px;padding:12px 16px;font-size:12px;color:#7a6520;margin-top:32px}
+</style></head><body>
+<h1>FocusOS Capital — Financial Health Report</h1>
+<div class="date">Generated ${date}</div>
+<div class="grid">
+  <div class="kpi"><div class="value">${runway}</div><div class="label">Payroll Runway (days)</div></div>
+  <div class="kpi"><div class="value">${funding}</div><div class="label">Funding Readiness</div></div>
+  <div class="kpi"><div class="value">${survival}</div><div class="label">Survival Index</div></div>
+  <div class="kpi"><div class="value">${openDisputes}</div><div class="label">Open Disputes</div></div>
+</div>
+<div class="section"><h2>Summary</h2><p style="font-size:14px;color:#444;line-height:1.6">
+This report summarizes your latest financial health metrics from FocusOS Capital. Use these scores to track progress, prepare for funding conversations, and identify areas requiring attention. Save snapshots regularly to build trend data in the Analytics module.
+</p></div>
+<div class="note"><strong>Compliance Notice:</strong> This report is for educational and planning purposes only. It does not constitute credit repair services or guarantee removal of credit report items.</div>
+</body></html>`;
+
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.write(html);
+      win.document.close();
+      setTimeout(() => win.print(), 400);
+    }
+  }, [kpi, openDisputes]);
 
   return (
     <>
