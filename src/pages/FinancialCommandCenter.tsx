@@ -338,7 +338,9 @@ const modules = [
 
 const FinancialCommandCenter = () => {
   const [activeTab, setActiveTab] = useState("overview");
-  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(() => {
+    try { const s = JSON.parse(localStorage.getItem("focusos_getting_started") || "[]"); return new Set(s); } catch { return new Set(); }
+  });
   const [user, setUser] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
