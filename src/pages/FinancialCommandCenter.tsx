@@ -325,7 +325,59 @@ const FinancialCommandCenter = () => {
                 </CardContent>
               </Card>
             </TabsContent>
-          </Tabs>
+
+            {/* Metro2 Risk Scanner */}
+            <TabsContent value="metro2" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Shield className="h-5 w-5 text-rose-400" />
+                    Metro2 Risk Scanner
+                  </CardTitle>
+                  <CardDescription>AI-powered analysis of credit report data against Metro2 reporting standards</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Metro2RiskScanner />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Dispute Manager */}
+            <TabsContent value="disputes" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-violet-400" />
+                    Dispute Manager
+                  </CardTitle>
+                  <CardDescription>Prepare and track structured disputes compatible with the credit bureau investigation process</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <DisputeManager />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Medicaid Pipeline */}
+            <TabsContent value="medicaid" className="mt-6">
+              <MedicaidPipeline />
+            </TabsContent>
+
+            {/* Business Credit Builder */}
+            <TabsContent value="business-credit" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Landmark className="h-5 w-5 text-teal-400" />
+                    Business Credit Builder
+                  </CardTitle>
+                  <CardDescription>Step-by-step roadmap to establish and strengthen your business credit profile</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BusinessCreditBuilder />
+                </CardContent>
+              </Card>
+            </TabsContent>
         </div>
 
         {/* Compliance Notice */}
