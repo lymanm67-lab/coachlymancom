@@ -166,6 +166,7 @@ const allTabs = [
   { id: "vault", title: "Document Vault", icon: Lock, color: "text-slate-400" },
   { id: "ai-coach", title: "AI Financial Coach", icon: Brain, color: "text-primary" },
   { id: "compliance-ai", title: "AI Compliance", icon: ShieldCheck, color: "text-emerald-500" },
+  { id: "tts-guide", title: "TTS Walkthrough", icon: Volume2, color: "text-orange-400" },
 ];
 
 /* ── Module Cards for Dashboard Overview ── */
