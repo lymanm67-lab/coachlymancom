@@ -228,24 +228,26 @@ serve(async (req) => {
     if (!file) throw new Error("No file provided");
     if (!["equifax", "experian", "transunion"].includes(bureau)) throw new Error("Invalid bureau");
 
-    const fileBytes = new Uint8Array(await file.arrayBuffer());
-
-    // Upload to storage
-    const filePath = `${user.id}/${bureau}/${Date.now()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage
-      .from("financial-docs")
-      .upload(filePath, fileBytes, { upsert: true, contentType: file.type || "application/octet-stream" });
-    if (uploadError) throw new Error(`Upload failed: ${uploadError.message}`);
-
-    const { data: urlData } = supabase.storage.from("financial-docs").getPublicUrl(filePath);
-
     const isPDF = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
     const isCSV = file.name.toLowerCase().endsWith(".csv") || file.type.includes("csv");
     const isJSON = file.name.toLowerCase().endsWith(".json") || file.type.includes("json");
 
+    if (!isPDF && !isCSV && !isJSON) {
+      throw new Error("Unsupported file format. Please upload PDF, CSV, or JSON.");
+    }
+
+    // Upload to storage without materializing large in-memory buffers
+    const filePath = `${user.id}/${bureau}/${Date.now()}-${file.name}`;
+    const { error: uploadError } = await supabase.storage
+      .from("financial-docs")
+      .upload(filePath, file, { upsert: true, contentType: file.type || "application/octet-stream" });
+    if (uploadError) throw new Error(`Upload failed: ${uploadError.message}`);
+
+    const { data: urlData } = supabase.storage.from("financial-docs").getPublicUrl(filePath);
+
     // For CSV/JSON, parse synchronously (fast)
     if (isCSV || isJSON) {
-      const text = new TextDecoder().decode(fileBytes);
+      const text = await file.text();
       let result;
       if (isCSV) {
         result = parseCSVContent(text);
@@ -293,7 +295,7 @@ serve(async (req) => {
 
     // Fire background AI parsing (non-blocking)
     // @ts-ignore - EdgeRuntime.waitUntil is available in Supabase Edge Functions
-    EdgeRuntime.waitUntil(backgroundParsePDF(report.id, fileBytes, bureau));
+    EdgeRuntime.waitUntil(backgroundParsePDF(report.id, filePath, bureau, { fileName: file.name, fileSize: file.size }));
 
     return new Response(JSON.stringify({
       report,
