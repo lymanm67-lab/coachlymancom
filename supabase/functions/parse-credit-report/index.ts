@@ -103,7 +103,7 @@ Return ONLY valid JSON with this exact structure (no markdown, no code fences):
 Extract EVERY account listed. Include credit cards, loans, mortgages, collections, and any other tradelines. Be thorough.`;
 
   try {
-    const response = await fetch("https://api.lovable.dev/v1/chat/completions", {
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
