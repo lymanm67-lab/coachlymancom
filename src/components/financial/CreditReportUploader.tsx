@@ -255,6 +255,10 @@ const CreditReportUploader = () => {
                         <Badge variant="outline" className="text-xs mt-1">
                           {report.status === "parsed" ? (
                             <><CheckCircle className="h-3 w-3 mr-1 text-emerald-500" /> Parsed</>
+                          ) : report.status === "processing" ? (
+                            <><Loader2 className="h-3 w-3 mr-1 animate-spin" /> Processing</>
+                          ) : report.status === "error" ? (
+                            <><AlertTriangle className="h-3 w-3 mr-1 text-destructive" /> Error</>
                           ) : (
                             <><FileText className="h-3 w-3 mr-1" /> Uploaded</>
                           )}
