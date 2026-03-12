@@ -1,0 +1,335 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { ArrowLeft, Plus, Trash2, GripVertical, Save } from "lucide-react";
+import { toast } from "sonner";
+
+interface Props {
+  proposalId: string | null;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+const TEMPLATES: Record<string, { sections: { section_type: string; title: string; content: string }[] }> = {
+  coaching: {
+    sections: [
+      { section_type: "text", title: "About Dr. Lyman Montgomery", content: "With 30+ years of experience, Dr. Lyman Montgomery is a certified executive coach, author, and speaker who helps leaders unlock clarity, build systems, and achieve breakthrough results." },
+      { section_type: "text", title: "Scope of Work", content: "Outline the coaching engagement deliverables here..." },
+      { section_type: "text", title: "Timeline & Milestones", content: "Week 1-2: Discovery & Assessment\nWeek 3-8: Coaching Sessions\nWeek 9-12: Implementation & Review" },
+      { section_type: "text", title: "Terms & Conditions", content: "Payment is due within 14 days of acceptance. Cancellation requires 48-hour notice for rescheduling." },
+    ],
+  },
+  compliance: {
+    sections: [
+      { section_type: "text", title: "About Focused Driven Compliance", content: "We specialize in HR compliance, DODD audits, and policy development for organizations that serve vulnerable populations." },
+      { section_type: "text", title: "Compliance Audit Scope", content: "Detail the compliance review areas here..." },
+      { section_type: "text", title: "Deliverables", content: "1. Compliance gap analysis report\n2. Policy manual updates\n3. Staff training sessions\n4. Follow-up audit" },
+      { section_type: "text", title: "Terms & Conditions", content: "50% deposit required upon acceptance. Balance due upon project completion." },
+    ],
+  },
+  speaking: {
+    sections: [
+      { section_type: "text", title: "Speaker Bio", content: "Dr. Lyman Montgomery is a dynamic keynote speaker with 30+ years of experience engaging audiences on leadership, faith, and professional development." },
+      { section_type: "text", title: "Presentation Details", content: "Topic, duration, and format details here..." },
+      { section_type: "text", title: "Travel & Logistics", content: "Travel, accommodation, and AV requirements..." },
+      { section_type: "text", title: "Terms & Conditions", content: "Non-refundable deposit of 50% secures the date. Balance due 7 days prior to event." },
+    ],
+  },
+};
+
+interface Section { id?: string; section_type: string; title: string; content: string; sort_order: number }
+interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number }
+
+const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
+  const [title, setTitle] = useState("");
+  const [summary, setSummary] = useState("");
+  const [templateType, setTemplateType] = useState("coaching");
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [validUntil, setValidUntil] = useState("");
+  const [sections, setSections] = useState<Section[]>([]);
+  const [lineItems, setLineItems] = useState<LineItem[]>([
+    { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: 0 },
+  ]);
+
+  const { data: clients } = useQuery({
+    queryKey: ["clients-list"],
+    queryFn: async () => {
+      const { data } = await supabase.from("clients").select("id, name, company").order("name");
+      return data || [];
+    },
+  });
+
+  // Load existing proposal
+  useEffect(() => {
+    if (!proposalId) return;
+    const load = async () => {
+      const [{ data: proposal }, { data: secs }, { data: items }] = await Promise.all([
+        supabase.from("proposals").select("*").eq("id", proposalId).single(),
+        supabase.from("proposal_sections").select("*").eq("proposal_id", proposalId).order("sort_order"),
+        supabase.from("proposal_line_items").select("*").eq("proposal_id", proposalId).order("sort_order"),
+      ]);
+      if (proposal) {
+        setTitle(proposal.title);
+        setSummary(proposal.summary || "");
+        setTemplateType(proposal.template_type);
+        setClientId(proposal.client_id);
+        setValidUntil(proposal.valid_until || "");
+      }
+      if (secs?.length) setSections(secs.map((s: any) => ({ ...s })));
+      if (items?.length) setLineItems(items.map((i: any) => ({ ...i })));
+    };
+    load();
+  }, [proposalId]);
+
+  const applyTemplate = (type: string) => {
+    setTemplateType(type);
+    const t = TEMPLATES[type];
+    if (t) {
+      setSections(t.sections.map((s, i) => ({ ...s, sort_order: i })));
+    }
+  };
+
+  const total = lineItems.reduce((sum, item) => {
+    const subtotal = item.quantity * item.unit_price_cents;
+    return sum + subtotal * (1 - item.discount_pct / 100);
+  }, 0);
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not authenticated");
+
+      let pId = proposalId;
+
+      if (pId) {
+        const { error } = await supabase.from("proposals").update({
+          title, summary: summary || null, template_type: templateType,
+          client_id: clientId, valid_until: validUntil || null,
+        }).eq("id", pId);
+        if (error) throw error;
+
+        // Delete and re-insert sections & items
+        await supabase.from("proposal_sections").delete().eq("proposal_id", pId);
+        await supabase.from("proposal_line_items").delete().eq("proposal_id", pId);
+      } else {
+        const { data, error } = await supabase.from("proposals").insert({
+          title, summary: summary || null, template_type: templateType,
+          client_id: clientId, valid_until: validUntil || null,
+          created_by: session.user.id,
+        }).select("id").single();
+        if (error) throw error;
+        pId = data.id;
+      }
+
+      if (sections.length) {
+        const { error } = await supabase.from("proposal_sections").insert(
+          sections.map((s, i) => ({
+            proposal_id: pId!,
+            section_type: s.section_type,
+            title: s.title,
+            content: s.content,
+            sort_order: i,
+          }))
+        );
+        if (error) throw error;
+      }
+
+      const validItems = lineItems.filter(i => i.description.trim());
+      if (validItems.length) {
+        const { error } = await supabase.from("proposal_line_items").insert(
+          validItems.map((item, i) => ({
+            proposal_id: pId!,
+            description: item.description,
+            quantity: item.quantity,
+            unit_price_cents: item.unit_price_cents,
+            discount_pct: item.discount_pct,
+            sort_order: i,
+          }))
+        );
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success("Proposal saved!");
+      onSaved();
+    },
+    onError: (err: any) => toast.error(err.message),
+  });
+
+  return (
+    <div className="container max-w-4xl mx-auto px-4 py-8">
+      <div className="flex items-center gap-3 mb-6">
+        <Button variant="ghost" size="icon" onClick={onClose}>
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <h1 className="text-xl font-display font-bold">
+          {proposalId ? "Edit Proposal" : "New Proposal"}
+        </h1>
+        <div className="ml-auto">
+          <Button onClick={() => saveMutation.mutate()} disabled={!title.trim() || saveMutation.isPending} className="btn-premium gap-2">
+            <Save className="w-4 h-4" />
+            {saveMutation.isPending ? "Saving..." : "Save Proposal"}
+          </Button>
+        </div>
+      </div>
+
+      {/* Meta */}
+      <Card className="mb-6">
+        <CardHeader><CardTitle className="text-base">Proposal Details</CardTitle></CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Label>Title</Label>
+            <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Executive Coaching Engagement" />
+          </div>
+          <div>
+            <Label>Template</Label>
+            <Select value={templateType} onValueChange={v => { if (!proposalId) applyTemplate(v); else setTemplateType(v); }}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="coaching">Coaching</SelectItem>
+                <SelectItem value="compliance">Compliance</SelectItem>
+                <SelectItem value="speaking">Speaking</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Client</Label>
+            <Select value={clientId || ""} onValueChange={v => setClientId(v || null)}>
+              <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
+              <SelectContent>
+                {clients?.map((c: any) => (
+                  <SelectItem key={c.id} value={c.id}>{c.name}{c.company ? ` (${c.company})` : ""}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Valid Until</Label>
+            <Input type="date" value={validUntil} onChange={e => setValidUntil(e.target.value)} />
+          </div>
+          <div className="sm:col-span-2">
+            <Label>Summary</Label>
+            <Textarea value={summary} onChange={e => setSummary(e.target.value)} placeholder="Brief proposal overview..." rows={2} />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Sections */}
+      <Card className="mb-6">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base">Content Sections</CardTitle>
+          <Button variant="outline" size="sm" onClick={() => setSections([...sections, { section_type: "text", title: "", content: "", sort_order: sections.length }])}>
+            <Plus className="w-3.5 h-3.5 mr-1" /> Add Section
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {!sections.length && (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Select a template above to auto-fill sections, or add manually.
+            </p>
+          )}
+          {sections.map((sec, idx) => (
+            <div key={idx} className="border border-border rounded-lg p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <GripVertical className="w-4 h-4 text-muted-foreground/40" />
+                <span className="text-xs font-semibold text-muted-foreground">§{idx + 1}</span>
+                <Input
+                  value={sec.title}
+                  onChange={e => { const n = [...sections]; n[idx].title = e.target.value; setSections(n); }}
+                  placeholder="Section title"
+                  className="flex-1 h-8 text-sm font-semibold"
+                />
+                <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-destructive"
+                  onClick={() => setSections(sections.filter((_, i) => i !== idx))}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+              <Textarea
+                value={sec.content}
+                onChange={e => { const n = [...sections]; n[idx].content = e.target.value; setSections(n); }}
+                placeholder="Section content..."
+                rows={4}
+                className="text-sm"
+              />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Pricing Table */}
+      <Card className="mb-6">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base">Pricing</CardTitle>
+          <Button variant="outline" size="sm" onClick={() => setLineItems([...lineItems, { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: lineItems.length }])}>
+            <Plus className="w-3.5 h-3.5 mr-1" /> Add Item
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-muted-foreground text-left">
+                  <th className="pb-2 font-medium">Description</th>
+                  <th className="pb-2 font-medium w-20 text-right">Qty</th>
+                  <th className="pb-2 font-medium w-28 text-right">Unit Price</th>
+                  <th className="pb-2 font-medium w-20 text-right">Disc %</th>
+                  <th className="pb-2 font-medium w-28 text-right">Subtotal</th>
+                  <th className="pb-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {lineItems.map((item, idx) => {
+                  const sub = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
+                  return (
+                    <tr key={idx} className="border-b border-border/50">
+                      <td className="py-2 pr-2">
+                        <Input value={item.description} onChange={e => { const n = [...lineItems]; n[idx].description = e.target.value; setLineItems(n); }}
+                          placeholder="Service or deliverable" className="h-8 text-sm" />
+                      </td>
+                      <td className="py-2 pr-2">
+                        <Input type="number" min={1} value={item.quantity} onChange={e => { const n = [...lineItems]; n[idx].quantity = Number(e.target.value); setLineItems(n); }}
+                          className="h-8 text-sm text-right" />
+                      </td>
+                      <td className="py-2 pr-2">
+                        <Input type="number" min={0} step={100} value={item.unit_price_cents} onChange={e => { const n = [...lineItems]; n[idx].unit_price_cents = Number(e.target.value); setLineItems(n); }}
+                          className="h-8 text-sm text-right" />
+                      </td>
+                      <td className="py-2 pr-2">
+                        <Input type="number" min={0} max={100} value={item.discount_pct} onChange={e => { const n = [...lineItems]; n[idx].discount_pct = Number(e.target.value); setLineItems(n); }}
+                          className="h-8 text-sm text-right" />
+                      </td>
+                      <td className="py-2 text-right font-medium">${(sub / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+                      <td className="py-2">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 hover:text-destructive"
+                          onClick={() => setLineItems(lineItems.filter((_, i) => i !== idx))}>
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={4} className="pt-3 text-right font-semibold">Total</td>
+                  <td className="pt-3 text-right font-bold text-accent text-base">
+                    ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default ProposalComposer;
