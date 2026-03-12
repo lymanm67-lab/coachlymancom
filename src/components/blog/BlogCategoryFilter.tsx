@@ -3,13 +3,13 @@ import { Search, Rss, LayoutGrid, Target, Shield, TrendingUp, Crown, Heart, Land
 import { cn } from "@/lib/utils";
 
 const categories = [
-  { label: "All", icon: LayoutGrid },
-  { label: "Focus & Productivity", icon: Target },
-  { label: "Sacred Greeks", icon: Landmark },
-  { label: "Compliance", icon: Shield },
-  { label: "Personal Growth", icon: TrendingUp },
-  { label: "Leadership", icon: Crown },
-  { label: "Faith & Identity", icon: Heart },
+  { label: "All", icon: LayoutGrid, color: "bg-blue-500", iconColor: "text-blue-500" },
+  { label: "Focus & Productivity", icon: Target, color: "bg-orange-500", iconColor: "text-orange-500" },
+  { label: "Sacred Greeks", icon: Landmark, color: "bg-purple-500", iconColor: "text-purple-500" },
+  { label: "Compliance", icon: Shield, color: "bg-emerald-500", iconColor: "text-emerald-500" },
+  { label: "Personal Growth", icon: TrendingUp, color: "bg-green-500", iconColor: "text-green-500" },
+  { label: "Leadership", icon: Crown, color: "bg-amber-500", iconColor: "text-amber-500" },
+  { label: "Faith & Identity", icon: Heart, color: "bg-rose-500", iconColor: "text-rose-500" },
 ];
 
 interface BlogCategoryFilterProps {
