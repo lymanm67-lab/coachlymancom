@@ -83,6 +83,25 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
   const [consumerName, setConsumerName] = useState("");
   const [consumerAddress, setConsumerAddress] = useState("");
 
+  // Load saved sender info from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("dispute_sender_info");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.name) setConsumerName(parsed.name);
+        if (parsed.address) setConsumerAddress(parsed.address);
+      }
+    } catch {}
+  }, []);
+
+  const handleSaveSenderInfo = () => {
+    const name = consumerName.trim().slice(0, 200);
+    const address = consumerAddress.trim().slice(0, 500);
+    localStorage.setItem("dispute_sender_info", JSON.stringify({ name, address }));
+    toast({ title: "Sender info saved", description: "Your name and address will auto-populate on future dispute letters." });
+  };
+
   const fetchDisputes = useCallback(async () => {
     const { data, error } = await supabase
       .from("credit_disputes")
