@@ -378,6 +378,7 @@ const FinancialCommandCenter = () => {
                 </CardContent>
               </Card>
             </TabsContent>
+          </Tabs>
         </div>
 
         {/* Compliance Notice */}
