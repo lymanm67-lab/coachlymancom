@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   CreditCard, Shield, FileText, TrendingUp, DollarSign,
-  Calculator, BarChart3, Activity, Brain, Lock, AlertTriangle,
-  Upload, ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
-  Compass, Wallet, ExternalLink,
+  Calculator, BarChart3, Activity, Brain, Lock,
+  ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
+  Compass, Wallet, LayoutDashboard, LineChart,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
