@@ -60,14 +60,14 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
 
 async function extractPdfTextFromBytes(
   bytes: Uint8Array,
-  maxPages = 20,
-  maxChars = 140000,
+  maxPages = 12,
+  maxChars = 120000,
 ): Promise<{ text: string; pagesParsed: number; totalPages: number }> {
-  const pdfjsLib = await import("https://esm.sh/pdfjs-dist@4.10.38/legacy/build/pdf.mjs");
-  const loadingTask = pdfjsLib.getDocument({
+  const { getDocument } = await import("https://esm.sh/pdfjs-serverless");
+
+  const loadingTask = getDocument({
     data: bytes,
     useSystemFonts: true,
-    isEvalSupported: false,
   });
 
   const pdf = await loadingTask.promise;
