@@ -807,16 +807,22 @@ const Training = () => {
             width={1920}
             height={1080}
           />
-          <div className="absolute inset-0 bg-[hsl(225,30%,10%)/0.94]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.97] to-[hsl(225,30%,10%)/0.88]" />
+          <div className="absolute inset-0 bg-dark-section/88" />
+          <div className="absolute inset-0 bg-gradient-to-r from-dark-section via-dark-section/95 to-dark-section/90" />
+          <div className="absolute inset-0 bg-gradient-to-t from-dark-section via-dark-section/85 to-dark-section/75" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
-          <motion.div variants={staggerContainer(0.1)} initial="hidden" animate="visible" className="max-w-3xl">
+          <motion.div
+            variants={staggerContainer(0.1)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-3xl rounded-2xl bg-dark-section/45 backdrop-blur-sm border border-dark-section-foreground/15 p-6 md:p-8 shadow-2xl"
+          >
             <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mb-6" />
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 leading-tight text-dark-section-foreground">
               Proven Training Tools
             </motion.h1>
-            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-dark-section-foreground/70 mb-8 max-w-2xl leading-relaxed">
+            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-dark-section-foreground/90 mb-8 max-w-2xl leading-relaxed">
               Faith-centered professional development, speaking, workshops, and business systems that address leadership, compliance, and culture — so your organization can grow with integrity.
             </motion.p>
             <motion.div variants={staggerContainer(0.08)} className="flex flex-wrap gap-4">
