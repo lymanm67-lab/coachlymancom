@@ -38,6 +38,9 @@ const roadmapSteps: StepDef[] = [
       "Set up accounting system (QuickBooks, Xero, or Wave)",
       "Open a business checking account",
     ],
+    links: [
+      { label: "Apply for EIN at IRS.gov", url: "https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online" },
+    ],
   },
   {
     id: "bank", title: "Business Banking", icon: Landmark,
