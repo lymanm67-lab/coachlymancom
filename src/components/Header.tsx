@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, FileDown, Sparkles, CreditCard, User } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,53 +19,35 @@ import logo from "@/assets/coachlyman-logo-new.png";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
-const navSections = [
-  {
-    label: "Discover",
-    links: [
-      { to: "/", label: "Home" },
-      { to: "/start-here", label: "Start Here" },
-      { to: "/blog", label: "Blog" },
-      { to: "/books", label: "Books" },
-      { to: "/podcast", label: "Podcast" },
-      { to: "/press", label: "Press & Media" },
-      { to: "/results", label: "Results & Case Studies" },
-      { to: "/faqs", label: "FAQs" },
-    ],
-  },
-  {
-    label: "Pathways",
-    links: [
-      { to: "/focus-driven-coaching", label: "Focused Driven Coaching" },
-      { to: "/coaching-for-coaches", label: "Coaching for Coaches" },
-      { to: "/sacred-greeks", label: "Sacred Greeks" },
-      { to: "/sacred-not-sinful", label: "Sacred Not Sinful" },
-      { to: "/focused-driven-compliance", label: "Compliance & HR" },
-      { to: "/training", label: "Training & Tools" },
-    ],
-  },
-  {
-    label: "Apps",
-    links: [
-      { to: "/focusos-app", label: "FocusOS" },
-      { to: "/focusos-hr", label: "FocusOS HR" },
-      { to: "/prism-budget", label: "Prism Budget" },
-      { to: "/financial-command-center", label: "FocusOS Capital" },
-      { to: "/clarity-app", label: "Clarity" },
-      { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
-    ],
-  },
-  {
-    label: "Quick Links",
-    links: [
-      { to: "/free-guide", label: "Free Guide" },
-      { to: "/roi-calculator", label: "ROI Calculator" },
-      { to: "/quizzes", label: "Quizzes" },
-      { to: "/price-sheet", label: "Price Sheet" },
-      { to: "/webinar", label: "Webinar" },
-      { to: "/pay", label: "Pay Now" },
-    ],
-  },
+/* ── Section 1: Explore (public) ── */
+const exploreLinks = [
+  { to: "/", label: "Home" },
+  { to: "/start-here", label: "Start Here" },
+  { to: "/focus-driven-coaching", label: "Coaching" },
+  { to: "/sacred-greeks", label: "Sacred Greeks" },
+  { to: "/focused-driven-compliance", label: "Compliance & HR" },
+  { to: "/training", label: "Training & Tools" },
+  { to: "/blog", label: "Blog" },
+  { to: "/books", label: "Books" },
+  { to: "/podcast", label: "Podcast" },
+  { to: "/press", label: "Press & Media" },
+];
+
+/* ── Section 2: Apps (auth-only) ── */
+const appsLinks = [
+  { to: "/focusos-app", label: "FocusOS" },
+  { to: "/focusos-hr", label: "FocusOS HR" },
+  { to: "/prism-budget", label: "Prism Budget" },
+  { to: "/financial-command-center", label: "FocusOS Capital" },
+  { to: "/clarity-app", label: "Clarity" },
+  { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
+];
+
+/* ── Quick-action icons (bottom row) ── */
+const quickActions = [
+  { to: "/free-guide", icon: FileDown, label: "Free Guide" },
+  { to: "/quizzes", icon: Sparkles, label: "Quizzes" },
+  { to: "/pay", icon: CreditCard, label: "Pay" },
 ];
 
 const socialLinks = [
@@ -155,50 +137,89 @@ const Header = () => {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-64 max-h-[80vh] overflow-y-auto"
+                className="w-60 max-h-[80vh] overflow-y-auto"
               >
-                {navSections.map((section, idx) => (
-                  <div key={section.label}>
-                    {idx > 0 && <DropdownMenuSeparator />}
+                {/* Explore */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Explore
+                </DropdownMenuLabel>
+                {exploreLinks.map((link) => {
+                  const active = isActive(link.to);
+                  return (
+                    <DropdownMenuItem key={link.to} asChild>
+                      <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
+                        {link.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
+
+                {/* Apps — auth only */}
+                {isLoggedIn && (
+                  <>
+                    <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                      {section.label}
+                      Apps
                     </DropdownMenuLabel>
-                    {section.links.map((link) => {
+                    {appsLinks.map((link) => {
                       const active = isActive(link.to);
                       return (
-                        <DropdownMenuItem key={link.label} asChild>
-                          <Link
-                            to={link.to}
-                            aria-current={active ? "page" : undefined}
-                            className={active ? "font-semibold text-accent" : ""}
-                          >
+                        <DropdownMenuItem key={link.to} asChild>
+                          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
                             {link.label}
                           </Link>
                         </DropdownMenuItem>
                       );
                     })}
-                  </div>
-                ))}
+                  </>
+                )}
 
                 <DropdownMenuSeparator />
 
-                {/* Auth CTA */}
-                {!isLoggedIn && (
-                  <div className="px-2 pb-1">
-                    <DropdownMenuItem asChild>
-                      <Link to="/login" className="font-semibold text-accent gap-2">
-                        <LogIn className="w-4 h-4" />
-                        Sign In / Join
-                      </Link>
-                    </DropdownMenuItem>
-                  </div>
+                {/* Account */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Account
+                </DropdownMenuLabel>
+                {!isLoggedIn ? (
+                  <DropdownMenuItem asChild>
+                    <Link to="/login" className="font-semibold text-accent gap-2">
+                      <LogIn className="w-4 h-4" />
+                      Sign In / Join
+                    </Link>
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem asChild>
+                    <Link to="/network/profile" className="gap-2">
+                      <User className="w-4 h-4" />
+                      My Profile
+                    </Link>
+                  </DropdownMenuItem>
                 )}
+
+                <DropdownMenuSeparator />
+
+                {/* Quick actions row */}
+                <div className="flex items-center justify-center gap-4 px-3 py-2">
+                  {quickActions.map((action) => (
+                    <Link
+                      key={action.to}
+                      to={action.to}
+                      className="flex flex-col items-center gap-0.5 text-muted-foreground hover:text-accent transition-colors"
+                      title={action.label}
+                    >
+                      <action.icon className="w-4 h-4" />
+                      <span className="text-[9px] font-medium">{action.label}</span>
+                    </Link>
+                  ))}
+                </div>
+
+                <DropdownMenuSeparator />
 
                 {/* CTA */}
                 <div className="p-2">
                   <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="block">
-                    <Button className="w-full btn-premium font-semibold h-10 text-sm">
-                      <Calendar className="w-4 h-4 mr-2" />
+                    <Button className="w-full btn-premium font-semibold h-9 text-xs">
+                      <Calendar className="w-3.5 h-3.5 mr-1.5" />
                       Book a Clarity Call
                     </Button>
                   </a>

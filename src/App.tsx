@@ -80,6 +80,8 @@ const AdminWebinarRegistrations = lazy(() => import("./pages/AdminWebinarRegistr
 const CoachingForCoaches = lazy(() => import("./pages/CoachingForCoaches"));
 const BroadcastAdmin = lazy(() => import("./pages/BroadcastAdmin"));
 const FinancialCommandCenter = lazy(() => import("./pages/FinancialCommandCenter"));
+const AdminProposals = lazy(() => import("./pages/AdminProposals"));
+const ProposalView = lazy(() => import("./pages/ProposalView"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -157,6 +159,8 @@ const AnimatedRoutes = () => {
           <Route path="/admin/webinar" element={<PageTransition><AdminWebinarRegistrations /></PageTransition>} />
           <Route path="/admin/broadcasts" element={<PageTransition><BroadcastAdmin /></PageTransition>} />
           <Route path="/financial-command-center" element={<PageTransition><FinancialCommandCenter /></PageTransition>} />
+          <Route path="/admin/proposals" element={<PageTransition><AdminProposals /></PageTransition>} />
+          <Route path="/proposal/:token" element={<PageTransition><ProposalView /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />

@@ -9,7 +9,7 @@ import {
   Sparkles, GraduationCap, Compass, Heart, BarChart3,
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
-  Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck,
+  Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck, FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -85,6 +85,7 @@ const resourcesNav = [
 const adminNav = [
   { title: "Admin Hub", url: "/admin", icon: Settings, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
+  { title: "Proposals", url: "/admin/proposals", icon: FileText, color: iconColors.admin },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
 ];
 
@@ -215,13 +216,18 @@ export function AppSidebar() {
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Apps */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-cyan-400/70 font-body font-semibold">Apps</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {/* Apps — auth-only */}
+        {isAuthenticated && (
+          <>
+            <SidebarSeparator className="opacity-30" />
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-cyan-400/70 font-body font-semibold">Apps</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
 
         <SidebarSeparator className="opacity-30" />
 
