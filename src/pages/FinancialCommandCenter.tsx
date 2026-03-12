@@ -495,6 +495,11 @@ const FinancialCommandCenter = () => {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* TTS Walkthrough */}
+            <TabsContent value="tts-guide" className="mt-6">
+              <CapitalTTSWalkthrough />
+            </TabsContent>
           </Tabs>
         </div>
 
