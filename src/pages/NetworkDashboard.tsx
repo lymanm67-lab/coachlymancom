@@ -115,11 +115,11 @@ const NetworkDashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Dashboard | Coach Lyman Leadership Network</title>
-        <meta name="description" content="Your Coach Lyman Leadership Network dashboard — connect, learn, and grow with a community of mission-driven leaders." />
+        <title>Community Hub | Coach Lyman Leadership Network</title>
+        <meta name="description" content="Your Community Hub — connect, learn, and grow with a community of mission-driven leaders." />
       </Helmet>
       <Header />
-      <Breadcrumbs items={[{ label: "Dashboard" }]} />
+      <Breadcrumbs items={[{ label: "Community Hub" }]} />
 
       <main className="pt-4 pb-16">
         {/* Welcome Banner */}
