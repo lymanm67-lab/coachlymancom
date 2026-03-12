@@ -145,6 +145,7 @@ const severityConfig: Record<Severity, { color: string; bgColor: string; icon: t
 const toBureauLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 
 const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
+  const [sectionOpen, setSectionOpen] = useState(true);
   const [scanOpen, setScanOpen] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Severity | "all">("all");
@@ -279,6 +280,24 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
   }
 
   return (
+    <Collapsible open={sectionOpen} onOpenChange={setSectionOpen}>
+      <CollapsibleTrigger asChild>
+        <button className="w-full flex items-center justify-between rounded-lg border bg-card p-4 hover:bg-accent/50 transition-colors mb-4">
+          <div className="flex items-center gap-2">
+            <Shield className="h-5 w-5 text-primary" />
+            <span className="font-semibold text-sm">Metro2 Risk Scanner</span>
+            {hasFindings && (
+              <Badge variant="secondary" className="text-xs">{issues.length} finding{issues.length !== 1 ? "s" : ""}</Badge>
+            )}
+          </div>
+          {sectionOpen ? (
+            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          )}
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
     <div className="space-y-6">
       <Metro2NarratedGuide
         issues={issues}
@@ -439,6 +458,8 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
         </CollapsibleContent>
       </Collapsible>
     </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 };
 
