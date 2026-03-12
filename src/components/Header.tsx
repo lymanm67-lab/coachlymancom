@@ -49,6 +49,8 @@ const quickActions = [
   { to: "/quizzes", icon: Sparkles, label: "Quizzes" },
   { to: "/pay", icon: CreditCard, label: "Pay" },
 ];
+
+const socialLinks = [
   { href: "https://www.linkedin.com/in/coachlyman", icon: Linkedin, label: "LinkedIn" },
   { href: "https://www.instagram.com/coachlyman", icon: Instagram, label: "Instagram" },
   { href: "https://x.com/Lymanmontgomery", label: "X", customIcon: true },
