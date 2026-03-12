@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Landmark, CheckCircle, Circle, Building2, CreditCard, Users, FileCheck, Shield, Loader2, Save } from "lucide-react";
+import { Landmark, CheckCircle, Circle, Building2, CreditCard, Users, FileCheck, Shield, Loader2, Save, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,12 +9,18 @@ import { toast } from "@/hooks/use-toast";
 
 const PREF_KEY = "credit_builder_checklist";
 
+interface StepLink {
+  label: string;
+  url: string;
+}
+
 interface StepDef {
   id: string;
   title: string;
   description: string;
   icon: typeof Landmark;
   items: string[];
+  links?: StepLink[];
 }
 
 const roadmapSteps: StepDef[] = [
