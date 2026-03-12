@@ -229,6 +229,34 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
     low: issues.filter((i) => i.severity === "low").length,
   };
 
+  const criticalHighCount = counts.critical + counts.high;
+
+  const issueToDisputeRequest = (issue: Metro2Issue): Metro2DisputeRequest => ({
+    accountName: issue.accountName,
+    accountNumber: issue.accountNumber,
+    bureau: scannedBureaus.length > 0 ? scannedBureaus[0] : "Experian",
+    issue: issue.issue,
+    reason: issue.recommendedAction,
+    metro2Principle: issue.metro2Principle,
+    recommendedAction: issue.recommendedAction,
+    severity: issue.severity,
+  });
+
+  const handleCreateSingleDispute = (issue: Metro2Issue) => {
+    if (onCreateDispute) {
+      onCreateDispute([issueToDisputeRequest(issue)]);
+      toast({ title: "Dispute created", description: `Draft dispute created for ${issue.accountName}. Switched to Disputes tab.` });
+    }
+  };
+
+  const handleBulkDispute = () => {
+    if (!onCreateDispute) return;
+    const criticalHigh = issues.filter((i) => i.severity === "critical" || i.severity === "high");
+    if (criticalHigh.length === 0) return;
+    onCreateDispute(criticalHigh.map(issueToDisputeRequest));
+    toast({ title: "Bulk disputes created", description: `${criticalHigh.length} draft dispute${criticalHigh.length !== 1 ? "s" : ""} created. Switched to Disputes tab.` });
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
