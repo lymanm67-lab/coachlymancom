@@ -10,7 +10,7 @@ import {
   Calculator, BarChart3, Activity, Brain, Lock,
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
   Compass, Wallet, LayoutDashboard, LineChart, Volume2,
-  CheckCircle2, Circle, Save, Loader2, Download, Clock,
+  CheckCircle2, Circle, Save, Loader2, Download, Clock, Link2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ import AICoach from "@/components/financial/AICoach";
 import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
 import CreditReportUploader from "@/components/financial/CreditReportUploader";
 import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
+import PlaidCreditConnect from "@/components/financial/PlaidCreditConnect";
 
 // Getting started steps configuration
 const GETTING_STARTED_STEPS = [
@@ -739,7 +740,7 @@ This report summarizes your latest financial health metrics from FocusOS Capital
               </Card>
             </TabsContent>
 
-            <TabsContent value="credit" className="mt-6">
+            <TabsContent value="credit" className="mt-6 space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -750,6 +751,19 @@ This report summarizes your latest financial health metrics from FocusOS Capital
                 </CardHeader>
                 <CardContent>
                   <CreditOverview />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Link2 className="h-5 w-5 text-primary" />
+                    Auto-Import via Plaid
+                  </CardTitle>
+                  <CardDescription>Connect your credit accounts to automatically pull balances, utilization, and payment data</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PlaidCreditConnect />
                 </CardContent>
               </Card>
             </TabsContent>
