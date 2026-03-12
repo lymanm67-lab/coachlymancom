@@ -173,11 +173,12 @@ ${extractedText}`;
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`,
       },
+      signal: AbortSignal.timeout(55000),
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
-        max_tokens: 12000,
+        max_tokens: 3500,
       }),
     });
 
