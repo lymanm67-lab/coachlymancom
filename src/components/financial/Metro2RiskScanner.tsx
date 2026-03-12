@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
+import Metro2NarratedGuide from "@/components/financial/Metro2NarratedGuide";
 
 type Severity = "critical" | "high" | "medium" | "low";
 
@@ -19,22 +20,29 @@ interface Metro2Issue {
   recommendedAction: string;
 }
 
+interface ParsedReportRow {
+  tradelines: any[] | null;
+  bureau: string;
+}
+
 // Analyze parsed tradelines for Metro2 violations
 function analyzeTradelinesForIssues(tradelines: any[]): Metro2Issue[] {
   const issues: Metro2Issue[] = [];
   let idCounter = 1;
 
   for (const tl of tradelines) {
-    const name = tl.creditor_name || tl.accountName || tl.account_name || "Unknown Account";
-    const acctNum = tl.account_number ? `****${String(tl.account_number).slice(-4)}` : "****";
-    const status = (tl.account_status || tl.status || "").toLowerCase();
+    const name = tl.creditor_name || tl.accountName || tl.account_name || tl.creditor || "Unknown Account";
+    const acctNum = tl.account_number
+      ? `****${String(tl.account_number).slice(-4)}`
+      : tl.accountNumber
+      ? String(tl.accountNumber)
+      : "****";
+    const status = (tl.account_status || tl.status || tl.paymentStatus || "").toLowerCase();
     const balance = Number(tl.balance || tl.current_balance || 0);
-    const creditLimit = Number(tl.credit_limit || tl.high_credit || 0);
-    const paymentStatus = (tl.payment_status || tl.pay_status || "").toLowerCase();
-    const dateOpened = tl.date_opened || tl.open_date;
+    const creditLimit = Number(tl.credit_limit || tl.high_credit || tl.creditLimit || 0);
+    const paymentStatus = (tl.payment_status || tl.pay_status || tl.paymentStatus || "").toLowerCase();
     const dateClosed = tl.date_closed || tl.close_date;
-    const dofd = tl.date_of_first_delinquency || tl.dofd;
-    const accountType = (tl.account_type || tl.type || "").toLowerCase();
+    const accountType = (tl.account_type || tl.type || tl.accountType || "").toLowerCase();
 
     // Check: Charge-off reported as open
     if (status.includes("charge") && !status.includes("closed")) {
@@ -44,7 +52,7 @@ function analyzeTradelinesForIssues(tradelines: any[]): Metro2Issue[] {
         accountNumber: acctNum,
         severity: "high",
         issue: "Charge-Off Reported as Open Account",
-        explanation: `Account shows a charge-off status while not marked as closed. These are conflicting statuses under Metro2 guidelines.`,
+        explanation: "Account shows a charge-off status while not marked as closed. These are conflicting statuses under Metro2 guidelines.",
         metro2Principle: "Metro2 Format §6.3 — Account Status must be consistent with Portfolio Type and Current Status indicators.",
         recommendedAction: "File dispute noting conflicting status codes and request correction to proper closed/charged-off status.",
       });
@@ -58,7 +66,7 @@ function analyzeTradelinesForIssues(tradelines: any[]): Metro2Issue[] {
         accountNumber: acctNum,
         severity: "high",
         issue: "Late Payments Reported After Account Closure",
-        explanation: `Account was closed but continues to show late payment indicators. Payments cannot be late on a closed account with no balance.`,
+        explanation: "Account was closed but continues to show late payment indicators. Payments cannot be late on a closed account with no balance.",
         metro2Principle: "Metro2 Format §6.12 — Payment Rating cannot reflect delinquency after Account Closure Date when balance is zero.",
         recommendedAction: "Dispute the post-closure late payment entries with supporting closure documentation.",
       });
@@ -79,7 +87,7 @@ function analyzeTradelinesForIssues(tradelines: any[]): Metro2Issue[] {
     }
 
     // Check: High utilization on revolving accounts
-    if (accountType.includes("revolv") && creditLimit > 0 && (balance / creditLimit) > 0.9) {
+    if (accountType.includes("revolv") && creditLimit > 0 && balance / creditLimit > 0.9) {
       issues.push({
         id: String(idCounter++),
         accountName: name,
@@ -107,20 +115,6 @@ function analyzeTradelinesForIssues(tradelines: any[]): Metro2Issue[] {
     }
   }
 
-  // If no issues found from analysis, note that
-  if (issues.length === 0) {
-    issues.push({
-      id: "0",
-      accountName: "All Accounts",
-      accountNumber: "",
-      severity: "low",
-      issue: "No Metro2 Violations Detected",
-      explanation: "Based on the parsed tradeline data, no obvious Metro2 reporting inconsistencies were found. This is a positive indicator.",
-      metro2Principle: "All accounts appear to be reported consistently with Metro2 standards.",
-      recommendedAction: "Continue monitoring reports quarterly for any future discrepancies.",
-    });
-  }
-
   return issues;
 }
 
@@ -131,66 +125,90 @@ const severityConfig: Record<Severity, { color: string; bgColor: string; icon: t
   low: { color: "text-blue-600", bgColor: "bg-blue-50 border-blue-200", icon: CheckCircle },
 };
 
+const toBureauLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+
 const Metro2RiskScanner = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Severity | "all">("all");
   const [issues, setIssues] = useState<Metro2Issue[]>([]);
   const [loading, setLoading] = useState(true);
   const [reportCount, setReportCount] = useState(0);
+  const [tradelineCount, setTradelineCount] = useState(0);
+  const [scannedBureaus, setScannedBureaus] = useState<string[]>([]);
 
   const runScan = useCallback(async () => {
     setLoading(true);
     try {
       const { data: reports, error } = await supabase
         .from("credit_reports")
-        .select("tradelines, bureau, score")
+        .select("tradelines, bureau, status, created_at")
+        .eq("status", "parsed")
         .order("created_at", { ascending: false })
-        .limit(3); // Latest from each bureau
+        .limit(12);
 
       if (error) throw error;
 
-      if (!reports || reports.length === 0) {
+      const latestByBureau = new Map<string, ParsedReportRow>();
+      for (const report of ((reports as ParsedReportRow[] | null) ?? [])) {
+        if (!latestByBureau.has(report.bureau)) {
+          latestByBureau.set(report.bureau, report);
+        }
+      }
+
+      const selectedReports = Array.from(latestByBureau.values()).slice(0, 3);
+
+      if (selectedReports.length === 0) {
         setIssues([]);
         setReportCount(0);
-        setLoading(false);
+        setTradelineCount(0);
+        setScannedBureaus([]);
         return;
       }
 
-      setReportCount(reports.length);
+      setReportCount(selectedReports.length);
+      setScannedBureaus(selectedReports.map((report) => report.bureau));
 
-      // Combine all tradelines from all reports
+      // Combine all tradelines from selected reports
       const allTradelines: any[] = [];
-      for (const report of reports) {
+      for (const report of selectedReports) {
         if (report.tradelines && Array.isArray(report.tradelines)) {
           allTradelines.push(...report.tradelines);
         }
       }
 
+      setTradelineCount(allTradelines.length);
+
       if (allTradelines.length === 0) {
         setIssues([]);
-        setLoading(false);
         return;
       }
 
       const detected = analyzeTradelinesForIssues(allTradelines);
       setIssues(detected);
+      setExpandedId(null);
     } catch (err) {
       console.error("Metro2 scan error:", err);
       setIssues([]);
+      setReportCount(0);
+      setTradelineCount(0);
+      setScannedBureaus([]);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => { runScan(); }, [runScan]);
+  useEffect(() => {
+    runScan();
+  }, [runScan]);
 
-  const filtered = filter === "all" ? issues : issues.filter(i => i.severity === filter);
+  const filtered = filter === "all" ? issues : issues.filter((issue) => issue.severity === filter);
+  const hasFindings = issues.length > 0;
 
   const counts = {
-    critical: issues.filter(i => i.severity === "critical").length,
-    high: issues.filter(i => i.severity === "high").length,
-    medium: issues.filter(i => i.severity === "medium").length,
-    low: issues.filter(i => i.severity === "low").length,
+    critical: issues.filter((i) => i.severity === "critical").length,
+    high: issues.filter((i) => i.severity === "high").length,
+    medium: issues.filter((i) => i.severity === "medium").length,
+    low: issues.filter((i) => i.severity === "low").length,
   };
 
   if (loading) {
@@ -206,22 +224,31 @@ const Metro2RiskScanner = () => {
     return (
       <div className="text-center py-16 space-y-3">
         <Shield className="h-10 w-10 mx-auto text-muted-foreground/40" />
-        <p className="text-sm font-medium">No credit reports uploaded yet</p>
-        <p className="text-xs text-muted-foreground">Upload a credit report in the Credit Overview tab first, then return here to run a Metro2 compliance scan.</p>
+        <p className="text-sm font-medium">No parsed credit reports available yet</p>
+        <p className="text-xs text-muted-foreground">
+          Upload a credit report in the Credit Overview tab first. Once parsing is complete, return here to run a Metro2 compliance scan.
+        </p>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      <Metro2NarratedGuide
+        issues={issues}
+        reportCount={reportCount}
+        tradelineCount={tradelineCount}
+        scannedBureaus={scannedBureaus}
+      />
+
       {/* Summary Stats */}
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-        {(["critical", "high", "medium", "low"] as Severity[]).map(sev => {
+        {(["critical", "high", "medium", "low"] as Severity[]).map((sev) => {
           const cfg = severityConfig[sev];
           return (
             <button
               key={sev}
-              onClick={() => setFilter(f => f === sev ? "all" : sev)}
+              onClick={() => setFilter((current) => (current === sev ? "all" : sev))}
               className={`rounded-lg border p-3 text-center transition-all ${filter === sev ? "ring-2 ring-primary" : ""} ${cfg.bgColor}`}
             >
               <p className={`text-2xl font-bold ${cfg.color}`}>{counts[sev]}</p>
@@ -233,16 +260,21 @@ const Metro2RiskScanner = () => {
 
       <Alert>
         <Shield className="h-4 w-4" />
-        <AlertDescription className="text-xs flex items-center justify-between">
+        <AlertDescription className="text-xs flex items-center justify-between gap-3">
           <span>
-            {issues.length} potential Metro2 reporting inconsistencies detected across {reportCount} report{reportCount !== 1 ? "s" : ""}.
+            {hasFindings
+              ? `${issues.length} potential Metro2 reporting inconsistencies detected across ${reportCount} parsed report${reportCount !== 1 ? "s" : ""} (${tradelineCount} tradelines).`
+              : `No obvious Metro2 reporting inconsistencies detected across ${reportCount} parsed report${reportCount !== 1 ? "s" : ""} (${tradelineCount} tradelines).`}
+            {scannedBureaus.length > 0 && (
+              <span className="text-muted-foreground"> {`Scanned: ${scannedBureaus.map(toBureauLabel).join(", ")}.`}</span>
+            )}
             {filter !== "all" && (
               <Button variant="link" size="sm" className="ml-2 h-auto p-0 text-xs" onClick={() => setFilter("all")}>
                 Show all
               </Button>
             )}
           </span>
-          <Button variant="ghost" size="sm" className="h-7" onClick={runScan}>
+          <Button variant="ghost" size="sm" className="h-7 shrink-0" onClick={runScan}>
             <RefreshCw className="h-3 w-3 mr-1" /> Re-scan
           </Button>
         </AlertDescription>
@@ -250,58 +282,76 @@ const Metro2RiskScanner = () => {
 
       {/* Issues List */}
       <div className="space-y-3">
-        {filtered.map(issue => {
-          const cfg = severityConfig[issue.severity];
-          const expanded = expandedId === issue.id;
-          const Icon = cfg.icon;
-          return (
-            <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""}`}>
-              <button
-                className="w-full text-left"
-                onClick={() => setExpandedId(expanded ? null : issue.id)}
-              >
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-3">
-                      <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
-                      <div>
-                        <CardTitle className="text-sm">{issue.issue}</CardTitle>
-                        <CardDescription className="text-xs mt-1">
-                          {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
-                        </CardDescription>
+        {filtered.length === 0 ? (
+          <Card className="border-border/60">
+            <CardContent className="py-6 text-center">
+              <CheckCircle className="h-5 w-5 text-primary mx-auto mb-2" />
+              <p className="text-sm font-medium">
+                {hasFindings
+                  ? `No ${filter} findings right now.`
+                  : "No Metro2 violations detected in the latest parsed reports."}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Re-scan after uploading a newer report to keep your compliance view current.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          filtered.map((issue) => {
+            const cfg = severityConfig[issue.severity];
+            const expanded = expandedId === issue.id;
+            const Icon = cfg.icon;
+
+            return (
+              <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""}`}>
+                <button className="w-full text-left" onClick={() => setExpandedId(expanded ? null : issue.id)}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-3">
+                        <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
+                        <div>
+                          <CardTitle className="text-sm">{issue.issue}</CardTitle>
+                          <CardDescription className="text-xs mt-1">
+                            {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
+                          </CardDescription>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
+                          {issue.severity}
+                        </Badge>
+                        {expanded ? (
+                          <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                        )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
-                        {issue.severity}
-                      </Badge>
-                      {expanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-                    </div>
-                  </div>
-                </CardHeader>
-              </button>
+                  </CardHeader>
+                </button>
 
-              {expanded && (
-                <CardContent className="pt-0 space-y-4">
-                  <div className="rounded-lg bg-muted/50 p-4 space-y-3 text-sm">
-                    <div>
-                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Explanation</p>
-                      <p className="text-foreground">{issue.explanation}</p>
+                {expanded && (
+                  <CardContent className="pt-0 space-y-4">
+                    <div className="rounded-lg bg-muted/50 p-4 space-y-3 text-sm">
+                      <div>
+                        <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Explanation</p>
+                        <p className="text-foreground">{issue.explanation}</p>
+                      </div>
+                      <div>
+                        <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Metro2 Principle</p>
+                        <p className="text-foreground font-mono text-xs">{issue.metro2Principle}</p>
+                      </div>
+                      <div>
+                        <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Recommended Action</p>
+                        <p className="text-primary font-medium">{issue.recommendedAction}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Metro2 Principle</p>
-                      <p className="text-foreground font-mono text-xs">{issue.metro2Principle}</p>
-                    </div>
-                    <div>
-                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Recommended Action</p>
-                      <p className="text-primary font-medium">{issue.recommendedAction}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-          );
-        })}
+                  </CardContent>
+                )}
+              </Card>
+            );
+          })
+        )}
       </div>
     </div>
   );
