@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, BarChart3, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const FocusOSEmbed = () => {
   return (
@@ -15,12 +16,26 @@ const FocusOSEmbed = () => {
           <span className="text-sm text-muted-foreground font-medium">
             Viewing FocusOSApp.com
           </span>
-          <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
-            <Button variant="ghost" size="sm" className="gap-2 text-xs">
-              Open in new tab
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Button>
-          </a>
+          <div className="flex items-center gap-2">
+            <Link to="/financial-command-center">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <BarChart3 className="w-3.5 h-3.5" />
+                FocusOS Capital
+              </Button>
+            </Link>
+            <Link to="/prism-budget">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <Wallet className="w-3.5 h-3.5" />
+                Prism Budget
+              </Button>
+            </Link>
+            <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+              <Button variant="ghost" size="sm" className="gap-2 text-xs">
+                Open in new tab
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Button>
+            </a>
+          </div>
         </div>
         <iframe
           src="https://www.focusosapp.com"

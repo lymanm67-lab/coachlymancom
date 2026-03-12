@@ -1,7 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, BarChart3, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const PrismBudgetEmbed = () => {
   return (
@@ -17,12 +18,26 @@ const PrismBudgetEmbed = () => {
           <span className="text-sm text-muted-foreground font-medium">
             Viewing PrismBudget.com
           </span>
-          <a href="https://www.prismbudget.com" target="_blank" rel="noopener noreferrer">
-            <Button variant="ghost" size="sm" className="gap-2 text-xs">
-              Open in new tab
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Button>
-          </a>
+          <div className="flex items-center gap-2">
+            <Link to="/financial-command-center">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <BarChart3 className="w-3.5 h-3.5" />
+                FocusOS Capital
+              </Button>
+            </Link>
+            <Link to="/focusos-app">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                <Compass className="w-3.5 h-3.5" />
+                FocusOS App
+              </Button>
+            </Link>
+            <a href="https://www.prismbudget.com" target="_blank" rel="noopener noreferrer">
+              <Button variant="ghost" size="sm" className="gap-2 text-xs">
+                Open in new tab
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Button>
+            </a>
+          </div>
         </div>
         <iframe
           src="https://www.prismbudget.com"
