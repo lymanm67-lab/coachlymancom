@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle,
-  CheckCircle2, Circle, Flame, Gift, Crown, TrendingUp,
+  CheckCircle2, Circle, Flame, Gift, Crown, TrendingUp, School, CreditCard, LayoutDashboard,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -32,6 +32,7 @@ const PATHWAY_LABELS: Record<string, string> = {
 
 const NetworkDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [profile, setProfile] = useState<any>(null);
   const [communities, setCommunities] = useState<any[]>([]);
   const [joinedIds, setJoinedIds] = useState<string[]>([]);
@@ -115,11 +116,11 @@ const NetworkDashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Dashboard | Coach Lyman Leadership Network</title>
-        <meta name="description" content="Your Coach Lyman Leadership Network dashboard — connect, learn, and grow with a community of mission-driven leaders." />
+        <title>Community Hub | Coach Lyman Leadership Network</title>
+        <meta name="description" content="Your Community Hub — connect, learn, and grow with a community of mission-driven leaders." />
       </Helmet>
       <Header />
-      <Breadcrumbs items={[{ label: "Dashboard" }]} />
+      <Breadcrumbs items={[{ label: "Community Hub" }]} />
 
       <main className="pt-4 pb-16">
         {/* Welcome Banner */}
@@ -157,7 +158,35 @@ const NetworkDashboard = () => {
           </div>
         </section>
 
-        <div className="container mx-auto px-4 py-8 space-y-8">
+        {/* Community Hub Quick Nav */}
+        <div className="container mx-auto px-4 py-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { to: "/network", icon: LayoutDashboard, label: "Dashboard", color: "text-sky-400", bg: "bg-sky-500/10" },
+              { to: "/network/courses", icon: School, label: "Courses", color: "text-amber-400", bg: "bg-amber-500/10" },
+              { to: "/network/events", icon: Calendar, label: "Events", color: "text-rose-400", bg: "bg-rose-500/10" },
+              { to: "/network/communities", icon: Users, label: "Communities", color: "text-emerald-400", bg: "bg-emerald-500/10" },
+              { to: "/network/membership", icon: CreditCard, label: "Membership", color: "text-violet-400", bg: "bg-violet-500/10" },
+              { to: "/network/profile", icon: UserCircle, label: "My Profile", color: "text-cyan-400", bg: "bg-cyan-500/10" },
+            ].map((item) => {
+              const active = location.pathname === item.to;
+              return (
+                <Link key={item.to} to={item.to}>
+                  <Card className={`text-center hover:border-accent/30 transition-all cursor-pointer group ${active ? "border-accent/50 bg-accent/5" : ""}`}>
+                    <CardContent className="py-4 px-2">
+                      <div className={`mx-auto w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center mb-2 group-hover:scale-110 transition-transform`}>
+                        <item.icon className={`w-5 h-5 ${item.color}`} />
+                      </div>
+                      <span className="text-xs font-semibold">{item.label}</span>
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="container mx-auto px-4 pb-8 space-y-8">
           {/* Onboarding Checklist */}
           {(() => {
             const profileDone = !!(profile?.bio && profile?.display_name);

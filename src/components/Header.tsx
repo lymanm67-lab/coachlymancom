@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, FileDown, Sparkles, CreditCard, User } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, CreditCard, User, Users } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +19,6 @@ import logo from "@/assets/coachlyman-logo-new.png";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
-/* ── Section 1: Explore (public) ── */
 const exploreLinks = [
   { to: "/", label: "Home" },
   { to: "/start-here", label: "Start Here" },
@@ -27,13 +26,17 @@ const exploreLinks = [
   { to: "/sacred-greeks", label: "Sacred Greeks" },
   { to: "/focused-driven-compliance", label: "Compliance & HR" },
   { to: "/training", label: "Training & Tools" },
-  { to: "/blog", label: "Blog" },
-  { to: "/books", label: "Books" },
-  { to: "/podcast", label: "Podcast" },
-  { to: "/press", label: "Press & Media" },
+  { to: "/quizzes", label: "Quizzes" },
 ];
 
-/* ── Section 2: Apps (auth-only) ── */
+const mediaLinks = [
+  { to: "/press", label: "Press & Media" },
+  { to: "/blog", label: "Blog" },
+  { to: "/podcast", label: "Podcast" },
+  { to: "/books", label: "Books" },
+  { to: "/webinar", label: "Webinar" },
+];
+
 const appsLinks = [
   { to: "/focusos-app", label: "FocusOS" },
   { to: "/focusos-hr", label: "FocusOS HR" },
@@ -41,13 +44,6 @@ const appsLinks = [
   { to: "/financial-command-center", label: "FocusOS Capital" },
   { to: "/clarity-app", label: "Clarity" },
   { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
-];
-
-/* ── Quick-action icons (bottom row) ── */
-const quickActions = [
-  { to: "/free-guide", icon: FileDown, label: "Free Guide" },
-  { to: "/quizzes", icon: Sparkles, label: "Quizzes" },
-  { to: "/pay", icon: CreditCard, label: "Pay" },
 ];
 
 const socialLinks = [
@@ -74,6 +70,18 @@ const Header = () => {
 
   const isActive = (path: string) =>
     location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
+
+  const renderLinks = (links: { to: string; label: string }[]) =>
+    links.map((link) => {
+      const active = isActive(link.to);
+      return (
+        <DropdownMenuItem key={link.to} asChild>
+          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
+            {link.label}
+          </Link>
+        </DropdownMenuItem>
+      );
+    });
 
   return (
     <>
@@ -137,22 +145,30 @@ const Header = () => {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-60 max-h-[80vh] overflow-y-auto"
+                className="w-56 max-h-[80vh] overflow-y-auto"
               >
                 {/* Explore */}
                 <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
                   Explore
                 </DropdownMenuLabel>
-                {exploreLinks.map((link) => {
-                  const active = isActive(link.to);
-                  return (
-                    <DropdownMenuItem key={link.to} asChild>
-                      <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
-                        {link.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  );
-                })}
+                {renderLinks(exploreLinks)}
+
+                <DropdownMenuSeparator />
+
+                {/* Media Hub */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Media Hub
+                </DropdownMenuLabel>
+                {renderLinks(mediaLinks)}
+
+                {/* Community Hub */}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to={isLoggedIn ? "/network" : "/join"} className="gap-2">
+                    <Users className="w-4 h-4" />
+                    {isLoggedIn ? "Community Hub" : "Join Community"}
+                  </Link>
+                </DropdownMenuItem>
 
                 {/* Apps — auth only */}
                 {isLoggedIn && (
@@ -161,25 +177,13 @@ const Header = () => {
                     <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
                       Apps
                     </DropdownMenuLabel>
-                    {appsLinks.map((link) => {
-                      const active = isActive(link.to);
-                      return (
-                        <DropdownMenuItem key={link.to} asChild>
-                          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
-                            {link.label}
-                          </Link>
-                        </DropdownMenuItem>
-                      );
-                    })}
+                    {renderLinks(appsLinks)}
                   </>
                 )}
 
                 <DropdownMenuSeparator />
 
                 {/* Account */}
-                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                  Account
-                </DropdownMenuLabel>
                 {!isLoggedIn ? (
                   <DropdownMenuItem asChild>
                     <Link to="/login" className="font-semibold text-accent gap-2">
@@ -188,30 +192,21 @@ const Header = () => {
                     </Link>
                   </DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem asChild>
-                    <Link to="/network/profile" className="gap-2">
-                      <User className="w-4 h-4" />
-                      My Profile
-                    </Link>
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link to="/pay" className="gap-2">
+                        <CreditCard className="w-4 h-4" />
+                        Pay Now
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/network/profile" className="gap-2">
+                        <User className="w-4 h-4" />
+                        My Profile
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
                 )}
-
-                <DropdownMenuSeparator />
-
-                {/* Quick actions row */}
-                <div className="flex items-center justify-center gap-4 px-3 py-2">
-                  {quickActions.map((action) => (
-                    <Link
-                      key={action.to}
-                      to={action.to}
-                      className="flex flex-col items-center gap-0.5 text-muted-foreground hover:text-accent transition-colors"
-                      title={action.label}
-                    >
-                      <action.icon className="w-4 h-4" />
-                      <span className="text-[9px] font-medium">{action.label}</span>
-                    </Link>
-                  ))}
-                </div>
 
                 <DropdownMenuSeparator />
 
