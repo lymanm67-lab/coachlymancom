@@ -28,7 +28,7 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
     offset: ["start start", "end start"],
   });
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 150]);
-  const overlayOpacity = useTransform(scrollYProgress, [0, 0.5], [0.8, 0.95]);
+  const overlayOpacity = useTransform(scrollYProgress, [0, 0.5], [0.9, 0.98]);
 
   useEffect(() => {
     const el = sectionRef.current;
