@@ -1,12 +1,28 @@
 import { useState, useEffect, useCallback } from "react";
-import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw } from "lucide-react";
+import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw, FileText, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 import Metro2NarratedGuide from "@/components/financial/Metro2NarratedGuide";
+
+export interface Metro2DisputeRequest {
+  accountName: string;
+  accountNumber: string;
+  bureau: string;
+  issue: string;
+  reason: string;
+  metro2Principle: string;
+  recommendedAction: string;
+  severity: string;
+}
+
+interface Metro2RiskScannerProps {
+  onCreateDispute?: (disputes: Metro2DisputeRequest[]) => void;
+}
 
 type Severity = "critical" | "high" | "medium" | "low";
 
