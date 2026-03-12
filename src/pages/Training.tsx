@@ -795,7 +795,7 @@ const Training = () => {
       </nav>
 
       {/* Hero — dark navy with visible background */}
-      <section className="relative py-28 md:py-36 overflow-hidden">
+      <section className="relative pt-8 md:pt-10 pb-24 md:pb-32 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={trainingBusinessGrowth}
