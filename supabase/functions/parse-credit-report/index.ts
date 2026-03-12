@@ -58,21 +58,35 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
   return { tradelines, score, negativeItems: tradelines.filter(t => t.isNegative) };
 }
 
-async function backgroundParsePDF(reportId: string, fileBytes: Uint8Array, bureau: string) {
+async function backgroundParsePDF(
+  reportId: string,
+  filePath: string,
+  bureau: string,
+  fileMeta: { fileName: string; fileSize: number },
+) {
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  
+
   const supabase = createClient(supabaseUrl, serviceKey);
 
   if (!apiKey) {
     console.error("LOVABLE_API_KEY not set");
-    await supabase.from("credit_reports").update({ status: "error", parsed_data: { error: "AI key not configured" } }).eq("id", reportId);
+    await supabase
+      .from("credit_reports")
+      .update({ status: "error", parsed_data: { ...fileMeta, error: "AI key not configured" } })
+      .eq("id", reportId);
     return;
   }
 
   try {
-    const base64 = arrayBufferToBase64(fileBytes);
+    const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+      .from("financial-docs")
+      .createSignedUrl(filePath, 60 * 30);
+
+    if (signedUrlError || !signedUrlData?.signedUrl) {
+      throw new Error(`Failed to create signed URL: ${signedUrlError?.message ?? "unknown error"}`);
+    }
 
     const prompt = `You are a credit report parser. Analyze this ${bureau} credit report PDF and extract ALL account/tradeline information.
 
@@ -104,14 +118,16 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
         "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [{
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: `data:application/pdf;base64,${base64}` } }
-          ]
-        }],
+        model: "google/gemini-3-flash-preview",
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              { type: "image_url", image_url: { url: signedUrlData.signedUrl } },
+            ],
+          },
+        ],
         temperature: 0.1,
         max_tokens: 16000,
       }),
@@ -120,15 +136,24 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
     if (!response.ok) {
       const errText = await response.text();
       console.error("AI API error:", response.status, errText);
-      await supabase.from("credit_reports").update({ 
-        status: "error", 
-        parsed_data: { error: `AI error: ${response.status}` } 
-      }).eq("id", reportId);
+      await supabase
+        .from("credit_reports")
+        .update({
+          status: "error",
+          parsed_data: { ...fileMeta, error: `AI error ${response.status}: ${errText.slice(0, 500)}` },
+        })
+        .eq("id", reportId);
       return;
     }
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || "";
+    const rawContent = data.choices?.[0]?.message?.content;
+    const content = typeof rawContent === "string"
+      ? rawContent
+      : Array.isArray(rawContent)
+        ? rawContent.map((part: any) => (typeof part === "string" ? part : part?.text ?? "")).join("\n")
+        : "";
+
     const jsonStr = content.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
     const parsed = JSON.parse(jsonStr);
 
@@ -140,32 +165,43 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
         creditor: t.creditor || "Unknown",
         accountNumber: t.accountNumber || "****",
         accountType: t.accountType || "Unknown",
-        balance, creditLimit: limit,
+        balance,
+        creditLimit: limit,
         paymentStatus: (t.paymentStatus || "current").toLowerCase(),
-        dateOpened: t.dateOpened || "", dateReported: t.dateReported || "",
-        utilization, isNegative: !!t.isNegative,
+        dateOpened: t.dateOpened || "",
+        dateReported: t.dateReported || "",
+        utilization,
+        isNegative: !!t.isNegative,
         negativeReason: t.negativeReason || undefined,
       };
     });
 
-    const score = typeof parsed.score === "number" && parsed.score >= 300 && parsed.score <= 850 ? parsed.score : null;
-    const negativeItems = tradelines.filter(t => t.isNegative);
+    const score = typeof parsed.score === "number" && parsed.score >= 300 && parsed.score <= 850
+      ? parsed.score
+      : null;
+    const negativeItems = tradelines.filter((t) => t.isNegative);
 
-    await supabase.from("credit_reports").update({
-      score,
-      tradelines,
-      negative_items: negativeItems,
-      status: tradelines.length > 0 ? "parsed" : "no_data",
-      parsed_data: { parsedAt: new Date().toISOString(), totalTradelines: tradelines.length },
-    }).eq("id", reportId);
+    await supabase
+      .from("credit_reports")
+      .update({
+        score,
+        tradelines,
+        negative_items: negativeItems,
+        status: tradelines.length > 0 ? "parsed" : "no_data",
+        parsed_data: { ...fileMeta, parsedAt: new Date().toISOString(), totalTradelines: tradelines.length },
+      })
+      .eq("id", reportId);
 
     console.log(`Report ${reportId} parsed: ${tradelines.length} tradelines, score: ${score}`);
   } catch (e) {
     console.error("Background parse error:", e);
-    await supabase.from("credit_reports").update({
-      status: "error",
-      parsed_data: { error: e instanceof Error ? e.message : "Parse failed" },
-    }).eq("id", reportId);
+    await supabase
+      .from("credit_reports")
+      .update({
+        status: "error",
+        parsed_data: { ...fileMeta, error: e instanceof Error ? e.message : "Parse failed" },
+      })
+      .eq("id", reportId);
   }
 }
 
