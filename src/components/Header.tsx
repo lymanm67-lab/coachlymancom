@@ -1,7 +1,13 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ChevronRight, ArrowLeft, Phone } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -56,16 +62,9 @@ const socialLinks = [
 ];
 
 const Header = () => {
-  const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
-
-  const handleLinkClick = () => setIsOpen(false);
-
-  const openCalendly = () => {
-    window.open(CALENDLY_URL, "_blank", "noopener,noreferrer");
-  };
 
   const isActive = (path: string) =>
     location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
@@ -119,8 +118,8 @@ const Header = () => {
             <GlobalSearch />
             <NotificationBell />
             <ThemeToggle className="hover:bg-accent/10" />
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger asChild>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -129,105 +128,80 @@ const Header = () => {
                 >
                   <Menu className="w-6 h-6" />
                 </Button>
-              </SheetTrigger>
-              <SheetContent
-                side="right"
-                className="w-[320px] sm:w-[380px] p-0 bg-background/95 backdrop-blur-xl border-l border-border/50"
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-64 max-h-[80vh] overflow-y-auto"
               >
-                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-                <div className="flex flex-col h-full">
-                  {/* Logo header */}
-                  <div className="flex items-center p-5 border-b border-border/50">
-                    <img src={logo} alt="CoachLyman.com" className="h-10 w-auto" width={152} height={40} />
+                {navSections.map((section, idx) => (
+                  <div key={section.label}>
+                    {idx > 0 && <DropdownMenuSeparator />}
+                    <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                      {section.label}
+                    </DropdownMenuLabel>
+                    {section.links.map((link) => {
+                      const active = link.to ? isActive(link.to) : false;
+                      return (
+                        <DropdownMenuItem key={link.label} asChild>
+                          {link.to ? (
+                            <Link
+                              to={link.to}
+                              aria-current={active ? "page" : undefined}
+                              className={active ? "font-semibold text-accent" : ""}
+                            >
+                              {link.label}
+                            </Link>
+                          ) : (
+                            <a
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-muted-foreground"
+                            >
+                              {link.label}
+                            </a>
+                          )}
+                        </DropdownMenuItem>
+                      );
+                    })}
                   </div>
+                ))}
 
-                  {/* Nav sections */}
-                  <nav className="flex-1 overflow-y-auto py-2" aria-label="Mobile navigation">
-                    {navSections.map((section) => (
-                      <div key={section.label} className="mb-1">
-                        <div className="px-5 pt-4 pb-1.5">
-                          <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/70 font-body">
-                            {section.label}
-                          </span>
-                        </div>
-                        <ul>
-                          {section.links.map((link) => {
-                            const active = link.to ? isActive(link.to) : false;
-                            return (
-                              <li key={link.label}>
-                                {link.to ? (
-                                  <Link
-                                    to={link.to}
-                                    onClick={handleLinkClick}
-                                    aria-current={active ? "page" : undefined}
-                                    className={`flex items-center gap-3 px-5 py-2.5 min-h-[44px] text-[15px] font-medium transition-all duration-200 active:scale-[0.98] ${
-                                      active
-                                        ? "text-accent bg-accent/8 border-l-2 border-accent"
-                                        : "text-foreground/80 hover:text-foreground hover:bg-muted/50 border-l-2 border-transparent"
-                                    }`}
-                                  >
-                                    <span>{link.label}</span>
-                                    {active && (
-                                      <ChevronRight className="w-3.5 h-3.5 ml-auto text-accent/60" />
-                                    )}
-                                  </Link>
-                                ) : (
-                                  <a
-                                    href={link.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={handleLinkClick}
-                                    className="flex items-center gap-3 px-5 py-2.5 text-[14px] text-foreground/60 hover:text-foreground hover:bg-muted/50 transition-all duration-200 border-l-2 border-transparent"
-                                  >
-                                    <span>{link.label}</span>
-                                  </a>
-                                )}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    ))}
-                  </nav>
+                <DropdownMenuSeparator />
 
-                  {/* CTA + Socials footer */}
-                  <div className="p-5 border-t border-border/50 bg-muted/20">
-                    <Button
-                      className="w-full btn-premium font-semibold h-11 text-[15px]"
-                      onClick={() => {
-                        handleLinkClick();
-                        openCalendly();
-                      }}
-                    >
+                {/* CTA */}
+                <div className="p-2">
+                  <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="block">
+                    <Button className="w-full btn-premium font-semibold h-10 text-sm">
                       <Calendar className="w-4 h-4 mr-2" />
                       Book a Clarity Call
                     </Button>
-
-                    <ul className="flex items-center justify-center gap-4 mt-4 list-none" aria-label="Social media links">
-                      {socialLinks.map((link) => (
-                        <li key={link.label}>
-                          <a
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-muted-foreground hover:text-accent transition-colors duration-200"
-                            aria-label={link.label}
-                          >
-                            {link.customIcon ? (
-                              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                              </svg>
-                            ) : (
-                              link.icon && <link.icon className="w-5 h-5" aria-hidden="true" />
-                            )}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  </a>
                 </div>
-              </SheetContent>
-            </Sheet>
+
+                {/* Socials */}
+                <div className="flex items-center justify-center gap-3 px-2 pb-2">
+                  {socialLinks.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-muted-foreground hover:text-accent transition-colors"
+                      aria-label={link.label}
+                    >
+                      {link.customIcon ? (
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                        </svg>
+                      ) : (
+                        link.icon && <link.icon className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>
