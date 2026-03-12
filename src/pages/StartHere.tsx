@@ -105,9 +105,30 @@ const StartHere = () => {
               <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-dark-section-foreground">
                 Welcome. Let's Find Your Path.
               </h1>
-              <p className="text-lg md:text-xl text-dark-section-foreground/70 leading-relaxed font-body mb-10">
-                Dr. Lyman Montgomery has helped 500+ leaders gain clarity, build systems, and create lasting impact. Which describes you?
+              <p className="text-lg md:text-xl text-dark-section-foreground/70 leading-relaxed font-body mb-8">
+                Dr. Lyman Montgomery has helped 500+ leaders gain clarity, build systems, and create lasting impact.
               </p>
+
+              {/* Step 1: Quiz CTA */}
+              <Link to="/quizzes">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.3 }}
+                  className="inline-flex items-center gap-3 px-6 py-3.5 rounded-xl bg-accent text-accent-foreground font-semibold font-body text-base hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20 mb-10 group"
+                >
+                  <HelpCircle className="w-5 h-5" />
+                  Not sure where to start? Take the 2-min Pathway Quiz
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </motion.div>
+              </Link>
+
+              {/* Divider */}
+              <div className="flex items-center gap-4 mb-8">
+                <div className="flex-1 h-px bg-dark-section-foreground/15" />
+                <span className="text-xs uppercase tracking-[0.2em] text-dark-section-foreground/40 font-body">or choose your path</span>
+                <div className="flex-1 h-px bg-dark-section-foreground/15" />
+              </div>
 
               {/* "I am a..." Identity Quick-Start */}
               <div className="flex flex-col items-center gap-3">
