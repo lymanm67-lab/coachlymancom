@@ -44,6 +44,7 @@ export default function Metro2NarratedGuide({
   tradelineCount,
   scannedBureaus,
 }: Metro2NarratedGuideProps) {
+  const [guideOpen, setGuideOpen] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
