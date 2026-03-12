@@ -257,7 +257,22 @@ const FinancialCommandCenter = () => {
               </div>
             </TabsContent>
 
-            {/* Credit Overview */}
+            {/* Analytics */}
+            <TabsContent value="analytics" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-primary" />
+                    Financial Health Analytics
+                  </CardTitle>
+                  <CardDescription>Track your financial metrics over time with historical snapshots and trend analysis</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FinancialAnalytics />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
             <TabsContent value="credit" className="mt-6">
               <Card>
                 <CardHeader>
