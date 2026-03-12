@@ -58,16 +58,46 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
   return { tradelines, score, negativeItems: tradelines.filter(t => t.isNegative) };
 }
 
-function uint8ToBase64(bytes: Uint8Array): string {
-  const CHUNK = 8192;
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    const slice = bytes.subarray(i, Math.min(i + CHUNK, bytes.length));
-    for (let j = 0; j < slice.length; j++) {
-      binary += String.fromCharCode(slice[j]);
+async function extractPdfTextFromBytes(
+  bytes: Uint8Array,
+  maxPages = 20,
+  maxChars = 140000,
+): Promise<{ text: string; pagesParsed: number; totalPages: number }> {
+  const pdfjsLib = await import("https://esm.sh/pdfjs-dist@4.10.38/legacy/build/pdf.mjs");
+  const loadingTask = pdfjsLib.getDocument({
+    data: bytes,
+    useSystemFonts: true,
+    isEvalSupported: false,
+  });
+
+  const pdf = await loadingTask.promise;
+  const totalPages = pdf.numPages;
+  const pagesToParse = Math.min(totalPages, maxPages);
+  let combined = "";
+
+  for (let pageNum = 1; pageNum <= pagesToParse; pageNum++) {
+    const page = await pdf.getPage(pageNum);
+    const content = await page.getTextContent();
+    const pageText = content.items
+      .map((item: any) => (typeof item?.str === "string" ? item.str : ""))
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (pageText) {
+      combined += `\n\n--- PAGE ${pageNum} ---\n${pageText}`;
+    }
+
+    page.cleanup();
+
+    if (combined.length >= maxChars) {
+      combined = combined.slice(0, maxChars);
+      break;
     }
   }
-  return btoa(binary);
+
+  await loadingTask.destroy();
+  return { text: combined.trim(), pagesParsed: pagesToParse, totalPages };
 }
 
 async function backgroundParsePDF(
@@ -92,7 +122,6 @@ async function backgroundParsePDF(
   }
 
   try {
-    // Download the PDF from storage and convert to base64 data URL
     const { data: fileData, error: downloadError } = await supabase.storage
       .from("financial-docs")
       .download(filePath);
@@ -102,33 +131,41 @@ async function backgroundParsePDF(
     }
 
     const bytes = new Uint8Array(await fileData.arrayBuffer());
-    const base64 = uint8ToBase64(bytes);
-    const dataUrl = `data:application/pdf;base64,${base64}`;
+    const { text: extractedText, pagesParsed, totalPages } = await extractPdfTextFromBytes(bytes);
 
-    console.log(`PDF downloaded: ${bytes.length} bytes, base64 length: ${base64.length}`);
+    if (!extractedText || extractedText.length < 200) {
+      throw new Error("Could not extract readable text from PDF (likely scanned/image-only)");
+    }
 
-    const prompt = `You are a credit report parser. Analyze this ${bureau} credit report PDF and extract ALL account/tradeline information.
+    const prompt = `You are a credit report parser. Extract ALL tradelines/accounts from this ${bureau} credit report text.
 
-Return ONLY valid JSON with this exact structure (no markdown, no code fences):
+Return ONLY valid JSON with this exact structure (no markdown):
 {
-  "score": <number or null if not found>,
+  "score": <number or null>,
   "tradelines": [
     {
       "creditor": "<creditor/company name>",
       "accountNumber": "<last 4 digits or masked number>",
       "accountType": "<Revolving/Installment/Mortgage/Collection/Other>",
-      "balance": <current balance as number>,
-      "creditLimit": <credit limit or high credit as number>,
+      "balance": <number>,
+      "creditLimit": <number>,
       "paymentStatus": "<current/late/delinquent/collection/charge-off/closed/paid>",
       "dateOpened": "<MM/YYYY or date string>",
       "dateReported": "<MM/YYYY or date string>",
-      "isNegative": <true if late, delinquent, collection, charge-off, or has negative remarks>,
-      "negativeReason": "<reason if negative, null otherwise>"
+      "isNegative": <boolean>,
+      "negativeReason": "<string or null>"
     }
   ]
 }
 
-Extract EVERY account listed. Include credit cards, loans, mortgages, collections, and any other tradelines. Be thorough.`;
+Rules:
+- Include every account/tradeline found.
+- Parse currency values into numbers only.
+- Mark isNegative=true for late, delinquent, collection, charge-off, repossession, bankruptcy, or derogatory remarks.
+- If unknown, use sensible defaults and never omit required keys.
+
+Credit report text:
+${extractedText}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -138,17 +175,9 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: prompt },
-              { type: "image_url", image_url: { url: dataUrl } },
-            ],
-          },
-        ],
+        messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
-        max_tokens: 16000,
+        max_tokens: 12000,
       }),
     });
 
@@ -159,7 +188,13 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
         .from("credit_reports")
         .update({
           status: "error",
-          parsed_data: { ...fileMeta, error: `AI error ${response.status}: ${errText.slice(0, 500)}` },
+          parsed_data: {
+            ...fileMeta,
+            method: "pdf_text_extraction",
+            pagesParsed,
+            totalPages,
+            error: `AI error ${response.status}: ${errText.slice(0, 500)}`,
+          },
         })
         .eq("id", reportId);
       return;
@@ -207,7 +242,15 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
         tradelines,
         negative_items: negativeItems,
         status: tradelines.length > 0 ? "parsed" : "no_data",
-        parsed_data: { ...fileMeta, parsedAt: new Date().toISOString(), totalTradelines: tradelines.length },
+        parsed_data: {
+          ...fileMeta,
+          method: "pdf_text_extraction",
+          parsedAt: new Date().toISOString(),
+          pagesParsed,
+          totalPages,
+          extractedTextLength: extractedText.length,
+          totalTradelines: tradelines.length,
+        },
       })
       .eq("id", reportId);
 
