@@ -1,5 +1,6 @@
+import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { BookOpen, ExternalLink } from "lucide-react";
+import { BookOpen, ExternalLink, Volume2, VolumeOff } from "lucide-react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
