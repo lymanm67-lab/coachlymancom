@@ -176,14 +176,14 @@ const CreditOverview = () => {
 /* ── Module Cards for Dashboard Overview ── */
 const modules = [
   { id: "credit", title: "Credit Overview", desc: "Upload & analyze credit reports from all three bureaus", icon: CreditCard, color: "text-cyan-400", ready: true },
-  { id: "metro2", title: "Metro2 Risk Scanner", desc: "AI-powered compliance analysis against Metro2 standards", icon: Shield, color: "text-rose-400", ready: false },
-  { id: "disputes", title: "Dispute Manager", desc: "eOSCAR-compatible dispute preparation engine", icon: FileText, color: "text-violet-400", ready: false },
+  { id: "metro2", title: "Metro2 Risk Scanner", desc: "AI-powered compliance analysis against Metro2 standards", icon: Shield, color: "text-rose-400", ready: true },
+  { id: "disputes", title: "Dispute Manager", desc: "eOSCAR-compatible dispute preparation engine", icon: FileText, color: "text-violet-400", ready: true },
   { id: "funding", title: "Funding Readiness Score", desc: "Proprietary 0-100 agency funding readiness assessment", icon: TrendingUp, color: "text-emerald-400", ready: true },
-  { id: "medicaid", title: "Medicaid Receivable Pipeline", desc: "Track claims submitted, pending, approved & denied", icon: DollarSign, color: "text-amber-400", ready: false },
+  { id: "medicaid", title: "Medicaid Receivable Pipeline", desc: "Track claims submitted, pending, approved & denied", icon: DollarSign, color: "text-amber-400", ready: true },
   { id: "payroll", title: "Payroll Runway", desc: "Calculate days of payroll coverage remaining", icon: Calculator, color: "text-sky-400", ready: true },
+  { id: "business-credit", title: "Business Credit Builder", desc: "Step-by-step roadmap to establish strong business credit", icon: Landmark, color: "text-teal-400", ready: true },
   { id: "simulator", title: "Funding Scenario Simulator", desc: "Model factoring, bridge loans & working capital options", icon: BarChart3, color: "text-purple-400", ready: false },
   { id: "survival", title: "DODD Agency Survival Index", desc: "Predictive health score for agency sustainability", icon: Activity, color: "text-red-400", ready: false },
-  { id: "business-credit", title: "Business Credit Builder", desc: "Step-by-step roadmap to establish strong business credit", icon: Landmark, color: "text-teal-400", ready: false },
   { id: "vault", title: "Secure Document Vault", desc: "Encrypted storage for financial & compliance documents", icon: Lock, color: "text-slate-400", ready: false },
   { id: "ai-coach", title: "AI Financial Readiness Coach", desc: "AI assistant for credit education & capital planning", icon: Brain, color: "text-primary", ready: false },
   { id: "compliance-ai", title: "AI Compliance Officer", desc: "Predict DODD audit risk before a review happens", icon: ShieldCheck, color: "text-emerald-500", ready: false },
