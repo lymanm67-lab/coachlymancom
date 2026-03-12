@@ -1,15 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Rss } from "lucide-react";
+import { Search, Rss, LayoutGrid, Target, Shield, TrendingUp, Crown, Heart, Landmark } from "lucide-react";
 
 const categories = [
-  "All",
-  "Focus & Productivity",
-  "Sacred Greeks",
-  "Compliance",
-  "Personal Growth",
-  "Leadership",
-  "Faith & Identity",
+  { label: "All", icon: LayoutGrid },
+  { label: "Focus & Productivity", icon: Target },
+  { label: "Sacred Greeks", icon: Landmark },
+  { label: "Compliance", icon: Shield },
+  { label: "Personal Growth", icon: TrendingUp },
+  { label: "Leadership", icon: Crown },
+  { label: "Faith & Identity", icon: Heart },
 ];
 
 interface BlogCategoryFilterProps {
@@ -39,15 +39,16 @@ const BlogCategoryFilter = ({
           />
         </div>
         <div className="flex flex-wrap gap-2 justify-center items-center">
-          {categories.map((category) => (
+          {categories.map(({ label, icon: Icon }) => (
             <Button
-              key={category}
-              variant={category === selectedCategory ? "default" : "outline"}
+              key={label}
+              variant={label === selectedCategory ? "default" : "outline"}
               size="sm"
-              className={`transition-all duration-200 ${category === selectedCategory ? "bg-accent hover:bg-accent/90 scale-105" : "hover:scale-105"}`}
-              onClick={() => onCategoryChange(category)}
+              className={`transition-all duration-200 ${label === selectedCategory ? "bg-accent hover:bg-accent/90 scale-105" : "hover:scale-105"}`}
+              onClick={() => onCategoryChange(label)}
             >
-              {category}
+              <Icon className="w-4 h-4 mr-1.5" />
+              {label}
             </Button>
           ))}
           <a
