@@ -96,6 +96,32 @@ const CreditReportUploader = () => {
     setReports((data as CreditReport[]) || []);
   };
 
+  const pollForResult = async (reportId: string, bureau: string) => {
+    const maxAttempts = 30;
+    for (let i = 0; i < maxAttempts; i++) {
+      await new Promise(r => setTimeout(r, 3000));
+      const { data } = await supabase
+        .from("credit_reports")
+        .select("*")
+        .eq("id", reportId)
+        .single();
+      if (!data) continue;
+      if (data.status === "parsed") {
+        const tl = Array.isArray(data.tradelines) ? data.tradelines : [];
+        toast.success(`${bureau} report parsed: ${tl.length} tradelines found`);
+        await loadReports();
+        return;
+      }
+      if (data.status === "error" || data.status === "no_data") {
+        toast.error(`${bureau} report could not be parsed. Try a different file format (CSV or HTML export).`);
+        await loadReports();
+        return;
+      }
+    }
+    toast.error("Parsing timed out. Please try again.");
+    await loadReports();
+  };
+
   const handleUpload = async (bureau: string, file: File) => {
     setUploading(bureau);
     try {
@@ -117,6 +143,14 @@ const CreditReportUploader = () => {
 
       const result = await resp.json();
       if (!resp.ok) throw new Error(result.error || "Upload failed");
+
+      if (result.processing) {
+        toast.info(`${bureau} report uploaded — AI is parsing your tradelines. This may take up to 60 seconds...`);
+        await loadReports();
+        // Poll in background (don't block UI)
+        pollForResult(result.report.id, bureau).finally(() => setUploading(null));
+        return;
+      }
 
       toast.success(`${bureau} report parsed: ${result.summary.totalTradelines} tradelines found`);
       await loadReports();
