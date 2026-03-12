@@ -53,7 +53,19 @@ const bureauPortals: Record<string, { url: string; label: string }> = {
   TransUnion: { url: "https://www.transunion.com/credit-disputes/dispute-your-credit", label: "TransUnion Dispute Portal" },
 };
 
-const DisputeManager = () => {
+export interface DisputePrefill {
+  accountName: string;
+  bureau: string;
+  reason: string;
+  notes: string;
+}
+
+interface DisputeManagerProps {
+  pendingDisputes?: DisputePrefill[];
+  onDisputesProcessed?: () => void;
+}
+
+const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManagerProps) => {
   const [showNewDispute, setShowNewDispute] = useState(false);
   const [disputes, setDisputes] = useState<DisputeRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,6 +98,38 @@ const DisputeManager = () => {
   }, []);
 
   useEffect(() => { fetchDisputes(); }, [fetchDisputes]);
+
+  // Handle pending disputes from Metro2 Scanner
+  useEffect(() => {
+    if (!pendingDisputes || pendingDisputes.length === 0) return;
+    
+    const createPendingDisputes = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      for (const pd of pendingDisputes) {
+        // Find the matching dispute reason key
+        const matchedKey = Object.entries(disputeReasons).find(([, label]) => 
+          pd.reason.toLowerCase().includes(label.toLowerCase().split(" ")[0].toLowerCase())
+        )?.[0] || "other";
+
+        await supabase.from("credit_disputes").insert({
+          user_id: user.id,
+          account_name: pd.accountName,
+          bureau: pd.bureau,
+          dispute_reason: pd.reason,
+          dispute_type: matchedKey,
+          notes: pd.notes || null,
+          status: "draft",
+        });
+      }
+
+      fetchDisputes();
+      onDisputesProcessed?.();
+    };
+
+    createPendingDisputes();
+  }, [pendingDisputes, fetchDisputes, onDisputesProcessed]);
 
   const resetForm = () => {
     setAccountName("");

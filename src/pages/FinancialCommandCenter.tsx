@@ -371,6 +371,7 @@ const FinancialCommandCenter = () => {
   const [kpi, setKpi] = useState<KpiSnapshot | null>(null);
   const [openDisputes, setOpenDisputes] = useState<number>(0);
   const [lastSnapshotTime, setLastSnapshotTime] = useState<string | null>(null);
+  const [pendingDisputes, setPendingDisputes] = useState<import("@/components/financial/DisputeManager").DisputePrefill[]>([]);
 
   // Auth listener
   useEffect(() => {
@@ -824,7 +825,16 @@ This report summarizes your latest financial health metrics from FocusOS Capital
                   <CardDescription>AI-powered analysis of credit report data against Metro2 reporting standards</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Metro2RiskScanner />
+                  <Metro2RiskScanner onCreateDispute={(requests) => {
+                    const prefills = requests.map(r => ({
+                      accountName: r.accountName,
+                      bureau: r.bureau.charAt(0).toUpperCase() + r.bureau.slice(1),
+                      reason: r.issue + ": " + r.recommendedAction,
+                      notes: `Metro2 Principle: ${r.metro2Principle}\nSeverity: ${r.severity}`,
+                    }));
+                    setPendingDisputes(prefills);
+                    setActiveTab("disputes");
+                  }} />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -840,7 +850,7 @@ This report summarizes your latest financial health metrics from FocusOS Capital
                   <CardDescription>Prepare and track structured disputes compatible with the credit bureau investigation process</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <DisputeManager />
+                  <DisputeManager pendingDisputes={pendingDisputes} onDisputesProcessed={() => setPendingDisputes([])} />
                 </CardContent>
               </Card>
             </TabsContent>

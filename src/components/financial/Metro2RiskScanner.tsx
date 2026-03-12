@@ -1,12 +1,28 @@
 import { useState, useEffect, useCallback } from "react";
-import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw } from "lucide-react";
+import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw, FileText, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 import Metro2NarratedGuide from "@/components/financial/Metro2NarratedGuide";
+
+export interface Metro2DisputeRequest {
+  accountName: string;
+  accountNumber: string;
+  bureau: string;
+  issue: string;
+  reason: string;
+  metro2Principle: string;
+  recommendedAction: string;
+  severity: string;
+}
+
+interface Metro2RiskScannerProps {
+  onCreateDispute?: (disputes: Metro2DisputeRequest[]) => void;
+}
 
 type Severity = "critical" | "high" | "medium" | "low";
 
@@ -128,7 +144,7 @@ const severityConfig: Record<Severity, { color: string; bgColor: string; icon: t
 
 const toBureauLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 
-const Metro2RiskScanner = () => {
+const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
   const [scanOpen, setScanOpen] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Severity | "all">("all");
@@ -211,6 +227,34 @@ const Metro2RiskScanner = () => {
     high: issues.filter((i) => i.severity === "high").length,
     medium: issues.filter((i) => i.severity === "medium").length,
     low: issues.filter((i) => i.severity === "low").length,
+  };
+
+  const criticalHighCount = counts.critical + counts.high;
+
+  const issueToDisputeRequest = (issue: Metro2Issue): Metro2DisputeRequest => ({
+    accountName: issue.accountName,
+    accountNumber: issue.accountNumber,
+    bureau: scannedBureaus.length > 0 ? scannedBureaus[0] : "Experian",
+    issue: issue.issue,
+    reason: issue.recommendedAction,
+    metro2Principle: issue.metro2Principle,
+    recommendedAction: issue.recommendedAction,
+    severity: issue.severity,
+  });
+
+  const handleCreateSingleDispute = (issue: Metro2Issue) => {
+    if (onCreateDispute) {
+      onCreateDispute([issueToDisputeRequest(issue)]);
+      toast({ title: "Dispute created", description: `Draft dispute created for ${issue.accountName}. Switched to Disputes tab.` });
+    }
+  };
+
+  const handleBulkDispute = () => {
+    if (!onCreateDispute) return;
+    const criticalHigh = issues.filter((i) => i.severity === "critical" || i.severity === "high");
+    if (criticalHigh.length === 0) return;
+    onCreateDispute(criticalHigh.map(issueToDisputeRequest));
+    toast({ title: "Bulk disputes created", description: `${criticalHigh.length} draft dispute${criticalHigh.length !== 1 ? "s" : ""} created. Switched to Disputes tab.` });
   };
 
   if (loading) {
@@ -301,6 +345,14 @@ const Metro2RiskScanner = () => {
             </AlertDescription>
           </Alert>
 
+          {/* Bulk Dispute Action */}
+          {onCreateDispute && criticalHighCount > 0 && (
+            <Button onClick={handleBulkDispute} className="w-full" variant="default">
+              <Zap className="h-4 w-4 mr-2" />
+              Dispute All Critical & High Issues ({criticalHighCount})
+            </Button>
+          )}
+
           {/* Issues List */}
           <div className="space-y-3">
             {filtered.length === 0 ? (
@@ -367,6 +419,16 @@ const Metro2RiskScanner = () => {
                             <p className="text-primary font-medium">{issue.recommendedAction}</p>
                           </div>
                         </div>
+                        {onCreateDispute && (
+                          <Button
+                            size="sm"
+                            className="w-full"
+                            onClick={(e) => { e.stopPropagation(); handleCreateSingleDispute(issue); }}
+                          >
+                            <FileText className="h-3.5 w-3.5 mr-1.5" />
+                            Create Dispute for {issue.accountName}
+                          </Button>
+                        )}
                       </CardContent>
                     )}
                   </Card>
