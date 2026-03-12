@@ -486,8 +486,34 @@ const Press = () => {
       <div className="bg-[hsl(220,60%,15%)]">
         {Object.entries(MEDIA_CATEGORIES).map(([key, category], catIndex) => {
           const accent = CATEGORY_ACCENTS[key] || CATEGORY_ACCENTS.interviews;
+
+          // Image divider config
+          const dividerImages: Record<string, { src: string; alt: string }> = {
+            interviews: { src: pressPodcastScene, alt: "Podcast studio microphone" },
+            speaking: { src: drLymanSpeaking, alt: "Dr. Lyman Montgomery speaking on stage" },
+            medium: { src: pressBooksScene, alt: "Published works and press coverage" },
+          };
+
           return (
-          <section key={key} className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''}`}>
+          <div key={key}>
+            {/* Image divider after certain sections */}
+            {dividerImages[key] && catIndex > 0 && (
+              <ScrollReveal>
+                <div className="relative h-48 md:h-64 overflow-hidden">
+                  <img
+                    src={dividerImages[key].src}
+                    alt={dividerImages[key].alt}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    width={1280}
+                    height={512}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-[hsl(220,60%,15%)] via-transparent to-[hsl(220,60%,15%)]" />
+                </div>
+              </ScrollReveal>
+            )}
+
+            <section className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''}`}>
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <ScrollReveal>
@@ -533,6 +559,7 @@ const Press = () => {
               </div>
             </div>
           </section>
+          </div>
           );
         })}
       </div>
