@@ -44,6 +44,17 @@ const navSections = [
     ],
   },
   {
+    label: "Apps",
+    links: [
+      { to: "/focusos-app", label: "FocusOS" },
+      { to: "/focusos-hr", label: "FocusOS HR" },
+      { to: "/prism-budget", label: "Prism Budget" },
+      { to: "/financial-command-center", label: "FocusOS Capital" },
+      { to: "/clarity-app", label: "Clarity" },
+      { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
+    ],
+  },
+  {
     label: "Quick Links",
     links: [
       { to: "/quizzes", label: "Quizzes" },
