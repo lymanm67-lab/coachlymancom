@@ -62,6 +62,7 @@ const appsNav = [
   { title: "FocusOS", url: "/focusos-app", icon: Target, color: "text-cyan-400" },
   { title: "FocusOS HR", url: "/focusos-hr", icon: ShieldCheck, color: "text-cyan-400" },
   { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: "text-cyan-400" },
+  { title: "Financial Command", url: "/financial-command-center", icon: BarChart3, color: "text-cyan-400" },
   { title: "Clarity", url: "/clarity-app", icon: Wand2, color: "text-cyan-400" },
   { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: "text-cyan-400" },
 ];
