@@ -629,18 +629,16 @@ const FinancialCommandCenter = () => {
                               </Button>
                             </div>
                             {/* Progress dots */}
-                            <div className="flex items-center gap-2 mt-5 pt-4 border-t border-primary/10">
+                            <div className="flex items-center justify-between sm:justify-start sm:gap-2 mt-5 pt-4 border-t border-primary/10">
                               {categories.map((cat, i) => (
-                                <button key={cat.id} onClick={() => setActiveTab(cat.id)} className="flex items-center gap-2 group relative">
-                                  <span className={`flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold transition-all ${cat.bgColor} ${cat.color} group-hover:scale-110 peer`}>
+                                <button key={cat.id} onClick={() => setActiveTab(cat.id)} className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 group">
+                                  <span className={`flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold transition-all ${cat.bgColor} ${cat.color} group-hover:scale-110`}>
                                     {cat.number}
                                   </span>
-                                  {/* Tooltip for mobile (visible on tap/hover when label is hidden) */}
-                                  <span className="sm:hidden absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-popover text-popover-foreground text-[10px] font-medium px-2 py-1 rounded-md shadow-lg border border-border opacity-0 group-hover:opacity-100 group-focus:opacity-100 group-active:opacity-100 transition-opacity pointer-events-none z-20">
+                                  <span className="text-[9px] sm:text-xs text-muted-foreground group-hover:text-foreground transition-colors max-w-[70px] sm:max-w-none text-center sm:text-left leading-tight">
                                     {cat.title}
                                   </span>
-                                  <span className="text-xs text-muted-foreground hidden sm:inline group-hover:text-foreground transition-colors">{cat.title}</span>
-                                  {i < categories.length - 1 && <div className="w-6 md:w-10 h-px bg-border mx-1" />}
+                                  {i < categories.length - 1 && <div className="hidden sm:block w-6 md:w-10 h-px bg-border mx-1" />}
                                 </button>
                               ))}
                             </div>
