@@ -964,6 +964,113 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_disputes: {
+        Row: {
+          account_name: string
+          bureau: string
+          created_at: string
+          credit_report_id: string | null
+          dispute_reason: string
+          dispute_type: string
+          id: string
+          letter_content: string | null
+          notes: string | null
+          outcome: string | null
+          resolved_at: string | null
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_name: string
+          bureau: string
+          created_at?: string
+          credit_report_id?: string | null
+          dispute_reason: string
+          dispute_type?: string
+          id?: string
+          letter_content?: string | null
+          notes?: string | null
+          outcome?: string | null
+          resolved_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_name?: string
+          bureau?: string
+          created_at?: string
+          credit_report_id?: string | null
+          dispute_reason?: string
+          dispute_type?: string
+          id?: string
+          letter_content?: string | null
+          notes?: string | null
+          outcome?: string | null
+          resolved_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_disputes_credit_report_id_fkey"
+            columns: ["credit_report_id"]
+            isOneToOne: false
+            referencedRelation: "credit_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_reports: {
+        Row: {
+          bureau: string
+          created_at: string
+          file_url: string | null
+          id: string
+          negative_items: Json | null
+          parsed_data: Json | null
+          report_date: string | null
+          score: number | null
+          status: string
+          tradelines: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bureau: string
+          created_at?: string
+          file_url?: string | null
+          id?: string
+          negative_items?: Json | null
+          parsed_data?: Json | null
+          report_date?: string | null
+          score?: number | null
+          status?: string
+          tradelines?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bureau?: string
+          created_at?: string
+          file_url?: string | null
+          id?: string
+          negative_items?: Json | null
+          parsed_data?: Json | null
+          report_date?: string | null
+          score?: number | null
+          status?: string
+          tradelines?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       email_subscribers: {
         Row: {
           created_at: string
@@ -1115,6 +1222,90 @@ export type Database = {
           tier?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      financial_documents: {
+        Row: {
+          category: string
+          created_at: string
+          file_name: string
+          file_size_bytes: number | null
+          file_url: string
+          id: string
+          mime_type: string | null
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          file_name: string
+          file_size_bytes?: number | null
+          file_url: string
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          file_name?: string
+          file_size_bytes?: number | null
+          file_url?: string
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      financial_snapshots: {
+        Row: {
+          biweekly_payroll_cents: number | null
+          business_credit_score: number | null
+          cash_reserves_cents: number | null
+          created_at: string
+          credit_utilization_pct: number | null
+          funding_readiness_score: number | null
+          id: string
+          metadata_json: Json | null
+          monthly_expenses_cents: number | null
+          payroll_runway_days: number | null
+          snapshot_date: string
+          survival_index_score: number | null
+          user_id: string
+        }
+        Insert: {
+          biweekly_payroll_cents?: number | null
+          business_credit_score?: number | null
+          cash_reserves_cents?: number | null
+          created_at?: string
+          credit_utilization_pct?: number | null
+          funding_readiness_score?: number | null
+          id?: string
+          metadata_json?: Json | null
+          monthly_expenses_cents?: number | null
+          payroll_runway_days?: number | null
+          snapshot_date?: string
+          survival_index_score?: number | null
+          user_id: string
+        }
+        Update: {
+          biweekly_payroll_cents?: number | null
+          business_credit_score?: number | null
+          cash_reserves_cents?: number | null
+          created_at?: string
+          credit_utilization_pct?: number | null
+          funding_readiness_score?: number | null
+          id?: string
+          metadata_json?: Json | null
+          monthly_expenses_cents?: number | null
+          payroll_runway_days?: number | null
+          snapshot_date?: string
+          survival_index_score?: number | null
+          user_id?: string
         }
         Relationships: []
       }
