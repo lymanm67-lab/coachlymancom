@@ -1,117 +1,177 @@
-import { useState } from "react";
-import { Landmark, CheckCircle, Circle, ArrowRight, Building2, CreditCard, Users, FileCheck, Shield } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Landmark, CheckCircle, Circle, Building2, CreditCard, Users, FileCheck, Shield, Loader2, Save } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
-interface Step {
+const PREF_KEY = "credit_builder_checklist";
+
+interface StepDef {
   id: string;
   title: string;
   description: string;
   icon: typeof Landmark;
-  items: { label: string; done: boolean }[];
+  items: string[];
 }
 
-const roadmapSteps: Step[] = [
+const roadmapSteps: StepDef[] = [
   {
-    id: "entity",
-    title: "Entity Formation",
-    icon: Building2,
+    id: "entity", title: "Entity Formation", icon: Building2,
     description: "Establish a legally recognized business entity",
     items: [
-      { label: "Choose business structure (LLC recommended)", done: false },
-      { label: "Register with Secretary of State", done: false },
-      { label: "Obtain Articles of Organization / Incorporation", done: false },
-      { label: "Draft Operating Agreement", done: false },
-      { label: "Register for state and local business licenses", done: false },
+      "Choose business structure (LLC recommended)",
+      "Register with Secretary of State",
+      "Obtain Articles of Organization / Incorporation",
+      "Draft Operating Agreement",
+      "Register for state and local business licenses",
     ],
   },
   {
-    id: "ein",
-    title: "EIN & Tax Readiness",
-    icon: FileCheck,
+    id: "ein", title: "EIN & Tax Readiness", icon: FileCheck,
     description: "Obtain federal and state tax identifiers",
     items: [
-      { label: "Apply for EIN (IRS Form SS-4)", done: false },
-      { label: "Register for state tax ID", done: false },
-      { label: "Set up accounting system (QuickBooks, Xero, or Wave)", done: false },
-      { label: "Open a business checking account", done: false },
+      "Apply for EIN (IRS Form SS-4)",
+      "Register for state tax ID",
+      "Set up accounting system (QuickBooks, Xero, or Wave)",
+      "Open a business checking account",
     ],
   },
   {
-    id: "bank",
-    title: "Business Banking",
-    icon: Landmark,
+    id: "bank", title: "Business Banking", icon: Landmark,
     description: "Establish dedicated business financial accounts",
     items: [
-      { label: "Open business checking account (separate from personal)", done: false },
-      { label: "Open business savings account for reserves", done: false },
-      { label: "Set up merchant services if needed", done: false },
-      { label: "Establish payroll account or service", done: false },
+      "Open business checking account (separate from personal)",
+      "Open business savings account for reserves",
+      "Set up merchant services if needed",
+      "Establish payroll account or service",
     ],
   },
   {
-    id: "tradelines",
-    title: "Vendor Tradelines",
-    icon: CreditCard,
+    id: "tradelines", title: "Vendor Tradelines", icon: CreditCard,
     description: "Build credit history with vendor accounts",
     items: [
-      { label: "Apply for Net-30 vendor accounts (Uline, Quill, Grainger)", done: false },
-      { label: "Apply for fuel card (WEX, Shell Small Business)", done: false },
-      { label: "Apply for office supply account (Staples, Office Depot)", done: false },
-      { label: "Ensure vendors report to business credit bureaus", done: false },
-      { label: "Maintain on-time payments for 3+ months", done: false },
+      "Apply for Net-30 vendor accounts (Uline, Quill, Grainger)",
+      "Apply for fuel card (WEX, Shell Small Business)",
+      "Apply for office supply account (Staples, Office Depot)",
+      "Ensure vendors report to business credit bureaus",
+      "Maintain on-time payments for 3+ months",
     ],
   },
   {
-    id: "bureaus",
-    title: "Business Credit Bureau Registration",
-    icon: Shield,
+    id: "bureaus", title: "Business Credit Bureau Registration", icon: Shield,
     description: "Register with major business credit reporting agencies",
     items: [
-      { label: "Register with Dun & Bradstreet — obtain DUNS Number", done: false },
-      { label: "Set up Experian Business Credit profile", done: false },
-      { label: "Register with Equifax Small Business", done: false },
-      { label: "Monitor business credit reports monthly", done: false },
+      "Register with Dun & Bradstreet — obtain DUNS Number",
+      "Set up Experian Business Credit profile",
+      "Register with Equifax Small Business",
+      "Monitor business credit reports monthly",
     ],
   },
   {
-    id: "scaling",
-    title: "Credit Scaling",
-    icon: Users,
+    id: "scaling", title: "Credit Scaling", icon: Users,
     description: "Expand credit capacity for agency growth",
     items: [
-      { label: "Apply for business credit card ($5K+ limit)", done: false },
-      { label: "Establish line of credit with business bank", done: false },
-      { label: "Build toward SBA loan readiness", done: false },
-      { label: "Maintain personal credit score above 680", done: false },
-      { label: "Keep business credit utilization below 30%", done: false },
+      "Apply for business credit card ($5K+ limit)",
+      "Establish line of credit with business bank",
+      "Build toward SBA loan readiness",
+      "Maintain personal credit score above 680",
+      "Keep business credit utilization below 30%",
     ],
   },
 ];
 
 const BusinessCreditBuilder = () => {
-  const [steps, setSteps] = useState(roadmapSteps);
+  // completedItems: Set of "stepId:itemIdx"
+  const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  const toggleItem = (stepId: string, itemIdx: number) => {
-    setSteps(prev =>
-      prev.map(step =>
-        step.id === stepId
-          ? {
-              ...step,
-              items: step.items.map((item, i) =>
-                i === itemIdx ? { ...item, done: !item.done } : item
-              ),
-            }
-          : step
-      )
-    );
+  const loadProgress = useCallback(async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setLoading(false); return; }
+
+      const { data } = await supabase
+        .from("user_preferences")
+        .select("notification_settings")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (data?.notification_settings && typeof data.notification_settings === "object") {
+        const prefs = data.notification_settings as Record<string, any>;
+        if (prefs[PREF_KEY] && Array.isArray(prefs[PREF_KEY])) {
+          setCompletedItems(new Set(prefs[PREF_KEY] as string[]));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load checklist progress:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadProgress(); }, [loadProgress]);
+
+  const saveProgress = async (newSet: Set<string>) => {
+    setSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Get existing preferences
+      const { data: existing } = await supabase
+        .from("user_preferences")
+        .select("notification_settings")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      const currentSettings = (existing?.notification_settings && typeof existing.notification_settings === "object")
+        ? existing.notification_settings as Record<string, any>
+        : {};
+
+      const updatedSettings = { ...currentSettings, [PREF_KEY]: Array.from(newSet) };
+
+      if (existing) {
+        await supabase
+          .from("user_preferences")
+          .update({ notification_settings: updatedSettings })
+          .eq("user_id", user.id);
+      } else {
+        await supabase
+          .from("user_preferences")
+          .insert({ user_id: user.id, notification_settings: updatedSettings });
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const totalItems = steps.reduce((acc, s) => acc + s.items.length, 0);
-  const completedItems = steps.reduce((acc, s) => acc + s.items.filter(i => i.done).length, 0);
-  const overallProgress = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+  const toggleItem = (stepId: string, itemIdx: number) => {
+    const key = `${stepId}:${itemIdx}`;
+    setCompletedItems(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key); else next.add(key);
+      saveProgress(next);
+      return next;
+    });
+  };
+
+  const totalItems = roadmapSteps.reduce((acc, s) => acc + s.items.length, 0);
+  const completedCount = completedItems.size;
+  const overallProgress = totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -120,9 +180,12 @@ const BusinessCreditBuilder = () => {
         <CardContent className="pt-6">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-semibold">Capital Preparation Roadmap</p>
-            <Badge variant="outline" className={overallProgress === 100 ? "text-emerald-600 border-emerald-300" : "text-primary"}>
-              {completedItems}/{totalItems} complete
-            </Badge>
+            <div className="flex items-center gap-2">
+              {saving && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+              <Badge variant="outline" className={overallProgress === 100 ? "text-emerald-600 border-emerald-300" : "text-primary"}>
+                {completedCount}/{totalItems} complete
+              </Badge>
+            </div>
           </div>
           <Progress value={overallProgress} className="h-3" />
           <p className="text-xs text-muted-foreground mt-2">{overallProgress}% of your business credit foundation is in place</p>
@@ -131,8 +194,8 @@ const BusinessCreditBuilder = () => {
 
       {/* Roadmap Steps */}
       <div className="space-y-4">
-        {steps.map((step, stepIdx) => {
-          const stepCompleted = step.items.filter(i => i.done).length;
+        {roadmapSteps.map((step, stepIdx) => {
+          const stepCompleted = step.items.filter((_, i) => completedItems.has(`${step.id}:${i}`)).length;
           const stepTotal = step.items.length;
           const stepProgress = Math.round((stepCompleted / stepTotal) * 100);
           const Icon = step.icon;
@@ -158,22 +221,25 @@ const BusinessCreditBuilder = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  {step.items.map((item, itemIdx) => (
-                    <button
-                      key={itemIdx}
-                      onClick={() => toggleItem(step.id, itemIdx)}
-                      className="w-full flex items-center gap-3 text-left p-2 rounded-lg hover:bg-muted/50 transition-colors"
-                    >
-                      {item.done ? (
-                        <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
-                      ) : (
-                        <Circle className="h-4 w-4 text-muted-foreground/40 shrink-0" />
-                      )}
-                      <span className={`text-sm ${item.done ? "line-through text-muted-foreground" : "text-foreground"}`}>
-                        {item.label}
-                      </span>
-                    </button>
-                  ))}
+                  {step.items.map((label, itemIdx) => {
+                    const done = completedItems.has(`${step.id}:${itemIdx}`);
+                    return (
+                      <button
+                        key={itemIdx}
+                        onClick={() => toggleItem(step.id, itemIdx)}
+                        className="w-full flex items-center gap-3 text-left p-2 rounded-lg hover:bg-muted/50 transition-colors"
+                      >
+                        {done ? (
+                          <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
+                        ) : (
+                          <Circle className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+                        )}
+                        <span className={`text-sm ${done ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                          {label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>

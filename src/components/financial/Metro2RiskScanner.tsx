@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { supabase } from "@/integrations/supabase/client";
 
 type Severity = "critical" | "high" | "medium" | "low";
 
@@ -18,78 +19,110 @@ interface Metro2Issue {
   recommendedAction: string;
 }
 
-const sampleIssues: Metro2Issue[] = [
-  {
-    id: "1",
-    accountName: "Capital One Auto Finance",
-    accountNumber: "****4821",
-    severity: "critical",
-    issue: "Incorrect Date of First Delinquency",
-    explanation: "The reported date of first delinquency (03/2022) conflicts with your payment history showing on-time payments through 06/2022. This artificially ages the negative mark.",
-    metro2Principle: "Metro2 Format §6.7 — Date of First Delinquency must reflect the first month payment was 30+ days late leading to the current derogatory status.",
-    recommendedAction: "File dispute requesting correction of DOFD to 07/2022 based on payment history records.",
-  },
-  {
-    id: "2",
-    accountName: "Midland Credit Management",
-    accountNumber: "****9103",
-    severity: "critical",
-    issue: "Duplicate Reporting — Original Creditor & Collection Agency",
-    explanation: "Both the original creditor (Chase) and the collection agency (Midland) are reporting the same debt with active balances, effectively doubling the negative impact on your credit profile.",
-    metro2Principle: "Metro2 Format §8.1 — When an account is sold to a collection agency, the original creditor must report a zero balance with Transfer/Sold status.",
-    recommendedAction: "Dispute with the original creditor requesting zero-balance update, and verify collection agency reporting accuracy.",
-  },
-  {
-    id: "3",
-    accountName: "Synchrony Bank",
-    accountNumber: "****6755",
-    severity: "high",
-    issue: "Charge-Off Reported as Open Account",
-    explanation: "Account shows status code 'Open' while simultaneously reporting a charge-off remark. These are conflicting statuses under Metro2 guidelines.",
-    metro2Principle: "Metro2 Format §6.3 — Account Status must be consistent with Portfolio Type and Current Status indicators.",
-    recommendedAction: "File dispute noting conflicting status codes and request correction to proper closed/charged-off status.",
-  },
-  {
-    id: "4",
-    accountName: "American Express",
-    accountNumber: "****2390",
-    severity: "high",
-    issue: "Late Payments Reported After Account Closure",
-    explanation: "Account was closed on 01/2023 but shows late payment indicators for 03/2023 and 04/2023. Payments cannot be late on a closed account with no balance.",
-    metro2Principle: "Metro2 Format §6.12 — Payment Rating cannot reflect delinquency after Account Closure Date when balance is zero.",
-    recommendedAction: "Dispute the post-closure late payment entries with supporting closure documentation.",
-  },
-  {
-    id: "5",
-    accountName: "Portfolio Recovery Associates",
-    accountNumber: "****7412",
-    severity: "medium",
-    issue: "Balance Inconsistency Across Bureaus",
-    explanation: "This collection account reports $3,450 on Equifax, $2,980 on Experian, and $3,450 on TransUnion. Inconsistent balances suggest inaccurate data furnishing.",
-    metro2Principle: "Metro2 Format §5.2 — Data furnishers must report consistent account information across all credit bureaus.",
-    recommendedAction: "File disputes with all three bureaus highlighting balance discrepancies and requesting verification.",
-  },
-  {
-    id: "6",
-    accountName: "Wells Fargo Home Mortgage",
-    accountNumber: "****1188",
-    severity: "medium",
-    issue: "Missing Dispute Code",
-    explanation: "You previously filed a dispute on this account, but it does not carry the required 'XB' dispute code indicating consumer disputes the information.",
-    metro2Principle: "Metro2 Format §6.15 — Compliance Condition Code must reflect 'XB' when consumer has filed a dispute that is under investigation.",
-    recommendedAction: "Re-file dispute and request the bureau ensure the compliance condition code is properly applied during investigation.",
-  },
-  {
-    id: "7",
-    accountName: "Discover Financial",
-    accountNumber: "****5534",
-    severity: "low",
-    issue: "Re-Aged Account Detected",
-    explanation: "The date of last activity was updated from 2020 to 2024 without any new payment activity, which may extend the 7-year reporting period.",
-    metro2Principle: "Metro2 Format §6.7 & FCRA §605(c) — Negative information cannot be re-aged to extend the reporting period beyond 7 years from DOFD.",
-    recommendedAction: "Dispute the updated date and request restoration of original date of last activity.",
-  },
-];
+// Analyze parsed tradelines for Metro2 violations
+function analyzeTradelinesForIssues(tradelines: any[]): Metro2Issue[] {
+  const issues: Metro2Issue[] = [];
+  let idCounter = 1;
+
+  for (const tl of tradelines) {
+    const name = tl.creditor_name || tl.accountName || tl.account_name || "Unknown Account";
+    const acctNum = tl.account_number ? `****${String(tl.account_number).slice(-4)}` : "****";
+    const status = (tl.account_status || tl.status || "").toLowerCase();
+    const balance = Number(tl.balance || tl.current_balance || 0);
+    const creditLimit = Number(tl.credit_limit || tl.high_credit || 0);
+    const paymentStatus = (tl.payment_status || tl.pay_status || "").toLowerCase();
+    const dateOpened = tl.date_opened || tl.open_date;
+    const dateClosed = tl.date_closed || tl.close_date;
+    const dofd = tl.date_of_first_delinquency || tl.dofd;
+    const accountType = (tl.account_type || tl.type || "").toLowerCase();
+
+    // Check: Charge-off reported as open
+    if (status.includes("charge") && !status.includes("closed")) {
+      issues.push({
+        id: String(idCounter++),
+        accountName: name,
+        accountNumber: acctNum,
+        severity: "high",
+        issue: "Charge-Off Reported as Open Account",
+        explanation: `Account shows a charge-off status while not marked as closed. These are conflicting statuses under Metro2 guidelines.`,
+        metro2Principle: "Metro2 Format §6.3 — Account Status must be consistent with Portfolio Type and Current Status indicators.",
+        recommendedAction: "File dispute noting conflicting status codes and request correction to proper closed/charged-off status.",
+      });
+    }
+
+    // Check: Late payments after closure
+    if (dateClosed && paymentStatus.includes("late")) {
+      issues.push({
+        id: String(idCounter++),
+        accountName: name,
+        accountNumber: acctNum,
+        severity: "high",
+        issue: "Late Payments Reported After Account Closure",
+        explanation: `Account was closed but continues to show late payment indicators. Payments cannot be late on a closed account with no balance.`,
+        metro2Principle: "Metro2 Format §6.12 — Payment Rating cannot reflect delinquency after Account Closure Date when balance is zero.",
+        recommendedAction: "Dispute the post-closure late payment entries with supporting closure documentation.",
+      });
+    }
+
+    // Check: Balance on closed account
+    if (dateClosed && balance > 0 && !status.includes("charge")) {
+      issues.push({
+        id: String(idCounter++),
+        accountName: name,
+        accountNumber: acctNum,
+        severity: "medium",
+        issue: "Balance Reported on Closed Account",
+        explanation: `Account is marked as closed but still shows a balance of $${balance.toLocaleString()}.`,
+        metro2Principle: "Metro2 Format §6.3 — Closed accounts should report zero balance unless charged-off.",
+        recommendedAction: "Dispute the balance reporting on this closed account.",
+      });
+    }
+
+    // Check: High utilization on revolving accounts
+    if (accountType.includes("revolv") && creditLimit > 0 && (balance / creditLimit) > 0.9) {
+      issues.push({
+        id: String(idCounter++),
+        accountName: name,
+        accountNumber: acctNum,
+        severity: "low",
+        issue: "Extreme Credit Utilization (>90%)",
+        explanation: `Revolving account shows ${Math.round((balance / creditLimit) * 100)}% utilization ($${balance.toLocaleString()} of $${creditLimit.toLocaleString()} limit).`,
+        metro2Principle: "While not a Metro2 violation, utilization above 30% significantly impacts credit scoring models.",
+        recommendedAction: "Pay down balance below 30% of credit limit for optimal score impact.",
+      });
+    }
+
+    // Check: Collection with balance matching original creditor
+    if (accountType.includes("collect") && balance > 0) {
+      issues.push({
+        id: String(idCounter++),
+        accountName: name,
+        accountNumber: acctNum,
+        severity: "critical",
+        issue: "Collection Account — Verify No Duplicate Reporting",
+        explanation: `Collection account with $${balance.toLocaleString()} balance. Verify the original creditor is reporting zero balance to avoid double-counting.`,
+        metro2Principle: "Metro2 Format §8.1 — When an account is sold to collection, the original creditor must report a zero balance with Transfer/Sold status.",
+        recommendedAction: "Cross-reference with original creditor reporting. If both show active balances, dispute the duplicate.",
+      });
+    }
+  }
+
+  // If no issues found from analysis, note that
+  if (issues.length === 0) {
+    issues.push({
+      id: "0",
+      accountName: "All Accounts",
+      accountNumber: "",
+      severity: "low",
+      issue: "No Metro2 Violations Detected",
+      explanation: "Based on the parsed tradeline data, no obvious Metro2 reporting inconsistencies were found. This is a positive indicator.",
+      metro2Principle: "All accounts appear to be reported consistently with Metro2 standards.",
+      recommendedAction: "Continue monitoring reports quarterly for any future discrepancies.",
+    });
+  }
+
+  return issues;
+}
 
 const severityConfig: Record<Severity, { color: string; bgColor: string; icon: typeof AlertTriangle }> = {
   critical: { color: "text-red-600", bgColor: "bg-red-50 border-red-200", icon: XCircle },
@@ -101,15 +134,83 @@ const severityConfig: Record<Severity, { color: string; bgColor: string; icon: t
 const Metro2RiskScanner = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Severity | "all">("all");
+  const [issues, setIssues] = useState<Metro2Issue[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [reportCount, setReportCount] = useState(0);
 
-  const filtered = filter === "all" ? sampleIssues : sampleIssues.filter(i => i.severity === filter);
+  const runScan = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data: reports, error } = await supabase
+        .from("credit_reports")
+        .select("tradelines, bureau, score")
+        .order("created_at", { ascending: false })
+        .limit(3); // Latest from each bureau
+
+      if (error) throw error;
+
+      if (!reports || reports.length === 0) {
+        setIssues([]);
+        setReportCount(0);
+        setLoading(false);
+        return;
+      }
+
+      setReportCount(reports.length);
+
+      // Combine all tradelines from all reports
+      const allTradelines: any[] = [];
+      for (const report of reports) {
+        if (report.tradelines && Array.isArray(report.tradelines)) {
+          allTradelines.push(...report.tradelines);
+        }
+      }
+
+      if (allTradelines.length === 0) {
+        setIssues([]);
+        setLoading(false);
+        return;
+      }
+
+      const detected = analyzeTradelinesForIssues(allTradelines);
+      setIssues(detected);
+    } catch (err) {
+      console.error("Metro2 scan error:", err);
+      setIssues([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { runScan(); }, [runScan]);
+
+  const filtered = filter === "all" ? issues : issues.filter(i => i.severity === filter);
 
   const counts = {
-    critical: sampleIssues.filter(i => i.severity === "critical").length,
-    high: sampleIssues.filter(i => i.severity === "high").length,
-    medium: sampleIssues.filter(i => i.severity === "medium").length,
-    low: sampleIssues.filter(i => i.severity === "low").length,
+    critical: issues.filter(i => i.severity === "critical").length,
+    high: issues.filter(i => i.severity === "high").length,
+    medium: issues.filter(i => i.severity === "medium").length,
+    low: issues.filter(i => i.severity === "low").length,
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <span className="ml-2 text-sm text-muted-foreground">Scanning credit reports…</span>
+      </div>
+    );
+  }
+
+  if (reportCount === 0) {
+    return (
+      <div className="text-center py-16 space-y-3">
+        <Shield className="h-10 w-10 mx-auto text-muted-foreground/40" />
+        <p className="text-sm font-medium">No credit reports uploaded yet</p>
+        <p className="text-xs text-muted-foreground">Upload a credit report in the Credit Overview tab first, then return here to run a Metro2 compliance scan.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -132,13 +233,18 @@ const Metro2RiskScanner = () => {
 
       <Alert>
         <Shield className="h-4 w-4" />
-        <AlertDescription className="text-xs">
-          {sampleIssues.length} potential Metro2 reporting inconsistencies detected. Review each item and take recommended action.
-          {filter !== "all" && (
-            <Button variant="link" size="sm" className="ml-2 h-auto p-0 text-xs" onClick={() => setFilter("all")}>
-              Show all
-            </Button>
-          )}
+        <AlertDescription className="text-xs flex items-center justify-between">
+          <span>
+            {issues.length} potential Metro2 reporting inconsistencies detected across {reportCount} report{reportCount !== 1 ? "s" : ""}.
+            {filter !== "all" && (
+              <Button variant="link" size="sm" className="ml-2 h-auto p-0 text-xs" onClick={() => setFilter("all")}>
+                Show all
+              </Button>
+            )}
+          </span>
+          <Button variant="ghost" size="sm" className="h-7" onClick={runScan}>
+            <RefreshCw className="h-3 w-3 mr-1" /> Re-scan
+          </Button>
         </AlertDescription>
       </Alert>
 
@@ -161,7 +267,7 @@ const Metro2RiskScanner = () => {
                       <div>
                         <CardTitle className="text-sm">{issue.issue}</CardTitle>
                         <CardDescription className="text-xs mt-1">
-                          {issue.accountName} · {issue.accountNumber}
+                          {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
                         </CardDescription>
                       </div>
                     </div>
@@ -183,7 +289,7 @@ const Metro2RiskScanner = () => {
                       <p className="text-foreground">{issue.explanation}</p>
                     </div>
                     <div>
-                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Metro2 Principle Violated</p>
+                      <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Metro2 Principle</p>
                       <p className="text-foreground font-mono text-xs">{issue.metro2Principle}</p>
                     </div>
                     <div>
@@ -191,9 +297,6 @@ const Metro2RiskScanner = () => {
                       <p className="text-primary font-medium">{issue.recommendedAction}</p>
                     </div>
                   </div>
-                  <Button size="sm" className="w-full sm:w-auto">
-                    Generate Dispute for This Issue
-                  </Button>
                 </CardContent>
               )}
             </Card>
