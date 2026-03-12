@@ -850,7 +850,7 @@ This report summarizes your latest financial health metrics from FocusOS Capital
                   <CardDescription>Prepare and track structured disputes compatible with the credit bureau investigation process</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <DisputeManager />
+                  <DisputeManager pendingDisputes={pendingDisputes} onDisputesProcessed={() => setPendingDisputes([])} />
                 </CardContent>
               </Card>
             </TabsContent>
