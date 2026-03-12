@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { Activity, AlertTriangle, CheckCircle, TrendingUp, TrendingDown, ArrowUpRight } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Save, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 const SurvivalIndex = () => {
   const [cashFlow, setCashFlow] = useState([65]);
@@ -11,6 +14,7 @@ const SurvivalIndex = () => {
   const [censusTrend, setCensusTrend] = useState([60]);
   const [claimApproval, setClaimApproval] = useState([80]);
   const [complianceReady, setComplianceReady] = useState([55]);
+  const [saving, setSaving] = useState(false);
 
   const score = Math.round(
     cashFlow[0] * 0.25 +
@@ -32,12 +36,30 @@ const SurvivalIndex = () => {
     { label: "Compliance Readiness", value: complianceReady, set: setComplianceReady, weight: "15%" },
   ];
 
-  const recommendations = [];
+  const recommendations: string[] = [];
   if (cashFlow[0] < 60) recommendations.push("Stabilize cash flow by reducing payment cycle gaps — consider receivable factoring");
   if (payrollCoverage[0] < 60) recommendations.push("Build operating reserves to cover 60+ days of payroll obligations");
   if (censusTrend[0] < 50) recommendations.push("Focus on client acquisition and retention — census decline threatens revenue stability");
   if (claimApproval[0] < 70) recommendations.push("Audit billing processes to reduce claim denial rate below 10%");
   if (complianceReady[0] < 50) recommendations.push("Schedule a compliance readiness review before next DODD audit cycle");
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase.from("financial_snapshots").insert({
+        user_id: user.id,
+        survival_index_score: score,
+      });
+      if (error) throw error;
+      toast({ title: "Snapshot saved", description: `Survival index: ${score}/100` });
+    } catch (err: any) {
+      toast({ title: "Save failed", description: err.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -73,25 +95,31 @@ const SurvivalIndex = () => {
         </CardContent>
       </Card>
 
-      {/* Recommendations */}
-      {recommendations.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
-              Improvement Recommendations
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {recommendations.map((rec, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                <ArrowUpRight className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-                <span>{rec}</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+      {/* Recommendations + Save */}
+      <div className="flex items-start justify-between gap-4">
+        {recommendations.length > 0 ? (
+          <Card className="flex-1">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                Improvement Recommendations
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {recommendations.map((rec, i) => (
+                <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <ArrowUpRight className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                  <span>{rec}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        ) : <div />}
+        <Button size="sm" variant="outline" onClick={handleSave} disabled={saving} className="shrink-0">
+          {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
+          Save Snapshot
+        </Button>
+      </div>
     </div>
   );
 };
