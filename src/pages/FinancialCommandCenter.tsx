@@ -364,7 +364,11 @@ const FinancialCommandCenter = () => {
     if (activeTab !== "overview") {
       const stepToComplete = GETTING_STARTED_STEPS.find(s => s.tab === activeTab);
       if (stepToComplete) {
-        setCompletedSteps(prev => new Set([...prev, stepToComplete.step]));
+        setCompletedSteps(prev => {
+          const next = new Set([...prev, stepToComplete.step]);
+          localStorage.setItem("focusos_getting_started", JSON.stringify([...next]));
+          return next;
+        });
       }
     }
   }, [activeTab]);
