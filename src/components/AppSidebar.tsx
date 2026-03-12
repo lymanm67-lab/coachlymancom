@@ -159,32 +159,32 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-1 bg-dark-section text-dark-section-foreground">
-        {/* Discover */}
+        {/* Explore */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sky-400/70 font-body font-semibold">Discover</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sky-400/70 font-body font-semibold">Explore</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{discoverNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Pathways */}
+        {/* Media Hub */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-amber-400/70 font-body font-semibold">Pathways</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media Hub</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{servicesNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{mediaNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Community — show to all but most useful for members */}
+        {/* Community Hub — single link */}
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-emerald-400/70 font-body font-semibold">Community</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {!isAuthenticated && (
+              {!isAuthenticated ? (
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={isActive("/join")} tooltip="Join the Network">
                     <Link to="/join">
@@ -193,8 +193,16 @@ export function AppSidebar() {
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
+              ) : (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={isActive("/network")} tooltip="Community Hub">
+                    <Link to="/network">
+                      <Users className={`shrink-0 ${iconColors.community}`} />
+                      <span>Community Hub</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               )}
-              {isAuthenticated && communityNav.map(renderNavItem)}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -204,17 +212,15 @@ export function AppSidebar() {
         {/* Apps — auth-only */}
         {isAuthenticated && (
           <>
-            <SidebarSeparator className="opacity-30" />
             <SidebarGroup>
               <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-cyan-400/70 font-body font-semibold">Apps</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
+            <SidebarSeparator className="opacity-30" />
           </>
         )}
-
-        <SidebarSeparator className="opacity-30" />
 
         {/* Resources */}
         <SidebarGroup>
@@ -248,7 +254,17 @@ export function AppSidebar() {
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          {!isAuthenticated && (
+          {isAuthenticated && (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Pay Now">
+                <Link to="/pay" className="text-muted-foreground hover:text-foreground transition-colors duration-200">
+                  <CreditCard className="shrink-0" />
+                  <span>Pay Now</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+          {!isAuthenticated ? (
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isActive("/login")} tooltip="Sign In / Join">
                 <Link to="/login" className="!text-accent font-semibold">
@@ -257,8 +273,7 @@ export function AppSidebar() {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-          )}
-          {isAuthenticated && (
+          ) : (
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Sign Out" onClick={handleLogout} className="text-muted-foreground hover:text-destructive transition-colors duration-200">
                 <LogOut className="shrink-0" />
