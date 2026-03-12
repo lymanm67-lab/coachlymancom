@@ -6,6 +6,7 @@ import {
   CreditCard, Shield, FileText, TrendingUp, DollarSign,
   Calculator, BarChart3, Activity, Brain, Lock, AlertTriangle,
   Upload, ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
+  Compass, Wallet, ExternalLink,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
