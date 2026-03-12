@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   Users, BookOpen, Target, Heart, ArrowRight, Calendar, Sparkles, UserCircle,
-  CheckCircle2, Circle, Flame, Gift, Crown, TrendingUp,
+  CheckCircle2, Circle, Flame, Gift, Crown, TrendingUp, School, CreditCard, LayoutDashboard,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
