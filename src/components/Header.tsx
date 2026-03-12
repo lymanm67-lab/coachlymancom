@@ -137,50 +137,89 @@ const Header = () => {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-64 max-h-[80vh] overflow-y-auto"
+                className="w-60 max-h-[80vh] overflow-y-auto"
               >
-                {navSections.map((section, idx) => (
-                  <div key={section.label}>
-                    {idx > 0 && <DropdownMenuSeparator />}
+                {/* Explore */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Explore
+                </DropdownMenuLabel>
+                {exploreLinks.map((link) => {
+                  const active = isActive(link.to);
+                  return (
+                    <DropdownMenuItem key={link.to} asChild>
+                      <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
+                        {link.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
+
+                {/* Apps — auth only */}
+                {isLoggedIn && (
+                  <>
+                    <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                      {section.label}
+                      Apps
                     </DropdownMenuLabel>
-                    {section.links.map((link) => {
+                    {appsLinks.map((link) => {
                       const active = isActive(link.to);
                       return (
-                        <DropdownMenuItem key={link.label} asChild>
-                          <Link
-                            to={link.to}
-                            aria-current={active ? "page" : undefined}
-                            className={active ? "font-semibold text-accent" : ""}
-                          >
+                        <DropdownMenuItem key={link.to} asChild>
+                          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
                             {link.label}
                           </Link>
                         </DropdownMenuItem>
                       );
                     })}
-                  </div>
-                ))}
+                  </>
+                )}
 
                 <DropdownMenuSeparator />
 
-                {/* Auth CTA */}
-                {!isLoggedIn && (
-                  <div className="px-2 pb-1">
-                    <DropdownMenuItem asChild>
-                      <Link to="/login" className="font-semibold text-accent gap-2">
-                        <LogIn className="w-4 h-4" />
-                        Sign In / Join
-                      </Link>
-                    </DropdownMenuItem>
-                  </div>
+                {/* Account */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Account
+                </DropdownMenuLabel>
+                {!isLoggedIn ? (
+                  <DropdownMenuItem asChild>
+                    <Link to="/login" className="font-semibold text-accent gap-2">
+                      <LogIn className="w-4 h-4" />
+                      Sign In / Join
+                    </Link>
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem asChild>
+                    <Link to="/network/profile" className="gap-2">
+                      <User className="w-4 h-4" />
+                      My Profile
+                    </Link>
+                  </DropdownMenuItem>
                 )}
+
+                <DropdownMenuSeparator />
+
+                {/* Quick actions row */}
+                <div className="flex items-center justify-center gap-4 px-3 py-2">
+                  {quickActions.map((action) => (
+                    <Link
+                      key={action.to}
+                      to={action.to}
+                      className="flex flex-col items-center gap-0.5 text-muted-foreground hover:text-accent transition-colors"
+                      title={action.label}
+                    >
+                      <action.icon className="w-4 h-4" />
+                      <span className="text-[9px] font-medium">{action.label}</span>
+                    </Link>
+                  ))}
+                </div>
+
+                <DropdownMenuSeparator />
 
                 {/* CTA */}
                 <div className="p-2">
                   <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="block">
-                    <Button className="w-full btn-premium font-semibold h-10 text-sm">
-                      <Calendar className="w-4 h-4 mr-2" />
+                    <Button className="w-full btn-premium font-semibold h-9 text-xs">
+                      <Calendar className="w-3.5 h-3.5 mr-1.5" />
                       Book a Clarity Call
                     </Button>
                   </a>
