@@ -387,6 +387,86 @@ const FinancialCommandCenter = () => {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* Funding Simulator */}
+            <TabsContent value="simulator" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-purple-400" />
+                    Funding Scenario Simulator
+                  </CardTitle>
+                  <CardDescription>Model different financing options and see how they affect your cash flow and payroll runway</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FundingSimulator />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* DODD Survival Index */}
+            <TabsContent value="survival" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Activity className="h-5 w-5 text-red-400" />
+                    DODD Agency Survival Index
+                  </CardTitle>
+                  <CardDescription>Predictive health score evaluating operational sustainability risk factors</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <SurvivalIndex />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Document Vault */}
+            <TabsContent value="vault" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Lock className="h-5 w-5 text-slate-400" />
+                    Secure Financial Document Vault
+                  </CardTitle>
+                  <CardDescription>Encrypted storage for credit reports, disputes, financials, and compliance documents</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <DocumentVault />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* AI Financial Coach */}
+            <TabsContent value="ai-coach" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Brain className="h-5 w-5 text-primary" />
+                    AI Financial Readiness Coach
+                  </CardTitle>
+                  <CardDescription>AI-powered assistant for credit education, Metro2 interpretation, and capital planning</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AICoach mode="financial" />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* AI Compliance Officer */}
+            <TabsContent value="compliance-ai" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-emerald-500" />
+                    AI Compliance Officer
+                  </CardTitle>
+                  <CardDescription>DODD audit risk prediction and compliance readiness analysis</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AICoach mode="compliance" />
+                </CardContent>
+              </Card>
+            </TabsContent>
           </Tabs>
         </div>
 
