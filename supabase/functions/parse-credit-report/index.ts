@@ -58,6 +58,18 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
   return { tradelines, score, negativeItems: tradelines.filter(t => t.isNegative) };
 }
 
+function uint8ToBase64(bytes: Uint8Array): string {
+  const CHUNK = 8192;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    const slice = bytes.subarray(i, Math.min(i + CHUNK, bytes.length));
+    for (let j = 0; j < slice.length; j++) {
+      binary += String.fromCharCode(slice[j]);
+    }
+  }
+  return btoa(binary);
+}
+
 async function backgroundParsePDF(
   reportId: string,
   filePath: string,
@@ -80,13 +92,20 @@ async function backgroundParsePDF(
   }
 
   try {
-    const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+    // Download the PDF from storage and convert to base64 data URL
+    const { data: fileData, error: downloadError } = await supabase.storage
       .from("financial-docs")
-      .createSignedUrl(filePath, 60 * 30);
+      .download(filePath);
 
-    if (signedUrlError || !signedUrlData?.signedUrl) {
-      throw new Error(`Failed to create signed URL: ${signedUrlError?.message ?? "unknown error"}`);
+    if (downloadError || !fileData) {
+      throw new Error(`Failed to download file: ${downloadError?.message ?? "unknown error"}`);
     }
+
+    const bytes = new Uint8Array(await fileData.arrayBuffer());
+    const base64 = uint8ToBase64(bytes);
+    const dataUrl = `data:application/pdf;base64,${base64}`;
+
+    console.log(`PDF downloaded: ${bytes.length} bytes, base64 length: ${base64.length}`);
 
     const prompt = `You are a credit report parser. Analyze this ${bureau} credit report PDF and extract ALL account/tradeline information.
 
@@ -118,13 +137,13 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
         "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash",
         messages: [
           {
             role: "user",
             content: [
               { type: "text", text: prompt },
-              { type: "image_url", image_url: { url: signedUrlData.signedUrl } },
+              { type: "image_url", image_url: { url: dataUrl } },
             ],
           },
         ],
