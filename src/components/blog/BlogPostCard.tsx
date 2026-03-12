@@ -81,7 +81,7 @@ const estimateReadTime = (content: string) => {
 };
 
 const BlogPostCard = ({ post }: BlogPostCardProps) => {
-  const imageUrl = post.image_url || CATEGORY_FALLBACKS[post.category] || DEFAULT_FALLBACK;
+  const imageUrl = post.image_url || getUniqueImage(post.id, post.category);
 
   return (
     <Link to={`/blog/${post.slug}`}>
