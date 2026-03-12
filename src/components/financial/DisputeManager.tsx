@@ -326,6 +326,7 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
       <Tabs value={activeView} onValueChange={setActiveView}>
         <TabsList className="w-full justify-start">
           <TabsTrigger value="disputes" className="text-xs">Disputes</TabsTrigger>
+          <TabsTrigger value="letters" className="text-xs">Saved Letters ({disputes.filter(d => d.letter_content).length})</TabsTrigger>
           <TabsTrigger value="portals" className="text-xs">Bureau Portals</TabsTrigger>
           <TabsTrigger value="settings" className="text-xs">Letter Settings</TabsTrigger>
         </TabsList>
