@@ -528,7 +528,7 @@ const Press = () => {
               </ScrollReveal>
             )}
 
-            <section className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''}`}>
+            <section id={`section-${key}`} className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''} scroll-mt-20`}>
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <ScrollReveal>
