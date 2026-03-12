@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 interface Tradeline {
@@ -33,7 +33,6 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
     const row: Record<string, string> = {};
     headers.forEach((h, idx) => { row[h] = values[idx] || ""; });
 
-    // Try to extract score
     const scoreVal = parseInt(row.score || row.credit_score || row.fico_score || "");
     if (!isNaN(scoreVal) && scoreVal >= 300 && scoreVal <= 850) score = scoreVal;
 
@@ -59,58 +58,109 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
     });
   }
 
-  return {
-    tradelines,
-    score,
-    negativeItems: tradelines.filter(t => t.isNegative),
-  };
+  return { tradelines, score, negativeItems: tradelines.filter(t => t.isNegative) };
 }
 
-function parseTextContent(text: string): { tradelines: Tradeline[]; score: number | null; negativeItems: Tradeline[] } {
-  // Basic text/PDF-text extraction
-  const tradelines: Tradeline[] = [];
-  let score: number | null = null;
-
-  // Extract score patterns
-  const scoreMatch = text.match(/(?:FICO|Score|Credit\s*Score)[:\s]*(\d{3})/i);
-  if (scoreMatch) {
-    const s = parseInt(scoreMatch[1]);
-    if (s >= 300 && s <= 850) score = s;
+async function parsePDFWithAI(fileBytes: Uint8Array, bureau: string): Promise<{ tradelines: Tradeline[]; score: number | null; negativeItems: Tradeline[] }> {
+  const apiKey = Deno.env.get("LOVABLE_API_KEY");
+  if (!apiKey) {
+    console.error("LOVABLE_API_KEY not set, cannot parse PDF");
+    return { tradelines: [], score: null, negativeItems: [] };
   }
 
-  // Extract account blocks
-  const accountBlocks = text.split(/(?=(?:Account|Creditor|Subscriber)\s*(?:Name|:))/i);
-  for (const block of accountBlocks) {
-    if (block.length < 20) continue;
-    const creditorMatch = block.match(/(?:Account|Creditor|Subscriber)\s*(?:Name)?[:\s]*([^\n,]+)/i);
-    if (!creditorMatch) continue;
+  const base64 = btoa(String.fromCharCode(...fileBytes));
 
-    const balanceMatch = block.match(/Balance[:\s]*\$?([\d,]+)/i);
-    const limitMatch = block.match(/(?:Limit|High Credit)[:\s]*\$?([\d,]+)/i);
-    const statusMatch = block.match(/(?:Status|Payment Status)[:\s]*([^\n]+)/i);
-    const dateMatch = block.match(/(?:Date Opened|Opened)[:\s]*([^\n]+)/i);
+  const prompt = `You are a credit report parser. Analyze this ${bureau} credit report PDF and extract ALL account/tradeline information.
 
-    const balance = parseFloat((balanceMatch?.[1] || "0").replace(/,/g, "")) || 0;
-    const limit = parseFloat((limitMatch?.[1] || "0").replace(/,/g, "")) || 0;
-    const status = (statusMatch?.[1] || "").trim().toLowerCase();
-    const isNegative = ["late", "delinquent", "collection", "charge", "closed"].some(k => status.includes(k));
+Return ONLY valid JSON with this exact structure (no markdown, no code fences):
+{
+  "score": <number or null if not found>,
+  "tradelines": [
+    {
+      "creditor": "<creditor/company name>",
+      "accountNumber": "<last 4 digits or masked number>",
+      "accountType": "<Revolving/Installment/Mortgage/Collection/Other>",
+      "balance": <current balance as number>,
+      "creditLimit": <credit limit or high credit as number>,
+      "paymentStatus": "<current/late/delinquent/collection/charge-off/closed/paid>",
+      "dateOpened": "<MM/YYYY or date string>",
+      "dateReported": "<MM/YYYY or date string>",
+      "isNegative": <true if late, delinquent, collection, charge-off, or has negative remarks>,
+      "negativeReason": "<reason if negative, null otherwise>"
+    }
+  ]
+}
 
-    tradelines.push({
-      creditor: creditorMatch[1].trim(),
-      accountNumber: "****",
-      accountType: "Unknown",
-      balance,
-      creditLimit: limit,
-      paymentStatus: status || "current",
-      dateOpened: dateMatch?.[1]?.trim() || "",
-      dateReported: "",
-      utilization: limit > 0 ? Math.round((balance / limit) * 100) : 0,
-      isNegative,
-      negativeReason: isNegative ? `Reported as: ${status}` : undefined,
+Extract EVERY account listed. Include credit cards, loans, mortgages, collections, and any other tradelines. Be thorough.`;
+
+  try {
+    const response = await fetch("https://api.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              {
+                type: "image_url",
+                image_url: { url: `data:application/pdf;base64,${base64}` }
+              }
+            ]
+          }
+        ],
+        temperature: 0.1,
+        max_tokens: 16000,
+      }),
     });
-  }
 
-  return { tradelines, score, negativeItems: tradelines.filter(t => t.isNegative) };
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error("AI API error:", response.status, errText);
+      return { tradelines: [], score: null, negativeItems: [] };
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content || "";
+    
+    // Clean markdown fences if present
+    const jsonStr = content.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
+    
+    const parsed = JSON.parse(jsonStr);
+    
+    const tradelines: Tradeline[] = (parsed.tradelines || []).map((t: any) => {
+      const balance = parseFloat(t.balance) || 0;
+      const limit = parseFloat(t.creditLimit) || 0;
+      const utilization = limit > 0 ? Math.round((balance / limit) * 100) : 0;
+      return {
+        creditor: t.creditor || "Unknown",
+        accountNumber: t.accountNumber || "****",
+        accountType: t.accountType || "Unknown",
+        balance,
+        creditLimit: limit,
+        paymentStatus: (t.paymentStatus || "current").toLowerCase(),
+        dateOpened: t.dateOpened || "",
+        dateReported: t.dateReported || "",
+        utilization,
+        isNegative: !!t.isNegative,
+        negativeReason: t.negativeReason || undefined,
+      };
+    });
+
+    return {
+      tradelines,
+      score: typeof parsed.score === "number" && parsed.score >= 300 && parsed.score <= 850 ? parsed.score : null,
+      negativeItems: tradelines.filter(t => t.isNegative),
+    };
+  } catch (e) {
+    console.error("AI parsing error:", e);
+    return { tradelines: [], score: null, negativeItems: [] };
+  }
 }
 
 serve(async (req) => {
@@ -136,38 +186,48 @@ serve(async (req) => {
     if (!file) throw new Error("No file provided");
     if (!["equifax", "experian", "transunion"].includes(bureau)) throw new Error("Invalid bureau");
 
+    // Read file bytes once
+    const fileBytes = new Uint8Array(await file.arrayBuffer());
+
     // Upload to storage
     const filePath = `${user.id}/${bureau}/${Date.now()}-${file.name}`;
     const { error: uploadError } = await supabase.storage
       .from("financial-docs")
-      .upload(filePath, file, { upsert: true });
+      .upload(filePath, fileBytes, { 
+        upsert: true,
+        contentType: file.type || "application/octet-stream"
+      });
     if (uploadError) throw new Error(`Upload failed: ${uploadError.message}`);
 
     const { data: urlData } = supabase.storage.from("financial-docs").getPublicUrl(filePath);
 
-    // Parse content
-    const text = await file.text();
-    const isCSV = file.name.endsWith(".csv") || file.type.includes("csv");
-    let isJSON = file.name.endsWith(".json") || file.type.includes("json");
+    // Parse based on file type
+    const isPDF = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
+    const isCSV = file.name.toLowerCase().endsWith(".csv") || file.type.includes("csv");
+    const isJSON = file.name.toLowerCase().endsWith(".json") || file.type.includes("json");
 
     let result;
-    if (isCSV) {
+    if (isPDF) {
+      // Use AI to parse PDF
+      result = await parsePDFWithAI(fileBytes, bureau);
+    } else if (isCSV) {
+      const text = new TextDecoder().decode(fileBytes);
       result = parseCSVContent(text);
     } else if (isJSON) {
       try {
+        const text = new TextDecoder().decode(fileBytes);
         const jsonData = JSON.parse(text);
-        // Try to extract from common JSON structures
         result = {
           tradelines: Array.isArray(jsonData.tradelines) ? jsonData.tradelines : [],
           score: jsonData.score || jsonData.creditScore || null,
           negativeItems: Array.isArray(jsonData.negativeItems) ? jsonData.negativeItems : [],
         };
       } catch {
-        result = parseTextContent(text);
+        result = { tradelines: [], score: null, negativeItems: [] };
       }
     } else {
-      // PDF will come as text content from the browser
-      result = parseTextContent(text);
+      // Try AI for any other format (HTML exports, etc.)
+      result = await parsePDFWithAI(fileBytes, bureau);
     }
 
     // Save to database
