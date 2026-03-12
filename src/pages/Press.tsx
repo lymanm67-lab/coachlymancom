@@ -468,12 +468,27 @@ const Press = () => {
                 Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
               </motion.p>
               <motion.div variants={fadeUp} className="flex flex-wrap justify-center lg:justify-start gap-3">
-                {["Interviews", "Podcasts", "Film", "Speaker", "Medium", "Books"].map((tag, i) => {
-                  const colors = ["text-amber-400 border-amber-500/30", "text-emerald-400 border-emerald-500/30", "text-rose-400 border-rose-500/30", "text-sky-400 border-sky-500/30", "text-violet-400 border-violet-500/30", "text-orange-400 border-orange-500/30"];
+                {[
+                  { label: "Interviews", key: "interviews" },
+                  { label: "Podcasts", key: "podcasts" },
+                  { label: "Film", key: "film" },
+                  { label: "Speaker", key: "speaking" },
+                  { label: "Medium", key: "medium" },
+                  { label: "Books", key: "books" },
+                ].map((tag, i) => {
+                  const colors = ["text-amber-400 border-amber-500/30 hover:bg-amber-500/20", "text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20", "text-rose-400 border-rose-500/30 hover:bg-rose-500/20", "text-sky-400 border-sky-500/30 hover:bg-sky-500/20", "text-violet-400 border-violet-500/30 hover:bg-violet-500/20", "text-orange-400 border-orange-500/30 hover:bg-orange-500/20"];
                   return (
-                    <span key={tag} className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border ${colors[i]} bg-white/5`}>
-                      {tag}
-                    </span>
+                    <a
+                      key={tag.key}
+                      href={`#section-${tag.key}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById(`section-${tag.key}`)?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border ${colors[i]} bg-white/5 cursor-pointer transition-colors duration-200`}
+                    >
+                      {tag.label}
+                    </a>
                   );
                 })}
               </motion.div>
