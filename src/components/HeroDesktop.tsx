@@ -74,7 +74,7 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
       </motion.div>
 
       <motion.div
-        className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85"
+        className="absolute inset-0 bg-gradient-to-b from-foreground/95 via-foreground/85 to-foreground/90"
         style={{ opacity: overlayOpacity }}
       />
 
