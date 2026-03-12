@@ -59,6 +59,13 @@ const roadmapSteps: StepDef[] = [
       "Ensure vendors report to business credit bureaus",
       "Maintain on-time payments for 3+ months",
     ],
+    links: [
+      { label: "Tradeline Supply Co.", url: "https://tradelinesupply.com" },
+      { label: "BoostCredit101", url: "https://boostcredit101.com" },
+      { label: "Tradelines.club", url: "https://tradelines.club" },
+      { label: "Improve My Credit Fitness", url: "https://improvemycreditfitness.com" },
+      { label: "Tradeline Genie", url: "https://tradelinegenie.com" },
+    ],
   },
   {
     id: "bureaus", title: "Business Credit Bureau Registration", icon: Shield,
