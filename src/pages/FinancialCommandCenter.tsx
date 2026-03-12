@@ -196,6 +196,19 @@ const modules = [
 
 const FinancialCommandCenter = () => {
   const [activeTab, setActiveTab] = useState("overview");
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+
+  // Track visited tabs for Getting Started progress
+  useEffect(() => {
+    if (activeTab !== "overview") {
+      const stepToComplete = GETTING_STARTED_STEPS.find(s => s.tab === activeTab);
+      if (stepToComplete) {
+        setCompletedSteps(prev => new Set([...prev, stepToComplete.step]));
+      }
+    }
+  }, [activeTab]);
+
+  const progressPercent = (completedSteps.size / GETTING_STARTED_STEPS.length) * 100;
 
   return (
     <>
