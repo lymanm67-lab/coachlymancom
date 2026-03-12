@@ -79,6 +79,11 @@ const roadmapSteps: StepDef[] = [
       "Register with Equifax Small Business",
       "Monitor business credit reports monthly",
     ],
+    links: [
+      { label: "Get DUNS Number", url: "https://www.dnb.com/duns-number/get-a-duns.html" },
+      { label: "Experian Business Credit", url: "https://www.experian.com/small-business/business-credit" },
+      { label: "Equifax Small Business", url: "https://www.equifax.com/business/small-business" },
+    ],
   },
   {
     id: "scaling", title: "Credit Scaling", icon: Users,
