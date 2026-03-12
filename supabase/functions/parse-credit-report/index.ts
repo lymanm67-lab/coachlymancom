@@ -265,11 +265,15 @@ ${extractedText}`;
     console.log(`Report ${reportId} parsed: ${tradelines.length} tradelines, score: ${score}`);
   } catch (e) {
     console.error("Background parse error:", e);
+    const errorMessage = e instanceof Error
+      ? (e.name === "TimeoutError" ? "Parsing request timed out. Please retry or upload CSV for fastest parsing." : e.message)
+      : "Parse failed";
+
     await supabase
       .from("credit_reports")
       .update({
         status: "error",
-        parsed_data: { ...fileMeta, error: e instanceof Error ? e.message : "Parse failed" },
+        parsed_data: { ...fileMeta, error: errorMessage },
       })
       .eq("id", reportId);
   }
