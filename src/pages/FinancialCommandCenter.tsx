@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import confetti from "canvas-confetti";
 import { toast } from "@/hooks/use-toast";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
