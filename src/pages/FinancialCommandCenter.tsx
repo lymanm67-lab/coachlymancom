@@ -197,6 +197,21 @@ const modules = [
 const FinancialCommandCenter = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  const [user, setUser] = useState<any>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  // Auth listener
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Track visited tabs for Getting Started progress
   useEffect(() => {
