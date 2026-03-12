@@ -164,27 +164,16 @@ const Header = () => {
                       {section.label}
                     </DropdownMenuLabel>
                     {section.links.map((link) => {
-                      const active = link.to ? isActive(link.to) : false;
+                      const active = isActive(link.to);
                       return (
                         <DropdownMenuItem key={link.label} asChild>
-                          {link.to ? (
-                            <Link
-                              to={link.to}
-                              aria-current={active ? "page" : undefined}
-                              className={active ? "font-semibold text-accent" : ""}
-                            >
-                              {link.label}
-                            </Link>
-                          ) : (
-                            <a
-                              href={link.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-muted-foreground"
-                            >
-                              {link.label}
-                            </a>
-                          )}
+                          <Link
+                            to={link.to}
+                            aria-current={active ? "page" : undefined}
+                            className={active ? "font-semibold text-accent" : ""}
+                          >
+                            {link.label}
+                          </Link>
                         </DropdownMenuItem>
                       );
                     })}
@@ -192,6 +181,18 @@ const Header = () => {
                 ))}
 
                 <DropdownMenuSeparator />
+
+                {/* Auth CTA */}
+                {!isLoggedIn && (
+                  <div className="px-2 pb-1">
+                    <DropdownMenuItem asChild>
+                      <Link to="/login" className="font-semibold text-accent gap-2">
+                        <LogIn className="w-4 h-4" />
+                        Sign In / Join
+                      </Link>
+                    </DropdownMenuItem>
+                  </div>
+                )}
 
                 {/* CTA */}
                 <div className="p-2">
