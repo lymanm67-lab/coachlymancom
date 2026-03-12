@@ -210,7 +210,14 @@ ${extractedText}`;
         : "";
 
     const jsonStr = content.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
-    const parsed = JSON.parse(jsonStr);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(jsonStr);
+    } catch {
+      const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("AI response was not valid JSON");
+      parsed = JSON.parse(jsonMatch[0]);
+    }
 
     const tradelines: Tradeline[] = (parsed.tradelines || []).map((t: any) => {
       const balance = parseFloat(t.balance) || 0;
