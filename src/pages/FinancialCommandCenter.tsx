@@ -578,12 +578,12 @@ const FinancialCommandCenter = () => {
 
                 {/* Content area */}
                 <div className="mt-6 pb-8">
-                  {/* Dashboard Overview */}
+                  {/* Dashboard Overview — Guided Journey */}
                   {activeTab === "overview" && (
-                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-0">
                       {/* KPI Summary Cards */}
                       {kpi && (
-                        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+                        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-6">
                           {[
                             { label: "Payroll Runway", value: kpi.payroll_runway_days, suffix: " days", color: (kpi.payroll_runway_days ?? 0) >= 60 ? "text-emerald-500" : (kpi.payroll_runway_days ?? 0) >= 30 ? "text-amber-500" : "text-destructive", icon: Calculator },
                             { label: "Funding Score", value: kpi.funding_readiness_score, suffix: "/100", color: (kpi.funding_readiness_score ?? 0) >= 75 ? "text-emerald-500" : (kpi.funding_readiness_score ?? 0) >= 50 ? "text-amber-500" : "text-destructive", icon: TrendingUp },
@@ -604,75 +604,172 @@ const FinancialCommandCenter = () => {
                       )}
 
                       {/* Export + Last Updated */}
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between mb-8">
                         {lastSnapshotTime && <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="h-3 w-3" />Last snapshot: {timeAgo(lastSnapshotTime)}</div>}
                         <Button variant="outline" size="sm" onClick={handleExportPDF} className="ml-auto gap-1.5"><Download className="h-3.5 w-3.5" />Export PDF Report</Button>
                       </div>
 
-                      {/* Getting Started */}
-                      {progressPercent < 100 && (
-                        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
-                          <CardHeader className="pb-3">
-                            <div className="flex items-center gap-2"><Info className="h-5 w-5 text-primary" /><CardTitle className="text-lg">Getting Started with FocusOS Capital</CardTitle></div>
-                            <CardDescription>Follow these steps to get the most out of your financial command center</CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <div className="mb-5">
-                              <div className="flex justify-between text-xs mb-1.5"><span className="text-muted-foreground">Progress</span><span className="font-medium text-primary">{Math.round(progressPercent)}%</span></div>
-                              <Progress value={progressPercent} className="h-2" />
+                      {/* ═══ START HERE Hero Card ═══ */}
+                      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+                        <Card className="border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent shadow-lg mb-0 overflow-hidden relative">
+                          <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+                          <CardContent className="p-6 md:p-8 relative">
+                            <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+                              <div className="flex items-center justify-center h-14 w-14 rounded-2xl bg-primary text-primary-foreground shadow-md shrink-0">
+                                <Sparkles className="h-7 w-7" />
+                              </div>
+                              <div className="flex-1">
+                                <h2 className="text-xl md:text-2xl font-display font-bold">Start Here</h2>
+                                <p className="text-sm text-muted-foreground mt-1 max-w-lg">
+                                  Build your financial foundation in 4 steps — from understanding your credit to getting funded. Follow the path below.
+                                </p>
+                              </div>
+                              <Button onClick={() => setActiveTab("credit")} size="lg" className="gap-2 shrink-0 shadow-md">
+                                Begin Step 1 <ChevronRight className="h-4 w-4" />
+                              </Button>
                             </div>
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                              {GETTING_STARTED_STEPS.map(item => {
-                                const isCompleted = completedSteps.has(item.step);
-                                return (
-                                  <button key={item.step} onClick={() => setActiveTab(item.tab)} className={`text-left p-3 rounded-lg border bg-card hover:border-primary/30 hover:shadow-sm transition-all group ${isCompleted ? "border-primary/30 bg-primary/5" : ""}`}>
-                                    <div className="flex items-center gap-2 mb-1.5">
-                                      <span className={`flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold shrink-0 ${isCompleted ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"}`}>
-                                        {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : item.step}
-                                      </span>
-                                      <span className={`text-sm font-medium ${isCompleted ? "text-emerald-700 dark:text-emerald-400" : ""}`}>{item.title}</span>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
-                                  </button>
-                                );
-                              })}
+                            {/* Progress dots */}
+                            <div className="flex items-center gap-2 mt-5 pt-4 border-t border-primary/10">
+                              {categories.map((cat, i) => (
+                                <button key={cat.id} onClick={() => setActiveTab(cat.id)} className="flex items-center gap-2 group">
+                                  <span className={`flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold transition-all ${cat.bgColor} ${cat.color} group-hover:scale-110`}>
+                                    {cat.number}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground hidden sm:inline group-hover:text-foreground transition-colors">{cat.title}</span>
+                                  {i < categories.length - 1 && <div className="w-6 md:w-10 h-px bg-border mx-1" />}
+                                </button>
+                              ))}
                             </div>
                           </CardContent>
                         </Card>
-                      )}
+                      </motion.div>
 
-                      {/* Category Cards */}
-                      <div className="grid gap-5 sm:grid-cols-2">
-                        {categories.map((cat, i) => (
-                          <motion.div key={cat.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-                            <Card className={`group cursor-pointer transition-all hover:shadow-lg ${cat.borderColor} hover:border-primary/40`} onClick={() => setActiveTab(cat.id)}>
-                              <CardHeader className="pb-3">
+                      {/* ═══ JOURNEY STEPS with connecting line ═══ */}
+                      <div className="relative">
+                        {/* Vertical connecting line */}
+                        <div className="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-400/40 via-amber-400/40 to-violet-400/40 hidden md:block" />
+
+                        {/* Step 1: Know Your Credit — Full card */}
+                        <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }} className="relative pl-0 md:pl-16 py-6">
+                          <div className="absolute left-3.5 top-8 h-10 w-10 rounded-xl bg-cyan-400/15 border-2 border-cyan-400/40 flex items-center justify-center text-cyan-400 font-bold text-lg z-10 hidden md:flex">1</div>
+                          <Card className="border-cyan-400/20 hover:border-cyan-400/40 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setActiveTab("credit")}>
+                            <CardHeader className="pb-3">
+                              <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                  <span className={`flex items-center justify-center h-10 w-10 rounded-xl text-lg font-bold ${cat.bgColor} ${cat.color}`}>
-                                    {cat.number}
-                                  </span>
+                                  <span className="flex md:hidden items-center justify-center h-8 w-8 rounded-lg bg-cyan-400/15 text-cyan-400 font-bold text-sm">1</span>
                                   <div>
-                                    <CardTitle className="text-base">{cat.title}</CardTitle>
-                                    <CardDescription className="text-xs mt-0.5">{cat.subtitle}</CardDescription>
+                                    <CardTitle className="text-lg font-display">Know Your Credit</CardTitle>
+                                    <CardDescription className="text-xs mt-0.5">Upload reports, find errors, dispute inaccuracies</CardDescription>
                                   </div>
                                 </div>
-                              </CardHeader>
-                              <CardContent className="pt-0">
-                                <div className="flex flex-wrap gap-1.5">
-                                  {cat.modules.map(mod => (
-                                    <Badge key={mod.id} variant="secondary" className="text-[10px] font-normal gap-1">
-                                      <mod.icon className={`h-3 w-3 ${mod.color}`} />
-                                      {mod.title}
-                                    </Badge>
-                                  ))}
+                                <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                              </div>
+                            </CardHeader>
+                            <CardContent className="pt-0">
+                              <div className="grid gap-2 sm:grid-cols-3">
+                                {categories[0].modules.map(mod => (
+                                  <div key={mod.id} className="flex items-center gap-2.5 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors" onClick={(e) => { e.stopPropagation(); openModule("credit", mod.id); }}>
+                                    <mod.icon className={`h-4 w-4 ${mod.color} shrink-0`} />
+                                    <div>
+                                      <p className="text-xs font-medium">{mod.title}</p>
+                                      <p className="text-[10px] text-muted-foreground">{mod.desc}</p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
+
+                        {/* Step 2: Build Business Credit — Full card */}
+                        <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 }} className="relative pl-0 md:pl-16 py-6">
+                          <div className="absolute left-3.5 top-8 h-10 w-10 rounded-xl bg-emerald-400/15 border-2 border-emerald-400/40 flex items-center justify-center text-emerald-400 font-bold text-lg z-10 hidden md:flex">2</div>
+                          <Card className="border-emerald-400/20 hover:border-emerald-400/40 hover:shadow-lg transition-all cursor-pointer group" onClick={() => setActiveTab("business")}>
+                            <CardHeader className="pb-3">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                  <span className="flex md:hidden items-center justify-center h-8 w-8 rounded-lg bg-emerald-400/15 text-emerald-400 font-bold text-sm">2</span>
+                                  <div>
+                                    <CardTitle className="text-lg font-display">Build Business Credit</CardTitle>
+                                    <CardDescription className="text-xs mt-0.5">Establish tradelines, monitor bureaus, plan your funding path</CardDescription>
+                                  </div>
                                 </div>
-                                <div className="flex items-center gap-1 text-xs text-primary mt-3 font-medium group-hover:gap-2 transition-all">
-                                  Open <ChevronRight className="h-3 w-3" />
-                                </div>
-                              </CardContent>
-                            </Card>
-                          </motion.div>
-                        ))}
+                                <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                              </div>
+                            </CardHeader>
+                            <CardContent className="pt-0">
+                              <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                                {categories[1].modules.map(mod => (
+                                  <div key={mod.id} className="flex items-center gap-2.5 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors" onClick={(e) => { e.stopPropagation(); openModule("business", mod.id); }}>
+                                    <mod.icon className={`h-4 w-4 ${mod.color} shrink-0`} />
+                                    <div>
+                                      <p className="text-xs font-medium">{mod.title}</p>
+                                      <p className="text-[10px] text-muted-foreground hidden lg:block">{mod.desc}</p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
+
+                        {/* Steps 3 & 4: Compact side-by-side */}
+                        <div className="relative pl-0 md:pl-16 py-6">
+                          <div className="grid gap-5 sm:grid-cols-2">
+                            {/* Step 3: Master Cash Flow — Compact */}
+                            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="relative">
+                              <div className="absolute -left-[3.25rem] top-4 h-10 w-10 rounded-xl bg-amber-400/15 border-2 border-amber-400/40 flex items-center justify-center text-amber-400 font-bold text-lg z-10 hidden md:flex">3</div>
+                              <Card className="border-amber-400/20 hover:border-amber-400/40 hover:shadow-lg transition-all cursor-pointer group h-full" onClick={() => setActiveTab("cashflow")}>
+                                <CardHeader className="pb-2">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <span className="flex md:hidden items-center justify-center h-7 w-7 rounded-lg bg-amber-400/15 text-amber-400 font-bold text-xs">3</span>
+                                      <CardTitle className="text-base font-display">Master Cash Flow</CardTitle>
+                                    </div>
+                                    <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-all" />
+                                  </div>
+                                  <CardDescription className="text-[11px]">Track payroll, Medicaid pipeline, bank health & debt coverage</CardDescription>
+                                </CardHeader>
+                                <CardContent className="pt-0">
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {categories[2].modules.map(mod => (
+                                      <Badge key={mod.id} variant="secondary" className="text-[10px] font-normal gap-1 cursor-pointer hover:bg-accent transition-colors" onClick={(e) => { e.stopPropagation(); openModule("cashflow", mod.id); }}>
+                                        <mod.icon className={`h-3 w-3 ${mod.color}`} />
+                                        {mod.title}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            </motion.div>
+
+                            {/* Step 4: Grow & Get Funded — Compact */}
+                            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="relative">
+                              <Card className="border-violet-400/20 hover:border-violet-400/40 hover:shadow-lg transition-all cursor-pointer group h-full" onClick={() => setActiveTab("growth")}>
+                                <CardHeader className="pb-2">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <span className="flex items-center justify-center h-7 w-7 rounded-lg bg-violet-400/15 text-violet-400 font-bold text-xs">4</span>
+                                      <CardTitle className="text-base font-display">Grow & Get Funded</CardTitle>
+                                    </div>
+                                    <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-all" />
+                                  </div>
+                                  <CardDescription className="text-[11px]">Evaluate bankability, simulate scenarios, prepare loan packages</CardDescription>
+                                </CardHeader>
+                                <CardContent className="pt-0">
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {categories[3].modules.map(mod => (
+                                      <Badge key={mod.id} variant="secondary" className="text-[10px] font-normal gap-1 cursor-pointer hover:bg-accent transition-colors" onClick={(e) => { e.stopPropagation(); openModule("growth", mod.id); }}>
+                                        <mod.icon className={`h-3 w-3 ${mod.color}`} />
+                                        {mod.title}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            </motion.div>
+                          </div>
+                        </div>
                       </div>
                     </motion.div>
                   )}
