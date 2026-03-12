@@ -17,6 +17,10 @@ import { Slider } from "@/components/ui/slider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Metro2RiskScanner from "@/components/financial/Metro2RiskScanner";
+import DisputeManager from "@/components/financial/DisputeManager";
+import MedicaidPipeline from "@/components/financial/MedicaidPipeline";
+import BusinessCreditBuilder from "@/components/financial/BusinessCreditBuilder";
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
@@ -172,14 +176,14 @@ const CreditOverview = () => {
 /* ── Module Cards for Dashboard Overview ── */
 const modules = [
   { id: "credit", title: "Credit Overview", desc: "Upload & analyze credit reports from all three bureaus", icon: CreditCard, color: "text-cyan-400", ready: true },
-  { id: "metro2", title: "Metro2 Risk Scanner", desc: "AI-powered compliance analysis against Metro2 standards", icon: Shield, color: "text-rose-400", ready: false },
-  { id: "disputes", title: "Dispute Manager", desc: "eOSCAR-compatible dispute preparation engine", icon: FileText, color: "text-violet-400", ready: false },
+  { id: "metro2", title: "Metro2 Risk Scanner", desc: "AI-powered compliance analysis against Metro2 standards", icon: Shield, color: "text-rose-400", ready: true },
+  { id: "disputes", title: "Dispute Manager", desc: "eOSCAR-compatible dispute preparation engine", icon: FileText, color: "text-violet-400", ready: true },
   { id: "funding", title: "Funding Readiness Score", desc: "Proprietary 0-100 agency funding readiness assessment", icon: TrendingUp, color: "text-emerald-400", ready: true },
-  { id: "medicaid", title: "Medicaid Receivable Pipeline", desc: "Track claims submitted, pending, approved & denied", icon: DollarSign, color: "text-amber-400", ready: false },
+  { id: "medicaid", title: "Medicaid Receivable Pipeline", desc: "Track claims submitted, pending, approved & denied", icon: DollarSign, color: "text-amber-400", ready: true },
   { id: "payroll", title: "Payroll Runway", desc: "Calculate days of payroll coverage remaining", icon: Calculator, color: "text-sky-400", ready: true },
+  { id: "business-credit", title: "Business Credit Builder", desc: "Step-by-step roadmap to establish strong business credit", icon: Landmark, color: "text-teal-400", ready: true },
   { id: "simulator", title: "Funding Scenario Simulator", desc: "Model factoring, bridge loans & working capital options", icon: BarChart3, color: "text-purple-400", ready: false },
   { id: "survival", title: "DODD Agency Survival Index", desc: "Predictive health score for agency sustainability", icon: Activity, color: "text-red-400", ready: false },
-  { id: "business-credit", title: "Business Credit Builder", desc: "Step-by-step roadmap to establish strong business credit", icon: Landmark, color: "text-teal-400", ready: false },
   { id: "vault", title: "Secure Document Vault", desc: "Encrypted storage for financial & compliance documents", icon: Lock, color: "text-slate-400", ready: false },
   { id: "ai-coach", title: "AI Financial Readiness Coach", desc: "AI assistant for credit education & capital planning", icon: Brain, color: "text-primary", ready: false },
   { id: "compliance-ai", title: "AI Compliance Officer", desc: "Predict DODD audit risk before a review happens", icon: ShieldCheck, color: "text-emerald-500", ready: false },
@@ -227,8 +231,12 @@ const FinancialCommandCenter = () => {
             <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
               <TabsTrigger value="overview">Dashboard</TabsTrigger>
               <TabsTrigger value="credit">Credit Overview</TabsTrigger>
+              <TabsTrigger value="metro2">Metro2 Scanner</TabsTrigger>
+              <TabsTrigger value="disputes">Disputes</TabsTrigger>
               <TabsTrigger value="funding">Funding Score</TabsTrigger>
+              <TabsTrigger value="medicaid">Medicaid Pipeline</TabsTrigger>
               <TabsTrigger value="payroll">Payroll Runway</TabsTrigger>
+              <TabsTrigger value="business-credit">Credit Builder</TabsTrigger>
             </TabsList>
 
             {/* Dashboard Overview */}
@@ -314,6 +322,59 @@ const FinancialCommandCenter = () => {
                 </CardHeader>
                 <CardContent>
                   <PayrollRunway />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Metro2 Risk Scanner */}
+            <TabsContent value="metro2" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Shield className="h-5 w-5 text-rose-400" />
+                    Metro2 Risk Scanner
+                  </CardTitle>
+                  <CardDescription>AI-powered analysis of credit report data against Metro2 reporting standards</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Metro2RiskScanner />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Dispute Manager */}
+            <TabsContent value="disputes" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-violet-400" />
+                    Dispute Manager
+                  </CardTitle>
+                  <CardDescription>Prepare and track structured disputes compatible with the credit bureau investigation process</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <DisputeManager />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Medicaid Pipeline */}
+            <TabsContent value="medicaid" className="mt-6">
+              <MedicaidPipeline />
+            </TabsContent>
+
+            {/* Business Credit Builder */}
+            <TabsContent value="business-credit" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Landmark className="h-5 w-5 text-teal-400" />
+                    Business Credit Builder
+                  </CardTitle>
+                  <CardDescription>Step-by-step roadmap to establish and strengthen your business credit profile</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BusinessCreditBuilder />
                 </CardContent>
               </Card>
             </TabsContent>
