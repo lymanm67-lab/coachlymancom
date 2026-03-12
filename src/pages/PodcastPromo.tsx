@@ -340,9 +340,9 @@ const PodcastPromo = () => {
       </section>
 
       {/* ═══════════════════════ STATS / RESULTS ═══════════════════════ */}
-      <section className="py-24 bg-background">
+      <section className="py-12 bg-background">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center mb-16">
+          <div className="max-w-3xl mx-auto text-center mb-10">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 text-accent text-xs font-medium mb-4">
               <TrendingUp className="w-3.5 h-3.5" /> By the Numbers
             </div>
