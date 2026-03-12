@@ -197,7 +197,9 @@ const BusinessCreditBuilder = () => {
 
   return (
     <div className="space-y-6">
-      {/* Overall Progress */}
+      {/* Paydex Score Tracker */}
+      <PaydexScoreTracker />
+
       <Card>
         <CardContent className="pt-6">
           <div className="flex items-center justify-between mb-2">
