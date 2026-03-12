@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Landmark, CheckCircle, Circle, Building2, CreditCard, Users, FileCheck, Shield, Loader2, Save, ExternalLink } from "lucide-react";
+import PaydexScoreTracker from "./PaydexScoreTracker";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
