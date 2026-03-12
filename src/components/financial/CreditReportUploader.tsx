@@ -152,7 +152,7 @@ const CreditReportUploader = () => {
       if (!resp.ok) throw new Error(result.error || "Upload failed");
 
       if (result.processing) {
-        toast.info(`${bureau} report uploaded — AI is parsing your tradelines. This may take up to 60 seconds...`);
+        toast.info(`${bureau} report uploaded — parsing started. Large PDFs can take a few minutes.`);
         await loadReports();
         // Poll in background (don't block UI)
         pollForResult(result.report.id, bureau).finally(() => setUploading(null));
