@@ -47,6 +47,12 @@ const disputeReasons: Record<string, string> = {
   other: "Other Metro2 Inconsistency",
 };
 
+const bureauAddresses: Record<string, string> = {
+  Equifax: "Equifax Information Services LLC\nP.O. Box 740256\nAtlanta, GA 30374-0256",
+  Experian: "Experian\nP.O. Box 4500\nAllen, TX 75013",
+  TransUnion: "TransUnion LLC\nConsumer Dispute Center\nP.O. Box 2000\nChester, PA 19016",
+};
+
 const bureauPortals: Record<string, { url: string; label: string }> = {
   Equifax: { url: "https://www.equifax.com/personal/disputes/", label: "Equifax Online Dispute Portal" },
   Experian: { url: "https://www.experian.com/disputes/main.html", label: "Experian Dispute Center" },
