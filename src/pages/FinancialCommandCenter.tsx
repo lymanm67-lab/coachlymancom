@@ -505,9 +505,9 @@ const FinancialCommandCenter = () => {
 
         {/* Compliance Notice */}
         <div className="container mx-auto px-4 py-12">
-          <Alert className="border-amber-300/30 bg-amber-50/50">
-            <Info className="h-4 w-4 text-amber-600" />
-            <AlertDescription className="text-xs text-muted-foreground">
+          <Alert className="border-amber-400/50 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-600/40">
+            <Info className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+            <AlertDescription className="text-sm text-amber-900 dark:text-amber-200">
               <strong>Compliance Notice:</strong> This system provides financial education, credit analysis, and operational planning tools.
               It does not provide credit repair services or guarantee removal of credit report items.
             </AlertDescription>
