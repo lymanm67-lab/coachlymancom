@@ -9,6 +9,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import pressHeroBg from "@/assets/press-hero-bg.jpg";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
+import drLymanSpeaking from "@/assets/dr-lyman-speaking.jpg";
+import pressPodcastScene from "@/assets/press-podcast-scene.jpg";
+import pressBooksScene from "@/assets/press-books-scene.jpg";
 
 // Category accent colors for visual variety
 const CATEGORY_ACCENTS: Record<string, { border: string; bg: string; text: string; badge: string }> = {
