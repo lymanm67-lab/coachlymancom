@@ -207,18 +207,15 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Apps — show to authenticated users */}
-        {isAuthenticated && (
-          <>
-            <SidebarSeparator className="opacity-30" />
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-cyan-400/70 font-body font-semibold">Apps</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
+        <SidebarSeparator className="opacity-30" />
+
+        {/* Apps */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-cyan-400/70 font-body font-semibold">Apps</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{appsNav.map(renderNavItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
         <SidebarSeparator className="opacity-30" />
 
