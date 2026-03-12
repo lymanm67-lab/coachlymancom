@@ -25,6 +25,8 @@ import FundingSimulator from "@/components/financial/FundingSimulator";
 import SurvivalIndex from "@/components/financial/SurvivalIndex";
 import DocumentVault from "@/components/financial/DocumentVault";
 import AICoach from "@/components/financial/AICoach";
+import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
+import CreditReportUploader from "@/components/financial/CreditReportUploader";
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
