@@ -21,67 +21,52 @@ import {
 
 /* ── Icon color classes by section ── */
 const iconColors = {
-  discover: "text-sky-400",
-  pathways: "text-amber-400",
+  explore: "text-sky-400",
+  media: "text-indigo-400",
   community: "text-emerald-400",
+  apps: "text-cyan-400",
   resources: "text-violet-400",
   admin: "text-rose-400",
 };
 
-/* ── DISCOVER: First-time visitor essentials ── */
-const discoverNav = [
-  { title: "Home", url: "/", icon: Home, color: iconColors.discover },
-  { title: "Start Here", url: "/start-here", icon: Compass, color: iconColors.discover },
-  { title: "About & Press", url: "/press", icon: Newspaper, color: iconColors.discover },
-  { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.discover },
-  { title: "Books", url: "/books", icon: BookMarked, color: iconColors.discover },
-  { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.discover },
-  { title: "Results", url: "/results", icon: BarChart3, color: iconColors.discover },
-  { title: "FAQs", url: "/faqs", icon: HelpCircle, color: iconColors.discover },
-];
-
-/* ── PATHWAYS: Brand pillars + apps ── */
-const servicesNav = [
-  { title: "Focused Driven Coaching", url: "/focus-driven-coaching", icon: Compass, color: "text-amber-400" },
-  { title: "Coaching for Coaches", url: "/coaching-for-coaches", icon: Presentation, color: "text-amber-400" },
+/* ── EXPLORE: Core offerings ── */
+const exploreNav = [
+  { title: "Home", url: "/", icon: Home, color: iconColors.explore },
+  { title: "Start Here", url: "/start-here", icon: Compass, color: iconColors.explore },
+  { title: "Coaching", url: "/focus-driven-coaching", icon: Target, color: "text-amber-400" },
   { title: "Sacred Greeks", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
-  { title: "Sacred Not Sinful", url: "/sacred-not-sinful", icon: BookOpen, color: "text-rose-400" },
   { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
   { title: "Training & Tools", url: "/training", icon: GraduationCap, color: "text-violet-400" },
+  { title: "Quizzes", url: "/quizzes", icon: Sparkles, color: iconColors.explore },
 ];
 
-/* ── COMMUNITY: Member-only platform ── */
-const communityNav = [
-  { title: "Dashboard", url: "/network", icon: LayoutDashboard, color: iconColors.community },
-  { title: "My Profile", url: "/network/profile", icon: UserCircle, color: iconColors.community },
-  { title: "Communities", url: "/network/communities", icon: Users, color: iconColors.community },
-  { title: "Courses", url: "/network/courses", icon: School, color: iconColors.community },
-  { title: "Events", url: "/network/events", icon: Calendar, color: iconColors.community },
-  { title: "Membership", url: "/network/membership", icon: CreditCard, color: iconColors.community },
-  { title: "Refer & Earn", url: "/network/referrals", icon: Gift, color: "text-amber-400" },
+/* ── MEDIA HUB: Content ── */
+const mediaNav = [
+  { title: "Press & Media", url: "/press", icon: Newspaper, color: iconColors.media },
+  { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
+  { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
+  { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
+  { title: "Webinar", url: "/webinar", icon: Presentation, color: iconColors.media },
 ];
 
-/* ── APPS: Tools & utilities ── */
+/* ── APPS: Tools & utilities (auth-only) ── */
 const appsNav = [
-  { title: "FocusOS", url: "/focusos-app", icon: Target, color: "text-cyan-400" },
-  { title: "FocusOS HR", url: "/focusos-hr", icon: ShieldCheck, color: "text-cyan-400" },
-  { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: "text-cyan-400" },
-  { title: "FocusOS Capital", url: "/financial-command-center", icon: BarChart3, color: "text-cyan-400" },
-  { title: "Clarity", url: "/clarity-app", icon: Wand2, color: "text-cyan-400" },
-  { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: "text-cyan-400" },
+  { title: "FocusOS", url: "/focusos-app", icon: Target, color: iconColors.apps },
+  { title: "FocusOS HR", url: "/focusos-hr", icon: ShieldCheck, color: iconColors.apps },
+  { title: "Prism Budget", url: "/prism-budget", icon: PieChart, color: iconColors.apps },
+  { title: "FocusOS Capital", url: "/financial-command-center", icon: BarChart3, color: iconColors.apps },
+  { title: "Clarity", url: "/clarity-app", icon: Wand2, color: iconColors.apps },
+  { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: iconColors.apps },
 ];
 
-/* ── RESOURCES: Quick utilities ── */
+/* ── RESOURCES: Tools ── */
 const resourcesNav = [
   { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
   { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
-  { title: "Quizzes", url: "/quizzes", icon: Sparkles, color: iconColors.resources },
   { title: "Price Sheet", url: "/price-sheet", icon: Layers, color: iconColors.resources },
-  { title: "Webinar", url: "/webinar", icon: Presentation, color: iconColors.resources },
-  { title: "Pay Now", url: "/pay", icon: CreditCard, color: iconColors.resources },
 ];
 
-/* ── ADMIN: Consolidated admin hub ── */
+/* ── ADMIN ── */
 const adminNav = [
   { title: "Admin Hub", url: "/admin", icon: Settings, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
