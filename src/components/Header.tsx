@@ -7,8 +7,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { GlobalSearch } from "@/components/GlobalSearch";
@@ -19,28 +21,27 @@ const CALENDLY_URL = "https://calendly.com/coachlyman";
 
 const navSections = [
   {
-    label: "Explore",
+    label: "Discover",
     links: [
       { to: "/", label: "Home" },
-      { to: "/sacred-greeks", label: "Sacred Greeks" },
-      { to: "/podcast", label: "Podcast" },
-      { to: "/books", label: "Books" },
+      { to: "/start-here", label: "Start Here" },
       { to: "/blog", label: "Blog" },
-      { to: "/example-articles", label: "SEO Articles" },
+      { to: "/books", label: "Books" },
+      { to: "/podcast", label: "Podcast" },
       { to: "/press", label: "Press & Media" },
-      { to: "/training", label: "Training & Tools" },
+      { to: "/results", label: "Results & Case Studies" },
       { to: "/faqs", label: "FAQs" },
     ],
   },
   {
-    label: "Ecosystem",
+    label: "Pathways",
     links: [
       { to: "/focus-driven-coaching", label: "Focused Driven Coaching" },
-      { to: "/focused-driven-compliance", label: "Focused Driven Compliance" },
-      { href: "https://www.focusosapp.com", label: "FocusOS Coaching ↗" },
-      { href: "https://www.focusoshr.com", label: "FocusOS HR ↗" },
-      { href: "https://www.sacredgreekslife.com", label: "Sacred Greeks Life ↗" },
-      { href: "https://medium.com/@Lymanmontgomery", label: "Medium Articles ↗" },
+      { to: "/coaching-for-coaches", label: "Coaching for Coaches" },
+      { to: "/sacred-greeks", label: "Sacred Greeks" },
+      { to: "/sacred-not-sinful", label: "Sacred Not Sinful" },
+      { to: "/focused-driven-compliance", label: "Compliance & HR" },
+      { to: "/training", label: "Training & Tools" },
     ],
   },
   {
@@ -57,8 +58,11 @@ const navSections = [
   {
     label: "Quick Links",
     links: [
-      { to: "/quizzes", label: "Quizzes" },
       { to: "/free-guide", label: "Free Guide" },
+      { to: "/roi-calculator", label: "ROI Calculator" },
+      { to: "/quizzes", label: "Quizzes" },
+      { to: "/price-sheet", label: "Price Sheet" },
+      { to: "/webinar", label: "Webinar" },
       { to: "/pay", label: "Pay Now" },
     ],
   },
@@ -76,6 +80,15 @@ const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setIsLoggedIn(!!data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
+      setIsLoggedIn(!!session);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   const isActive = (path: string) =>
     location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
@@ -151,27 +164,16 @@ const Header = () => {
                       {section.label}
                     </DropdownMenuLabel>
                     {section.links.map((link) => {
-                      const active = link.to ? isActive(link.to) : false;
+                      const active = isActive(link.to);
                       return (
                         <DropdownMenuItem key={link.label} asChild>
-                          {link.to ? (
-                            <Link
-                              to={link.to}
-                              aria-current={active ? "page" : undefined}
-                              className={active ? "font-semibold text-accent" : ""}
-                            >
-                              {link.label}
-                            </Link>
-                          ) : (
-                            <a
-                              href={link.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-muted-foreground"
-                            >
-                              {link.label}
-                            </a>
-                          )}
+                          <Link
+                            to={link.to}
+                            aria-current={active ? "page" : undefined}
+                            className={active ? "font-semibold text-accent" : ""}
+                          >
+                            {link.label}
+                          </Link>
                         </DropdownMenuItem>
                       );
                     })}
@@ -179,6 +181,18 @@ const Header = () => {
                 ))}
 
                 <DropdownMenuSeparator />
+
+                {/* Auth CTA */}
+                {!isLoggedIn && (
+                  <div className="px-2 pb-1">
+                    <DropdownMenuItem asChild>
+                      <Link to="/login" className="font-semibold text-accent gap-2">
+                        <LogIn className="w-4 h-4" />
+                        Sign In / Join
+                      </Link>
+                    </DropdownMenuItem>
+                  </div>
+                )}
 
                 {/* CTA */}
                 <div className="p-2">
