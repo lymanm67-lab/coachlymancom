@@ -326,9 +326,64 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
       <Tabs value={activeView} onValueChange={setActiveView}>
         <TabsList className="w-full justify-start">
           <TabsTrigger value="disputes" className="text-xs">Disputes</TabsTrigger>
+          <TabsTrigger value="letters" className="text-xs">Saved Letters ({disputes.filter(d => d.letter_content).length})</TabsTrigger>
           <TabsTrigger value="portals" className="text-xs">Bureau Portals</TabsTrigger>
           <TabsTrigger value="settings" className="text-xs">Letter Settings</TabsTrigger>
         </TabsList>
+
+        {/* Saved Letters Tab */}
+        <TabsContent value="letters" className="mt-4 space-y-4">
+          <p className="text-sm text-muted-foreground">All generated dispute letters saved to your account for easy access.</p>
+          {disputes.filter(d => d.letter_content).length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-10">No saved letters yet — generate one from the Disputes tab.</p>
+          ) : (
+            <div className="space-y-3">
+              {disputes.filter(d => d.letter_content).map(dispute => {
+                const cfg = statusConfig[dispute.status] || statusConfig.draft;
+                return (
+                  <Card key={dispute.id}>
+                    <CardContent className="p-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                        <div className="space-y-1 flex-1">
+                          <div className="flex items-center gap-2">
+                            <FileText className="h-4 w-4 text-indigo-500 shrink-0" />
+                            <p className="font-medium text-sm">{dispute.account_name}</p>
+                          </div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Badge variant="outline" className="text-xs">{dispute.bureau}</Badge>
+                            <Badge className={`text-xs ${cfg.bg} ${cfg.color} border-0`}>{cfg.label}</Badge>
+                            <span className="text-[10px] text-muted-foreground">
+                              Generated {new Date(dispute.created_at).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground line-clamp-1">{dispute.dispute_reason}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => { setViewingLetter(dispute); setActiveView("disputes"); }}>
+                            <FileText className="h-3 w-3" /> View
+                          </Button>
+                          <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => handleCopyLetter(dispute)}>
+                            <Copy className="h-3 w-3" /> Copy
+                          </Button>
+                          <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => handleExportLetterPDF(dispute)}>
+                            <Download className="h-3 w-3" /> PDF
+                          </Button>
+                          {bureauPortals[dispute.bureau] && (
+                            <a href={bureauPortals[dispute.bureau].url} target="_blank" rel="noopener noreferrer">
+                              <Button variant="default" size="sm" className="h-7 text-xs gap-1">
+                                <ExternalLink className="h-3 w-3" /> File
+                              </Button>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
 
         {/* Bureau Portals Tab */}
         <TabsContent value="portals" className="mt-4 space-y-4">
