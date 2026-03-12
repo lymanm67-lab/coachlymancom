@@ -434,7 +434,7 @@ const Press = () => {
       <Breadcrumbs items={[{ label: "Press & Media" }]} />
 
       {/* Hero — with background image */}
-      <section className="relative pt-8 md:pt-10 pb-24 md:pb-32 overflow-hidden">
+      <section className="relative pt-2 md:pt-4 pb-20 md:pb-28 overflow-hidden">
         <div className="absolute inset-0">
           <img src={pressHeroBg} alt="" className="w-full h-full object-cover" aria-hidden="true" width={1920} height={1080} />
           <div className="absolute inset-0 bg-gradient-to-b from-[hsl(220,60%,10%,0.88)] via-[hsl(220,60%,12%,0.92)] to-[hsl(220,60%,15%)]" />
@@ -451,7 +451,7 @@ const Press = () => {
             {/* Headshot */}
             <motion.div variants={fadeUp} className="flex-shrink-0">
               <div className="w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-accent/30 shadow-2xl ring-4 ring-white/10">
-                <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-full h-full object-cover" width={208} height={208} />
+                <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-full h-full object-cover object-top" width={208} height={208} />
               </div>
             </motion.div>
 
