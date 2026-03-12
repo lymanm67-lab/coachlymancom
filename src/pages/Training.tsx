@@ -734,7 +734,7 @@ const Training = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Training & Tools Catalog — Dr. Lyman Montgomery",
+            name: "Learning Academy — Dr. Lyman Montgomery",
             description: "A comprehensive catalog of training programs, workshops, tools, and speaking topics by Dr. Lyman Montgomery.",
             url: "https://www.coachlyman.com/training",
             mainEntity: { "@type": "Person", name: "Dr. Lyman A. Montgomery III", jobTitle: "Leadership Coach, Author, and Compliance Consultant", url: "https://www.coachlyman.com" },
