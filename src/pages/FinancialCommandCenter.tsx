@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -7,6 +7,7 @@ import {
   Calculator, BarChart3, Activity, Brain, Lock,
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
   Compass, Wallet, LayoutDashboard, LineChart, Volume2,
+  CheckCircle2, Circle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,14 @@ import AICoach from "@/components/financial/AICoach";
 import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
 import CreditReportUploader from "@/components/financial/CreditReportUploader";
 import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
+
+// Getting started steps configuration
+const GETTING_STARTED_STEPS = [
+  { step: "1", title: "Upload Credit Report", desc: "Start by uploading a fresh credit report from any bureau to establish your baseline.", tab: "credit" },
+  { step: "2", title: "Run Metro2 Scan", desc: "Scan for technical reporting violations that give you leverage in disputes.", tab: "metro2" },
+  { step: "3", title: "Check Funding Score", desc: "See your 0–100 funding readiness score and identify what to improve first.", tab: "funding" },
+  { step: "4", title: "Set Payroll Runway", desc: "Enter your cash reserves and payroll to monitor your runway in real time.", tab: "payroll" },
+] as const;
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
@@ -187,6 +196,19 @@ const modules = [
 
 const FinancialCommandCenter = () => {
   const [activeTab, setActiveTab] = useState("overview");
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+
+  // Track visited tabs for Getting Started progress
+  useEffect(() => {
+    if (activeTab !== "overview") {
+      const stepToComplete = GETTING_STARTED_STEPS.find(s => s.tab === activeTab);
+      if (stepToComplete) {
+        setCompletedSteps(prev => new Set([...prev, stepToComplete.step]));
+      }
+    }
+  }, [activeTab]);
+
+  const progressPercent = (completedSteps.size / GETTING_STARTED_STEPS.length) * 100;
 
   return (
     <>
@@ -270,33 +292,59 @@ const FinancialCommandCenter = () => {
                     <Info className="h-5 w-5 text-primary" />
                     <CardTitle className="text-lg">Getting Started with FocusOS Capital</CardTitle>
                   </div>
-                  <CardDescription>Follow these steps to get the most out of your financial command center</CardDescription>
+                  <CardDescription>
+                    Follow these steps to get the most out of your financial command center
+                    {completedSteps.size > 0 && (
+                      <span className="ml-2 text-xs">
+                        ({completedSteps.size} of {GETTING_STARTED_STEPS.length} completed)
+                      </span>
+                    )}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {/* Progress Bar */}
+                  <div className="mb-5">
+                    <div className="flex justify-between text-xs mb-1.5">
+                      <span className="text-muted-foreground">Progress</span>
+                      <span className="font-medium text-primary">{Math.round(progressPercent)}%</span>
+                    </div>
+                    <Progress value={progressPercent} className="h-2" />
+                  </div>
+
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {[
-                      { step: "1", title: "Upload Credit Report", desc: "Start by uploading a fresh credit report from any bureau to establish your baseline.", tab: "credit" },
-                      { step: "2", title: "Run Metro2 Scan", desc: "Scan for technical reporting violations that give you leverage in disputes.", tab: "metro2" },
-                      { step: "3", title: "Check Funding Score", desc: "See your 0–100 funding readiness score and identify what to improve first.", tab: "funding" },
-                      { step: "4", title: "Set Payroll Runway", desc: "Enter your cash reserves and payroll to monitor your runway in real time.", tab: "payroll" },
-                    ].map((item) => (
-                      <button
-                        key={item.step}
-                        onClick={() => setActiveTab(item.tab)}
-                        className="text-left p-3 rounded-lg border bg-card hover:border-primary/30 hover:shadow-sm transition-all group"
-                      >
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold shrink-0">
-                            {item.step}
+                    {GETTING_STARTED_STEPS.map((item) => {
+                      const isCompleted = completedSteps.has(item.step);
+                      return (
+                        <button
+                          key={item.step}
+                          onClick={() => setActiveTab(item.tab)}
+                          className={`text-left p-3 rounded-lg border bg-card hover:border-primary/30 hover:shadow-sm transition-all group ${
+                            isCompleted ? "border-primary/30 bg-primary/5" : ""
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className={`flex items-center justify-center h-6 w-6 rounded-full text-xs font-bold shrink-0 ${
+                              isCompleted 
+                                ? "bg-emerald-500 text-white" 
+                                : "bg-primary text-primary-foreground"
+                            }`}>
+                              {isCompleted ? (
+                                <CheckCircle2 className="h-4 w-4" />
+                              ) : (
+                                item.step
+                              )}
+                            </span>
+                            <span className={`text-sm font-medium ${isCompleted ? "text-emerald-700 dark:text-emerald-400" : ""}`}>
+                              {item.title}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                          <span className="text-xs text-primary font-medium mt-2 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            {isCompleted ? "Review" : "Go"} <ChevronRight className="h-3 w-3" />
                           </span>
-                          <span className="text-sm font-medium">{item.title}</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
-                        <span className="text-xs text-primary font-medium mt-2 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          Go <ChevronRight className="h-3 w-3" />
-                        </span>
-                      </button>
-                    ))}
+                        </button>
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>
