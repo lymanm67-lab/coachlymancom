@@ -8,13 +8,21 @@ import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
+const SURVIVAL_LS_KEY = "focusos_survival_index";
+
 const SurvivalIndex = () => {
-  const [cashFlow, setCashFlow] = useState([65]);
-  const [payrollCoverage, setPayrollCoverage] = useState([70]);
-  const [censusTrend, setCensusTrend] = useState([60]);
-  const [claimApproval, setClaimApproval] = useState([80]);
-  const [complianceReady, setComplianceReady] = useState([55]);
+  const stored = (() => { try { return JSON.parse(localStorage.getItem(SURVIVAL_LS_KEY) || "{}"); } catch { return {}; } })();
+  const [cashFlow, setCashFlow] = useState(stored.cashFlow ?? [65]);
+  const [payrollCoverage, setPayrollCoverage] = useState(stored.payrollCoverage ?? [70]);
+  const [censusTrend, setCensusTrend] = useState(stored.censusTrend ?? [60]);
+  const [claimApproval, setClaimApproval] = useState(stored.claimApproval ?? [80]);
+  const [complianceReady, setComplianceReady] = useState(stored.complianceReady ?? [55]);
   const [saving, setSaving] = useState(false);
+
+  // Persist to localStorage on change
+  useEffect(() => {
+    localStorage.setItem(SURVIVAL_LS_KEY, JSON.stringify({ cashFlow, payrollCoverage, censusTrend, claimApproval, complianceReady }));
+  }, [cashFlow, payrollCoverage, censusTrend, claimApproval, complianceReady]);
 
   const score = Math.round(
     cashFlow[0] * 0.25 +
