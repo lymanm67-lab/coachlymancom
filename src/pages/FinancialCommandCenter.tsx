@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   CreditCard, Shield, FileText, TrendingUp, DollarSign,
-  Calculator, BarChart3, Activity, Brain, Lock, AlertTriangle,
-  Upload, ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
-  Compass, Wallet, ExternalLink,
+  Calculator, BarChart3, Activity, Brain, Lock,
+  ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
+  Compass, Wallet, LayoutDashboard, LineChart,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Metro2RiskScanner from "@/components/financial/Metro2RiskScanner";
@@ -148,6 +149,24 @@ const FundingReadiness = () => {
 /* ── Credit Overview now uses real uploader ── */
 const CreditOverview = () => <CreditReportUploader />;
 
+/* ── All tabs for icon nav ── */
+const allTabs = [
+  { id: "overview", title: "Dashboard", icon: LayoutDashboard, color: "text-foreground" },
+  { id: "analytics", title: "Analytics", icon: LineChart, color: "text-primary" },
+  { id: "credit", title: "Credit Overview", icon: CreditCard, color: "text-cyan-400" },
+  { id: "metro2", title: "Metro2 Scanner", icon: Shield, color: "text-rose-400" },
+  { id: "disputes", title: "Dispute Manager", icon: FileText, color: "text-violet-400" },
+  { id: "funding", title: "Funding Score", icon: TrendingUp, color: "text-emerald-400" },
+  { id: "medicaid", title: "Medicaid Pipeline", icon: DollarSign, color: "text-amber-400" },
+  { id: "payroll", title: "Payroll Runway", icon: Calculator, color: "text-sky-400" },
+  { id: "business-credit", title: "Credit Builder", icon: Landmark, color: "text-teal-400" },
+  { id: "simulator", title: "Funding Simulator", icon: BarChart3, color: "text-purple-400" },
+  { id: "survival", title: "Survival Index", icon: Activity, color: "text-red-400" },
+  { id: "vault", title: "Document Vault", icon: Lock, color: "text-slate-400" },
+  { id: "ai-coach", title: "AI Financial Coach", icon: Brain, color: "text-primary" },
+  { id: "compliance-ai", title: "AI Compliance", icon: ShieldCheck, color: "text-emerald-500" },
+];
+
 /* ── Module Cards for Dashboard Overview ── */
 const modules = [
   { id: "credit", title: "Credit Overview", desc: "Upload & analyze credit reports from all three bureaus", icon: CreditCard, color: "text-cyan-400", ready: true },
@@ -177,67 +196,68 @@ const FinancialCommandCenter = () => {
       <Header />
 
       <main className="min-h-screen bg-background">
-        {/* Hero */}
-        <section className="relative overflow-hidden py-12 md:py-16" style={{ background: "var(--gradient-hero)" }}>
+        {/* Compact Hero Bar */}
+        <section className="relative overflow-hidden py-6 md:py-8" style={{ background: "var(--gradient-hero)" }}>
           <div className="container mx-auto px-4 relative z-10">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-center max-w-3xl mx-auto"
-            >
-              <Badge variant="outline" className="text-white/70 border-white/20 mb-4">
-                FocusOS Ecosystem
-              </Badge>
-              <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-3">
-                FocusOS Capital
-              </h1>
-              <p className="text-primary text-lg md:text-xl font-display mb-3">
-                Credit Intelligence & Financial Command Center
-              </p>
-              <p className="text-white/70 text-base max-w-2xl mx-auto mb-6">
-                Understand your credit profile, manage agency cash flow, and build financial readiness for launching or scaling your DODD service agency.
-              </p>
-              {/* Ecosystem Cross-Nav inside hero */}
-              <div className="flex items-center justify-center gap-3 flex-wrap">
-                <Link to="/focusos-app">
-                  <Button variant="outline" size="sm" className="gap-1.5 text-xs border-white/20 text-white/80 hover:bg-white/10 hover:text-white">
-                    <Compass className="w-3.5 h-3.5" />
-                    FocusOS App
-                    <ExternalLink className="w-3 h-3 opacity-50" />
-                  </Button>
-                </Link>
-                <Link to="/prism-budget">
-                  <Button variant="outline" size="sm" className="gap-1.5 text-xs border-white/20 text-white/80 hover:bg-white/10 hover:text-white">
-                    <Wallet className="w-3.5 h-3.5" />
-                    Prism Budget
-                    <ExternalLink className="w-3 h-3 opacity-50" />
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
+            <div className="flex items-center justify-between">
+              <motion.div
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4 }}
+              >
+                <h1 className="text-xl md:text-2xl font-display font-bold text-white">
+                  FocusOS Capital
+                </h1>
+                <p className="text-white/50 text-xs md:text-sm mt-0.5">
+                  Credit Intelligence & Financial Command Center
+                </p>
+              </motion.div>
+              <TooltipProvider delayDuration={200}>
+                <div className="flex items-center gap-1">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Link to="/focusos-app">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-white/50 hover:text-white hover:bg-white/10 rounded-full">
+                          <Compass className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom"><p>FocusOS App</p></TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Link to="/prism-budget">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-white/50 hover:text-white hover:bg-white/10 rounded-full">
+                          <Wallet className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom"><p>Prism Budget</p></TooltipContent>
+                  </Tooltip>
+                </div>
+              </TooltipProvider>
+            </div>
           </div>
         </section>
 
-        {/* Tabs */}
-        <div className="container mx-auto px-4 -mt-6 relative z-20">
+        {/* Icon Tab Bar */}
+        <div className="container mx-auto px-4 -mt-4 relative z-20">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
-              <TabsTrigger value="overview">Dashboard</TabsTrigger>
-              <TabsTrigger value="analytics">Analytics</TabsTrigger>
-              <TabsTrigger value="credit">Credit</TabsTrigger>
-              <TabsTrigger value="metro2">Metro2</TabsTrigger>
-              <TabsTrigger value="disputes">Disputes</TabsTrigger>
-              <TabsTrigger value="funding">Funding Score</TabsTrigger>
-              <TabsTrigger value="medicaid">Medicaid</TabsTrigger>
-              <TabsTrigger value="payroll">Payroll</TabsTrigger>
-              <TabsTrigger value="business-credit">Credit Builder</TabsTrigger>
-              <TabsTrigger value="simulator">Simulator</TabsTrigger>
-              <TabsTrigger value="survival">Survival Index</TabsTrigger>
-              <TabsTrigger value="vault">Vault</TabsTrigger>
-              <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
-              <TabsTrigger value="compliance-ai">Compliance AI</TabsTrigger>
-            </TabsList>
+            <TooltipProvider delayDuration={100}>
+              <TabsList className="bg-card border shadow-sm h-auto p-1 gap-0.5 flex flex-wrap justify-start w-full">
+                {allTabs.map(tab => (
+                  <Tooltip key={tab.id}>
+                    <TooltipTrigger asChild>
+                      <TabsTrigger value={tab.id} className="px-2 py-1.5 gap-1.5 text-xs data-[state=active]:shadow-sm">
+                        <tab.icon className={`w-3.5 h-3.5 shrink-0 ${tab.color}`} />
+                        <span className="hidden xl:inline truncate">{tab.title.split(" ")[0]}</span>
+                      </TabsTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="xl:hidden"><p>{tab.title}</p></TooltipContent>
+                  </Tooltip>
+                ))}
+              </TabsList>
+            </TooltipProvider>
 
             {/* Dashboard Overview */}
             <TabsContent value="overview" className="mt-6">
