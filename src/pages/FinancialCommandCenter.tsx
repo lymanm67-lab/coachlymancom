@@ -825,7 +825,16 @@ This report summarizes your latest financial health metrics from FocusOS Capital
                   <CardDescription>AI-powered analysis of credit report data against Metro2 reporting standards</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Metro2RiskScanner />
+                  <Metro2RiskScanner onCreateDispute={(requests) => {
+                    const prefills = requests.map(r => ({
+                      accountName: r.accountName,
+                      bureau: r.bureau.charAt(0).toUpperCase() + r.bureau.slice(1),
+                      reason: r.issue + ": " + r.recommendedAction,
+                      notes: `Metro2 Principle: ${r.metro2Principle}\nSeverity: ${r.severity}`,
+                    }));
+                    setPendingDisputes(prefills);
+                    setActiveTab("disputes");
+                  }} />
                 </CardContent>
               </Card>
             </TabsContent>
