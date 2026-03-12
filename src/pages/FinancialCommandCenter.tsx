@@ -17,6 +17,10 @@ import { Slider } from "@/components/ui/slider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Metro2RiskScanner from "@/components/financial/Metro2RiskScanner";
+import DisputeManager from "@/components/financial/DisputeManager";
+import MedicaidPipeline from "@/components/financial/MedicaidPipeline";
+import BusinessCreditBuilder from "@/components/financial/BusinessCreditBuilder";
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
