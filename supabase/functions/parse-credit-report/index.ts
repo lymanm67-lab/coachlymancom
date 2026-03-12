@@ -20,17 +20,6 @@ interface Tradeline {
   negativeReason?: string;
 }
 
-function arrayBufferToBase64(buffer: Uint8Array): string {
-  let binary = "";
-  const chunkSize = 8192;
-  for (let i = 0; i < buffer.length; i += chunkSize) {
-    const chunk = buffer.subarray(i, Math.min(i + chunkSize, buffer.length));
-    for (let j = 0; j < chunk.length; j++) {
-      binary += String.fromCharCode(chunk[j]);
-    }
-  }
-  return btoa(binary);
-}
 
 function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number | null; negativeItems: Tradeline[] } {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
