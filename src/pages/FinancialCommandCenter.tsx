@@ -767,6 +767,18 @@ This report summarizes your latest financial health metrics from FocusOS Capital
                   <PlaidCreditConnect />
                 </CardContent>
               </Card>
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Compass className="h-5 w-5 text-primary" />
+                    Credit Repair Workflow
+                  </CardTitle>
+                  <CardDescription>Follow this step-by-step pathway to repair and rebuild your credit — from pulling reports through monitoring results</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <CreditRepairWorkflow onNavigateTab={setActiveTab} />
+                </CardContent>
+              </Card>
             </TabsContent>
 
             {/* Funding Readiness */}
