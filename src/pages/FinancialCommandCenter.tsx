@@ -234,13 +234,18 @@ const FinancialCommandCenter = () => {
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
               <TabsTrigger value="overview">Dashboard</TabsTrigger>
-              <TabsTrigger value="credit">Credit Overview</TabsTrigger>
-              <TabsTrigger value="metro2">Metro2 Scanner</TabsTrigger>
+              <TabsTrigger value="credit">Credit</TabsTrigger>
+              <TabsTrigger value="metro2">Metro2</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
               <TabsTrigger value="funding">Funding Score</TabsTrigger>
-              <TabsTrigger value="medicaid">Medicaid Pipeline</TabsTrigger>
-              <TabsTrigger value="payroll">Payroll Runway</TabsTrigger>
+              <TabsTrigger value="medicaid">Medicaid</TabsTrigger>
+              <TabsTrigger value="payroll">Payroll</TabsTrigger>
               <TabsTrigger value="business-credit">Credit Builder</TabsTrigger>
+              <TabsTrigger value="simulator">Simulator</TabsTrigger>
+              <TabsTrigger value="survival">Survival Index</TabsTrigger>
+              <TabsTrigger value="vault">Vault</TabsTrigger>
+              <TabsTrigger value="ai-coach">AI Coach</TabsTrigger>
+              <TabsTrigger value="compliance-ai">Compliance AI</TabsTrigger>
             </TabsList>
 
             {/* Dashboard Overview */}
