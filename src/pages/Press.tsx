@@ -446,28 +446,38 @@ const Press = () => {
             variants={staggerContainer(0.1)}
             initial="hidden"
             animate="visible"
-            className="max-w-3xl mx-auto text-center"
+            className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16 max-w-5xl mx-auto"
           >
-            <motion.div variants={lineGrow} className="w-16 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto mb-4" />
-            <motion.span variants={fadeUp} className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
-              Press & Media
-            </motion.span>
-            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-white">
-              In the News
-            </motion.h1>
-            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-8">
-              Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
-            </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3">
-              {["Interviews", "Podcasts", "Film", "Speaker", "Medium", "Books"].map((tag, i) => {
-                const colors = ["text-amber-400 border-amber-500/30", "text-emerald-400 border-emerald-500/30", "text-rose-400 border-rose-500/30", "text-sky-400 border-sky-500/30", "text-violet-400 border-violet-500/30", "text-orange-400 border-orange-500/30"];
-                return (
-                  <span key={tag} className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border ${colors[i]} bg-white/5`}>
-                    {tag}
-                  </span>
-                );
-              })}
+            {/* Headshot */}
+            <motion.div variants={fadeUp} className="flex-shrink-0">
+              <div className="w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-accent/30 shadow-2xl ring-4 ring-white/10">
+                <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-full h-full object-cover" width={208} height={208} />
+              </div>
             </motion.div>
+
+            {/* Text */}
+            <div className="text-center lg:text-left">
+              <motion.div variants={lineGrow} className="w-16 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto lg:mx-0 mb-4" />
+              <motion.span variants={fadeUp} className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
+                Press & Media
+              </motion.span>
+              <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-white">
+                In the News
+              </motion.h1>
+              <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-white/70 max-w-2xl mb-8">
+                Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
+              </motion.p>
+              <motion.div variants={fadeUp} className="flex flex-wrap justify-center lg:justify-start gap-3">
+                {["Interviews", "Podcasts", "Film", "Speaker", "Medium", "Books"].map((tag, i) => {
+                  const colors = ["text-amber-400 border-amber-500/30", "text-emerald-400 border-emerald-500/30", "text-rose-400 border-rose-500/30", "text-sky-400 border-sky-500/30", "text-violet-400 border-violet-500/30", "text-orange-400 border-orange-500/30"];
+                  return (
+                    <span key={tag} className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border ${colors[i]} bg-white/5`}>
+                      {tag}
+                    </span>
+                  );
+                })}
+              </motion.div>
+            </div>
           </motion.div>
         </div>
       </section>
