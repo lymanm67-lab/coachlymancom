@@ -44,14 +44,23 @@ const GETTING_STARTED_STEPS = [
 ] as const;
 
 /* ── Payroll Runway Calculator ── */
+const PAYROLL_LS_KEY = "focusos_payroll_runway";
+const FUNDING_LS_KEY = "focusos_funding_readiness";
+
 const PayrollRunway = () => {
-  const [cashReserves, setCashReserves] = useState(50000);
-  const [biweeklyPayroll, setBiweeklyPayroll] = useState(12000);
-  const [monthlyExpenses, setMonthlyExpenses] = useState(8000);
+  const stored = (() => { try { return JSON.parse(localStorage.getItem(PAYROLL_LS_KEY) || "{}"); } catch { return {}; } })();
+  const [cashReserves, setCashReserves] = useState(stored.cashReserves ?? 50000);
+  const [biweeklyPayroll, setBiweeklyPayroll] = useState(stored.biweeklyPayroll ?? 12000);
+  const [monthlyExpenses, setMonthlyExpenses] = useState(stored.monthlyExpenses ?? 8000);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  // Load latest snapshot values on mount
+  // Persist to localStorage on change
+  useEffect(() => {
+    localStorage.setItem(PAYROLL_LS_KEY, JSON.stringify({ cashReserves, biweeklyPayroll, monthlyExpenses }));
+  }, [cashReserves, biweeklyPayroll, monthlyExpenses]);
+
+  // Load latest snapshot values on mount (overrides localStorage if snapshot exists)
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -137,15 +146,21 @@ const PayrollRunway = () => {
 
 /* ── Agency Funding Readiness Score ── */
 const FundingReadiness = () => {
-  const [paymentHistory, setPaymentHistory] = useState([75]);
-  const [utilization, setUtilization] = useState([40]);
-  const [negativeAccounts, setNegativeAccounts] = useState([2]);
-  const [creditAge, setCreditAge] = useState([5]);
-  const [businessCredit, setBusinessCredit] = useState([30]);
-  const [dti, setDti] = useState([35]);
+  const stored = (() => { try { return JSON.parse(localStorage.getItem(FUNDING_LS_KEY) || "{}"); } catch { return {}; } })();
+  const [paymentHistory, setPaymentHistory] = useState(stored.paymentHistory ?? [75]);
+  const [utilization, setUtilization] = useState(stored.utilization ?? [40]);
+  const [negativeAccounts, setNegativeAccounts] = useState(stored.negativeAccounts ?? [2]);
+  const [creditAge, setCreditAge] = useState(stored.creditAge ?? [5]);
+  const [businessCredit, setBusinessCredit] = useState(stored.businessCredit ?? [30]);
+  const [dti, setDti] = useState(stored.dti ?? [35]);
   const [saving, setSaving] = useState(false);
 
-  // Try to load actual credit data on mount
+  // Persist to localStorage on change
+  useEffect(() => {
+    localStorage.setItem(FUNDING_LS_KEY, JSON.stringify({ paymentHistory, utilization, negativeAccounts, creditAge, businessCredit, dti }));
+  }, [paymentHistory, utilization, negativeAccounts, creditAge, businessCredit, dti]);
+
+  // Try to load actual credit data on mount (overrides localStorage if data exists)
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
