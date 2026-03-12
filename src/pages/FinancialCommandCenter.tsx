@@ -11,6 +11,8 @@ import {
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
   Compass, Wallet, LayoutDashboard, LineChart, Volume2,
   CheckCircle2, Circle, Save, Loader2, Download, Clock, Link2,
+  Building2, Store, Building, Layers, PieChart, FileUp, Trophy,
+  ClipboardCheck, CalendarClock, Radar,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,16 @@ import CreditReportUploader from "@/components/financial/CreditReportUploader";
 import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
 import PlaidCreditConnect from "@/components/financial/PlaidCreditConnect";
 import CreditRepairWorkflow from "@/components/financial/CreditRepairWorkflow";
+import BusinessCreditBureauOverview from "@/components/financial/BusinessCreditBureauOverview";
+import VendorTradelineMarketplace from "@/components/financial/VendorTradelineMarketplace";
+import IBanknetIntelligence from "@/components/financial/IBanknetIntelligence";
+import CapitalStackPlanner from "@/components/financial/CapitalStackPlanner";
+import DSCRCalculator from "@/components/financial/DSCRCalculator";
+import BankStatementAnalyzer from "@/components/financial/BankStatementAnalyzer";
+import BankabilityScore from "@/components/financial/BankabilityScore";
+import LoanReadinessChecklist from "@/components/financial/LoanReadinessChecklist";
+import MedicaidPaymentPredictor from "@/components/financial/MedicaidPaymentPredictor";
+import FinancialRiskRadar from "@/components/financial/FinancialRiskRadar";
 
 // Getting started steps configuration
 const GETTING_STARTED_STEPS = [
