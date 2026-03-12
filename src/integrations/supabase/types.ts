@@ -1664,6 +1664,168 @@ export type Database = {
         }
         Relationships: []
       }
+      proposal_line_items: {
+        Row: {
+          created_at: string
+          description: string
+          discount_pct: number
+          id: string
+          proposal_id: string
+          quantity: number
+          sort_order: number
+          unit_price_cents: number
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          discount_pct?: number
+          id?: string
+          proposal_id: string
+          quantity?: number
+          sort_order?: number
+          unit_price_cents?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          discount_pct?: number
+          id?: string
+          proposal_id?: string
+          quantity?: number
+          sort_order?: number
+          unit_price_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_line_items_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_sections: {
+        Row: {
+          content: string | null
+          created_at: string
+          id: string
+          proposal_id: string
+          section_type: string
+          sort_order: number
+          title: string | null
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          proposal_id: string
+          section_type?: string
+          sort_order?: number
+          title?: string | null
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          proposal_id?: string
+          section_type?: string
+          sort_order?: number
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_sections_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposals: {
+        Row: {
+          accepted_at: string | null
+          client_id: string | null
+          cover_image_url: string | null
+          created_at: string
+          created_by: string
+          decline_reason: string | null
+          declined_at: string | null
+          id: string
+          notes: string | null
+          sent_at: string | null
+          share_token: string
+          signature_data_url: string | null
+          signed_at: string | null
+          signer_ip: string | null
+          signer_name: string | null
+          status: string
+          summary: string | null
+          template_type: string
+          title: string
+          updated_at: string
+          valid_until: string | null
+          viewed_at: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          client_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by: string
+          decline_reason?: string | null
+          declined_at?: string | null
+          id?: string
+          notes?: string | null
+          sent_at?: string | null
+          share_token?: string
+          signature_data_url?: string | null
+          signed_at?: string | null
+          signer_ip?: string | null
+          signer_name?: string | null
+          status?: string
+          summary?: string | null
+          template_type?: string
+          title: string
+          updated_at?: string
+          valid_until?: string | null
+          viewed_at?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          client_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string
+          decline_reason?: string | null
+          declined_at?: string | null
+          id?: string
+          notes?: string | null
+          sent_at?: string | null
+          share_token?: string
+          signature_data_url?: string | null
+          signed_at?: string | null
+          signer_ip?: string | null
+          signer_name?: string | null
+          status?: string
+          summary?: string | null
+          template_type?: string
+          title?: string
+          updated_at?: string
+          valid_until?: string | null
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referral_codes: {
         Row: {
           code: string
