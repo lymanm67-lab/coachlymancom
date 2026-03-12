@@ -807,8 +807,8 @@ const Training = () => {
             width={1920}
             height={1080}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.98] to-[hsl(225,30%,10%)/0.84]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)/0.96] via-[hsl(225,30%,10%)/0.62] to-[hsl(225,30%,10%)/0.72]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.98] to-[hsl(225,30%,10%)/0.92]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)/0.98] via-[hsl(225,30%,10%)/0.88] to-[hsl(225,30%,10%)/0.85]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div variants={staggerContainer(0.1)} initial="hidden" animate="visible" className="max-w-3xl">

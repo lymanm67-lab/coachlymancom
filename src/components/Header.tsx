@@ -25,7 +25,7 @@ const exploreLinks = [
   { to: "/focus-driven-coaching", label: "Coaching" },
   { to: "/sacred-greeks", label: "Faith-based Leadership" },
   { to: "/focused-driven-compliance", label: "Compliance & HR" },
-  { to: "/training", label: "Training & Tools" },
+  { to: "/training", label: "Learning Academy" },
 ];
 
 const mediaLinks = [
