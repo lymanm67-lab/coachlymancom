@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { AudioLines, BookOpen, Loader2, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, BookOpen, ChevronDown, ChevronUp, Loader2, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 type Severity = "critical" | "high" | "medium" | "low";
 
