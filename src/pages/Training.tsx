@@ -719,22 +719,22 @@ const Training = () => {
   return (
     <>
       <Helmet>
-        <title>Training & Tools Catalog | Dr. Lyman Montgomery — Courses, Workshops, Frameworks</title>
+        <title>Learning Academy | Dr. Lyman Montgomery — Courses, Workshops, Frameworks</title>
         <meta name="description" content="Explore Dr. Lyman Montgomery's training catalog: faith & Greek life courses, DODD compliance workshops, business growth systems, leadership tools, and speaking engagements." />
         <meta name="keywords" content="Dr. Lyman Montgomery, training, courses, workshops, compliance, DODD, Sacred Greeks, PROOF Framework, leadership coaching, business growth, speaking" />
         <link rel="canonical" href="https://www.coachlyman.com/training" />
-        <meta property="og:title" content="Training & Tools Catalog | Dr. Lyman Montgomery" />
+        <meta property="og:title" content="Learning Academy | Dr. Lyman Montgomery" />
         <meta property="og:description" content="Faith-centered professional development, speaking, workshops, and business systems from Dr. Lyman Montgomery." />
         <meta property="og:url" content="https://www.coachlyman.com/training" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Training & Tools Catalog | Dr. Lyman Montgomery" />
+        <meta name="twitter:title" content="Learning Academy | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="Courses, workshops, frameworks, and tools for faith, compliance, and leadership." />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Training & Tools Catalog — Dr. Lyman Montgomery",
+            name: "Learning Academy — Dr. Lyman Montgomery",
             description: "A comprehensive catalog of training programs, workshops, tools, and speaking topics by Dr. Lyman Montgomery.",
             url: "https://www.coachlyman.com/training",
             mainEntity: { "@type": "Person", name: "Dr. Lyman A. Montgomery III", jobTitle: "Leadership Coach, Author, and Compliance Consultant", url: "https://www.coachlyman.com" },
@@ -749,7 +749,7 @@ const Training = () => {
       </Helmet>
 
       <Header />
-      <Breadcrumbs items={[{ label: "Training & Tools" }]} />
+      <Breadcrumbs items={[{ label: "Learning Academy" }]} />
 
       {/* Quiz prompt banner for direct visitors */}
       <AnimatePresence>
@@ -807,8 +807,8 @@ const Training = () => {
             width={1920}
             height={1080}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.98] to-[hsl(225,30%,10%)/0.84]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)/0.96] via-[hsl(225,30%,10%)/0.62] to-[hsl(225,30%,10%)/0.72]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[hsl(225,30%,10%)] via-[hsl(225,30%,10%)/0.98] to-[hsl(225,30%,10%)/0.92]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)/0.98] via-[hsl(225,30%,10%)/0.88] to-[hsl(225,30%,10%)/0.85]" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div variants={staggerContainer(0.1)} initial="hidden" animate="visible" className="max-w-3xl">
