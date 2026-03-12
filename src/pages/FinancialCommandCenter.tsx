@@ -231,8 +231,12 @@ const FinancialCommandCenter = () => {
             <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
               <TabsTrigger value="overview">Dashboard</TabsTrigger>
               <TabsTrigger value="credit">Credit Overview</TabsTrigger>
+              <TabsTrigger value="metro2">Metro2 Scanner</TabsTrigger>
+              <TabsTrigger value="disputes">Disputes</TabsTrigger>
               <TabsTrigger value="funding">Funding Score</TabsTrigger>
+              <TabsTrigger value="medicaid">Medicaid Pipeline</TabsTrigger>
               <TabsTrigger value="payroll">Payroll Runway</TabsTrigger>
+              <TabsTrigger value="business-credit">Credit Builder</TabsTrigger>
             </TabsList>
 
             {/* Dashboard Overview */}
