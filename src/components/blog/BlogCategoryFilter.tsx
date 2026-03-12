@@ -3,13 +3,13 @@ import { Search, Rss, LayoutGrid, Target, Shield, TrendingUp, Crown, Heart, Land
 import { cn } from "@/lib/utils";
 
 const categories = [
-  { label: "All", icon: LayoutGrid },
-  { label: "Focus & Productivity", icon: Target },
-  { label: "Sacred Greeks", icon: Landmark },
-  { label: "Compliance", icon: Shield },
-  { label: "Personal Growth", icon: TrendingUp },
-  { label: "Leadership", icon: Crown },
-  { label: "Faith & Identity", icon: Heart },
+  { label: "All", icon: LayoutGrid, color: "bg-blue-500", iconColor: "text-blue-500" },
+  { label: "Focus & Productivity", icon: Target, color: "bg-orange-500", iconColor: "text-orange-500" },
+  { label: "Sacred Greeks", icon: Landmark, color: "bg-purple-500", iconColor: "text-purple-500" },
+  { label: "Compliance", icon: Shield, color: "bg-emerald-500", iconColor: "text-emerald-500" },
+  { label: "Personal Growth", icon: TrendingUp, color: "bg-green-500", iconColor: "text-green-500" },
+  { label: "Leadership", icon: Crown, color: "bg-amber-500", iconColor: "text-amber-500" },
+  { label: "Faith & Identity", icon: Heart, color: "bg-rose-500", iconColor: "text-rose-500" },
 ];
 
 interface BlogCategoryFilterProps {
@@ -30,19 +30,24 @@ const BlogCategoryFilter = ({
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row items-center gap-4">
           {/* Category tabs */}
-          <div className="flex flex-wrap gap-1 justify-center flex-1">
-            {categories.map(({ label, icon: Icon }) => (
+          <div className="flex flex-wrap gap-2 justify-center flex-1">
+            {categories.map(({ label, icon: Icon, color, iconColor }) => (
               <button
                 key={label}
                 onClick={() => onCategoryChange(label)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
+                  "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
                   label === selectedCategory
-                    ? "bg-accent text-accent-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    ? `${color} text-white shadow-md`
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
                 )}
               >
-                <Icon className="w-4 h-4" />
+                <span className={cn(
+                  "flex items-center justify-center w-6 h-6 rounded-md",
+                  label === selectedCategory ? "bg-white/20" : `bg-muted ${iconColor}`
+                )}>
+                  <Icon className="w-3.5 h-3.5" />
+                </span>
                 <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
