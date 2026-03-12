@@ -35,6 +35,7 @@ import AICoach from "@/components/financial/AICoach";
 import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
 import CreditReportUploader from "@/components/financial/CreditReportUploader";
 import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
+import PlaidCreditConnect from "@/components/financial/PlaidCreditConnect";
 
 // Getting started steps configuration
 const GETTING_STARTED_STEPS = [
