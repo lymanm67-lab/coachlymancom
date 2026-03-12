@@ -411,6 +411,16 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
                             <p className="text-primary font-medium">{issue.recommendedAction}</p>
                           </div>
                         </div>
+                        {onCreateDispute && (
+                          <Button
+                            size="sm"
+                            className="w-full"
+                            onClick={(e) => { e.stopPropagation(); handleCreateSingleDispute(issue); }}
+                          >
+                            <FileText className="h-3.5 w-3.5 mr-1.5" />
+                            Create Dispute for {issue.accountName}
+                          </Button>
+                        )}
                       </CardContent>
                     )}
                   </Card>
