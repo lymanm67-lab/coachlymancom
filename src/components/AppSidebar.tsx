@@ -85,6 +85,7 @@ const resourcesNav = [
 const adminNav = [
   { title: "Admin Hub", url: "/admin", icon: Settings, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
+  { title: "Proposals", url: "/admin/proposals", icon: FileText, color: iconColors.admin },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
 ];
 
