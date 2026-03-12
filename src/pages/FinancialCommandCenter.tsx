@@ -200,7 +200,26 @@ const FinancialCommandCenter = () => {
           </div>
         </section>
 
-        {/* Tabs */}
+        {/* Ecosystem Cross-Nav */}
+        <div className="container mx-auto px-4 -mt-3 mb-3 relative z-20">
+          <div className="flex items-center justify-center gap-3 flex-wrap">
+            <Link to="/focusos-app">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs bg-card shadow-sm">
+                <Compass className="w-3.5 h-3.5" />
+                FocusOS App
+                <ExternalLink className="w-3 h-3 opacity-50" />
+              </Button>
+            </Link>
+            <Link to="/prism-budget">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs bg-card shadow-sm">
+                <Wallet className="w-3.5 h-3.5" />
+                Prism Budget
+                <ExternalLink className="w-3 h-3 opacity-50" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+
         <div className="container mx-auto px-4 -mt-6 relative z-20">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
