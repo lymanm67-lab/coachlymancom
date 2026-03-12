@@ -32,6 +32,7 @@ const PATHWAY_LABELS: Record<string, string> = {
 
 const NetworkDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [profile, setProfile] = useState<any>(null);
   const [communities, setCommunities] = useState<any[]>([]);
   const [joinedIds, setJoinedIds] = useState<string[]>([]);
