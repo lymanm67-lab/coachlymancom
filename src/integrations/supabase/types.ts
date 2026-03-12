@@ -1309,6 +1309,48 @@ export type Database = {
         }
         Relationships: []
       }
+      medicaid_claims: {
+        Row: {
+          amount_cents: number
+          client_name: string
+          created_at: string
+          expected_pay_date: string | null
+          id: string
+          notes: string | null
+          service_date: string
+          service_type: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents?: number
+          client_name: string
+          created_at?: string
+          expected_pay_date?: string | null
+          id?: string
+          notes?: string | null
+          service_date: string
+          service_type?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          client_name?: string
+          created_at?: string
+          expected_pay_date?: string | null
+          id?: string
+          notes?: string | null
+          service_date?: string
+          service_type?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_id: string | null

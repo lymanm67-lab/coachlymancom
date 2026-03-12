@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -8,7 +9,7 @@ import {
   Calculator, BarChart3, Activity, Brain, Lock,
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
   Compass, Wallet, LayoutDashboard, LineChart, Volume2,
-  CheckCircle2, Circle,
+  CheckCircle2, Circle, Save, Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,29 @@ const PayrollRunway = () => {
   const [cashReserves, setCashReserves] = useState(50000);
   const [biweeklyPayroll, setBiweeklyPayroll] = useState(12000);
   const [monthlyExpenses, setMonthlyExpenses] = useState(8000);
+  const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  // Load latest snapshot values on mount
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("financial_snapshots")
+        .select("cash_reserves_cents, biweekly_payroll_cents, monthly_expenses_cents, payroll_runway_days")
+        .eq("user_id", user.id)
+        .order("snapshot_date", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (data) {
+        if (data.cash_reserves_cents) setCashReserves(data.cash_reserves_cents / 100);
+        if (data.biweekly_payroll_cents) setBiweeklyPayroll(data.biweekly_payroll_cents / 100);
+        if (data.monthly_expenses_cents) setMonthlyExpenses(data.monthly_expenses_cents / 100);
+      }
+      setLoaded(true);
+    })();
+  }, []);
 
   const dailyBurn = (biweeklyPayroll / 14) + (monthlyExpenses / 30);
   const runwayDays = dailyBurn > 0 ? Math.round(cashReserves / dailyBurn) : 0;
@@ -54,6 +78,27 @@ const PayrollRunway = () => {
   const color = runwayDays >= 60 ? "text-emerald-500" : runwayDays >= 30 ? "text-amber-500" : "text-red-500";
   const bgColor = runwayDays >= 60 ? "bg-emerald-500/10" : runwayDays >= 30 ? "bg-amber-500/10" : "bg-red-500/10";
   const label = runwayDays >= 60 ? "Healthy" : runwayDays >= 30 ? "Caution" : "Critical";
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase.from("financial_snapshots").insert({
+        user_id: user.id,
+        cash_reserves_cents: Math.round(cashReserves * 100),
+        biweekly_payroll_cents: Math.round(biweeklyPayroll * 100),
+        monthly_expenses_cents: Math.round(monthlyExpenses * 100),
+        payroll_runway_days: runwayDays,
+      });
+      if (error) throw error;
+      toast({ title: "Snapshot saved", description: `Payroll runway: ${runwayDays} days` });
+    } catch (err: any) {
+      toast({ title: "Save failed", description: err.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -79,8 +124,12 @@ const PayrollRunway = () => {
         <Badge variant="outline" className={`mt-3 ${color} border-current`}>{label}</Badge>
       </div>
 
-      <div className="text-xs text-muted-foreground text-center">
-        Daily burn rate: ${dailyBurn.toFixed(2)} / day
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">Daily burn rate: ${dailyBurn.toFixed(2)} / day</p>
+        <Button size="sm" variant="outline" onClick={handleSave} disabled={saving}>
+          {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
+          Save Snapshot
+        </Button>
       </div>
     </div>
   );
@@ -94,6 +143,55 @@ const FundingReadiness = () => {
   const [creditAge, setCreditAge] = useState([5]);
   const [businessCredit, setBusinessCredit] = useState([30]);
   const [dti, setDti] = useState([35]);
+  const [saving, setSaving] = useState(false);
+
+  // Try to load actual credit data on mount
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Pull latest credit report data
+      const { data: reports } = await supabase
+        .from("credit_reports")
+        .select("score, tradelines, negative_items")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (reports) {
+        // Estimate utilization from tradelines
+        if (reports.tradelines && Array.isArray(reports.tradelines)) {
+          const tls = reports.tradelines as any[];
+          let totalBal = 0, totalLimit = 0;
+          for (const tl of tls) {
+            const bal = Number(tl.balance || tl.current_balance || 0);
+            const lim = Number(tl.credit_limit || tl.high_credit || 0);
+            if (lim > 0) { totalBal += bal; totalLimit += lim; }
+          }
+          if (totalLimit > 0) setUtilization([Math.round((totalBal / totalLimit) * 100)]);
+        }
+        if (reports.negative_items && Array.isArray(reports.negative_items)) {
+          setNegativeAccounts([Math.min(reports.negative_items.length, 10)]);
+        }
+      }
+
+      // Pull latest snapshot for business credit score
+      const { data: snap } = await supabase
+        .from("financial_snapshots")
+        .select("business_credit_score, credit_utilization_pct")
+        .eq("user_id", user.id)
+        .order("snapshot_date", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (snap) {
+        if (snap.business_credit_score) setBusinessCredit([snap.business_credit_score]);
+        if (snap.credit_utilization_pct) setUtilization([snap.credit_utilization_pct]);
+      }
+    })();
+  }, []);
 
   const score = Math.round(
     paymentHistory[0] * 0.30 +
@@ -106,7 +204,7 @@ const FundingReadiness = () => {
 
   const scoreColor = score >= 75 ? "text-emerald-500" : score >= 50 ? "text-amber-500" : "text-red-500";
 
-  const recommendations = [];
+  const recommendations: string[] = [];
   if (utilization[0] > 30) recommendations.push("Reduce credit utilization below 30%");
   if (negativeAccounts[0] > 0) recommendations.push("Correct reporting errors on negative accounts");
   if (businessCredit[0] < 50) recommendations.push("Add vendor tradelines to build business credit");
@@ -120,6 +218,26 @@ const FundingReadiness = () => {
     { label: "Business Credit Score", value: businessCredit, set: setBusinessCredit, max: 100 },
     { label: "Debt-to-Income %", value: dti, set: setDti, max: 100 },
   ];
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+      const { error } = await supabase.from("financial_snapshots").insert({
+        user_id: user.id,
+        funding_readiness_score: score,
+        credit_utilization_pct: utilization[0],
+        business_credit_score: businessCredit[0],
+      });
+      if (error) throw error;
+      toast({ title: "Snapshot saved", description: `Funding readiness: ${score}/100` });
+    } catch (err: any) {
+      toast({ title: "Save failed", description: err.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -142,17 +260,24 @@ const FundingReadiness = () => {
         <Progress value={score} className="mt-4 h-3" />
       </div>
 
-      {recommendations.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-sm font-semibold">Improvement Recommendations</p>
-          {recommendations.map((rec, i) => (
-            <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <ArrowUpRight className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-              <span>{rec}</span>
+      <div className="flex items-center justify-between">
+        <div className="space-y-1">
+          {recommendations.length > 0 && (
+            <div className="space-y-1">
+              {recommendations.map((rec, i) => (
+                <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <ArrowUpRight className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                  <span>{rec}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
-      )}
+        <Button size="sm" variant="outline" onClick={handleSave} disabled={saving} className="shrink-0 self-start">
+          {saving ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Save className="h-3 w-3 mr-1" />}
+          Save Snapshot
+        </Button>
+      </div>
     </div>
   );
 };
