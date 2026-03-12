@@ -10,7 +10,7 @@ import {
   Calculator, BarChart3, Activity, Brain, Lock,
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
   Compass, Wallet, LayoutDashboard, LineChart, Volume2,
-  CheckCircle2, Circle, Save, Loader2, Download, Clock,
+  CheckCircle2, Circle, Save, Loader2, Download, Clock, Link2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
