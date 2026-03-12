@@ -60,8 +60,8 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
 
 async function extractPdfTextFromBytes(
   bytes: Uint8Array,
-  maxPages = 12,
-  maxChars = 120000,
+  maxPages = 8,
+  maxChars = 80000,
 ): Promise<{ text: string; pagesParsed: number; totalPages: number }> {
   const { getDocument } = await import("https://esm.sh/pdfjs-serverless");
 
@@ -173,11 +173,12 @@ ${extractedText}`;
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`,
       },
+      signal: AbortSignal.timeout(55000),
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
-        max_tokens: 12000,
+        max_tokens: 3500,
       }),
     });
 
@@ -209,7 +210,14 @@ ${extractedText}`;
         : "";
 
     const jsonStr = content.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
-    const parsed = JSON.parse(jsonStr);
+    let parsed: any;
+    try {
+      parsed = JSON.parse(jsonStr);
+    } catch {
+      const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("AI response was not valid JSON");
+      parsed = JSON.parse(jsonMatch[0]);
+    }
 
     const tradelines: Tradeline[] = (parsed.tradelines || []).map((t: any) => {
       const balance = parseFloat(t.balance) || 0;
@@ -257,11 +265,15 @@ ${extractedText}`;
     console.log(`Report ${reportId} parsed: ${tradelines.length} tradelines, score: ${score}`);
   } catch (e) {
     console.error("Background parse error:", e);
+    const errorMessage = e instanceof Error
+      ? (e.name === "TimeoutError" ? "Parsing request timed out. Please retry or upload CSV for fastest parsing." : e.message)
+      : "Parse failed";
+
     await supabase
       .from("credit_reports")
       .update({
         status: "error",
-        parsed_data: { ...fileMeta, error: e instanceof Error ? e.message : "Parse failed" },
+        parsed_data: { ...fileMeta, error: errorMessage },
       })
       .eq("id", reportId);
   }

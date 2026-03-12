@@ -97,7 +97,7 @@ const CreditReportUploader = () => {
   };
 
   const pollForResult = async (reportId: string, bureau: string) => {
-    const maxAttempts = 30;
+    const maxAttempts = 100;
     for (let i = 0; i < maxAttempts; i++) {
       await new Promise(r => setTimeout(r, 3000));
       const { data } = await supabase
@@ -105,20 +105,27 @@ const CreditReportUploader = () => {
         .select("*")
         .eq("id", reportId)
         .single();
+
       if (!data) continue;
+
       if (data.status === "parsed") {
         const tl = Array.isArray(data.tradelines) ? data.tradelines : [];
         toast.success(`${bureau} report parsed: ${tl.length} tradelines found`);
         await loadReports();
         return;
       }
+
       if (data.status === "error" || data.status === "no_data") {
-        toast.error(`${bureau} report could not be parsed. Try a different file format (CSV or HTML export).`);
+        const parseError = typeof data.parsed_data === "object" && data.parsed_data && "error" in data.parsed_data
+          ? String((data.parsed_data as { error?: unknown }).error ?? "")
+          : "";
+        toast.error(parseError || `${bureau} report could not be parsed. Try CSV export for fastest results.`);
         await loadReports();
         return;
       }
     }
-    toast.error("Parsing timed out. Please try again.");
+
+    toast.info("Still processing in background — leave this page open and refresh in a moment.");
     await loadReports();
   };
 
@@ -145,7 +152,7 @@ const CreditReportUploader = () => {
       if (!resp.ok) throw new Error(result.error || "Upload failed");
 
       if (result.processing) {
-        toast.info(`${bureau} report uploaded — AI is parsing your tradelines. This may take up to 60 seconds...`);
+        toast.info(`${bureau} report uploaded — parsing started. Large PDFs can take a few minutes.`);
         await loadReports();
         // Poll in background (don't block UI)
         pollForResult(result.report.id, bureau).finally(() => setUploading(null));
@@ -248,6 +255,10 @@ const CreditReportUploader = () => {
                         <Badge variant="outline" className="text-xs mt-1">
                           {report.status === "parsed" ? (
                             <><CheckCircle className="h-3 w-3 mr-1 text-emerald-500" /> Parsed</>
+                          ) : report.status === "processing" ? (
+                            <><Loader2 className="h-3 w-3 mr-1 animate-spin" /> Processing</>
+                          ) : report.status === "error" ? (
+                            <><AlertTriangle className="h-3 w-3 mr-1 text-destructive" /> Error</>
                           ) : (
                             <><FileText className="h-3 w-3 mr-1" /> Uploaded</>
                           )}
