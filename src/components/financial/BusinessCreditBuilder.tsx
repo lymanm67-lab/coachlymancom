@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Landmark, CheckCircle, Circle, Building2, CreditCard, Users, FileCheck, Shield, Loader2, Save, ExternalLink } from "lucide-react";
+import PaydexScoreTracker from "./PaydexScoreTracker";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -196,7 +197,9 @@ const BusinessCreditBuilder = () => {
 
   return (
     <div className="space-y-6">
-      {/* Overall Progress */}
+      {/* Paydex Score Tracker */}
+      <PaydexScoreTracker />
+
       <Card>
         <CardContent className="pt-6">
           <div className="flex items-center justify-between mb-2">
