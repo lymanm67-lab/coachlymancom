@@ -20,17 +20,6 @@ interface Tradeline {
   negativeReason?: string;
 }
 
-function arrayBufferToBase64(buffer: Uint8Array): string {
-  let binary = "";
-  const chunkSize = 8192;
-  for (let i = 0; i < buffer.length; i += chunkSize) {
-    const chunk = buffer.subarray(i, Math.min(i + chunkSize, buffer.length));
-    for (let j = 0; j < chunk.length; j++) {
-      binary += String.fromCharCode(chunk[j]);
-    }
-  }
-  return btoa(binary);
-}
 
 function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number | null; negativeItems: Tradeline[] } {
   const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
@@ -69,21 +58,35 @@ function parseCSVContent(text: string): { tradelines: Tradeline[]; score: number
   return { tradelines, score, negativeItems: tradelines.filter(t => t.isNegative) };
 }
 
-async function backgroundParsePDF(reportId: string, fileBytes: Uint8Array, bureau: string) {
+async function backgroundParsePDF(
+  reportId: string,
+  filePath: string,
+  bureau: string,
+  fileMeta: { fileName: string; fileSize: number },
+) {
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  
+
   const supabase = createClient(supabaseUrl, serviceKey);
 
   if (!apiKey) {
     console.error("LOVABLE_API_KEY not set");
-    await supabase.from("credit_reports").update({ status: "error", parsed_data: { error: "AI key not configured" } }).eq("id", reportId);
+    await supabase
+      .from("credit_reports")
+      .update({ status: "error", parsed_data: { ...fileMeta, error: "AI key not configured" } })
+      .eq("id", reportId);
     return;
   }
 
   try {
-    const base64 = arrayBufferToBase64(fileBytes);
+    const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+      .from("financial-docs")
+      .createSignedUrl(filePath, 60 * 30);
+
+    if (signedUrlError || !signedUrlData?.signedUrl) {
+      throw new Error(`Failed to create signed URL: ${signedUrlError?.message ?? "unknown error"}`);
+    }
 
     const prompt = `You are a credit report parser. Analyze this ${bureau} credit report PDF and extract ALL account/tradeline information.
 
@@ -115,14 +118,16 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
         "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [{
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: `data:application/pdf;base64,${base64}` } }
-          ]
-        }],
+        model: "google/gemini-3-flash-preview",
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              { type: "image_url", image_url: { url: signedUrlData.signedUrl } },
+            ],
+          },
+        ],
         temperature: 0.1,
         max_tokens: 16000,
       }),
@@ -131,15 +136,24 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
     if (!response.ok) {
       const errText = await response.text();
       console.error("AI API error:", response.status, errText);
-      await supabase.from("credit_reports").update({ 
-        status: "error", 
-        parsed_data: { error: `AI error: ${response.status}` } 
-      }).eq("id", reportId);
+      await supabase
+        .from("credit_reports")
+        .update({
+          status: "error",
+          parsed_data: { ...fileMeta, error: `AI error ${response.status}: ${errText.slice(0, 500)}` },
+        })
+        .eq("id", reportId);
       return;
     }
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || "";
+    const rawContent = data.choices?.[0]?.message?.content;
+    const content = typeof rawContent === "string"
+      ? rawContent
+      : Array.isArray(rawContent)
+        ? rawContent.map((part: any) => (typeof part === "string" ? part : part?.text ?? "")).join("\n")
+        : "";
+
     const jsonStr = content.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
     const parsed = JSON.parse(jsonStr);
 
@@ -151,32 +165,43 @@ Extract EVERY account listed. Include credit cards, loans, mortgages, collection
         creditor: t.creditor || "Unknown",
         accountNumber: t.accountNumber || "****",
         accountType: t.accountType || "Unknown",
-        balance, creditLimit: limit,
+        balance,
+        creditLimit: limit,
         paymentStatus: (t.paymentStatus || "current").toLowerCase(),
-        dateOpened: t.dateOpened || "", dateReported: t.dateReported || "",
-        utilization, isNegative: !!t.isNegative,
+        dateOpened: t.dateOpened || "",
+        dateReported: t.dateReported || "",
+        utilization,
+        isNegative: !!t.isNegative,
         negativeReason: t.negativeReason || undefined,
       };
     });
 
-    const score = typeof parsed.score === "number" && parsed.score >= 300 && parsed.score <= 850 ? parsed.score : null;
-    const negativeItems = tradelines.filter(t => t.isNegative);
+    const score = typeof parsed.score === "number" && parsed.score >= 300 && parsed.score <= 850
+      ? parsed.score
+      : null;
+    const negativeItems = tradelines.filter((t) => t.isNegative);
 
-    await supabase.from("credit_reports").update({
-      score,
-      tradelines,
-      negative_items: negativeItems,
-      status: tradelines.length > 0 ? "parsed" : "no_data",
-      parsed_data: { parsedAt: new Date().toISOString(), totalTradelines: tradelines.length },
-    }).eq("id", reportId);
+    await supabase
+      .from("credit_reports")
+      .update({
+        score,
+        tradelines,
+        negative_items: negativeItems,
+        status: tradelines.length > 0 ? "parsed" : "no_data",
+        parsed_data: { ...fileMeta, parsedAt: new Date().toISOString(), totalTradelines: tradelines.length },
+      })
+      .eq("id", reportId);
 
     console.log(`Report ${reportId} parsed: ${tradelines.length} tradelines, score: ${score}`);
   } catch (e) {
     console.error("Background parse error:", e);
-    await supabase.from("credit_reports").update({
-      status: "error",
-      parsed_data: { error: e instanceof Error ? e.message : "Parse failed" },
-    }).eq("id", reportId);
+    await supabase
+      .from("credit_reports")
+      .update({
+        status: "error",
+        parsed_data: { ...fileMeta, error: e instanceof Error ? e.message : "Parse failed" },
+      })
+      .eq("id", reportId);
   }
 }
 
@@ -203,24 +228,26 @@ serve(async (req) => {
     if (!file) throw new Error("No file provided");
     if (!["equifax", "experian", "transunion"].includes(bureau)) throw new Error("Invalid bureau");
 
-    const fileBytes = new Uint8Array(await file.arrayBuffer());
-
-    // Upload to storage
-    const filePath = `${user.id}/${bureau}/${Date.now()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage
-      .from("financial-docs")
-      .upload(filePath, fileBytes, { upsert: true, contentType: file.type || "application/octet-stream" });
-    if (uploadError) throw new Error(`Upload failed: ${uploadError.message}`);
-
-    const { data: urlData } = supabase.storage.from("financial-docs").getPublicUrl(filePath);
-
     const isPDF = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
     const isCSV = file.name.toLowerCase().endsWith(".csv") || file.type.includes("csv");
     const isJSON = file.name.toLowerCase().endsWith(".json") || file.type.includes("json");
 
+    if (!isPDF && !isCSV && !isJSON) {
+      throw new Error("Unsupported file format. Please upload PDF, CSV, or JSON.");
+    }
+
+    // Upload to storage without materializing large in-memory buffers
+    const filePath = `${user.id}/${bureau}/${Date.now()}-${file.name}`;
+    const { error: uploadError } = await supabase.storage
+      .from("financial-docs")
+      .upload(filePath, file, { upsert: true, contentType: file.type || "application/octet-stream" });
+    if (uploadError) throw new Error(`Upload failed: ${uploadError.message}`);
+
+    const { data: urlData } = supabase.storage.from("financial-docs").getPublicUrl(filePath);
+
     // For CSV/JSON, parse synchronously (fast)
     if (isCSV || isJSON) {
-      const text = new TextDecoder().decode(fileBytes);
+      const text = await file.text();
       let result;
       if (isCSV) {
         result = parseCSVContent(text);
@@ -268,7 +295,7 @@ serve(async (req) => {
 
     // Fire background AI parsing (non-blocking)
     // @ts-ignore - EdgeRuntime.waitUntil is available in Supabase Edge Functions
-    EdgeRuntime.waitUntil(backgroundParsePDF(report.id, fileBytes, bureau));
+    EdgeRuntime.waitUntil(backgroundParsePDF(report.id, filePath, bureau, { fileName: file.name, fileSize: file.size }));
 
     return new Response(JSON.stringify({
       report,
