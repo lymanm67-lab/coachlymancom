@@ -731,12 +731,16 @@ const FinancialCommandCenter = () => {
                                   <CardDescription className="text-[11px]">Track payroll, Medicaid pipeline, bank health & debt coverage</CardDescription>
                                 </CardHeader>
                                 <CardContent className="pt-0">
-                                  <div className="flex flex-wrap gap-1.5">
+                                  <div className="flex flex-wrap gap-x-4 gap-y-2">
                                     {categories[2].modules.map(mod => (
-                                      <Badge key={mod.id} variant="secondary" className="text-[10px] font-normal gap-1 cursor-pointer hover:bg-accent transition-colors" onClick={(e) => { e.stopPropagation(); openModule("cashflow", mod.id); }}>
+                                      <span
+                                        key={mod.id}
+                                        className={`text-xs font-medium cursor-pointer hover:underline ${mod.color} flex items-center gap-1`}
+                                        onClick={(e) => { e.stopPropagation(); openModule("cashflow", mod.id); }}
+                                      >
                                         <mod.icon className={`h-3 w-3 ${mod.color}`} />
                                         {mod.title}
-                                      </Badge>
+                                      </span>
                                     ))}
                                   </div>
                                 </CardContent>
