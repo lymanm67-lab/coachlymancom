@@ -247,21 +247,32 @@ const BusinessCreditBuilder = () => {
                 <div className="space-y-2">
                   {step.items.map((label, itemIdx) => {
                     const done = completedItems.has(`${step.id}:${itemIdx}`);
+                    const isLast = itemIdx === step.items.length - 1;
                     return (
-                      <button
-                        key={itemIdx}
-                        onClick={() => toggleItem(step.id, itemIdx)}
-                        className="w-full flex items-center gap-3 text-left p-2 rounded-lg hover:bg-muted/50 transition-colors"
-                      >
-                        {done ? (
-                          <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
-                        ) : (
-                          <Circle className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+                      <div key={itemIdx} className="relative flex items-start gap-3">
+                        {/* Vertical connector line */}
+                        {!isLast && (
+                          <div className="absolute left-[19px] top-[36px] w-px h-[calc(100%-8px)] bg-border" />
                         )}
-                        <span className={`text-sm ${done ? "line-through text-muted-foreground" : "text-foreground"}`}>
-                          {label}
-                        </span>
-                      </button>
+                        <button
+                          onClick={() => toggleItem(step.id, itemIdx)}
+                          className="w-full flex items-center gap-3 text-left p-2 rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          {/* Step number badge */}
+                          <span className={`shrink-0 flex items-center justify-center h-6 w-6 rounded-full text-[11px] font-bold border-2 transition-colors ${
+                            done
+                              ? "bg-emerald-500 border-emerald-500 text-white"
+                              : "border-muted-foreground/30 text-muted-foreground bg-background"
+                          }`}>
+                            {done ? "✓" : itemIdx + 1}
+                          </span>
+                          {/* Arrow between number and text */}
+                          <span className={`shrink-0 text-xs ${done ? "text-emerald-400" : "text-muted-foreground/40"}`}>→</span>
+                          <span className={`text-sm ${done ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                            {label}
+                          </span>
+                        </button>
+                      </div>
                     );
                   })}
                   {step.links && step.links.length > 0 && (
