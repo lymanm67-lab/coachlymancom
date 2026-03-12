@@ -992,6 +992,166 @@ This report summarizes your latest financial health metrics from FocusOS Capital
             <TabsContent value="tts-guide" className="mt-6">
               <CapitalTTSWalkthrough />
             </TabsContent>
+
+            {/* Business Credit Bureau Overview */}
+            <TabsContent value="bureau-overview" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5 text-blue-400" />
+                    Business Credit Bureau Overview
+                  </CardTitle>
+                  <CardDescription>Monitor PAYDEX, Intelliscore, and Equifax Business scores from one dashboard</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BusinessCreditBureauOverview />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Vendor Tradeline Marketplace */}
+            <TabsContent value="vendor-tradelines" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Store className="h-5 w-5 text-pink-400" />
+                    Vendor Tradeline Marketplace
+                  </CardTitle>
+                  <CardDescription>Curated vendors that report payment data to business credit bureaus</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <VendorTradelineMarketplace />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* iBanknet Banking Intelligence */}
+            <TabsContent value="ibanknet" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building className="h-5 w-5 text-slate-400" />
+                    iBanknet Banking Intelligence
+                  </CardTitle>
+                  <CardDescription>Search commercial lenders by location, asset size, and lending activity</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <IBanknetIntelligence />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Capital Stack Planner */}
+            <TabsContent value="capital-stack" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Layers className="h-5 w-5 text-orange-400" />
+                    Capital Stack Planner
+                  </CardTitle>
+                  <CardDescription>Visual roadmap showing the sequence of funding sources from vendor credit to SBA loans</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <CapitalStackPlanner />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* DSCR Calculator */}
+            <TabsContent value="dscr" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <PieChart className="h-5 w-5 text-indigo-400" />
+                    Debt Service Coverage Ratio Calculator
+                  </CardTitle>
+                  <CardDescription>Calculate your DSCR to assess lending qualification and debt capacity</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <DSCRCalculator />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Bank Statement Analyzer */}
+            <TabsContent value="bank-analyzer" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileUp className="h-5 w-5 text-cyan-500" />
+                    Bank Statement Analyzer
+                  </CardTitle>
+                  <CardDescription>Analyze daily balances, deposits, NSFs, and revenue stability to generate a Bank Health Score</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BankStatementAnalyzer />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Business Bankability Score */}
+            <TabsContent value="bankability" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Trophy className="h-5 w-5 text-amber-400" />
+                    Business Bankability Score
+                  </CardTitle>
+                  <CardDescription>Composite score evaluating how attractive your business is to lenders across 8 factors</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BankabilityScore />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Loan Readiness Checklist */}
+            <TabsContent value="loan-checklist" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ClipboardCheck className="h-5 w-5 text-green-400" />
+                    Loan Readiness Checklist
+                  </CardTitle>
+                  <CardDescription>Track all documents lenders typically request for business loan applications</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <LoanReadinessChecklist />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Medicaid Payment Predictor */}
+            <TabsContent value="medicaid-predictor" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CalendarClock className="h-5 w-5 text-amber-500" />
+                    Medicaid Payment Predictor
+                  </CardTitle>
+                  <CardDescription>Estimate expected Medicaid payment dates based on historical reimbursement patterns</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <MedicaidPaymentPredictor />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Financial Risk Radar */}
+            <TabsContent value="risk-radar" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Radar className="h-5 w-5 text-rose-500" />
+                    Financial Risk Radar
+                  </CardTitle>
+                  <CardDescription>Real-time monitoring system that alerts to emerging financial risks</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FinancialRiskRadar />
+                </CardContent>
+              </Card>
+            </TabsContent>
           </Tabs>
         </div>
 
