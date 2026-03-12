@@ -345,6 +345,14 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
             </AlertDescription>
           </Alert>
 
+          {/* Bulk Dispute Action */}
+          {onCreateDispute && criticalHighCount > 0 && (
+            <Button onClick={handleBulkDispute} className="w-full" variant="default">
+              <Zap className="h-4 w-4 mr-2" />
+              Dispute All Critical & High Issues ({criticalHighCount})
+            </Button>
+          )}
+
           {/* Issues List */}
           <div className="space-y-3">
             {filtered.length === 0 ? (
