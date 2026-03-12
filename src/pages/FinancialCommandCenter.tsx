@@ -143,41 +143,8 @@ const FundingReadiness = () => {
   );
 };
 
-/* ── Credit Overview (upload placeholder) ── */
-const CreditOverview = () => {
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border-2 border-dashed border-muted-foreground/20 p-12 text-center">
-        <Upload className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold mb-2">Upload Credit Report</h3>
-        <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
-          Upload your credit report from Equifax, Experian, or TransUnion in PDF, CSV, or JSON format.
-        </p>
-        <div className="flex gap-2 justify-center flex-wrap">
-          <Badge variant="outline">PDF</Badge>
-          <Badge variant="outline">CSV</Badge>
-          <Badge variant="outline">JSON</Badge>
-        </div>
-        <Button className="mt-6" size="lg">
-          <Upload className="h-4 w-4 mr-2" />
-          Select File
-        </Button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {["Equifax", "Experian", "TransUnion"].map(bureau => (
-          <Card key={bureau} className="text-center">
-            <CardContent className="pt-6">
-              <Landmark className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="font-semibold">{bureau}</p>
-              <p className="text-xs text-muted-foreground mt-1">No report uploaded</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-};
+/* ── Credit Overview now uses real uploader ── */
+const CreditOverview = () => <CreditReportUploader />;
 
 /* ── Module Cards for Dashboard Overview ── */
 const modules = [
