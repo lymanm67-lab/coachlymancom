@@ -1,0 +1,340 @@
+import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { motion } from "framer-motion";
+import {
+  CreditCard, Shield, FileText, TrendingUp, DollarSign,
+  Calculator, BarChart3, Activity, Brain, Lock, AlertTriangle,
+  Upload, ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+
+/* ── Payroll Runway Calculator ── */
+const PayrollRunway = () => {
+  const [cashReserves, setCashReserves] = useState(50000);
+  const [biweeklyPayroll, setBiweeklyPayroll] = useState(12000);
+  const [monthlyExpenses, setMonthlyExpenses] = useState(8000);
+
+  const dailyBurn = (biweeklyPayroll / 14) + (monthlyExpenses / 30);
+  const runwayDays = dailyBurn > 0 ? Math.round(cashReserves / dailyBurn) : 0;
+
+  const color = runwayDays >= 60 ? "text-emerald-500" : runwayDays >= 30 ? "text-amber-500" : "text-red-500";
+  const bgColor = runwayDays >= 60 ? "bg-emerald-500/10" : runwayDays >= 30 ? "bg-amber-500/10" : "bg-red-500/10";
+  const label = runwayDays >= 60 ? "Healthy" : runwayDays >= 30 ? "Caution" : "Critical";
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <Label className="text-sm text-muted-foreground">Cash Reserves ($)</Label>
+          <Input type="number" value={cashReserves} onChange={e => setCashReserves(+e.target.value)} className="mt-1" />
+        </div>
+        <div>
+          <Label className="text-sm text-muted-foreground">Biweekly Payroll ($)</Label>
+          <Input type="number" value={biweeklyPayroll} onChange={e => setBiweeklyPayroll(+e.target.value)} className="mt-1" />
+        </div>
+        <div>
+          <Label className="text-sm text-muted-foreground">Monthly Operating Expenses ($)</Label>
+          <Input type="number" value={monthlyExpenses} onChange={e => setMonthlyExpenses(+e.target.value)} className="mt-1" />
+        </div>
+      </div>
+
+      <div className={`rounded-xl p-6 text-center ${bgColor}`}>
+        <p className="text-sm font-medium text-muted-foreground mb-1">Payroll Runway</p>
+        <p className={`text-5xl font-bold font-display ${color}`}>{runwayDays}</p>
+        <p className="text-sm text-muted-foreground mt-1">days of coverage</p>
+        <Badge variant="outline" className={`mt-3 ${color} border-current`}>{label}</Badge>
+      </div>
+
+      <div className="text-xs text-muted-foreground text-center">
+        Daily burn rate: ${dailyBurn.toFixed(2)} / day
+      </div>
+    </div>
+  );
+};
+
+/* ── Agency Funding Readiness Score ── */
+const FundingReadiness = () => {
+  const [paymentHistory, setPaymentHistory] = useState([75]);
+  const [utilization, setUtilization] = useState([40]);
+  const [negativeAccounts, setNegativeAccounts] = useState([2]);
+  const [creditAge, setCreditAge] = useState([5]);
+  const [businessCredit, setBusinessCredit] = useState([30]);
+  const [dti, setDti] = useState([35]);
+
+  const score = Math.round(
+    paymentHistory[0] * 0.30 +
+    (100 - utilization[0]) * 0.20 +
+    Math.max(0, 100 - negativeAccounts[0] * 15) * 0.15 +
+    Math.min(creditAge[0] * 10, 100) * 0.10 +
+    businessCredit[0] * 0.15 +
+    (100 - dti[0]) * 0.10
+  );
+
+  const scoreColor = score >= 75 ? "text-emerald-500" : score >= 50 ? "text-amber-500" : "text-red-500";
+
+  const recommendations = [];
+  if (utilization[0] > 30) recommendations.push("Reduce credit utilization below 30%");
+  if (negativeAccounts[0] > 0) recommendations.push("Correct reporting errors on negative accounts");
+  if (businessCredit[0] < 50) recommendations.push("Add vendor tradelines to build business credit");
+  if (dti[0] > 40) recommendations.push("Separate personal and business credit to lower DTI");
+
+  const sliders = [
+    { label: "Payment History Score", value: paymentHistory, set: setPaymentHistory, max: 100 },
+    { label: "Credit Utilization %", value: utilization, set: setUtilization, max: 100 },
+    { label: "Negative Accounts", value: negativeAccounts, set: setNegativeAccounts, max: 10 },
+    { label: "Credit Age (years)", value: creditAge, set: setCreditAge, max: 20 },
+    { label: "Business Credit Score", value: businessCredit, set: setBusinessCredit, max: 100 },
+    { label: "Debt-to-Income %", value: dti, set: setDti, max: 100 },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {sliders.map(s => (
+          <div key={s.label} className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">{s.label}</span>
+              <span className="font-medium">{s.value[0]}</span>
+            </div>
+            <Slider value={s.value} onValueChange={s.set} max={s.max} step={1} />
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-xl bg-card border p-6 text-center">
+        <p className="text-sm font-medium text-muted-foreground mb-1">Agency Funding Readiness Score</p>
+        <p className={`text-6xl font-bold font-display ${scoreColor}`}>{score}</p>
+        <p className="text-sm text-muted-foreground mt-1">out of 100</p>
+        <Progress value={score} className="mt-4 h-3" />
+      </div>
+
+      {recommendations.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold">Improvement Recommendations</p>
+          {recommendations.map((rec, i) => (
+            <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+              <ArrowUpRight className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+              <span>{rec}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ── Credit Overview (upload placeholder) ── */
+const CreditOverview = () => {
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border-2 border-dashed border-muted-foreground/20 p-12 text-center">
+        <Upload className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
+        <h3 className="text-lg font-semibold mb-2">Upload Credit Report</h3>
+        <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
+          Upload your credit report from Equifax, Experian, or TransUnion in PDF, CSV, or JSON format.
+        </p>
+        <div className="flex gap-2 justify-center flex-wrap">
+          <Badge variant="outline">PDF</Badge>
+          <Badge variant="outline">CSV</Badge>
+          <Badge variant="outline">JSON</Badge>
+        </div>
+        <Button className="mt-6" size="lg">
+          <Upload className="h-4 w-4 mr-2" />
+          Select File
+        </Button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {["Equifax", "Experian", "TransUnion"].map(bureau => (
+          <Card key={bureau} className="text-center">
+            <CardContent className="pt-6">
+              <Landmark className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+              <p className="font-semibold">{bureau}</p>
+              <p className="text-xs text-muted-foreground mt-1">No report uploaded</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ── Module Cards for Dashboard Overview ── */
+const modules = [
+  { id: "credit", title: "Credit Overview", desc: "Upload & analyze credit reports from all three bureaus", icon: CreditCard, color: "text-cyan-400", ready: true },
+  { id: "metro2", title: "Metro2 Risk Scanner", desc: "AI-powered compliance analysis against Metro2 standards", icon: Shield, color: "text-rose-400", ready: false },
+  { id: "disputes", title: "Dispute Manager", desc: "eOSCAR-compatible dispute preparation engine", icon: FileText, color: "text-violet-400", ready: false },
+  { id: "funding", title: "Funding Readiness Score", desc: "Proprietary 0-100 agency funding readiness assessment", icon: TrendingUp, color: "text-emerald-400", ready: true },
+  { id: "medicaid", title: "Medicaid Receivable Pipeline", desc: "Track claims submitted, pending, approved & denied", icon: DollarSign, color: "text-amber-400", ready: false },
+  { id: "payroll", title: "Payroll Runway", desc: "Calculate days of payroll coverage remaining", icon: Calculator, color: "text-sky-400", ready: true },
+  { id: "simulator", title: "Funding Scenario Simulator", desc: "Model factoring, bridge loans & working capital options", icon: BarChart3, color: "text-purple-400", ready: false },
+  { id: "survival", title: "DODD Agency Survival Index", desc: "Predictive health score for agency sustainability", icon: Activity, color: "text-red-400", ready: false },
+  { id: "business-credit", title: "Business Credit Builder", desc: "Step-by-step roadmap to establish strong business credit", icon: Landmark, color: "text-teal-400", ready: false },
+  { id: "vault", title: "Secure Document Vault", desc: "Encrypted storage for financial & compliance documents", icon: Lock, color: "text-slate-400", ready: false },
+  { id: "ai-coach", title: "AI Financial Readiness Coach", desc: "AI assistant for credit education & capital planning", icon: Brain, color: "text-primary", ready: false },
+  { id: "compliance-ai", title: "AI Compliance Officer", desc: "Predict DODD audit risk before a review happens", icon: ShieldCheck, color: "text-emerald-500", ready: false },
+];
+
+const FinancialCommandCenter = () => {
+  const [activeTab, setActiveTab] = useState("overview");
+
+  return (
+    <>
+      <Helmet>
+        <title>Credit Intelligence & Financial Command Center | CoachLyman</title>
+        <meta name="description" content="Financial command center for DODD agency owners — credit analysis, payroll runway, funding readiness, and Medicaid receivable tracking." />
+      </Helmet>
+
+      <Header />
+
+      <main className="min-h-screen bg-background">
+        {/* Hero */}
+        <section className="relative overflow-hidden py-16 md:py-20" style={{ background: "var(--gradient-hero)" }}>
+          <div className="container mx-auto px-4 relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center max-w-3xl mx-auto"
+            >
+              <Badge variant="outline" className="text-white/70 border-white/20 mb-4">
+                FocusOS Ecosystem
+              </Badge>
+              <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4">
+                Credit Intelligence &<br />
+                <span className="text-primary">Agency Financial Command Center</span>
+              </h1>
+              <p className="text-white/70 text-lg max-w-2xl mx-auto">
+                Understand your credit profile, manage agency cash flow, and build financial readiness for launching or scaling your DODD service agency.
+              </p>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Tabs */}
+        <div className="container mx-auto px-4 -mt-6 relative z-20">
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
+              <TabsTrigger value="overview">Dashboard</TabsTrigger>
+              <TabsTrigger value="credit">Credit Overview</TabsTrigger>
+              <TabsTrigger value="funding">Funding Score</TabsTrigger>
+              <TabsTrigger value="payroll">Payroll Runway</TabsTrigger>
+            </TabsList>
+
+            {/* Dashboard Overview */}
+            <TabsContent value="overview" className="mt-6">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {modules.map((mod, i) => (
+                  <motion.div
+                    key={mod.id}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                  >
+                    <Card
+                      className={`group cursor-pointer transition-all hover:shadow-md hover:border-primary/30 ${mod.ready ? "" : "opacity-70"}`}
+                      onClick={() => mod.ready && setActiveTab(mod.id)}
+                    >
+                      <CardHeader className="pb-2">
+                        <div className="flex items-center justify-between">
+                          <mod.icon className={`h-6 w-6 ${mod.color}`} />
+                          {mod.ready ? (
+                            <Badge variant="outline" className="text-xs text-emerald-600 border-emerald-300">Active</Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-xs text-muted-foreground">Coming Soon</Badge>
+                          )}
+                        </div>
+                        <CardTitle className="text-base mt-2">{mod.title}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <CardDescription className="text-xs">{mod.desc}</CardDescription>
+                        {mod.ready && (
+                          <div className="flex items-center gap-1 text-xs text-primary mt-3 font-medium group-hover:gap-2 transition-all">
+                            Open <ChevronRight className="h-3 w-3" />
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </TabsContent>
+
+            {/* Credit Overview */}
+            <TabsContent value="credit" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CreditCard className="h-5 w-5 text-cyan-400" />
+                    Credit Overview
+                  </CardTitle>
+                  <CardDescription>Upload and analyze your credit reports from all three major bureaus</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <CreditOverview />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Funding Readiness */}
+            <TabsContent value="funding" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5 text-emerald-400" />
+                    Agency Funding Readiness Score
+                  </CardTitle>
+                  <CardDescription>Adjust your financial inputs to see your readiness score and improvement recommendations</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FundingReadiness />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Payroll Runway */}
+            <TabsContent value="payroll" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calculator className="h-5 w-5 text-sky-400" />
+                    Payroll Runway Calculator
+                  </CardTitle>
+                  <CardDescription>Enter your financial data to calculate days of payroll coverage remaining</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PayrollRunway />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Compliance Notice */}
+        <div className="container mx-auto px-4 py-12">
+          <Alert className="border-amber-300/30 bg-amber-50/50">
+            <Info className="h-4 w-4 text-amber-600" />
+            <AlertDescription className="text-xs text-muted-foreground">
+              <strong>Compliance Notice:</strong> This system provides financial education, credit analysis, and operational planning tools.
+              It does not provide credit repair services or guarantee removal of credit report items.
+            </AlertDescription>
+          </Alert>
+        </div>
+      </main>
+
+      <Footer />
+    </>
+  );
+};
+
+export default FinancialCommandCenter;
