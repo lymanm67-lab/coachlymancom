@@ -47,6 +47,12 @@ const disputeReasons: Record<string, string> = {
   other: "Other Metro2 Inconsistency",
 };
 
+const bureauAddresses: Record<string, string> = {
+  Equifax: "Equifax Information Services LLC\nP.O. Box 740256\nAtlanta, GA 30374-0256",
+  Experian: "Experian\nP.O. Box 4500\nAllen, TX 75013",
+  TransUnion: "TransUnion LLC\nConsumer Dispute Center\nP.O. Box 2000\nChester, PA 19016",
+};
+
 const bureauPortals: Record<string, { url: string; label: string }> = {
   Equifax: { url: "https://www.equifax.com/personal/disputes/", label: "Equifax Online Dispute Portal" },
   Experian: { url: "https://www.experian.com/disputes/main.html", label: "Experian Dispute Center" },
@@ -82,6 +88,25 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
   const [explanation, setExplanation] = useState("");
   const [consumerName, setConsumerName] = useState("");
   const [consumerAddress, setConsumerAddress] = useState("");
+
+  // Load saved sender info from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("dispute_sender_info");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.name) setConsumerName(parsed.name);
+        if (parsed.address) setConsumerAddress(parsed.address);
+      }
+    } catch {}
+  }, []);
+
+  const handleSaveSenderInfo = () => {
+    const name = consumerName.trim().slice(0, 200);
+    const address = consumerAddress.trim().slice(0, 500);
+    localStorage.setItem("dispute_sender_info", JSON.stringify({ name, address }));
+    toast({ title: "Sender info saved", description: "Your name and address will auto-populate on future dispute letters." });
+  };
 
   const fetchDisputes = useCallback(async () => {
     const { data, error } = await supabase
@@ -422,8 +447,8 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
         <TabsContent value="settings" className="mt-4 space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm">Your Information for Dispute Letters</CardTitle>
-              <CardDescription className="text-xs">This information will appear on generated dispute letters. Leave blank to use placeholders.</CardDescription>
+              <CardTitle className="text-sm">Your Sender Information</CardTitle>
+              <CardDescription className="text-xs">This information auto-populates on all generated dispute letters. Saved to your browser.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -431,6 +456,7 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
                 <Input
                   placeholder="e.g., John A. Smith"
                   className="mt-1"
+                  maxLength={200}
                   value={consumerName}
                   onChange={e => setConsumerName(e.target.value)}
                 />
@@ -438,14 +464,37 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
               <div>
                 <Label className="text-xs">Mailing Address</Label>
                 <Textarea
-                  placeholder="123 Main St&#10;Dayton, OH 45402"
+                  placeholder={"123 Main St\nDayton, OH 45402"}
                   className="mt-1"
                   rows={3}
+                  maxLength={500}
                   value={consumerAddress}
                   onChange={e => setConsumerAddress(e.target.value)}
                 />
               </div>
-              <p className="text-[10px] text-muted-foreground">This data is stored locally in your browser and never shared.</p>
+              <div className="flex items-center gap-2">
+                <Button size="sm" onClick={handleSaveSenderInfo}>
+                  <CheckCircle className="h-3 w-3 mr-1" /> Save Sender Info
+                </Button>
+                <p className="text-[10px] text-muted-foreground">Stored locally — never shared.</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Credit Bureau Mailing Addresses</CardTitle>
+              <CardDescription className="text-xs">These addresses are auto-populated on generated dispute letters based on the selected bureau.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {Object.entries(bureauAddresses).map(([name, addr]: [string, string]) => (
+                  <div key={name} className="rounded-lg border p-3 space-y-1">
+                    <p className="text-xs font-semibold">{name}</p>
+                    <p className="text-[11px] text-muted-foreground whitespace-pre-line">{addr}</p>
+                  </div>
+                ))}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
