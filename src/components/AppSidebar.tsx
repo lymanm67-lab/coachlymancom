@@ -31,17 +31,21 @@ const iconColors = {
 /* ── DISCOVER: First-time visitor essentials ── */
 const discoverNav = [
   { title: "Home", url: "/", icon: Home, color: iconColors.discover },
+  { title: "Start Here", url: "/start-here", icon: Compass, color: iconColors.discover },
   { title: "About & Press", url: "/press", icon: Newspaper, color: iconColors.discover },
   { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.discover },
   { title: "Books", url: "/books", icon: BookMarked, color: iconColors.discover },
-  { title: "Podcast", url: "/sacred-greeks#podcast", icon: Headphones, color: iconColors.discover },
+  { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.discover },
+  { title: "Results", url: "/results", icon: BarChart3, color: iconColors.discover },
   { title: "FAQs", url: "/faqs", icon: HelpCircle, color: iconColors.discover },
 ];
 
 /* ── PATHWAYS: Brand pillars + apps ── */
 const servicesNav = [
   { title: "Focused Driven Coaching", url: "/focus-driven-coaching", icon: Compass, color: "text-amber-400" },
+  { title: "Coaching for Coaches", url: "/coaching-for-coaches", icon: Presentation, color: "text-amber-400" },
   { title: "Sacred Greeks", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
+  { title: "Sacred Not Sinful", url: "/sacred-not-sinful", icon: BookOpen, color: "text-rose-400" },
   { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
   { title: "Training & Tools", url: "/training", icon: GraduationCap, color: "text-violet-400" },
 ];
@@ -72,6 +76,8 @@ const resourcesNav = [
   { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
   { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
   { title: "Quizzes", url: "/quizzes", icon: Sparkles, color: iconColors.resources },
+  { title: "Price Sheet", url: "/price-sheet", icon: Layers, color: iconColors.resources },
+  { title: "Webinar", url: "/webinar", icon: Presentation, color: iconColors.resources },
   { title: "Pay Now", url: "/pay", icon: CreditCard, color: iconColors.resources },
 ];
 
