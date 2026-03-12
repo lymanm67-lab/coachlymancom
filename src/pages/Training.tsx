@@ -728,7 +728,7 @@ const Training = () => {
         <meta property="og:url" content="https://www.coachlyman.com/training" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Training & Tools Catalog | Dr. Lyman Montgomery" />
+        <meta name="twitter:title" content="Learning Academy | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="Courses, workshops, frameworks, and tools for faith, compliance, and leadership." />
         <script type="application/ld+json">
           {JSON.stringify({
