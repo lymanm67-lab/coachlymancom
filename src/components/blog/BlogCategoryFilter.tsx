@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Rss, LayoutGrid, Target, Shield, TrendingUp, Crown, Heart, Landmark } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const categories = [
   { label: "All", icon: LayoutGrid },
@@ -26,42 +26,50 @@ const BlogCategoryFilter = ({
   onSearchChange,
 }: BlogCategoryFilterProps) => {
   return (
-    <section className="py-8 border-b border-border">
+    <section className="py-6 border-b border-border/50 bg-muted/30 backdrop-blur-sm sticky top-16 z-30">
       <div className="container mx-auto px-4">
-        <div className="max-w-xl mx-auto mb-4 relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder="Search articles..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <div className="flex flex-wrap gap-2 justify-center items-center">
-          {categories.map(({ label, icon: Icon }) => (
-            <Button
-              key={label}
-              variant={label === selectedCategory ? "default" : "outline"}
-              size="sm"
-              className={`transition-all duration-200 ${label === selectedCategory ? "bg-accent hover:bg-accent/90 scale-105" : "hover:scale-105"}`}
-              onClick={() => onCategoryChange(label)}
+        <div className="flex flex-col md:flex-row items-center gap-4">
+          {/* Category tabs */}
+          <div className="flex flex-wrap gap-1 justify-center flex-1">
+            {categories.map(({ label, icon: Icon }) => (
+              <button
+                key={label}
+                onClick={() => onCategoryChange(label)}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
+                  label === selectedCategory
+                    ? "bg-accent text-accent-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Search + RSS */}
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="relative flex-1 md:w-52">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search…"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                className="pl-9 h-9 bg-background/80"
+              />
+            </div>
+            <a
+              href={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="RSS Feed"
+              className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-muted transition-colors"
             >
-              <Icon className="w-4 h-4 mr-1.5" />
-              {label}
-            </Button>
-          ))}
-          <a
-            href={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rss`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-2"
-            title="RSS Feed"
-          >
-            <Button variant="ghost" size="sm">
-              <Rss className="w-4 h-4 text-accent" />
-            </Button>
-          </a>
+              <Rss className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </div>
     </section>
