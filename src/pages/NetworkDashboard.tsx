@@ -157,7 +157,35 @@ const NetworkDashboard = () => {
           </div>
         </section>
 
-        <div className="container mx-auto px-4 py-8 space-y-8">
+        {/* Community Hub Quick Nav */}
+        <div className="container mx-auto px-4 py-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { to: "/network", icon: LayoutDashboard, label: "Dashboard", color: "text-sky-400", bg: "bg-sky-500/10" },
+              { to: "/network/courses", icon: School, label: "Courses", color: "text-amber-400", bg: "bg-amber-500/10" },
+              { to: "/network/events", icon: Calendar, label: "Events", color: "text-rose-400", bg: "bg-rose-500/10" },
+              { to: "/network/communities", icon: Users, label: "Communities", color: "text-emerald-400", bg: "bg-emerald-500/10" },
+              { to: "/network/membership", icon: CreditCard, label: "Membership", color: "text-violet-400", bg: "bg-violet-500/10" },
+              { to: "/network/profile", icon: UserCircle, label: "My Profile", color: "text-cyan-400", bg: "bg-cyan-500/10" },
+            ].map((item) => {
+              const active = location.pathname === item.to;
+              return (
+                <Link key={item.to} to={item.to}>
+                  <Card className={`text-center hover:border-accent/30 transition-all cursor-pointer group ${active ? "border-accent/50 bg-accent/5" : ""}`}>
+                    <CardContent className="py-4 px-2">
+                      <div className={`mx-auto w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center mb-2 group-hover:scale-110 transition-transform`}>
+                        <item.icon className={`w-5 h-5 ${item.color}`} />
+                      </div>
+                      <span className="text-xs font-semibold">{item.label}</span>
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="container mx-auto px-4 pb-8 space-y-8">
           {/* Onboarding Checklist */}
           {(() => {
             const profileDone = !!(profile?.bio && profile?.display_name);
