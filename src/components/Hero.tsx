@@ -24,7 +24,7 @@ const Hero = () => {
           <div className="absolute inset-0">
             <img src={heroBackground} alt="" className="w-full h-full object-cover" width={1920} height={1080} />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-foreground/90 via-foreground/75 to-foreground/85" />
+          <div className="absolute inset-0 bg-gradient-to-b from-foreground/95 via-foreground/85 to-foreground/90" />
         </section>
       }>
         <DesktopHero isFirstVisit={false} ctaButtons={ctaButtons} heroBackground={heroBackground} />
