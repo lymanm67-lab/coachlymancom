@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
 import Metro2NarratedGuide from "@/components/financial/Metro2NarratedGuide";
 
@@ -128,6 +129,7 @@ const severityConfig: Record<Severity, { color: string; bgColor: string; icon: t
 const toBureauLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 
 const Metro2RiskScanner = () => {
+  const [scanOpen, setScanOpen] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Severity | "all">("all");
   const [issues, setIssues] = useState<Metro2Issue[]>([]);
@@ -241,118 +243,139 @@ const Metro2RiskScanner = () => {
         scannedBureaus={scannedBureaus}
       />
 
-      {/* Summary Stats */}
-      <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-        {(["critical", "high", "medium", "low"] as Severity[]).map((sev) => {
-          const cfg = severityConfig[sev];
-          return (
-            <button
-              key={sev}
-              onClick={() => setFilter((current) => (current === sev ? "all" : sev))}
-              className={`rounded-lg border p-3 text-center transition-all ${filter === sev ? "ring-2 ring-primary" : ""} ${cfg.bgColor}`}
-            >
-              <p className={`text-2xl font-bold ${cfg.color}`}>{counts[sev]}</p>
-              <p className="text-xs text-muted-foreground capitalize">{sev}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      <Alert>
-        <Shield className="h-4 w-4" />
-        <AlertDescription className="text-xs flex items-center justify-between gap-3">
-          <span>
-            {hasFindings
-              ? `${issues.length} potential Metro2 reporting inconsistencies detected across ${reportCount} parsed report${reportCount !== 1 ? "s" : ""} (${tradelineCount} tradelines).`
-              : `No obvious Metro2 reporting inconsistencies detected across ${reportCount} parsed report${reportCount !== 1 ? "s" : ""} (${tradelineCount} tradelines).`}
-            {scannedBureaus.length > 0 && (
-              <span className="text-muted-foreground"> {`Scanned: ${scannedBureaus.map(toBureauLabel).join(", ")}.`}</span>
+      <Collapsible open={scanOpen} onOpenChange={setScanOpen}>
+        <CollapsibleTrigger asChild>
+          <button className="w-full flex items-center justify-between rounded-lg border bg-card p-4 hover:bg-accent/50 transition-colors">
+            <div className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-primary" />
+              <span className="font-semibold text-sm">Scan Results</span>
+              {hasFindings && (
+                <Badge variant="secondary" className="text-xs">{issues.length} issue{issues.length !== 1 ? "s" : ""}</Badge>
+              )}
+            </div>
+            {scanOpen ? (
+              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
             )}
-            {filter !== "all" && (
-              <Button variant="link" size="sm" className="ml-2 h-auto p-0 text-xs" onClick={() => setFilter("all")}>
-                Show all
-              </Button>
-            )}
-          </span>
-          <Button variant="ghost" size="sm" className="h-7 shrink-0" onClick={runScan}>
-            <RefreshCw className="h-3 w-3 mr-1" /> Re-scan
-          </Button>
-        </AlertDescription>
-      </Alert>
+          </button>
+        </CollapsibleTrigger>
 
-      {/* Issues List */}
-      <div className="space-y-3">
-        {filtered.length === 0 ? (
-          <Card className="border-border/60">
-            <CardContent className="py-6 text-center">
-              <CheckCircle className="h-5 w-5 text-primary mx-auto mb-2" />
-              <p className="text-sm font-medium">
-                {hasFindings
-                  ? `No ${filter} findings right now.`
-                  : "No Metro2 violations detected in the latest parsed reports."}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Re-scan after uploading a newer report to keep your compliance view current.
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          filtered.map((issue) => {
-            const cfg = severityConfig[issue.severity];
-            const expanded = expandedId === issue.id;
-            const Icon = cfg.icon;
-
-            return (
-              <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""}`}>
-                <button className="w-full text-left" onClick={() => setExpandedId(expanded ? null : issue.id)}>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-3">
-                        <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
-                        <div>
-                          <CardTitle className="text-sm">{issue.issue}</CardTitle>
-                          <CardDescription className="text-xs mt-1">
-                            {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
-                          </CardDescription>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
-                          {issue.severity}
-                        </Badge>
-                        {expanded ? (
-                          <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </div>
-                    </div>
-                  </CardHeader>
+        <CollapsibleContent className="space-y-4 mt-4">
+          {/* Summary Stats */}
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+            {(["critical", "high", "medium", "low"] as Severity[]).map((sev) => {
+              const cfg = severityConfig[sev];
+              return (
+                <button
+                  key={sev}
+                  onClick={() => setFilter((current) => (current === sev ? "all" : sev))}
+                  className={`rounded-lg border p-3 text-center transition-all ${filter === sev ? "ring-2 ring-primary" : ""} ${cfg.bgColor}`}
+                >
+                  <p className={`text-2xl font-bold ${cfg.color}`}>{counts[sev]}</p>
+                  <p className="text-xs text-muted-foreground capitalize">{sev}</p>
                 </button>
+              );
+            })}
+          </div>
 
-                {expanded && (
-                  <CardContent className="pt-0 space-y-4">
-                    <div className="rounded-lg bg-muted/50 p-4 space-y-3 text-sm">
-                      <div>
-                        <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Explanation</p>
-                        <p className="text-foreground">{issue.explanation}</p>
-                      </div>
-                      <div>
-                        <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Metro2 Principle</p>
-                        <p className="text-foreground font-mono text-xs">{issue.metro2Principle}</p>
-                      </div>
-                      <div>
-                        <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Recommended Action</p>
-                        <p className="text-primary font-medium">{issue.recommendedAction}</p>
-                      </div>
-                    </div>
-                  </CardContent>
+          <Alert>
+            <Shield className="h-4 w-4" />
+            <AlertDescription className="text-xs flex items-center justify-between gap-3">
+              <span>
+                {hasFindings
+                  ? `${issues.length} potential Metro2 reporting inconsistencies detected across ${reportCount} parsed report${reportCount !== 1 ? "s" : ""} (${tradelineCount} tradelines).`
+                  : `No obvious Metro2 reporting inconsistencies detected across ${reportCount} parsed report${reportCount !== 1 ? "s" : ""} (${tradelineCount} tradelines).`}
+                {scannedBureaus.length > 0 && (
+                  <span className="text-muted-foreground"> {`Scanned: ${scannedBureaus.map(toBureauLabel).join(", ")}.`}</span>
                 )}
+                {filter !== "all" && (
+                  <Button variant="link" size="sm" className="ml-2 h-auto p-0 text-xs" onClick={() => setFilter("all")}>
+                    Show all
+                  </Button>
+                )}
+              </span>
+              <Button variant="ghost" size="sm" className="h-7 shrink-0" onClick={runScan}>
+                <RefreshCw className="h-3 w-3 mr-1" /> Re-scan
+              </Button>
+            </AlertDescription>
+          </Alert>
+
+          {/* Issues List */}
+          <div className="space-y-3">
+            {filtered.length === 0 ? (
+              <Card className="border-border/60">
+                <CardContent className="py-6 text-center">
+                  <CheckCircle className="h-5 w-5 text-primary mx-auto mb-2" />
+                  <p className="text-sm font-medium">
+                    {hasFindings
+                      ? `No ${filter} findings right now.`
+                      : "No Metro2 violations detected in the latest parsed reports."}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Re-scan after uploading a newer report to keep your compliance view current.
+                  </p>
+                </CardContent>
               </Card>
-            );
-          })
-        )}
-      </div>
+            ) : (
+              filtered.map((issue) => {
+                const cfg = severityConfig[issue.severity];
+                const expanded = expandedId === issue.id;
+                const Icon = cfg.icon;
+
+                return (
+                  <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""}`}>
+                    <button className="w-full text-left" onClick={() => setExpandedId(expanded ? null : issue.id)}>
+                      <CardHeader className="pb-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-3">
+                            <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
+                            <div>
+                              <CardTitle className="text-sm">{issue.issue}</CardTitle>
+                              <CardDescription className="text-xs mt-1">
+                                {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
+                              </CardDescription>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
+                              {issue.severity}
+                            </Badge>
+                            {expanded ? (
+                              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                            )}
+                          </div>
+                        </div>
+                      </CardHeader>
+                    </button>
+
+                    {expanded && (
+                      <CardContent className="pt-0 space-y-4">
+                        <div className="rounded-lg bg-muted/50 p-4 space-y-3 text-sm">
+                          <div>
+                            <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Explanation</p>
+                            <p className="text-foreground">{issue.explanation}</p>
+                          </div>
+                          <div>
+                            <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Metro2 Principle</p>
+                            <p className="text-foreground font-mono text-xs">{issue.metro2Principle}</p>
+                          </div>
+                          <div>
+                            <p className="font-medium text-xs text-muted-foreground uppercase tracking-wide mb-1">Recommended Action</p>
+                            <p className="text-primary font-medium">{issue.recommendedAction}</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    )}
+                  </Card>
+                );
+              })
+            )}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 };
