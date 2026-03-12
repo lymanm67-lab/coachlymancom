@@ -203,6 +203,7 @@ const FinancialCommandCenter = () => {
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
               <TabsTrigger value="overview">Dashboard</TabsTrigger>
+              <TabsTrigger value="analytics">Analytics</TabsTrigger>
               <TabsTrigger value="credit">Credit</TabsTrigger>
               <TabsTrigger value="metro2">Metro2</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
