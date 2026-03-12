@@ -99,6 +99,38 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
 
   useEffect(() => { fetchDisputes(); }, [fetchDisputes]);
 
+  // Handle pending disputes from Metro2 Scanner
+  useEffect(() => {
+    if (!pendingDisputes || pendingDisputes.length === 0) return;
+    
+    const createPendingDisputes = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      for (const pd of pendingDisputes) {
+        // Find the matching dispute reason key
+        const matchedKey = Object.entries(disputeReasons).find(([, label]) => 
+          pd.reason.toLowerCase().includes(label.toLowerCase().split(" ")[0].toLowerCase())
+        )?.[0] || "other";
+
+        await supabase.from("credit_disputes").insert({
+          user_id: user.id,
+          account_name: pd.accountName,
+          bureau: pd.bureau,
+          dispute_reason: pd.reason,
+          dispute_type: matchedKey,
+          notes: pd.notes || null,
+          status: "draft",
+        });
+      }
+
+      fetchDisputes();
+      onDisputesProcessed?.();
+    };
+
+    createPendingDisputes();
+  }, [pendingDisputes, fetchDisputes, onDisputesProcessed]);
+
   const resetForm = () => {
     setAccountName("");
     setAccountLast4("");
