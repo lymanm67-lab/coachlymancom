@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -7,6 +7,7 @@ import {
   Calculator, BarChart3, Activity, Brain, Lock,
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
   Compass, Wallet, LayoutDashboard, LineChart, Volume2,
+  CheckCircle2, Circle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,14 @@ import AICoach from "@/components/financial/AICoach";
 import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
 import CreditReportUploader from "@/components/financial/CreditReportUploader";
 import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
+
+// Getting started steps configuration
+const GETTING_STARTED_STEPS = [
+  { step: "1", title: "Upload Credit Report", desc: "Start by uploading a fresh credit report from any bureau to establish your baseline.", tab: "credit" },
+  { step: "2", title: "Run Metro2 Scan", desc: "Scan for technical reporting violations that give you leverage in disputes.", tab: "metro2" },
+  { step: "3", title: "Check Funding Score", desc: "See your 0–100 funding readiness score and identify what to improve first.", tab: "funding" },
+  { step: "4", title: "Set Payroll Runway", desc: "Enter your cash reserves and payroll to monitor your runway in real time.", tab: "payroll" },
+] as const;
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
