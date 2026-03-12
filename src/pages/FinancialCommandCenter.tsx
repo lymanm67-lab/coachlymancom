@@ -178,7 +178,7 @@ const FinancialCommandCenter = () => {
 
       <main className="min-h-screen bg-background">
         {/* Hero */}
-        <section className="relative overflow-hidden py-16 md:py-20" style={{ background: "var(--gradient-hero)" }}>
+        <section className="relative overflow-hidden py-12 md:py-16" style={{ background: "var(--gradient-hero)" }}>
           <div className="container mx-auto px-4 relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -189,37 +189,37 @@ const FinancialCommandCenter = () => {
               <Badge variant="outline" className="text-white/70 border-white/20 mb-4">
                 FocusOS Ecosystem
               </Badge>
-              <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4">
-                FocusOS Capital<br />
-                <span className="text-primary text-2xl md:text-3xl">Credit Intelligence & Financial Command Center</span>
+              <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-3">
+                FocusOS Capital
               </h1>
-              <p className="text-white/70 text-lg max-w-2xl mx-auto">
+              <p className="text-primary text-lg md:text-xl font-display mb-3">
+                Credit Intelligence & Financial Command Center
+              </p>
+              <p className="text-white/70 text-base max-w-2xl mx-auto mb-6">
                 Understand your credit profile, manage agency cash flow, and build financial readiness for launching or scaling your DODD service agency.
               </p>
+              {/* Ecosystem Cross-Nav inside hero */}
+              <div className="flex items-center justify-center gap-3 flex-wrap">
+                <Link to="/focusos-app">
+                  <Button variant="outline" size="sm" className="gap-1.5 text-xs border-white/20 text-white/80 hover:bg-white/10 hover:text-white">
+                    <Compass className="w-3.5 h-3.5" />
+                    FocusOS App
+                    <ExternalLink className="w-3 h-3 opacity-50" />
+                  </Button>
+                </Link>
+                <Link to="/prism-budget">
+                  <Button variant="outline" size="sm" className="gap-1.5 text-xs border-white/20 text-white/80 hover:bg-white/10 hover:text-white">
+                    <Wallet className="w-3.5 h-3.5" />
+                    Prism Budget
+                    <ExternalLink className="w-3 h-3 opacity-50" />
+                  </Button>
+                </Link>
+              </div>
             </motion.div>
           </div>
         </section>
 
-        {/* Ecosystem Cross-Nav */}
-        <div className="container mx-auto px-4 -mt-3 mb-3 relative z-20">
-          <div className="flex items-center justify-center gap-3 flex-wrap">
-            <Link to="/focusos-app">
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs bg-card shadow-sm">
-                <Compass className="w-3.5 h-3.5" />
-                FocusOS App
-                <ExternalLink className="w-3 h-3 opacity-50" />
-              </Button>
-            </Link>
-            <Link to="/prism-budget">
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs bg-card shadow-sm">
-                <Wallet className="w-3.5 h-3.5" />
-                Prism Budget
-                <ExternalLink className="w-3 h-3 opacity-50" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-
+        {/* Tabs */}
         <div className="container mx-auto px-4 -mt-6 relative z-20">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
