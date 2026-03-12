@@ -225,93 +225,106 @@ export default function Metro2NarratedGuide({
   }, []);
 
   return (
-    <Card className="border-border/60 bg-muted/20">
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <AudioLines className="h-4 w-4 text-primary" />
-              Metro2 Scanner Overview + Narrated Walkthrough
-            </CardTitle>
-            <CardDescription className="mt-1 text-xs">
-              Understand what the scanner does, how it uses your data, and how to act on each finding.
-            </CardDescription>
-          </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleMute}>
-            {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </Button>
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-4">
-        <div className="rounded-md border bg-background p-3">
-          <p className="text-xs text-muted-foreground leading-relaxed">{overviewNarration}</p>
-          <div className="mt-3 flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => playNarration(overviewNarration, "overview")}
-              disabled={isLoading && playingId === "overview"}
-              variant={isPlaying && playingId === "overview" ? "secondary" : "default"}
-            >
-              {isLoading && playingId === "overview" ? (
-                <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Generating</>
-              ) : isPlaying && playingId === "overview" ? (
-                <><Pause className="mr-1.5 h-3.5 w-3.5" /> Stop overview</>
-              ) : (
-                <><Play className="mr-1.5 h-3.5 w-3.5" /> Play overview</>
-              )}
+    <Collapsible open={guideOpen} onOpenChange={setGuideOpen}>
+      <Card className="border-border/60 bg-muted/20">
+        <CardHeader className="pb-3">
+          <div className="flex items-start justify-between gap-3">
+            <CollapsibleTrigger asChild>
+              <button className="flex items-center gap-2 text-left group">
+                <AudioLines className="h-4 w-4 text-primary shrink-0" />
+                <div>
+                  <CardTitle className="text-base group-hover:text-primary transition-colors">
+                    Metro2 Scanner Overview + Narrated Walkthrough
+                  </CardTitle>
+                  <CardDescription className="mt-1 text-xs">
+                    Understand what the scanner does, how it uses your data, and how to act on each finding.
+                  </CardDescription>
+                </div>
+                {guideOpen ? (
+                  <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0 ml-2" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 ml-2" />
+                )}
+              </button>
+            </CollapsibleTrigger>
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleMute}>
+              {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </Button>
-            <Badge variant="outline" className="text-[10px]">
-              TTS walkthrough
-            </Badge>
           </div>
-        </div>
+        </CardHeader>
 
-        <div className="grid gap-3 lg:grid-cols-3">
-          {scenarios.map((scenario) => {
-            const isScenarioPlaying = playingId === scenario.id && isPlaying;
-            const isScenarioLoading = playingId === scenario.id && isLoading;
+        <CollapsibleContent>
+          <CardContent className="space-y-4">
+            <div className="rounded-md border bg-background p-3">
+              <p className="text-xs text-muted-foreground leading-relaxed">{overviewNarration}</p>
+              <div className="mt-3 flex items-center gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => playNarration(overviewNarration, "overview")}
+                  disabled={isLoading && playingId === "overview"}
+                  variant={isPlaying && playingId === "overview" ? "secondary" : "default"}
+                >
+                  {isLoading && playingId === "overview" ? (
+                    <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Generating</>
+                  ) : isPlaying && playingId === "overview" ? (
+                    <><Pause className="mr-1.5 h-3.5 w-3.5" /> Stop overview</>
+                  ) : (
+                    <><Play className="mr-1.5 h-3.5 w-3.5" /> Play overview</>
+                  )}
+                </Button>
+                <Badge variant="outline" className="text-[10px]">
+                  TTS walkthrough
+                </Badge>
+              </div>
+            </div>
 
-            return (
-              <Card key={scenario.id} className="h-full border-border/70">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm leading-snug">{scenario.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <p className="text-xs text-muted-foreground">{scenario.whatScannerChecks}</p>
-                  <div className="rounded-md bg-muted/60 p-2 text-xs">
-                    <p className="font-medium">Example</p>
-                    <p className="mt-1 text-muted-foreground">{scenario.example}</p>
-                  </div>
-                  <p className="text-xs">
-                    <span className="font-medium">Action:</span> {scenario.action}
-                  </p>
-                  <div className="flex items-center justify-between pt-1">
-                    <Badge variant="outline" className="capitalize text-[10px]">
-                      {scenario.severityLabel}
-                    </Badge>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 text-xs"
-                      onClick={() => playNarration(scenario.narration, scenario.id)}
-                      disabled={isScenarioLoading}
-                    >
-                      {isScenarioLoading ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : isScenarioPlaying ? (
-                        <><Pause className="mr-1 h-3.5 w-3.5" /> Stop</>
-                      ) : (
-                        <><BookOpen className="mr-1 h-3.5 w-3.5" /> Listen</>
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </CardContent>
-    </Card>
+            <div className="grid gap-3 lg:grid-cols-3">
+              {scenarios.map((scenario) => {
+                const isScenarioPlaying = playingId === scenario.id && isPlaying;
+                const isScenarioLoading = playingId === scenario.id && isLoading;
+
+                return (
+                  <Card key={scenario.id} className="h-full border-border/70">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm leading-snug">{scenario.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <p className="text-xs text-muted-foreground">{scenario.whatScannerChecks}</p>
+                      <div className="rounded-md bg-muted/60 p-2 text-xs">
+                        <p className="font-medium">Example</p>
+                        <p className="mt-1 text-muted-foreground">{scenario.example}</p>
+                      </div>
+                      <p className="text-xs">
+                        <span className="font-medium">Action:</span> {scenario.action}
+                      </p>
+                      <div className="flex items-center justify-between pt-1">
+                        <Badge variant="outline" className="capitalize text-[10px]">
+                          {scenario.severityLabel}
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs"
+                          onClick={() => playNarration(scenario.narration, scenario.id)}
+                          disabled={isScenarioLoading}
+                        >
+                          {isScenarioLoading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : isScenarioPlaying ? (
+                            <><Pause className="mr-1 h-3.5 w-3.5" /> Stop</>
+                          ) : (
+                            <><BookOpen className="mr-1 h-3.5 w-3.5" /> Listen</>
+                          )}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </CardContent>
+        </CollapsibleContent>
+      </Card>
+    </Collapsible>
   );
 }
