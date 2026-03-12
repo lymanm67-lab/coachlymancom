@@ -30,6 +30,7 @@ import DocumentVault from "@/components/financial/DocumentVault";
 import AICoach from "@/components/financial/AICoach";
 import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
 import CreditReportUploader from "@/components/financial/CreditReportUploader";
+import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
