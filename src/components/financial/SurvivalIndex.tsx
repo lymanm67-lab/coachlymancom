@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { Activity, AlertTriangle, CheckCircle, TrendingUp, TrendingDown, ArrowUpRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { Progress } from "@/components/ui/progress";
+
+const SurvivalIndex = () => {
+  const [cashFlow, setCashFlow] = useState([65]);
+  const [payrollCoverage, setPayrollCoverage] = useState([70]);
+  const [censusTrend, setCensusTrend] = useState([60]);
+  const [claimApproval, setClaimApproval] = useState([80]);
+  const [complianceReady, setComplianceReady] = useState([55]);
+
+  const score = Math.round(
+    cashFlow[0] * 0.25 +
+    payrollCoverage[0] * 0.25 +
+    censusTrend[0] * 0.15 +
+    claimApproval[0] * 0.20 +
+    complianceReady[0] * 0.15
+  );
+
+  const riskLevel = score >= 75 ? "Low Risk" : score >= 50 ? "Moderate Risk" : "High Risk";
+  const riskColor = score >= 75 ? "text-emerald-600" : score >= 50 ? "text-amber-600" : "text-red-600";
+  const riskBg = score >= 75 ? "bg-emerald-50" : score >= 50 ? "bg-amber-50" : "bg-red-50";
+
+  const factors = [
+    { label: "Cash Flow Stability", value: cashFlow, set: setCashFlow, weight: "25%" },
+    { label: "Payroll Coverage", value: payrollCoverage, set: setPayrollCoverage, weight: "25%" },
+    { label: "Client Census Trend", value: censusTrend, set: setCensusTrend, weight: "15%" },
+    { label: "Claim Approval Rate", value: claimApproval, set: setClaimApproval, weight: "20%" },
+    { label: "Compliance Readiness", value: complianceReady, set: setComplianceReady, weight: "15%" },
+  ];
+
+  const recommendations = [];
+  if (cashFlow[0] < 60) recommendations.push("Stabilize cash flow by reducing payment cycle gaps — consider receivable factoring");
+  if (payrollCoverage[0] < 60) recommendations.push("Build operating reserves to cover 60+ days of payroll obligations");
+  if (censusTrend[0] < 50) recommendations.push("Focus on client acquisition and retention — census decline threatens revenue stability");
+  if (claimApproval[0] < 70) recommendations.push("Audit billing processes to reduce claim denial rate below 10%");
+  if (complianceReady[0] < 50) recommendations.push("Schedule a compliance readiness review before next DODD audit cycle");
+
+  return (
+    <div className="space-y-6">
+      {/* Score Display */}
+      <div className={`rounded-xl p-8 text-center ${riskBg}`}>
+        <p className="text-sm font-medium text-muted-foreground mb-1">DODD Agency Survival Index</p>
+        <p className={`text-7xl font-bold font-display ${riskColor}`}>{score}</p>
+        <p className="text-sm text-muted-foreground mt-1">out of 100</p>
+        <Badge variant="outline" className={`mt-3 ${riskColor} border-current text-sm`}>
+          {riskLevel}
+        </Badge>
+        <Progress value={score} className="mt-4 h-3 max-w-xs mx-auto" />
+      </div>
+
+      {/* Risk Factors */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Risk Factor Inputs</CardTitle>
+          <CardDescription className="text-xs">Adjust each factor to model different scenarios</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {factors.map(f => (
+            <div key={f.label} className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">{f.label} <span className="text-xs opacity-50">({f.weight})</span></span>
+                <span className={`font-bold ${f.value[0] >= 70 ? "text-emerald-600" : f.value[0] >= 50 ? "text-amber-600" : "text-red-600"}`}>
+                  {f.value[0]}
+                </span>
+              </div>
+              <Slider value={f.value} onValueChange={f.set} max={100} step={1} />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Recommendations */}
+      {recommendations.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              Improvement Recommendations
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {recommendations.map((rec, i) => (
+              <div key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                <ArrowUpRight className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                <span>{rec}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+export default SurvivalIndex;

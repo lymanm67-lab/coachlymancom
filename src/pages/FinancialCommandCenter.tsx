@@ -195,8 +195,8 @@ const FinancialCommandCenter = () => {
   return (
     <>
       <Helmet>
-        <title>Credit Intelligence & Financial Command Center | CoachLyman</title>
-        <meta name="description" content="Financial command center for DODD agency owners — credit analysis, payroll runway, funding readiness, and Medicaid receivable tracking." />
+        <title>FocusOS Capital — Credit Intelligence & Financial Command Center | CoachLyman</title>
+        <meta name="description" content="FocusOS Capital — credit intelligence, payroll runway, funding readiness, Medicaid receivable tracking, and AI-powered financial coaching for DODD agency owners." />
       </Helmet>
 
       <Header />
@@ -215,8 +215,8 @@ const FinancialCommandCenter = () => {
                 FocusOS Ecosystem
               </Badge>
               <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4">
-                Credit Intelligence &<br />
-                <span className="text-primary">Agency Financial Command Center</span>
+                FocusOS Capital<br />
+                <span className="text-primary text-2xl md:text-3xl">Credit Intelligence & Financial Command Center</span>
               </h1>
               <p className="text-white/70 text-lg max-w-2xl mx-auto">
                 Understand your credit profile, manage agency cash flow, and build financial readiness for launching or scaling your DODD service agency.
