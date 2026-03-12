@@ -339,7 +339,7 @@ const FinancialCommandCenter = () => {
                             </span>
                           </div>
                           <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
-                          <span className="text-xs text-primary font-medium mt-2 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="text-xs text-primary font-medium mt-2 inline-flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                             {isCompleted ? "Review" : "Go"} <ChevronRight className="h-3 w-3" />
                           </span>
                         </button>
