@@ -451,7 +451,7 @@ const Press = () => {
             {/* Headshot */}
             <motion.div variants={fadeUp} className="flex-shrink-0">
               <div className="w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-accent/30 shadow-2xl ring-4 ring-white/10">
-                <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-full h-full object-cover" width={208} height={208} />
+                <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-full h-full object-cover object-top" width={208} height={208} />
               </div>
             </motion.div>
 
