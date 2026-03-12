@@ -458,7 +458,8 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
         </CollapsibleContent>
       </Collapsible>
     </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
-};
 
 export default Metro2RiskScanner;
