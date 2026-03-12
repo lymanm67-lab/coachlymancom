@@ -257,6 +257,16 @@ export function AppSidebar() {
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {!isAuthenticated && (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={isActive("/login")} tooltip="Sign In / Join">
+                <Link to="/login" className="!text-accent font-semibold">
+                  <LogOut className="shrink-0 rotate-180" />
+                  <span>Sign In / Join</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           {isAuthenticated && (
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Sign Out" onClick={handleLogout} className="text-muted-foreground hover:text-destructive transition-colors duration-200">
