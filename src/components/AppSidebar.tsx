@@ -37,7 +37,6 @@ const exploreNav = [
   { title: "Faith-based Leadership", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
   { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
   { title: "Training & Tools", url: "/training", icon: GraduationCap, color: "text-violet-400" },
-  { title: "Quizzes", url: "/quizzes", icon: Sparkles, color: iconColors.explore },
 ];
 
 /* ── MEDIA HUB: Content ── */

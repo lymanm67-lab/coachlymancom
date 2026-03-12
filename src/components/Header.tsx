@@ -26,7 +26,6 @@ const exploreLinks = [
   { to: "/sacred-greeks", label: "Faith-based Leadership" },
   { to: "/focused-driven-compliance", label: "Compliance & HR" },
   { to: "/training", label: "Training & Tools" },
-  { to: "/quizzes", label: "Quizzes" },
 ];
 
 const mediaLinks = [
