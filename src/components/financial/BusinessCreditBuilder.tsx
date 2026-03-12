@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Landmark, CheckCircle, Circle, Building2, CreditCard, Users, FileCheck, Shield, Loader2, Save } from "lucide-react";
+import { Landmark, CheckCircle, Circle, Building2, CreditCard, Users, FileCheck, Shield, Loader2, Save, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,12 +9,18 @@ import { toast } from "@/hooks/use-toast";
 
 const PREF_KEY = "credit_builder_checklist";
 
+interface StepLink {
+  label: string;
+  url: string;
+}
+
 interface StepDef {
   id: string;
   title: string;
   description: string;
   icon: typeof Landmark;
   items: string[];
+  links?: StepLink[];
 }
 
 const roadmapSteps: StepDef[] = [
@@ -38,6 +44,9 @@ const roadmapSteps: StepDef[] = [
       "Set up accounting system (QuickBooks, Xero, or Wave)",
       "Open a business checking account",
     ],
+    links: [
+      { label: "Apply for EIN at IRS.gov", url: "https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online" },
+    ],
   },
   {
     id: "bank", title: "Business Banking", icon: Landmark,
@@ -59,6 +68,13 @@ const roadmapSteps: StepDef[] = [
       "Ensure vendors report to business credit bureaus",
       "Maintain on-time payments for 3+ months",
     ],
+    links: [
+      { label: "Tradeline Supply Co.", url: "https://tradelinesupply.com" },
+      { label: "BoostCredit101", url: "https://boostcredit101.com" },
+      { label: "Tradelines.club", url: "https://tradelines.club" },
+      { label: "Improve My Credit Fitness", url: "https://improvemycreditfitness.com" },
+      { label: "Tradeline Genie", url: "https://tradelinegenie.com" },
+    ],
   },
   {
     id: "bureaus", title: "Business Credit Bureau Registration", icon: Shield,
@@ -68,6 +84,11 @@ const roadmapSteps: StepDef[] = [
       "Set up Experian Business Credit profile",
       "Register with Equifax Small Business",
       "Monitor business credit reports monthly",
+    ],
+    links: [
+      { label: "Get DUNS Number", url: "https://www.dnb.com/duns-number/get-a-duns.html" },
+      { label: "Experian Business Credit", url: "https://www.experian.com/small-business/business-credit" },
+      { label: "Equifax Small Business", url: "https://www.equifax.com/business/small-business" },
     ],
   },
   {
@@ -240,6 +261,25 @@ const BusinessCreditBuilder = () => {
                       </button>
                     );
                   })}
+                  {step.links && step.links.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-border">
+                      <p className="text-xs font-medium text-muted-foreground mb-2">Helpful Links</p>
+                      <div className="flex flex-wrap gap-2">
+                        {step.links.map((link, i) => (
+                          <a
+                            key={i}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary/80 underline underline-offset-2 transition-colors"
+                          >
+                            {link.label}
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
