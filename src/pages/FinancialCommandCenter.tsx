@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -197,6 +198,21 @@ const modules = [
 const FinancialCommandCenter = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  const [user, setUser] = useState<any>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  // Auth listener
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Track visited tabs for Getting Started progress
   useEffect(() => {
@@ -220,6 +236,25 @@ const FinancialCommandCenter = () => {
       <Header />
 
       <main className="min-h-screen bg-background">
+        {authLoading ? (
+          <div className="flex items-center justify-center py-32">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          </div>
+        ) : !user ? (
+          <div className="container mx-auto px-4 py-20 max-w-lg text-center">
+            <div className="rounded-2xl border bg-card p-10 shadow-lg space-y-5">
+              <Lock className="h-12 w-12 mx-auto text-primary" />
+              <h2 className="text-2xl font-display font-bold">Sign in to access FocusOS Capital</h2>
+              <p className="text-muted-foreground text-sm">
+                Your financial command center requires an account to securely store credit reports, documents, and analytics.
+              </p>
+              <Link to="/login">
+                <Button size="lg" className="w-full mt-2">Sign In / Create Account</Button>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
         {/* Compact Hero Bar */}
         <section className="relative overflow-hidden py-6 md:py-8" style={{ background: "var(--gradient-hero)" }}>
           <div className="container mx-auto px-4 relative z-10">
@@ -600,6 +635,8 @@ const FinancialCommandCenter = () => {
             </AlertDescription>
           </Alert>
         </div>
+        </>
+        )}
       </main>
 
       <Footer />
