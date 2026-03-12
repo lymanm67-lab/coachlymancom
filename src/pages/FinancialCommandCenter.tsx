@@ -635,6 +635,8 @@ const FinancialCommandCenter = () => {
             </AlertDescription>
           </Alert>
         </div>
+        </>
+        )}
       </main>
 
       <Footer />
