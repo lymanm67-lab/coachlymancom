@@ -5,6 +5,7 @@ import { Calendar, Clock, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
+// Existing thumb assets
 import thumbFocusPlanner from "@/assets/thumb-focus-planner.jpg";
 import thumbSacredGreeks101 from "@/assets/thumb-sacred-greeks-101.jpg";
 import thumbComplianceChecklist from "@/assets/thumb-compliance-checklist-churches.jpg";
@@ -32,20 +33,96 @@ import thumbHarassmentTraining from "@/assets/thumb-harassment-training.jpg";
 import thumb5Persona from "@/assets/thumb-5-persona.jpg";
 import thumbClarityIntensive from "@/assets/thumb-clarity-intensive.jpg";
 import thumbCompliancePowerDay from "@/assets/thumb-compliance-power-day.jpg";
+import thumbBiblicalOrigins from "@/assets/thumb-biblical-origins-bglo.jpg";
+import thumbSacredNotSinful from "@/assets/thumb-sacred-not-sinful-bglo.jpg";
+import thumbFaithDivineIdentity from "@/assets/thumb-faith-divine-identity-bglo.jpg";
+import thumbSacredGreeksSkool from "@/assets/thumb-sacred-greeks-skool.jpg";
+import trainingBusinessGrowth from "@/assets/training-business-growth.jpg";
+import trainingComplianceHr from "@/assets/training-compliance-hr.jpg";
+import trainingFaithCulture from "@/assets/training-faith-culture.jpg";
+import trainingToolsResources from "@/assets/training-tools-resources.jpg";
+import blogThumbBiblical from "@/assets/blog-thumb-biblical-principles.jpg";
+
+// Generated blog images
+import blogLeadershipKeynote from "@/assets/blog/leadership-keynote.jpg";
+import blogLeadershipStrategy from "@/assets/blog/leadership-strategy.jpg";
+import blogLeadershipMentoring from "@/assets/blog/leadership-mentoring.jpg";
+import blogLeadershipBoardroom from "@/assets/blog/leadership-boardroom.jpg";
+import blogLeadershipAward from "@/assets/blog/leadership-award.jpg";
+import blogLeadershipPodium from "@/assets/blog/leadership-podium.jpg";
+import blogGrowthJournaling from "@/assets/blog/growth-journaling.jpg";
+import blogGrowthSummit from "@/assets/blog/growth-summit.jpg";
+import blogGrowthReading from "@/assets/blog/growth-reading.jpg";
+import blogGrowthVisionBoard from "@/assets/blog/growth-vision-board.jpg";
+import blogGrowthCompass from "@/assets/blog/growth-compass.jpg";
+import blogFocusWorkspace from "@/assets/blog/focus-workspace.jpg";
+import blogFocusTime from "@/assets/blog/focus-time.jpg";
+import blogFocusDeepWork from "@/assets/blog/focus-deep-work.jpg";
+import blogFocusGoals from "@/assets/blog/focus-goals.jpg";
+import blogFocusMinimal from "@/assets/blog/focus-minimal.jpg";
+import blogFaithStainedGlass from "@/assets/blog/faith-stained-glass.jpg";
+import blogFaithBibleCoffee from "@/assets/blog/faith-bible-coffee.jpg";
+import blogFaithPrayerCircle from "@/assets/blog/faith-prayer-circle.jpg";
+import blogFaithCrossSunset from "@/assets/blog/faith-cross-sunset.jpg";
+import blogComplianceLegal from "@/assets/blog/compliance-legal.jpg";
+import blogComplianceAudit from "@/assets/blog/compliance-audit.jpg";
+import blogComplianceShield from "@/assets/blog/compliance-shield.jpg";
+import blogComplianceTraining from "@/assets/blog/compliance-training.jpg";
+import blogGreeksHeritage from "@/assets/blog/greeks-heritage.jpg";
+import blogGreeksCeremony from "@/assets/blog/greeks-ceremony.jpg";
+import blogGreeksStepshow from "@/assets/blog/greeks-stepshow.jpg";
+import blogGreeksService from "@/assets/blog/greeks-service.jpg";
 
 const CATEGORY_POOLS: Record<string, string[]> = {
-  "Focus & Productivity": [thumbFocusPlanner, thumbFocusosTransformation, thumbProofFramework, thumbMonetizeMe, thumb5sAccelerator],
-  "Sacred Greeks": [thumbSacredGreeks101, thumbSacredGreeksMovement, thumbSacredGreeksPodcast, thumbDualLegacies, thumbFaithFraternities],
-  "Compliance": [thumbComplianceChecklist, thumbChurchHrAudit, thumbScalingFaithCompliance, thumbDoddComplianceGrowth, thumbDoddComplianceScale, thumbEmploymentLawFaith, thumbHarassmentTraining, thumbCompliancePowerDay],
-  "Personal Growth": [thumbFaithPersonalDev, thumbPersonaDojo, thumbStoryCasting, thumbClarityIntensive, thumb5Persona],
-  "Leadership": [thumbBusinessTransformation, thumbStartTraining, thumbFastTraining, thumbEngageMe],
-  "Faith & Identity": [thumbEngageMe, thumbDualLegacies, thumbFaithFraternities, thumbFaithPersonalDev, thumbStoryCasting],
+  "Focus & Productivity": [
+    thumbFocusPlanner, thumbFocusosTransformation, thumbProofFramework, thumbMonetizeMe,
+    thumb5sAccelerator, thumbClarityIntensive, trainingToolsResources,
+    blogFocusWorkspace, blogFocusTime, blogFocusDeepWork, blogFocusGoals, blogFocusMinimal,
+    thumbStartTraining, thumbFastTraining, thumb5Persona,
+  ],
+  "Sacred Greeks": [
+    thumbSacredGreeks101, thumbSacredGreeksMovement, thumbSacredGreeksPodcast,
+    thumbDualLegacies, thumbFaithFraternities, thumbBiblicalOrigins,
+    thumbSacredNotSinful, thumbFaithDivineIdentity, thumbSacredGreeksSkool,
+    blogGreeksHeritage, blogGreeksCeremony, blogGreeksStepshow, blogGreeksService,
+    blogThumbBiblical, trainingFaithCulture,
+  ],
+  "Compliance": [
+    thumbComplianceChecklist, thumbChurchHrAudit, thumbScalingFaithCompliance,
+    thumbDoddComplianceGrowth, thumbDoddComplianceScale, thumbEmploymentLawFaith,
+    thumbHarassmentTraining, thumbCompliancePowerDay, trainingComplianceHr,
+    blogComplianceLegal, blogComplianceAudit, blogComplianceShield, blogComplianceTraining,
+    blogLeadershipBoardroom, blogLeadershipStrategy,
+  ],
+  "Personal Growth": [
+    thumbFaithPersonalDev, thumbPersonaDojo, thumbStoryCasting,
+    thumbClarityIntensive, thumb5Persona, thumbEngageMe,
+    blogGrowthJournaling, blogGrowthSummit, blogGrowthReading,
+    blogGrowthVisionBoard, blogGrowthCompass, blogFaithBibleCoffee,
+    trainingBusinessGrowth, blogFocusMinimal, blogLeadershipMentoring,
+  ],
+  "Leadership": [
+    thumbBusinessTransformation, thumbStartTraining, thumbFastTraining, thumbEngageMe,
+    trainingBusinessGrowth, thumbProofFramework, thumbMonetizeMe,
+    blogLeadershipKeynote, blogLeadershipStrategy, blogLeadershipMentoring,
+    blogLeadershipBoardroom, blogLeadershipAward, blogLeadershipPodium,
+    blogFocusGoals, blogGrowthSummit,
+  ],
+  "Faith & Identity": [
+    thumbFaithPersonalDev, thumbStoryCasting, thumbDualLegacies,
+    thumbFaithFraternities, thumbBiblicalOrigins, thumbSacredNotSinful,
+    trainingFaithCulture, blogThumbBiblical,
+    blogFaithStainedGlass, blogFaithBibleCoffee, blogFaithPrayerCircle,
+    blogFaithCrossSunset, blogGrowthJournaling, blogGreeksCeremony, blogGrowthCompass,
+  ],
 };
 
 const ALL_FALLBACKS = [
   thumbFocusPlanner, thumbSacredGreeks101, thumbComplianceChecklist,
   thumbFaithPersonalDev, thumbBusinessTransformation, thumbEngageMe,
   thumbStoryCasting, thumbProofFramework, thumbMonetizeMe, thumbPersonaDojo,
+  blogLeadershipKeynote, blogGrowthSummit, blogFocusWorkspace,
+  blogFaithStainedGlass, blogComplianceLegal, blogGreeksHeritage,
 ];
 
 const hashString = (str: string): number => {
