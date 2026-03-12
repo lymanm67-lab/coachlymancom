@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, FileDown, Sparkles, CreditCard, User } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,56 +19,36 @@ import logo from "@/assets/coachlyman-logo-new.png";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
-const navSections = [
-  {
-    label: "Discover",
-    links: [
-      { to: "/", label: "Home" },
-      { to: "/start-here", label: "Start Here" },
-      { to: "/blog", label: "Blog" },
-      { to: "/books", label: "Books" },
-      { to: "/podcast", label: "Podcast" },
-      { to: "/press", label: "Press & Media" },
-      { to: "/results", label: "Results & Case Studies" },
-      { to: "/faqs", label: "FAQs" },
-    ],
-  },
-  {
-    label: "Pathways",
-    links: [
-      { to: "/focus-driven-coaching", label: "Focused Driven Coaching" },
-      { to: "/coaching-for-coaches", label: "Coaching for Coaches" },
-      { to: "/sacred-greeks", label: "Sacred Greeks" },
-      { to: "/sacred-not-sinful", label: "Sacred Not Sinful" },
-      { to: "/focused-driven-compliance", label: "Compliance & HR" },
-      { to: "/training", label: "Training & Tools" },
-    ],
-  },
-  {
-    label: "Apps",
-    links: [
-      { to: "/focusos-app", label: "FocusOS" },
-      { to: "/focusos-hr", label: "FocusOS HR" },
-      { to: "/prism-budget", label: "Prism Budget" },
-      { to: "/financial-command-center", label: "FocusOS Capital" },
-      { to: "/clarity-app", label: "Clarity" },
-      { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
-    ],
-  },
-  {
-    label: "Quick Links",
-    links: [
-      { to: "/free-guide", label: "Free Guide" },
-      { to: "/roi-calculator", label: "ROI Calculator" },
-      { to: "/quizzes", label: "Quizzes" },
-      { to: "/price-sheet", label: "Price Sheet" },
-      { to: "/webinar", label: "Webinar" },
-      { to: "/pay", label: "Pay Now" },
-    ],
-  },
+/* ── Section 1: Explore (public) ── */
+const exploreLinks = [
+  { to: "/", label: "Home" },
+  { to: "/start-here", label: "Start Here" },
+  { to: "/focus-driven-coaching", label: "Coaching" },
+  { to: "/sacred-greeks", label: "Sacred Greeks" },
+  { to: "/focused-driven-compliance", label: "Compliance & HR" },
+  { to: "/training", label: "Training & Tools" },
+  { to: "/blog", label: "Blog" },
+  { to: "/books", label: "Books" },
+  { to: "/podcast", label: "Podcast" },
+  { to: "/press", label: "Press & Media" },
 ];
 
-const socialLinks = [
+/* ── Section 2: Apps (auth-only) ── */
+const appsLinks = [
+  { to: "/focusos-app", label: "FocusOS" },
+  { to: "/focusos-hr", label: "FocusOS HR" },
+  { to: "/prism-budget", label: "Prism Budget" },
+  { to: "/financial-command-center", label: "FocusOS Capital" },
+  { to: "/clarity-app", label: "Clarity" },
+  { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
+];
+
+/* ── Quick-action icons (bottom row) ── */
+const quickActions = [
+  { to: "/free-guide", icon: FileDown, label: "Free Guide" },
+  { to: "/quizzes", icon: Sparkles, label: "Quizzes" },
+  { to: "/pay", icon: CreditCard, label: "Pay" },
+];
   { href: "https://www.linkedin.com/in/coachlyman", icon: Linkedin, label: "LinkedIn" },
   { href: "https://www.instagram.com/coachlyman", icon: Instagram, label: "Instagram" },
   { href: "https://x.com/Lymanmontgomery", label: "X", customIcon: true },
