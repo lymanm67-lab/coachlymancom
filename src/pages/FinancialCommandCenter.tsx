@@ -262,7 +262,46 @@ const FinancialCommandCenter = () => {
             </TooltipProvider>
 
             {/* Dashboard Overview */}
-            <TabsContent value="overview" className="mt-6">
+            <TabsContent value="overview" className="mt-6 space-y-6">
+              {/* Getting Started Card */}
+              <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-2">
+                    <Info className="h-5 w-5 text-primary" />
+                    <CardTitle className="text-lg">Getting Started with FocusOS Capital</CardTitle>
+                  </div>
+                  <CardDescription>Follow these steps to get the most out of your financial command center</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                      { step: "1", title: "Upload Credit Report", desc: "Start by uploading a fresh credit report from any bureau to establish your baseline.", tab: "credit" },
+                      { step: "2", title: "Run Metro2 Scan", desc: "Scan for technical reporting violations that give you leverage in disputes.", tab: "metro2" },
+                      { step: "3", title: "Check Funding Score", desc: "See your 0–100 funding readiness score and identify what to improve first.", tab: "funding" },
+                      { step: "4", title: "Set Payroll Runway", desc: "Enter your cash reserves and payroll to monitor your runway in real time.", tab: "payroll" },
+                    ].map((item) => (
+                      <button
+                        key={item.step}
+                        onClick={() => setActiveTab(item.tab)}
+                        className="text-left p-3 rounded-lg border bg-card hover:border-primary/30 hover:shadow-sm transition-all group"
+                      >
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <span className="flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold shrink-0">
+                            {item.step}
+                          </span>
+                          <span className="text-sm font-medium">{item.title}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                        <span className="text-xs text-primary font-medium mt-2 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          Go <ChevronRight className="h-3 w-3" />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Module Cards */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {modules.map((mod, i) => (
                   <motion.div
