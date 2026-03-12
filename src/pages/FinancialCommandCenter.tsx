@@ -371,6 +371,7 @@ const FinancialCommandCenter = () => {
   const [kpi, setKpi] = useState<KpiSnapshot | null>(null);
   const [openDisputes, setOpenDisputes] = useState<number>(0);
   const [lastSnapshotTime, setLastSnapshotTime] = useState<string | null>(null);
+  const [pendingDisputes, setPendingDisputes] = useState<import("@/components/financial/DisputeManager").DisputePrefill[]>([]);
 
   // Auth listener
   useEffect(() => {
