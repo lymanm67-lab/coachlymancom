@@ -11,17 +11,56 @@ import thumbComplianceChecklist from "@/assets/thumb-compliance-checklist-church
 import thumbFaithPersonalDev from "@/assets/thumb-faith-personal-dev.jpg";
 import thumbBusinessTransformation from "@/assets/thumb-business-transformation.jpg";
 import thumbEngageMe from "@/assets/thumb-engage-me.jpg";
+import thumbStoryCasting from "@/assets/thumb-story-casting.jpg";
+import thumbProofFramework from "@/assets/thumb-proof-framework.jpg";
+import thumbMonetizeMe from "@/assets/thumb-monetize-me.jpg";
+import thumbPersonaDojo from "@/assets/thumb-persona-dojo.jpg";
+import thumbFocusosTransformation from "@/assets/thumb-focusos-transformation.jpg";
+import thumbStartTraining from "@/assets/thumb-start-training.jpg";
+import thumbFastTraining from "@/assets/thumb-fast-training.jpg";
+import thumb5sAccelerator from "@/assets/thumb-5s-accelerator.jpg";
+import thumbChurchHrAudit from "@/assets/thumb-church-hr-audit.jpg";
+import thumbScalingFaithCompliance from "@/assets/thumb-scaling-faith-compliance.jpg";
+import thumbSacredGreeksMovement from "@/assets/thumb-sacred-greeks-movement.jpg";
+import thumbSacredGreeksPodcast from "@/assets/thumb-sacred-greeks-podcast.jpg";
+import thumbDualLegacies from "@/assets/thumb-dual-legacies-kingdom.jpg";
+import thumbFaithFraternities from "@/assets/thumb-faith-fraternities-exodus.jpg";
+import thumbDoddComplianceGrowth from "@/assets/thumb-dodd-compliance-growth.jpg";
+import thumbDoddComplianceScale from "@/assets/thumb-dodd-compliance-scale.jpg";
+import thumbEmploymentLawFaith from "@/assets/thumb-employment-law-faith.jpg";
+import thumbHarassmentTraining from "@/assets/thumb-harassment-training.jpg";
+import thumb5Persona from "@/assets/thumb-5-persona.jpg";
+import thumbClarityIntensive from "@/assets/thumb-clarity-intensive.jpg";
+import thumbCompliancePowerDay from "@/assets/thumb-compliance-power-day.jpg";
 
-const CATEGORY_FALLBACKS: Record<string, string> = {
-  "Focus & Productivity": thumbFocusPlanner,
-  "Sacred Greeks": thumbSacredGreeks101,
-  "Compliance": thumbComplianceChecklist,
-  "Personal Growth": thumbFaithPersonalDev,
-  "Leadership": thumbBusinessTransformation,
-  "Faith & Identity": thumbEngageMe,
+const CATEGORY_POOLS: Record<string, string[]> = {
+  "Focus & Productivity": [thumbFocusPlanner, thumbFocusosTransformation, thumbProofFramework, thumbMonetizeMe, thumb5sAccelerator],
+  "Sacred Greeks": [thumbSacredGreeks101, thumbSacredGreeksMovement, thumbSacredGreeksPodcast, thumbDualLegacies, thumbFaithFraternities],
+  "Compliance": [thumbComplianceChecklist, thumbChurchHrAudit, thumbScalingFaithCompliance, thumbDoddComplianceGrowth, thumbDoddComplianceScale, thumbEmploymentLawFaith, thumbHarassmentTraining, thumbCompliancePowerDay],
+  "Personal Growth": [thumbFaithPersonalDev, thumbPersonaDojo, thumbStoryCasting, thumbClarityIntensive, thumb5Persona],
+  "Leadership": [thumbBusinessTransformation, thumbStartTraining, thumbFastTraining, thumbEngageMe],
+  "Faith & Identity": [thumbEngageMe, thumbDualLegacies, thumbFaithFraternities, thumbFaithPersonalDev, thumbStoryCasting],
 };
 
-const DEFAULT_FALLBACK = thumbBusinessTransformation;
+const ALL_FALLBACKS = [
+  thumbFocusPlanner, thumbSacredGreeks101, thumbComplianceChecklist,
+  thumbFaithPersonalDev, thumbBusinessTransformation, thumbEngageMe,
+  thumbStoryCasting, thumbProofFramework, thumbMonetizeMe, thumbPersonaDojo,
+];
+
+const hashString = (str: string): number => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+};
+
+const getUniqueImage = (postId: string, category: string): string => {
+  const pool = CATEGORY_POOLS[category] || ALL_FALLBACKS;
+  return pool[hashString(postId) % pool.length];
+};
 
 interface BlogPostCardProps {
   post: {
