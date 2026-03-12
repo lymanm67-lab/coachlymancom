@@ -488,7 +488,7 @@ const DisputeManager = ({ pendingDisputes, onDisputesProcessed }: DisputeManager
             </CardHeader>
             <CardContent>
               <div className="grid gap-3 sm:grid-cols-3">
-                {Object.entries(bureauAddresses).map(([name, addr]) => (
+                {Object.entries(bureauAddresses).map(([name, addr]: [string, string]) => (
                   <div key={name} className="rounded-lg border p-3 space-y-1">
                     <p className="text-xs font-semibold">{name}</p>
                     <p className="text-[11px] text-muted-foreground whitespace-pre-line">{addr}</p>
