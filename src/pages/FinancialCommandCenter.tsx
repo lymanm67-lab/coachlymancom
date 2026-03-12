@@ -355,6 +355,8 @@ const FinancialCommandCenter = () => {
     return () => subscription.unsubscribe();
   }, []);
 
+  const [celebrated, setCelebrated] = useState(false);
+
   // Track visited tabs for Getting Started progress
   useEffect(() => {
     if (activeTab !== "overview") {
@@ -364,6 +366,15 @@ const FinancialCommandCenter = () => {
       }
     }
   }, [activeTab]);
+
+  // Confetti when all steps completed
+  useEffect(() => {
+    if (completedSteps.size === GETTING_STARTED_STEPS.length && !celebrated) {
+      setCelebrated(true);
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+      toast({ title: "🎉 All steps completed!", description: "You're all set up — explore every module at your own pace." });
+    }
+  }, [completedSteps, celebrated]);
 
   const progressPercent = (completedSteps.size / GETTING_STARTED_STEPS.length) * 100;
 
