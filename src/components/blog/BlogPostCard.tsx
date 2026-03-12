@@ -5,6 +5,24 @@ import { Calendar, Clock, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
+import thumbFocusPlanner from "@/assets/thumb-focus-planner.jpg";
+import thumbSacredGreeks101 from "@/assets/thumb-sacred-greeks-101.jpg";
+import thumbComplianceChecklist from "@/assets/thumb-compliance-checklist-churches.jpg";
+import thumbFaithPersonalDev from "@/assets/thumb-faith-personal-dev.jpg";
+import thumbBusinessTransformation from "@/assets/thumb-business-transformation.jpg";
+import thumbEngageMe from "@/assets/thumb-engage-me.jpg";
+
+const CATEGORY_FALLBACKS: Record<string, string> = {
+  "Focus & Productivity": thumbFocusPlanner,
+  "Sacred Greeks": thumbSacredGreeks101,
+  "Compliance": thumbComplianceChecklist,
+  "Personal Growth": thumbFaithPersonalDev,
+  "Leadership": thumbBusinessTransformation,
+  "Faith & Identity": thumbEngageMe,
+};
+
+const DEFAULT_FALLBACK = thumbBusinessTransformation;
+
 interface BlogPostCardProps {
   post: {
     id: string;
@@ -24,6 +42,8 @@ const estimateReadTime = (content: string) => {
 };
 
 const BlogPostCard = ({ post }: BlogPostCardProps) => {
+  const imageUrl = post.image_url || CATEGORY_FALLBACKS[post.category] || DEFAULT_FALLBACK;
+
   return (
     <Link to={`/blog/${post.slug}`}>
       <motion.div
@@ -33,21 +53,19 @@ const BlogPostCard = ({ post }: BlogPostCardProps) => {
         className="h-full"
       >
         <Card className="group overflow-hidden border-2 hover:border-accent/30 transition-colors duration-300 h-full">
-          {post.image_url && (
-            <div className="aspect-video overflow-hidden">
-              <motion.img
-                src={post.image_url}
-                alt={post.title}
-                className="w-full h-full object-cover"
-                loading="lazy"
-                decoding="async"
-                width={800}
-                height={450}
-                whileHover={{ scale: 1.07 }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-              />
-            </div>
-          )}
+          <div className="aspect-video overflow-hidden">
+            <motion.img
+              src={imageUrl}
+              alt={post.title}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              decoding="async"
+              width={800}
+              height={450}
+              whileHover={{ scale: 1.07 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+            />
+          </div>
           <CardHeader>
             <Badge variant="secondary" className="w-fit mb-2">
               {post.category}
