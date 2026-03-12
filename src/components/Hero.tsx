@@ -45,7 +45,7 @@ const Hero = () => {
           height={1080}
         />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(225,30%,8%)] via-[hsl(225,30%,12%)] to-[hsl(225,30%,10%)]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(225,30%,10%,0.92)] via-[hsl(225,30%,12%,0.88)] to-[hsl(225,30%,10%,0.94)]" />
 
       <div className="container mx-auto px-4 relative z-10 flex items-center justify-center min-h-screen">
         <div className="max-w-3xl text-center space-y-6 mx-auto">
