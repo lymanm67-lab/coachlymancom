@@ -338,7 +338,9 @@ const modules = [
 
 const FinancialCommandCenter = () => {
   const [activeTab, setActiveTab] = useState("overview");
-  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(() => {
+    try { const s = JSON.parse(localStorage.getItem("focusos_getting_started") || "[]"); return new Set(s); } catch { return new Set(); }
+  });
   const [user, setUser] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
@@ -355,14 +357,18 @@ const FinancialCommandCenter = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const [celebrated, setCelebrated] = useState(false);
+  const [celebrated, setCelebrated] = useState(() => completedSteps.size >= GETTING_STARTED_STEPS.length);
 
   // Track visited tabs for Getting Started progress
   useEffect(() => {
     if (activeTab !== "overview") {
       const stepToComplete = GETTING_STARTED_STEPS.find(s => s.tab === activeTab);
       if (stepToComplete) {
-        setCompletedSteps(prev => new Set([...prev, stepToComplete.step]));
+        setCompletedSteps(prev => {
+          const next = new Set([...prev, stepToComplete.step]);
+          localStorage.setItem("focusos_getting_started", JSON.stringify([...next]));
+          return next;
+        });
       }
     }
   }, [activeTab]);
