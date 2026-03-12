@@ -25,6 +25,8 @@ import FundingSimulator from "@/components/financial/FundingSimulator";
 import SurvivalIndex from "@/components/financial/SurvivalIndex";
 import DocumentVault from "@/components/financial/DocumentVault";
 import AICoach from "@/components/financial/AICoach";
+import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
+import CreditReportUploader from "@/components/financial/CreditReportUploader";
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
@@ -141,41 +143,8 @@ const FundingReadiness = () => {
   );
 };
 
-/* ── Credit Overview (upload placeholder) ── */
-const CreditOverview = () => {
-  return (
-    <div className="space-y-6">
-      <div className="rounded-xl border-2 border-dashed border-muted-foreground/20 p-12 text-center">
-        <Upload className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold mb-2">Upload Credit Report</h3>
-        <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
-          Upload your credit report from Equifax, Experian, or TransUnion in PDF, CSV, or JSON format.
-        </p>
-        <div className="flex gap-2 justify-center flex-wrap">
-          <Badge variant="outline">PDF</Badge>
-          <Badge variant="outline">CSV</Badge>
-          <Badge variant="outline">JSON</Badge>
-        </div>
-        <Button className="mt-6" size="lg">
-          <Upload className="h-4 w-4 mr-2" />
-          Select File
-        </Button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {["Equifax", "Experian", "TransUnion"].map(bureau => (
-          <Card key={bureau} className="text-center">
-            <CardContent className="pt-6">
-              <Landmark className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="font-semibold">{bureau}</p>
-              <p className="text-xs text-muted-foreground mt-1">No report uploaded</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-};
+/* ── Credit Overview now uses real uploader ── */
+const CreditOverview = () => <CreditReportUploader />;
 
 /* ── Module Cards for Dashboard Overview ── */
 const modules = [
@@ -234,6 +203,7 @@ const FinancialCommandCenter = () => {
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full justify-start overflow-x-auto bg-card border shadow-sm h-auto flex-wrap gap-1 p-1">
               <TabsTrigger value="overview">Dashboard</TabsTrigger>
+              <TabsTrigger value="analytics">Analytics</TabsTrigger>
               <TabsTrigger value="credit">Credit</TabsTrigger>
               <TabsTrigger value="metro2">Metro2</TabsTrigger>
               <TabsTrigger value="disputes">Disputes</TabsTrigger>
@@ -287,7 +257,22 @@ const FinancialCommandCenter = () => {
               </div>
             </TabsContent>
 
-            {/* Credit Overview */}
+            {/* Analytics */}
+            <TabsContent value="analytics" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-primary" />
+                    Financial Health Analytics
+                  </CardTitle>
+                  <CardDescription>Track your financial metrics over time with historical snapshots and trend analysis</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FinancialAnalytics />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
             <TabsContent value="credit" className="mt-6">
               <Card>
                 <CardHeader>
