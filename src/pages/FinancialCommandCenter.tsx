@@ -21,6 +21,10 @@ import Metro2RiskScanner from "@/components/financial/Metro2RiskScanner";
 import DisputeManager from "@/components/financial/DisputeManager";
 import MedicaidPipeline from "@/components/financial/MedicaidPipeline";
 import BusinessCreditBuilder from "@/components/financial/BusinessCreditBuilder";
+import FundingSimulator from "@/components/financial/FundingSimulator";
+import SurvivalIndex from "@/components/financial/SurvivalIndex";
+import DocumentVault from "@/components/financial/DocumentVault";
+import AICoach from "@/components/financial/AICoach";
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
