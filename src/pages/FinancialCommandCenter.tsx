@@ -357,7 +357,7 @@ const FinancialCommandCenter = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const [celebrated, setCelebrated] = useState(false);
+  const [celebrated, setCelebrated] = useState(() => completedSteps.size >= GETTING_STARTED_STEPS.length);
 
   // Track visited tabs for Getting Started progress
   useEffect(() => {
