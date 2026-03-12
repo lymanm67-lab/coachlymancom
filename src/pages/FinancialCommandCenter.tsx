@@ -572,6 +572,47 @@ This report summarizes your latest financial health metrics from FocusOS Capital
 
             {/* Dashboard Overview */}
             <TabsContent value="overview" className="mt-6 space-y-6">
+
+              {/* KPI Summary Cards */}
+              {kpi && (
+                <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+                  {[
+                    { label: "Payroll Runway", value: kpi.payroll_runway_days, suffix: " days", color: (kpi.payroll_runway_days ?? 0) >= 60 ? "text-emerald-500" : (kpi.payroll_runway_days ?? 0) >= 30 ? "text-amber-500" : "text-destructive", icon: Calculator },
+                    { label: "Funding Score", value: kpi.funding_readiness_score, suffix: "/100", color: (kpi.funding_readiness_score ?? 0) >= 75 ? "text-emerald-500" : (kpi.funding_readiness_score ?? 0) >= 50 ? "text-amber-500" : "text-destructive", icon: TrendingUp },
+                    { label: "Survival Index", value: kpi.survival_index_score, suffix: "/100", color: (kpi.survival_index_score ?? 0) >= 75 ? "text-emerald-500" : (kpi.survival_index_score ?? 0) >= 50 ? "text-amber-500" : "text-destructive", icon: Activity },
+                    { label: "Open Disputes", value: openDisputes, suffix: "", color: openDisputes === 0 ? "text-emerald-500" : "text-amber-500", icon: FileText },
+                  ].map((kpiItem) => (
+                    <Card key={kpiItem.label} className="overflow-hidden">
+                      <CardContent className="p-4 flex items-center gap-3">
+                        <div className={`rounded-lg p-2 bg-muted`}>
+                          <kpiItem.icon className={`h-5 w-5 ${kpiItem.color}`} />
+                        </div>
+                        <div>
+                          <p className={`text-2xl font-bold font-display ${kpiItem.color}`}>
+                            {kpiItem.value !== null && kpiItem.value !== undefined ? `${kpiItem.value}${kpiItem.suffix}` : "—"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{kpiItem.label}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+
+              {/* Export + Last Updated Row */}
+              <div className="flex items-center justify-between">
+                {lastSnapshotTime && (
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Clock className="h-3 w-3" />
+                    Last snapshot: {timeAgo(lastSnapshotTime)}
+                  </div>
+                )}
+                <Button variant="outline" size="sm" onClick={handleExportPDF} className="ml-auto gap-1.5">
+                  <Download className="h-3.5 w-3.5" />
+                  Export PDF Report
+                </Button>
+              </div>
+
               {/* Getting Started Card */}
               <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
                 <CardHeader className="pb-3">
@@ -652,11 +693,19 @@ This report summarizes your latest financial health metrics from FocusOS Capital
                       <CardHeader className="pb-2">
                         <div className="flex items-center justify-between">
                           <mod.icon className={`h-6 w-6 ${mod.color}`} />
-                          {mod.ready ? (
-                            <Badge variant="outline" className="text-xs text-emerald-600 border-emerald-300">Active</Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-xs text-muted-foreground">Coming Soon</Badge>
-                          )}
+                          <div className="flex items-center gap-2">
+                            {lastSnapshotTime && ["funding", "payroll", "survival"].includes(mod.id) && (
+                              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                <Clock className="h-2.5 w-2.5" />
+                                {timeAgo(lastSnapshotTime)}
+                              </span>
+                            )}
+                            {mod.ready ? (
+                              <Badge variant="outline" className="text-xs text-emerald-600 border-emerald-300">Active</Badge>
+                            ) : (
+                              <Badge variant="outline" className="text-xs text-muted-foreground">Coming Soon</Badge>
+                            )}
+                          </div>
                         </div>
                         <CardTitle className="text-base mt-2">{mod.title}</CardTitle>
                       </CardHeader>
