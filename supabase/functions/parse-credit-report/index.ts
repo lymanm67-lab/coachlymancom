@@ -68,7 +68,16 @@ async function parsePDFWithAI(fileBytes: Uint8Array, bureau: string): Promise<{ 
     return { tradelines: [], score: null, negativeItems: [] };
   }
 
-  const base64 = btoa(String.fromCharCode(...fileBytes));
+  // Chunked base64 to avoid call stack overflow on large files
+  let binary = "";
+  const chunkSize = 8192;
+  for (let i = 0; i < fileBytes.length; i += chunkSize) {
+    const chunk = fileBytes.subarray(i, Math.min(i + chunkSize, fileBytes.length));
+    for (let j = 0; j < chunk.length; j++) {
+      binary += String.fromCharCode(chunk[j]);
+    }
+  }
+  const base64 = btoa(binary);
 
   const prompt = `You are a credit report parser. Analyze this ${bureau} credit report PDF and extract ALL account/tradeline information.
 
