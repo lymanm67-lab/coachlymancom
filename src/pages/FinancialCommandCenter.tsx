@@ -11,6 +11,8 @@ import {
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
   Compass, Wallet, LayoutDashboard, LineChart, Volume2,
   CheckCircle2, Circle, Save, Loader2, Download, Clock, Link2,
+  Building2, Store, Building, Layers, PieChart, FileUp, Trophy,
+  ClipboardCheck, CalendarClock, Radar,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,16 @@ import CreditReportUploader from "@/components/financial/CreditReportUploader";
 import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
 import PlaidCreditConnect from "@/components/financial/PlaidCreditConnect";
 import CreditRepairWorkflow from "@/components/financial/CreditRepairWorkflow";
+import BusinessCreditBureauOverview from "@/components/financial/BusinessCreditBureauOverview";
+import VendorTradelineMarketplace from "@/components/financial/VendorTradelineMarketplace";
+import IBanknetIntelligence from "@/components/financial/IBanknetIntelligence";
+import CapitalStackPlanner from "@/components/financial/CapitalStackPlanner";
+import DSCRCalculator from "@/components/financial/DSCRCalculator";
+import BankStatementAnalyzer from "@/components/financial/BankStatementAnalyzer";
+import BankabilityScore from "@/components/financial/BankabilityScore";
+import LoanReadinessChecklist from "@/components/financial/LoanReadinessChecklist";
+import MedicaidPaymentPredictor from "@/components/financial/MedicaidPaymentPredictor";
+import FinancialRiskRadar from "@/components/financial/FinancialRiskRadar";
 
 // Getting started steps configuration
 const GETTING_STARTED_STEPS = [
@@ -312,10 +324,20 @@ const allTabs = [
   { id: "disputes", title: "Dispute Manager", icon: FileText, color: "text-violet-400" },
   { id: "funding", title: "Funding Score", icon: TrendingUp, color: "text-emerald-400" },
   { id: "medicaid", title: "Medicaid Pipeline", icon: DollarSign, color: "text-amber-400" },
+  { id: "medicaid-predictor", title: "Payment Predictor", icon: CalendarClock, color: "text-amber-500" },
   { id: "payroll", title: "Payroll Runway", icon: Calculator, color: "text-sky-400" },
+  { id: "dscr", title: "DSCR Calculator", icon: PieChart, color: "text-indigo-400" },
   { id: "business-credit", title: "Credit Builder", icon: Landmark, color: "text-teal-400" },
+  { id: "bureau-overview", title: "Bureau Overview", icon: Building2, color: "text-blue-400" },
+  { id: "vendor-tradelines", title: "Vendor Tradelines", icon: Store, color: "text-pink-400" },
+  { id: "ibanknet", title: "Banking Intel", icon: Building, color: "text-slate-400" },
+  { id: "capital-stack", title: "Capital Stack", icon: Layers, color: "text-orange-400" },
+  { id: "bank-analyzer", title: "Bank Analyzer", icon: FileUp, color: "text-cyan-500" },
+  { id: "bankability", title: "Bankability Score", icon: Trophy, color: "text-amber-400" },
+  { id: "loan-checklist", title: "Loan Checklist", icon: ClipboardCheck, color: "text-green-400" },
   { id: "simulator", title: "Funding Simulator", icon: BarChart3, color: "text-purple-400" },
   { id: "survival", title: "Survival Index", icon: Activity, color: "text-red-400" },
+  { id: "risk-radar", title: "Risk Radar", icon: Radar, color: "text-rose-500" },
   { id: "vault", title: "Document Vault", icon: Lock, color: "text-slate-400" },
   { id: "ai-coach", title: "AI Financial Coach", icon: Brain, color: "text-primary" },
   { id: "compliance-ai", title: "AI Compliance", icon: ShieldCheck, color: "text-emerald-500" },
@@ -327,12 +349,22 @@ const modules = [
   { id: "credit", title: "Credit Overview", desc: "Upload & analyze credit reports from all three bureaus", icon: CreditCard, color: "text-cyan-400", ready: true },
   { id: "metro2", title: "Metro2 Risk Scanner", desc: "AI-powered compliance analysis against Metro2 standards", icon: Shield, color: "text-rose-400", ready: true },
   { id: "disputes", title: "Dispute Manager", desc: "eOSCAR-compatible dispute preparation engine", icon: FileText, color: "text-violet-400", ready: true },
+  { id: "bureau-overview", title: "Business Credit Bureau Overview", desc: "PAYDEX, Intelliscore, and Equifax Business scores in one view", icon: Building2, color: "text-blue-400", ready: true },
+  { id: "vendor-tradelines", title: "Vendor Tradeline Marketplace", desc: "Curated vendors that report to business credit bureaus", icon: Store, color: "text-pink-400", ready: true },
+  { id: "ibanknet", title: "iBanknet Banking Intelligence", desc: "Search banks by size, location, and commercial lending activity", icon: Building, color: "text-slate-400", ready: true },
+  { id: "capital-stack", title: "Capital Stack Planner", desc: "Visual roadmap from vendor credit to SBA loans", icon: Layers, color: "text-orange-400", ready: true },
   { id: "funding", title: "Funding Readiness Score", desc: "Proprietary 0-100 agency funding readiness assessment", icon: TrendingUp, color: "text-emerald-400", ready: true },
+  { id: "bankability", title: "Business Bankability Score", desc: "Composite lender-attractiveness score (0-100)", icon: Trophy, color: "text-amber-400", ready: true },
+  { id: "dscr", title: "DSCR Calculator", desc: "Debt Service Coverage Ratio for lending qualification", icon: PieChart, color: "text-indigo-400", ready: true },
+  { id: "bank-analyzer", title: "Bank Statement Analyzer", desc: "Analyze daily balances, deposits, NSFs, and revenue stability", icon: FileUp, color: "text-cyan-500", ready: true },
+  { id: "loan-checklist", title: "Loan Readiness Checklist", desc: "Track all documents lenders require for applications", icon: ClipboardCheck, color: "text-green-400", ready: true },
   { id: "medicaid", title: "Medicaid Receivable Pipeline", desc: "Track claims submitted, pending, approved & denied", icon: DollarSign, color: "text-amber-400", ready: true },
+  { id: "medicaid-predictor", title: "Medicaid Payment Predictor", desc: "Estimate payment dates based on historical patterns", icon: CalendarClock, color: "text-amber-500", ready: true },
   { id: "payroll", title: "Payroll Runway", desc: "Calculate days of payroll coverage remaining", icon: Calculator, color: "text-sky-400", ready: true },
   { id: "business-credit", title: "Business Credit Builder", desc: "Step-by-step roadmap to establish strong business credit", icon: Landmark, color: "text-teal-400", ready: true },
   { id: "simulator", title: "Funding Scenario Simulator", desc: "Model factoring, bridge loans & working capital options", icon: BarChart3, color: "text-purple-400", ready: true },
   { id: "survival", title: "DODD Agency Survival Index", desc: "Predictive health score for agency sustainability", icon: Activity, color: "text-red-400", ready: true },
+  { id: "risk-radar", title: "Financial Risk Radar", desc: "Real-time alerts for payroll, receivable, and revenue risks", icon: Radar, color: "text-rose-500", ready: true },
   { id: "vault", title: "Secure Document Vault", desc: "Encrypted storage for financial & compliance documents", icon: Lock, color: "text-slate-400", ready: true },
   { id: "ai-coach", title: "AI Financial Readiness Coach", desc: "AI assistant for credit education & capital planning", icon: Brain, color: "text-primary", ready: true },
   { id: "compliance-ai", title: "AI Compliance Officer", desc: "Predict DODD audit risk before a review happens", icon: ShieldCheck, color: "text-emerald-500", ready: true },
@@ -959,6 +991,166 @@ This report summarizes your latest financial health metrics from FocusOS Capital
             {/* TTS Walkthrough */}
             <TabsContent value="tts-guide" className="mt-6">
               <CapitalTTSWalkthrough />
+            </TabsContent>
+
+            {/* Business Credit Bureau Overview */}
+            <TabsContent value="bureau-overview" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5 text-blue-400" />
+                    Business Credit Bureau Overview
+                  </CardTitle>
+                  <CardDescription>Monitor PAYDEX, Intelliscore, and Equifax Business scores from one dashboard</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BusinessCreditBureauOverview />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Vendor Tradeline Marketplace */}
+            <TabsContent value="vendor-tradelines" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Store className="h-5 w-5 text-pink-400" />
+                    Vendor Tradeline Marketplace
+                  </CardTitle>
+                  <CardDescription>Curated vendors that report payment data to business credit bureaus</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <VendorTradelineMarketplace />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* iBanknet Banking Intelligence */}
+            <TabsContent value="ibanknet" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Building className="h-5 w-5 text-slate-400" />
+                    iBanknet Banking Intelligence
+                  </CardTitle>
+                  <CardDescription>Search commercial lenders by location, asset size, and lending activity</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <IBanknetIntelligence />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Capital Stack Planner */}
+            <TabsContent value="capital-stack" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Layers className="h-5 w-5 text-orange-400" />
+                    Capital Stack Planner
+                  </CardTitle>
+                  <CardDescription>Visual roadmap showing the sequence of funding sources from vendor credit to SBA loans</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <CapitalStackPlanner />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* DSCR Calculator */}
+            <TabsContent value="dscr" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <PieChart className="h-5 w-5 text-indigo-400" />
+                    Debt Service Coverage Ratio Calculator
+                  </CardTitle>
+                  <CardDescription>Calculate your DSCR to assess lending qualification and debt capacity</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <DSCRCalculator />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Bank Statement Analyzer */}
+            <TabsContent value="bank-analyzer" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileUp className="h-5 w-5 text-cyan-500" />
+                    Bank Statement Analyzer
+                  </CardTitle>
+                  <CardDescription>Analyze daily balances, deposits, NSFs, and revenue stability to generate a Bank Health Score</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BankStatementAnalyzer />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Business Bankability Score */}
+            <TabsContent value="bankability" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Trophy className="h-5 w-5 text-amber-400" />
+                    Business Bankability Score
+                  </CardTitle>
+                  <CardDescription>Composite score evaluating how attractive your business is to lenders across 8 factors</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BankabilityScore />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Loan Readiness Checklist */}
+            <TabsContent value="loan-checklist" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ClipboardCheck className="h-5 w-5 text-green-400" />
+                    Loan Readiness Checklist
+                  </CardTitle>
+                  <CardDescription>Track all documents lenders typically request for business loan applications</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <LoanReadinessChecklist />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Medicaid Payment Predictor */}
+            <TabsContent value="medicaid-predictor" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CalendarClock className="h-5 w-5 text-amber-500" />
+                    Medicaid Payment Predictor
+                  </CardTitle>
+                  <CardDescription>Estimate expected Medicaid payment dates based on historical reimbursement patterns</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <MedicaidPaymentPredictor />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Financial Risk Radar */}
+            <TabsContent value="risk-radar" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Radar className="h-5 w-5 text-rose-500" />
+                    Financial Risk Radar
+                  </CardTitle>
+                  <CardDescription>Real-time monitoring system that alerts to emerging financial risks</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FinancialRiskRadar />
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>
