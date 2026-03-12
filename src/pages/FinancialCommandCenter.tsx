@@ -6,7 +6,7 @@ import {
   CreditCard, Shield, FileText, TrendingUp, DollarSign,
   Calculator, BarChart3, Activity, Brain, Lock,
   ChevronRight, Info, ArrowUpRight, Landmark, ShieldCheck,
-  Compass, Wallet, LayoutDashboard, LineChart,
+  Compass, Wallet, LayoutDashboard, LineChart, Volume2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import DocumentVault from "@/components/financial/DocumentVault";
 import AICoach from "@/components/financial/AICoach";
 import FinancialAnalytics from "@/components/financial/FinancialAnalytics";
 import CreditReportUploader from "@/components/financial/CreditReportUploader";
+import CapitalTTSWalkthrough from "@/components/financial/CapitalTTSWalkthrough";
 
 /* ── Payroll Runway Calculator ── */
 const PayrollRunway = () => {
@@ -165,6 +166,7 @@ const allTabs = [
   { id: "vault", title: "Document Vault", icon: Lock, color: "text-slate-400" },
   { id: "ai-coach", title: "AI Financial Coach", icon: Brain, color: "text-primary" },
   { id: "compliance-ai", title: "AI Compliance", icon: ShieldCheck, color: "text-emerald-500" },
+  { id: "tts-guide", title: "TTS Walkthrough", icon: Volume2, color: "text-orange-400" },
 ];
 
 /* ── Module Cards for Dashboard Overview ── */
@@ -492,6 +494,11 @@ const FinancialCommandCenter = () => {
                   <AICoach mode="compliance" />
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            {/* TTS Walkthrough */}
+            <TabsContent value="tts-guide" className="mt-6">
+              <CapitalTTSWalkthrough />
             </TabsContent>
           </Tabs>
         </div>
