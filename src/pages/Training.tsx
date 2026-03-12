@@ -749,7 +749,7 @@ const Training = () => {
       </Helmet>
 
       <Header />
-      <Breadcrumbs items={[{ label: "Training & Tools" }]} />
+      <Breadcrumbs items={[{ label: "Learning Academy" }]} />
 
       {/* Quiz prompt banner for direct visitors */}
       <AnimatePresence>
