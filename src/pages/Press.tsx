@@ -9,6 +9,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import pressHeroBg from "@/assets/press-hero-bg.jpg";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
+import drLymanSpeaking from "@/assets/dr-lyman-speaking.jpg";
+import pressPodcastScene from "@/assets/press-podcast-scene.jpg";
+import pressBooksScene from "@/assets/press-books-scene.jpg";
 
 // Category accent colors for visual variety
 const CATEGORY_ACCENTS: Record<string, { border: string; bg: string; text: string; badge: string }> = {
@@ -442,28 +446,38 @@ const Press = () => {
             variants={staggerContainer(0.1)}
             initial="hidden"
             animate="visible"
-            className="max-w-3xl mx-auto text-center"
+            className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16 max-w-5xl mx-auto"
           >
-            <motion.div variants={lineGrow} className="w-16 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto mb-4" />
-            <motion.span variants={fadeUp} className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
-              Press & Media
-            </motion.span>
-            <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-white">
-              In the News
-            </motion.h1>
-            <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-8">
-              Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
-            </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3">
-              {["Interviews", "Podcasts", "Film", "Speaker", "Medium", "Books"].map((tag, i) => {
-                const colors = ["text-amber-400 border-amber-500/30", "text-emerald-400 border-emerald-500/30", "text-rose-400 border-rose-500/30", "text-sky-400 border-sky-500/30", "text-violet-400 border-violet-500/30", "text-orange-400 border-orange-500/30"];
-                return (
-                  <span key={tag} className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border ${colors[i]} bg-white/5`}>
-                    {tag}
-                  </span>
-                );
-              })}
+            {/* Headshot */}
+            <motion.div variants={fadeUp} className="flex-shrink-0">
+              <div className="w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-accent/30 shadow-2xl ring-4 ring-white/10">
+                <img src={drLymanHeadshot} alt="Dr. Lyman Montgomery" className="w-full h-full object-cover" width={208} height={208} />
+              </div>
             </motion.div>
+
+            {/* Text */}
+            <div className="text-center lg:text-left">
+              <motion.div variants={lineGrow} className="w-16 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto lg:mx-0 mb-4" />
+              <motion.span variants={fadeUp} className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
+                Press & Media
+              </motion.span>
+              <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold mb-6 text-white">
+                In the News
+              </motion.h1>
+              <motion.p variants={fadeUp} className="font-body text-lg md:text-xl text-white/70 max-w-2xl mb-8">
+                Dr. Lyman Montgomery has been featured across national publications, podcasts, documentaries, and speaking platforms — sharing insights on faith-driven leadership, compliance, and organizational excellence.
+              </motion.p>
+              <motion.div variants={fadeUp} className="flex flex-wrap justify-center lg:justify-start gap-3">
+                {["Interviews", "Podcasts", "Film", "Speaker", "Medium", "Books"].map((tag, i) => {
+                  const colors = ["text-amber-400 border-amber-500/30", "text-emerald-400 border-emerald-500/30", "text-rose-400 border-rose-500/30", "text-sky-400 border-sky-500/30", "text-violet-400 border-violet-500/30", "text-orange-400 border-orange-500/30"];
+                  return (
+                    <span key={tag} className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border ${colors[i]} bg-white/5`}>
+                      {tag}
+                    </span>
+                  );
+                })}
+              </motion.div>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -472,8 +486,34 @@ const Press = () => {
       <div className="bg-[hsl(220,60%,15%)]">
         {Object.entries(MEDIA_CATEGORIES).map(([key, category], catIndex) => {
           const accent = CATEGORY_ACCENTS[key] || CATEGORY_ACCENTS.interviews;
+
+          // Image divider config
+          const dividerImages: Record<string, { src: string; alt: string }> = {
+            interviews: { src: pressPodcastScene, alt: "Podcast studio microphone" },
+            speaking: { src: drLymanSpeaking, alt: "Dr. Lyman Montgomery speaking on stage" },
+            medium: { src: pressBooksScene, alt: "Published works and press coverage" },
+          };
+
           return (
-          <section key={key} className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''}`}>
+          <div key={key}>
+            {/* Image divider after certain sections */}
+            {dividerImages[key] && catIndex > 0 && (
+              <ScrollReveal>
+                <div className="relative h-48 md:h-64 overflow-hidden">
+                  <img
+                    src={dividerImages[key].src}
+                    alt={dividerImages[key].alt}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    width={1280}
+                    height={512}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-[hsl(220,60%,15%)] via-transparent to-[hsl(220,60%,15%)]" />
+                </div>
+              </ScrollReveal>
+            )}
+
+            <section className={`py-16 ${catIndex % 2 === 1 ? 'bg-white/[0.03]' : ''}`}>
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <ScrollReveal>
@@ -519,6 +559,7 @@ const Press = () => {
               </div>
             </div>
           </section>
+          </div>
           );
         })}
       </div>
