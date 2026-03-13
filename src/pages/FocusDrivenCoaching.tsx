@@ -284,7 +284,7 @@ const FocusDrivenCoaching = () => {
                 Coaching is one part of a larger leadership ecosystem
               </h3>
               <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
-                The Focused Driven platform connects coaching with faith-centered identity work and organizational compliance — giving your clients a complete transformation journey.
+                The Focused Driven™ platform connects coaching with faith-centered identity work and organizational compliance — giving your clients a complete transformation journey.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
                 <Link to="/sacred-greeks">
