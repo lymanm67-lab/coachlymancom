@@ -93,7 +93,7 @@ const ComplianceHero = () => {
               <motion.span
                 key={feature}
                 variants={fadeUp}
-                className="flex items-center gap-1.5 text-sm text-dark-section-foreground/70 font-body"
+                className="flex items-center gap-1.5 text-sm text-dark-section-foreground font-body"
               >
                 <CheckCircle className="w-4 h-4 text-accent" /> {feature}
               </motion.span>
