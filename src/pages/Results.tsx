@@ -72,7 +72,7 @@ const caseStudies = [
   },
   {
     icon: Target,
-    pillar: "Focused Driven Coaching",
+    pillar: "Focused Driven™ Coaching",
     color: "text-secondary",
     headline: "From Stuck to Strategic in 60 Days",
     client: "Tanya S.",
