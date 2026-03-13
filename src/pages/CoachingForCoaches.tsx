@@ -354,7 +354,7 @@ const CoachingForCoaches = () => {
                   <p className="font-body text-muted-foreground text-lg leading-relaxed">
                     Dr. Lyman A. Montgomery didn't just create a coaching platform — he built the ecosystem 
                     he wished existed when he started. With 30+ years of leadership, multiple published books, 
-                    and the proprietary I WILL Framework, he mentors coaches who are serious about building 
+                    and the proprietary I WILL™ Framework, he mentors coaches who are serious about building 
                     practices that transform lives.
                   </p>
                   <div className="grid sm:grid-cols-2 gap-3">
