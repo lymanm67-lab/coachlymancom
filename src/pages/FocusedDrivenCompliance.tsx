@@ -53,7 +53,7 @@ const FocusedDrivenCompliance = () => {
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Service",
-          name: "FocusOS and Compliance Consulting",
+          name: "FocusOS™ and Compliance Consulting",
           provider: {
             "@type": "Person",
             name: "Dr. Lyman A. Montgomery",
