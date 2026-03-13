@@ -45,7 +45,7 @@ const testimonials = [
     avatar: avatarKeisha,
   },
   {
-    quote: "The I WILL Framework completely changed how I approach coaching sessions. It gives my clients a clear path from resistance to empowered action. My retention rates have never been higher.",
+    quote: "The I WILL™ Framework completely changed how I approach coaching sessions. It gives my clients a clear path from resistance to empowered action. My retention rates have never been higher.",
     name: "Michael R.",
     title: "Executive Coach",
     result: "90% retention rate",
