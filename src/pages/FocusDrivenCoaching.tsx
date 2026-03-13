@@ -257,7 +257,7 @@ const FocusDrivenCoaching = () => {
       {/* 3. 15 Coaching Models Library — warm light (proof of depth) */}
       <CoachingModelsLibrary />
 
-      {/* 4. I WILL Framework — dark navy (differentiator) */}
+      {/* 4. I WILL™ Framework — dark navy (differentiator) */}
       <IWillFramework scenarios={coachingScenarios} />
 
       {/* 5. Coaching Journey — warm light (path to success) */}
