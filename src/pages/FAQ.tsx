@@ -28,8 +28,8 @@ const faqCategories = [
         a: "Dr. Lyman Montgomery is a leadership coach, compliance consultant, author, and speaker. He helps faith driven leaders align their calling, build compliant organizations, and lead with clarity and purpose through the Focused Driven™ Leadership Ecosystem.",
       },
       {
-        q: "What is the Focused Driven Leadership Ecosystem?",
-        a: "The ecosystem is a unified platform of three interconnected pathways: Sacred Greeks (faith and identity integration), Focused Driven Coaching (personal clarity and leadership alignment via focusosapp.com), and FocusOS and Compliance (structure, compliance, and sustainable wealth for DODD/HCBS providers).",
+        q: "What is the Focused Driven™ Leadership Ecosystem?",
+        a: "The ecosystem is a unified platform of three interconnected pathways: Sacred Greeks™ (faith and identity integration), Focused Driven™ Coaching (personal clarity and leadership alignment via focusosapp.com), and FocusOS™ and Compliance (structure, compliance, and sustainable wealth for DODD/HCBS providers).",
       },
       {
         q: "How do I get started?",
