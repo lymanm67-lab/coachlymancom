@@ -7,8 +7,8 @@ const FocusOSEmbed = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Helmet>
-        <title>FocusOSHR | Dr. Lyman Montgomery</title>
-        <meta name="description" content="Access the FocusOSHR portal — HR tools, compliance resources, and workforce management solutions by Dr. Lyman Montgomery." />
+        <title>FocusOS™ HR | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Access the FocusOS™ HR portal — HR tools, compliance resources, and workforce management solutions by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/focusos-app" />
       </Helmet>
       <div className="flex-1 flex flex-col">
