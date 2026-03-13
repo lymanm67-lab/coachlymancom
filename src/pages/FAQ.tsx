@@ -76,11 +76,11 @@ const faqCategories = [
     ],
   },
   {
-    title: "FocusOS and Compliance",
+    title: "FocusOS™ and Compliance",
     faqs: [
       {
-        q: "What is FocusOS?",
-        a: "FocusOS is a structured operating system designed for DODD and HCBS agency owners. It provides the frameworks, tools, and consulting needed to stay audit ready, retain talent, and scale operations sustainably.",
+        q: "What is FocusOS™?",
+        a: "FocusOS™ is a structured operating system designed for DODD and HCBS agency owners. It provides the frameworks, tools, and consulting needed to stay audit ready, retain talent, and scale operations sustainably.",
       },
       {
         q: "Who is compliance consulting for?",
