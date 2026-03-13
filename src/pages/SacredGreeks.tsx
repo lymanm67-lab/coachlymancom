@@ -30,7 +30,7 @@ const sacredGreeksScenarios: Scenario[] = [
     title: "University chaplain navigating Greek Life on campus",
     situation: "Greek-letter organizations dominate your campus culture. Christian students in fraternities and sororities feel caught between chapter expectations and their faith commitments.",
     iCant: "Greek life and faith don't mix — I can't bridge that gap. I don't need to get involved. These students need to figure it out themselves.",
-    iWill: "I choose to meet students where they are. I'm worthy of speaking into both worlds. I'll leverage Dr. Montgomery's training and the Sacred Greeks curriculum to build a bridge between identity, faith, and fraternity.",
+    iWill: "I choose to meet students where they are. I'm worthy of speaking into both worlds. I'll leverage Dr. Montgomery's training and the Sacred Greeks™ curriculum to build a bridge between identity, faith, and fraternity.",
   },
 ];
 
