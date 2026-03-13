@@ -453,8 +453,8 @@ const CoachingForCoaches = () => {
                 Part of a Larger Ecosystem
               </h2>
               <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
-                Coaching is one pillar of the Focused Driven ecosystem. Explore faith-centered identity 
-                work through Sacred Greeks or organizational compliance through FocusOS.
+                Coaching is one pillar of the Focused Driven™ ecosystem. Explore faith-centered identity 
+                work through Sacred Greeks™ or organizational compliance through FocusOS™.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
                 <Link to="/focus-driven-coaching">
