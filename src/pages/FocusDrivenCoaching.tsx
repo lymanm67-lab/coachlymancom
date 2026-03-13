@@ -103,7 +103,7 @@ const FocusDrivenCoaching = () => {
         })}</script>
       </Helmet>
       <Header />
-      <Breadcrumbs items={[{ label: "Focused Driven Coaching" }]} />
+      <Breadcrumbs items={[{ label: "Focused Driven™ Coaching" }]} />
       <EcosystemBanner currentPage="coaching" />
       
       {/* Hero — split layout */}
