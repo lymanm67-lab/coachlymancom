@@ -118,7 +118,7 @@ const caseStudies = [
   },
   {
     icon: Heart,
-    pillar: "Sacred Greeks",
+    pillar: "Sacred Greeks™",
     color: "text-primary",
     headline: "Faith & Identity Reconciled",
     client: "Danielle R.",
