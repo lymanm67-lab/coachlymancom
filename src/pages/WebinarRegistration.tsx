@@ -336,7 +336,7 @@ const WebinarRegistration = () => {
                     By Invitation Only: The <span className="text-accent">$1M Agency Blueprint</span> That Turns State Reviews Into a Competitive Advantage
                   </motion.h1>
                   <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed max-w-2xl">
-                    An exclusive 90-minute training revealing the exact compliance system elite DODD agencies use to dominate reviews, eliminate citations, and scale with confidence — while others scramble to survive.
+                    An exclusive 90-minute training revealing the exact compliance system elite DODD agencies use to dominate reviews, eliminate citations, and scale with confidence — plus how to secure funding, leverage business credit, and expand your services strategically.
                   </motion.p>
                   <motion.div variants={fadeUp} className="w-full max-w-2xl aspect-video rounded-xl overflow-hidden border border-white/10 shadow-lg">
                     <iframe
