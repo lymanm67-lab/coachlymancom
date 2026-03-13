@@ -226,7 +226,7 @@ const Results = () => (
             "@type": "Review",
             author: { "@type": "Person", name: "Danielle R." },
             reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-            reviewBody: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks gave me permission to be whole.",
+            reviewBody: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks™ gave me permission to be whole.",
             datePublished: "2025-08-22"
           }
         ]
