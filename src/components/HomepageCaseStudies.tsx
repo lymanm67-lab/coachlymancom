@@ -34,7 +34,7 @@ const caseStudies = [
     icon: Heart,
     iconColor: "text-secondary",
     iconBg: "bg-secondary/10",
-    pillar: "Sacred Greeks",
+    pillar: "Sacred Greeks™",
     headline: "A campus ministry now bridges faith & Greek life",
     description:
       "A university chaplain used the P.R.O.O.F. framework to launch the first faith-and-fraternity dialogue series, drawing 200+ students and healing a decade-long divide on campus.",
