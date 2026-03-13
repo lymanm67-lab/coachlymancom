@@ -19,9 +19,9 @@ import { Button } from "@/components/ui/button";
 /** Static pages available to search */
 const staticPages = [
   { title: "Home", path: "/", icon: Home, keywords: "landing main" },
-  { title: "Sacred Greeks", path: "/sacred-greeks", icon: BookOpen, keywords: "faith identity movement greek" },
-  { title: "Focused Driven Coaching", path: "/focus-driven-coaching", icon: Target, keywords: "business life coaching mentoring" },
-  { title: "Focused Driven Compliance", path: "/focused-driven-compliance", icon: Shield, keywords: "systems compliance HR operations" },
+  { title: "Sacred Greeks™", path: "/sacred-greeks", icon: BookOpen, keywords: "faith identity movement greek" },
+  { title: "Focused Driven™ Coaching", path: "/focus-driven-coaching", icon: Target, keywords: "business life coaching mentoring" },
+  { title: "Focused Driven™ Compliance", path: "/focused-driven-compliance", icon: Shield, keywords: "systems compliance HR operations" },
   { title: "Books", path: "/books", icon: BookOpen, keywords: "author publications shattered masks sacred not sinful" },
   { title: "Blog", path: "/blog", icon: PenLine, keywords: "articles posts writing" },
   { title: "Podcast", path: "/podcast", icon: Mic, keywords: "listen episodes audio sacred greeks" },

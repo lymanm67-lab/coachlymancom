@@ -26,7 +26,7 @@ const priceSheet: PriceItem[] = [
     justification: "Primary brand awareness funnel. Drives traffic to paid programs, podcast, and Sacred Greeks Life App. Value is in audience building, not direct revenue.",
   },
   {
-    program: "The PROOF Framework",
+    program: "The PROOF™ Framework",
     category: "Faith & Culture",
     price: "$500 – $1,500",
     priceId: "—",

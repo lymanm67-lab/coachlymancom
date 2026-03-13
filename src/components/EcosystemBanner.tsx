@@ -34,7 +34,7 @@ const EcosystemBanner = ({ currentPage }: EcosystemBannerProps) => {
       <div className="container mx-auto px-4 py-3">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-sm font-body">
           <span className="text-muted-foreground">
-            Part of the <strong className="text-foreground">Focused Driven Leadership Ecosystem</strong> by Dr. Lyman Montgomery
+            Part of the <strong className="text-foreground">Focused Driven™ Leadership Ecosystem</strong> by Dr. Lyman Montgomery
           </span>
           <span className="hidden sm:inline text-muted-foreground/50">|</span>
           <div className="flex items-center gap-3">

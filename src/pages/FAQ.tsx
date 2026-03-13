@@ -92,7 +92,7 @@ const faqCategories = [
       },
       {
         q: "Do you offer group training for agency staff?",
-        a: "Absolutely. FocusOS includes options for team training workshops covering compliance protocols, documentation best practices, and leadership development for agency managers and direct support professionals.",
+        a: "Absolutely. FocusOS™ includes options for team training workshops covering compliance protocols, documentation best practices, and leadership development for agency managers and direct support professionals.",
       },
     ],
   },
