@@ -47,7 +47,7 @@ const FocusedDrivenCompliance = () => {
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="FocusOS and Compliance Consulting | Dr. Lyman Montgomery" />
+        <meta name="twitter:title" content="FocusOS™ and Compliance Consulting | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="Protect your license. Protect your people. Compliance consulting for DODD and HCBS providers." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({
