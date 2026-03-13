@@ -29,7 +29,7 @@ const MotionButton = motion.create(Button);
 const platformHighlights = [
   "15+ proven coaching frameworks integrated into one platform (GROW, OSCAR, Wheel of Life & more)",
   "Client management, session tools & automated reminders",
-  "Clarity Guide AI — your 24/7 coaching copilot",
+  "Clarity Guide™ AI — your 24/7 coaching copilot",
   "Business analytics: revenue, retention & client outcomes",
   "Built-in video sessions and session recording",
   "White-label options for your brand",
