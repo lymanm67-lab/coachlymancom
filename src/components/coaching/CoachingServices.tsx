@@ -15,7 +15,7 @@ const services = [
     features: [
       "Full platform access with all 15+ frameworks",
       "Client management & session tracking",
-      "Clarity Guide AI for framework selection",
+      "Clarity Guide™ AI for framework selection",
       "Monthly group coaching call with Dr. Montgomery",
       "Community access with peer coaches",
     ],
