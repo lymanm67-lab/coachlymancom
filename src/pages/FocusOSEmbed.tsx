@@ -20,7 +20,7 @@ const FocusOSEmbed = () => {
             <Link to="/financial-command-center">
               <Button variant="outline" size="sm" className="gap-1.5 text-xs">
                 <BarChart3 className="w-3.5 h-3.5" />
-                FocusOS Capital
+                FocusOS™ Capital
               </Button>
             </Link>
             <Link to="/prism-budget">

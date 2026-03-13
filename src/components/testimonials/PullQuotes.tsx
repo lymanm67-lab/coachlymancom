@@ -5,7 +5,7 @@ import avatarAlexis from "@/assets/avatars/avatar-alexis.jpg";
 
 const quotes = [
   { quote: "I've worked with coaches before, but Dr. Lyman is different. He doesn't just motivate — he equips. I now lead with clarity, confidence, and conviction.", name: "Tanya S.", title: "Nonprofit Executive Director", context: "Coaching Client", avatar: avatarSarah },
-  { quote: "Dr. Lyman helped me see that my faith and my letters don't have to be at war. For the first time in years, I feel whole — not divided.", name: "Danielle R.", title: "Soror & Youth Pastor", context: "Sacred Greeks", avatar: avatarAlexis },
+  { quote: "Dr. Lyman helped me see that my faith and my letters don't have to be at war. For the first time in years, I feel whole — not divided.", name: "Danielle R.", title: "Soror & Youth Pastor", context: "Sacred Greeks™", avatar: avatarAlexis },
   { quote: "We were drowning in compliance issues. Within 90 days, we had clear policies, trained staff, and passed our review with zero citations.", name: "Marcus W.", title: "DODD Agency Owner", context: "Compliance Client", avatar: avatarMarcus },
 ];
 

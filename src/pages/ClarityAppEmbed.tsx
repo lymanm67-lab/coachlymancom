@@ -47,7 +47,7 @@ const ClarityAppEmbed = () => {
 
             <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-dark-section-foreground leading-tight">
               From "I Can't" to{" "}
-              <span className="text-accent">"I WILL"</span>
+              <span className="text-accent">"I WILL™"</span>
             </h1>
 
             <p className="text-xl text-dark-section-foreground/70 font-body max-w-2xl mx-auto leading-relaxed">

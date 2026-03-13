@@ -36,9 +36,9 @@ const stats = [
 ];
 
 const pathways = [
-  { icon: Target, name: "Focused Driven Coaching", desc: "Clarity for your calling", color: "text-accent" },
-  { icon: Heart, name: "Sacred Greeks", desc: "Faith meets fraternal identity", color: "text-secondary" },
-  { icon: Shield, name: "FocusOS Compliance", desc: "Systems for your mission", color: "text-accent" },
+  { icon: Target, name: "Focused Driven™ Coaching", desc: "Clarity for your calling", color: "text-accent" },
+  { icon: Heart, name: "Sacred Greeks™", desc: "Faith meets fraternal identity", color: "text-secondary" },
+  { icon: Shield, name: "FocusOS™ Compliance", desc: "Systems for your mission", color: "text-accent" },
 ];
 
 const testimonials = [
