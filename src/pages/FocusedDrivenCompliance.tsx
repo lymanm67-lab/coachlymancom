@@ -30,7 +30,7 @@ const complianceScenarios: Scenario[] = [
     title: "Provider struggling with Medicaid documentation",
     situation: "Your billing team keeps getting claims rejected due to documentation errors. Revenue is down 15% and you're falling behind on payroll.",
     iCant: "The system is too complicated. I need to hire a billing specialist I can't afford. Maybe I should just accept lower reimbursement rates.",
-    iWill: "I choose to master the documentation standards. I'm worthy of every dollar my services earn. I'll leverage compliance checklists and FocusOS to eliminate preventable errors.",
+    iWill: "I choose to master the documentation standards. I'm worthy of every dollar my services earn. I'll leverage compliance checklists and FocusOS™ to eliminate preventable errors.",
   },
 ];
 
