@@ -98,7 +98,7 @@ const FocusDrivenCoaching = () => {
             { "@type": "Question", name: "What coaching frameworks are included?", acceptedAnswer: { "@type": "Answer", text: "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL™ Framework." }},
             { "@type": "Question", name: "How does the Master Coach Mentorship work?", acceptedAnswer: { "@type": "Answer", text: "The mentorship program pairs you directly with Dr. Lyman Montgomery for weekly 1:1 sessions on business strategy, framework mastery, client acquisition, and thought leadership." }},
             { "@type": "Question", name: "I'm a new coach — is this for me?", acceptedAnswer: { "@type": "Answer", text: "Absolutely. Many of our most successful coaches started with zero clients. The free plan lets you learn and practice with up to 5 clients." }},
-            { "@type": "Question", name: "How is this different from other coaching platforms?", acceptedAnswer: { "@type": "Answer", text: "Three things: 15+ built-in frameworks, Clarity Guide AI as a 24/7 companion, and direct mentorship from Dr. Montgomery." }},
+            { "@type": "Question", name: "How is this different from other coaching platforms?", acceptedAnswer: { "@type": "Answer", text: "Three things: 15+ built-in frameworks, Clarity Guide™ AI as a 24/7 companion, and direct mentorship from Dr. Montgomery." }},
           ]
         })}</script>
       </Helmet>
