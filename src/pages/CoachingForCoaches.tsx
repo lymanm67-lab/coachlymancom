@@ -362,8 +362,8 @@ const CoachingForCoaches = () => {
                       "Published author & thought leader",
                       "Curated 15+ coaching frameworks into one platform",
                       "Trained hundreds of coaches",
-                      "Built the Focused Driven platform",
-                      "Creator of the I WILL Framework",
+                      "Built the Focused Driven™ platform",
+                      "Creator of the I WILL™ Framework",
                       "Featured in national publications",
                     ].map((item) => (
                       <div key={item} className="flex items-center gap-2">
