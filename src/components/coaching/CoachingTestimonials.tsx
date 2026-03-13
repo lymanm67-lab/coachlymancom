@@ -31,7 +31,7 @@ const testimonials = [
     avatar: avatarJennifer,
   },
   {
-    quote: "The Clarity Guide AI is like having a coaching mentor available 24/7. It helps me choose the right framework and keeps me organized. My clients see results faster because I'm more prepared.",
+    quote: "The Clarity Guide™ AI is like having a coaching mentor available 24/7. It helps me choose the right framework and keeps me organized. My clients see results faster because I'm more prepared.",
     name: "David T.",
     title: "Faith-Based Coach",
     result: "Doubled client base",
