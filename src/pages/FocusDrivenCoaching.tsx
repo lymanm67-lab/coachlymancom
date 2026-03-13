@@ -61,7 +61,7 @@ const FocusDrivenCoaching = () => {
     <div className="min-h-screen">
       <ScrollProgressBar />
       <Helmet>
-        <title>Focused Driven Coaching | Grow Your Coaching Practice | Dr. Lyman Montgomery</title>
+        <title>Focused Driven™ Coaching | Grow Your Coaching Practice | Dr. Lyman Montgomery</title>
         <meta name="description" content="The complete coaching ecosystem for professional coaches. 15+ integrated frameworks, client management, AI guidance, and master coach mentorship by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/focus-driven-coaching" />
         <meta property="og:title" content="Focused Driven Coaching | Build & Scale Your Coaching Practice" />
