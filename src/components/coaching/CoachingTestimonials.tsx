@@ -52,7 +52,7 @@ const testimonials = [
     avatar: avatarMichael,
   },
   {
-    quote: "As a new coach, I was overwhelmed by all the different methodologies. Focused Driven organized everything into one ecosystem with guided frameworks. I felt confident from my very first session.",
+    quote: "As a new coach, I was overwhelmed by all the different methodologies. Focused Driven™ organized everything into one ecosystem with guided frameworks. I felt confident from my very first session.",
     name: "Angela P.",
     title: "New Coach · Cohort 3",
     result: "First 5 clients in 60 days",

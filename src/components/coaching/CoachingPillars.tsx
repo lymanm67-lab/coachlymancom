@@ -50,7 +50,7 @@ const CoachingPillars = () => (
       >
         <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
         <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-dark-section-foreground">
-          The Focused Driven{" "}
+          The Focused Driven™{" "}
           <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Advantage</span>
         </motion.h2>
         <motion.p variants={fadeUp} className="font-body text-dark-section-foreground/60 max-w-2xl mx-auto">

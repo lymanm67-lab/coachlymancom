@@ -61,7 +61,7 @@ const services = [
     title: "Enterprise & Organizations",
     subtitle: "Scale Coaching Across Your Organization",
     description:
-      "Deploy the Focused Driven platform across your coaching organization, church, or corporate training division. Custom branding, team management, and dedicated support.",
+      "Deploy the Focused Driven™ platform across your coaching organization, church, or corporate training division. Custom branding, team management, and dedicated support.",
     features: [
       "Unlimited coaches on a single platform",
       "Custom branding & white-label portal",

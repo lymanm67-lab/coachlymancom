@@ -60,7 +60,7 @@ const CoachingFAQ = () => (
           Common Questions
         </motion.h2>
         <motion.p variants={fadeUp} className="font-body text-muted-foreground">
-          Everything coaches ask before joining the Focused Driven ecosystem.
+          Everything coaches ask before joining the Focused Driven™ ecosystem.
         </motion.p>
       </motion.div>
 

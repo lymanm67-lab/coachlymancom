@@ -14,7 +14,7 @@ const steps = [
     icon: Layers,
     number: "02",
     title: "Master the Frameworks",
-    description: "Dive into GROW, OSCAR, Wheel of Life, and our proprietary I WILL framework. The Clarity Guide AI helps you choose the right methodology for each client.",
+    description: "Dive into GROW, OSCAR, Wheel of Life, and our proprietary I WILL™ framework. The Clarity Guide™ AI helps you choose the right methodology for each client.",
     duration: "Week 1–2",
   },
   {
