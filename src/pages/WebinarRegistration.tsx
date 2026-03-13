@@ -63,6 +63,7 @@ const learningOutcomes = [
   "The exact compliance framework elite agencies use to pass reviews with zero citations",
   "How to build a 'review-ready' operation that runs on autopilot — not adrenaline",
   "The documentation system that eliminates 90% of citation risk before surveyors walk in",
+  "How to secure funding and leverage business credit to expand your services and grow your agency",
   "A live FocusOS walkthrough: the daily compliance dashboard top agencies rely on",
   "The 3-step scaling model that grows revenue without adding compliance headaches",
 ];
