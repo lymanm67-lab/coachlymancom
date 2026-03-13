@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw, FileText, Zap } from "lucide-react";
+import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw, FileText, Zap, Save, Printer, CheckSquare, Square } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -154,6 +155,8 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
   const [reportCount, setReportCount] = useState(0);
   const [tradelineCount, setTradelineCount] = useState(0);
   const [scannedBureaus, setScannedBureaus] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [generatingLetters, setGeneratingLetters] = useState(false);
 
   const runScan = useCallback(async () => {
     setLoading(true);
@@ -187,7 +190,6 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
       setReportCount(selectedReports.length);
       setScannedBureaus(selectedReports.map((report) => report.bureau));
 
-      // Combine all tradelines from selected reports
       const allTradelines: any[] = [];
       for (const report of selectedReports) {
         if (report.tradelines && Array.isArray(report.tradelines)) {
@@ -205,6 +207,7 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
       const detected = analyzeTradelinesForIssues(allTradelines);
       setIssues(detected);
       setExpandedId(null);
+      setSelectedIds(new Set());
     } catch (err) {
       console.error("Metro2 scan error:", err);
       setIssues([]);
@@ -256,6 +259,141 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
     if (criticalHigh.length === 0) return;
     onCreateDispute(criticalHigh.map(issueToDisputeRequest));
     toast({ title: "Bulk disputes created", description: `${criticalHigh.length} draft dispute${criticalHigh.length !== 1 ? "s" : ""} created. Switched to Disputes tab.` });
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === filtered.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map((i) => i.id)));
+    }
+  };
+
+  const handleSaveAndPrintSelected = async () => {
+    const selected = issues.filter((i) => selectedIds.has(i.id));
+    if (selected.length === 0) {
+      toast({ title: "No issues selected", description: "Select one or more issues to generate letters.", variant: "destructive" });
+      return;
+    }
+
+    setGeneratingLetters(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not authenticated");
+
+      // Load sender info from localStorage
+      let consumerName = "";
+      let consumerAddress = "";
+      try {
+        const saved = localStorage.getItem("dispute_sender_info");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          consumerName = parsed.name || "";
+          consumerAddress = parsed.address || "";
+        }
+      } catch {}
+
+      const letters: string[] = [];
+
+      for (const issue of selected) {
+        const bureau = scannedBureaus.length > 0 ? scannedBureaus[0] : "Experian";
+
+        // Find matching dispute type key
+        const matchedKey = Object.keys(disputeTypeMap).find((key) =>
+          issue.issue.toLowerCase().includes(disputeTypeMap[key].toLowerCase())
+        ) || "other";
+
+        const resp = await fetch(
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-dispute-letter`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              account_name: `${issue.accountName} ${issue.accountNumber}`,
+              bureau,
+              dispute_reason: issue.issue,
+              dispute_type: matchedKey,
+              notes: `${issue.explanation}\n\nMetro2 Principle: ${issue.metro2Principle}`,
+              consumer_name: consumerName || undefined,
+              consumer_address: consumerAddress || undefined,
+            }),
+          }
+        );
+
+        const result = await resp.json();
+        if (!resp.ok) throw new Error(result.error || "Letter generation failed");
+        letters.push(result.letter);
+      }
+
+      // Also save each as a dispute in the DB
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        for (let i = 0; i < selected.length; i++) {
+          const issue = selected[i];
+          const bureau = scannedBureaus.length > 0 ? scannedBureaus[0] : "Experian";
+          await supabase.from("credit_disputes").insert({
+            user_id: user.id,
+            account_name: `${issue.accountName} ${issue.accountNumber}`,
+            bureau,
+            dispute_reason: issue.issue,
+            dispute_type: "other",
+            notes: issue.explanation,
+            letter_content: letters[i],
+            status: "letter_ready",
+          });
+        }
+      }
+
+      // Open all letters in a single print-ready window
+      const letterHtmlBlocks = letters.map((letter, idx) =>
+        `<div class="letter${idx > 0 ? ' page-break' : ''}"><pre>${letter}</pre></div>`
+      ).join("\n");
+
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dispute Letters (${letters.length})</title>
+<style>
+body{font-family:"Times New Roman",serif;color:#1a1a2e;padding:0;margin:0;font-size:14px;line-height:1.8}
+.letter{max-width:700px;margin:40px auto;padding:0 40px}
+.page-break{page-break-before:always}
+pre{white-space:pre-wrap;font-family:inherit;margin:0}
+@media print{.letter{margin:0;padding:40px}}
+</style></head><body>${letterHtmlBlocks}</body></html>`;
+
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.write(html);
+        win.document.close();
+        setTimeout(() => win.print(), 500);
+      }
+
+      toast({ title: `${letters.length} letter${letters.length !== 1 ? "s" : ""} generated & saved`, description: "Letters saved to your Disputes tab and opened for printing." });
+      setSelectedIds(new Set());
+    } catch (err: any) {
+      toast({ title: "Letter generation failed", description: err.message, variant: "destructive" });
+    } finally {
+      setGeneratingLetters(false);
+    }
+  };
+
+  // Map issue keywords to dispute type keys for the edge function
+  const disputeTypeMap: Record<string, string> = {
+    dofd: "delinquency",
+    duplicate: "duplicate",
+    status: "status",
+    balance: "balance",
+    "late-closed": "late",
+    reaged: "re-aged",
+    other: "other",
   };
 
   if (loading) {
@@ -364,12 +502,49 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
             </AlertDescription>
           </Alert>
 
-          {/* Bulk Dispute Action */}
+          {/* Bulk Actions */}
           {onCreateDispute && criticalHighCount > 0 && (
-            <Button onClick={handleBulkDispute} className="w-full" variant="default">
-              <Zap className="h-4 w-4 mr-2" />
-              Dispute All Critical & High Issues ({criticalHighCount})
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button onClick={handleBulkDispute} className="flex-1" variant="default">
+                <Zap className="h-4 w-4 mr-2" />
+                Dispute All Critical & High Issues ({criticalHighCount})
+              </Button>
+            </div>
+          )}
+
+          {/* Batch Select Toolbar */}
+          {filtered.length > 0 && (
+            <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-4 py-2">
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  checked={selectedIds.size === filtered.length && filtered.length > 0}
+                  onCheckedChange={toggleSelectAll}
+                  aria-label="Select all issues"
+                />
+                <span className="text-xs text-muted-foreground">
+                  {selectedIds.size > 0
+                    ? `${selectedIds.size} of ${filtered.length} selected`
+                    : "Select issues"}
+                </span>
+              </div>
+              {selectedIds.size > 0 && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-8 text-xs gap-1.5"
+                  onClick={handleSaveAndPrintSelected}
+                  disabled={generatingLetters}
+                >
+                  {generatingLetters ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Printer className="h-3.5 w-3.5" />
+                  )}
+                  <Save className="h-3.5 w-3.5" />
+                  {generatingLetters ? "Generating…" : `Save & Print PDF (${selectedIds.size})`}
+                </Button>
+              )}
+            </div>
           )}
 
           {/* Issues List */}
@@ -393,34 +568,44 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
                 const cfg = severityConfig[issue.severity];
                 const expanded = expandedId === issue.id;
                 const Icon = cfg.icon;
+                const isSelected = selectedIds.has(issue.id);
 
                 return (
-                  <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""}`}>
-                    <button className="w-full text-left" onClick={() => setExpandedId(expanded ? null : issue.id)}>
-                      <CardHeader className="pb-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-start gap-3">
-                            <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
-                            <div>
-                              <CardTitle className="text-sm">{issue.issue}</CardTitle>
-                              <CardDescription className="text-xs mt-1">
-                                {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
-                              </CardDescription>
+                  <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""} ${isSelected ? "ring-2 ring-primary/50" : ""}`}>
+                    <div className="flex items-start">
+                      <div className="pt-4 pl-4 pr-1" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleSelect(issue.id)}
+                          aria-label={`Select ${issue.accountName}`}
+                        />
+                      </div>
+                      <button className="w-full text-left flex-1" onClick={() => setExpandedId(expanded ? null : issue.id)}>
+                        <CardHeader className="pb-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-3">
+                              <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
+                              <div>
+                                <CardTitle className="text-sm">{issue.issue}</CardTitle>
+                                <CardDescription className="text-xs mt-1">
+                                  {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
+                                </CardDescription>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
+                                {issue.severity}
+                              </Badge>
+                              {expanded ? (
+                                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                              ) : (
+                                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                              )}
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
-                              {issue.severity}
-                            </Badge>
-                            {expanded ? (
-                              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                            ) : (
-                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                            )}
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </button>
+                        </CardHeader>
+                      </button>
+                    </div>
 
                     {expanded && (
                       <CardContent className="pt-0 space-y-4">
