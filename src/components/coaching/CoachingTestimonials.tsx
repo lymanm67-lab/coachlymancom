@@ -10,7 +10,7 @@ import avatarAngela from "@/assets/avatars/avatar-angela.jpg";
 
 const testimonials = [
   {
-    quote: "Before Focused Driven, I was using 5 different apps to run my coaching practice. Now everything is in one place — frameworks, client notes, scheduling, and analytics. My practice grew 3x in 6 months.",
+    quote: "Before Focused Driven™, I was using 5 different apps to run my coaching practice. Now everything is in one place — frameworks, client notes, scheduling, and analytics. My practice grew 3x in 6 months.",
     name: "Sarah M.",
     title: "Life & Wellness Coach",
     result: "3x client retention",
