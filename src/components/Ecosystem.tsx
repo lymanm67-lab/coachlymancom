@@ -19,7 +19,7 @@ const pillars = [
   },
   {
     icon: Heart,
-    title: "Sacred Greeks",
+    title: "Sacred Greeks™",
     label: "Training & Speaking for Faith Leaders",
     description:
       "Equipping pastors, youth leaders, and universities with training, speaking, and resources to engage Greek life with biblical clarity.",
