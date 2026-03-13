@@ -11,7 +11,7 @@ const services = [
     title: "Coaching Starter",
     subtitle: "Launch Your Practice with Confidence",
     description:
-      "Get everything you need to start coaching professionally. Access the full Focused Driven platform with 15+ frameworks, client management, and AI-powered guidance.",
+      "Get everything you need to start coaching professionally. Access the full Focused Driven™ platform with 15+ frameworks, client management, and AI-powered guidance.",
     features: [
       "Full platform access with all 15+ frameworks",
       "Client management & session tracking",
