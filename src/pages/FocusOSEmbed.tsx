@@ -7,14 +7,14 @@ const FocusOSEmbed = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Helmet>
-        <title>FocusOS App | Dr. Lyman Montgomery</title>
-        <meta name="description" content="Access the FocusOS coaching app — leadership coaching and lifestyle strategy tools by Dr. Lyman Montgomery." />
+        <title>FocusOSHR | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Access the FocusOSHR portal — HR tools, compliance resources, and workforce management solutions by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/focusos-app" />
       </Helmet>
       <div className="flex-1 flex flex-col">
         <div className="bg-muted/50 border-b px-4 py-2 flex items-center justify-between">
           <span className="text-sm text-muted-foreground font-medium">
-            Viewing FocusOSApp.com
+            Viewing FocusOSHR.com
           </span>
           <div className="flex items-center gap-2">
             <Link to="/financial-command-center">
@@ -29,7 +29,7 @@ const FocusOSEmbed = () => {
                 Prism Budget
               </Button>
             </Link>
-            <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://FocusOSHR.com" target="_blank" rel="noopener noreferrer">
               <Button variant="ghost" size="sm" className="gap-2 text-xs">
                 Open in new tab
                 <ExternalLink className="w-3.5 h-3.5" />
