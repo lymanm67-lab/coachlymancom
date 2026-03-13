@@ -137,7 +137,6 @@ function CostCounter({ prefix, target, suffix, accent }: { prefix: string; targe
 
 const WebinarRegistration = () => {
   const countdown = useCountdown(WEBINAR_DATE);
-  const seatsRemaining = useSeatsRemaining();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
