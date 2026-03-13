@@ -70,7 +70,7 @@ const FocusDrivenCoaching = () => {
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Focused Driven Coaching | Dr. Lyman Montgomery" />
+        <meta name="twitter:title" content="Focused Driven™ Coaching | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="The complete coaching ecosystem. Frameworks, AI, mentorship & business tools for coaches ready to scale." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({
