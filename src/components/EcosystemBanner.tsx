@@ -7,7 +7,7 @@ interface EcosystemBannerProps {
 
 const pages = {
   "sacred-greeks": {
-    label: "Sacred Greeks",
+    label: "Sacred Greeks™",
     description: "Identity and Faith Integration",
     link: "/sacred-greeks",
     external: false,
