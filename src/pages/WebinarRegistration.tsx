@@ -879,7 +879,7 @@ const WebinarRegistration = () => {
                 Don't Miss This
               </motion.h2>
               <motion.p variants={fadeUp} className="text-dark-section-foreground/70 leading-relaxed">
-                Seats are limited to ensure a focused, high-value experience. If you're ready to stop surviving reviews and start dominating them, reserve your seat now.
+                Limited spots available to ensure a focused, high-value experience. If you're ready to stop surviving reviews, start dominating them, and unlock funding to grow — reserve your seat now.
               </motion.p>
             </motion.div>
             <div className="max-w-2xl mx-auto">
