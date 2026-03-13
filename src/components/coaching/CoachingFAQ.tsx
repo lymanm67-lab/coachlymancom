@@ -16,7 +16,7 @@ const faqs = [
   {
     question: "What coaching frameworks are included?",
     answer:
-      "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL Framework developed by Dr. Montgomery. The Clarity Guide AI helps you choose the right framework for each client situation.",
+      "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL™ Framework developed by Dr. Montgomery. The Clarity Guide™ AI helps you choose the right framework for each client situation.",
   },
   {
     question: "How does the Master Coach Mentorship work?",
