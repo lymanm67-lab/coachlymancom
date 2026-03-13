@@ -155,6 +155,8 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
   const [reportCount, setReportCount] = useState(0);
   const [tradelineCount, setTradelineCount] = useState(0);
   const [scannedBureaus, setScannedBureaus] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [generatingLetters, setGeneratingLetters] = useState(false);
 
   const runScan = useCallback(async () => {
     setLoading(true);
@@ -188,7 +190,6 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
       setReportCount(selectedReports.length);
       setScannedBureaus(selectedReports.map((report) => report.bureau));
 
-      // Combine all tradelines from selected reports
       const allTradelines: any[] = [];
       for (const report of selectedReports) {
         if (report.tradelines && Array.isArray(report.tradelines)) {
@@ -206,6 +207,7 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
       const detected = analyzeTradelinesForIssues(allTradelines);
       setIssues(detected);
       setExpandedId(null);
+      setSelectedIds(new Set());
     } catch (err) {
       console.error("Metro2 scan error:", err);
       setIssues([]);
@@ -257,6 +259,141 @@ const Metro2RiskScanner = ({ onCreateDispute }: Metro2RiskScannerProps) => {
     if (criticalHigh.length === 0) return;
     onCreateDispute(criticalHigh.map(issueToDisputeRequest));
     toast({ title: "Bulk disputes created", description: `${criticalHigh.length} draft dispute${criticalHigh.length !== 1 ? "s" : ""} created. Switched to Disputes tab.` });
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === filtered.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map((i) => i.id)));
+    }
+  };
+
+  const handleSaveAndPrintSelected = async () => {
+    const selected = issues.filter((i) => selectedIds.has(i.id));
+    if (selected.length === 0) {
+      toast({ title: "No issues selected", description: "Select one or more issues to generate letters.", variant: "destructive" });
+      return;
+    }
+
+    setGeneratingLetters(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not authenticated");
+
+      // Load sender info from localStorage
+      let consumerName = "";
+      let consumerAddress = "";
+      try {
+        const saved = localStorage.getItem("dispute_sender_info");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          consumerName = parsed.name || "";
+          consumerAddress = parsed.address || "";
+        }
+      } catch {}
+
+      const letters: string[] = [];
+
+      for (const issue of selected) {
+        const bureau = scannedBureaus.length > 0 ? scannedBureaus[0] : "Experian";
+
+        // Find matching dispute type key
+        const matchedKey = Object.keys(disputeTypeMap).find((key) =>
+          issue.issue.toLowerCase().includes(disputeTypeMap[key].toLowerCase())
+        ) || "other";
+
+        const resp = await fetch(
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-dispute-letter`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              account_name: `${issue.accountName} ${issue.accountNumber}`,
+              bureau,
+              dispute_reason: issue.issue,
+              dispute_type: matchedKey,
+              notes: `${issue.explanation}\n\nMetro2 Principle: ${issue.metro2Principle}`,
+              consumer_name: consumerName || undefined,
+              consumer_address: consumerAddress || undefined,
+            }),
+          }
+        );
+
+        const result = await resp.json();
+        if (!resp.ok) throw new Error(result.error || "Letter generation failed");
+        letters.push(result.letter);
+      }
+
+      // Also save each as a dispute in the DB
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        for (let i = 0; i < selected.length; i++) {
+          const issue = selected[i];
+          const bureau = scannedBureaus.length > 0 ? scannedBureaus[0] : "Experian";
+          await supabase.from("credit_disputes").insert({
+            user_id: user.id,
+            account_name: `${issue.accountName} ${issue.accountNumber}`,
+            bureau,
+            dispute_reason: issue.issue,
+            dispute_type: "other",
+            notes: issue.explanation,
+            letter_content: letters[i],
+            status: "letter_ready",
+          });
+        }
+      }
+
+      // Open all letters in a single print-ready window
+      const letterHtmlBlocks = letters.map((letter, idx) =>
+        `<div class="letter${idx > 0 ? ' page-break' : ''}"><pre>${letter}</pre></div>`
+      ).join("\n");
+
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dispute Letters (${letters.length})</title>
+<style>
+body{font-family:"Times New Roman",serif;color:#1a1a2e;padding:0;margin:0;font-size:14px;line-height:1.8}
+.letter{max-width:700px;margin:40px auto;padding:0 40px}
+.page-break{page-break-before:always}
+pre{white-space:pre-wrap;font-family:inherit;margin:0}
+@media print{.letter{margin:0;padding:40px}}
+</style></head><body>${letterHtmlBlocks}</body></html>`;
+
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.write(html);
+        win.document.close();
+        setTimeout(() => win.print(), 500);
+      }
+
+      toast({ title: `${letters.length} letter${letters.length !== 1 ? "s" : ""} generated & saved`, description: "Letters saved to your Disputes tab and opened for printing." });
+      setSelectedIds(new Set());
+    } catch (err: any) {
+      toast({ title: "Letter generation failed", description: err.message, variant: "destructive" });
+    } finally {
+      setGeneratingLetters(false);
+    }
+  };
+
+  // Map issue keywords to dispute type keys for the edge function
+  const disputeTypeMap: Record<string, string> = {
+    dofd: "delinquency",
+    duplicate: "duplicate",
+    status: "status",
+    balance: "balance",
+    "late-closed": "late",
+    reaged: "re-aged",
+    other: "other",
   };
 
   if (loading) {
