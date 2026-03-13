@@ -46,7 +46,7 @@ const investmentTiers = [
     title: "Free Forever",
     subtitle: "Launch your practice",
     investment: "$0",
-    features: ["Up to 5 clients", "GROW framework", "Daily check-ins", "Clarity Guide AI access", "Community access"],
+    features: ["Up to 5 clients", "GROW framework", "Daily check-ins", "Clarity Guide™ AI access", "Community access"],
     cta: "Start Free Today",
     href: "https://www.focuseddriven.com/account/signup",
     highlighted: false,
