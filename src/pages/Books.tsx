@@ -145,27 +145,16 @@ const Books = () => {
 
       <main id="main-content" role="main" className="min-h-screen bg-background">
         {/* Hero with background image */}
-        <section className="relative pt-48 md:pt-64 pb-12 md:pb-16 overflow-hidden">
+        <section className="relative py-24 md:py-32 overflow-hidden">
           <div className="absolute inset-0">
-             <video
-               ref={videoRef}
-               src="/videos/sacred-not-sinful-promo.mp4"
-               autoPlay
-               muted
-               loop
-               playsInline
+             <img
+               src={heroBackground}
+               alt=""
                className="w-full h-full object-cover"
                aria-hidden="true"
              />
-             <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)]/95 via-[hsl(225,30%,10%)]/40 to-transparent" />
-           </div>
-           <button
-             onClick={toggleMute}
-             className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-background/30 backdrop-blur-sm text-dark-section-foreground hover:bg-background/50 transition-colors"
-             aria-label={isMuted ? "Unmute video" : "Mute video"}
-           >
-             {isMuted ? <VolumeOff className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-           </button>
+             <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225,30%,10%)]/95 via-[hsl(225,30%,10%)]/70 to-[hsl(225,30%,10%)]/50" />
+          </div>
           <div className="container mx-auto px-4 text-center max-w-3xl relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
