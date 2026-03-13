@@ -24,7 +24,7 @@ const sacredGreeksScenarios: Scenario[] = [
     title: "Youth leader planning a Greek Life awareness event",
     situation: "Your campus ministry wants to host an event addressing faith and fraternity life. Some church leaders think it's endorsing Greek organizations, while students want honest dialogue.",
     iCant: "It costs too much political capital. I'll wait until the controversy dies down. I need permission from the senior pastor before I move.",
-    iWill: "I choose to create a safe, faith-centered space for dialogue. I deserve to equip young leaders with truth. I'll leverage the P.R.O.O.F. framework and Sacred Greeks resources to guide the conversation.",
+    iWill: "I choose to create a safe, faith-centered space for dialogue. I deserve to equip young leaders with truth. I'll leverage the PROOF™ framework and Sacred Greeks™ resources to guide the conversation.",
   },
   {
     title: "University chaplain navigating Greek Life on campus",
