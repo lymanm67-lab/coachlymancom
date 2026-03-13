@@ -22,7 +22,7 @@ const caseStudies = [
     icon: Shield,
     iconColor: "text-accent",
     iconBg: "bg-accent/10",
-    pillar: "FocusOS Compliance",
+    pillar: "FocusOS™ Compliance",
     headline: "Zero audit findings after 18 months of violations",
     description:
       "An Ohio DODD agency had 14 deficiencies and was facing decertification. With the Compliance Power Day and ongoing support, they achieved a clean audit in under 6 months.",
