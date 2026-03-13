@@ -18,7 +18,7 @@ interface PriceItem {
 const priceSheet: PriceItem[] = [
   // Faith & Culture
   {
-    program: "Sacred Greeks Movement",
+    program: "Sacred Greeks™ Movement",
     category: "Faith & Culture",
     price: "Free (Lead Gen)",
     priceId: "—",
