@@ -8,7 +8,7 @@ const pillars = [
     number: "01",
     title: "Frameworks",
     description:
-      "15+ proven coaching methodologies at your fingertips — GROW, OSCAR, Wheel of Life, I WILL, and more. The Clarity Guide AI helps you match the right framework to each client.",
+      "15+ proven coaching methodologies at your fingertips — GROW, OSCAR, Wheel of Life, I WILL™, and more. The Clarity Guide™ AI helps you match the right framework to each client.",
     gradient: "from-accent to-primary-glow",
     iconBg: "bg-accent/15",
     iconColor: "text-accent",
