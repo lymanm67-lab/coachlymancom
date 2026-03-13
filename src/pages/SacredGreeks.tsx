@@ -38,8 +38,8 @@ const SacredGreeks = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Sacred Greeks | Training & Speaking for Pastors, Youth Leaders & Universities</title>
-        <meta name="description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life training. Equip pastors, youth leaders, and campus ministries with the P.R.O.O.F. framework and Sacred Greeks resources." />
+        <title>Sacred Greeks™ | Training & Speaking for Pastors, Youth Leaders & Universities</title>
+        <meta name="description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life training. Equip pastors, youth leaders, and campus ministries with the PROOF™ framework and Sacred Greeks™ resources." />
         <link rel="canonical" href="https://www.coachlyman.com/sacred-greeks" />
         <meta property="og:title" content="Sacred Greeks | Training & Speaking for Faith Leaders" />
         <meta property="og:description" content="Equip your ministry with training, speaking, and resources to engage Greek life with biblical clarity. Book Dr. Lyman Montgomery." />
