@@ -37,9 +37,9 @@ const ComplianceHero = () => {
         >
           <motion.div
             variants={scaleIn}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/30 border border-accent/50 text-accent text-sm font-semibold mb-6 backdrop-blur-sm shadow-lg"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/30 border border-accent/50 text-dark-section-foreground text-sm font-semibold mb-6 backdrop-blur-sm shadow-lg"
           >
-            <Shield className="w-4 h-4" />
+            <Shield className="w-4 h-4 text-accent" />
             DODD &amp; HCBS Compliance Consulting
           </motion.div>
 
