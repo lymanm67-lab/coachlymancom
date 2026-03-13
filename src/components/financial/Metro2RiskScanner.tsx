@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw, FileText, Zap } from "lucide-react";
+import { Shield, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2, RefreshCw, FileText, Zap, Save, Printer, CheckSquare, Square } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
