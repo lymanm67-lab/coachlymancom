@@ -38,11 +38,11 @@ const faqCategories = [
     ],
   },
   {
-    title: "Sacred Greeks",
+    title: "Sacred Greeks™",
     faqs: [
       {
-        q: "What is Sacred Greeks?",
-        a: "Sacred Greeks is a faith based initiative that helps members of Black Greek Letter Organizations (BGLOs) reconcile their Greek life experience with their Christian faith. It provides biblical teaching, community, and practical tools for identity integration.",
+        q: "What is Sacred Greeks™?",
+        a: "Sacred Greeks™ is a faith based initiative that helps members of Black Greek Letter Organizations (BGLOs) reconcile their Greek life experience with their Christian faith. It provides biblical teaching, community, and practical tools for identity integration.",
       },
       {
         q: "Do I have to be Greek to participate?",
