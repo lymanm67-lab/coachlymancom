@@ -33,7 +33,7 @@ const services = [
   },
   {
     icon: BookOpen,
-    title: "5S Growth Framework",
+    title: "5S Growth Framework™",
     description: "Structure, Staffing, Systems, Sustainability, and Scale — your roadmap to growth.",
     color: "from-accent/20 to-primary/5",
     border: "border-accent/20",
