@@ -45,7 +45,7 @@ const mediaNav = [
   { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
   { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
   { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
-  { title: "Event", url: "/webinar", icon: Presentation, color: iconColors.media },
+  { title: "Events", url: "/webinar", icon: Presentation, color: iconColors.media },
 ];
 
 /* ── APPS: Tools & utilities (auth-only) ── */
