@@ -55,11 +55,11 @@ const faqCategories = [
     ],
   },
   {
-    title: "Focused Driven Coaching",
+    title: "Focused Driven™ Coaching",
     faqs: [
       {
-        q: "What is Focused Driven Coaching?",
-        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through FocusOSHR at FocusOSHR.com.",
+        q: "What is Focused Driven™ Coaching?",
+        a: "Focused Driven™ Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through FocusOS™ HR at FocusOSHR.com.",
       },
       {
         q: "How does coaching work?",
