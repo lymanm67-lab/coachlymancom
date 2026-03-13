@@ -179,7 +179,7 @@ const Results = () => (
   <>
     <Helmet>
       <title>Results & Case Studies | Coach Lyman Leadership Network</title>
-      <meta name="description" content="See real results from 50,000+ leaders who invested in Focused Driven Coaching, Sacred Greeks, and FocusOS Compliance. Before/after case studies, metrics, and ROI." />
+      <meta name="description" content="See real results from 50,000+ leaders who invested in Focused Driven™ Coaching, Sacred Greeks™, and FocusOS™ Compliance. Before/after case studies, metrics, and ROI." />
       <link rel="canonical" href="https://www.coachlyman.com/results" />
       <meta property="og:title" content="Results & Case Studies | Coach Lyman" />
       <meta property="og:description" content="Real before/after case studies from 50,000+ leaders. See the measurable impact of coaching, compliance, and faith alignment." />
