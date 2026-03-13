@@ -33,7 +33,7 @@ const mediaLinks = [
   { to: "/blog", label: "Blog" },
   { to: "/podcast", label: "Podcast" },
   { to: "/books", label: "Books" },
-  { to: "/webinar", label: "Event" },
+  { to: "/webinar", label: "Events" },
 ];
 
 const appsLinks = [
