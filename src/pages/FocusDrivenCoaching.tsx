@@ -76,7 +76,7 @@ const FocusDrivenCoaching = () => {
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Service",
-          name: "Focused Driven Coaching",
+          name: "Focused Driven™ Coaching",
           provider: {
             "@type": "Person",
             name: "Dr. Lyman A. Montgomery",
