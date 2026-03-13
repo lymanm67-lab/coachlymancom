@@ -19,7 +19,7 @@ const pages = {
     external: true,
   },
   compliance: {
-    label: "FocusOS and Compliance",
+    label: "FocusOS™ and Compliance",
     description: "Structure, Compliance, and Sustainable Wealth",
     link: "/focused-driven-compliance",
     external: false,
