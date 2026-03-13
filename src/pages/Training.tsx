@@ -284,9 +284,9 @@ const PATHWAY_TO_FILTER: Record<string, FilterKey> = {
 };
 
 const PATHWAY_LABELS: Record<string, string> = {
-  greeks: "Sacred Greeks",
-  coaching: "Focused Driven Coaching",
-  compliance: "FocusOS & Compliance",
+  greeks: "Sacred Greeks™",
+  coaching: "Focused Driven™ Coaching",
+  compliance: "FocusOS™ & Compliance",
 };
 
 /* ─── Category icons & images ─── */
