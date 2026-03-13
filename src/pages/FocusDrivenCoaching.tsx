@@ -132,7 +132,7 @@ const FocusDrivenCoaching = () => {
                 15+ Frameworks. One Platform. Master Coach Mentorship.
               </motion.p>
               <motion.p variants={fadeUp} className="font-body text-lg text-dark-section-foreground/70 max-w-xl mx-auto lg:mx-0 mb-8">
-                Stop juggling apps. The Focused Driven ecosystem gives you everything you need to 
+                Stop juggling apps. The Focused Driven™ ecosystem gives you everything you need to 
                 coach with confidence, manage your business, and scale your impact — with direct 
                 mentorship from Dr. Lyman Montgomery.
               </motion.p>

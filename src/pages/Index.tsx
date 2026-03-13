@@ -181,7 +181,7 @@ const Index = () => {
             </p>
           </div>
         </section>
-        {/* 4. From I CAN'T to I WILL Framework */}
+        {/* 4. From I CAN'T to I WILL™ Framework */}
         <LazySection minHeight="400px">
           <IWillFramework compact />
         </LazySection>
