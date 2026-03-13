@@ -31,7 +31,7 @@ const painPoints = [
   { icon: BookOpen, problem: "Limited coaching methodologies in your toolkit", solution: "15 industry-standard frameworks integrated into every session" },
   { icon: TrendingUp, problem: "Inconsistent client pipeline and revenue", solution: "Business tools, analytics, and growth strategy guidance" },
   { icon: MessageSquare, problem: "Coaching alone without peer support", solution: "Community of like-minded coaches sharing wins and strategies" },
-  { icon: Sparkles, problem: "No AI support to help with framework selection", solution: "Clarity Guide AI — your 24/7 coaching copilot" },
+  { icon: Sparkles, problem: "No AI support to help with framework selection", solution: "Clarity Guide™ AI — your 24/7 coaching copilot" },
 ];
 
 const socialProof = [
