@@ -1,4 +1,6 @@
 import { Helmet } from "react-helmet-async";
+import { ExternalLink } from "lucide-react";
+import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
