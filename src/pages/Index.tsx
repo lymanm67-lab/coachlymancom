@@ -43,7 +43,7 @@ const Index = () => {
       <AnnouncementBar />
       <Helmet>
         <title>Coach Lyman Montgomery | Focused Driven™ Leadership Ecosystem</title>
-        <meta name="description" content="Coach Lyman Montgomery (CoachLyman.com) is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance into one unified ecosystem for faith driven leaders." />
+        <meta name="description" content="Coach Lyman Montgomery (CoachLyman.com) is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks™, Focused Driven™ Coaching, and FocusOS™ Compliance into one unified ecosystem for faith driven leaders." />
         <link rel="canonical" href="https://www.coachlyman.com/" />
         <meta property="og:title" content="Coach Lyman Montgomery | Focused Driven Leadership Ecosystem" />
         <meta property="og:description" content="Coach Lyman — clarity for your calling. Systems for your mission. Explore Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance — one leadership ecosystem." />
