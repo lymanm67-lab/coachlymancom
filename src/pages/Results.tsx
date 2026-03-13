@@ -49,7 +49,7 @@ const caseStudies = [
   },
   {
     icon: Shield,
-    pillar: "FocusOS Compliance",
+    pillar: "FocusOS™ Compliance",
     color: "text-accent",
     headline: "Agency Revenue Doubled After Compliance Overhaul",
     client: "Patricia H.",
