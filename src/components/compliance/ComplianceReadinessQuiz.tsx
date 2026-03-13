@@ -76,7 +76,7 @@ const getResult = (score: number): ResultTier => {
     return {
       title: "Needs Improvement",
       description: "You have some systems in place but critical gaps remain. An audit could reveal issues that put your license and revenue at risk.",
-      recommendation: "The 5S Accelerator program will systematize your operations. Start with the HR Compliance Audit to identify your biggest vulnerabilities.",
+      recommendation: "The 5S Accelerator™ program will systematize your operations. Start with the HR Compliance Audit to identify your biggest vulnerabilities.",
       color: "text-secondary",
     };
   if (score <= 17)

@@ -116,7 +116,7 @@ const Pathways = () => {
         title="Lead with Systems & Sustainability"
         description="For agency owners and executives who need compliant, scalable, and profitable operations. Build systems that protect what you have built."
         to="/focused-driven-compliance"
-        cta="Explore FocusOS & Compliance"
+        cta="Explore FocusOS™ & Compliance"
         reversed
       />
     </section>

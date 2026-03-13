@@ -37,7 +37,7 @@ const caseStudies = [
     pillar: "Sacred Greeks™",
     headline: "A campus ministry now bridges faith & Greek life",
     description:
-      "A university chaplain used the P.R.O.O.F. framework to launch the first faith-and-fraternity dialogue series, drawing 200+ students and healing a decade-long divide on campus.",
+      "A university chaplain used the PROOF™ framework to launch the first faith-and-fraternity dialogue series, drawing 200+ students and healing a decade-long divide on campus.",
     stat: "200+",
     statLabel: "Students Reached",
     link: "/results",

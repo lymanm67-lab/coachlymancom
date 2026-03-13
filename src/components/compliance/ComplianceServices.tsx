@@ -52,7 +52,7 @@ const services = [
   },
   {
     icon: Cog,
-    title: "FocusOS Platform",
+    title: "FocusOS™ Platform",
     description: "Digital tools to automate tracking, reporting, and compliance dashboards.",
     color: "from-primary/15 to-secondary/5",
     border: "border-primary/20",
