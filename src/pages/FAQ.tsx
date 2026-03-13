@@ -49,7 +49,7 @@ const faqCategories = [
         a: "While Sacred Greeks is designed specifically for BGLO members, anyone interested in exploring faith, identity, and cultural belonging is welcome to engage with the resources and community.",
       },
       {
-        q: "Is there a book about Sacred Greeks?",
+        q: "Is there a book about Sacred Greeks™?",
         a: "Yes! 'Sacred, Not Sinful' by Dr. Lyman Montgomery explores the intersection of faith and Greek life. You can learn more and find purchase links on our Books page.",
       },
     ],
