@@ -70,7 +70,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     thumbnail: thumbProofFramework,
   },
   {
-    title: "Sacred Greeks Life App",
+    title: "Sacred Greeks™ Life App",
     description: "The free mobile community for believers in Greek Life — daily devotionals, discussion, and accountability.",
     bullets: ["Daily faith-driven devotionals for Greeks", "Community discussion boards and prayer walls", "Accountability partnerships and growth tracking"],
     cta: "Join Free",
