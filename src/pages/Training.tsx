@@ -62,7 +62,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     thumbnail: thumbSacredGreeksMovement,
   },
   {
-    title: "The PROOF Framework",
+    title: "The PROOF™ Framework",
     description: "(Process, Rituals, Oaths, Obscurity, Founding) Defend your faith while engaging cultural traditions with wisdom and grace.",
     bullets: ["Master biblical apologetics for Greek life", "Clarify misconceptions around Greek traditions", "Equip yourself to lead with conviction"],
     cta: "More Info",
