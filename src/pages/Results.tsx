@@ -135,8 +135,8 @@ const caseStudies = [
     ],
     metric: "100%",
     metricLabel: "Identity alignment achieved",
-    timeframe: "Sacred Greeks Program",
-    quote: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks gave me permission to be whole.",
+    timeframe: "Sacred Greeks™ Program",
+    quote: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks™ gave me permission to be whole.",
     revenue: "Now mentoring 12 younger sorors through the same journey",
   },
   {
