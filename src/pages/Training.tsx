@@ -54,7 +54,7 @@ type TrainingItem = {
 
 const FAITH_CULTURE: TrainingItem[] = [
   {
-    title: "Sacred Greeks Movement",
+    title: "Sacred Greeks™ Movement",
     description: "Rediscover how faith and fraternity can coexist with purpose and power.",
     bullets: ["Explore faith through fraternity and service", "Reclaim Greek heritage for kingdom impact", "Strengthen identity and purpose in Christ"],
     cta: "Learn More",
