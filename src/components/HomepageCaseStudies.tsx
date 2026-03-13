@@ -10,7 +10,7 @@ const caseStudies = [
     icon: TrendingUp,
     iconColor: "text-primary",
     iconBg: "bg-primary/10",
-    pillar: "Focused Driven Coaching",
+    pillar: "Focused Driven™ Coaching",
     headline: "From burnout to 3× revenue in 9 months",
     description:
       "A mid-career executive was stuck at a revenue plateau with no clarity. Through 1-on-1 coaching and the I WILL framework, she tripled her business revenue and reclaimed work-life balance.",
