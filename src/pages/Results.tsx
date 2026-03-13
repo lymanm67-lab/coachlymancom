@@ -67,7 +67,7 @@ const caseStudies = [
     metric: "112%",
     metricLabel: "Revenue growth in 8 months",
     timeframe: "8 Months",
-    quote: "The FocusOS system gave us the structure we needed to scale. We stopped losing money on documentation errors and started growing.",
+    quote: "The FocusOS™ system gave us the structure we needed to scale. We stopped losing money on documentation errors and started growing.",
     revenue: "Revenue increased from $400K to $850K",
   },
   {
