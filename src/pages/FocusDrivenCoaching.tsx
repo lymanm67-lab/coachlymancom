@@ -233,7 +233,7 @@ const FocusDrivenCoaching = () => {
                       "Published author & thought leader",
                       "Curated 15+ coaching frameworks into one platform",
                       "Trained hundreds of coaches",
-                      "Built the Focused Driven platform",
+                      "Built the Focused Driven™ platform",
                     ].map((item) => (
                       <div key={item} className="flex items-center gap-2">
                         <CheckCircle className="w-4 h-4 text-accent flex-shrink-0" />
