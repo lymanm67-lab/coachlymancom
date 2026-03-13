@@ -402,7 +402,7 @@ const Results = () => (
                 </div>
                 <h2 className="font-heading text-3xl font-bold">Dr. Lyman A. Montgomery</h2>
                 <p className="text-dark-section-foreground/70 leading-relaxed font-body">
-                  For over two decades, Dr. Montgomery has coached and trained more than 50,000 individuals worldwide. His three-pillar approach — <strong className="text-accent">Focused Driven Coaching</strong>, <strong className="text-accent">FocusOS Compliance</strong>, and <strong className="text-accent">Sacred Greeks</strong> — has helped leaders, agencies, and organizations achieve clarity, compliance, and lasting transformation.
+                  For over two decades, Dr. Montgomery has coached and trained more than 50,000 individuals worldwide. His three-pillar approach — <strong className="text-accent">Focused Driven™ Coaching</strong>, <strong className="text-accent">FocusOS™ Compliance</strong>, and <strong className="text-accent">Sacred Greeks™</strong> — has helped leaders, agencies, and organizations achieve clarity, compliance, and lasting transformation.
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   {["PhD in HR Management", "LEAN Six Sigma Black Belt", "Published Author (7 Books)", "National Speaker"].map((c) => (

@@ -297,7 +297,7 @@ const FocusDrivenCoaching = () => {
                 <Link to="/focused-driven-compliance">
                   <MotionButton variant="outline" size="lg" {...buttonSpring} className="w-full sm:w-auto">
                     <Shield className="w-5 h-5 mr-2" />
-                    Explore FocusOS and Compliance
+                    Explore FocusOS™ and Compliance
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </MotionButton>
                 </Link>
