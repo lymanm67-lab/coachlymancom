@@ -11,7 +11,7 @@ const faqs = [
   {
     question: "Is the platform really free to start?",
     answer:
-      "Yes — the Free plan is free forever with up to 5 clients, 3 sessions per month, the GROW framework, daily check-ins, and Clarity Guide AI access. No credit card required. Upgrade to Starter ($29/mo) or Professional ($79/mo) when you're ready for unlimited clients and all 15+ frameworks.",
+      "Yes — the Free plan is free forever with up to 5 clients, 3 sessions per month, the GROW framework, daily check-ins, and Clarity Guide™ AI access. No credit card required. Upgrade to Starter ($29/mo) or Professional ($79/mo) when you're ready for unlimited clients and all 15+ frameworks.",
   },
   {
     question: "What coaching frameworks are included?",
