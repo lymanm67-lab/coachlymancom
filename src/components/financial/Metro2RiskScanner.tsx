@@ -502,12 +502,49 @@ pre{white-space:pre-wrap;font-family:inherit;margin:0}
             </AlertDescription>
           </Alert>
 
-          {/* Bulk Dispute Action */}
+          {/* Bulk Actions */}
           {onCreateDispute && criticalHighCount > 0 && (
-            <Button onClick={handleBulkDispute} className="w-full" variant="default">
-              <Zap className="h-4 w-4 mr-2" />
-              Dispute All Critical & High Issues ({criticalHighCount})
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Button onClick={handleBulkDispute} className="flex-1" variant="default">
+                <Zap className="h-4 w-4 mr-2" />
+                Dispute All Critical & High Issues ({criticalHighCount})
+              </Button>
+            </div>
+          )}
+
+          {/* Batch Select Toolbar */}
+          {filtered.length > 0 && (
+            <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-4 py-2">
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  checked={selectedIds.size === filtered.length && filtered.length > 0}
+                  onCheckedChange={toggleSelectAll}
+                  aria-label="Select all issues"
+                />
+                <span className="text-xs text-muted-foreground">
+                  {selectedIds.size > 0
+                    ? `${selectedIds.size} of ${filtered.length} selected`
+                    : "Select issues"}
+                </span>
+              </div>
+              {selectedIds.size > 0 && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-8 text-xs gap-1.5"
+                  onClick={handleSaveAndPrintSelected}
+                  disabled={generatingLetters}
+                >
+                  {generatingLetters ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Printer className="h-3.5 w-3.5" />
+                  )}
+                  <Save className="h-3.5 w-3.5" />
+                  {generatingLetters ? "Generating…" : `Save & Print PDF (${selectedIds.size})`}
+                </Button>
+              )}
+            </div>
           )}
 
           {/* Issues List */}
@@ -531,34 +568,44 @@ pre{white-space:pre-wrap;font-family:inherit;margin:0}
                 const cfg = severityConfig[issue.severity];
                 const expanded = expandedId === issue.id;
                 const Icon = cfg.icon;
+                const isSelected = selectedIds.has(issue.id);
 
                 return (
-                  <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""}`}>
-                    <button className="w-full text-left" onClick={() => setExpandedId(expanded ? null : issue.id)}>
-                      <CardHeader className="pb-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-start gap-3">
-                            <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
-                            <div>
-                              <CardTitle className="text-sm">{issue.issue}</CardTitle>
-                              <CardDescription className="text-xs mt-1">
-                                {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
-                              </CardDescription>
+                  <Card key={issue.id} className={`border transition-all ${expanded ? "shadow-md" : ""} ${isSelected ? "ring-2 ring-primary/50" : ""}`}>
+                    <div className="flex items-start">
+                      <div className="pt-4 pl-4 pr-1" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleSelect(issue.id)}
+                          aria-label={`Select ${issue.accountName}`}
+                        />
+                      </div>
+                      <button className="w-full text-left flex-1" onClick={() => setExpandedId(expanded ? null : issue.id)}>
+                        <CardHeader className="pb-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-3">
+                              <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${cfg.color}`} />
+                              <div>
+                                <CardTitle className="text-sm">{issue.issue}</CardTitle>
+                                <CardDescription className="text-xs mt-1">
+                                  {issue.accountName} {issue.accountNumber && `· ${issue.accountNumber}`}
+                                </CardDescription>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
+                                {issue.severity}
+                              </Badge>
+                              {expanded ? (
+                                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                              ) : (
+                                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                              )}
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <Badge variant="outline" className={`text-xs capitalize ${cfg.color} border-current`}>
-                              {issue.severity}
-                            </Badge>
-                            {expanded ? (
-                              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                            ) : (
-                              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                            )}
-                          </div>
-                        </div>
-                      </CardHeader>
-                    </button>
+                        </CardHeader>
+                      </button>
+                    </div>
 
                     {expanded && (
                       <CardContent className="pt-0 space-y-4">
