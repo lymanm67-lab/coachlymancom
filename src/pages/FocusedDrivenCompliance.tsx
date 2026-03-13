@@ -38,11 +38,11 @@ const FocusedDrivenCompliance = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>FocusOS and Compliance Consulting | DODD Agency Support | Dr. Lyman Montgomery</title>
-        <meta name="description" content="FocusOS and Focused Driven Compliance helps DODD and HCBS providers stay audit ready, scale operations, and build sustainable wealth. Consulting by Dr. Lyman Montgomery." />
+        <title>FocusOS™ and Compliance Consulting | DODD Agency Support | Dr. Lyman Montgomery</title>
+        <meta name="description" content="FocusOS™ and Focused Driven™ Compliance helps DODD and HCBS providers stay audit ready, scale operations, and build sustainable wealth. Consulting by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/focused-driven-compliance" />
-        <meta property="og:title" content="FocusOS and Compliance Consulting | Structure, Compliance, Sustainable Wealth" />
-        <meta property="og:description" content="Tools and consulting that help agency owners pass audits, retain talent, and scale responsibly. Part of the Focused Driven Leadership Ecosystem." />
+        <meta property="og:title" content="FocusOS™ and Compliance Consulting | Structure, Compliance, Sustainable Wealth" />
+        <meta property="og:description" content="Tools and consulting that help agency owners pass audits, retain talent, and scale responsibly. Part of the Focused Driven™ Leadership Ecosystem." />
         <meta property="og:url" content="https://coachlyman.com/focused-driven-compliance" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
