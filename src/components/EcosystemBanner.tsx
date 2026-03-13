@@ -13,9 +13,9 @@ const pages = {
     external: false,
   },
   coaching: {
-    label: "FocusOS App",
+    label: "FocusOSHR",
     description: "Personal Clarity and Leadership Alignment",
-    link: "https://www.focusosapp.com",
+    link: "https://FocusOSHR.com",
     external: true,
   },
   compliance: {

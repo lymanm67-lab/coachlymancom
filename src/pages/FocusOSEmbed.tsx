@@ -38,8 +38,8 @@ const FocusOSEmbed = () => {
           </div>
         </div>
         <iframe
-          src="https://www.focusosapp.com"
-          title="FocusOS App"
+          src="https://FocusOSHR.com"
+          title="FocusOSHR"
           className="flex-1 w-full border-0"
           style={{ minHeight: "calc(100vh - 8rem)" }}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"

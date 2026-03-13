@@ -59,7 +59,7 @@ const faqCategories = [
     faqs: [
       {
         q: "What is Focused Driven Coaching?",
-        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through the FocusOS App at focusosapp.com.",
+        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through FocusOSHR at FocusOSHR.com.",
       },
       {
         q: "How does coaching work?",
