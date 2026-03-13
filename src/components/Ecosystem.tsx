@@ -31,7 +31,7 @@ const pillars = [
   },
   {
     icon: Shield,
-    title: "FocusOS & Compliance",
+    title: "FocusOS™ & Compliance",
     label: "Structure & Sustainable Wealth",
     description:
       "Tools and consulting that help DODD and HCBS providers stay audit ready, scale operations, and build long term financial stability.",
