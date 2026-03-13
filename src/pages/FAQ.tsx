@@ -25,7 +25,7 @@ const faqCategories = [
     faqs: [
       {
         q: "Who is Dr. Lyman Montgomery?",
-        a: "Dr. Lyman Montgomery is a leadership coach, compliance consultant, author, and speaker. He helps faith driven leaders align their calling, build compliant organizations, and lead with clarity and purpose through the Focused Driven Leadership Ecosystem.",
+        a: "Dr. Lyman Montgomery is a leadership coach, compliance consultant, author, and speaker. He helps faith driven leaders align their calling, build compliant organizations, and lead with clarity and purpose through the Focused Driven™ Leadership Ecosystem.",
       },
       {
         q: "What is the Focused Driven Leadership Ecosystem?",
