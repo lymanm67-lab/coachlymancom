@@ -52,7 +52,7 @@ const coachingScenarios: Scenario[] = [
     title: "Coach overwhelmed by business operations",
     situation: "You love coaching but hate the admin — scheduling, invoicing, session notes, and follow-ups are consuming half your week. You're burning out.",
     iCant: "I can't afford to hire help. Tools cost too much. I'll just push through and hope it gets better.",
-    iWill: "I choose to work smarter, not harder. I deserve systems that support me. I'll leverage the Focused Driven platform to automate what's draining my energy.",
+    iWill: "I choose to work smarter, not harder. I deserve systems that support me. I'll leverage the Focused Driven™ platform to automate what's draining my energy.",
   },
 ];
 
