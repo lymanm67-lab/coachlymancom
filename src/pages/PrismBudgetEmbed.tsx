@@ -28,7 +28,7 @@ const PrismBudgetEmbed = () => {
             <Link to="/focusos-app">
               <Button variant="outline" size="sm" className="gap-1.5 text-xs">
                 <Compass className="w-3.5 h-3.5" />
-                FocusOS App
+                FocusOSHR
               </Button>
             </Link>
             <a href="https://www.prismbudget.com" target="_blank" rel="noopener noreferrer">

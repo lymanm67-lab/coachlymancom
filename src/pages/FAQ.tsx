@@ -59,11 +59,11 @@ const faqCategories = [
     faqs: [
       {
         q: "What is Focused Driven Coaching?",
-        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through the FocusOS App at focusosapp.com.",
+        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through FocusOSHR at FocusOSHR.com.",
       },
       {
         q: "How does coaching work?",
-        a: "Coaching begins with a Clarity Call to understand your goals and challenges. From there, Dr. Lyman creates a personalized plan that includes one-on-one sessions, accountability frameworks, and access to the Focused Driven Clarity App.",
+        a: "Coaching begins with a Clarity Call to understand your goals and challenges. From there, Dr. Lyman creates a personalized plan that includes one-on-one sessions, accountability frameworks, and access to FocusOSHR.",
       },
       {
         q: "Is coaching done virtually or in person?",
