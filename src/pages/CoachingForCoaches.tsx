@@ -31,7 +31,7 @@ const painPoints = [
   { icon: BookOpen, problem: "Limited coaching methodologies in your toolkit", solution: "15 industry-standard frameworks integrated into every session" },
   { icon: TrendingUp, problem: "Inconsistent client pipeline and revenue", solution: "Business tools, analytics, and growth strategy guidance" },
   { icon: MessageSquare, problem: "Coaching alone without peer support", solution: "Community of like-minded coaches sharing wins and strategies" },
-  { icon: Sparkles, problem: "No AI support to help with framework selection", solution: "Clarity Guide AI — your 24/7 coaching copilot" },
+  { icon: Sparkles, problem: "No AI support to help with framework selection", solution: "Clarity Guide™ AI — your 24/7 coaching copilot" },
 ];
 
 const socialProof = [
@@ -46,7 +46,7 @@ const investmentTiers = [
     title: "Free Forever",
     subtitle: "Launch your practice",
     investment: "$0",
-    features: ["Up to 5 clients", "GROW framework", "Daily check-ins", "Clarity Guide AI access", "Community access"],
+    features: ["Up to 5 clients", "GROW framework", "Daily check-ins", "Clarity Guide™ AI access", "Community access"],
     cta: "Start Free Today",
     href: "https://www.focuseddriven.com/account/signup",
     highlighted: false,
@@ -354,7 +354,7 @@ const CoachingForCoaches = () => {
                   <p className="font-body text-muted-foreground text-lg leading-relaxed">
                     Dr. Lyman A. Montgomery didn't just create a coaching platform — he built the ecosystem 
                     he wished existed when he started. With 30+ years of leadership, multiple published books, 
-                    and the proprietary I WILL Framework, he mentors coaches who are serious about building 
+                    and the proprietary I WILL™ Framework, he mentors coaches who are serious about building 
                     practices that transform lives.
                   </p>
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -362,8 +362,8 @@ const CoachingForCoaches = () => {
                       "Published author & thought leader",
                       "Curated 15+ coaching frameworks into one platform",
                       "Trained hundreds of coaches",
-                      "Built the Focused Driven platform",
-                      "Creator of the I WILL Framework",
+                      "Built the Focused Driven™ platform",
+                      "Creator of the I WILL™ Framework",
                       "Featured in national publications",
                     ].map((item) => (
                       <div key={item} className="flex items-center gap-2">
@@ -453,8 +453,8 @@ const CoachingForCoaches = () => {
                 Part of a Larger Ecosystem
               </h2>
               <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
-                Coaching is one pillar of the Focused Driven ecosystem. Explore faith-centered identity 
-                work through Sacred Greeks or organizational compliance through FocusOS.
+                Coaching is one pillar of the Focused Driven™ ecosystem. Explore faith-centered identity 
+                work through Sacred Greeks™ or organizational compliance through FocusOS™.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
                 <Link to="/focus-driven-coaching">
@@ -467,14 +467,14 @@ const CoachingForCoaches = () => {
                 <Link to="/sacred-greeks">
                   <MotionButton variant="outline" size="lg" {...buttonSpring} className="w-full sm:w-auto">
                     <Heart className="w-5 h-5 mr-2" />
-                    Sacred Greeks
+                    Sacred Greeks™
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </MotionButton>
                 </Link>
                 <Link to="/focused-driven-compliance">
                   <MotionButton variant="outline" size="lg" {...buttonSpring} className="w-full sm:w-auto">
                     <Shield className="w-5 h-5 mr-2" />
-                    FocusOS & Compliance
+                    FocusOS™ & Compliance
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </MotionButton>
                 </Link>

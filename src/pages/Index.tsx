@@ -42,17 +42,17 @@ const Index = () => {
     <div className="min-h-screen">
       <AnnouncementBar />
       <Helmet>
-        <title>Coach Lyman Montgomery | Focused Driven Leadership Ecosystem</title>
-        <meta name="description" content="Coach Lyman Montgomery (CoachLyman.com) is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance into one unified ecosystem for faith driven leaders." />
+        <title>Coach Lyman Montgomery | Focused Driven™ Leadership Ecosystem</title>
+        <meta name="description" content="Coach Lyman Montgomery (CoachLyman.com) is the leadership portal of Dr. Lyman Montgomery — connecting Sacred Greeks™, Focused Driven™ Coaching, and FocusOS™ Compliance into one unified ecosystem for faith driven leaders." />
         <link rel="canonical" href="https://www.coachlyman.com/" />
-        <meta property="og:title" content="Coach Lyman Montgomery | Focused Driven Leadership Ecosystem" />
-        <meta property="og:description" content="Coach Lyman — clarity for your calling. Systems for your mission. Explore Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance — one leadership ecosystem." />
+        <meta property="og:title" content="Coach Lyman Montgomery | Focused Driven™ Leadership Ecosystem" />
+        <meta property="og:description" content="Coach Lyman — clarity for your calling. Systems for your mission. Explore Sacred Greeks™, Focused Driven™ Coaching, and FocusOS™ Compliance — one leadership ecosystem." />
         <meta property="og:url" content="https://coachlyman.com/" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Coach Lyman Montgomery | Focused Driven Leadership Ecosystem" />
-        <meta name="twitter:description" content="Coach Lyman — one portal. Three pathways. Sacred Greeks, Focused Driven Coaching, and FocusOS Compliance by Dr. Lyman Montgomery." />
+        <meta name="twitter:title" content="Coach Lyman Montgomery | Focused Driven™ Leadership Ecosystem" />
+        <meta name="twitter:description" content="Coach Lyman — one portal. Three pathways. Sacred Greeks™, Focused Driven™ Coaching, and FocusOS™ Compliance by Dr. Lyman Montgomery." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{`
           {
@@ -181,7 +181,7 @@ const Index = () => {
             </p>
           </div>
         </section>
-        {/* 4. From I CAN'T to I WILL Framework */}
+        {/* 4. From I CAN'T to I WILL™ Framework */}
         <LazySection minHeight="400px">
           <IWillFramework compact />
         </LazySection>

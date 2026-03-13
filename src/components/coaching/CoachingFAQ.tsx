@@ -11,12 +11,12 @@ const faqs = [
   {
     question: "Is the platform really free to start?",
     answer:
-      "Yes — the Free plan is free forever with up to 5 clients, 3 sessions per month, the GROW framework, daily check-ins, and Clarity Guide AI access. No credit card required. Upgrade to Starter ($29/mo) or Professional ($79/mo) when you're ready for unlimited clients and all 15+ frameworks.",
+      "Yes — the Free plan is free forever with up to 5 clients, 3 sessions per month, the GROW framework, daily check-ins, and Clarity Guide™ AI access. No credit card required. Upgrade to Starter ($29/mo) or Professional ($79/mo) when you're ready for unlimited clients and all 15+ frameworks.",
   },
   {
     question: "What coaching frameworks are included?",
     answer:
-      "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL Framework developed by Dr. Montgomery. The Clarity Guide AI helps you choose the right framework for each client situation.",
+      "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL™ Framework developed by Dr. Montgomery. The Clarity Guide™ AI helps you choose the right framework for each client situation.",
   },
   {
     question: "How does the Master Coach Mentorship work?",
@@ -31,7 +31,7 @@ const faqs = [
   {
     question: "How is this different from other coaching platforms?",
     answer:
-      "Three things set us apart: (1) 15+ built-in frameworks you can use in sessions — not just CRM features. (2) Clarity Guide AI that acts as a 24/7 coaching companion. (3) Direct access to mentorship from Dr. Montgomery, who built the platform from 30+ years of coaching experience.",
+      "Three things set us apart: (1) 15+ built-in frameworks you can use in sessions — not just CRM features. (2) Clarity Guide™ AI that acts as a 24/7 coaching companion. (3) Direct access to mentorship from Dr. Montgomery, who built the platform from 30+ years of coaching experience.",
   },
   {
     question: "Can I white-label the platform for my clients?",
@@ -60,7 +60,7 @@ const CoachingFAQ = () => (
           Common Questions
         </motion.h2>
         <motion.p variants={fadeUp} className="font-body text-muted-foreground">
-          Everything coaches ask before joining the Focused Driven ecosystem.
+          Everything coaches ask before joining the Focused Driven™ ecosystem.
         </motion.p>
       </motion.div>
 

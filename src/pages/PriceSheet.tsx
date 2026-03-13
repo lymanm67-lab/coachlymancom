@@ -18,7 +18,7 @@ interface PriceItem {
 const priceSheet: PriceItem[] = [
   // Faith & Culture
   {
-    program: "Sacred Greeks Movement",
+    program: "Sacred Greeks™ Movement",
     category: "Faith & Culture",
     price: "Free (Lead Gen)",
     priceId: "—",
@@ -26,7 +26,7 @@ const priceSheet: PriceItem[] = [
     justification: "Primary brand awareness funnel. Drives traffic to paid programs, podcast, and Sacred Greeks Life App. Value is in audience building, not direct revenue.",
   },
   {
-    program: "The PROOF Framework",
+    program: "The PROOF™ Framework",
     category: "Faith & Culture",
     price: "$500 – $1,500",
     priceId: "—",
@@ -34,7 +34,7 @@ const priceSheet: PriceItem[] = [
     justification: "Workshop-style offering. $500 for self-paced digital, $1,500 for live facilitated sessions. Comparable to niche apologetics courses and cultural leadership workshops.",
   },
   {
-    program: "Sacred Greeks Life App",
+    program: "Sacred Greeks™ Life App",
     category: "Faith & Culture",
     price: "Free (Lead Gen) → $19.99/mo Premium",
     priceId: "—",
@@ -42,7 +42,7 @@ const priceSheet: PriceItem[] = [
     justification: "Free tier drives community growth and funnel entry. Optional $19.99/mo premium tier for exclusive devotionals, live coaching calls, and accountability tools. Comparable to faith apps (Hallow $12.99/mo, Pray.com $9.99/mo). Premium pricing reflects added Greek-specific coaching value.",
   },
   {
-    program: "Sacred Greeks Podcast",
+    program: "Sacred Greeks™ Podcast",
     category: "Faith & Culture",
     price: "Free (Lead Gen)",
     priceId: "—",

@@ -103,7 +103,7 @@ const Pathways = () => {
         title="Equip Your Ministry for Greek Life"
         description="For pastors, youth leaders, and universities seeking training, speaking, and resources to engage Greek members with biblical clarity and cultural understanding."
         to="/sacred-greeks"
-        cta="Explore Sacred Greeks Training"
+        cta="Explore Sacred Greeks™ Training"
       />
 
       <PathwayBlock
@@ -116,7 +116,7 @@ const Pathways = () => {
         title="Lead with Systems & Sustainability"
         description="For agency owners and executives who need compliant, scalable, and profitable operations. Build systems that protect what you have built."
         to="/focused-driven-compliance"
-        cta="Explore FocusOS & Compliance"
+        cta="Explore FocusOS™ & Compliance"
         reversed
       />
     </section>

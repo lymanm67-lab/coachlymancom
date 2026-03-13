@@ -29,7 +29,7 @@ const MotionButton = motion.create(Button);
 const platformHighlights = [
   "15+ proven coaching frameworks integrated into one platform (GROW, OSCAR, Wheel of Life & more)",
   "Client management, session tools & automated reminders",
-  "Clarity Guide AI — your 24/7 coaching copilot",
+  "Clarity Guide™ AI — your 24/7 coaching copilot",
   "Business analytics: revenue, retention & client outcomes",
   "Built-in video sessions and session recording",
   "White-label options for your brand",
@@ -52,7 +52,7 @@ const coachingScenarios: Scenario[] = [
     title: "Coach overwhelmed by business operations",
     situation: "You love coaching but hate the admin — scheduling, invoicing, session notes, and follow-ups are consuming half your week. You're burning out.",
     iCant: "I can't afford to hire help. Tools cost too much. I'll just push through and hope it gets better.",
-    iWill: "I choose to work smarter, not harder. I deserve systems that support me. I'll leverage the Focused Driven platform to automate what's draining my energy.",
+    iWill: "I choose to work smarter, not harder. I deserve systems that support me. I'll leverage the Focused Driven™ platform to automate what's draining my energy.",
   },
 ];
 
@@ -61,22 +61,22 @@ const FocusDrivenCoaching = () => {
     <div className="min-h-screen">
       <ScrollProgressBar />
       <Helmet>
-        <title>Focused Driven Coaching | Grow Your Coaching Practice | Dr. Lyman Montgomery</title>
+        <title>Focused Driven™ Coaching | Grow Your Coaching Practice | Dr. Lyman Montgomery</title>
         <meta name="description" content="The complete coaching ecosystem for professional coaches. 15+ integrated frameworks, client management, AI guidance, and master coach mentorship by Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/focus-driven-coaching" />
-        <meta property="og:title" content="Focused Driven Coaching | Build & Scale Your Coaching Practice" />
+        <meta property="og:title" content="Focused Driven™ Coaching | Build & Scale Your Coaching Practice" />
         <meta property="og:description" content="Stop juggling apps. Get 15+ integrated frameworks, client management, AI guidance & mentorship from Dr. Lyman Montgomery — all in one platform." />
         <meta property="og:url" content="https://www.coachlyman.com/focus-driven-coaching" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Focused Driven Coaching | Dr. Lyman Montgomery" />
+        <meta name="twitter:title" content="Focused Driven™ Coaching | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="The complete coaching ecosystem. Frameworks, AI, mentorship & business tools for coaches ready to scale." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Service",
-          name: "Focused Driven Coaching",
+          name: "Focused Driven™ Coaching",
           provider: {
             "@type": "Person",
             name: "Dr. Lyman A. Montgomery",
@@ -94,16 +94,16 @@ const FocusDrivenCoaching = () => {
           "@context": "https://schema.org",
           "@type": "FAQPage",
           mainEntity: [
-            { "@type": "Question", name: "Is the platform really free to start?", acceptedAnswer: { "@type": "Answer", text: "Yes — the Free plan is free forever with up to 5 clients, 3 sessions per month, the GROW framework, daily check-ins, and Clarity Guide AI access." }},
-            { "@type": "Question", name: "What coaching frameworks are included?", acceptedAnswer: { "@type": "Answer", text: "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL Framework." }},
+            { "@type": "Question", name: "Is the platform really free to start?", acceptedAnswer: { "@type": "Answer", text: "Yes — the Free plan is free forever with up to 5 clients, 3 sessions per month, the GROW framework, daily check-ins, and Clarity Guide™ AI access." }},
+            { "@type": "Question", name: "What coaching frameworks are included?", acceptedAnswer: { "@type": "Answer", text: "The platform includes 15+ proven coaching frameworks: GROW, OSCAR, Wheel of Life, Appreciative Inquiry, CLEAR, FUEL, STEPPA, and several proprietary models including the I WILL™ Framework." }},
             { "@type": "Question", name: "How does the Master Coach Mentorship work?", acceptedAnswer: { "@type": "Answer", text: "The mentorship program pairs you directly with Dr. Lyman Montgomery for weekly 1:1 sessions on business strategy, framework mastery, client acquisition, and thought leadership." }},
             { "@type": "Question", name: "I'm a new coach — is this for me?", acceptedAnswer: { "@type": "Answer", text: "Absolutely. Many of our most successful coaches started with zero clients. The free plan lets you learn and practice with up to 5 clients." }},
-            { "@type": "Question", name: "How is this different from other coaching platforms?", acceptedAnswer: { "@type": "Answer", text: "Three things: 15+ built-in frameworks, Clarity Guide AI as a 24/7 companion, and direct mentorship from Dr. Montgomery." }},
+            { "@type": "Question", name: "How is this different from other coaching platforms?", acceptedAnswer: { "@type": "Answer", text: "Three things: 15+ built-in frameworks, Clarity Guide™ AI as a 24/7 companion, and direct mentorship from Dr. Montgomery." }},
           ]
         })}</script>
       </Helmet>
       <Header />
-      <Breadcrumbs items={[{ label: "Focused Driven Coaching" }]} />
+      <Breadcrumbs items={[{ label: "Focused Driven™ Coaching" }]} />
       <EcosystemBanner currentPage="coaching" />
       
       {/* Hero — split layout */}
@@ -132,7 +132,7 @@ const FocusDrivenCoaching = () => {
                 15+ Frameworks. One Platform. Master Coach Mentorship.
               </motion.p>
               <motion.p variants={fadeUp} className="font-body text-lg text-dark-section-foreground/70 max-w-xl mx-auto lg:mx-0 mb-8">
-                Stop juggling apps. The Focused Driven ecosystem gives you everything you need to 
+                Stop juggling apps. The Focused Driven™ ecosystem gives you everything you need to 
                 coach with confidence, manage your business, and scale your impact — with direct 
                 mentorship from Dr. Lyman Montgomery.
               </motion.p>
@@ -218,9 +218,9 @@ const FocusDrivenCoaching = () => {
                     <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Mentor</span>
                   </h2>
                   <p className="font-body text-muted-foreground text-lg leading-relaxed">
-                    Dr. Lyman A. Montgomery isn't just a coach — he's the architect of the Focused Driven 
+                    Dr. Lyman A. Montgomery isn't just a coach — he's the architect of the Focused Driven™ 
                     ecosystem. With 30+ years of leadership experience, published author of multiple books, 
-                    and creator of the I WILL Framework, he's built the platform he wished existed when he 
+                    and creator of the I WILL™ Framework, he's built the platform he wished existed when he 
                     started coaching.
                   </p>
                   <p className="font-body text-muted-foreground leading-relaxed">
@@ -233,7 +233,7 @@ const FocusDrivenCoaching = () => {
                       "Published author & thought leader",
                       "Curated 15+ coaching frameworks into one platform",
                       "Trained hundreds of coaches",
-                      "Built the Focused Driven platform",
+                      "Built the Focused Driven™ platform",
                     ].map((item) => (
                       <div key={item} className="flex items-center gap-2">
                         <CheckCircle className="w-4 h-4 text-accent flex-shrink-0" />
@@ -257,7 +257,7 @@ const FocusDrivenCoaching = () => {
       {/* 3. 15 Coaching Models Library — warm light (proof of depth) */}
       <CoachingModelsLibrary />
 
-      {/* 4. I WILL Framework — dark navy (differentiator) */}
+      {/* 4. I WILL™ Framework — dark navy (differentiator) */}
       <IWillFramework scenarios={coachingScenarios} />
 
       {/* 5. Coaching Journey — warm light (path to success) */}
@@ -284,20 +284,20 @@ const FocusDrivenCoaching = () => {
                 Coaching is one part of a larger leadership ecosystem
               </h3>
               <p className="text-muted-foreground font-body text-lg max-w-2xl mx-auto">
-                The Focused Driven platform connects coaching with faith-centered identity work and organizational compliance — giving your clients a complete transformation journey.
+                The Focused Driven™ platform connects coaching with faith-centered identity work and organizational compliance — giving your clients a complete transformation journey.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
                 <Link to="/sacred-greeks">
                   <MotionButton variant="outline" size="lg" {...buttonSpring} className="w-full sm:w-auto">
                     <Heart className="w-5 h-5 mr-2" />
-                    Explore Sacred Greeks
+                    Explore Sacred Greeks™
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </MotionButton>
                 </Link>
                 <Link to="/focused-driven-compliance">
                   <MotionButton variant="outline" size="lg" {...buttonSpring} className="w-full sm:w-auto">
                     <Shield className="w-5 h-5 mr-2" />
-                    Explore FocusOS and Compliance
+                    Explore FocusOS™ and Compliance
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </MotionButton>
                 </Link>

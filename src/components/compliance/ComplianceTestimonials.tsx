@@ -29,7 +29,7 @@ const testimonials = [
     avatar: avatarRonald,
   },
   {
-    quote: "I went from running my agency in crisis mode to running it with clarity and structure. His 5S framework changed everything.",
+    quote: "I went from running my agency in crisis mode to running it with clarity and structure. His 5S™ framework changed everything.",
     name: "Patricia A.",
     title: "Multi-Site Agency Owner",
     result: "Scaled to 3 locations",

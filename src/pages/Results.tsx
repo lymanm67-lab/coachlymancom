@@ -26,7 +26,7 @@ const overallStats = [
 const caseStudies = [
   {
     icon: Shield,
-    pillar: "FocusOS Compliance",
+    pillar: "FocusOS™ Compliance",
     color: "text-accent",
     headline: "Zero Citations in 90 Days",
     client: "Marcus W.",
@@ -49,7 +49,7 @@ const caseStudies = [
   },
   {
     icon: Shield,
-    pillar: "FocusOS Compliance",
+    pillar: "FocusOS™ Compliance",
     color: "text-accent",
     headline: "Agency Revenue Doubled After Compliance Overhaul",
     client: "Patricia H.",
@@ -67,12 +67,12 @@ const caseStudies = [
     metric: "112%",
     metricLabel: "Revenue growth in 8 months",
     timeframe: "8 Months",
-    quote: "The FocusOS system gave us the structure we needed to scale. We stopped losing money on documentation errors and started growing.",
+    quote: "The FocusOS™ system gave us the structure we needed to scale. We stopped losing money on documentation errors and started growing.",
     revenue: "Revenue increased from $400K to $850K",
   },
   {
     icon: Target,
-    pillar: "Focused Driven Coaching",
+    pillar: "Focused Driven™ Coaching",
     color: "text-secondary",
     headline: "From Stuck to Strategic in 60 Days",
     client: "Tanya S.",
@@ -118,7 +118,7 @@ const caseStudies = [
   },
   {
     icon: Heart,
-    pillar: "Sacred Greeks",
+    pillar: "Sacred Greeks™",
     color: "text-primary",
     headline: "Faith & Identity Reconciled",
     client: "Danielle R.",
@@ -135,8 +135,8 @@ const caseStudies = [
     ],
     metric: "100%",
     metricLabel: "Identity alignment achieved",
-    timeframe: "Sacred Greeks Program",
-    quote: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks gave me permission to be whole.",
+    timeframe: "Sacred Greeks™ Program",
+    quote: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks™ gave me permission to be whole.",
     revenue: "Now mentoring 12 younger sorors through the same journey",
   },
   {
@@ -179,7 +179,7 @@ const Results = () => (
   <>
     <Helmet>
       <title>Results & Case Studies | Coach Lyman Leadership Network</title>
-      <meta name="description" content="See real results from 50,000+ leaders who invested in Focused Driven Coaching, Sacred Greeks, and FocusOS Compliance. Before/after case studies, metrics, and ROI." />
+      <meta name="description" content="See real results from 50,000+ leaders who invested in Focused Driven™ Coaching, Sacred Greeks™, and FocusOS™ Compliance. Before/after case studies, metrics, and ROI." />
       <link rel="canonical" href="https://www.coachlyman.com/results" />
       <meta property="og:title" content="Results & Case Studies | Coach Lyman" />
       <meta property="og:description" content="Real before/after case studies from 50,000+ leaders. See the measurable impact of coaching, compliance, and faith alignment." />
@@ -226,7 +226,7 @@ const Results = () => (
             "@type": "Review",
             author: { "@type": "Person", name: "Danielle R." },
             reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-            reviewBody: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks gave me permission to be whole.",
+            reviewBody: "For the first time in 15 years, I don't feel like I have to choose. Sacred Greeks™ gave me permission to be whole.",
             datePublished: "2025-08-22"
           }
         ]
@@ -402,7 +402,7 @@ const Results = () => (
                 </div>
                 <h2 className="font-heading text-3xl font-bold">Dr. Lyman A. Montgomery</h2>
                 <p className="text-dark-section-foreground/70 leading-relaxed font-body">
-                  For over two decades, Dr. Montgomery has coached and trained more than 50,000 individuals worldwide. His three-pillar approach — <strong className="text-accent">Focused Driven Coaching</strong>, <strong className="text-accent">FocusOS Compliance</strong>, and <strong className="text-accent">Sacred Greeks</strong> — has helped leaders, agencies, and organizations achieve clarity, compliance, and lasting transformation.
+                  For over two decades, Dr. Montgomery has coached and trained more than 50,000 individuals worldwide. His three-pillar approach — <strong className="text-accent">Focused Driven™ Coaching</strong>, <strong className="text-accent">FocusOS™ Compliance</strong>, and <strong className="text-accent">Sacred Greeks™</strong> — has helped leaders, agencies, and organizations achieve clarity, compliance, and lasting transformation.
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   {["PhD in HR Management", "LEAN Six Sigma Black Belt", "Published Author (7 Books)", "National Speaker"].map((c) => (

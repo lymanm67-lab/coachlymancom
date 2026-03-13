@@ -24,13 +24,13 @@ const sacredGreeksScenarios: Scenario[] = [
     title: "Youth leader planning a Greek Life awareness event",
     situation: "Your campus ministry wants to host an event addressing faith and fraternity life. Some church leaders think it's endorsing Greek organizations, while students want honest dialogue.",
     iCant: "It costs too much political capital. I'll wait until the controversy dies down. I need permission from the senior pastor before I move.",
-    iWill: "I choose to create a safe, faith-centered space for dialogue. I deserve to equip young leaders with truth. I'll leverage the P.R.O.O.F. framework and Sacred Greeks resources to guide the conversation.",
+    iWill: "I choose to create a safe, faith-centered space for dialogue. I deserve to equip young leaders with truth. I'll leverage the PROOF™ framework and Sacred Greeks™ resources to guide the conversation.",
   },
   {
     title: "University chaplain navigating Greek Life on campus",
     situation: "Greek-letter organizations dominate your campus culture. Christian students in fraternities and sororities feel caught between chapter expectations and their faith commitments.",
     iCant: "Greek life and faith don't mix — I can't bridge that gap. I don't need to get involved. These students need to figure it out themselves.",
-    iWill: "I choose to meet students where they are. I'm worthy of speaking into both worlds. I'll leverage Dr. Montgomery's training and the Sacred Greeks curriculum to build a bridge between identity, faith, and fraternity.",
+    iWill: "I choose to meet students where they are. I'm worthy of speaking into both worlds. I'll leverage Dr. Montgomery's training and the Sacred Greeks™ curriculum to build a bridge between identity, faith, and fraternity.",
   },
 ];
 
@@ -38,16 +38,16 @@ const SacredGreeks = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Sacred Greeks | Training & Speaking for Pastors, Youth Leaders & Universities</title>
-        <meta name="description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life training. Equip pastors, youth leaders, and campus ministries with the P.R.O.O.F. framework and Sacred Greeks resources." />
+        <title>Sacred Greeks™ | Training & Speaking for Pastors, Youth Leaders & Universities</title>
+        <meta name="description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life training. Equip pastors, youth leaders, and campus ministries with the PROOF™ framework and Sacred Greeks™ resources." />
         <link rel="canonical" href="https://www.coachlyman.com/sacred-greeks" />
-        <meta property="og:title" content="Sacred Greeks | Training & Speaking for Faith Leaders" />
+        <meta property="og:title" content="Sacred Greeks™ | Training & Speaking for Faith Leaders" />
         <meta property="og:description" content="Equip your ministry with training, speaking, and resources to engage Greek life with biblical clarity. Book Dr. Lyman Montgomery." />
         <meta property="og:url" content="https://coachlyman.com/sacred-greeks" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Sacred Greeks | Training & Speaking for Pastors & Youth Leaders" />
+        <meta name="twitter:title" content="Sacred Greeks™ | Training & Speaking for Pastors & Youth Leaders" />
         <meta name="twitter:description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life curriculum for your church, campus, or conference." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({

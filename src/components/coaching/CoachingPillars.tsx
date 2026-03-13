@@ -8,7 +8,7 @@ const pillars = [
     number: "01",
     title: "Frameworks",
     description:
-      "15+ proven coaching methodologies at your fingertips — GROW, OSCAR, Wheel of Life, I WILL, and more. The Clarity Guide AI helps you match the right framework to each client.",
+      "15+ proven coaching methodologies at your fingertips — GROW, OSCAR, Wheel of Life, I WILL™, and more. The Clarity Guide™ AI helps you match the right framework to each client.",
     gradient: "from-accent to-primary-glow",
     iconBg: "bg-accent/15",
     iconColor: "text-accent",
@@ -50,7 +50,7 @@ const CoachingPillars = () => (
       >
         <motion.div variants={lineGrow} className="w-12 h-1 bg-gradient-to-r from-accent to-secondary mb-6 rounded-full mx-auto" />
         <motion.h2 variants={textReveal} className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-dark-section-foreground">
-          The Focused Driven{" "}
+          The Focused Driven™{" "}
           <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Advantage</span>
         </motion.h2>
         <motion.p variants={fadeUp} className="font-body text-dark-section-foreground/60 max-w-2xl mx-auto">

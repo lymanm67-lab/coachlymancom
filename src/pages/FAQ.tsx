@@ -25,11 +25,11 @@ const faqCategories = [
     faqs: [
       {
         q: "Who is Dr. Lyman Montgomery?",
-        a: "Dr. Lyman Montgomery is a leadership coach, compliance consultant, author, and speaker. He helps faith driven leaders align their calling, build compliant organizations, and lead with clarity and purpose through the Focused Driven Leadership Ecosystem.",
+        a: "Dr. Lyman Montgomery is a leadership coach, compliance consultant, author, and speaker. He helps faith driven leaders align their calling, build compliant organizations, and lead with clarity and purpose through the Focused Driven™ Leadership Ecosystem.",
       },
       {
-        q: "What is the Focused Driven Leadership Ecosystem?",
-        a: "The ecosystem is a unified platform of three interconnected pathways: Sacred Greeks (faith and identity integration), Focused Driven Coaching (personal clarity and leadership alignment via focusosapp.com), and FocusOS and Compliance (structure, compliance, and sustainable wealth for DODD/HCBS providers).",
+        q: "What is the Focused Driven™ Leadership Ecosystem?",
+        a: "The ecosystem is a unified platform of three interconnected pathways: Sacred Greeks™ (faith and identity integration), Focused Driven™ Coaching (personal clarity and leadership alignment via focusosapp.com), and FocusOS™ and Compliance (structure, compliance, and sustainable wealth for DODD/HCBS providers).",
       },
       {
         q: "How do I get started?",
@@ -38,32 +38,32 @@ const faqCategories = [
     ],
   },
   {
-    title: "Sacred Greeks",
+    title: "Sacred Greeks™",
     faqs: [
       {
-        q: "What is Sacred Greeks?",
-        a: "Sacred Greeks is a faith based initiative that helps members of Black Greek Letter Organizations (BGLOs) reconcile their Greek life experience with their Christian faith. It provides biblical teaching, community, and practical tools for identity integration.",
+        q: "What is Sacred Greeks™?",
+        a: "Sacred Greeks™ is a faith based initiative that helps members of Black Greek Letter Organizations (BGLOs) reconcile their Greek life experience with their Christian faith. It provides biblical teaching, community, and practical tools for identity integration.",
       },
       {
         q: "Do I have to be Greek to participate?",
         a: "While Sacred Greeks is designed specifically for BGLO members, anyone interested in exploring faith, identity, and cultural belonging is welcome to engage with the resources and community.",
       },
       {
-        q: "Is there a book about Sacred Greeks?",
+        q: "Is there a book about Sacred Greeks™?",
         a: "Yes! 'Sacred, Not Sinful' by Dr. Lyman Montgomery explores the intersection of faith and Greek life. You can learn more and find purchase links on our Books page.",
       },
     ],
   },
   {
-    title: "Focused Driven Coaching",
+    title: "Focused Driven™ Coaching",
     faqs: [
       {
-        q: "What is Focused Driven Coaching?",
-        a: "Focused Driven Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through FocusOSHR at FocusOSHR.com.",
+        q: "What is Focused Driven™ Coaching?",
+        a: "Focused Driven™ Coaching is a personalized coaching experience designed to help high capacity leaders gain mental clarity, discipline, and direction. It is delivered through FocusOS™ HR at FocusOSHR.com.",
       },
       {
         q: "How does coaching work?",
-        a: "Coaching begins with a Clarity Call to understand your goals and challenges. From there, Dr. Lyman creates a personalized plan that includes one-on-one sessions, accountability frameworks, and access to FocusOSHR.",
+        a: "Coaching begins with a Clarity Call to understand your goals and challenges. From there, Dr. Lyman creates a personalized plan that includes one-on-one sessions, accountability frameworks, and access to FocusOS™ HR.",
       },
       {
         q: "Is coaching done virtually or in person?",
@@ -76,11 +76,11 @@ const faqCategories = [
     ],
   },
   {
-    title: "FocusOS and Compliance",
+    title: "FocusOS™ and Compliance",
     faqs: [
       {
-        q: "What is FocusOS?",
-        a: "FocusOS is a structured operating system designed for DODD and HCBS agency owners. It provides the frameworks, tools, and consulting needed to stay audit ready, retain talent, and scale operations sustainably.",
+        q: "What is FocusOS™?",
+        a: "FocusOS™ is a structured operating system designed for DODD and HCBS agency owners. It provides the frameworks, tools, and consulting needed to stay audit ready, retain talent, and scale operations sustainably.",
       },
       {
         q: "Who is compliance consulting for?",
@@ -92,7 +92,7 @@ const faqCategories = [
       },
       {
         q: "Do you offer group training for agency staff?",
-        a: "Absolutely. FocusOS includes options for team training workshops covering compliance protocols, documentation best practices, and leadership development for agency managers and direct support professionals.",
+        a: "Absolutely. FocusOS™ includes options for team training workshops covering compliance protocols, documentation best practices, and leadership development for agency managers and direct support professionals.",
       },
     ],
   },

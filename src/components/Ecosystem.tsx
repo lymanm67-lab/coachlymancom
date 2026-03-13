@@ -7,7 +7,7 @@ import ecosystemDiagram from "@/assets/ecosystem-diagram.png";
 const pillars = [
   {
     icon: Target,
-    title: "Focused Driven Coaching",
+    title: "Focused Driven™ Coaching",
     label: "Clarity & Leadership Alignment",
     description:
       "Coaching frameworks that help high capacity leaders gain mental clarity, discipline, and direction.",
@@ -19,7 +19,7 @@ const pillars = [
   },
   {
     icon: Heart,
-    title: "Sacred Greeks",
+    title: "Sacred Greeks™",
     label: "Training & Speaking for Faith Leaders",
     description:
       "Equipping pastors, youth leaders, and universities with training, speaking, and resources to engage Greek life with biblical clarity.",
@@ -31,7 +31,7 @@ const pillars = [
   },
   {
     icon: Shield,
-    title: "FocusOS & Compliance",
+    title: "FocusOS™ & Compliance",
     label: "Structure & Sustainable Wealth",
     description:
       "Tools and consulting that help DODD and HCBS providers stay audit ready, scale operations, and build long term financial stability.",
@@ -109,7 +109,7 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
 
 const Ecosystem = () => {
   return (
-    <section className="pt-16 pb-28 relative overflow-hidden bg-dark-section text-dark-section-foreground" aria-label="The Focused Driven Leadership Ecosystem">
+    <section className="pt-16 pb-28 relative overflow-hidden bg-dark-section text-dark-section-foreground" aria-label="The Focused Driven™ Leadership Ecosystem">
       {/* Decorative background orbs using brand colors */}
       <div className="absolute top-20 left-[10%] w-72 h-72 bg-secondary/[0.06] rounded-full blur-3xl" />
       <div className="absolute top-40 right-[15%] w-96 h-96 bg-accent/[0.06] rounded-full blur-3xl" />

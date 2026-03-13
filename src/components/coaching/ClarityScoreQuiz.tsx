@@ -69,7 +69,7 @@ const getResult = (score: number): ResultTier => {
     return {
       title: "Foundation Builder",
       description: "You're in the early stages of building your coaching practice. The right platform and mentorship will accelerate your path dramatically.",
-      recommendation: "Start with the free Focused Driven platform to get your frameworks, tools, and systems in place — then apply for mentorship to fast-track your growth.",
+      recommendation: "Start with the free Focused Driven™ platform to get your frameworks, tools, and systems in place — then apply for mentorship to fast-track your growth.",
       color: "text-destructive",
     };
   if (score <= 13)

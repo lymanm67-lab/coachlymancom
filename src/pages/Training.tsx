@@ -54,7 +54,7 @@ type TrainingItem = {
 
 const FAITH_CULTURE: TrainingItem[] = [
   {
-    title: "Sacred Greeks Movement",
+    title: "Sacred Greeks™ Movement",
     description: "Rediscover how faith and fraternity can coexist with purpose and power.",
     bullets: ["Explore faith through fraternity and service", "Reclaim Greek heritage for kingdom impact", "Strengthen identity and purpose in Christ"],
     cta: "Learn More",
@@ -62,7 +62,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     thumbnail: thumbSacredGreeksMovement,
   },
   {
-    title: "The PROOF Framework",
+    title: "The PROOF™ Framework",
     description: "(Process, Rituals, Oaths, Obscurity, Founding) Defend your faith while engaging cultural traditions with wisdom and grace.",
     bullets: ["Master biblical apologetics for Greek life", "Clarify misconceptions around Greek traditions", "Equip yourself to lead with conviction"],
     cta: "More Info",
@@ -70,7 +70,7 @@ const FAITH_CULTURE: TrainingItem[] = [
     thumbnail: thumbProofFramework,
   },
   {
-    title: "Sacred Greeks Life App",
+    title: "Sacred Greeks™ Life App",
     description: "The free mobile community for believers in Greek Life — daily devotionals, discussion, and accountability.",
     bullets: ["Daily faith-driven devotionals for Greeks", "Community discussion boards and prayer walls", "Accountability partnerships and growth tracking"],
     cta: "Join Free",
@@ -284,9 +284,9 @@ const PATHWAY_TO_FILTER: Record<string, FilterKey> = {
 };
 
 const PATHWAY_LABELS: Record<string, string> = {
-  greeks: "Sacred Greeks",
-  coaching: "Focused Driven Coaching",
-  compliance: "FocusOS & Compliance",
+  greeks: "Sacred Greeks™",
+  coaching: "Focused Driven™ Coaching",
+  compliance: "FocusOS™ & Compliance",
 };
 
 /* ─── Category icons & images ─── */
@@ -721,7 +721,7 @@ const Training = () => {
       <Helmet>
         <title>Learning Academy | Dr. Lyman Montgomery — Courses, Workshops, Frameworks</title>
         <meta name="description" content="Explore Dr. Lyman Montgomery's training catalog: faith & Greek life courses, DODD compliance workshops, business growth systems, leadership tools, and speaking engagements." />
-        <meta name="keywords" content="Dr. Lyman Montgomery, training, courses, workshops, compliance, DODD, Sacred Greeks, PROOF Framework, leadership coaching, business growth, speaking" />
+        <meta name="keywords" content="Dr. Lyman Montgomery, training, courses, workshops, compliance, DODD, Sacred Greeks™, PROOF™ Framework, leadership coaching, business growth, speaking" />
         <link rel="canonical" href="https://www.coachlyman.com/training" />
         <meta property="og:title" content="Learning Academy | Dr. Lyman Montgomery" />
         <meta property="og:description" content="Faith-centered professional development, speaking, workshops, and business systems from Dr. Lyman Montgomery." />

@@ -10,7 +10,7 @@ import avatarAngela from "@/assets/avatars/avatar-angela.jpg";
 
 const testimonials = [
   {
-    quote: "Before Focused Driven, I was using 5 different apps to run my coaching practice. Now everything is in one place — frameworks, client notes, scheduling, and analytics. My practice grew 3x in 6 months.",
+    quote: "Before Focused Driven™, I was using 5 different apps to run my coaching practice. Now everything is in one place — frameworks, client notes, scheduling, and analytics. My practice grew 3x in 6 months.",
     name: "Sarah M.",
     title: "Life & Wellness Coach",
     result: "3x client retention",
@@ -31,7 +31,7 @@ const testimonials = [
     avatar: avatarJennifer,
   },
   {
-    quote: "The Clarity Guide AI is like having a coaching mentor available 24/7. It helps me choose the right framework and keeps me organized. My clients see results faster because I'm more prepared.",
+    quote: "The Clarity Guide™ AI is like having a coaching mentor available 24/7. It helps me choose the right framework and keeps me organized. My clients see results faster because I'm more prepared.",
     name: "David T.",
     title: "Faith-Based Coach",
     result: "Doubled client base",
@@ -45,14 +45,14 @@ const testimonials = [
     avatar: avatarKeisha,
   },
   {
-    quote: "The I WILL Framework completely changed how I approach coaching sessions. It gives my clients a clear path from resistance to empowered action. My retention rates have never been higher.",
+    quote: "The I WILL™ Framework completely changed how I approach coaching sessions. It gives my clients a clear path from resistance to empowered action. My retention rates have never been higher.",
     name: "Michael R.",
     title: "Executive Coach",
     result: "90% retention rate",
     avatar: avatarMichael,
   },
   {
-    quote: "As a new coach, I was overwhelmed by all the different methodologies. Focused Driven organized everything into one ecosystem with guided frameworks. I felt confident from my very first session.",
+    quote: "As a new coach, I was overwhelmed by all the different methodologies. Focused Driven™ organized everything into one ecosystem with guided frameworks. I felt confident from my very first session.",
     name: "Angela P.",
     title: "New Coach · Cohort 3",
     result: "First 5 clients in 60 days",

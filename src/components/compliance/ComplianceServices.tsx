@@ -33,7 +33,7 @@ const services = [
   },
   {
     icon: BookOpen,
-    title: "5S Growth Framework",
+    title: "5S Growth Framework™",
     description: "Structure, Staffing, Systems, Sustainability, and Scale — your roadmap to growth.",
     color: "from-accent/20 to-primary/5",
     border: "border-accent/20",
@@ -52,7 +52,7 @@ const services = [
   },
   {
     icon: Cog,
-    title: "FocusOS Platform",
+    title: "FocusOS™ Platform",
     description: "Digital tools to automate tracking, reporting, and compliance dashboards.",
     color: "from-primary/15 to-secondary/5",
     border: "border-primary/20",

@@ -20,7 +20,7 @@ const packages = [
     cls: "border-primary/30 hover:border-primary/60",
   },
   {
-    name: "Focused Driven Coaching",
+    name: "Focused Driven™ Coaching",
     price: "$997",
     period: "/month",
     description: "Ongoing 1-on-1 coaching for sustained transformation and accountability.",

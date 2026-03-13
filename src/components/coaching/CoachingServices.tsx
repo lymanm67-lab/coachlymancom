@@ -11,11 +11,11 @@ const services = [
     title: "Coaching Starter",
     subtitle: "Launch Your Practice with Confidence",
     description:
-      "Get everything you need to start coaching professionally. Access the full Focused Driven platform with 15+ frameworks, client management, and AI-powered guidance.",
+      "Get everything you need to start coaching professionally. Access the full Focused Driven™ platform with 15+ frameworks, client management, and AI-powered guidance.",
     features: [
       "Full platform access with all 15+ frameworks",
       "Client management & session tracking",
-      "Clarity Guide AI for framework selection",
+      "Clarity Guide™ AI for framework selection",
       "Monthly group coaching call with Dr. Montgomery",
       "Community access with peer coaches",
     ],
@@ -61,7 +61,7 @@ const services = [
     title: "Enterprise & Organizations",
     subtitle: "Scale Coaching Across Your Organization",
     description:
-      "Deploy the Focused Driven platform across your coaching organization, church, or corporate training division. Custom branding, team management, and dedicated support.",
+      "Deploy the Focused Driven™ platform across your coaching organization, church, or corporate training division. Custom branding, team management, and dedicated support.",
     features: [
       "Unlimited coaches on a single platform",
       "Custom branding & white-label portal",
