@@ -34,7 +34,7 @@ const priceSheet: PriceItem[] = [
     justification: "Workshop-style offering. $500 for self-paced digital, $1,500 for live facilitated sessions. Comparable to niche apologetics courses and cultural leadership workshops.",
   },
   {
-    program: "Sacred Greeks Life App",
+    program: "Sacred Greeks™ Life App",
     category: "Faith & Culture",
     price: "Free (Lead Gen) → $19.99/mo Premium",
     priceId: "—",
