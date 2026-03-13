@@ -1,4 +1,6 @@
 import { Helmet } from "react-helmet-async";
+import { ExternalLink } from "lucide-react";
+import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import EcosystemBanner from "@/components/EcosystemBanner";
 import Footer from "@/components/Footer";
@@ -94,6 +96,35 @@ const FocusedDrivenCompliance = () => {
 
       {/* Dark navy gradient — interactive quiz */}
       <ComplianceReadinessQuiz />
+
+      {/* FocusOS HR Portal CTA */}
+      <section className="py-16 bg-muted/50">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="bg-gradient-to-br from-[hsl(225,30%,15%)] to-[hsl(225,30%,12%)] rounded-2xl p-8 md:p-12 text-center border border-accent/20"
+          >
+            <h2 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground mb-4">
+              FocusOS HR Portal
+            </h2>
+            <p className="text-dark-section-foreground/70 mb-6 max-w-xl mx-auto font-body">
+              Access professional HR tools, compliance resources, and workforce management solutions through our dedicated HR portal.
+            </p>
+            <a
+              href="https://FocusOSHR.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-8 py-3 rounded-lg font-semibold font-body transition-colors"
+            >
+              Visit FocusOSHR.com
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </motion.div>
+        </div>
+      </section>
 
       {/* Light ecosystem + dark CTA with visible bg */}
       <ComplianceCTA />
