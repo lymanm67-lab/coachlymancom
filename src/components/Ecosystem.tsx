@@ -7,7 +7,7 @@ import ecosystemDiagram from "@/assets/ecosystem-diagram.png";
 const pillars = [
   {
     icon: Target,
-    title: "Focused Driven Coaching",
+    title: "Focused Driven™ Coaching",
     label: "Clarity & Leadership Alignment",
     description:
       "Coaching frameworks that help high capacity leaders gain mental clarity, discipline, and direction.",
