@@ -42,7 +42,7 @@ const priceSheet: PriceItem[] = [
     justification: "Free tier drives community growth and funnel entry. Optional $19.99/mo premium tier for exclusive devotionals, live coaching calls, and accountability tools. Comparable to faith apps (Hallow $12.99/mo, Pray.com $9.99/mo). Premium pricing reflects added Greek-specific coaching value.",
   },
   {
-    program: "Sacred Greeks Podcast",
+    program: "Sacred Greeks™ Podcast",
     category: "Faith & Culture",
     price: "Free (Lead Gen)",
     priceId: "—",

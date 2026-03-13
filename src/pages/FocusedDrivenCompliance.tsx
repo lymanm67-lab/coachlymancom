@@ -69,7 +69,7 @@ const FocusedDrivenCompliance = () => {
           "@context": "https://schema.org",
           "@type": "FAQPage",
           mainEntity: [
-            { "@type": "Question", name: "What is FocusOS Compliance?", acceptedAnswer: { "@type": "Answer", text: "FocusOS Compliance is a consulting service that helps DODD and HCBS providers stay audit ready, scale operations, and build sustainable wealth." }},
+            { "@type": "Question", name: "What is FocusOS™ Compliance?", acceptedAnswer: { "@type": "Answer", text: "FocusOS™ Compliance is a consulting service that helps DODD and HCBS providers stay audit ready, scale operations, and build sustainable wealth." }},
             { "@type": "Question", name: "How quickly can we become audit ready?", acceptedAnswer: { "@type": "Answer", text: "Most agencies achieve audit readiness within 90 days through our Compliance Power Day and follow-up support programs." }},
             { "@type": "Question", name: "Do you work with agencies outside Ohio?", acceptedAnswer: { "@type": "Answer", text: "Yes, while our core expertise is in Ohio DODD compliance, we serve HCBS providers and agencies nationwide with compliance frameworks that adapt to state-specific requirements." }},
           ]

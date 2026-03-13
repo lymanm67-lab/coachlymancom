@@ -47,7 +47,7 @@ const SacredGreeks = () => {
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Sacred Greeks | Training & Speaking for Pastors & Youth Leaders" />
+        <meta name="twitter:title" content="Sacred Greeks™ | Training & Speaking for Pastors & Youth Leaders" />
         <meta name="twitter:description" content="Book Dr. Lyman Montgomery for keynotes, workshops, and faith-and-Greek-life curriculum for your church, campus, or conference." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({
