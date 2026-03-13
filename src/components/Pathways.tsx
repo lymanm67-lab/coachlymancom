@@ -103,7 +103,7 @@ const Pathways = () => {
         title="Equip Your Ministry for Greek Life"
         description="For pastors, youth leaders, and universities seeking training, speaking, and resources to engage Greek members with biblical clarity and cultural understanding."
         to="/sacred-greeks"
-        cta="Explore Sacred Greeks Training"
+        cta="Explore Sacred Greeks™ Training"
       />
 
       <PathwayBlock
