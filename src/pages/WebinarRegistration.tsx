@@ -63,6 +63,7 @@ const learningOutcomes = [
   "The exact compliance framework elite agencies use to pass reviews with zero citations",
   "How to build a 'review-ready' operation that runs on autopilot — not adrenaline",
   "The documentation system that eliminates 90% of citation risk before surveyors walk in",
+  "How to secure funding and leverage business credit to expand your services and grow your agency",
   "A live FocusOS walkthrough: the daily compliance dashboard top agencies rely on",
   "The 3-step scaling model that grows revenue without adding compliance headaches",
 ];
@@ -90,20 +91,7 @@ const qualifiers = [
 ];
 
 
-const WEBINAR_DATE = new Date("2026-03-31T11:00:00-04:00"); // March 31, 2026 at 11:00 AM ET
-const TOTAL_SEATS = 50;
-const SEATS_TAKEN_BASE = 37; // base number of seats taken
-
-function useSeatsRemaining() {
-  const [seatsTaken, setSeatsTaken] = useState(SEATS_TAKEN_BASE);
-  useEffect(() => {
-    // Simulate slow organic fill — adds 1 seat every ~45 min based on page load time
-    const hourOfDay = new Date().getHours();
-    const dayBoost = hourOfDay >= 9 && hourOfDay <= 17 ? 2 : 0;
-    setSeatsTaken(Math.min(TOTAL_SEATS - 3, SEATS_TAKEN_BASE + dayBoost));
-  }, []);
-  return TOTAL_SEATS - seatsTaken;
-}
+const WEBINAR_DATE = new Date("2026-04-07T11:00:00-04:00"); // April 7, 2026 at 11:00 AM ET
 
 
 function useCountdown(target: Date) {
@@ -149,7 +137,6 @@ function CostCounter({ prefix, target, suffix, accent }: { prefix: string; targe
 
 const WebinarRegistration = () => {
   const countdown = useCountdown(WEBINAR_DATE);
-  const seatsRemaining = useSeatsRemaining();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -213,7 +200,7 @@ const WebinarRegistration = () => {
             <span className="text-sm font-bold text-white">Early-Bird Bonus — Register Today</span>
           </div>
           <p className="text-xs text-white/80 leading-relaxed">
-            The first 50 registrants receive a <strong className="text-white">free 15-minute 1-on-1 Compliance Audit Call</strong> with Dr. Montgomery's team (valued at $500). <span className="text-accent font-semibold">{seatsRemaining} bonus spots left.</span>
+            The first registrants receive a <strong className="text-white">free 15-minute 1-on-1 Compliance Audit Call</strong> with Dr. Montgomery's team (valued at $500). <span className="text-accent font-semibold">Limited spots available.</span>
           </p>
         </motion.div>
       )}
@@ -313,11 +300,11 @@ const WebinarRegistration = () => {
                     <Monitor className="w-4 h-4" />
                     Live Online Training · 90 Minutes
                   </motion.div>
-                  {/* Seats Remaining Urgency Badge */}
-                  {!countdown.isExpired && seatsRemaining <= 15 && (
+                  {/* Urgency Badge */}
+                  {!countdown.isExpired && (
                     <motion.div variants={fadeUp} className="inline-flex items-center gap-2 bg-destructive/15 text-destructive px-4 py-2 rounded-full text-sm font-bold animate-pulse">
                       <AlertCircle className="w-4 h-4" />
-                      Only {seatsRemaining} seats remaining
+                      Limited spots available — Register now
                     </motion.div>
                   )}
                   {/* Countdown Timer */}
@@ -349,7 +336,7 @@ const WebinarRegistration = () => {
                     By Invitation Only: The <span className="text-accent">$1M Agency Blueprint</span> That Turns State Reviews Into a Competitive Advantage
                   </motion.h1>
                   <motion.p variants={fadeUp} className="text-lg text-dark-section-foreground/70 font-body leading-relaxed max-w-2xl">
-                    An exclusive 90-minute training revealing the exact compliance system elite DODD agencies use to dominate reviews, eliminate citations, and scale with confidence — while others scramble to survive.
+                    An exclusive 90-minute training revealing the exact compliance system elite DODD agencies use to dominate reviews, eliminate citations, and scale with confidence — plus how to secure funding, leverage business credit, and expand your services strategically.
                   </motion.p>
                   <motion.div variants={fadeUp} className="w-full max-w-2xl aspect-video rounded-xl overflow-hidden border border-white/10 shadow-lg">
                     <iframe
@@ -892,7 +879,7 @@ const WebinarRegistration = () => {
                 Don't Miss This
               </motion.h2>
               <motion.p variants={fadeUp} className="text-dark-section-foreground/70 leading-relaxed">
-                Seats are limited to ensure a focused, high-value experience. If you're ready to stop surviving reviews and start dominating them, reserve your seat now.
+                Limited spots available to ensure a focused, high-value experience. If you're ready to stop surviving reviews, start dominating them, and unlock funding to grow — reserve your seat now.
               </motion.p>
             </motion.div>
             <div className="max-w-2xl mx-auto">
