@@ -218,9 +218,9 @@ const FocusDrivenCoaching = () => {
                     <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Mentor</span>
                   </h2>
                   <p className="font-body text-muted-foreground text-lg leading-relaxed">
-                    Dr. Lyman A. Montgomery isn't just a coach — he's the architect of the Focused Driven 
+                    Dr. Lyman A. Montgomery isn't just a coach — he's the architect of the Focused Driven™ 
                     ecosystem. With 30+ years of leadership experience, published author of multiple books, 
-                    and creator of the I WILL Framework, he's built the platform he wished existed when he 
+                    and creator of the I WILL™ Framework, he's built the platform he wished existed when he 
                     started coaching.
                   </p>
                   <p className="font-body text-muted-foreground leading-relaxed">
