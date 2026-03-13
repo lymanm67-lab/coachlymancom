@@ -31,7 +31,7 @@ const faqs = [
   {
     question: "How is this different from other coaching platforms?",
     answer:
-      "Three things set us apart: (1) 15+ built-in frameworks you can use in sessions — not just CRM features. (2) Clarity Guide AI that acts as a 24/7 coaching companion. (3) Direct access to mentorship from Dr. Montgomery, who built the platform from 30+ years of coaching experience.",
+      "Three things set us apart: (1) 15+ built-in frameworks you can use in sessions — not just CRM features. (2) Clarity Guide™ AI that acts as a 24/7 coaching companion. (3) Direct access to mentorship from Dr. Montgomery, who built the platform from 30+ years of coaching experience.",
   },
   {
     question: "Can I white-label the platform for my clients?",
