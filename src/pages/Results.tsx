@@ -26,7 +26,7 @@ const overallStats = [
 const caseStudies = [
   {
     icon: Shield,
-    pillar: "FocusOS Compliance",
+    pillar: "FocusOS™ Compliance",
     color: "text-accent",
     headline: "Zero Citations in 90 Days",
     client: "Marcus W.",
