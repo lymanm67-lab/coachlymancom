@@ -200,7 +200,7 @@ const WebinarRegistration = () => {
             <span className="text-sm font-bold text-white">Early-Bird Bonus — Register Today</span>
           </div>
           <p className="text-xs text-white/80 leading-relaxed">
-            The first 50 registrants receive a <strong className="text-white">free 15-minute 1-on-1 Compliance Audit Call</strong> with Dr. Montgomery's team (valued at $500). <span className="text-accent font-semibold">{seatsRemaining} bonus spots left.</span>
+            The first registrants receive a <strong className="text-white">free 15-minute 1-on-1 Compliance Audit Call</strong> with Dr. Montgomery's team (valued at $500). <span className="text-accent font-semibold">Limited spots available.</span>
           </p>
         </motion.div>
       )}
