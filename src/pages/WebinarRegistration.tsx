@@ -300,11 +300,11 @@ const WebinarRegistration = () => {
                     <Monitor className="w-4 h-4" />
                     Live Online Training · 90 Minutes
                   </motion.div>
-                  {/* Seats Remaining Urgency Badge */}
-                  {!countdown.isExpired && seatsRemaining <= 15 && (
+                  {/* Urgency Badge */}
+                  {!countdown.isExpired && (
                     <motion.div variants={fadeUp} className="inline-flex items-center gap-2 bg-destructive/15 text-destructive px-4 py-2 rounded-full text-sm font-bold animate-pulse">
                       <AlertCircle className="w-4 h-4" />
-                      Only {seatsRemaining} seats remaining
+                      Limited spots available — Register now
                     </motion.div>
                   )}
                   {/* Countdown Timer */}
