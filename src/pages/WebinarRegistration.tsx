@@ -91,20 +91,7 @@ const qualifiers = [
 ];
 
 
-const WEBINAR_DATE = new Date("2026-03-31T11:00:00-04:00"); // March 31, 2026 at 11:00 AM ET
-const TOTAL_SEATS = 50;
-const SEATS_TAKEN_BASE = 37; // base number of seats taken
-
-function useSeatsRemaining() {
-  const [seatsTaken, setSeatsTaken] = useState(SEATS_TAKEN_BASE);
-  useEffect(() => {
-    // Simulate slow organic fill — adds 1 seat every ~45 min based on page load time
-    const hourOfDay = new Date().getHours();
-    const dayBoost = hourOfDay >= 9 && hourOfDay <= 17 ? 2 : 0;
-    setSeatsTaken(Math.min(TOTAL_SEATS - 3, SEATS_TAKEN_BASE + dayBoost));
-  }, []);
-  return TOTAL_SEATS - seatsTaken;
-}
+const WEBINAR_DATE = new Date("2026-04-07T11:00:00-04:00"); // April 7, 2026 at 11:00 AM ET
 
 
 function useCountdown(target: Date) {
