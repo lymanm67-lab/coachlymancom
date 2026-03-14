@@ -396,6 +396,12 @@ const Teleprompter = () => {
               className="w-full h-full object-cover"
               style={{ transform: mirrorCamera ? "scaleX(-1)" : "none" }}
             />
+            {isRecording && (
+              <div className="absolute top-1 left-1 flex items-center gap-1 bg-red-600/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                <Circle className="w-2 h-2 fill-current animate-pulse" />
+                REC {formatTime(recordingTime)}
+              </div>
+            )}
           </div>
         )}
 
