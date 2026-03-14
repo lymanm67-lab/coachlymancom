@@ -356,10 +356,11 @@ const AdminDashboard = () => {
             </Card>
 
             <Tabs defaultValue="content">
-              <TabsList className="mb-4">
+              <TabsList className="mb-4 flex-wrap">
                 <TabsTrigger value="content"><FileText className="w-4 h-4 mr-1" /> Content</TabsTrigger>
                 <TabsTrigger value="scripture"><BookOpen className="w-4 h-4 mr-1" /> Scripture</TabsTrigger>
                 <TabsTrigger value="escalations"><AlertTriangle className="w-4 h-4 mr-1" /> Escalations</TabsTrigger>
+                <TabsTrigger value="scripts"><Video className="w-4 h-4 mr-1" /> Video Scripts</TabsTrigger>
               </TabsList>
 
               {/* Content Tab */}
