@@ -374,7 +374,7 @@ const Teleprompter = () => {
               {/* Main controls */}
               <div className="flex items-center justify-center gap-3 flex-wrap">
                 <Button
-                  onClick={() => setIsPlaying((p) => !p)}
+                  onClick={handlePlayPause}
                   size="sm"
                   className="bg-accent hover:bg-accent/80 text-white min-w-[100px]"
                 >
