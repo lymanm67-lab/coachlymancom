@@ -85,24 +85,34 @@ const Teleprompter = () => {
   }, []);
 
   const startScrolling = useCallback(() => {
-    const maxOffset = getMaxOffset();
-    if (maxOffset <= 0) return;
+    const begin = () => {
+      const maxOffset = getMaxOffset();
+      if (maxOffset <= 0) return;
 
-    if (scrollOffsetRef.current >= maxOffset - 2) {
-      applyOffset(0);
+      if (scrollOffsetRef.current >= maxOffset - 2) {
+        applyOffset(0);
+      }
+
+      if (animFrameRef.current) clearInterval(animFrameRef.current);
+
+      setIsPlaying(true);
+
+      animFrameRef.current = setInterval(() => {
+        const step = Math.max(0.6, speedRef.current * 0.8);
+        const next = applyOffset(scrollOffsetRef.current + step);
+        if (next >= getMaxOffset() - 1) {
+          stopScrolling();
+        }
+      }, 16);
+    };
+
+    // Ensure dimensions are ready before starting
+    if (getMaxOffset() <= 0) {
+      requestAnimationFrame(begin);
+      return;
     }
 
-    if (animFrameRef.current) clearInterval(animFrameRef.current);
-
-    setIsPlaying(true);
-
-    animFrameRef.current = setInterval(() => {
-      const step = Math.max(0.6, speedRef.current * 0.8);
-      const next = applyOffset(scrollOffsetRef.current + step);
-      if (next >= getMaxOffset() - 1) {
-        stopScrolling();
-      }
-    }, 16);
+    begin();
   }, [applyOffset, getMaxOffset, stopScrolling]);
 
   // Manual scroll nudge
