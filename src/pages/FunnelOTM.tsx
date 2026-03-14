@@ -183,6 +183,14 @@ const FunnelOTM = () => {
           </motion.div>
         </div>
       </section>
+      {/* Sticky Mobile CTA */}
+      {!expired && (
+        <FunnelMobileCTA
+          label="Add to Order"
+          price={formatCents(funnel.otm_price_cents)}
+          onClick={handleAccept}
+        />
+      )}
     </>
   );
 };

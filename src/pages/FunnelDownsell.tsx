@@ -174,6 +174,14 @@ const FunnelDownsell = () => {
           </motion.div>
         </div>
       </section>
+      {/* Sticky Mobile CTA */}
+      {hasDownsellProduct && (
+        <FunnelMobileCTA
+          label="Get It Now"
+          price={formatCents(funnel.downsell_price_cents || 0)}
+          onClick={handleBuyDownsell}
+        />
+      )}
     </>
   );
 };

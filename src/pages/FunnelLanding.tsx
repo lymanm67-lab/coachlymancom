@@ -245,6 +245,16 @@ const FunnelLanding = () => {
         </div>
       </section>
 
+      {/* Sticky Mobile CTA */}
+      <FunnelMobileCTA
+        label="Get It Now"
+        price={formatCents(funnel.main_price_cents)}
+        onClick={() => {
+          const el = document.getElementById("funnel-form");
+          el?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
+
       {/* Social Proof */}
       <AsSeenIn />
 
