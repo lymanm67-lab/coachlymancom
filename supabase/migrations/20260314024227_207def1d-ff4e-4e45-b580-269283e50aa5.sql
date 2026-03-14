@@ -1,0 +1,1 @@
+UPDATE funnels SET vsl_video_url = '/videos/dodd-5-systems-vsl.mp4' WHERE slug = 'focused-driven-agency';
