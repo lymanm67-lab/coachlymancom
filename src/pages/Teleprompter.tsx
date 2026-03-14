@@ -739,8 +739,8 @@ const Teleprompter = () => {
                       >
                         {s.name}
                       </Button>
-                      {/* Only show delete for user-saved scripts (not file-based) */}
-                      {!s.name.includes("DODD") && (
+                      {/* Show delete only for user-saved scripts */}
+                      {s.isUserSaved && (
                         <button
                           onClick={(e) => { e.stopPropagation(); deleteScript(s.name); }}
                           className="text-red-400/60 hover:text-red-400 hover:bg-red-400/10 rounded p-1 transition-colors"
