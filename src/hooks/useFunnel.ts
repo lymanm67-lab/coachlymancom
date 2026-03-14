@@ -34,6 +34,7 @@ export interface Funnel {
   downsell_price_cents: number;
   downsell_description: string | null;
   downsell_image_url: string | null;
+  downsell_video_url: string | null;
   calendly_url: string;
   calendly_cta_text: string;
   high_ticket_pitch: string | null;
