@@ -707,27 +707,48 @@ const Teleprompter = () => {
                       <FileText className="w-3 h-3 mr-1" />
                       Load
                     </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={saveScript}
+                      disabled={!script.trim() || script === DEFAULT_SCRIPT}
+                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                    >
+                      <Save className="w-3 h-3 mr-1" />
+                      Save
+                    </Button>
                   </div>
                 </div>
               )}
 
               {/* Script picker */}
               {showScriptPicker && savedScripts.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 items-center">
                   {savedScripts.map((s) => (
-                    <Button
-                      key={s.name}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setScript(s.content);
-                        setShowScriptPicker(false);
-                        resetScroll();
-                      }}
-                      className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
-                    >
-                      {s.name}
-                    </Button>
+                    <div key={s.name} className="flex items-center gap-0.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setScript(s.content);
+                          setShowScriptPicker(false);
+                          resetScroll();
+                        }}
+                        className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
+                      >
+                        {s.name}
+                      </Button>
+                      {/* Only show delete for user-saved scripts (not file-based) */}
+                      {!s.name.includes("DODD") && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); deleteScript(s.name); }}
+                          className="text-red-400/60 hover:text-red-400 text-xs px-1"
+                          title="Delete script"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
                   ))}
                   <Button
                     variant="ghost"
