@@ -93,6 +93,8 @@ const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
 const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
 const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication"));
 const StrategyCall = lazy(() => import("./pages/StrategyCall"));
+const EcosystemGateway = lazy(() => import("./pages/EcosystemGateway"));
+const ClientOnboarding = lazy(() => import("./pages/ClientOnboarding"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
