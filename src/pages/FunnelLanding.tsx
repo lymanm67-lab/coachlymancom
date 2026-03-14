@@ -136,6 +136,36 @@ const FunnelLanding = () => {
           >
             {/* Left: Copy */}
             <div>
+              {/* VSL Video — above title */}
+              {funnel.vsl_video_url && (
+                <motion.div variants={fadeUp} className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
+                  {funnel.vsl_video_url.includes("youtube.com") || funnel.vsl_video_url.includes("youtu.be") ? (
+                    <iframe
+                      src={funnel.vsl_video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      title="Product video"
+                    />
+                  ) : funnel.vsl_video_url.includes("vimeo.com") ? (
+                    <iframe
+                      src={funnel.vsl_video_url.replace("vimeo.com/", "player.vimeo.com/video/")}
+                      className="w-full h-full"
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowFullScreen
+                      title="Product video"
+                    />
+                  ) : (
+                    <video
+                      src={funnel.vsl_video_url}
+                      controls
+                      className="w-full h-full object-cover"
+                      preload="metadata"
+                    />
+                  )}
+                </motion.div>
+              )}
+
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
               <motion.p variants={fadeUp} className="text-accent font-semibold font-body text-sm uppercase tracking-wider mb-3">
                 {funnel.pillar} • Dr. Lyman Montgomery
