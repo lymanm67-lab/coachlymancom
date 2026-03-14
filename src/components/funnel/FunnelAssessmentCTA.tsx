@@ -13,12 +13,12 @@ const PILLAR_ASSESSMENTS: Record<string, { title: string; description: string; r
   coaching: {
     title: "Leadership Clarity Assessment",
     description: "Discover your leadership strengths and blind spots. Get a personalized development roadmap.",
-    route: "/start-here",
+    route: "/leadership-assessment",
   },
   faith: {
-    title: "Faith & Leadership Reflection",
-    description: "Explore how your faith integrates with your leadership journey. Receive personalized insights.",
-    route: "/start-here",
+    title: "Shattered Masks Archetype Assessment",
+    description: "Discover which 'mask' you wear and begin the journey toward authentic leadership.",
+    route: "/shattered-masks-assessment",
   },
   general: {
     title: "Find Your Path Assessment",
