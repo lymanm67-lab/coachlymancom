@@ -74,8 +74,8 @@ serve(async (req) => {
       customer_email: customerId ? undefined : customer_email || undefined,
       line_items,
       mode: mode || "payment",
-      success_url: `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/payment-canceled`,
+      success_url: success_url || `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: cancel_url || `${origin}/payment-canceled`,
     });
 
     return new Response(JSON.stringify({ url: session.url }), {
