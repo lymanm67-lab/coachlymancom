@@ -423,6 +423,12 @@ const Teleprompter = () => {
                 </Button>
               </div>
 
+              {(pasteError || cameraError) && (
+                <p className="text-red-300 text-[11px] text-center">
+                  {pasteError || cameraError}
+                </p>
+              )}
+
               {/* Keyboard shortcuts hint */}
               <p className="text-white/30 text-[10px] text-center">
                 Space: Play/Pause · ↑↓: Speed · R: Reset · F: Fullscreen
