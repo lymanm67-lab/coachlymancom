@@ -264,8 +264,22 @@ const AdminFunnels = () => {
                     </p>
                   </div>
                   <div className="flex gap-2">
+                    <a
+                      href={`/funnel/${f.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        sessionStorage.setItem("funnel_slug", f.slug);
+                        sessionStorage.setItem("funnel_email", "test@example.com");
+                        sessionStorage.setItem("funnel_name", "Test User");
+                      }}
+                    >
+                      <Button variant="ghost" size="icon" title="Test funnel">
+                        <FlaskConical className="w-4 h-4 text-amber-500" />
+                      </Button>
+                    </a>
                     <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
-                      <Button variant="ghost" size="icon"><ExternalLink className="w-4 h-4" /></Button>
+                      <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
                     </a>
                     <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
                       <Edit className="w-4 h-4" />
