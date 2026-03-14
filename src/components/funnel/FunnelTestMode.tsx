@@ -49,9 +49,6 @@ const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
     return () => { cancelled = true; subscription.unsubscribe(); };
   }, []);
 
-  // Show test bar if admin AND ?test=1 is in URL
-  if (!checked || !isAdmin || !isTestMode) return null;
-
   // Set session storage for downstream funnel pages
   useEffect(() => {
     if (isTestMode && isAdmin) {
@@ -60,6 +57,9 @@ const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
       sessionStorage.setItem("funnel_name", "Test User");
     }
   }, [isTestMode, isAdmin, slug]);
+
+  // Show test bar if admin AND ?test=1 is in URL
+  if (!checked || !isAdmin || !isTestMode) return null;
 
   const currentIndex = steps.findIndex((s) => s.key === currentStep);
 
