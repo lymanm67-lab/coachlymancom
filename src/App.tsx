@@ -88,6 +88,7 @@ const FunnelDownsell = lazy(() => import("./pages/FunnelDownsell"));
 const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
+const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
