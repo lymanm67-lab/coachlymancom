@@ -171,7 +171,7 @@ const FunnelLanding = () => {
                     <img
                       src={funnel.main_image_url}
                       alt={funnel.main_product_name}
-                      className="w-full h-48 object-cover rounded-lg mb-6"
+                      className="w-full max-h-80 object-contain rounded-lg mb-6"
                     />
                   )}
                   <Badge className="bg-accent/10 text-accent border-accent/30 mb-3">
