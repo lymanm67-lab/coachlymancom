@@ -203,6 +203,9 @@ const AnimatedRoutes = () => {
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
           <Route path="/admin/lifecycle-campaigns" element={<PageTransition><LifecycleCampaigns /></PageTransition>} />
+          <Route path="/admin/ab-testing" element={<PageTransition><ABTestingDashboard /></PageTransition>} />
+          <Route path="/admin/seo-landing-pages" element={<PageTransition><SEOLandingPagesAdmin /></PageTransition>} />
+          <Route path="/l/:slug" element={<PageTransition><SEOLandingPage /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
