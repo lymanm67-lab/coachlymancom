@@ -733,6 +733,7 @@ const Teleprompter = () => {
                           setScript(s.content);
                           setShowScriptPicker(false);
                           resetScroll();
+                          toast({ title: "Script loaded", description: `"${s.name}" loaded into teleprompter.` });
                         }}
                         className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
                       >
