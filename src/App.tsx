@@ -102,6 +102,9 @@ const MarketingMap = lazy(() => import("./pages/MarketingMap"));
 const MarketingAnalytics = lazy(() => import("./pages/MarketingAnalytics"));
 const ContentRetargeting = lazy(() => import("./pages/ContentRetargeting"));
 const LifecycleCampaigns = lazy(() => import("./pages/LifecycleCampaigns"));
+const ABTestingDashboard = lazy(() => import("./pages/ABTestingDashboard"));
+const SEOLandingPagesAdmin = lazy(() => import("./pages/SEOLandingPagesAdmin"));
+const SEOLandingPage = lazy(() => import("./pages/SEOLandingPage"));
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
@@ -200,6 +203,9 @@ const AnimatedRoutes = () => {
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
           <Route path="/admin/lifecycle-campaigns" element={<PageTransition><LifecycleCampaigns /></PageTransition>} />
+          <Route path="/admin/ab-testing" element={<PageTransition><ABTestingDashboard /></PageTransition>} />
+          <Route path="/admin/seo-landing-pages" element={<PageTransition><SEOLandingPagesAdmin /></PageTransition>} />
+          <Route path="/l/:slug" element={<PageTransition><SEOLandingPage /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />

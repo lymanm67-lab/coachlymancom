@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      ab_test_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          test_id: string
+          variant: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          test_id: string
+          variant: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          test_id?: string
+          variant?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ab_test_events_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "ab_tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ab_tests: {
+        Row: {
+          created_at: string
+          element: string
+          ended_at: string | null
+          id: string
+          is_active: boolean
+          name: string
+          page_path: string
+          variant_a: string
+          variant_b: string
+          winner: string | null
+        }
+        Insert: {
+          created_at?: string
+          element?: string
+          ended_at?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          page_path: string
+          variant_a: string
+          variant_b: string
+          winner?: string | null
+        }
+        Update: {
+          created_at?: string
+          element?: string
+          ended_at?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          page_path?: string
+          variant_a?: string
+          variant_b?: string
+          winner?: string | null
+        }
+        Relationships: []
+      }
       ai_content_tasks: {
         Row: {
           completed_at: string | null
@@ -2473,6 +2547,63 @@ export type Database = {
           id?: string
           role?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      seo_landing_pages: {
+        Row: {
+          content_html: string | null
+          created_at: string
+          cta_text: string
+          cta_url: string
+          faqs: Json | null
+          h1: string
+          hero_body: string | null
+          id: string
+          image_url: string | null
+          is_published: boolean
+          meta_description: string | null
+          pillar: string
+          slug: string
+          target_keyword: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content_html?: string | null
+          created_at?: string
+          cta_text?: string
+          cta_url?: string
+          faqs?: Json | null
+          h1: string
+          hero_body?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          meta_description?: string | null
+          pillar?: string
+          slug: string
+          target_keyword?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content_html?: string | null
+          created_at?: string
+          cta_text?: string
+          cta_url?: string
+          faqs?: Json | null
+          h1?: string
+          hero_body?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          meta_description?: string | null
+          pillar?: string
+          slug?: string
+          target_keyword?: string | null
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }
