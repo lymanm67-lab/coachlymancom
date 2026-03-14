@@ -71,6 +71,7 @@ const FunnelLanding = () => {
 
       // If bump is selected, we'll handle it as a separate checkout or combined
       // For simplicity, use the main product checkout first
+      const origin = window.location.origin;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           priceId: includeBump && funnel.bump_price_id ? undefined : priceId,
@@ -82,6 +83,8 @@ const FunnelLanding = () => {
             : funnel.main_product_name,
           customer_email: email,
           mode: "payment",
+          success_url: `${origin}/funnel/${funnel.slug}/offer`,
+          cancel_url: `${origin}/funnel/${funnel.slug}`,
           ...((!includeBump || !funnel.bump_price_id) && { priceId }),
         },
       });
