@@ -479,7 +479,7 @@ const Teleprompter = () => {
         )}
 
         {/* Scrolling script overlay */}
-        <div className="flex-1 relative z-10 flex items-center justify-center">
+        <div className="flex-1 relative z-10">
           {/* Guide line */}
           <div className="absolute top-1/3 left-0 right-0 h-px bg-red-500/40 z-20 pointer-events-none" />
 
@@ -493,15 +493,9 @@ const Teleprompter = () => {
 
           <div
             ref={scrollRef}
-            className="w-full h-full overflow-hidden px-8 md:px-16 lg:px-24"
+            className="absolute inset-0 overflow-y-auto px-8 md:px-16 lg:px-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <div
-              ref={contentRef}
-              className="will-change-transform"
-            >
-              {/* Top spacer pushes text to guide line */}
-              <div className="h-[33vh]" />
-
+            <div ref={contentRef} className="pt-[33vh] pb-[120vh]">
               <div
                 className="text-white text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
                 style={{
@@ -512,9 +506,6 @@ const Teleprompter = () => {
               >
                 {script}
               </div>
-
-              {/* Bottom spacer */}
-              <div className="h-[120vh]" />
             </div>
           </div>
         </div>
