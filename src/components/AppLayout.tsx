@@ -5,13 +5,23 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import BackToTop from "@/components/BackToTop";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useLocation } from "react-router-dom";
 
 interface AppLayoutProps {
   children: React.ReactNode;
 }
 
+// Routes that render full-screen without layout chrome
+const FULLSCREEN_ROUTES = ["/teleprompter"];
+
 const AppLayout = ({ children }: AppLayoutProps) => {
   const isMobile = useIsMobile();
+  const location = useLocation();
+
+  // Render without any layout chrome for fullscreen routes
+  if (FULLSCREEN_ROUTES.includes(location.pathname)) {
+    return <>{children}</>;
+  }
 
   if (isMobile) {
     return <><BackToTop />{children}</>;
