@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown, Globe, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic } from "lucide-react";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown, Globe, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay } from "lucide-react";
+import { Link } from "react-router-dom";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -851,6 +852,14 @@ const ContentAdmin = () => {
                 </TabsTrigger>
                 <TabsTrigger value="activity">Activity</TabsTrigger>
               </TabsList>
+
+              <div className="mb-6">
+                <Link to="/teleprompter">
+                  <Button variant="outline" size="sm" className="border-accent/40 text-accent hover:bg-accent/10">
+                    <MonitorPlay className="w-4 h-4 mr-1" /> Open Teleprompter
+                  </Button>
+                </Link>
+              </div>
 
               {/* Content Plan */}
               <TabsContent value="content-plan" className="space-y-4">

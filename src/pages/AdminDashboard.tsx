@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -353,6 +353,22 @@ const AdminDashboard = () => {
                 </div>
                 <CardDescription>Send a test welcome email to your own inbox to preview the design.</CardDescription>
               </CardHeader>
+            </Card>
+            <Card className="mb-6 border-accent/30 bg-accent/5">
+              <CardContent className="py-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <MonitorPlay className="w-5 h-5 text-accent" />
+                  <div>
+                    <p className="font-semibold text-sm">Teleprompter</p>
+                    <p className="text-xs text-muted-foreground">Record videos with scrolling scripts & camera overlay</p>
+                  </div>
+                </div>
+                <Link to="/teleprompter">
+                  <Button size="sm" variant="outline" className="border-accent/40 text-accent hover:bg-accent/10">
+                    <MonitorPlay className="w-4 h-4 mr-1" /> Launch
+                  </Button>
+                </Link>
+              </CardContent>
             </Card>
 
             <Tabs defaultValue="content">
