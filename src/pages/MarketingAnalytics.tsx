@@ -257,6 +257,106 @@ const MarketingAnalytics = () => {
           </div>
         </div>
 
+        {/* Tracking Pixels Section */}
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Settings className="w-4 h-4" />
+                Tracking Pixels
+              </CardTitle>
+              <Dialog open={pixelDialogOpen} onOpenChange={setPixelDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="gap-1">
+                    <Plus className="w-4 h-4" /> Add Pixel
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Tracking Pixel</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 pt-2">
+                    <div>
+                      <Label>Pixel Type</Label>
+                      <Select value={newPixelType} onValueChange={setNewPixelType}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {PIXEL_TYPES.map(pt => (
+                            <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Pixel ID</Label>
+                      <Input
+                        value={newPixelId}
+                        onChange={e => setNewPixelId(e.target.value)}
+                        placeholder={PIXEL_TYPES.find(p => p.value === newPixelType)?.placeholder}
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {newPixelType === "gtm" && "Find this in your Google Tag Manager account → Admin → Container ID"}
+                        {newPixelType === "google_analytics" && "Find this in Google Analytics → Admin → Data Streams → Measurement ID"}
+                        {newPixelType === "meta_pixel" && "Find this in Meta Events Manager → Data Sources → Pixel ID"}
+                        {newPixelType === "linkedin_insight" && "Find this in LinkedIn Campaign Manager → Analyze → Insight Tag"}
+                      </p>
+                    </div>
+                    <Button onClick={addPixel} disabled={!newPixelId.trim() || pixelsLoading} className="w-full">
+                      {pixelsLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                      Add Pixel
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {pixels.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No tracking pixels configured yet. Click "Add Pixel" to add your Google Tag Manager, GA4, Meta, or LinkedIn pixel.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {pixels.map(pixel => {
+                  const typeInfo = PIXEL_TYPES.find(p => p.value === pixel.pixel_type);
+                  return (
+                    <div key={pixel.id} className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-muted/20">
+                      <div className="flex items-center gap-3">
+                        <Badge variant={pixel.is_active ? "default" : "outline"} className="text-xs">
+                          {pixel.is_active ? "Active" : "Inactive"}
+                        </Badge>
+                        <div>
+                          <p className="text-sm font-medium">{typeInfo?.label || pixel.pixel_type}</p>
+                          <p className="text-xs text-muted-foreground font-mono">{pixel.pixel_id}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => togglePixel(pixel.id, pixel.is_active)}
+                          title={pixel.is_active ? "Deactivate" : "Activate"}
+                        >
+                          {pixel.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => deletePixel(pixel.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-accent" />
@@ -411,106 +511,6 @@ const MarketingAnalytics = () => {
             </motion.div>
           </motion.div>
         ) : null}
-
-        {/* Tracking Pixels Section */}
-        <Card className="mt-8">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Settings className="w-4 h-4" />
-                Tracking Pixels
-              </CardTitle>
-              <Dialog open={pixelDialogOpen} onOpenChange={setPixelDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="gap-1">
-                    <Plus className="w-4 h-4" /> Add Pixel
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add Tracking Pixel</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 pt-2">
-                    <div>
-                      <Label>Pixel Type</Label>
-                      <Select value={newPixelType} onValueChange={setNewPixelType}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {PIXEL_TYPES.map(pt => (
-                            <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Pixel ID</Label>
-                      <Input
-                        value={newPixelId}
-                        onChange={e => setNewPixelId(e.target.value)}
-                        placeholder={PIXEL_TYPES.find(p => p.value === newPixelType)?.placeholder}
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {newPixelType === "gtm" && "Find this in your Google Tag Manager account → Admin → Container ID"}
-                        {newPixelType === "google_analytics" && "Find this in Google Analytics → Admin → Data Streams → Measurement ID"}
-                        {newPixelType === "meta_pixel" && "Find this in Meta Events Manager → Data Sources → Pixel ID"}
-                        {newPixelType === "linkedin_insight" && "Find this in LinkedIn Campaign Manager → Analyze → Insight Tag"}
-                      </p>
-                    </div>
-                    <Button onClick={addPixel} disabled={!newPixelId.trim() || pixelsLoading} className="w-full">
-                      {pixelsLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                      Add Pixel
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {pixels.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-4">
-                No tracking pixels configured yet. Click "Add Pixel" to add your Google Tag Manager, GA4, Meta, or LinkedIn pixel.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {pixels.map(pixel => {
-                  const typeInfo = PIXEL_TYPES.find(p => p.value === pixel.pixel_type);
-                  return (
-                    <div key={pixel.id} className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-muted/20">
-                      <div className="flex items-center gap-3">
-                        <Badge variant={pixel.is_active ? "default" : "outline"} className="text-xs">
-                          {pixel.is_active ? "Active" : "Inactive"}
-                        </Badge>
-                        <div>
-                          <p className="text-sm font-medium">{typeInfo?.label || pixel.pixel_type}</p>
-                          <p className="text-xs text-muted-foreground font-mono">{pixel.pixel_id}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => togglePixel(pixel.id, pixel.is_active)}
-                          title={pixel.is_active ? "Deactivate" : "Activate"}
-                        >
-                          {pixel.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:text-destructive"
-                          onClick={() => deletePixel(pixel.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
     </>
   );
