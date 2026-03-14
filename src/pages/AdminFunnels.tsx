@@ -368,6 +368,7 @@ const AdminFunnels = () => {
                 <Field label="CTA Button Text" field="calendly_cta_text" />
               </div>
               <Field label="High-Ticket Pitch" field="high_ticket_pitch" textarea />
+              <VideoField label="High-Ticket Video URL" field="high_ticket_video_url" />
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">Thank You Page</h4>
               <Field label="Headline" field="thank_you_headline" />
