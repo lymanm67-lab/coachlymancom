@@ -64,7 +64,7 @@ const ConsultingApplication = () => {
     }
     setSubmitting(true);
     try {
-      const { data, error } = await supabase.from("consulting_applications" as any).insert({
+      const { data, error } = await (supabase.from("consulting_applications" as any) as any).insert({
         name: form.name,
         email: form.email,
         phone: form.phone || null,
