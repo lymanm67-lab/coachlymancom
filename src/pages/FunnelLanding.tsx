@@ -170,6 +170,35 @@ const FunnelLanding = () => {
             <motion.div variants={fadeUp}>
               <Card className="border-accent/30 shadow-xl bg-card" id="funnel-form">
                 <CardContent className="p-6 md:p-8">
+                  {/* VSL Video */}
+                  {funnel.vsl_video_url && (
+                    <div className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
+                      {funnel.vsl_video_url.includes("youtube.com") || funnel.vsl_video_url.includes("youtu.be") ? (
+                        <iframe
+                          src={funnel.vsl_video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          title="Product video"
+                        />
+                      ) : funnel.vsl_video_url.includes("vimeo.com") ? (
+                        <iframe
+                          src={funnel.vsl_video_url.replace("vimeo.com/", "player.vimeo.com/video/")}
+                          className="w-full h-full"
+                          allow="autoplay; fullscreen; picture-in-picture"
+                          allowFullScreen
+                          title="Product video"
+                        />
+                      ) : (
+                        <video
+                          src={funnel.vsl_video_url}
+                          controls
+                          className="w-full h-full object-cover"
+                          preload="metadata"
+                        />
+                      )}
+                    </div>
+                  )}
                   {funnel.main_image_url && (
                     <img
                       src={funnel.main_image_url}
