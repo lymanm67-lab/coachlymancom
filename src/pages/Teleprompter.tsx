@@ -288,10 +288,9 @@ const Teleprompter = () => {
     if (isRecording) return;
 
     setCameraError(null);
-    let countdownValue = 5;
-    setRecordingCountdown(countdownValue);
-
     clearRecordingCountdown();
+
+    let countdownValue = 5;
     setRecordingCountdown(countdownValue);
 
     countdownTimerRef.current = setInterval(() => {
