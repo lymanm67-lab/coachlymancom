@@ -13,7 +13,7 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { amount_cents, description, customer_email, priceId, mode } = body;
+    const { amount_cents, description, customer_email, priceId, mode, success_url, cancel_url } = body;
 
     // Validate: either priceId OR (amount_cents + description) must be provided
     if (!priceId && (!amount_cents || !description)) {
