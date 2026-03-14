@@ -50,7 +50,7 @@ const Teleprompter = () => {
   const [showSettings, setShowSettings] = useState(true);
   const [cameraOpacity, setCameraOpacity] = useState(60);
   const [loadingScripts, setLoadingScripts] = useState(false);
-  const [savedScripts, setSavedScripts] = useState<{ name: string; content: string }[]>([]);
+  const [savedScripts, setSavedScripts] = useState<{ name: string; content: string; isUserSaved: boolean }[]>([]);
   const [showScriptPicker, setShowScriptPicker] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -489,13 +489,13 @@ const Teleprompter = () => {
       const scriptFiles = [
         { name: "DODD 5 Systems VSL", path: "/scripts/dodd-5-systems-vsl-script.txt" },
       ];
-      const loaded: { name: string; content: string }[] = [];
+      const loaded: { name: string; content: string; isUserSaved: boolean }[] = [];
       for (const sf of scriptFiles) {
         try {
           const res = await fetch(sf.path);
           if (res.ok) {
             const text = await res.text();
-            loaded.push({ name: sf.name, content: text });
+            loaded.push({ name: sf.name, content: text, isUserSaved: false });
           }
         } catch {
           /* skip */
@@ -505,7 +505,7 @@ const Teleprompter = () => {
       // Load saved scripts from localStorage
       try {
         const saved = JSON.parse(localStorage.getItem("teleprompter-scripts") || "[]") as { name: string; content: string }[];
-        loaded.push(...saved);
+        loaded.push(...saved.map((s) => ({ ...s, isUserSaved: true })));
       } catch {
         /* skip */
       }
@@ -739,8 +739,8 @@ const Teleprompter = () => {
                       >
                         {s.name}
                       </Button>
-                      {/* Only show delete for user-saved scripts (not file-based) */}
-                      {!s.name.includes("DODD") && (
+                      {/* Show delete only for user-saved scripts */}
+                      {s.isUserSaved && (
                         <button
                           onClick={(e) => { e.stopPropagation(); deleteScript(s.name); }}
                           className="text-red-400/60 hover:text-red-400 hover:bg-red-400/10 rounded p-1 transition-colors"
