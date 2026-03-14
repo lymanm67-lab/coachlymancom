@@ -87,6 +87,7 @@ const FunnelOTM = lazy(() => import("./pages/FunnelOTM"));
 const FunnelDownsell = lazy(() => import("./pages/FunnelDownsell"));
 const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
+const DODDEbook = lazy(() => import("./pages/DODDEbook"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -171,6 +172,7 @@ const AnimatedRoutes = () => {
           <Route path="/funnel/:slug/vip" element={<PageTransition><FunnelDownsell /></PageTransition>} />
           <Route path="/funnel/:slug/thank-you" element={<PageTransition><FunnelThankYou /></PageTransition>} />
           <Route path="/admin/funnels" element={<PageTransition><AdminFunnels /></PageTransition>} />
+          <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
