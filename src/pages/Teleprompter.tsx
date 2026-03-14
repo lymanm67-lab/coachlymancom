@@ -31,7 +31,7 @@ Turn on your camera to record while reading.`;
 const Teleprompter = () => {
   const [script, setScript] = useState(DEFAULT_SCRIPT);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState(3); // 1-10
+  const [speed, setSpeed] = useState(5); // 1-10
   const [fontSize, setFontSize] = useState(36);
   const [cameraOn, setCameraOn] = useState(false);
   const [mirrorCamera, setMirrorCamera] = useState(true);
