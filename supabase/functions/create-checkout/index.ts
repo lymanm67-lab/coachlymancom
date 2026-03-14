@@ -13,7 +13,7 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { amount_cents, description, customer_email, priceId, mode } = body;
+    const { amount_cents, description, customer_email, priceId, mode, success_url, cancel_url } = body;
 
     // Validate: either priceId OR (amount_cents + description) must be provided
     if (!priceId && (!amount_cents || !description)) {
@@ -74,8 +74,8 @@ serve(async (req) => {
       customer_email: customerId ? undefined : customer_email || undefined,
       line_items,
       mode: mode || "payment",
-      success_url: `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/payment-canceled`,
+      success_url: success_url || `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: cancel_url || `${origin}/payment-canceled`,
     });
 
     return new Response(JSON.stringify({ url: session.url }), {

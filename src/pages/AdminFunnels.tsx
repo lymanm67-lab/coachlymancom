@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { formatCents } from "@/lib/funnelConfig";
 import { useQueryClient } from "@tanstack/react-query";
+import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
@@ -163,7 +164,11 @@ const AdminFunnels = () => {
             </Dialog>
           </div>
 
-          <div className="space-y-3">
+          {/* Analytics Dashboard */}
+          <FunnelAnalytics funnels={funnels} />
+
+          <div className="space-y-3 mt-8">
+            <h3 className="font-heading font-bold text-lg">All Funnels</h3>
             {funnels?.map((f) => (
               <Card key={f.id} className={`transition-all ${!f.is_active ? "opacity-50" : ""}`}>
                 <CardContent className="p-4 flex items-center gap-4">

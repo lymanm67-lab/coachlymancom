@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/funnelConfig";
 import { toast } from "@/hooks/use-toast";
 import FunnelExitIntent from "@/components/funnel/FunnelExitIntent";
+import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import AsSeenIn from "@/components/AsSeenIn";
 
 const FunnelLanding = () => {
@@ -70,6 +71,7 @@ const FunnelLanding = () => {
 
       // If bump is selected, we'll handle it as a separate checkout or combined
       // For simplicity, use the main product checkout first
+      const origin = window.location.origin;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           priceId: includeBump && funnel.bump_price_id ? undefined : priceId,
@@ -81,6 +83,8 @@ const FunnelLanding = () => {
             : funnel.main_product_name,
           customer_email: email,
           mode: "payment",
+          success_url: `${origin}/funnel/${funnel.slug}/offer`,
+          cancel_url: `${origin}/funnel/${funnel.slug}`,
           ...((!includeBump || !funnel.bump_price_id) && { priceId }),
         },
       });
@@ -243,6 +247,16 @@ const FunnelLanding = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Sticky Mobile CTA */}
+      <FunnelMobileCTA
+        label="Get It Now"
+        price={formatCents(funnel.main_price_cents)}
+        onClick={() => {
+          const el = document.getElementById("funnel-form");
+          el?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
 
       {/* Social Proof */}
       <AsSeenIn />
