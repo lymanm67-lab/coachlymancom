@@ -136,10 +136,17 @@ const Teleprompter = () => {
 
     const initialMax = getMaxOffset();
     if (initialMax <= 0) {
-      requestAnimationFrame(() => {
+      let attempts = 0;
+      const waitForLayout = () => {
         const delayedMax = getMaxOffset();
-        if (delayedMax > 0) begin();
-      });
+        if (delayedMax > 0) {
+          begin();
+          return;
+        }
+        attempts += 1;
+        if (attempts < 12) requestAnimationFrame(waitForLayout);
+      };
+      requestAnimationFrame(waitForLayout);
       return;
     }
 
