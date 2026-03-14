@@ -249,7 +249,7 @@ const Teleprompter = () => {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [handlePlayPause, resetScroll]);
+  }, [handlePlayPause, resetScroll, toggleFullscreen]);
 
   return (
     <>
