@@ -223,8 +223,22 @@ const CampaignPlaybook = () => {
     setChecked(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const toggleExpand = (id: string) => {
+    setExpandedStep(prev => prev === id ? null : id);
+  };
+
+  const updateField = (stepId: string, fieldKey: string, value: string) => {
+    setFieldValues(prev => ({ ...prev, [`${stepId}.${fieldKey}`]: value }));
+  };
+
+  const getFieldValue = (stepId: string, fieldKey: string) => {
+    return fieldValues[`${stepId}.${fieldKey}`] || "";
+  };
+
   const resetChecklist = () => {
     setChecked({});
+    setFieldValues({});
+    setExpandedStep(null);
     toast({ title: "Checklist reset!" });
   };
 
@@ -232,10 +246,84 @@ const CampaignPlaybook = () => {
     setSelectedTemplate(value);
     setCampaignName(CAMPAIGN_TEMPLATES[value]?.name || "");
     setChecked({});
+    setFieldValues({});
   };
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const aiFillStep = async (item: ChecklistItem) => {
+    if (!item.fields || aiFillingStep) return;
+    setAiFillingStep(item.id);
+    try {
+      const currentValues = item.fields.map(f => `${f.label}: ${getFieldValue(item.id, f.key) || "(empty)"}`).join("\n");
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: "user", content: `I need help filling in this campaign planning step: "${item.label}". My campaign is "${campaignName}" (${CAMPAIGN_TEMPLATES[selectedTemplate]?.description}).
+
+Here are the fields I need to fill:
+${item.fields.map(f => `- ${f.label} (${f.type}${f.options ? `, options: ${f.options.join(", ")}` : ""})`).join("\n")}
+
+Current values:
+${currentValues}
+
+Please respond ONLY with a JSON object where keys are field keys and values are your suggestions. Field keys: ${item.fields.map(f => f.key).join(", ")}. For select fields, pick one of the available options exactly. For number fields, provide just the number. Keep text concise.` }
+          ],
+          campaignTemplate: CAMPAIGN_TEMPLATES[selectedTemplate]?.name,
+          campaignName,
+          currentStep: item.label,
+        }),
+      });
+
+      if (!resp.ok) throw new Error("AI request failed");
+
+      const reader = resp.body!.getReader();
+      const decoder = new TextDecoder();
+      let fullText = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        fullText += decoder.decode(value, { stream: true });
+      }
+
+      // Extract JSON from SSE stream
+      let jsonStr = "";
+      for (const line of fullText.split("\n")) {
+        if (line.startsWith("data: ") && line.slice(6).trim() !== "[DONE]") {
+          try {
+            const parsed = JSON.parse(line.slice(6));
+            jsonStr += parsed.choices?.[0]?.delta?.content || "";
+          } catch { /* skip */ }
+        }
+      }
+
+      // Try to parse the accumulated text as JSON
+      const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const suggestions = JSON.parse(jsonMatch[0]);
+        for (const field of item.fields) {
+          if (suggestions[field.key] !== undefined) {
+            updateField(item.id, field.key, String(suggestions[field.key]));
+          }
+        }
+        toast({ title: "AI filled your answers!", description: "Review and adjust as needed." });
+      } else {
+        throw new Error("Could not parse AI response");
+      }
+    } catch (e: any) {
+      console.error("AI fill error:", e);
+      toast({ title: "AI Fill Error", description: "Try using the Help button instead.", variant: "destructive" });
+    } finally {
+      setAiFillingStep(null);
+    }
   };
 
   const askAboutStep = (item: ChecklistItem) => {
