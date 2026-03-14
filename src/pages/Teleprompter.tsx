@@ -433,6 +433,61 @@ const Teleprompter = () => {
     }
   }, [cloudUrl, toast, uploadToCloud]);
 
+  const loadCloudRecordings = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to view cloud recordings.", variant: "destructive" });
+      return;
+    }
+    setLoadingRecordings(true);
+    try {
+      const { data: files, error } = await supabase.storage
+        .from("teleprompter-recordings")
+        .list(user.id, { sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw error;
+      if (!files || files.length === 0) {
+        setCloudRecordings([]);
+        setShowRecordings(true);
+        return;
+      }
+      const recordings = await Promise.all(
+        files
+          .filter((f) => f.name.endsWith(".webm") || f.name.endsWith(".mp4"))
+          .map(async (f) => {
+            const { data } = await supabase.storage
+              .from("teleprompter-recordings")
+              .createSignedUrl(`${user.id}/${f.name}`, 60 * 60);
+            return {
+              name: f.name,
+              signedUrl: data?.signedUrl || "",
+              created: f.created_at || "",
+            };
+          })
+      );
+      setCloudRecordings(recordings.filter((r) => r.signedUrl));
+      setShowRecordings(true);
+    } catch (err) {
+      toast({ title: "Failed to load recordings", description: err instanceof Error ? err.message : "Unknown error", variant: "destructive" });
+    } finally {
+      setLoadingRecordings(false);
+    }
+  }, [toast]);
+
+  const deleteCloudRecording = useCallback(async (fileName: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    try {
+      const { error } = await supabase.storage
+        .from("teleprompter-recordings")
+        .remove([`${user.id}/${fileName}`]);
+      if (error) throw error;
+      setCloudRecordings((prev) => prev.filter((r) => r.name !== fileName));
+      toast({ title: "Recording deleted", description: `"${fileName}" removed from cloud.` });
+    } catch (err) {
+      toast({ title: "Delete failed", description: err instanceof Error ? err.message : "Unknown error", variant: "destructive" });
+    }
+  }, [toast]);
+
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
     const s = (seconds % 60).toString().padStart(2, "0");
