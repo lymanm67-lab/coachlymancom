@@ -179,6 +179,10 @@ const AnimatedRoutes = () => {
           <Route path="/admin/funnels" element={<PageTransition><AdminFunnels /></PageTransition>} />
           <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
           <Route path="/teleprompter" element={<Teleprompter />} />
+          <Route path="/compliance-scorecard" element={<PageTransition><ComplianceScorecard /></PageTransition>} />
+          <Route path="/compliance-accelerator" element={<PageTransition><ComplianceAccelerator /></PageTransition>} />
+          <Route path="/apply" element={<PageTransition><ConsultingApplication /></PageTransition>} />
+          <Route path="/strategy-call" element={<PageTransition><StrategyCall /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
