@@ -234,6 +234,10 @@ const AdminDashboard = () => {
                     { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
                     { to: "/admin/ab-testing", icon: FlaskConical, label: "A/B Testing" },
                     { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
+                    { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder" },
+                    { to: "/admin/funnel-analytics", icon: TrendingDown, label: "Funnel Analytics" },
+                    { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                    { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
                   ].map((item) => (
                     <Link key={item.to} to={item.to}>
                       <Button variant="outline" size="sm" className="w-full justify-between gap-2">
