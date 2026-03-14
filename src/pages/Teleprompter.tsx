@@ -277,18 +277,19 @@ const Teleprompter = () => {
                   <Textarea
                     value={script}
                     onChange={(e) => setScript(e.target.value)}
-                    onPaste={(e) => {
-                      e.stopPropagation();
-                      const pasted = e.clipboardData.getData("text");
-                      if (pasted) {
-                        e.preventDefault();
-                        setScript(pasted);
-                      }
-                    }}
                     placeholder="Paste your script here..."
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/40 text-sm resize-none h-20"
                   />
                   <div className="flex flex-col gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={pasteFromClipboard}
+                      className="border-white/20 text-white hover:bg-white/10 text-xs"
+                    >
+                      <Clipboard className="w-3 h-3 mr-1" />
+                      Paste
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
