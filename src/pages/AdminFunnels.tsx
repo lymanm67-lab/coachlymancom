@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { formatCents } from "@/lib/funnelConfig";
 import { useQueryClient } from "@tanstack/react-query";
+import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
