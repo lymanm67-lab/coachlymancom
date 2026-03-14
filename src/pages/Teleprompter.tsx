@@ -37,7 +37,7 @@ const Teleprompter = () => {
   const [mirrorCamera, setMirrorCamera] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSettings, setShowSettings] = useState(true);
-  const [cameraOpacity, setCameraOpacity] = useState(30);
+  const [cameraOpacity, setCameraOpacity] = useState(60);
   const [loadingScripts, setLoadingScripts] = useState(false);
   const [savedScripts, setSavedScripts] = useState<{ name: string; content: string }[]>([]);
   const [showScriptPicker, setShowScriptPicker] = useState(false);
