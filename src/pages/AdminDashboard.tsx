@@ -187,6 +187,7 @@ const AdminDashboard = () => {
               <CardContent>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                   {[
+                    { to: "/admin/funnels", icon: Filter, label: "Funnels" },
                     { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
                     { to: "/admin/events", icon: Calendar, label: "Events" },
                     { to: "/admin/webinar", icon: FileText, label: "Webinar Leads" },
