@@ -45,16 +45,36 @@ const Teleprompter = () => {
   const [cameraError, setCameraError] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animFrameRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const speedRef = useRef(speed);
+  const scrollOffsetRef = useRef(0);
 
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
+
+  const getMaxOffset = useCallback(() => {
+    const viewport = scrollRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return 0;
+    return Math.max(0, content.scrollHeight - viewport.clientHeight);
+  }, []);
+
+  const applyOffset = useCallback((nextOffset: number) => {
+    const content = contentRef.current;
+    if (!content) return 0;
+
+    const maxOffset = getMaxOffset();
+    const clamped = Math.min(maxOffset, Math.max(0, nextOffset));
+    scrollOffsetRef.current = clamped;
+    content.style.transform = `translateY(-${clamped}px)`;
+    return clamped;
+  }, [getMaxOffset]);
 
   const stopScrolling = useCallback(() => {
     if (animFrameRef.current) {
@@ -65,45 +85,32 @@ const Teleprompter = () => {
   }, []);
 
   const startScrolling = useCallback(() => {
-    const scrollEl = scrollRef.current;
-    if (!scrollEl) return;
+    const maxOffset = getMaxOffset();
+    if (maxOffset <= 0) return;
 
-    const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
-    if (maxScroll <= 0) return;
-
-    if (scrollEl.scrollTop >= maxScroll - 2) {
-      scrollEl.scrollTop = 0;
+    if (scrollOffsetRef.current >= maxOffset - 2) {
+      applyOffset(0);
     }
 
     if (animFrameRef.current) clearInterval(animFrameRef.current);
 
     setIsPlaying(true);
 
-    // Use setInterval (16ms ≈ 60fps) — more reliable than rAF in iframes
     animFrameRef.current = setInterval(() => {
-      const el = scrollRef.current;
-      if (!el) {
-        stopScrolling();
-        return;
-      }
-
-      const pixelsPerTick = Math.max(0.5, speedRef.current * 0.7);
-      el.scrollTop += pixelsPerTick;
-
-      const max = el.scrollHeight - el.clientHeight;
-      if (el.scrollTop >= max) {
+      const step = Math.max(0.6, speedRef.current * 0.8);
+      const next = applyOffset(scrollOffsetRef.current + step);
+      if (next >= getMaxOffset() - 1) {
         stopScrolling();
       }
     }, 16);
-  }, [stopScrolling]);
+  }, [applyOffset, getMaxOffset, stopScrolling]);
 
   // Manual scroll nudge
   const nudgeScroll = useCallback((direction: "up" | "down") => {
-    const el = scrollRef.current;
-    if (!el) return;
     const amount = fontSize * 2;
-    el.scrollTop += direction === "down" ? amount : -amount;
-  }, [fontSize]);
+    const delta = direction === "down" ? amount : -amount;
+    applyOffset(scrollOffsetRef.current + delta);
+  }, [applyOffset, fontSize]);
 
   // Camera — getUserMedia called directly in click handler (user gesture)
   const toggleCamera = async () => {
