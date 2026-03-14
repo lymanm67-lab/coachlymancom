@@ -65,6 +65,7 @@ const Teleprompter = () => {
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const speedRef = useRef(speed);
   const scrollOffsetRef = useRef(0);
+  const maxOffsetRef = useRef(0);
 
   useEffect(() => {
     speedRef.current = speed;
