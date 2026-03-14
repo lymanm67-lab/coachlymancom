@@ -48,7 +48,7 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
   "focused-driven-agency": {
     book: { priceId: "price_1TAglBKM3bFtsNWN5aL2vaS3", cents: 3700 },
     otm: { priceId: "price_1TAglCKM3bFtsNWNCNsX9unC", cents: 6700, originalCents: 29700 },
-    // No downsell product — Book a Call only
+    // No downsell — Book a Call only
     bump: { priceId: "price_1TAglDKM3bFtsNWNiuNC1UIq", cents: 900 },
   },
   "focused-driven-ad-blueprint": {
