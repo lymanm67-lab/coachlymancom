@@ -27,6 +27,7 @@ import {
   Cloud,
   Loader2,
   Eye,
+  Save,
 } from "lucide-react";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
@@ -481,7 +482,7 @@ const Teleprompter = () => {
     return () => document.removeEventListener("fullscreenchange", handler);
   }, []);
 
-  // Load stored scripts
+  // Load stored scripts (file-based + localStorage)
   const loadStoredScripts = async () => {
     setLoadingScripts(true);
     try {
@@ -500,10 +501,46 @@ const Teleprompter = () => {
           /* skip */
         }
       }
+
+      // Load saved scripts from localStorage
+      try {
+        const saved = JSON.parse(localStorage.getItem("teleprompter-scripts") || "[]") as { name: string; content: string }[];
+        loaded.push(...saved);
+      } catch {
+        /* skip */
+      }
+
       setSavedScripts(loaded);
       setShowScriptPicker(true);
     } finally {
       setLoadingScripts(false);
+    }
+  };
+
+  const saveScript = () => {
+    const name = prompt("Script name:");
+    if (!name?.trim()) return;
+
+    try {
+      const existing = JSON.parse(localStorage.getItem("teleprompter-scripts") || "[]") as { name: string; content: string }[];
+      const updated = existing.filter((s) => s.name !== name.trim());
+      updated.push({ name: name.trim(), content: script });
+      localStorage.setItem("teleprompter-scripts", JSON.stringify(updated));
+      toast({ title: "Script saved", description: `"${name.trim()}" saved successfully.` });
+    } catch {
+      toast({ title: "Save failed", description: "Could not save script.", variant: "destructive" });
+    }
+  };
+
+  const deleteScript = (scriptName: string) => {
+    try {
+      const existing = JSON.parse(localStorage.getItem("teleprompter-scripts") || "[]") as { name: string; content: string }[];
+      const updated = existing.filter((s) => s.name !== scriptName);
+      localStorage.setItem("teleprompter-scripts", JSON.stringify(updated));
+      setSavedScripts((prev) => prev.filter((s) => s.name !== scriptName));
+      toast({ title: "Script deleted", description: `"${scriptName}" removed.` });
+    } catch {
+      /* skip */
     }
   };
 
@@ -670,27 +707,48 @@ const Teleprompter = () => {
                       <FileText className="w-3 h-3 mr-1" />
                       Load
                     </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={saveScript}
+                      disabled={!script.trim() || script === DEFAULT_SCRIPT}
+                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                    >
+                      <Save className="w-3 h-3 mr-1" />
+                      Save
+                    </Button>
                   </div>
                 </div>
               )}
 
               {/* Script picker */}
               {showScriptPicker && savedScripts.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 items-center">
                   {savedScripts.map((s) => (
-                    <Button
-                      key={s.name}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setScript(s.content);
-                        setShowScriptPicker(false);
-                        resetScroll();
-                      }}
-                      className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
-                    >
-                      {s.name}
-                    </Button>
+                    <div key={s.name} className="flex items-center gap-0.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setScript(s.content);
+                          setShowScriptPicker(false);
+                          resetScroll();
+                        }}
+                        className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
+                      >
+                        {s.name}
+                      </Button>
+                      {/* Only show delete for user-saved scripts (not file-based) */}
+                      {!s.name.includes("DODD") && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); deleteScript(s.name); }}
+                          className="text-red-400/60 hover:text-red-400 text-xs px-1"
+                          title="Delete script"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
                   ))}
                   <Button
                     variant="ghost"
