@@ -725,7 +725,7 @@ const Teleprompter = () => {
               {showScriptPicker && savedScripts.length > 0 && (
                 <div className="flex flex-wrap gap-2 items-center">
                   {savedScripts.map((s) => (
-                    <div key={s.name} className="flex items-center gap-0.5">
+                    <div key={s.name} className="flex items-center gap-1 bg-white/5 rounded-md pr-1">
                       <Button
                         variant="outline"
                         size="sm"
@@ -735,7 +735,7 @@ const Teleprompter = () => {
                           resetScroll();
                           toast({ title: "Script loaded", description: `"${s.name}" loaded into teleprompter.` });
                         }}
-                        className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
+                        className="border-accent/40 text-accent hover:bg-accent/10 text-xs border-r-0 rounded-r-none"
                       >
                         {s.name}
                       </Button>
@@ -743,10 +743,10 @@ const Teleprompter = () => {
                       {!s.name.includes("DODD") && (
                         <button
                           onClick={(e) => { e.stopPropagation(); deleteScript(s.name); }}
-                          className="text-red-400/60 hover:text-red-400 text-xs px-1"
-                          title="Delete script"
+                          className="text-red-400/60 hover:text-red-400 hover:bg-red-400/10 rounded p-1 transition-colors"
+                          title={`Delete "${s.name}"`}
                         >
-                          ✕
+                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                         </button>
                       )}
                     </div>
