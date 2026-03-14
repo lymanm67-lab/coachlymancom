@@ -261,12 +261,12 @@ const AdminDashboard = () => {
                             { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map", desc: "Visual architecture blueprint" },
                             { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder", desc: "Create tracked campaign links" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2 h-auto py-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2 h-auto py-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2 text-left"><item.icon className="w-4 h-4 shrink-0" /> <span className="truncate">{item.label}</span></span>
                                 <ArrowRight className="w-3 h-3 shrink-0" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
@@ -292,12 +292,12 @@ const AdminDashboard = () => {
                             { to: "/teleprompter", icon: MonitorPlay, label: "Teleprompter" },
                             { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
@@ -321,12 +321,12 @@ const AdminDashboard = () => {
                             { to: "/admin/proposals", icon: FileText, label: "Proposals" },
                             { to: "/clients", icon: Users, label: "Clients" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
@@ -349,12 +349,12 @@ const AdminDashboard = () => {
                             { to: "/network/communities", icon: Users, label: "Communities" },
                             { to: "/network/referrals", icon: Star, label: "Referrals" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
@@ -378,12 +378,12 @@ const AdminDashboard = () => {
                             { to: "/financial-command-center", icon: Receipt, label: "Financial Center" },
                             { to: "/roi-calculator", icon: BarChart3, label: "ROI Calculator" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
@@ -405,12 +405,12 @@ const AdminDashboard = () => {
                             { to: "/ai-workers", icon: Bot, label: "AI Workers" },
                             { to: "/history", icon: Clock, label: "Worker History" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
