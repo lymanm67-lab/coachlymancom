@@ -327,37 +327,26 @@ const FunnelLanding = () => {
       {/* Social Proof */}
       <AsSeenIn />
 
-      {/* What You'll Get */}
-      <section className="py-16 bg-background">
-        <div className="container mx-auto px-4">
-          <motion.div
-            variants={staggerContainer(0.1)}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <motion.h2 variants={textReveal} className="font-heading text-3xl font-bold mb-8">
-              What You'll Discover Inside
-            </motion.h2>
-            <motion.div variants={staggerContainer(0.08)} className="grid sm:grid-cols-2 gap-4 text-left">
-              {[
-                "Proven frameworks for immediate transformation",
-                "Step-by-step action plans you can implement today",
-                "Real-world case studies and success stories",
-                "Access to exclusive bonus resources",
-                "Expert insights from Dr. Lyman Montgomery",
-                "Strategies backed by decades of experience",
-              ].map((item) => (
-                <motion.div key={item} variants={fadeUp} className="flex items-start gap-3 p-3">
-                  <Check className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                  <span className="text-sm font-body">{item}</span>
-                </motion.div>
-              ))}
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
+      {/* Educational Context — Why This Matters */}
+      <FunnelEducationalSection pillar={funnel.pillar} />
+
+      {/* Authority & Trust Building */}
+      <FunnelAuthoritySection variant="full" showTestimonials />
+
+      {/* Value Stack — What You're Getting */}
+      <FunnelValueStack funnel={funnel} />
+
+      {/* Risk Reversal — Remove Hesitation */}
+      <FunnelRiskReversal />
+
+      {/* Assessment CTA — Alternative Entry */}
+      <FunnelAssessmentCTA pillar={funnel.pillar} />
+
+      {/* Strategy Call CTA — High Ticket Path */}
+      <FunnelStrategyCallCTA
+        calendlyUrl={funnel.calendly_url}
+        ctaText={funnel.calendly_cta_text}
+      />
     </>
   );
 };
