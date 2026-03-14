@@ -61,6 +61,37 @@ const AdminFunnels = () => {
   const queryClient = useQueryClient();
   const [editingFunnel, setEditingFunnel] = useState<Partial<Funnel> | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showRecordingPicker, setShowRecordingPicker] = useState(false);
+  const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
+  const [loadingRecordings, setLoadingRecordings] = useState(false);
+
+  const loadCloudRecordings = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    setLoadingRecordings(true);
+    try {
+      const { data: files, error } = await supabase.storage
+        .from("teleprompter-recordings")
+        .list(user.id, { sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw error;
+      if (!files?.length) { setCloudRecordings([]); return; }
+      const recs = await Promise.all(
+        files
+          .filter((f) => f.name.endsWith(".webm") || f.name.endsWith(".mp4"))
+          .map(async (f) => {
+            const { data } = await supabase.storage
+              .from("teleprompter-recordings")
+              .createSignedUrl(`${user.id}/${f.name}`, 60 * 60 * 24 * 7);
+            return { name: f.name, signedUrl: data?.signedUrl || "", created: f.created_at || "" };
+          })
+      );
+      setCloudRecordings(recs.filter((r) => r.signedUrl));
+    } catch {
+      toast({ title: "Failed to load recordings", variant: "destructive" });
+    } finally {
+      setLoadingRecordings(false);
+    }
+  };
 
   if (authLoading || isLoading) {
     return (
