@@ -259,6 +259,16 @@ const ComplianceScorecard = () => {
         funnel_id: null,
       });
 
+      // Track assessment completion for retargeting
+      trackContent({
+        contentType: "assessment",
+        contentId: "compliance-scorecard",
+        contentTitle: "DODD Compliance Risk Scorecard",
+        contentCategory: "compliance",
+        engagementType: "complete",
+        email,
+      });
+
       setStep("results");
     } catch (err: any) {
       toast({ title: "Error submitting", description: err.message, variant: "destructive" });
