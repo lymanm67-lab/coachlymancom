@@ -154,7 +154,7 @@ const Teleprompter = () => {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      if (animFrameRef.current) clearInterval(animFrameRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
