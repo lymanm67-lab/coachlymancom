@@ -205,16 +205,16 @@ const FreeGuide = () => {
             <Button
               size="lg"
               className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
-              onClick={() => window.open("https://calendly.com/coachlyman", "_blank", "noopener,noreferrer")}
+              onClick={() => navigate("/funnel/free-guide")}
             >
-              Book a Free Clarity Call
+              🚀 Accelerate Your Growth — Grab the Playbook
             </Button>
             <Button
               size="lg"
               variant="outline"
-              onClick={() => navigate("/")}
+              onClick={() => window.open("https://calendly.com/coachlyman", "_blank", "noopener,noreferrer")}
             >
-              Explore the Ecosystem
+              Book a Free Clarity Call
             </Button>
           </div>
           <p className="text-accent font-semibold italic text-lg pt-4">"Focus is Freedom."</p>

@@ -188,6 +188,10 @@ const WebinarRegistration = () => {
       if (Date.now() < end) requestAnimationFrame(frame);
     };
     frame();
+    // Redirect to funnel after a brief celebration delay
+    setTimeout(() => {
+      window.location.href = "/funnel/webinar-funnel";
+    }, 3000);
   };
 
   const RegistrationForm = ({ id }: { id?: string }) => (

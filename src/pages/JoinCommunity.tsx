@@ -123,10 +123,13 @@ const JoinCommunity = () => {
         name: name.trim(),
         source: refCode ? `referral_${refCode}` : "community_landing",
       });
-      // Redirect to full signup, pass ref code along
-      const refParam = refCode ? `&ref=${encodeURIComponent(refCode)}` : "";
-      navigate(`/login?signup=true&email=${encodeURIComponent(email.trim())}${refParam}`);
-      toast.success("Great! Let's create your account.");
+      // Store signup details for after funnel
+      sessionStorage.setItem("funnel_email", email.trim());
+      sessionStorage.setItem("funnel_name", name.trim());
+      if (refCode) sessionStorage.setItem("funnel_ref", refCode);
+      // Redirect to funnel flow before account creation
+      toast.success("Great! We have a special offer for you.");
+      navigate("/funnel/join-funnel");
     } catch {
       navigate(`/login?signup=true&email=${encodeURIComponent(email.trim())}`);
     } finally {
