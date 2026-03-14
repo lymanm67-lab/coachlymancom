@@ -105,6 +105,10 @@ const LifecycleCampaigns = lazy(() => import("./pages/LifecycleCampaigns"));
 const ABTestingDashboard = lazy(() => import("./pages/ABTestingDashboard"));
 const SEOLandingPagesAdmin = lazy(() => import("./pages/SEOLandingPagesAdmin"));
 const SEOLandingPage = lazy(() => import("./pages/SEOLandingPage"));
+const UTMBuilder = lazy(() => import("./pages/UTMBuilder"));
+const FunnelAnalytics = lazy(() => import("./pages/FunnelAnalytics"));
+const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
+const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
