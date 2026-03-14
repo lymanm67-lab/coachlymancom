@@ -23,6 +23,9 @@ import {
   Circle,
   Square,
   Download,
+  Upload,
+  Cloud,
+  Loader2,
 } from "lucide-react";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
