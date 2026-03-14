@@ -1,4 +1,5 @@
-import { useState, lazy, Suspense } from "react";
+import { useState, lazy, Suspense, useEffect } from "react";
+import { trackContent } from "@/lib/contentTracker";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
@@ -34,6 +35,19 @@ const BlogPost = () => {
     },
     enabled: !!slug,
   });
+
+  // Track blog post view
+  useEffect(() => {
+    if (post) {
+      trackContent({
+        contentType: "blog",
+        contentId: post.id,
+        contentTitle: post.title,
+        contentCategory: post.category,
+        engagementType: "view",
+      });
+    }
+  }, [post?.id]);
 
   // Fetch related posts by same category
   const { data: relatedPosts = [] } = useQuery({

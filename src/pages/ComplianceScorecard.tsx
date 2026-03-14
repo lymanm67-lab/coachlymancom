@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { trackContent } from "@/lib/contentTracker";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft, Shield, AlertTriangle, CheckCircle, XCircle, ClipboardCheck } from "lucide-react";
@@ -256,6 +257,16 @@ const ComplianceScorecard = () => {
         name,
         step: "scorecard",
         funnel_id: null,
+      });
+
+      // Track assessment completion for retargeting
+      trackContent({
+        contentType: "assessment",
+        contentId: "compliance-scorecard",
+        contentTitle: "DODD Compliance Risk Scorecard",
+        contentCategory: "compliance",
+        engagementType: "complete",
+        email,
       });
 
       setStep("results");
