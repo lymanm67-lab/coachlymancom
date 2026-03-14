@@ -2,30 +2,34 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 import { AlertTriangle, Lightbulb, Target, TrendingUp } from "lucide-react";
 
-const PILLAR_CONTENT: Record<string, { problem: string; mistake: string; framework: string; outcome: string }> = {
+const PILLAR_CONTENT: Record<string, { problem: string; mistake: string; framework: string; outcome: string; videoUrl?: string }> = {
   compliance: {
     problem: "Provider agencies face escalating compliance demands, with citations costing thousands and threatening operational licenses.",
     mistake: "Most agencies react to audits instead of building proactive compliance systems — creating a cycle of crisis management.",
     framework: "The FocusOS Five Systems Framework (Structure, Systems, Strategies, Simplicity, Sustainability) transforms reactive agencies into audit-ready organizations.",
     outcome: "Agencies using this framework achieve zero-citation audits and reduce compliance-related costs by up to 60%.",
+    videoUrl: undefined, // Set per-funnel if available
   },
   coaching: {
     problem: "Leaders and entrepreneurs hit growth ceilings when they lack operational systems and strategic frameworks.",
     mistake: "Working harder without working smarter leads to burnout, stagnation, and missed opportunities for scale.",
     framework: "The Focused Driven methodology combines Six Sigma operational excellence with transformative leadership coaching.",
     outcome: "Clients consistently achieve 2-3x revenue growth while reducing operational complexity and leadership stress.",
+    videoUrl: undefined,
   },
   faith: {
     problem: "Faith-based leaders struggle to integrate authentic spiritual values with practical organizational leadership.",
     mistake: "Separating faith from leadership creates internal conflict and limits the transformative impact leaders can have.",
     framework: "The 'From I CAN'T to I WILL' framework bridges faith principles with actionable leadership strategies.",
     outcome: "Leaders discover renewed purpose and build organizations that reflect their deepest values while achieving excellence.",
+    videoUrl: undefined,
   },
   general: {
     problem: "Without clear systems and frameworks, professionals hit invisible ceilings that limit their growth and impact.",
     mistake: "Most people invest in random tactics rather than building foundational systems for sustainable success.",
     framework: "Dr. Montgomery's integrated approach combines operational excellence, leadership development, and purpose-driven strategy.",
     outcome: "Participants build sustainable systems that create lasting transformation in their careers, organizations, and communities.",
+    videoUrl: undefined,
   },
 };
 
