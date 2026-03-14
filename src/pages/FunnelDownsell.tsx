@@ -87,6 +87,16 @@ const FunnelDownsell = () => {
               <motion.div variants={fadeUp} className="mb-8">
                 <Card className="border-secondary/30 shadow-xl">
                   <CardContent className="p-6 md:p-8">
+                    {(funnel as any).downsell_video_url && (
+                      <div className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
+                        <video
+                          src={(funnel as any).downsell_video_url}
+                          controls
+                          className="w-full h-full object-cover"
+                          preload="metadata"
+                        />
+                      </div>
+                    )}
                     {funnel.downsell_image_url && (
                       <img
                         src={funnel.downsell_image_url}
