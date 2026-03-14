@@ -18,6 +18,9 @@ import {
   FileText,
   Settings,
   Clipboard,
+  Circle,
+  Square,
+  Download,
 } from "lucide-react";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
@@ -43,6 +46,9 @@ const Teleprompter = () => {
   const [showScriptPicker, setShowScriptPicker] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
+  const [recordingTime, setRecordingTime] = useState(0);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -51,6 +57,9 @@ const Teleprompter = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const animFrameRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const speedRef = useRef(speed);
   const scrollOffsetRef = useRef(0);
 
@@ -168,10 +177,84 @@ const Teleprompter = () => {
     }
   };
 
+  // Recording
+  const startRecording = async () => {
+    if (!streamRef.current) {
+      setCameraError("Turn on the camera first before recording.");
+      return;
+    }
+
+    try {
+      // Get audio stream too for recording
+      let combinedStream = streamRef.current;
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const tracks = [...streamRef.current.getVideoTracks(), ...audioStream.getAudioTracks()];
+        combinedStream = new MediaStream(tracks);
+      } catch {
+        // No audio — record video only
+      }
+
+      recordedChunksRef.current = [];
+      setRecordedUrl(null);
+      setRecordingTime(0);
+
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : MediaRecorder.isTypeSupported("video/webm")
+        ? "video/webm"
+        : "video/mp4";
+
+      const recorder = new MediaRecorder(combinedStream, { mimeType });
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        setRecordedUrl(url);
+        setIsRecording(false);
+        if (recordingTimerRef.current) {
+          clearInterval(recordingTimerRef.current);
+          recordingTimerRef.current = null;
+        }
+      };
+
+      recorder.start(1000);
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingTime((t) => t + 1);
+      }, 1000);
+    } catch {
+      setCameraError("Recording is not supported in this browser.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+  };
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, "0");
+    const s = (seconds % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (animFrameRef.current) clearInterval(animFrameRef.current);
+      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
@@ -313,6 +396,12 @@ const Teleprompter = () => {
               className="w-full h-full object-cover"
               style={{ transform: mirrorCamera ? "scaleX(-1)" : "none" }}
             />
+            {isRecording && (
+              <div className="absolute top-1 left-1 flex items-center gap-1 bg-red-600/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                <Circle className="w-2 h-2 fill-current animate-pulse" />
+                REC {formatTime(recordingTime)}
+              </div>
+            )}
           </div>
         )}
 
@@ -523,6 +612,47 @@ const Teleprompter = () => {
                       <span className="w-6 text-center">{cameraOpacity}%</span>
                     </div>
                   </>
+                )}
+
+                <div className="h-6 w-px bg-white/20" />
+
+                {/* Record button */}
+                {cameraOn && (
+                  <Button
+                    onClick={isRecording ? stopRecording : startRecording}
+                    size="sm"
+                    className={`min-w-[110px] text-xs ${
+                      isRecording
+                        ? "bg-red-600 hover:bg-red-700 text-white animate-pulse"
+                        : "bg-red-500/80 hover:bg-red-500 text-white"
+                    }`}
+                  >
+                    {isRecording ? (
+                      <>
+                        <Square className="w-3 h-3 mr-1 fill-current" />
+                        Stop {formatTime(recordingTime)}
+                      </>
+                    ) : (
+                      <>
+                        <Circle className="w-3 h-3 mr-1 fill-current" />
+                        Record
+                      </>
+                    )}
+                  </Button>
+                )}
+
+                {/* Download recorded video */}
+                {recordedUrl && !isRecording && (
+                  <a href={recordedUrl} download={`recording-${Date.now()}.webm`}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                    >
+                      <Download className="w-3 h-3 mr-1" />
+                      Save Video
+                    </Button>
+                  </a>
                 )}
 
                 <div className="h-6 w-px bg-white/20" />
