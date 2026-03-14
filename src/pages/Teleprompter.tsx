@@ -48,7 +48,7 @@ const Teleprompter = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const animFrameRef = useRef<number>();
+  const animFrameRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const speedRef = useRef(speed);
 
@@ -58,8 +58,8 @@ const Teleprompter = () => {
 
   const stopScrolling = useCallback(() => {
     if (animFrameRef.current) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = undefined;
+      clearInterval(animFrameRef.current);
+      animFrameRef.current = null;
     }
     setIsPlaying(false);
   }, []);
@@ -71,39 +71,39 @@ const Teleprompter = () => {
     const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
     if (maxScroll <= 0) return;
 
-    // If already at/near end, restart from top so Play always does something visible
     if (scrollEl.scrollTop >= maxScroll - 2) {
       scrollEl.scrollTop = 0;
     }
 
+    if (animFrameRef.current) clearInterval(animFrameRef.current);
+
     setIsPlaying(true);
 
-    let lastTs = performance.now();
-    const tick = (ts: number) => {
+    // Use setInterval (16ms ≈ 60fps) — more reliable than rAF in iframes
+    animFrameRef.current = setInterval(() => {
       const el = scrollRef.current;
       if (!el) {
         stopScrolling();
         return;
       }
 
-      const dt = (ts - lastTs) / 1000;
-      lastTs = ts;
-
-      const pixelsPerSecond = Math.max(24, speedRef.current * 40);
-      el.scrollTop += pixelsPerSecond * dt;
+      const pixelsPerTick = Math.max(0.5, speedRef.current * 0.7);
+      el.scrollTop += pixelsPerTick;
 
       const max = el.scrollHeight - el.clientHeight;
       if (el.scrollTop >= max) {
         stopScrolling();
-        return;
       }
-
-      animFrameRef.current = requestAnimationFrame(tick);
-    };
-
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    animFrameRef.current = requestAnimationFrame(tick);
+    }, 16);
   }, [stopScrolling]);
+
+  // Manual scroll nudge
+  const nudgeScroll = useCallback((direction: "up" | "down") => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const amount = fontSize * 2;
+    el.scrollTop += direction === "down" ? amount : -amount;
+  }, [fontSize]);
 
   // Camera — getUserMedia called directly in click handler (user gesture)
   const toggleCamera = async () => {
@@ -154,7 +154,7 @@ const Teleprompter = () => {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      if (animFrameRef.current) clearInterval(animFrameRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
@@ -411,6 +411,28 @@ const Teleprompter = () => {
                   {isPlaying ? <Pause className="w-4 h-4 mr-1" /> : <Play className="w-4 h-4 mr-1" />}
                   {isPlaying ? "Pause" : "Play"}
                 </Button>
+
+                {/* Manual scroll buttons */}
+                <div className="flex flex-col gap-0.5">
+                  <Button
+                    onClick={() => nudgeScroll("up")}
+                    variant="outline"
+                    size="sm"
+                    className="border-white/20 text-white hover:bg-white/10 h-6 w-8 p-0"
+                    title="Scroll up"
+                  >
+                    <ChevronUp className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    onClick={() => nudgeScroll("down")}
+                    variant="outline"
+                    size="sm"
+                    className="border-white/20 text-white hover:bg-white/10 h-6 w-8 p-0"
+                    title="Scroll down"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </Button>
+                </div>
 
                 <Button onClick={resetScroll} variant="outline" size="sm" className="border-white/20 text-white hover:bg-white/10">
                   <RotateCcw className="w-4 h-4" />
