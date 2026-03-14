@@ -191,7 +191,7 @@ const MarketingMap = () => {
         </div>
 
         {/* Stages */}
-        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-10">
+        <motion.div variants={staggerContainer()} initial="hidden" animate="visible" className="space-y-10">
           {STAGES.map((stage, stageIdx) => {
             if (activeStage !== null && activeStage !== stageIdx) return null;
             return (
