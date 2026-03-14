@@ -36,6 +36,19 @@ const BlogPost = () => {
     enabled: !!slug,
   });
 
+  // Track blog post view
+  useEffect(() => {
+    if (post) {
+      trackContent({
+        contentType: "blog",
+        contentId: post.id,
+        contentTitle: post.title,
+        contentCategory: post.category,
+        engagementType: "view",
+      });
+    }
+  }, [post?.id]);
+
   // Fetch related posts by same category
   const { data: relatedPosts = [] } = useQuery({
     queryKey: ["related-posts", post?.category, post?.id],
