@@ -64,17 +64,32 @@ const FunnelLanding = () => {
     setSubmitting(true);
 
     try {
-      // Save lead
+      // Capture UTM and segment data
+      const urlParams = new URLSearchParams(window.location.search);
+      const audienceSegment = sessionStorage.getItem("audience_segment") || null;
+
+      // Save lead with segmentation
       await supabase.from("funnel_leads" as any).insert({
         funnel_id: funnel.id,
         email,
         name: name || null,
         step: "landing",
+        audience_segment: audienceSegment,
+        source_page: window.location.pathname,
+        utm_source: urlParams.get("utm_source") || null,
+        utm_medium: urlParams.get("utm_medium") || null,
+        utm_campaign: urlParams.get("utm_campaign") || null,
+        tags: [funnel.pillar, audienceSegment].filter(Boolean),
       });
 
-      // Also add to broadcast contacts
+      // Also add to broadcast contacts with enriched tags
       await supabase.from("broadcast_contacts" as any).upsert(
-        { email, name: name || null, source: `funnel_${funnel.slug}`, tags: ["funnel-lead", funnel.pillar] },
+        {
+          email,
+          name: name || null,
+          source: `funnel_${funnel.slug}`,
+          tags: ["funnel-lead", funnel.pillar, audienceSegment].filter(Boolean),
+        },
         { onConflict: "email" }
       );
 
