@@ -50,7 +50,7 @@ const Teleprompter = () => {
   const [showSettings, setShowSettings] = useState(true);
   const [cameraOpacity, setCameraOpacity] = useState(60);
   const [loadingScripts, setLoadingScripts] = useState(false);
-  const [savedScripts, setSavedScripts] = useState<{ name: string; content: string }[]>([]);
+  const [savedScripts, setSavedScripts] = useState<{ name: string; content: string; isUserSaved: boolean }[]>([]);
   const [showScriptPicker, setShowScriptPicker] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
