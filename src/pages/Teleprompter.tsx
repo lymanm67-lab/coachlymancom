@@ -50,29 +50,60 @@ const Teleprompter = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const animFrameRef = useRef<number>();
   const streamRef = useRef<MediaStream | null>(null);
+  const speedRef = useRef(speed);
 
-  // Scroll animation
   useEffect(() => {
-    if (!isPlaying || !scrollRef.current) return;
+    speedRef.current = speed;
+  }, [speed]);
 
-    const pixelsPerFrame = speed * 0.5;
-    const animate = () => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop += pixelsPerFrame;
-        const maxScroll = scrollRef.current.scrollHeight - scrollRef.current.clientHeight;
-        if (scrollRef.current.scrollTop >= maxScroll) {
-          setIsPlaying(false);
-          return;
-        }
+  const stopScrolling = useCallback(() => {
+    if (animFrameRef.current) {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = undefined;
+    }
+    setIsPlaying(false);
+  }, []);
+
+  const startScrolling = useCallback(() => {
+    const scrollEl = scrollRef.current;
+    if (!scrollEl) return;
+
+    const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+    if (maxScroll <= 0) return;
+
+    // If already at/near end, restart from top so Play always does something visible
+    if (scrollEl.scrollTop >= maxScroll - 2) {
+      scrollEl.scrollTop = 0;
+    }
+
+    setIsPlaying(true);
+
+    let lastTs = performance.now();
+    const tick = (ts: number) => {
+      const el = scrollRef.current;
+      if (!el) {
+        stopScrolling();
+        return;
       }
-      animFrameRef.current = requestAnimationFrame(animate);
-    };
-    animFrameRef.current = requestAnimationFrame(animate);
 
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+
+      const pixelsPerSecond = Math.max(24, speedRef.current * 40);
+      el.scrollTop += pixelsPerSecond * dt;
+
+      const max = el.scrollHeight - el.clientHeight;
+      if (el.scrollTop >= max) {
+        stopScrolling();
+        return;
+      }
+
+      animFrameRef.current = requestAnimationFrame(tick);
     };
-  }, [isPlaying, speed]);
+
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    animFrameRef.current = requestAnimationFrame(tick);
+  }, [stopScrolling]);
 
   // Camera
   const toggleCamera = useCallback(async () => {
