@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Calendar, Check, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,9 +14,13 @@ import { toast } from "@/hooks/use-toast";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 
+const SITE_URL = "https://coachlyman.com";
+
 const FunnelDownsell = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const testSuffix = searchParams.get("test") === "1" ? "?test=1" : "";
   const { data: funnel, isLoading } = useFunnel(slug);
   const [submitting, setSubmitting] = useState(false);
 
@@ -34,6 +38,12 @@ const FunnelDownsell = () => {
     navigate("/");
     return null;
   }
+
+  const canonicalUrl = `${SITE_URL}/funnel/${slug}/vip`;
+  const pageTitle = funnel.downsell_product_name
+    ? `${funnel.downsell_product_name} — Special Offer | Dr. Lyman Montgomery`
+    : "Before You Go... | Dr. Lyman Montgomery";
+  const pageDesc = funnel.downsell_description || funnel.high_ticket_pitch || "A special offer before you go — take the next step in your leadership journey.";
 
   const hasDownsellProduct = funnel.downsell_enabled && funnel.downsell_product_name && funnel.downsell_price_id;
 
@@ -61,7 +71,14 @@ const FunnelDownsell = () => {
     <>
       <FunnelTestMode slug={slug || ""} currentStep="vip" />
       <Helmet>
-        <title>Before You Go... | Dr. Lyman Montgomery</title>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDesc} />
+        <meta property="og:url" content={canonicalUrl} />
+        {funnel.downsell_image_url && <meta property="og:image" content={funnel.downsell_image_url} />}
       </Helmet>
 
       <section className="min-h-screen py-16" style={{ background: "var(--gradient-dark)" }}>
@@ -187,7 +204,7 @@ const FunnelDownsell = () => {
             {/* Skip link */}
             <motion.div variants={fadeUp} className="text-center mt-6">
               <button
-                onClick={() => navigate(`/funnel/${slug}/thank-you`)}
+                onClick={() => navigate(`/funnel/${slug}/thank-you${testSuffix}`)}
                 className="text-sm text-white/50 hover:text-white/80 font-body transition-colors"
               >
                 No thanks, take me to my purchase →

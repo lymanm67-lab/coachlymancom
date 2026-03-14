@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Check, ShieldCheck, Star, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,9 +18,13 @@ import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 import AsSeenIn from "@/components/AsSeenIn";
 
+const SITE_URL = "https://coachlyman.com";
+
 const FunnelLanding = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const testSuffix = searchParams.get("test") === "1" ? "?test=1" : "";
   const { data: funnel, isLoading } = useFunnel(slug);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,6 +46,8 @@ const FunnelLanding = () => {
       </div>
     );
   }
+
+  const canonicalUrl = `${SITE_URL}/funnel/${funnel.slug}`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,10 +74,7 @@ const FunnelLanding = () => {
 
       // Create checkout
       const priceId = funnel.main_price_id;
-      const lineItems: any[] = [{ priceId, description: funnel.main_product_name }];
 
-      // If bump is selected, we'll handle it as a separate checkout or combined
-      // For simplicity, use the main product checkout first
       const origin = window.location.origin;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
@@ -84,15 +87,14 @@ const FunnelLanding = () => {
             : funnel.main_product_name,
           customer_email: email,
           mode: "payment",
-          success_url: `${origin}/funnel/${funnel.slug}/offer`,
-          cancel_url: `${origin}/funnel/${funnel.slug}`,
+          success_url: `${origin}/funnel/${funnel.slug}/offer${testSuffix}`,
+          cancel_url: `${origin}/funnel/${funnel.slug}${testSuffix}`,
           ...((!includeBump || !funnel.bump_price_id) && { priceId }),
         },
       });
 
       if (error) throw error;
       if (data?.url) {
-        // Store funnel context for the OTM page
         sessionStorage.setItem("funnel_slug", funnel.slug);
         sessionStorage.setItem("funnel_email", email);
         sessionStorage.setItem("funnel_name", name);
@@ -105,12 +107,37 @@ const FunnelLanding = () => {
     }
   };
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: funnel.main_product_name,
+    description: funnel.description,
+    brand: { "@type": "Organization", name: "Dr. Lyman Montgomery III" },
+    offers: {
+      "@type": "Offer",
+      price: (funnel.main_price_cents / 100).toFixed(2),
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: canonicalUrl,
+    },
+  };
+
   return (
     <>
       <FunnelTestMode slug={funnel.slug} currentStep="landing" />
       <Helmet>
         <title>{funnel.main_product_name} | Dr. Lyman Montgomery</title>
         <meta name="description" content={funnel.description} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:title" content={`${funnel.main_product_name} | Dr. Lyman Montgomery`} />
+        <meta property="og:description" content={funnel.description} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:type" content="product" />
+        {funnel.hero_image_url && <meta property="og:image" content={funnel.hero_image_url} />}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={funnel.main_product_name} />
+        <meta name="twitter:description" content={funnel.description} />
+        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
       {funnel.exit_intent_enabled && funnel.exit_intent_headline && (

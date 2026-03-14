@@ -106,17 +106,23 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Fetch blog posts and podcast episodes in parallel
-    const [postsResult, podcastEpisodes] = await Promise.all([
+    // Fetch blog posts, funnels, and podcast episodes in parallel
+    const [postsResult, funnelsResult, podcastEpisodes] = await Promise.all([
       supabase
         .from("blog_posts")
         .select("slug, updated_at, published_at")
         .eq("status", "published")
         .order("published_at", { ascending: false }),
+      supabase
+        .from("funnels")
+        .select("slug, updated_at")
+        .eq("is_active", true)
+        .order("created_at", { ascending: true }),
       fetchPodcastEpisodes(),
     ]);
 
     const posts = postsResult.data;
+    const funnels = funnelsResult.data;
     const today = new Date().toISOString().split("T")[0];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -142,6 +148,20 @@ serve(async (req) => {
     <loc>${SITE_URL}/blog/${post.slug}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+`;
+      }
+    }
+
+    // Active funnels (landing pages only — OTM/downsell/thank-you are noindex)
+    if (funnels) {
+      for (const funnel of funnels) {
+        const lastmod = (funnel.updated_at || today).split("T")[0];
+        xml += `  <url>
+    <loc>${SITE_URL}/funnel/${funnel.slug}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
 `;
