@@ -218,7 +218,6 @@ const AdminDashboard = () => {
                 { value: "optimize", label: "Optimize", emoji: "⚡", step: 6 },
               ];
 
-              const [activeTab, setActiveTab] = useState("start");
               const currentIndex = TABS.findIndex(t => t.value === activeTab);
               const goNext = () => { if (currentIndex < TABS.length - 1) setActiveTab(TABS[currentIndex + 1].value); };
               const goPrev = () => { if (currentIndex > 0) setActiveTab(TABS[currentIndex - 1].value); };
