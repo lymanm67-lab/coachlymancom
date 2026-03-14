@@ -158,13 +158,17 @@ const DODDEbook = () => {
                 </motion.div>
 
                 <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
-                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold" onClick={() => setActiveChapter(0)}>
+                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold" onClick={() => window.location.href = "/funnel/focused-driven-agency"}>
                     <BookOpen className="w-4 h-4 mr-2" />
-                    Read Ebook
+                    Get the Full Book + Bonuses
                   </Button>
-                  <Button size="lg" variant="outline" className="font-semibold" onClick={() => playChapter(0)}>
+                  <Button size="lg" variant="outline" className="font-semibold" onClick={() => setActiveChapter(0)}>
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    Preview Ebook
+                  </Button>
+                  <Button size="lg" variant="ghost" className="font-semibold" onClick={() => playChapter(0)}>
                     <Headphones className="w-4 h-4 mr-2" />
-                    Listen to Audiobook
+                    Listen Free
                   </Button>
                 </motion.div>
               </div>
