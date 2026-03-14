@@ -48,20 +48,20 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
   "focused-driven-agency": {
     book: { priceId: "price_1TAglBKM3bFtsNWN5aL2vaS3", cents: 3700 },
     otm: { priceId: "price_1TAglCKM3bFtsNWNCNsX9unC", cents: 6700, originalCents: 29700 },
-    // No downsell product — Book a Call only
+    // No downsell — Book a Call only
     bump: { priceId: "price_1TAglDKM3bFtsNWNiuNC1UIq", cents: 900 },
   },
   "focused-driven-ad-blueprint": {
     book: { priceId: "price_1TAtLPKM3bFtsNWNQjO8nprQ", cents: 3700 },
     otm: { priceId: "price_1TAtLRKM3bFtsNWNTLEwKygF", cents: 9700, originalCents: 29700 },
-    downsell: { priceId: "price_1TAtLTKM3bFtsNWNHeyCjsb9", cents: 1700 },
+    // No downsell — Book a Call only
     bump: { priceId: "price_1TAtLVKM3bFtsNWNBRaec8sk", cents: 900 },
   },
   // From Bad Credit to Booming Business™
   "focusos-capital-credit-funding": {
     book: { priceId: "price_1TAtLXKM3bFtsNWNaBEo2M9d", cents: 4700 },
     otm: { priceId: "price_1TAtLZKM3bFtsNWNW8PdcyJ7", cents: 14700, originalCents: 49700 },
-    downsell: { priceId: "price_1TAtLbKM3bFtsNWNu6M4wOpU", cents: 1700 },
+    // No downsell — Book a Call only
     bump: { priceId: "price_1TAtLcKM3bFtsNWNwPf5vLRY", cents: 900 },
   },
   // FOCUS Six Sigma™
