@@ -199,7 +199,7 @@ const MarketingAnalytics = () => {
             <Loader2 className="w-8 h-8 animate-spin text-accent" />
           </div>
         ) : stats ? (
-          <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-6">
+          <motion.div variants={staggerContainer()} initial="hidden" animate="visible" className="space-y-6">
             {/* Stat cards */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
               {statCards.map((card) => (

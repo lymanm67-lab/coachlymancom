@@ -217,6 +217,8 @@ const AppShell = () => {
   const location = useLocation();
   const isFullscreenRoute = FULLSCREEN_ROUTES.includes(location.pathname);
 
+  const TrackingPixels = lazy(() => import("./components/TrackingPixels"));
+
   return (
     <Suspense fallback={null}>
       <AppLayout>
@@ -229,6 +231,7 @@ const AppShell = () => {
           <TawkToChat />
           <AIChatbot />
           <MobileBottomNav />
+          <TrackingPixels />
         </>
       )}
     </Suspense>

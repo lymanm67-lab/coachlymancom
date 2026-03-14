@@ -195,7 +195,7 @@ const MarketingMap = () => {
           {STAGES.map((stage, stageIdx) => {
             if (activeStage !== null && activeStage !== stageIdx) return null;
             return (
-              <motion.div key={stage.title} variants={fadeUp}>
+              <motion.div key={stage.title} variants={fadeUp} className="space-y-4">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-accent/10 text-accent">
                     {stageIdx + 1}
