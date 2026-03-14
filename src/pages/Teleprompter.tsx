@@ -49,6 +49,8 @@ const Teleprompter = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordingTime, setRecordingTime] = useState(0);
+  const [recordingCountdown, setRecordingCountdown] = useState<number | null>(null);
+  const [scrollOffset, setScrollOffset] = useState(0);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -60,6 +62,7 @@ const Teleprompter = () => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const speedRef = useRef(speed);
   const scrollOffsetRef = useRef(0);
 
@@ -75,13 +78,10 @@ const Teleprompter = () => {
   }, []);
 
   const applyOffset = useCallback((nextOffset: number) => {
-    const content = contentRef.current;
-    if (!content) return 0;
-
     const maxOffset = getMaxOffset();
     const clamped = Math.min(maxOffset, Math.max(0, nextOffset));
     scrollOffsetRef.current = clamped;
-    content.style.transform = `translateY(-${clamped}px)`;
+    setScrollOffset(clamped);
     return clamped;
   }, [getMaxOffset]);
 
@@ -105,9 +105,14 @@ const Teleprompter = () => {
       if (animFrameRef.current) clearInterval(animFrameRef.current);
 
       setIsPlaying(true);
+      let lastTick = performance.now();
 
       animFrameRef.current = setInterval(() => {
-        const step = Math.max(0.6, speedRef.current * 0.8);
+        const now = performance.now();
+        const deltaMultiplier = Math.max(0.5, (now - lastTick) / 16.6667);
+        lastTick = now;
+
+        const step = Math.max(0.6, speedRef.current * 0.8) * deltaMultiplier;
         const next = applyOffset(scrollOffsetRef.current + step);
         if (next >= getMaxOffset() - 1) {
           stopScrolling();
@@ -115,7 +120,6 @@ const Teleprompter = () => {
       }, 16);
     };
 
-    // Ensure dimensions are ready before starting
     if (getMaxOffset() <= 0) {
       requestAnimationFrame(begin);
       return;
@@ -126,7 +130,7 @@ const Teleprompter = () => {
 
   // Manual scroll nudge
   const nudgeScroll = useCallback((direction: "up" | "down") => {
-    const amount = fontSize * 2;
+    const amount = Math.max(40, fontSize * 1.75);
     const delta = direction === "down" ? amount : -amount;
     applyOffset(scrollOffsetRef.current + delta);
   }, [applyOffset, fontSize]);
