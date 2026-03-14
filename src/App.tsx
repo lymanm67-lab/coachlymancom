@@ -198,6 +198,8 @@ const AnimatedRoutes = () => {
           <Route path="/sacred-greeks-assessment" element={<PageTransition><SacredGreeksAssessment /></PageTransition>} />
           <Route path="/admin/marketing-map" element={<PageTransition><MarketingMap /></PageTransition>} />
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
+          <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
+          <Route path="/admin/lifecycle-campaigns" element={<PageTransition><LifecycleCampaigns /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
