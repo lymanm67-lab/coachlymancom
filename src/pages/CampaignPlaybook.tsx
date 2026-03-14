@@ -16,6 +16,16 @@ import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ReactMarkdown from "react-markdown";
 
+interface StepField {
+  key: string;
+  label: string;
+  type: "text" | "number" | "select" | "textarea";
+  placeholder?: string;
+  options?: string[];
+  prefix?: string;
+  suffix?: string;
+}
+
 interface ChecklistItem {
   id: string;
   label: string;
@@ -23,6 +33,7 @@ interface ChecklistItem {
   adminLink?: string;
   linkLabel?: string;
   icon: any;
+  fields?: StepField[];
 }
 
 interface Phase {
@@ -52,12 +63,40 @@ const PHASES: Phase[] = [
     name: "PRE-LAUNCH SETUP",
     color: "hsl(var(--primary))",
     items: [
-      { id: "define-goal", label: "Define campaign goal & KPIs", description: "Set target: leads, conversions, revenue. Define what success looks like.", icon: Target },
-      { id: "utm-links", label: "Create UTM-tagged links", description: "Generate tracked URLs for each traffic channel (social, email, paid).", icon: Link2, adminLink: "/admin/utm-builder", linkLabel: "UTM Builder" },
-      { id: "landing-page", label: "Verify landing page / funnel is live", description: "Test the full funnel path: landing → checkout → upsell → thank you.", icon: Globe, adminLink: "/admin/funnels", linkLabel: "Manage Funnels" },
+      {
+        id: "define-goal", label: "Define campaign goal & KPIs", description: "Set target: leads, conversions, revenue. Define what success looks like.", icon: Target,
+        fields: [
+          { key: "primary_goal", label: "Primary Goal", type: "select", options: ["Generate Leads", "Drive Conversions/Sales", "Increase Revenue", "Build Awareness", "Grow Email List", "Book Strategy Calls"] },
+          { key: "target_leads", label: "Target Leads", type: "number", placeholder: "e.g. 100" },
+          { key: "target_conversions", label: "Target Conversions", type: "number", placeholder: "e.g. 10" },
+          { key: "target_revenue", label: "Target Revenue", type: "number", placeholder: "e.g. 5000", prefix: "$" },
+          { key: "conversion_rate", label: "Expected Conversion Rate", type: "number", placeholder: "e.g. 5", suffix: "%" },
+          { key: "success_criteria", label: "What does success look like?", type: "textarea", placeholder: "Describe your definition of a successful campaign..." },
+        ],
+      },
+      {
+        id: "utm-links", label: "Create UTM-tagged links", description: "Generate tracked URLs for each traffic channel (social, email, paid).", icon: Link2, adminLink: "/admin/utm-builder", linkLabel: "UTM Builder",
+        fields: [
+          { key: "traffic_channels", label: "Traffic Channels", type: "textarea", placeholder: "List channels: Facebook, Email, Google Ads, LinkedIn..." },
+          { key: "primary_url", label: "Primary Landing URL", type: "text", placeholder: "https://..." },
+        ],
+      },
+      {
+        id: "landing-page", label: "Verify landing page / funnel is live", description: "Test the full funnel path: landing → checkout → upsell → thank you.", icon: Globe, adminLink: "/admin/funnels", linkLabel: "Manage Funnels",
+        fields: [
+          { key: "funnel_url", label: "Funnel URL", type: "text", placeholder: "https://..." },
+          { key: "funnel_notes", label: "Testing Notes", type: "textarea", placeholder: "Note any issues found during testing..." },
+        ],
+      },
       { id: "seo-page", label: "Check SEO landing page (if applicable)", description: "Ensure meta tags, JSON-LD, and Open Graph are configured.", icon: Globe, adminLink: "/admin/seo-landing-pages", linkLabel: "SEO Pages" },
       { id: "social-proof", label: "Configure social proof widgets", description: "Set up testimonials, purchase notifications, and trust badges on funnel pages.", icon: Users, adminLink: "/admin/social-proof", linkLabel: "Social Proof" },
-      { id: "email-template", label: "Select & customize email templates", description: "Choose templates for welcome, nurture, and follow-up emails.", icon: Mail, adminLink: "/admin/email-templates", linkLabel: "Email Templates" },
+      {
+        id: "email-template", label: "Select & customize email templates", description: "Choose templates for welcome, nurture, and follow-up emails.", icon: Mail, adminLink: "/admin/email-templates", linkLabel: "Email Templates",
+        fields: [
+          { key: "email_sequence_count", label: "Number of Emails in Sequence", type: "number", placeholder: "e.g. 5" },
+          { key: "email_notes", label: "Email Strategy Notes", type: "textarea", placeholder: "Key messages, offers, timing..." },
+        ],
+      },
     ],
   },
   {
@@ -65,9 +104,28 @@ const PHASES: Phase[] = [
     name: "ACTIVATION & BROADCAST",
     color: "hsl(var(--accent))",
     items: [
-      { id: "lifecycle-sequence", label: "Activate lifecycle email sequence", description: "Enable the trigger-based nurture sequence for this campaign's conversion event.", icon: Mail, adminLink: "/admin/lifecycle-campaigns", linkLabel: "Lifecycle Campaigns" },
-      { id: "broadcast-email", label: "Send broadcast to existing contacts", description: "Create and send the announcement broadcast to your contact list.", icon: Megaphone, adminLink: "/admin/broadcasts", linkLabel: "Broadcast Center" },
-      { id: "ab-test", label: "Launch A/B test on key element", description: "Start a split test on the headline, CTA, or hero image.", icon: FlaskConical, adminLink: "/admin/ab-testing", linkLabel: "A/B Testing" },
+      {
+        id: "lifecycle-sequence", label: "Activate lifecycle email sequence", description: "Enable the trigger-based nurture sequence for this campaign's conversion event.", icon: Mail, adminLink: "/admin/lifecycle-campaigns", linkLabel: "Lifecycle Campaigns",
+        fields: [
+          { key: "trigger_event", label: "Trigger Event", type: "select", options: ["Scorecard Completed", "Webinar Registration", "Lead Magnet Download", "Purchase", "Custom"] },
+          { key: "sequence_length", label: "Sequence Length (emails)", type: "number", placeholder: "e.g. 5" },
+        ],
+      },
+      {
+        id: "broadcast-email", label: "Send broadcast to existing contacts", description: "Create and send the announcement broadcast to your contact list.", icon: Megaphone, adminLink: "/admin/broadcasts", linkLabel: "Broadcast Center",
+        fields: [
+          { key: "broadcast_subject", label: "Email Subject Line", type: "text", placeholder: "Enter subject line..." },
+          { key: "broadcast_segment", label: "Target Segment", type: "select", options: ["All Contacts", "Active Subscribers", "Past Customers", "Scorecard Completers", "Webinar Registrants"] },
+        ],
+      },
+      {
+        id: "ab-test", label: "Launch A/B test on key element", description: "Start a split test on the headline, CTA, or hero image.", icon: FlaskConical, adminLink: "/admin/ab-testing", linkLabel: "A/B Testing",
+        fields: [
+          { key: "test_element", label: "Element to Test", type: "select", options: ["Headline", "CTA Button", "Hero Image", "Email Subject", "Price Point"] },
+          { key: "variant_a", label: "Variant A", type: "text", placeholder: "Control version..." },
+          { key: "variant_b", label: "Variant B", type: "text", placeholder: "Test version..." },
+        ],
+      },
       { id: "retargeting", label: "Set up content retargeting segment", description: "Create a segment for visitors who engaged but didn't convert.", icon: Target, adminLink: "/admin/content-retargeting", linkLabel: "Retargeting" },
     ],
   },
@@ -76,8 +134,21 @@ const PHASES: Phase[] = [
     name: "GO LIVE",
     color: "hsl(120, 60%, 45%)",
     items: [
-      { id: "post-social", label: "Publish social media posts with UTM links", description: "Post across LinkedIn, Facebook, Instagram with your tracked campaign URLs.", icon: Megaphone },
-      { id: "paid-ads", label: "Launch paid ads (if applicable)", description: "Start Facebook/Google ad campaigns pointing to UTM-tagged landing pages.", icon: Megaphone },
+      {
+        id: "post-social", label: "Publish social media posts with UTM links", description: "Post across LinkedIn, Facebook, Instagram with your tracked campaign URLs.", icon: Megaphone,
+        fields: [
+          { key: "social_platforms", label: "Platforms", type: "textarea", placeholder: "List platforms and post schedule..." },
+          { key: "social_caption", label: "Primary Caption / Message", type: "textarea", placeholder: "Write your main social post..." },
+        ],
+      },
+      {
+        id: "paid-ads", label: "Launch paid ads (if applicable)", description: "Start Facebook/Google ad campaigns pointing to UTM-tagged landing pages.", icon: Megaphone,
+        fields: [
+          { key: "ad_budget", label: "Daily Ad Budget", type: "number", placeholder: "e.g. 50", prefix: "$" },
+          { key: "ad_platforms", label: "Ad Platforms", type: "select", options: ["Facebook/Instagram", "Google Ads", "LinkedIn Ads", "YouTube", "Multiple"] },
+          { key: "ad_audience", label: "Target Audience", type: "textarea", placeholder: "Describe your target audience..." },
+        ],
+      },
       { id: "community-post", label: "Post in community / network", description: "Share the campaign with your existing community members.", icon: Users },
     ],
   },
@@ -89,7 +160,12 @@ const PHASES: Phase[] = [
       { id: "check-funnel", label: "Check funnel analytics (Day 1)", description: "Review lead flow, drop-off rates, and conversion numbers.", icon: BarChart3, adminLink: "/admin/funnel-analytics", linkLabel: "Funnel Analytics" },
       { id: "check-marketing", label: "Review marketing analytics", description: "Check UTM source performance, lead scores, and engagement data.", icon: BarChart3, adminLink: "/admin/marketing-analytics", linkLabel: "Marketing Analytics" },
       { id: "check-ab", label: "Review A/B test results (Day 3+)", description: "Evaluate test performance. Declare winner when statistically significant.", icon: FlaskConical, adminLink: "/admin/ab-testing", linkLabel: "A/B Testing" },
-      { id: "optimize", label: "Optimize based on data", description: "Adjust headlines, CTAs, email timing, or ad targeting based on results.", icon: Target },
+      {
+        id: "optimize", label: "Optimize based on data", description: "Adjust headlines, CTAs, email timing, or ad targeting based on results.", icon: Target,
+        fields: [
+          { key: "optimization_notes", label: "Optimization Notes", type: "textarea", placeholder: "What changes will you make based on the data?" },
+        ],
+      },
       { id: "follow-up", label: "Send follow-up broadcast (Day 5-7)", description: "Re-engage non-converters with a value-add or deadline-driven email.", icon: Mail, adminLink: "/admin/broadcasts", linkLabel: "Broadcast Center" },
     ],
   },
@@ -113,6 +189,9 @@ const CampaignPlaybook = () => {
   const [campaignName, setCampaignName] = useState(CAMPAIGN_TEMPLATES.scorecard.name);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [launchDate, setLaunchDate] = useState("");
+  const [expandedStep, setExpandedStep] = useState<string | null>(null);
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+  const [aiFillingStep, setAiFillingStep] = useState<string | null>(null);
 
   // AI Assistant state
   const [chatOpen, setChatOpen] = useState(false);
@@ -144,8 +223,22 @@ const CampaignPlaybook = () => {
     setChecked(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const toggleExpand = (id: string) => {
+    setExpandedStep(prev => prev === id ? null : id);
+  };
+
+  const updateField = (stepId: string, fieldKey: string, value: string) => {
+    setFieldValues(prev => ({ ...prev, [`${stepId}.${fieldKey}`]: value }));
+  };
+
+  const getFieldValue = (stepId: string, fieldKey: string) => {
+    return fieldValues[`${stepId}.${fieldKey}`] || "";
+  };
+
   const resetChecklist = () => {
     setChecked({});
+    setFieldValues({});
+    setExpandedStep(null);
     toast({ title: "Checklist reset!" });
   };
 
@@ -153,10 +246,84 @@ const CampaignPlaybook = () => {
     setSelectedTemplate(value);
     setCampaignName(CAMPAIGN_TEMPLATES[value]?.name || "");
     setChecked({});
+    setFieldValues({});
   };
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const aiFillStep = async (item: ChecklistItem) => {
+    if (!item.fields || aiFillingStep) return;
+    setAiFillingStep(item.id);
+    try {
+      const currentValues = item.fields.map(f => `${f.label}: ${getFieldValue(item.id, f.key) || "(empty)"}`).join("\n");
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: "user", content: `I need help filling in this campaign planning step: "${item.label}". My campaign is "${campaignName}" (${CAMPAIGN_TEMPLATES[selectedTemplate]?.description}).
+
+Here are the fields I need to fill:
+${item.fields.map(f => `- ${f.label} (${f.type}${f.options ? `, options: ${f.options.join(", ")}` : ""})`).join("\n")}
+
+Current values:
+${currentValues}
+
+Please respond ONLY with a JSON object where keys are field keys and values are your suggestions. Field keys: ${item.fields.map(f => f.key).join(", ")}. For select fields, pick one of the available options exactly. For number fields, provide just the number. Keep text concise.` }
+          ],
+          campaignTemplate: CAMPAIGN_TEMPLATES[selectedTemplate]?.name,
+          campaignName,
+          currentStep: item.label,
+        }),
+      });
+
+      if (!resp.ok) throw new Error("AI request failed");
+
+      const reader = resp.body!.getReader();
+      const decoder = new TextDecoder();
+      let fullText = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        fullText += decoder.decode(value, { stream: true });
+      }
+
+      // Extract JSON from SSE stream
+      let jsonStr = "";
+      for (const line of fullText.split("\n")) {
+        if (line.startsWith("data: ") && line.slice(6).trim() !== "[DONE]") {
+          try {
+            const parsed = JSON.parse(line.slice(6));
+            jsonStr += parsed.choices?.[0]?.delta?.content || "";
+          } catch { /* skip */ }
+        }
+      }
+
+      // Try to parse the accumulated text as JSON
+      const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const suggestions = JSON.parse(jsonMatch[0]);
+        for (const field of item.fields) {
+          if (suggestions[field.key] !== undefined) {
+            updateField(item.id, field.key, String(suggestions[field.key]));
+          }
+        }
+        toast({ title: "AI filled your answers!", description: "Review and adjust as needed." });
+      } else {
+        throw new Error("Could not parse AI response");
+      }
+    } catch (e: any) {
+      console.error("AI fill error:", e);
+      toast({ title: "AI Fill Error", description: "Try using the Help button instead.", variant: "destructive" });
+    } finally {
+      setAiFillingStep(null);
+    }
   };
 
   const askAboutStep = (item: ChecklistItem) => {
@@ -506,41 +673,121 @@ const CampaignPlaybook = () => {
                 {phase.items.map(item => {
                   const Icon = item.icon;
                   const isDone = checked[item.id];
+                  const isExpanded = expandedStep === item.id;
+                  const hasFields = item.fields && item.fields.length > 0;
+                  const isAiFilling = aiFillingStep === item.id;
+
                   return (
-                    <div
-                      key={item.id}
-                      className={`checklist-item flex items-start gap-3 p-3 rounded-lg transition-colors ${isDone ? 'bg-primary/5 opacity-70' : 'hover:bg-muted/50'}`}
-                    >
-                      <Checkbox
-                        checked={isDone}
-                        onCheckedChange={() => toggleItem(item.id)}
-                        className="mt-0.5 cursor-pointer"
-                      />
-                      <Icon className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
-                      <div className="flex-1 min-w-0 cursor-pointer" onClick={() => toggleItem(item.id)}>
-                        <p className={`font-medium text-sm ${isDone ? 'line-through text-muted-foreground' : ''}`}>{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.description}</p>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0 no-print">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary"
-                          onClick={(e) => { e.stopPropagation(); askAboutStep(item); }}
+                    <div key={item.id} className="rounded-lg overflow-hidden">
+                      <div
+                        className={`checklist-item flex items-start gap-3 p-3 transition-colors ${isDone ? 'bg-primary/5 opacity-70' : 'hover:bg-muted/50'} ${isExpanded ? 'bg-muted/30' : ''}`}
+                      >
+                        <Checkbox
+                          checked={isDone}
+                          onCheckedChange={() => toggleItem(item.id)}
+                          className="mt-0.5 cursor-pointer"
+                        />
+                        <Icon className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
+                        <div
+                          className="flex-1 min-w-0 cursor-pointer"
+                          onClick={() => hasFields ? toggleExpand(item.id) : toggleItem(item.id)}
                         >
-                          <Sparkles className="w-3 h-3" />
-                          Help
-                        </Button>
-                        {item.adminLink && (
-                          <a
-                            href={item.adminLink}
-                            onClick={e => e.stopPropagation()}
-                            className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+                          <p className={`font-medium text-sm ${isDone ? 'line-through text-muted-foreground' : ''}`}>
+                            {item.label}
+                            {hasFields && (
+                              <span className="ml-2 text-xs text-muted-foreground font-normal">
+                                {isExpanded ? "▾" : "▸"} {isExpanded ? "collapse" : "fill in details"}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{item.description}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0 no-print">
+                          {hasFields && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs gap-1 text-accent-foreground hover:text-accent-foreground"
+                              disabled={isAiFilling}
+                              onClick={(e) => { e.stopPropagation(); setExpandedStep(item.id); aiFillStep(item); }}
+                            >
+                              {isAiFilling ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                              AI Fill
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary"
+                            onClick={(e) => { e.stopPropagation(); askAboutStep(item); }}
                           >
-                            {item.linkLabel} <ArrowRight className="w-3 h-3" />
-                          </a>
-                        )}
+                            <Sparkles className="w-3 h-3" />
+                            Help
+                          </Button>
+                          {item.adminLink && (
+                            <a
+                              href={item.adminLink}
+                              onClick={e => e.stopPropagation()}
+                              className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+                            >
+                              {item.linkLabel} <ArrowRight className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
                       </div>
+
+                      {/* Expandable fields */}
+                      {isExpanded && hasFields && (
+                        <div className="px-4 pb-4 pt-2 ml-10 border-l-2 border-primary/20 space-y-3 bg-muted/10">
+                          {item.fields!.map(field => (
+                            <div key={field.key}>
+                              <Label className="text-xs font-medium mb-1 block">{field.label}</Label>
+                              {field.type === "select" ? (
+                                <Select
+                                  value={getFieldValue(item.id, field.key)}
+                                  onValueChange={v => updateField(item.id, field.key, v)}
+                                >
+                                  <SelectTrigger className="h-9 text-sm">
+                                    <SelectValue placeholder={`Select ${field.label.toLowerCase()}...`} />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {field.options?.map(opt => (
+                                      <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              ) : field.type === "textarea" ? (
+                                <Textarea
+                                  value={getFieldValue(item.id, field.key)}
+                                  onChange={e => updateField(item.id, field.key, e.target.value)}
+                                  placeholder={field.placeholder}
+                                  className="text-sm min-h-[60px]"
+                                  rows={2}
+                                />
+                              ) : field.type === "number" ? (
+                                <div className="flex items-center gap-1">
+                                  {field.prefix && <span className="text-sm text-muted-foreground font-medium">{field.prefix}</span>}
+                                  <Input
+                                    type="number"
+                                    value={getFieldValue(item.id, field.key)}
+                                    onChange={e => updateField(item.id, field.key, e.target.value)}
+                                    placeholder={field.placeholder}
+                                    className="h-9 text-sm"
+                                  />
+                                  {field.suffix && <span className="text-sm text-muted-foreground font-medium">{field.suffix}</span>}
+                                </div>
+                              ) : (
+                                <Input
+                                  value={getFieldValue(item.id, field.key)}
+                                  onChange={e => updateField(item.id, field.key, e.target.value)}
+                                  placeholder={field.placeholder}
+                                  className="h-9 text-sm"
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
