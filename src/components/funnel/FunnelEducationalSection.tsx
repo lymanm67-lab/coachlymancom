@@ -66,6 +66,23 @@ const FunnelEducationalSection = ({ pillar = "general" }: Props) => {
             </h2>
           </motion.div>
 
+          {/* Video Training Embed */}
+          {content.videoUrl && (
+            <motion.div variants={fadeUp} className="mb-12 rounded-xl overflow-hidden border border-white/10 aspect-video bg-black">
+              {content.videoUrl.includes("youtube.com") || content.videoUrl.includes("youtu.be") ? (
+                <iframe
+                  src={content.videoUrl.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title="Training video"
+                />
+              ) : (
+                <video src={content.videoUrl} controls className="w-full h-full object-cover" preload="metadata" />
+              )}
+            </motion.div>
+          )}
+
           <div className="space-y-6">
             {steps.map((step, i) => (
               <motion.div
