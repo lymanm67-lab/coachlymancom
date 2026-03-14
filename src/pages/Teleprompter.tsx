@@ -176,10 +176,16 @@ const Teleprompter = () => {
     };
   }, []);
 
+  // Re-align content when script/font changes
+  useEffect(() => {
+    stopScrolling();
+    applyOffset(0);
+  }, [script, fontSize, applyOffset, stopScrolling]);
+
   const resetScroll = useCallback(() => {
     stopScrolling();
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [stopScrolling]);
+    applyOffset(0);
+  }, [applyOffset, stopScrolling]);
 
   const handlePlayPause = useCallback(() => {
     if (isPlaying) {
