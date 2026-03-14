@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -26,6 +26,8 @@ const AdminDashboard = () => {
   const [cleanupResult, setCleanupResult] = useState<any>(null);
   const [cleanupRunning, setCleanupRunning] = useState(false);
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
+  const [videoScripts, setVideoScripts] = useState<{ name: string; content: string }[]>([]);
+  const [expandedScript, setExpandedScript] = useState<string | null>(null);
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
@@ -33,6 +35,7 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     fetchAll();
+    fetchVideoScripts();
   }, []);
 
   const fetchAll = async () => {
@@ -117,6 +120,31 @@ const AdminDashboard = () => {
     } finally {
       setCleanupRunning(false);
     }
+  };
+
+  const scriptFiles = [
+    "dodd-5-systems-vsl-script.txt",
+  ];
+
+  const fetchVideoScripts = async () => {
+    const results = await Promise.all(
+      scriptFiles.map(async (name) => {
+        try {
+          const res = await fetch(`/scripts/${name}`);
+          if (!res.ok) return null;
+          const content = await res.text();
+          return { name, content };
+        } catch {
+          return null;
+        }
+      })
+    );
+    setVideoScripts(results.filter(Boolean) as { name: string; content: string }[]);
+  };
+
+  const copyScript = (content: string) => {
+    navigator.clipboard.writeText(content);
+    toast({ title: "Copied to clipboard!" });
   };
 
   // Calculate next Sunday at 3:00 AM UTC
@@ -328,10 +356,11 @@ const AdminDashboard = () => {
             </Card>
 
             <Tabs defaultValue="content">
-              <TabsList className="mb-4">
+              <TabsList className="mb-4 flex-wrap">
                 <TabsTrigger value="content"><FileText className="w-4 h-4 mr-1" /> Content</TabsTrigger>
                 <TabsTrigger value="scripture"><BookOpen className="w-4 h-4 mr-1" /> Scripture</TabsTrigger>
                 <TabsTrigger value="escalations"><AlertTriangle className="w-4 h-4 mr-1" /> Escalations</TabsTrigger>
+                <TabsTrigger value="scripts"><Video className="w-4 h-4 mr-1" /> Video Scripts</TabsTrigger>
               </TabsList>
 
               {/* Content Tab */}
@@ -432,6 +461,53 @@ const AdminDashboard = () => {
                             )}
                           </div>
                         </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* Video Scripts Tab */}
+              <TabsContent value="scripts">
+                {videoScripts.length === 0 ? (
+                  <p className="text-muted-foreground">No video scripts found.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {videoScripts.map((script) => (
+                      <Card key={script.name}>
+                        <CardHeader className="pb-2">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-base flex items-center gap-2">
+                              <Video className="w-4 h-4 text-primary" />
+                              {script.name.replace(/-/g, " ").replace(".txt", "")}
+                            </CardTitle>
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="outline" onClick={() => copyScript(script.content)}>
+                                <Copy className="w-3 h-3 mr-1" /> Copy
+                              </Button>
+                              <Button size="sm" variant="outline" asChild>
+                                <a href={`/scripts/${script.name}`} download>
+                                  <Download className="w-3 h-3 mr-1" /> Download
+                                </a>
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setExpandedScript(expandedScript === script.name ? null : script.name)}
+                              >
+                                <Eye className="w-3 h-3 mr-1" /> {expandedScript === script.name ? "Hide" : "View"}
+                              </Button>
+                            </div>
+                          </div>
+                          <CardDescription>{script.content.split("\n").length} lines · {(script.content.length / 1024).toFixed(1)} KB</CardDescription>
+                        </CardHeader>
+                        {expandedScript === script.name && (
+                          <CardContent>
+                            <pre className="whitespace-pre-wrap text-sm bg-muted/50 rounded-lg p-4 max-h-96 overflow-auto font-body leading-relaxed">
+                              {script.content}
+                            </pre>
+                          </CardContent>
+                        )}
                       </Card>
                     ))}
                   </div>
