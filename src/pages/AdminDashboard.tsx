@@ -228,6 +228,12 @@ const AdminDashboard = () => {
                     { to: "/video-generator", icon: FileText, label: "Video Gen" },
                     { to: "/seo-dashboard", icon: FileText, label: "SEO Center" },
                     { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
+                    { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map" },
+                    { to: "/admin/marketing-analytics", icon: BarChart3, label: "Marketing Analytics" },
+                    { to: "/admin/content-retargeting", icon: Target, label: "Retargeting" },
+                    { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
+                    { to: "/admin/ab-testing", icon: FlaskConical, label: "A/B Testing" },
+                    { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
                   ].map((item) => (
                     <Link key={item.to} to={item.to}>
                       <Button variant="outline" size="sm" className="w-full justify-between gap-2">

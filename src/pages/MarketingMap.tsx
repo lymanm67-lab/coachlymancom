@@ -5,7 +5,7 @@ import { fadeUp, staggerContainer } from "@/lib/motion";
 import {
   Globe, Users, Target, BarChart3, Megaphone, ArrowRight,
   Zap, BookOpen, Award, Podcast, Mail, Video, Search,
-  UserCheck, TrendingUp, ShieldCheck, Heart, Layers
+  UserCheck, TrendingUp, ShieldCheck, Heart, Layers, Printer
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
