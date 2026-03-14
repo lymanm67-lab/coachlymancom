@@ -489,13 +489,13 @@ const Teleprompter = () => {
       const scriptFiles = [
         { name: "DODD 5 Systems VSL", path: "/scripts/dodd-5-systems-vsl-script.txt" },
       ];
-      const loaded: { name: string; content: string }[] = [];
+      const loaded: { name: string; content: string; isUserSaved: boolean }[] = [];
       for (const sf of scriptFiles) {
         try {
           const res = await fetch(sf.path);
           if (res.ok) {
             const text = await res.text();
-            loaded.push({ name: sf.name, content: text });
+            loaded.push({ name: sf.name, content: text, isUserSaved: false });
           }
         } catch {
           /* skip */
@@ -505,7 +505,7 @@ const Teleprompter = () => {
       // Load saved scripts from localStorage
       try {
         const saved = JSON.parse(localStorage.getItem("teleprompter-scripts") || "[]") as { name: string; content: string }[];
-        loaded.push(...saved);
+        loaded.push(...saved.map((s) => ({ ...s, isUserSaved: true })));
       } catch {
         /* skip */
       }
