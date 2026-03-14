@@ -89,6 +89,10 @@ const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
+const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
+const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
+const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication"));
+const StrategyCall = lazy(() => import("./pages/StrategyCall"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
