@@ -329,6 +329,10 @@ const Teleprompter = () => {
     return () => {
       if (animFrameRef.current) clearInterval(animFrameRef.current);
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
