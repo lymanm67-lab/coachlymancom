@@ -61,7 +61,7 @@ const AdminFunnels = () => {
   const queryClient = useQueryClient();
   const [editingFunnel, setEditingFunnel] = useState<Partial<Funnel> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [showRecordingPicker, setShowRecordingPicker] = useState(false);
+  const [pickerTarget, setPickerTarget] = useState<string | null>(null); // field name for video picker
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
 
