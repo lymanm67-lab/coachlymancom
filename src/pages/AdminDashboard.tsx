@@ -35,6 +35,7 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     fetchAll();
+    fetchVideoScripts();
   }, []);
 
   const fetchAll = async () => {
