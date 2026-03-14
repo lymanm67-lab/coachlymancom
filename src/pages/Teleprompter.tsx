@@ -204,6 +204,13 @@ const Teleprompter = () => {
       if (e.target instanceof HTMLTextAreaElement) return;
       if (e.code === "Space") {
         e.preventDefault();
+        const scrollEl = scrollRef.current;
+        if (scrollEl && !isPlaying) {
+          const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+          if (maxScroll > 0 && scrollEl.scrollTop >= maxScroll - 2) {
+            scrollEl.scrollTop = 0;
+          }
+        }
         setIsPlaying((p) => !p);
       }
       if (e.code === "ArrowUp") {
