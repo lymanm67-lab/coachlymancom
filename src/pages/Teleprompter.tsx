@@ -228,14 +228,7 @@ const Teleprompter = () => {
       if (e.target instanceof HTMLTextAreaElement) return;
       if (e.code === "Space") {
         e.preventDefault();
-        const scrollEl = scrollRef.current;
-        if (scrollEl && !isPlaying) {
-          const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
-          if (maxScroll > 0 && scrollEl.scrollTop >= maxScroll - 2) {
-            scrollEl.scrollTop = 0;
-          }
-        }
-        setIsPlaying((p) => !p);
+        handlePlayPause();
       }
       if (e.code === "ArrowUp") {
         e.preventDefault();
@@ -256,7 +249,7 @@ const Teleprompter = () => {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [handlePlayPause, resetScroll]);
 
   return (
     <>
