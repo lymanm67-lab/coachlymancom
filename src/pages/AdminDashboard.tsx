@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -207,49 +207,187 @@ const AdminDashboard = () => {
             </div>
 
             {/* Admin Tools Grid */}
-            <Card className="mb-8">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Admin Tools</CardTitle>
-                <CardDescription>Quick access to all admin areas</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                  {[
-                    { to: "/admin/funnels", icon: Filter, label: "Funnels" },
-                    { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
-                    { to: "/admin/events", icon: Calendar, label: "Events" },
-                    { to: "/admin/webinar", icon: FileText, label: "Webinar Leads" },
-                    { to: "/admin/broadcasts", icon: Mail, label: "Broadcasts" },
-                    { to: "/invoices", icon: Receipt, label: "Invoices" },
-                    { to: "/ai-workers", icon: Bot, label: "AI Workers" },
-                    { to: "/history", icon: Clock, label: "Worker History" },
-                    { to: "/media-gallery", icon: FileText, label: "Media Gallery" },
-                    { to: "/image-generator", icon: FileText, label: "Image Gen" },
-                    { to: "/video-generator", icon: FileText, label: "Video Gen" },
-                    { to: "/seo-dashboard", icon: FileText, label: "SEO Center" },
-                    { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
-                    { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map" },
-                    { to: "/admin/marketing-analytics", icon: BarChart3, label: "Marketing Analytics" },
-                    { to: "/admin/content-retargeting", icon: Target, label: "Retargeting" },
-                    { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
-                    { to: "/admin/ab-testing", icon: FlaskConical, label: "A/B Testing" },
-                    { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
-                    { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder" },
-                    { to: "/admin/funnel-analytics", icon: TrendingDown, label: "Funnel Analytics" },
-                    { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
-                    { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
-                    { to: "/admin/campaign-playbook", icon: Rocket, label: "Campaign Playbook" },
-                  ].map((item) => (
-                    <Link key={item.to} to={item.to}>
-                      <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                        <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Button>
-                    </Link>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            {/* Admin Tools — Categorized with Tabs */}
+            <Tabs defaultValue="marketing" className="mb-8">
+              <TabsList className="mb-4 flex-wrap h-auto gap-1">
+                <TabsTrigger value="marketing">🚀 Marketing</TabsTrigger>
+                <TabsTrigger value="sales">💰 Sales & Funnels</TabsTrigger>
+                <TabsTrigger value="content">📝 Content & Media</TabsTrigger>
+                <TabsTrigger value="community">👥 Community & Learning</TabsTrigger>
+                <TabsTrigger value="ai">🤖 AI & Automation</TabsTrigger>
+                <TabsTrigger value="operations">⚙️ Operations</TabsTrigger>
+              </TabsList>
+
+              {/* Marketing */}
+              <TabsContent value="marketing">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">Marketing & Growth</CardTitle>
+                    <CardDescription>Campaigns, analytics, SEO, and audience optimization</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {[
+                        { to: "/admin/campaign-playbook", icon: Rocket, label: "Campaign Playbook" },
+                        { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map" },
+                        { to: "/admin/marketing-analytics", icon: BarChart3, label: "Marketing Analytics" },
+                        { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder" },
+                        { to: "/admin/ab-testing", icon: FlaskConical, label: "A/B Testing" },
+                        { to: "/admin/content-retargeting", icon: Target, label: "Retargeting" },
+                        { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
+                        { to: "/seo-dashboard", icon: TrendingUp, label: "SEO Center" },
+                        { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                      ].map((item) => (
+                        <Link key={item.to} to={item.to}>
+                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Sales & Funnels */}
+              <TabsContent value="sales">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">Sales & Funnels</CardTitle>
+                    <CardDescription>Funnels, lead management, invoicing, and conversion tracking</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {[
+                        { to: "/admin/funnels", icon: Filter, label: "Funnels" },
+                        { to: "/admin/funnel-analytics", icon: TrendingDown, label: "Funnel Analytics" },
+                        { to: "/admin/webinar", icon: FileText, label: "Webinar Leads" },
+                        { to: "/invoices", icon: Receipt, label: "Invoices" },
+                        { to: "/clients", icon: Users, label: "Clients" },
+                        { to: "/admin/proposals", icon: FileText, label: "Proposals" },
+                      ].map((item) => (
+                        <Link key={item.to} to={item.to}>
+                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Content & Media */}
+              <TabsContent value="content">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">Content & Media</CardTitle>
+                    <CardDescription>Blog, email templates, media production, and broadcasts</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {[
+                        { to: "/admin/broadcasts", icon: Mail, label: "Broadcasts" },
+                        { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
+                        { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
+                        { to: "/content-admin", icon: BookOpen, label: "Content Admin" },
+                        { to: "/media-gallery", icon: FileText, label: "Media Gallery" },
+                        { to: "/image-generator", icon: FileText, label: "Image Gen" },
+                        { to: "/video-generator", icon: FileText, label: "Video Gen" },
+                        { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
+                      ].map((item) => (
+                        <Link key={item.to} to={item.to}>
+                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Community & Learning */}
+              <TabsContent value="community">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">Community & Learning</CardTitle>
+                    <CardDescription>Courses, events, and community management</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {[
+                        { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
+                        { to: "/admin/events", icon: Calendar, label: "Events" },
+                        { to: "/network/communities", icon: Users, label: "Communities" },
+                        { to: "/network/referrals", icon: Star, label: "Referrals" },
+                      ].map((item) => (
+                        <Link key={item.to} to={item.to}>
+                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* AI & Automation */}
+              <TabsContent value="ai">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">AI & Automation</CardTitle>
+                    <CardDescription>AI workers, content generation, and automated workflows</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {[
+                        { to: "/ai-workers", icon: Bot, label: "AI Workers" },
+                        { to: "/history", icon: Clock, label: "Worker History" },
+                        { to: "/teleprompter", icon: MonitorPlay, label: "Teleprompter" },
+                      ].map((item) => (
+                        <Link key={item.to} to={item.to}>
+                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Operations */}
+              <TabsContent value="operations">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base">Operations & Settings</CardTitle>
+                    <CardDescription>Data cleanup, financial tools, and system administration</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {[
+                        { to: "/financial-command-center", icon: Receipt, label: "Financial Center" },
+                        { to: "/roi-calculator", icon: BarChart3, label: "ROI Calculator" },
+                      ].map((item) => (
+                        <Link key={item.to} to={item.to}>
+                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
+                        </Link>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
 
             {/* Data Cleanup Panel */}
             <Card className="mb-8">
