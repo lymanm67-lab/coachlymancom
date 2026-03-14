@@ -57,6 +57,7 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TAtLTKM3bFtsNWNHeyCjsb9", cents: 1700 },
     bump: { priceId: "price_1TAtLVKM3bFtsNWNBRaec8sk", cents: 900 },
   },
+  // From Bad Credit to Booming Business™
   "focusos-capital-credit-funding": {
     book: { priceId: "price_1TAtLXKM3bFtsNWNaBEo2M9d", cents: 4700 },
     otm: { priceId: "price_1TAtLZKM3bFtsNWNW8PdcyJ7", cents: 14700, originalCents: 49700 },
