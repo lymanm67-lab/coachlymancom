@@ -96,9 +96,17 @@ const Teleprompter = () => {
         audio: false,
       });
       streamRef.current = stream;
+
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => null);
       }
+
+      if (previewVideoRef.current) {
+        previewVideoRef.current.srcObject = stream;
+        await previewVideoRef.current.play().catch(() => null);
+      }
+
       setCameraOn(true);
     } catch {
       setCameraError("Camera permission was blocked. Allow camera access and try again.");
