@@ -264,11 +264,7 @@ const AdminFunnels = () => {
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    <a
-                      href={`/funnel/${f.slug}?test=1`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={`/funnel/${f.slug}?test=1`}>
                       <Button variant="ghost" size="icon" title="Test funnel">
                         <FlaskConical className="w-4 h-4 text-amber-500" />
                       </Button>
