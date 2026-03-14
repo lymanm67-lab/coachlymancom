@@ -610,6 +610,47 @@ const Teleprompter = () => {
 
                 <div className="h-6 w-px bg-white/20" />
 
+                {/* Record button */}
+                {cameraOn && (
+                  <Button
+                    onClick={isRecording ? stopRecording : startRecording}
+                    size="sm"
+                    className={`min-w-[110px] text-xs ${
+                      isRecording
+                        ? "bg-red-600 hover:bg-red-700 text-white animate-pulse"
+                        : "bg-red-500/80 hover:bg-red-500 text-white"
+                    }`}
+                  >
+                    {isRecording ? (
+                      <>
+                        <Square className="w-3 h-3 mr-1 fill-current" />
+                        Stop {formatTime(recordingTime)}
+                      </>
+                    ) : (
+                      <>
+                        <Circle className="w-3 h-3 mr-1 fill-current" />
+                        Record
+                      </>
+                    )}
+                  </Button>
+                )}
+
+                {/* Download recorded video */}
+                {recordedUrl && !isRecording && (
+                  <a href={recordedUrl} download={`recording-${Date.now()}.webm`}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                    >
+                      <Download className="w-3 h-3 mr-1" />
+                      Save Video
+                    </Button>
+                  </a>
+                )}
+
+                <div className="h-6 w-px bg-white/20" />
+
                 <Button
                   onClick={toggleFullscreen}
                   variant="outline"
