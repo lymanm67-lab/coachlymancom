@@ -65,3 +65,9 @@ verify_jwt = false
 
 [functions.send-welcome-email]
 verify_jwt = false
+
+[functions.lifecycle-trigger]
+verify_jwt = false
+
+[functions.funnel-follow-up]
+verify_jwt = false
