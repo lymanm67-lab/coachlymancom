@@ -107,6 +107,7 @@ const FunnelLanding = () => {
 
   return (
     <>
+      <FunnelTestMode slug={funnel.slug} currentStep="landing" />
       <Helmet>
         <title>{funnel.main_product_name} | Dr. Lyman Montgomery</title>
         <meta name="description" content={funnel.description} />

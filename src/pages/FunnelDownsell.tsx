@@ -59,6 +59,7 @@ const FunnelDownsell = () => {
 
   return (
     <>
+      <FunnelTestMode slug={slug || ""} currentStep="vip" />
       <Helmet>
         <title>Before You Go... | Dr. Lyman Montgomery</title>
       </Helmet>

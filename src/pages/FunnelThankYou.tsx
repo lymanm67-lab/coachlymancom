@@ -32,6 +32,7 @@ const FunnelThankYou = () => {
 
   return (
     <>
+      <FunnelTestMode slug={slug || ""} currentStep="thank-you" />
       <Helmet>
         <title>{funnel.thank_you_headline} | Dr. Lyman Montgomery</title>
       </Helmet>

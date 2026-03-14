@@ -73,6 +73,7 @@ const FunnelOTM = () => {
 
   return (
     <>
+      <FunnelTestMode slug={slug || ""} currentStep="offer" />
       <Helmet>
         <title>Special Offer — {funnel.otm_product_name}</title>
       </Helmet>
