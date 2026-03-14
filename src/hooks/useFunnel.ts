@@ -38,6 +38,7 @@ export interface Funnel {
   calendly_url: string;
   calendly_cta_text: string;
   high_ticket_pitch: string | null;
+  high_ticket_video_url: string | null;
   thank_you_headline: string;
   thank_you_message: string | null;
   delivery_url: string | null;
