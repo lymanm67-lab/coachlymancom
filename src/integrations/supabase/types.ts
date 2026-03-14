@@ -837,6 +837,48 @@ export type Database = {
         }
         Relationships: []
       }
+      content_engagements: {
+        Row: {
+          content_category: string | null
+          content_id: string
+          content_title: string | null
+          content_type: string
+          created_at: string
+          duration_seconds: number | null
+          email: string | null
+          engagement_type: string
+          id: string
+          metadata_json: Json | null
+          visitor_id: string
+        }
+        Insert: {
+          content_category?: string | null
+          content_id: string
+          content_title?: string | null
+          content_type?: string
+          created_at?: string
+          duration_seconds?: number | null
+          email?: string | null
+          engagement_type?: string
+          id?: string
+          metadata_json?: Json | null
+          visitor_id: string
+        }
+        Update: {
+          content_category?: string | null
+          content_id?: string
+          content_title?: string | null
+          content_type?: string
+          created_at?: string
+          duration_seconds?: number | null
+          email?: string | null
+          engagement_type?: string
+          id?: string
+          metadata_json?: Json | null
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       content_items: {
         Row: {
           created_at: string
@@ -1655,6 +1697,86 @@ export type Database = {
         }
         Relationships: []
       }
+      lifecycle_campaigns: {
+        Row: {
+          audience_segment: string | null
+          created_at: string
+          delay_hours: number
+          html_body: string
+          id: string
+          is_active: boolean
+          name: string
+          sort_order: number
+          subject: string
+          trigger_event: string
+          updated_at: string
+        }
+        Insert: {
+          audience_segment?: string | null
+          created_at?: string
+          delay_hours?: number
+          html_body: string
+          id?: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+          subject: string
+          trigger_event?: string
+          updated_at?: string
+        }
+        Update: {
+          audience_segment?: string | null
+          created_at?: string
+          delay_hours?: number
+          html_body?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+          subject?: string
+          trigger_event?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lifecycle_sends: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          email: string
+          error_message: string | null
+          id: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          email: string
+          error_message?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          email?: string
+          error_message?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lifecycle_sends_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "lifecycle_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medicaid_claims: {
         Row: {
           amount_cents: number
@@ -2247,6 +2369,39 @@ export type Database = {
           referred_user_id?: string
           referrer_id?: string
           status?: string
+        }
+        Relationships: []
+      }
+      retargeting_segments: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          rules: Json
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          rules?: Json
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          rules?: Json
+          slug?: string
+          updated_at?: string
         }
         Relationships: []
       }
