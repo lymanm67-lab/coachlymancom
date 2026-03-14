@@ -61,7 +61,7 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
   "focusos-capital-credit-funding": {
     book: { priceId: "price_1TAtLXKM3bFtsNWNaBEo2M9d", cents: 4700 },
     otm: { priceId: "price_1TAtLZKM3bFtsNWNW8PdcyJ7", cents: 14700, originalCents: 49700 },
-    downsell: { priceId: "price_1TAtLbKM3bFtsNWNu6M4wOpU", cents: 1700 },
+    // No downsell — Book a Call only
     bump: { priceId: "price_1TAtLcKM3bFtsNWNwPf5vLRY", cents: 900 },
   },
   // FOCUS Six Sigma™
