@@ -323,25 +323,26 @@ const Teleprompter = () => {
 
           <div
             ref={scrollRef}
-            className="w-full h-full overflow-y-auto scrollbar-none px-8 md:px-16 lg:px-24"
-            style={{ scrollBehavior: "auto" }}
+            className="w-full h-full overflow-hidden px-8 md:px-16 lg:px-24"
           >
-            {/* Top spacer pushes text to guide line */}
-            <div className="h-[33vh]" />
+            <div ref={contentRef} className="will-change-transform">
+              {/* Top spacer pushes text to guide line */}
+              <div className="h-[33vh]" />
 
-            <div
-              className="text-white text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
-              style={{
-                fontSize: `${fontSize}px`,
-                lineHeight: 1.6,
-                textShadow: "0 2px 8px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
-              }}
-            >
-              {script}
+              <div
+                className="text-white text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
+                style={{
+                  fontSize: `${fontSize}px`,
+                  lineHeight: 1.6,
+                  textShadow: "0 2px 8px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
+                }}
+              >
+                {script}
+              </div>
+
+              {/* Bottom spacer */}
+              <div className="h-[67vh]" />
             </div>
-
-            {/* Bottom spacer */}
-            <div className="h-[67vh]" />
           </div>
         </div>
 
