@@ -177,10 +177,84 @@ const Teleprompter = () => {
     }
   };
 
+  // Recording
+  const startRecording = async () => {
+    if (!streamRef.current) {
+      setCameraError("Turn on the camera first before recording.");
+      return;
+    }
+
+    try {
+      // Get audio stream too for recording
+      let combinedStream = streamRef.current;
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const tracks = [...streamRef.current.getVideoTracks(), ...audioStream.getAudioTracks()];
+        combinedStream = new MediaStream(tracks);
+      } catch {
+        // No audio — record video only
+      }
+
+      recordedChunksRef.current = [];
+      setRecordedUrl(null);
+      setRecordingTime(0);
+
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : MediaRecorder.isTypeSupported("video/webm")
+        ? "video/webm"
+        : "video/mp4";
+
+      const recorder = new MediaRecorder(combinedStream, { mimeType });
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        setRecordedUrl(url);
+        setIsRecording(false);
+        if (recordingTimerRef.current) {
+          clearInterval(recordingTimerRef.current);
+          recordingTimerRef.current = null;
+        }
+      };
+
+      recorder.start(1000);
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingTime((t) => t + 1);
+      }, 1000);
+    } catch {
+      setCameraError("Recording is not supported in this browser.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+  };
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, "0");
+    const s = (seconds % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (animFrameRef.current) clearInterval(animFrameRef.current);
+      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
