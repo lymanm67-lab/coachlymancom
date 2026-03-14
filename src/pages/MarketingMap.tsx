@@ -162,22 +162,53 @@ const MarketingMap = () => {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="space-y-8">
+      {/* Print styles */}
+      <style>{`
+        @media print {
+          body * { visibility: hidden; }
+          .print-area, .print-area * { visibility: visible; }
+          .print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 0.5in;
+          }
+          .no-print { display: none !important; }
+          .print-area .print-card {
+            break-inside: avoid;
+            border: 1px solid #ddd !important;
+            box-shadow: none !important;
+            margin-bottom: 8px;
+          }
+          .print-area h1 { font-size: 24pt; margin-bottom: 4pt; }
+          .print-area h2 { font-size: 14pt; }
+          .print-area .print-stage { break-inside: avoid; page-break-inside: avoid; }
+          @page { size: landscape; margin: 0.4in; }
+        }
+      `}</style>
+
+      <div className="print-area space-y-8">
         {/* Header */}
-        <div className="text-center">
-          <h1 className="font-heading text-3xl font-bold mb-2">Marketing Architecture Map</h1>
-          <p className="text-muted-foreground font-body max-w-2xl mx-auto">
-            The complete operating blueprint for the Coach Lyman marketing ecosystem — from traffic sources through conversion to long-term retention.
-          </p>
+        <div className="flex items-start justify-between">
+          <div className="text-center flex-1">
+            <h1 className="font-heading text-3xl md:text-4xl font-bold mb-2">Marketing Architecture Map</h1>
+            <p className="text-muted-foreground font-body max-w-3xl mx-auto text-base">
+              The complete operating blueprint for the Coach Lyman marketing ecosystem — from traffic sources through conversion to long-term retention.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" className="no-print flex-shrink-0" onClick={() => window.print()}>
+            <Printer className="w-4 h-4 mr-1" /> Print Map
+          </Button>
         </div>
 
         {/* Flow connector */}
-        <div className="hidden md:flex items-center justify-center gap-2 text-muted-foreground">
+        <div className="hidden md:flex items-center justify-center gap-2 text-muted-foreground no-print">
           {STAGES.map((stage, i) => (
             <div key={stage.title} className="flex items-center gap-2">
               <button
                 onClick={() => setActiveStage(activeStage === i ? null : i)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border ${
+                className={`px-4 py-2 rounded-full text-sm font-bold transition-all border ${
                   activeStage === i || activeStage === null
                     ? "bg-accent/10 text-accent border-accent/30"
                     : "bg-muted/30 text-muted-foreground border-border"
@@ -185,7 +216,7 @@ const MarketingMap = () => {
               >
                 {stage.title}
               </button>
-              {i < STAGES.length - 1 && <ArrowRight className="w-4 h-4 text-muted-foreground/40" />}
+              {i < STAGES.length - 1 && <ArrowRight className="w-5 h-5 text-muted-foreground/40" />}
             </div>
           ))}
         </div>
@@ -195,35 +226,35 @@ const MarketingMap = () => {
           {STAGES.map((stage, stageIdx) => {
             if (activeStage !== null && activeStage !== stageIdx) return null;
             return (
-              <motion.div key={stage.title} variants={fadeUp} className="space-y-4">
+              <motion.div key={stage.title} variants={fadeUp} className="print-stage space-y-4">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-accent/10 text-accent">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-base font-bold bg-accent/10 text-accent">
                     {stageIdx + 1}
                   </div>
                   <div>
-                    <h2 className="font-heading text-lg font-bold">{stage.title}</h2>
-                    <p className="text-xs text-muted-foreground">{stage.description}</p>
+                    <h2 className="font-heading text-xl font-bold">{stage.title}</h2>
+                    <p className="text-sm text-muted-foreground">{stage.description}</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {stage.nodes.map((node) => (
-                    <Card key={node.id} className="border-border/50 hover:border-accent/30 transition-colors">
-                      <CardContent className="p-4">
+                    <Card key={node.id} className="print-card border-border/50 hover:border-accent/30 transition-colors">
+                      <CardContent className="p-5">
                         <div className="flex items-center gap-2 mb-3">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center border ${node.color}`}>
+                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center border ${node.color}`}>
                             <node.icon className="w-4 h-4" />
                           </div>
                           <span className="font-heading text-sm font-bold">{node.label}</span>
                         </div>
-                        <ul className="space-y-1.5">
+                        <ul className="space-y-2">
                           {node.items.map((item, i) => (
-                            <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <div className="w-1 h-1 rounded-full bg-accent/50 shrink-0" />
+                            <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <div className="w-1.5 h-1.5 rounded-full bg-accent/50 shrink-0" />
                               {item.link ? (
                                 <button
                                   onClick={() => navigate(item.link!)}
-                                  className="hover:text-accent transition-colors text-left"
+                                  className="hover:text-accent transition-colors text-left no-print-link"
                                 >
                                   {item.label}
                                 </button>
@@ -240,7 +271,7 @@ const MarketingMap = () => {
 
                 {stageIdx < STAGES.length - 1 && (
                   <div className="flex justify-center mt-6">
-                    <ArrowRight className="w-5 h-5 text-accent/40 rotate-90" />
+                    <ArrowRight className="w-6 h-6 text-accent/40 rotate-90" />
                   </div>
                 )}
               </motion.div>
@@ -249,9 +280,9 @@ const MarketingMap = () => {
         </motion.div>
 
         {/* Legend */}
-        <Card className="border-accent/20">
-          <CardContent className="p-4">
-            <h3 className="font-heading text-sm font-bold mb-3">Audience Segments</h3>
+        <Card className="border-accent/20 print-card">
+          <CardContent className="p-5">
+            <h3 className="font-heading text-base font-bold mb-3">Audience Segments</h3>
             <div className="flex flex-wrap gap-2">
               {[
                 "DODD Agency Owners",
@@ -263,16 +294,28 @@ const MarketingMap = () => {
                 "Young Professionals",
                 "Leadership Seekers",
               ].map((seg) => (
-                <Badge key={seg} variant="outline" className="text-xs">{seg}</Badge>
+                <Badge key={seg} variant="outline" className="text-sm px-3 py-1">{seg}</Badge>
               ))}
             </div>
           </CardContent>
         </Card>
 
         {/* Quick Actions */}
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 no-print">
           <Button variant="outline" size="sm" onClick={() => navigate("/admin/marketing-analytics")}>
-            <BarChart3 className="w-4 h-4 mr-1" /> View Analytics Dashboard
+            <BarChart3 className="w-4 h-4 mr-1" /> Analytics Dashboard
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/content-retargeting")}>
+            <Target className="w-4 h-4 mr-1" /> Content Retargeting
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/lifecycle-campaigns")}>
+            <Mail className="w-4 h-4 mr-1" /> Lifecycle Campaigns
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/ab-testing")}>
+            <Zap className="w-4 h-4 mr-1" /> A/B Testing
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => navigate("/admin/seo-landing-pages")}>
+            <Globe className="w-4 h-4 mr-1" /> SEO Landing Pages
           </Button>
           <Button variant="outline" size="sm" onClick={() => navigate("/admin/funnels")}>
             <Layers className="w-4 h-4 mr-1" /> Manage Funnels
