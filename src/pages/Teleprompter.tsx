@@ -165,7 +165,7 @@ const Teleprompter = () => {
     startScrolling();
   }, [isPlaying, startScrolling, stopScrolling]);
 
-  const toggleFullscreen = () => {
+  const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement && containerRef.current) {
       containerRef.current.requestFullscreen();
       setIsFullscreen(true);
@@ -173,7 +173,7 @@ const Teleprompter = () => {
       document.exitFullscreen();
       setIsFullscreen(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
