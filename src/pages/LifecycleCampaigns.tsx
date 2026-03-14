@@ -77,8 +77,8 @@ const LifecycleCampaigns = () => {
         supabase.from("lifecycle_campaigns" as any).select("*").order("sort_order", { ascending: true }),
         supabase.from("lifecycle_sends" as any).select("*").order("created_at", { ascending: false }).limit(100),
       ]);
-      setCampaigns((camps || []) as Campaign[]);
-      setSends((sendsData || []) as Send[]);
+      setCampaigns((camps || []) as unknown as Campaign[]);
+      setSends((sendsData || []) as unknown as Send[]);
     } catch (err: any) {
       toast({ title: "Failed to load", description: err.message, variant: "destructive" });
     } finally {

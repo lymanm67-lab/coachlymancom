@@ -89,7 +89,7 @@ const ContentRetargeting = () => {
 
       // Get segments
       const { data: segs } = await supabase.from("retargeting_segments" as any).select("*").order("created_at", { ascending: false });
-      setSegments((segs || []) as Segment[]);
+      setSegments((segs || []) as unknown as Segment[]);
     } catch (err: any) {
       toast({ title: "Failed to load data", description: err.message, variant: "destructive" });
     } finally {
