@@ -1,0 +1,57 @@
+// Stripe price IDs for all funnel products
+// These map to the Stripe products created for each funnel
+
+export interface FunnelStripeConfig {
+  book: { priceId: string; cents: number };
+  otm: { priceId: string; cents: number; originalCents: number };
+  downsell?: { priceId: string; cents: number };
+  bump: { priceId: string; cents: number };
+}
+
+export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
+  "sacred-not-sinful": {
+    book: { priceId: "price_1TAgkaKM3bFtsNWNpJfoR9Zd", cents: 2700 },
+    otm: { priceId: "price_1TAgkcKM3bFtsNWN9MDF4rfw", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TAgkeKM3bFtsNWNYJx4Wl5C", cents: 700 },
+    bump: { priceId: "price_1TAgkfKM3bFtsNWNpkdIpxnP", cents: 900 },
+  },
+  "shattered-masks": {
+    book: { priceId: "price_1TAgkgKM3bFtsNWN6qa5b0l2", cents: 2700 },
+    otm: { priceId: "price_1TAgkiKM3bFtsNWNzex0mRyv", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TAgkjKM3bFtsNWNSc2QFKJG", cents: 700 },
+    bump: { priceId: "price_1TAgkkKM3bFtsNWNNxdrchE4", cents: 900 },
+  },
+  "focused-driven-lifestyles": {
+    book: { priceId: "price_1TAgklKM3bFtsNWN0Xe7y9KF", cents: 2700 },
+    otm: { priceId: "price_1TAgkmKM3bFtsNWNGySVknpX", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TAgkoKM3bFtsNWNu8ijMcoZ", cents: 700 },
+    bump: { priceId: "price_1TAgkoKM3bFtsNWNnCuYVlWZ", cents: 900 },
+  },
+  "7-minute-success-journal": {
+    book: { priceId: "price_1TAgkqKM3bFtsNWNtY9kCQm6", cents: 1900 },
+    otm: { priceId: "price_1TAgkrKM3bFtsNWNhImUUgBv", cents: 3700, originalCents: 9700 },
+    downsell: { priceId: "price_1TAgksKM3bFtsNWNph1Bgg3E", cents: 700 },
+    bump: { priceId: "price_1TAgktKM3bFtsNWNqmd1sZXT", cents: 700 },
+  },
+  "harmony-in-the-hustle": {
+    book: { priceId: "price_1TAgkvKM3bFtsNWNWeMqPWRL", cents: 2700 },
+    otm: { priceId: "price_1TAgkwKM3bFtsNWNEYaljUbO", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TAgkxKM3bFtsNWNLdTF5kc8", cents: 700 },
+    bump: { priceId: "price_1TAgkyKM3bFtsNWNDF3LIpK0", cents: 900 },
+  },
+  "start-grow": {
+    book: { priceId: "price_1TAgl5KM3bFtsNWNLHBSgWQr", cents: 2700 },
+    otm: { priceId: "price_1TAgl6KM3bFtsNWNyJyuAUU9", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TAgl7KM3bFtsNWNM8TWzChB", cents: 700 },
+    bump: { priceId: "price_1TAgl9KM3bFtsNWNMTkZEMJU", cents: 900 },
+  },
+  "focused-driven-agency": {
+    book: { priceId: "price_1TAglBKM3bFtsNWN5aL2vaS3", cents: 3700 },
+    otm: { priceId: "price_1TAglCKM3bFtsNWNCNsX9unC", cents: 6700, originalCents: 29700 },
+    // No downsell product — Book a Call only
+    bump: { priceId: "price_1TAglDKM3bFtsNWNiuNC1UIq", cents: 900 },
+  },
+};
+
+export const formatCents = (cents: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);

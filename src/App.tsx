@@ -82,6 +82,11 @@ const BroadcastAdmin = lazy(() => import("./pages/BroadcastAdmin"));
 const FinancialCommandCenter = lazy(() => import("./pages/FinancialCommandCenter"));
 const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
+const FunnelLanding = lazy(() => import("./pages/FunnelLanding"));
+const FunnelOTM = lazy(() => import("./pages/FunnelOTM"));
+const FunnelDownsell = lazy(() => import("./pages/FunnelDownsell"));
+const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
+const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -161,6 +166,11 @@ const AnimatedRoutes = () => {
           <Route path="/financial-command-center" element={<PageTransition><FinancialCommandCenter /></PageTransition>} />
           <Route path="/admin/proposals" element={<PageTransition><AdminProposals /></PageTransition>} />
           <Route path="/proposal/:token" element={<PageTransition><ProposalView /></PageTransition>} />
+          <Route path="/funnel/:slug" element={<PageTransition><FunnelLanding /></PageTransition>} />
+          <Route path="/funnel/:slug/offer" element={<PageTransition><FunnelOTM /></PageTransition>} />
+          <Route path="/funnel/:slug/vip" element={<PageTransition><FunnelDownsell /></PageTransition>} />
+          <Route path="/funnel/:slug/thank-you" element={<PageTransition><FunnelThankYou /></PageTransition>} />
+          <Route path="/admin/funnels" element={<PageTransition><AdminFunnels /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />

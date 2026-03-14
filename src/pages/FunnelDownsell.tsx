@@ -1,0 +1,180 @@
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { ArrowRight, Calendar, Check, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+import { fadeUp, staggerContainer, textReveal } from "@/lib/motion";
+import { useFunnel } from "@/hooks/useFunnel";
+import { supabase } from "@/integrations/supabase/client";
+import { formatCents } from "@/lib/funnelConfig";
+import { toast } from "@/hooks/use-toast";
+
+const FunnelDownsell = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const { data: funnel, isLoading } = useFunnel(slug);
+  const [submitting, setSubmitting] = useState(false);
+
+  const email = sessionStorage.getItem("funnel_email") || "";
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!funnel) {
+    navigate("/");
+    return null;
+  }
+
+  const hasDownsellProduct = funnel.downsell_enabled && funnel.downsell_product_name && funnel.downsell_price_id;
+
+  const handleBuyDownsell = async () => {
+    if (!funnel.downsell_price_id) return;
+    setSubmitting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: {
+          priceId: funnel.downsell_price_id,
+          customer_email: email || undefined,
+          mode: "payment",
+        },
+      });
+      if (error) throw error;
+      if (data?.url) window.location.href = data.url;
+    } catch (err: any) {
+      toast({ title: "Something went wrong", description: err.message, variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <Helmet>
+        <title>Before You Go... | Dr. Lyman Montgomery</title>
+      </Helmet>
+
+      <section className="min-h-screen py-16" style={{ background: "var(--gradient-dark)" }}>
+        <div className="container mx-auto px-4">
+          <motion.div
+            variants={staggerContainer(0.12)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-2xl mx-auto"
+          >
+            {/* Header */}
+            <motion.div variants={fadeUp} className="text-center mb-10">
+              <h1 className="font-heading text-3xl md:text-4xl font-bold text-white mb-3">
+                Before You Go... This Is For Serious Leaders Only
+              </h1>
+              <p className="text-white/70 font-body text-lg">
+                {funnel.high_ticket_pitch || "You've already taken the first step. Here's how to accelerate your transformation."}
+              </p>
+            </motion.div>
+
+            {/* Downsell Product Card */}
+            {hasDownsellProduct && (
+              <motion.div variants={fadeUp} className="mb-8">
+                <Card className="border-secondary/30 shadow-xl">
+                  <CardContent className="p-6 md:p-8">
+                    {funnel.downsell_image_url && (
+                      <img
+                        src={funnel.downsell_image_url}
+                        alt={funnel.downsell_product_name || ""}
+                        className="w-full h-40 object-cover rounded-lg mb-6"
+                      />
+                    )}
+                    <Badge className="bg-secondary/10 text-secondary border-secondary/30 mb-3">
+                      Special Offer
+                    </Badge>
+                    <h2 className="font-heading text-xl font-bold mb-2">{funnel.downsell_product_name}</h2>
+                    <p className="text-muted-foreground font-body text-sm mb-4">
+                      {funnel.downsell_description || "A quick-reference resource to get you started immediately."}
+                    </p>
+                    <div className="flex items-baseline gap-2 mb-6">
+                      <span className="font-heading text-3xl font-bold text-accent">
+                        {formatCents(funnel.downsell_price_cents || 0)}
+                      </span>
+                      <span className="text-sm text-muted-foreground font-body">one-time</span>
+                    </div>
+                    <Button
+                      onClick={handleBuyDownsell}
+                      disabled={submitting}
+                      className="w-full font-semibold bg-secondary hover:bg-secondary/90 text-secondary-foreground"
+                      size="lg"
+                    >
+                      {submitting ? (
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <>
+                          <Download className="w-4 h-4 mr-2" />
+                          Get It Now — {formatCents(funnel.downsell_price_cents || 0)}
+                        </>
+                      )}
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* High-Ticket CTA */}
+            <motion.div variants={fadeUp}>
+              <Card className="border-accent/30 shadow-xl bg-gradient-to-br from-card to-accent/5">
+                <CardContent className="p-6 md:p-8 text-center">
+                  <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4">
+                    <Calendar className="w-8 h-8 text-accent" />
+                  </div>
+                  <h3 className="font-heading text-2xl font-bold mb-2">
+                    Ready for Real Transformation?
+                  </h3>
+                  <p className="text-muted-foreground font-body mb-6 max-w-md mx-auto">
+                    Book a free strategy call with Coach Lyman to discuss your specific goals and
+                    discover how personalized coaching can accelerate your results.
+                  </p>
+                  <div className="space-y-3 text-left max-w-sm mx-auto mb-6">
+                    {[
+                      "Personalized roadmap for your goals",
+                      "Expert guidance from Dr. Montgomery",
+                      "No obligation — just clarity",
+                    ].map((b) => (
+                      <div key={b} className="flex items-center gap-2 text-sm font-body">
+                        <Check className="w-4 h-4 text-accent flex-shrink-0" />
+                        {b}
+                      </div>
+                    ))}
+                  </div>
+                  <a href={funnel.calendly_url} target="_blank" rel="noopener noreferrer">
+                    <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold" size="lg">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      {funnel.calendly_cta_text}
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </a>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Skip link */}
+            <motion.div variants={fadeUp} className="text-center mt-6">
+              <button
+                onClick={() => navigate(`/funnel/${slug}/thank-you`)}
+                className="text-sm text-white/50 hover:text-white/80 font-body transition-colors"
+              >
+                No thanks, take me to my purchase →
+              </button>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default FunnelDownsell;

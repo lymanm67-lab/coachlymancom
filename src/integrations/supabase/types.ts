@@ -1309,6 +1309,185 @@ export type Database = {
         }
         Relationships: []
       }
+      funnel_leads: {
+        Row: {
+          converted: boolean
+          created_at: string
+          email: string
+          funnel_id: string | null
+          id: string
+          name: string | null
+          step: string
+          stripe_session_id: string | null
+        }
+        Insert: {
+          converted?: boolean
+          created_at?: string
+          email: string
+          funnel_id?: string | null
+          id?: string
+          name?: string | null
+          step?: string
+          stripe_session_id?: string | null
+        }
+        Update: {
+          converted?: boolean
+          created_at?: string
+          email?: string
+          funnel_id?: string | null
+          id?: string
+          name?: string | null
+          step?: string
+          stripe_session_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funnel_leads_funnel_id_fkey"
+            columns: ["funnel_id"]
+            isOneToOne: false
+            referencedRelation: "funnels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funnels: {
+        Row: {
+          bump_description: string | null
+          bump_enabled: boolean
+          bump_price_cents: number | null
+          bump_price_id: string | null
+          bump_product_name: string | null
+          calendly_cta_text: string
+          calendly_url: string
+          created_at: string
+          delivery_url: string | null
+          description: string
+          downsell_description: string | null
+          downsell_enabled: boolean
+          downsell_image_url: string | null
+          downsell_price_cents: number | null
+          downsell_price_id: string | null
+          downsell_product_name: string | null
+          exit_intent_enabled: boolean
+          exit_intent_headline: string | null
+          exit_intent_offer: string | null
+          headline: string
+          hero_image_url: string | null
+          high_ticket_pitch: string | null
+          id: string
+          is_active: boolean
+          main_image_url: string | null
+          main_price_cents: number
+          main_price_id: string
+          main_product_name: string
+          name: string
+          otm_countdown_minutes: number
+          otm_description: string | null
+          otm_image_url: string | null
+          otm_original_price_cents: number | null
+          otm_price_cents: number | null
+          otm_price_id: string | null
+          otm_product_name: string | null
+          pillar: string
+          slug: string
+          subheadline: string
+          thank_you_headline: string
+          thank_you_message: string | null
+          updated_at: string
+          vsl_video_url: string | null
+        }
+        Insert: {
+          bump_description?: string | null
+          bump_enabled?: boolean
+          bump_price_cents?: number | null
+          bump_price_id?: string | null
+          bump_product_name?: string | null
+          calendly_cta_text?: string
+          calendly_url?: string
+          created_at?: string
+          delivery_url?: string | null
+          description?: string
+          downsell_description?: string | null
+          downsell_enabled?: boolean
+          downsell_image_url?: string | null
+          downsell_price_cents?: number | null
+          downsell_price_id?: string | null
+          downsell_product_name?: string | null
+          exit_intent_enabled?: boolean
+          exit_intent_headline?: string | null
+          exit_intent_offer?: string | null
+          headline?: string
+          hero_image_url?: string | null
+          high_ticket_pitch?: string | null
+          id?: string
+          is_active?: boolean
+          main_image_url?: string | null
+          main_price_cents: number
+          main_price_id: string
+          main_product_name: string
+          name: string
+          otm_countdown_minutes?: number
+          otm_description?: string | null
+          otm_image_url?: string | null
+          otm_original_price_cents?: number | null
+          otm_price_cents?: number | null
+          otm_price_id?: string | null
+          otm_product_name?: string | null
+          pillar?: string
+          slug: string
+          subheadline?: string
+          thank_you_headline?: string
+          thank_you_message?: string | null
+          updated_at?: string
+          vsl_video_url?: string | null
+        }
+        Update: {
+          bump_description?: string | null
+          bump_enabled?: boolean
+          bump_price_cents?: number | null
+          bump_price_id?: string | null
+          bump_product_name?: string | null
+          calendly_cta_text?: string
+          calendly_url?: string
+          created_at?: string
+          delivery_url?: string | null
+          description?: string
+          downsell_description?: string | null
+          downsell_enabled?: boolean
+          downsell_image_url?: string | null
+          downsell_price_cents?: number | null
+          downsell_price_id?: string | null
+          downsell_product_name?: string | null
+          exit_intent_enabled?: boolean
+          exit_intent_headline?: string | null
+          exit_intent_offer?: string | null
+          headline?: string
+          hero_image_url?: string | null
+          high_ticket_pitch?: string | null
+          id?: string
+          is_active?: boolean
+          main_image_url?: string | null
+          main_price_cents?: number
+          main_price_id?: string
+          main_product_name?: string
+          name?: string
+          otm_countdown_minutes?: number
+          otm_description?: string | null
+          otm_image_url?: string | null
+          otm_original_price_cents?: number | null
+          otm_price_cents?: number | null
+          otm_price_id?: string | null
+          otm_product_name?: string | null
+          pillar?: string
+          slug?: string
+          subheadline?: string
+          thank_you_headline?: string
+          thank_you_message?: string | null
+          updated_at?: string
+          vsl_video_url?: string | null
+        }
+        Relationships: []
+      }
       medicaid_claims: {
         Row: {
           amount_cents: number

@@ -1,0 +1,189 @@
+import { useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { ArrowRight, Check, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+import { fadeUp, staggerContainer, textReveal } from "@/lib/motion";
+import { useFunnel } from "@/hooks/useFunnel";
+import { supabase } from "@/integrations/supabase/client";
+import { formatCents } from "@/lib/funnelConfig";
+import { toast } from "@/hooks/use-toast";
+import FunnelCountdown from "@/components/funnel/FunnelCountdown";
+
+const FunnelOTM = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const { data: funnel, isLoading } = useFunnel(slug);
+  const [submitting, setSubmitting] = useState(false);
+  const [expired, setExpired] = useState(false);
+
+  const email = sessionStorage.getItem("funnel_email") || "";
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!funnel || !funnel.otm_product_name) {
+    navigate(`/funnel/${slug}/thank-you`);
+    return null;
+  }
+
+  const handleAccept = async () => {
+    setSubmitting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: {
+          priceId: funnel.otm_price_id,
+          customer_email: email || undefined,
+          mode: "payment",
+        },
+      });
+      if (error) throw error;
+      if (data?.url) {
+        // After OTM purchase, go to thank you
+        sessionStorage.setItem("funnel_otm_purchased", "true");
+        window.location.href = data.url;
+      }
+    } catch (err: any) {
+      toast({ title: "Something went wrong", description: err.message, variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDecline = () => {
+    if (funnel.downsell_enabled) {
+      navigate(`/funnel/${slug}/vip`);
+    } else {
+      navigate(`/funnel/${slug}/thank-you`);
+    }
+  };
+
+  const savings = funnel.otm_original_price_cents - funnel.otm_price_cents;
+  const savingsPct = Math.round((savings / funnel.otm_original_price_cents) * 100);
+
+  return (
+    <>
+      <Helmet>
+        <title>Special Offer — {funnel.otm_product_name}</title>
+      </Helmet>
+
+      <section className="min-h-screen py-16" style={{ background: "var(--gradient-dark)" }}>
+        <div className="container mx-auto px-4">
+          <motion.div
+            variants={staggerContainer(0.1)}
+            initial="hidden"
+            animate="visible"
+            className="max-w-2xl mx-auto"
+          >
+            {/* Header */}
+            <motion.div variants={fadeUp} className="text-center mb-8">
+              <Badge className="bg-destructive/20 text-destructive border-destructive/30 mb-4 text-sm px-4 py-1">
+                ⚡ ONE-TIME OFFER — Do Not Close This Page
+              </Badge>
+              <h1 className="font-heading text-3xl md:text-4xl font-bold text-white mb-3">
+                Wait! Your Order is Almost Complete...
+              </h1>
+              <p className="text-white/70 font-body text-lg">
+                Add this to your order for a massive discount — <span className="text-accent font-semibold">only available right now</span>.
+              </p>
+            </motion.div>
+
+            {/* Countdown */}
+            {!expired && (
+              <motion.div variants={fadeUp} className="mb-8">
+                <FunnelCountdown minutes={funnel.otm_countdown_minutes} onExpire={() => setExpired(true)} />
+              </motion.div>
+            )}
+
+            {/* OTM Card */}
+            <motion.div variants={fadeUp}>
+              <Card className="border-accent/40 shadow-2xl overflow-hidden">
+                <div className="bg-accent/10 border-b border-accent/20 px-6 py-3 text-center">
+                  <span className="text-sm font-semibold text-accent font-body uppercase tracking-wider">
+                    🎯 Exclusive One-Time Offer
+                  </span>
+                </div>
+                <CardContent className="p-6 md:p-8">
+                  {funnel.otm_image_url && (
+                    <img
+                      src={funnel.otm_image_url}
+                      alt={funnel.otm_product_name}
+                      className="w-full h-48 object-cover rounded-lg mb-6"
+                    />
+                  )}
+
+                  <h2 className="font-heading text-2xl font-bold mb-2">{funnel.otm_product_name}</h2>
+                  <p className="text-muted-foreground font-body mb-6">
+                    {funnel.otm_description || "Take your transformation to the next level with this companion resource."}
+                  </p>
+
+                  {/* Pricing */}
+                  <div className="flex items-center gap-3 mb-6">
+                    <span className="text-2xl text-muted-foreground line-through font-body">
+                      {formatCents(funnel.otm_original_price_cents)}
+                    </span>
+                    <span className="font-heading text-4xl font-bold text-accent">
+                      {formatCents(funnel.otm_price_cents)}
+                    </span>
+                    <Badge className="bg-accent/10 text-accent border-accent/30">
+                      Save {savingsPct}%
+                    </Badge>
+                  </div>
+
+                  {/* Benefits */}
+                  <div className="space-y-2 mb-8">
+                    {[
+                      "Instant digital access",
+                      "Companion to your book purchase",
+                      `You save ${formatCents(savings)} today only`,
+                      "30-day money-back guarantee",
+                    ].map((b) => (
+                      <div key={b} className="flex items-center gap-2 text-sm font-body">
+                        <Check className="w-4 h-4 text-accent flex-shrink-0" />
+                        {b}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* CTA Buttons */}
+                  <Button
+                    onClick={handleAccept}
+                    disabled={submitting || expired}
+                    className="w-full h-14 text-lg font-bold bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg mb-3"
+                    size="lg"
+                  >
+                    {submitting ? (
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        YES! Add This To My Order — {formatCents(funnel.otm_price_cents)}
+                        <ArrowRight className="w-5 h-5 ml-2" />
+                      </>
+                    )}
+                  </Button>
+
+                  <button
+                    onClick={handleDecline}
+                    className="w-full text-center text-sm text-muted-foreground hover:text-foreground font-body py-2 transition-colors"
+                  >
+                    No thanks, I don't want to save {savingsPct}%. Take me to my order →
+                  </button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default FunnelOTM;
