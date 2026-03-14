@@ -13,6 +13,7 @@ import { formatCents } from "@/lib/funnelConfig";
 import { toast } from "@/hooks/use-toast";
 import FunnelCountdown from "@/components/funnel/FunnelCountdown";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
+import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 
 const FunnelOTM = () => {
   const { slug } = useParams<{ slug: string }>();

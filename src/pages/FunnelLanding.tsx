@@ -15,6 +15,7 @@ import { formatCents } from "@/lib/funnelConfig";
 import { toast } from "@/hooks/use-toast";
 import FunnelExitIntent from "@/components/funnel/FunnelExitIntent";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
+import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 import AsSeenIn from "@/components/AsSeenIn";
 
 const FunnelLanding = () => {

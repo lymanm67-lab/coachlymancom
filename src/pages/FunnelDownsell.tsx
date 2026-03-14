@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/funnelConfig";
 import { toast } from "@/hooks/use-toast";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
+import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 
 const FunnelDownsell = () => {
   const { slug } = useParams<{ slug: string }>();

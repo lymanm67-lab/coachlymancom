@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal } from "@/lib/motion";
 import { useFunnel } from "@/hooks/useFunnel";
+import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 
 const FunnelThankYou = () => {
   const { slug } = useParams<{ slug: string }>();
