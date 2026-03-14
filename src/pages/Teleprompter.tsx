@@ -391,16 +391,6 @@ const Teleprompter = () => {
     setCorrectedVideoUrl(null);
     setGazeProgress(0);
 
-    // Simulated progress: ramps to ~95% over ~3 minutes
-    const progressInterval = setInterval(() => {
-      setGazeProgress((prev) => {
-        if (prev >= 95) return 95;
-        // Accelerate early, slow down later
-        const increment = prev < 30 ? 3 : prev < 60 ? 2 : prev < 80 ? 1 : 0.5;
-        return Math.min(95, prev + increment);
-      });
-    }, 2000);
-
     try {
       // If not yet uploaded to cloud, upload first
       let videoUrl = cloudUrl;
@@ -410,7 +400,7 @@ const Teleprompter = () => {
         if (!blob) throw new Error("No recording available");
 
         const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-        const fileName = `${(await supabase.auth.getSession()).data.session!.user.id}/recording-${Date.now()}.${ext}`;
+        const fileName = `${session.user.id}/recording-${Date.now()}.${ext}`;
 
         const { error: upErr } = await supabase.storage
           .from("teleprompter-recordings")
@@ -424,27 +414,52 @@ const Teleprompter = () => {
         videoUrl = signedData.signedUrl;
       }
 
-      setGazeProgress(10);
+      setGazeProgress(5);
 
-      const { data, error } = await supabase.functions.invoke("eye-correct", {
+      // Submit job (returns immediately with request_id)
+      const { data: submitData, error: submitError } = await supabase.functions.invoke("eye-correct", {
         body: { video_url: videoUrl },
       });
 
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (submitError) throw submitError;
+      if (submitData?.error) throw new Error(submitData.error);
+      if (!submitData?.request_id) throw new Error("Failed to start eye correction");
 
-      if (data?.video?.url) {
-        setGazeProgress(100);
-        setCorrectedVideoUrl(data.video.url);
-        toast({ title: "Eye gaze corrected!", description: "Your corrected video is ready to download." });
-      } else {
-        throw new Error("No corrected video returned");
+      setGazeProgress(10);
+
+      // Poll for completion
+      const requestId = submitData.request_id;
+      const maxAttempts = 60; // ~5 minutes with 5s intervals
+      for (let i = 0; i < maxAttempts; i++) {
+        await new Promise((r) => setTimeout(r, 5000));
+
+        // Ramp progress from 10 to 95
+        setGazeProgress(Math.min(95, 10 + Math.round((i / maxAttempts) * 85)));
+
+        const { data: pollData, error: pollError } = await supabase.functions.invoke("eye-correct", {
+          body: { request_id: requestId },
+        });
+
+        if (pollError) throw pollError;
+
+        if (pollData?.status === "completed" && pollData?.video?.url) {
+          setGazeProgress(100);
+          setCorrectedVideoUrl(pollData.video.url);
+          toast({ title: "Eye gaze corrected!", description: "Your corrected video is ready to download." });
+          return;
+        }
+
+        if (pollData?.status === "failed") {
+          throw new Error(pollData?.error || "Eye correction failed on server");
+        }
+        // else still processing, continue polling
       }
+
+      throw new Error("Eye correction timed out after 5 minutes");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Eye correction failed";
       toast({ title: "Eye correction failed", description: msg, variant: "destructive" });
     } finally {
-      clearInterval(progressInterval);
       setIsCorrectingGaze(false);
       setGazeProgress(0);
     }

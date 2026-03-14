@@ -44,7 +44,47 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { video_url } = await req.json();
+    const body = await req.json();
+
+    // ── POLL MODE: check status of existing request ──
+    if (body.request_id) {
+      const { request_id } = body;
+
+      const statusRes = await fetch(
+        `https://queue.fal.run/fal-ai/eye-correct/requests/${request_id}/status`,
+        { headers: { Authorization: `Key ${FAL_KEY}` } }
+      );
+      const statusData = await statusRes.json();
+
+      if (statusData.status === "COMPLETED") {
+        const resultRes = await fetch(
+          `https://queue.fal.run/fal-ai/eye-correct/requests/${request_id}`,
+          { headers: { Authorization: `Key ${FAL_KEY}` } }
+        );
+        const resultData = await resultRes.json();
+        return new Response(JSON.stringify({ status: "completed", video: resultData.video }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (statusData.status === "FAILED") {
+        return new Response(JSON.stringify({ status: "failed", error: "Eye correction failed on server" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Still processing — return queue position if available
+      return new Response(JSON.stringify({
+        status: "processing",
+        queue_position: statusData.queue_position ?? null,
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── SUBMIT MODE: start a new eye-correct job ──
+    const { video_url } = body;
     if (!video_url) {
       return new Response(JSON.stringify({ error: "video_url is required" }), {
         status: 400,
@@ -52,7 +92,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Submit to fal.ai queue
     const submitRes = await fetch("https://queue.fal.run/fal-ai/eye-correct", {
       method: "POST",
       headers: {
@@ -74,51 +113,13 @@ Deno.serve(async (req) => {
     }
 
     const submitData = await submitRes.json();
-    const requestId = submitData.request_id;
-
-    if (!requestId) {
+    if (!submitData.request_id) {
       throw new Error("No request_id returned from fal.ai");
     }
 
-    // Poll for result (max ~3 minutes)
-    const maxAttempts = 36;
-    const pollInterval = 5000;
-
-    for (let i = 0; i < maxAttempts; i++) {
-      await new Promise((r) => setTimeout(r, pollInterval));
-
-      const statusRes = await fetch(
-        `https://queue.fal.run/fal-ai/eye-correct/requests/${requestId}/status`,
-        {
-          headers: { Authorization: `Key ${FAL_KEY}` },
-        }
-      );
-
-      const statusData = await statusRes.json();
-
-      if (statusData.status === "COMPLETED") {
-        // Fetch result
-        const resultRes = await fetch(
-          `https://queue.fal.run/fal-ai/eye-correct/requests/${requestId}`,
-          {
-            headers: { Authorization: `Key ${FAL_KEY}` },
-          }
-        );
-
-        const resultData = await resultRes.json();
-
-        return new Response(JSON.stringify({ video: resultData.video }), {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      if (statusData.status === "FAILED") {
-        throw new Error(`Eye correction failed: ${JSON.stringify(statusData)}`);
-      }
-    }
-
-    throw new Error("Eye correction timed out after 3 minutes");
+    return new Response(JSON.stringify({ status: "submitted", request_id: submitData.request_id }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unknown error";
     console.error("eye-correct error:", msg);
