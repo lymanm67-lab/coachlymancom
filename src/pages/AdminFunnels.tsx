@@ -251,7 +251,53 @@ const AdminFunnels = () => {
               <Field label="Description" field="description" textarea />
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Hero Image URL" field="hero_image_url" />
-                <Field label="VSL Video URL" field="vsl_video_url" />
+                <div>
+                  <Label className="text-xs font-body">VSL Video URL</Label>
+                  <div className="flex gap-1 mt-1">
+                    <Input
+                      value={(editingFunnel as any)?.vsl_video_url || ""}
+                      onChange={(e) => setEditingFunnel((prev) => ({ ...prev, vsl_video_url: e.target.value }))}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0"
+                      onClick={() => { setShowRecordingPicker(true); loadCloudRecordings(); }}
+                    >
+                      <Video className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  {showRecordingPicker && (
+                    <div className="mt-2 border border-border rounded-md p-2 bg-muted/50 space-y-1 max-h-40 overflow-y-auto">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs font-semibold text-muted-foreground">Cloud Recordings</span>
+                        <button onClick={() => setShowRecordingPicker(false)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
+                      </div>
+                      {loadingRecordings ? (
+                        <div className="flex justify-center py-2"><Loader2 className="w-4 h-4 animate-spin text-muted-foreground" /></div>
+                      ) : cloudRecordings.length === 0 ? (
+                        <p className="text-xs text-muted-foreground text-center py-2">No recordings found. Record one in the Teleprompter.</p>
+                      ) : (
+                        cloudRecordings.map((rec) => (
+                          <button
+                            key={rec.name}
+                            type="button"
+                            onClick={() => {
+                              setEditingFunnel((prev) => ({ ...prev, vsl_video_url: rec.signedUrl }));
+                              setShowRecordingPicker(false);
+                              toast({ title: "Recording selected", description: rec.name });
+                            }}
+                            className="w-full text-left px-2 py-1.5 rounded text-xs hover:bg-accent/10 transition-colors truncate"
+                          >
+                            🎥 {rec.name}
+                            {rec.created && <span className="text-muted-foreground ml-2">{new Date(rec.created).toLocaleDateString()}</span>}
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">Main Product</h4>
