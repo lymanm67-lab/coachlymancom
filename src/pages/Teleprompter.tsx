@@ -874,6 +874,42 @@ const Teleprompter = () => {
                         </>
                       )}
                     </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={isCorrectingGaze || !!correctedVideoUrl}
+                      onClick={correctEyeGaze}
+                      className="border-purple-400/40 text-purple-400 hover:bg-purple-400/10 text-xs"
+                    >
+                      {isCorrectingGaze ? (
+                        <>
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                          Correcting…
+                        </>
+                      ) : correctedVideoUrl ? (
+                        <>
+                          <Eye className="w-3 h-3 mr-1" />
+                          Corrected ✓
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3 h-3 mr-1" />
+                          Eye Correct
+                        </>
+                      )}
+                    </Button>
+                    {correctedVideoUrl && (
+                      <a href={correctedVideoUrl} download={`corrected-${Date.now()}.mp4`} target="_blank" rel="noopener noreferrer">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                        >
+                          <Download className="w-3 h-3 mr-1" />
+                          Corrected Video
+                        </Button>
+                      </a>
+                    )}
                   </>
                 )}
 
