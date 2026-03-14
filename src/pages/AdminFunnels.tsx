@@ -353,13 +353,15 @@ const AdminFunnels = () => {
                 <Label className="text-xs">Enable downsell product</Label>
               </div>
               {editingFunnel.downsell_enabled && (
-                <div className="grid grid-cols-2 gap-4">
-                  <Field label="Downsell Product" field="downsell_product_name" />
-                  <Field label="Downsell Price ID" field="downsell_price_id" />
-                  <Field label="Downsell Price (cents)" field="downsell_price_cents" type="number" />
-                  <Field label="Downsell Description" field="downsell_description" />
-                </div>
-                <VideoField label="Downsell Video URL" field="downsell_video_url" />
+                <>
+                  <div className="grid grid-cols-2 gap-4">
+                    <Field label="Downsell Product" field="downsell_product_name" />
+                    <Field label="Downsell Price ID" field="downsell_price_id" />
+                    <Field label="Downsell Price (cents)" field="downsell_price_cents" type="number" />
+                    <Field label="Downsell Description" field="downsell_description" />
+                  </div>
+                  <VideoField label="Downsell Video URL" field="downsell_video_url" />
+                </>
               )}
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">High-Ticket CTA</h4>
