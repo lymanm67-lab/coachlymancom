@@ -42,10 +42,12 @@ const steps = [
 
 interface Props {
   pillar?: string;
+  videoUrl?: string;
 }
 
-const FunnelEducationalSection = ({ pillar = "general" }: Props) => {
-  const content = PILLAR_CONTENT[pillar] || PILLAR_CONTENT.general;
+const FunnelEducationalSection = ({ pillar = "general", videoUrl }: Props) => {
+  const rawContent = PILLAR_CONTENT[pillar] || PILLAR_CONTENT.general;
+  const content = { ...rawContent, videoUrl: videoUrl || rawContent.videoUrl };
 
   return (
     <section className="py-16" style={{ background: "var(--gradient-dark)" }}>
