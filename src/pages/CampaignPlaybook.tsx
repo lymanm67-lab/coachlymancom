@@ -16,6 +16,16 @@ import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ReactMarkdown from "react-markdown";
 
+interface StepField {
+  key: string;
+  label: string;
+  type: "text" | "number" | "select" | "textarea";
+  placeholder?: string;
+  options?: string[];
+  prefix?: string;
+  suffix?: string;
+}
+
 interface ChecklistItem {
   id: string;
   label: string;
@@ -23,6 +33,7 @@ interface ChecklistItem {
   adminLink?: string;
   linkLabel?: string;
   icon: any;
+  fields?: StepField[];
 }
 
 interface Phase {
