@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -8,11 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Printer, Loader2, Rocket, CheckCircle2, Circle, ArrowRight, RotateCcw, Download, Link2, BarChart3, Mail, FlaskConical, Target, Bell, Globe, Users, Megaphone } from "lucide-react";
+import { Printer, Loader2, Rocket, CheckCircle2, Circle, ArrowRight, RotateCcw, Link2, BarChart3, Mail, FlaskConical, Target, Globe, Users, Megaphone, Bot, Send, Sparkles, X, MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import ReactMarkdown from "react-markdown";
 
 interface ChecklistItem {
   id: string;
@@ -28,6 +30,11 @@ interface Phase {
   name: string;
   color: string;
   items: ChecklistItem[];
+}
+
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
 }
 
 const CAMPAIGN_TEMPLATES: Record<string, { name: string; description: string }> = {
@@ -88,6 +95,15 @@ const PHASES: Phase[] = [
   },
 ];
 
+const QUICK_PROMPTS = [
+  { label: "Help me define my campaign goals", prompt: "I'm launching a new campaign but I'm not sure how to define my goals and KPIs. Help me set SMART goals for this campaign. What should I be measuring?" },
+  { label: "What budget should I start with?", prompt: "What's a realistic starting budget for this campaign? How should I allocate it across channels?" },
+  { label: "Write my ad copy", prompt: "Help me write the ad copy for this campaign. I need a headline, primary text, and CTA for Facebook/Instagram ads." },
+  { label: "Plan my email sequence", prompt: "Help me plan the email nurture sequence for this campaign. What emails should I send, when, and what should each one say?" },
+];
+
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/campaign-coach`;
+
 const CampaignPlaybook = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
@@ -98,9 +114,31 @@ const CampaignPlaybook = () => {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [launchDate, setLaunchDate] = useState("");
 
+  // AI Assistant state
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
   const totalItems = PHASES.reduce((sum, p) => sum + p.items.length, 0);
   const completedItems = Object.values(checked).filter(Boolean).length;
   const progressPct = Math.round((completedItems / totalItems) * 100);
+
+  // Find current step context
+  const currentStepLabel = (() => {
+    for (const phase of PHASES) {
+      for (const item of phase.items) {
+        if (!checked[item.id]) return item.label;
+      }
+    }
+    return "All steps completed";
+  })();
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatMessages]);
 
   const toggleItem = (id: string) => {
     setChecked(prev => ({ ...prev, [id]: !prev[id] }));
@@ -121,6 +159,122 @@ const CampaignPlaybook = () => {
     window.print();
   };
 
+  const askAboutStep = (item: ChecklistItem) => {
+    setChatOpen(true);
+    const prompt = `I'm on this checklist step: "${item.label}". The description says: "${item.description}". I'm not sure how to do this — walk me through it step by step with specific examples for my ${CAMPAIGN_TEMPLATES[selectedTemplate]?.name || "campaign"}.`;
+    sendMessage(prompt);
+  };
+
+  const sendMessage = async (messageText?: string) => {
+    const text = messageText || chatInput.trim();
+    if (!text || isStreaming) return;
+
+    const userMsg: ChatMessage = { role: "user", content: text };
+    setChatMessages(prev => [...prev, userMsg]);
+    setChatInput("");
+    setIsStreaming(true);
+
+    let assistantSoFar = "";
+
+    try {
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [...chatMessages, userMsg],
+          campaignTemplate: CAMPAIGN_TEMPLATES[selectedTemplate]?.name,
+          campaignName,
+          currentStep: currentStepLabel,
+        }),
+      });
+
+      if (!resp.ok) {
+        const errorData = await resp.json().catch(() => ({}));
+        throw new Error(errorData.error || `Error ${resp.status}`);
+      }
+
+      if (!resp.body) throw new Error("No response body");
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let textBuffer = "";
+
+      const upsertAssistant = (chunk: string) => {
+        assistantSoFar += chunk;
+        setChatMessages(prev => {
+          const last = prev[prev.length - 1];
+          if (last?.role === "assistant") {
+            return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantSoFar } : m);
+          }
+          return [...prev, { role: "assistant", content: assistantSoFar }];
+        });
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        textBuffer += decoder.decode(value, { stream: true });
+
+        let newlineIndex: number;
+        while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
+          let line = textBuffer.slice(0, newlineIndex);
+          textBuffer = textBuffer.slice(newlineIndex + 1);
+
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (line.startsWith(":") || line.trim() === "") continue;
+          if (!line.startsWith("data: ")) continue;
+
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+            if (content) upsertAssistant(content);
+          } catch {
+            textBuffer = line + "\n" + textBuffer;
+            break;
+          }
+        }
+      }
+
+      // Flush remaining
+      if (textBuffer.trim()) {
+        for (let raw of textBuffer.split("\n")) {
+          if (!raw) continue;
+          if (raw.endsWith("\r")) raw = raw.slice(0, -1);
+          if (!raw.startsWith("data: ")) continue;
+          const jsonStr = raw.slice(6).trim();
+          if (jsonStr === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) upsertAssistant(content);
+          } catch { /* ignore */ }
+        }
+      }
+    } catch (e: any) {
+      console.error("Campaign coach error:", e);
+      toast({ title: "AI Assistant Error", description: e.message, variant: "destructive" });
+      setChatMessages(prev => {
+        if (prev[prev.length - 1]?.role === "assistant") return prev;
+        return [...prev, { role: "assistant", content: "Sorry, I encountered an error. Please try again." }];
+      });
+    } finally {
+      setIsStreaming(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
   if (checking || !isAdmin) {
     return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
@@ -139,11 +293,6 @@ const CampaignPlaybook = () => {
           .no-print { display: none !important; }
           @page { size: portrait; margin: 0.5in; }
           .phase-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 16px; }
-          .print-area h1 { font-size: 22px; }
-          .print-area h2 { font-size: 16px; }
-          .print-area p, .print-area span, .print-area label { font-size: 11px; }
-          .checklist-item { padding: 6px 0; border-bottom: 1px solid #eee; }
-          .print-header { display: flex !important; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #333; }
         }
         @media not print {
           .print-header { display: none; }
@@ -174,10 +323,123 @@ const CampaignPlaybook = () => {
             </div>
           </div>
           <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setChatOpen(!chatOpen)} className="gap-2">
+              <Bot className="w-4 h-4" />
+              {chatOpen ? "Hide" : ""} AI Coach
+            </Button>
             <Button variant="outline" onClick={resetChecklist}><RotateCcw className="w-4 h-4 mr-2" />Reset</Button>
             <Button variant="outline" onClick={handlePrint}><Printer className="w-4 h-4 mr-2" />Print</Button>
           </div>
         </div>
+
+        {/* AI Coach Panel */}
+        {chatOpen && (
+          <Card className="mb-6 no-print border-primary/30 overflow-hidden">
+            <CardHeader className="pb-3 bg-gradient-to-r from-primary/10 to-secondary/10">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base">Campaign AI Coach</CardTitle>
+                    <CardDescription className="text-xs">I'll help you plan each step — ask me anything about your campaign</CardDescription>
+                  </div>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => setChatOpen(false)} className="h-8 w-8">
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              {/* Quick prompts when no messages */}
+              {chatMessages.length === 0 && (
+                <div className="p-4 border-b border-border/50">
+                  <p className="text-xs text-muted-foreground mb-2 font-medium">Quick start — click one:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {QUICK_PROMPTS.map((qp) => (
+                      <Button
+                        key={qp.label}
+                        variant="outline"
+                        size="sm"
+                        className="text-xs h-auto py-1.5 px-3"
+                        onClick={() => sendMessage(qp.prompt)}
+                      >
+                        <Sparkles className="w-3 h-3 mr-1" />
+                        {qp.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Chat messages */}
+              {chatMessages.length > 0 && (
+                <div className="max-h-80 overflow-y-auto p-4 space-y-4">
+                  {chatMessages.map((msg, i) => (
+                    <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
+                      {msg.role === "assistant" && (
+                        <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                          <Bot className="w-3.5 h-3.5 text-primary" />
+                        </div>
+                      )}
+                      <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
+                        msg.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted"
+                      }`}>
+                        {msg.role === "assistant" ? (
+                          <div className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                            <ReactMarkdown>{msg.content}</ReactMarkdown>
+                          </div>
+                        ) : (
+                          <p>{msg.content}</p>
+                        )}
+                      </div>
+                      {msg.role === "user" && (
+                        <div className="w-7 h-7 rounded-full bg-secondary/20 flex items-center justify-center shrink-0 mt-0.5">
+                          <MessageCircle className="w-3.5 h-3.5 text-secondary-foreground" />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {isStreaming && chatMessages[chatMessages.length - 1]?.role !== "assistant" && (
+                    <div className="flex gap-3">
+                      <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                        <Bot className="w-3.5 h-3.5 text-primary animate-pulse" />
+                      </div>
+                      <div className="bg-muted rounded-lg px-3 py-2">
+                        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                      </div>
+                    </div>
+                  )}
+                  <div ref={chatEndRef} />
+                </div>
+              )}
+
+              {/* Input */}
+              <div className="p-3 border-t border-border/50 flex gap-2">
+                <Textarea
+                  ref={textareaRef}
+                  value={chatInput}
+                  onChange={e => setChatInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask about goals, budgets, ad copy, email sequences..."
+                  className="min-h-[40px] max-h-[100px] resize-none text-sm"
+                  rows={1}
+                />
+                <Button
+                  size="icon"
+                  onClick={() => sendMessage()}
+                  disabled={!chatInput.trim() || isStreaming}
+                  className="shrink-0 h-10 w-10"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Campaign Config */}
         <Card className="mb-6 no-print">
@@ -247,28 +509,38 @@ const CampaignPlaybook = () => {
                   return (
                     <div
                       key={item.id}
-                      className={`checklist-item flex items-start gap-3 p-3 rounded-lg transition-colors cursor-pointer ${isDone ? 'bg-primary/5 opacity-70' : 'hover:bg-muted/50'}`}
-                      onClick={() => toggleItem(item.id)}
+                      className={`checklist-item flex items-start gap-3 p-3 rounded-lg transition-colors ${isDone ? 'bg-primary/5 opacity-70' : 'hover:bg-muted/50'}`}
                     >
                       <Checkbox
                         checked={isDone}
                         onCheckedChange={() => toggleItem(item.id)}
-                        className="mt-0.5"
+                        className="mt-0.5 cursor-pointer"
                       />
                       <Icon className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 cursor-pointer" onClick={() => toggleItem(item.id)}>
                         <p className={`font-medium text-sm ${isDone ? 'line-through text-muted-foreground' : ''}`}>{item.label}</p>
                         <p className="text-xs text-muted-foreground">{item.description}</p>
                       </div>
-                      {item.adminLink && (
-                        <a
-                          href={item.adminLink}
-                          onClick={e => e.stopPropagation()}
-                          className="no-print shrink-0 flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+                      <div className="flex items-center gap-1 shrink-0 no-print">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary"
+                          onClick={(e) => { e.stopPropagation(); askAboutStep(item); }}
                         >
-                          {item.linkLabel} <ArrowRight className="w-3 h-3" />
-                        </a>
-                      )}
+                          <Sparkles className="w-3 h-3" />
+                          Help
+                        </Button>
+                        {item.adminLink && (
+                          <a
+                            href={item.adminLink}
+                            onClick={e => e.stopPropagation()}
+                            className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+                          >
+                            {item.linkLabel} <ArrowRight className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
