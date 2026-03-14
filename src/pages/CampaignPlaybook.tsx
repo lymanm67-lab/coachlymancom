@@ -189,6 +189,9 @@ const CampaignPlaybook = () => {
   const [campaignName, setCampaignName] = useState(CAMPAIGN_TEMPLATES.scorecard.name);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [launchDate, setLaunchDate] = useState("");
+  const [expandedStep, setExpandedStep] = useState<string | null>(null);
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+  const [aiFillingStep, setAiFillingStep] = useState<string | null>(null);
 
   // AI Assistant state
   const [chatOpen, setChatOpen] = useState(false);
