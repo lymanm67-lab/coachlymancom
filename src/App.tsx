@@ -95,6 +95,9 @@ const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication")
 const StrategyCall = lazy(() => import("./pages/StrategyCall"));
 const EcosystemGateway = lazy(() => import("./pages/EcosystemGateway"));
 const ClientOnboarding = lazy(() => import("./pages/ClientOnboarding"));
+const LeadershipAssessment = lazy(() => import("./pages/LeadershipAssessment"));
+const ShatteredMasksAssessment = lazy(() => import("./pages/ShatteredMasksAssessment"));
+const SacredGreeksAssessment = lazy(() => import("./pages/SacredGreeksAssessment"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
