@@ -122,6 +122,31 @@ const AdminDashboard = () => {
     }
   };
 
+  const scriptFiles = [
+    "dodd-5-systems-vsl-script.txt",
+  ];
+
+  const fetchVideoScripts = async () => {
+    const results = await Promise.all(
+      scriptFiles.map(async (name) => {
+        try {
+          const res = await fetch(`/scripts/${name}`);
+          if (!res.ok) return null;
+          const content = await res.text();
+          return { name, content };
+        } catch {
+          return null;
+        }
+      })
+    );
+    setVideoScripts(results.filter(Boolean) as { name: string; content: string }[]);
+  };
+
+  const copyScript = (content: string) => {
+    navigator.clipboard.writeText(content);
+    toast({ title: "Copied to clipboard!" });
+  };
+
   // Calculate next Sunday at 3:00 AM UTC
   const getNextCleanupDate = () => {
     const now = new Date();
