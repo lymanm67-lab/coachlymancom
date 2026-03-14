@@ -488,11 +488,23 @@ const Teleprompter = () => {
           {/* Guide line */}
           <div className="absolute top-1/3 left-0 right-0 h-px bg-red-500/40 z-20 pointer-events-none" />
 
+          {recordingCountdown !== null && (
+            <div className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center">
+              <div className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-md h-28 w-28 flex items-center justify-center text-5xl font-bold shadow-2xl">
+                {recordingCountdown}
+              </div>
+            </div>
+          )}
+
           <div
             ref={scrollRef}
             className="w-full h-full overflow-hidden px-8 md:px-16 lg:px-24"
           >
-            <div ref={contentRef} className="will-change-transform">
+            <div
+              ref={contentRef}
+              className="will-change-transform"
+              style={{ transform: `translateY(-${scrollOffset}px)` }}
+            >
               {/* Top spacer pushes text to guide line */}
               <div className="h-[33vh]" />
 
