@@ -1,0 +1,403 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Helmet } from "react-helmet-async";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  Camera,
+  CameraOff,
+  Type,
+  Maximize,
+  Minimize,
+  FlipHorizontal,
+  ChevronUp,
+  ChevronDown,
+  FileText,
+  Settings,
+} from "lucide-react";
+
+const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
+
+Paste or type your script here, then press Play to start scrolling.
+
+Adjust the speed, font size, and margins to your liking.
+
+Turn on your camera to record while reading.`;
+
+const Teleprompter = () => {
+  const [script, setScript] = useState(DEFAULT_SCRIPT);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState(3); // 1-10
+  const [fontSize, setFontSize] = useState(36);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [mirrorCamera, setMirrorCamera] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showSettings, setShowSettings] = useState(true);
+  const [cameraOpacity, setCameraOpacity] = useState(30);
+  const [loadingScripts, setLoadingScripts] = useState(false);
+  const [savedScripts, setSavedScripts] = useState<{ name: string; content: string }[]>([]);
+  const [showScriptPicker, setShowScriptPicker] = useState(false);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const animFrameRef = useRef<number>();
+  const streamRef = useRef<MediaStream | null>(null);
+
+  // Scroll animation
+  useEffect(() => {
+    if (!isPlaying || !scrollRef.current) return;
+
+    const pixelsPerFrame = speed * 0.5;
+    const animate = () => {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop += pixelsPerFrame;
+        const maxScroll = scrollRef.current.scrollHeight - scrollRef.current.clientHeight;
+        if (scrollRef.current.scrollTop >= maxScroll) {
+          setIsPlaying(false);
+          return;
+        }
+      }
+      animFrameRef.current = requestAnimationFrame(animate);
+    };
+    animFrameRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    };
+  }, [isPlaying, speed]);
+
+  // Camera
+  const toggleCamera = useCallback(async () => {
+    if (cameraOn) {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+      setCameraOn(false);
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: 1280, height: 720 },
+          audio: false,
+        });
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+        setCameraOn(true);
+      } catch {
+        console.error("Camera access denied");
+      }
+    }
+  }, [cameraOn]);
+
+  // Cleanup camera on unmount
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  const resetScroll = () => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    setIsPlaying(false);
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement && containerRef.current) {
+      containerRef.current.requestFullscreen();
+      setIsFullscreen(true);
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen();
+      setIsFullscreen(false);
+    }
+  };
+
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", handler);
+    return () => document.removeEventListener("fullscreenchange", handler);
+  }, []);
+
+  // Load stored scripts
+  const loadStoredScripts = async () => {
+    setLoadingScripts(true);
+    try {
+      const scriptFiles = [
+        { name: "DODD 5 Systems VSL", path: "/scripts/dodd-5-systems-vsl-script.txt" },
+      ];
+      const loaded: { name: string; content: string }[] = [];
+      for (const sf of scriptFiles) {
+        try {
+          const res = await fetch(sf.path);
+          if (res.ok) {
+            const text = await res.text();
+            loaded.push({ name: sf.name, content: text });
+          }
+        } catch {
+          /* skip */
+        }
+      }
+      setSavedScripts(loaded);
+      setShowScriptPicker(true);
+    } finally {
+      setLoadingScripts(false);
+    }
+  };
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLTextAreaElement) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setIsPlaying((p) => !p);
+      }
+      if (e.code === "ArrowUp") {
+        e.preventDefault();
+        setSpeed((s) => Math.min(10, s + 1));
+      }
+      if (e.code === "ArrowDown") {
+        e.preventDefault();
+        setSpeed((s) => Math.max(1, s - 1));
+      }
+      if (e.code === "KeyR" && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        resetScroll();
+      }
+      if (e.code === "KeyF" && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
+  return (
+    <>
+      <Helmet>
+        <title>Teleprompter | CoachLyman</title>
+        <meta name="description" content="Professional teleprompter with camera overlay for recording video scripts." />
+      </Helmet>
+
+      <div ref={containerRef} className="h-screen w-screen bg-black flex flex-col overflow-hidden relative">
+        {/* Camera background */}
+        {cameraOn && (
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="absolute inset-0 w-full h-full object-cover z-0"
+            style={{
+              opacity: cameraOpacity / 100,
+              transform: mirrorCamera ? "scaleX(-1)" : "none",
+            }}
+          />
+        )}
+
+        {/* Scrolling script overlay */}
+        <div className="flex-1 relative z-10 flex items-center justify-center">
+          {/* Guide line */}
+          <div className="absolute top-1/3 left-0 right-0 h-px bg-red-500/40 z-20 pointer-events-none" />
+
+          <div
+            ref={scrollRef}
+            className="w-full h-full overflow-y-auto scrollbar-none px-8 md:px-16 lg:px-24"
+            style={{ scrollBehavior: "auto" }}
+          >
+            {/* Top spacer pushes text to guide line */}
+            <div className="h-[33vh]" />
+
+            <div
+              className="text-white text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
+              style={{
+                fontSize: `${fontSize}px`,
+                lineHeight: 1.6,
+                textShadow: "0 2px 8px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
+              }}
+            >
+              {script}
+            </div>
+
+            {/* Bottom spacer */}
+            <div className="h-[67vh]" />
+          </div>
+        </div>
+
+        {/* Controls bar */}
+        <div
+          className={`relative z-20 transition-all duration-300 ${
+            showSettings ? "max-h-[300px]" : "max-h-12"
+          }`}
+        >
+          {/* Toggle settings */}
+          <button
+            onClick={() => setShowSettings((s) => !s)}
+            className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black/60 hover:bg-black/80 text-white/70 hover:text-white rounded-t-lg px-4 py-1 text-xs flex items-center gap-1 backdrop-blur-sm transition-colors"
+          >
+            <Settings className="w-3 h-3" />
+            {showSettings ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+          </button>
+
+          {showSettings && (
+            <div className="bg-black/80 backdrop-blur-md border-t border-white/10 p-4 space-y-4">
+              {/* Script input */}
+              {!isPlaying && (
+                <div className="flex gap-2">
+                  <Textarea
+                    value={script}
+                    onChange={(e) => setScript(e.target.value)}
+                    placeholder="Paste your script here..."
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/40 text-sm resize-none h-20"
+                  />
+                  <div className="flex flex-col gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={loadStoredScripts}
+                      disabled={loadingScripts}
+                      className="border-white/20 text-white hover:bg-white/10 text-xs"
+                    >
+                      <FileText className="w-3 h-3 mr-1" />
+                      Load
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Script picker */}
+              {showScriptPicker && savedScripts.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {savedScripts.map((s) => (
+                    <Button
+                      key={s.name}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setScript(s.content);
+                        setShowScriptPicker(false);
+                        resetScroll();
+                      }}
+                      className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
+                    >
+                      {s.name}
+                    </Button>
+                  ))}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowScriptPicker(false)}
+                    className="text-white/50 text-xs"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              )}
+
+              {/* Main controls */}
+              <div className="flex items-center justify-center gap-3 flex-wrap">
+                <Button
+                  onClick={() => setIsPlaying((p) => !p)}
+                  size="sm"
+                  className="bg-accent hover:bg-accent/80 text-white min-w-[100px]"
+                >
+                  {isPlaying ? <Pause className="w-4 h-4 mr-1" /> : <Play className="w-4 h-4 mr-1" />}
+                  {isPlaying ? "Pause" : "Play"}
+                </Button>
+
+                <Button onClick={resetScroll} variant="outline" size="sm" className="border-white/20 text-white hover:bg-white/10">
+                  <RotateCcw className="w-4 h-4" />
+                </Button>
+
+                <div className="flex items-center gap-2 text-white/70 text-xs">
+                  <span>Speed</span>
+                  <Slider
+                    value={[speed]}
+                    onValueChange={([v]) => setSpeed(v)}
+                    min={1}
+                    max={10}
+                    step={1}
+                    className="w-24"
+                  />
+                  <span className="w-4 text-center">{speed}</span>
+                </div>
+
+                <div className="flex items-center gap-2 text-white/70 text-xs">
+                  <Type className="w-3 h-3" />
+                  <Slider
+                    value={[fontSize]}
+                    onValueChange={([v]) => setFontSize(v)}
+                    min={18}
+                    max={72}
+                    step={2}
+                    className="w-24"
+                  />
+                  <span className="w-6 text-center">{fontSize}</span>
+                </div>
+
+                <div className="h-6 w-px bg-white/20" />
+
+                <Button
+                  onClick={toggleCamera}
+                  variant="outline"
+                  size="sm"
+                  className={`border-white/20 hover:bg-white/10 text-xs ${cameraOn ? "text-green-400 border-green-400/40" : "text-white"}`}
+                >
+                  {cameraOn ? <Camera className="w-4 h-4 mr-1" /> : <CameraOff className="w-4 h-4 mr-1" />}
+                  {cameraOn ? "Cam On" : "Cam Off"}
+                </Button>
+
+                {cameraOn && (
+                  <>
+                    <Button
+                      onClick={() => setMirrorCamera((m) => !m)}
+                      variant="outline"
+                      size="sm"
+                      className={`border-white/20 hover:bg-white/10 text-xs ${mirrorCamera ? "text-accent" : "text-white"}`}
+                    >
+                      <FlipHorizontal className="w-4 h-4" />
+                    </Button>
+                    <div className="flex items-center gap-2 text-white/70 text-xs">
+                      <span>Opacity</span>
+                      <Slider
+                        value={[cameraOpacity]}
+                        onValueChange={([v]) => setCameraOpacity(v)}
+                        min={10}
+                        max={100}
+                        step={5}
+                        className="w-20"
+                      />
+                      <span className="w-6 text-center">{cameraOpacity}%</span>
+                    </div>
+                  </>
+                )}
+
+                <div className="h-6 w-px bg-white/20" />
+
+                <Button
+                  onClick={toggleFullscreen}
+                  variant="outline"
+                  size="sm"
+                  className="border-white/20 text-white hover:bg-white/10"
+                >
+                  {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+                </Button>
+              </div>
+
+              {/* Keyboard shortcuts hint */}
+              <p className="text-white/30 text-[10px] text-center">
+                Space: Play/Pause · ↑↓: Speed · R: Reset · F: Fullscreen
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Teleprompter;
