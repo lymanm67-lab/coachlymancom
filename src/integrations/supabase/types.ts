@@ -712,6 +712,113 @@ export type Database = {
           },
         ]
       }
+      compliance_scorecard_results: {
+        Row: {
+          agency_name: string | null
+          answers: Json
+          category_scores: Json
+          created_at: string
+          email: string
+          id: string
+          max_score: number
+          name: string
+          risk_level: string
+          role_title: string | null
+          total_score: number
+        }
+        Insert: {
+          agency_name?: string | null
+          answers?: Json
+          category_scores?: Json
+          created_at?: string
+          email: string
+          id?: string
+          max_score?: number
+          name: string
+          risk_level?: string
+          role_title?: string | null
+          total_score?: number
+        }
+        Update: {
+          agency_name?: string | null
+          answers?: Json
+          category_scores?: Json
+          created_at?: string
+          email?: string
+          id?: string
+          max_score?: number
+          name?: string
+          risk_level?: string
+          role_title?: string | null
+          total_score?: number
+        }
+        Relationships: []
+      }
+      consulting_applications: {
+        Row: {
+          agency_name: string
+          created_at: string
+          current_challenges: string | null
+          email: string
+          employee_count: string | null
+          id: string
+          investment_readiness: string | null
+          monthly_revenue_range: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+          scorecard_result_id: string | null
+          service_types: string[] | null
+          status: string
+          updated_at: string
+          years_operating: string | null
+        }
+        Insert: {
+          agency_name: string
+          created_at?: string
+          current_challenges?: string | null
+          email: string
+          employee_count?: string | null
+          id?: string
+          investment_readiness?: string | null
+          monthly_revenue_range?: string | null
+          name: string
+          notes?: string | null
+          phone?: string | null
+          scorecard_result_id?: string | null
+          service_types?: string[] | null
+          status?: string
+          updated_at?: string
+          years_operating?: string | null
+        }
+        Update: {
+          agency_name?: string
+          created_at?: string
+          current_challenges?: string | null
+          email?: string
+          employee_count?: string | null
+          id?: string
+          investment_readiness?: string | null
+          monthly_revenue_range?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          scorecard_result_id?: string | null
+          service_types?: string[] | null
+          status?: string
+          updated_at?: string
+          years_operating?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consulting_applications_scorecard_result_id_fkey"
+            columns: ["scorecard_result_id"]
+            isOneToOne: false
+            referencedRelation: "compliance_scorecard_results"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_rate_limits: {
         Row: {
           created_at: string
