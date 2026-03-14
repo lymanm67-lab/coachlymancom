@@ -190,6 +190,30 @@ const AnimatedRoutes = () => {
 
 const queryClient = new QueryClient();
 
+const FULLSCREEN_ROUTES = ["/teleprompter"];
+
+const AppShell = () => {
+  const location = useLocation();
+  const isFullscreenRoute = FULLSCREEN_ROUTES.includes(location.pathname);
+
+  return (
+    <Suspense fallback={null}>
+      <AppLayout>
+        <div id="main-content">
+          <AnimatedRoutes />
+        </div>
+      </AppLayout>
+      {!isFullscreenRoute && (
+        <>
+          <TawkToChat />
+          <AIChatbot />
+          <MobileBottomNav />
+        </>
+      )}
+    </Suspense>
+  );
+};
+
 const App = () => (
   <HelmetProvider>
     <ErrorBoundary>
@@ -198,16 +222,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-            <Suspense fallback={null}>
-              <AppLayout>
-                <div id="main-content">
-                  <AnimatedRoutes />
-                </div>
-              </AppLayout>
-              <TawkToChat />
-              <AIChatbot />
-              <MobileBottomNav />
-            </Suspense>
+            <AppShell />
           </BrowserRouter>
         </TooltipProvider>
       </QueryClientProvider>

@@ -17,6 +17,7 @@ import {
   ChevronDown,
   FileText,
   Settings,
+  Clipboard,
 } from "lucide-react";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
@@ -40,6 +41,8 @@ const Teleprompter = () => {
   const [loadingScripts, setLoadingScripts] = useState(false);
   const [savedScripts, setSavedScripts] = useState<{ name: string; content: string }[]>([]);
   const [showScriptPicker, setShowScriptPicker] = useState(false);
+  const [pasteError, setPasteError] = useState<string | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -76,20 +79,28 @@ const Teleprompter = () => {
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
       setCameraOn(false);
-    } else {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: 1280, height: 720 },
-          audio: false,
-        });
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-        setCameraOn(true);
-      } catch {
-        console.error("Camera access denied");
+      setCameraError(null);
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera is not supported in this browser context.");
+      return;
+    }
+
+    try {
+      setCameraError(null);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: 1280, height: 720 },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
       }
+      setCameraOn(true);
+    } catch {
+      setCameraError("Camera permission was blocked. Allow camera access and try again.");
     }
   }, [cameraOn]);
 
@@ -144,6 +155,21 @@ const Teleprompter = () => {
       setShowScriptPicker(true);
     } finally {
       setLoadingScripts(false);
+    }
+  };
+
+  const pasteFromClipboard = async () => {
+    try {
+      setPasteError(null);
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setScript(text);
+        resetScroll();
+      } else {
+        setPasteError("Clipboard is empty.");
+      }
+    } catch {
+      setPasteError("Clipboard access was blocked. Click in the script box and use Ctrl/Cmd+V.");
     }
   };
 
@@ -230,8 +256,8 @@ const Teleprompter = () => {
 
         {/* Controls bar */}
         <div
-          className={`relative z-20 transition-all duration-300 ${
-            showSettings ? "max-h-[300px]" : "max-h-12"
+          className={`fixed bottom-0 left-0 right-0 z-30 transition-all duration-300 ${
+            showSettings ? "max-h-[320px]" : "max-h-12"
           }`}
         >
           {/* Toggle settings */}
@@ -251,18 +277,19 @@ const Teleprompter = () => {
                   <Textarea
                     value={script}
                     onChange={(e) => setScript(e.target.value)}
-                    onPaste={(e) => {
-                      e.stopPropagation();
-                      const pasted = e.clipboardData.getData("text");
-                      if (pasted) {
-                        e.preventDefault();
-                        setScript(pasted);
-                      }
-                    }}
                     placeholder="Paste your script here..."
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/40 text-sm resize-none h-20"
                   />
                   <div className="flex flex-col gap-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={pasteFromClipboard}
+                      className="border-white/20 text-white hover:bg-white/10 text-xs"
+                    >
+                      <Clipboard className="w-3 h-3 mr-1" />
+                      Paste
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
@@ -395,6 +422,12 @@ const Teleprompter = () => {
                   {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
                 </Button>
               </div>
+
+              {(pasteError || cameraError) && (
+                <p className="text-red-300 text-[11px] text-center">
+                  {pasteError || cameraError}
+                </p>
+              )}
 
               {/* Keyboard shortcuts hint */}
               <p className="text-white/30 text-[10px] text-center">
