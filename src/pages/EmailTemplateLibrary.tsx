@@ -89,7 +89,7 @@ const TEMPLATES: EmailTemplate[] = [
 <div style="background:${BRAND.bg};border-radius:8px;padding:20px;margin:16px 0;">
 <p style="margin:0;font-size:14px;color:${BRAND.muted};">Order Details</p>
 <p style="margin:8px 0 0;font-weight:700;">{{product_name}}</p>
-<p style="margin:4px 0 0;font-size:14px;color:${BRAND.muted};">Amount: ${{amount}}</p>
+<p style="margin:4px 0 0;font-size:14px;color:${BRAND.muted};">Amount: $` + `{{amount}}</p>
 </div>
 <p>Access your purchase immediately:</p>
 <a href="{{delivery_url}}" class="cta">Access Now →</a>
