@@ -257,6 +257,8 @@ const Teleprompter = () => {
         const blob = new Blob(recordedChunksRef.current, { type: mimeType });
         const url = URL.createObjectURL(blob);
         setRecordedUrl(url);
+        recordedBlobRef.current = blob;
+        setCloudUrl(null);
         setIsRecording(false);
         if (recordingTimerRef.current) {
           clearInterval(recordingTimerRef.current);
