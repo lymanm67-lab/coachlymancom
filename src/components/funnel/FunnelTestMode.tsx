@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, SkipForward } from "lucide-react";
+import { SkipForward } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -22,6 +22,7 @@ const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
 
   useEffect(() => {
     const check = async () => {
+      // Wait for auth to be ready
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
       const { data } = await supabase
@@ -33,6 +34,12 @@ const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
       if (data) setIsAdmin(true);
     };
     check();
+
+    // Also listen for auth state changes (handles new tab scenarios)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) check();
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   if (!isAdmin) return null;
@@ -40,14 +47,13 @@ const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
   const currentIndex = steps.findIndex((s) => s.key === currentStep);
 
   return (
-    <div className="fixed top-2 left-1/2 -translate-x-1/2 z-50 bg-destructive/90 backdrop-blur-sm text-destructive-foreground px-4 py-2 rounded-full shadow-lg flex items-center gap-3 text-xs font-body">
+    <div className="fixed top-2 left-1/2 -translate-x-1/2 z-[9999] bg-destructive/90 backdrop-blur-sm text-destructive-foreground px-4 py-2 rounded-full shadow-lg flex items-center gap-3 text-xs font-body">
       <span className="font-semibold">🧪 TEST MODE</span>
       <div className="flex items-center gap-1">
         {steps.map((step, i) => (
           <button
             key={step.key}
             onClick={() => {
-              // Set session storage for test
               sessionStorage.setItem("funnel_slug", slug);
               sessionStorage.setItem("funnel_email", "test@example.com");
               sessionStorage.setItem("funnel_name", "Test User");
