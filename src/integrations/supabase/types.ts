@@ -1622,6 +1622,39 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_scores: {
+        Row: {
+          audience_segment: string | null
+          created_at: string
+          email: string
+          id: string
+          last_activity_at: string | null
+          score: number
+          signals: Json
+          updated_at: string
+        }
+        Insert: {
+          audience_segment?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          last_activity_at?: string | null
+          score?: number
+          signals?: Json
+          updated_at?: string
+        }
+        Update: {
+          audience_segment?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          last_activity_at?: string | null
+          score?: number
+          signals?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       medicaid_claims: {
         Row: {
           amount_cents: number
@@ -2318,6 +2351,30 @@ export type Database = {
         }
         Relationships: []
       }
+      tracking_config: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          pixel_id: string
+          pixel_type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          pixel_id: string
+          pixel_type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          pixel_id?: string
+          pixel_type?: string
+        }
+        Relationships: []
+      }
       user_preferences: {
         Row: {
           created_at: string
@@ -2528,6 +2585,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      compute_lead_score: { Args: { p_email: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

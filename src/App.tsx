@@ -98,7 +98,8 @@ const ClientOnboarding = lazy(() => import("./pages/ClientOnboarding"));
 const LeadershipAssessment = lazy(() => import("./pages/LeadershipAssessment"));
 const ShatteredMasksAssessment = lazy(() => import("./pages/ShatteredMasksAssessment"));
 const SacredGreeksAssessment = lazy(() => import("./pages/SacredGreeksAssessment"));
-
+const MarketingMap = lazy(() => import("./pages/MarketingMap"));
+const MarketingAnalytics = lazy(() => import("./pages/MarketingAnalytics"));
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
@@ -193,6 +194,8 @@ const AnimatedRoutes = () => {
           <Route path="/leadership-assessment" element={<PageTransition><LeadershipAssessment /></PageTransition>} />
           <Route path="/shattered-masks-assessment" element={<PageTransition><ShatteredMasksAssessment /></PageTransition>} />
           <Route path="/sacred-greeks-assessment" element={<PageTransition><SacredGreeksAssessment /></PageTransition>} />
+          <Route path="/admin/marketing-map" element={<PageTransition><MarketingMap /></PageTransition>} />
+          <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
@@ -214,6 +217,8 @@ const AppShell = () => {
   const location = useLocation();
   const isFullscreenRoute = FULLSCREEN_ROUTES.includes(location.pathname);
 
+  const TrackingPixels = lazy(() => import("./components/TrackingPixels"));
+
   return (
     <Suspense fallback={null}>
       <AppLayout>
@@ -226,6 +231,7 @@ const AppShell = () => {
           <TawkToChat />
           <AIChatbot />
           <MobileBottomNav />
+          <TrackingPixels />
         </>
       )}
     </Suspense>
