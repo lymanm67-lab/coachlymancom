@@ -55,7 +55,7 @@ const EMPTY_FUNNEL: Partial<Funnel> = {
 };
 
 const AdminFunnels = () => {
-  const { isAdmin, isLoading: authLoading } = useRequireAdmin();
+  const { isAdmin, checking: authLoading } = useRequireAdmin();
   const { data: funnels, isLoading } = useAllFunnels();
   const queryClient = useQueryClient();
   const [editingFunnel, setEditingFunnel] = useState<Partial<Funnel> | null>(null);
