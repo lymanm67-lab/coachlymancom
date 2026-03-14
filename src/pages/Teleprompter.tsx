@@ -412,6 +412,28 @@ const Teleprompter = () => {
                   {isPlaying ? "Pause" : "Play"}
                 </Button>
 
+                {/* Manual scroll buttons */}
+                <div className="flex flex-col gap-0.5">
+                  <Button
+                    onClick={() => nudgeScroll("up")}
+                    variant="outline"
+                    size="sm"
+                    className="border-white/20 text-white hover:bg-white/10 h-6 w-8 p-0"
+                    title="Scroll up"
+                  >
+                    <ChevronUp className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    onClick={() => nudgeScroll("down")}
+                    variant="outline"
+                    size="sm"
+                    className="border-white/20 text-white hover:bg-white/10 h-6 w-8 p-0"
+                    title="Scroll down"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </Button>
+                </div>
+
                 <Button onClick={resetScroll} variant="outline" size="sm" className="border-white/20 text-white hover:bg-white/10">
                   <RotateCcw className="w-4 h-4" />
                 </Button>
