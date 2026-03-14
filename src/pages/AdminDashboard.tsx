@@ -466,6 +466,53 @@ const AdminDashboard = () => {
                   </div>
                 )}
               </TabsContent>
+
+              {/* Video Scripts Tab */}
+              <TabsContent value="scripts">
+                {videoScripts.length === 0 ? (
+                  <p className="text-muted-foreground">No video scripts found.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {videoScripts.map((script) => (
+                      <Card key={script.name}>
+                        <CardHeader className="pb-2">
+                          <div className="flex items-center justify-between">
+                            <CardTitle className="text-base flex items-center gap-2">
+                              <Video className="w-4 h-4 text-primary" />
+                              {script.name.replace(/-/g, " ").replace(".txt", "")}
+                            </CardTitle>
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="outline" onClick={() => copyScript(script.content)}>
+                                <Copy className="w-3 h-3 mr-1" /> Copy
+                              </Button>
+                              <Button size="sm" variant="outline" asChild>
+                                <a href={`/scripts/${script.name}`} download>
+                                  <Download className="w-3 h-3 mr-1" /> Download
+                                </a>
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setExpandedScript(expandedScript === script.name ? null : script.name)}
+                              >
+                                <Eye className="w-3 h-3 mr-1" /> {expandedScript === script.name ? "Hide" : "View"}
+                              </Button>
+                            </div>
+                          </div>
+                          <CardDescription>{script.content.split("\n").length} lines · {(script.content.length / 1024).toFixed(1)} KB</CardDescription>
+                        </CardHeader>
+                        {expandedScript === script.name && (
+                          <CardContent>
+                            <pre className="whitespace-pre-wrap text-sm bg-muted/50 rounded-lg p-4 max-h-96 overflow-auto font-body leading-relaxed">
+                              {script.content}
+                            </pre>
+                          </CardContent>
+                        )}
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
             </Tabs>
           </>
         )}
