@@ -37,6 +37,7 @@ Adjust the speed, font size, and margins to your liking.
 Turn on your camera to record while reading.`;
 
 const Teleprompter = () => {
+  const { toast } = useToast();
   const [script, setScript] = useState(DEFAULT_SCRIPT);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(5); // 1-10
