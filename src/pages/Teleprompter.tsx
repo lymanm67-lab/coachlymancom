@@ -46,6 +46,7 @@ const Teleprompter = () => {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animFrameRef = useRef<number>();
   const streamRef = useRef<MediaStream | null>(null);
