@@ -238,6 +238,7 @@ const AdminDashboard = () => {
                     { to: "/admin/funnel-analytics", icon: TrendingDown, label: "Funnel Analytics" },
                     { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
                     { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
+                    { to: "/admin/campaign-playbook", icon: Rocket, label: "Campaign Playbook" },
                   ].map((item) => (
                     <Link key={item.to} to={item.to}>
                       <Button variant="outline" size="sm" className="w-full justify-between gap-2">

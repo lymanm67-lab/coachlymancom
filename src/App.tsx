@@ -215,6 +215,7 @@ const AnimatedRoutes = () => {
           <Route path="/admin/funnel-analytics" element={<PageTransition><FunnelAnalytics /></PageTransition>} />
           <Route path="/admin/social-proof" element={<PageTransition><SocialProofWidgets /></PageTransition>} />
           <Route path="/admin/email-templates" element={<PageTransition><EmailTemplateLibrary /></PageTransition>} />
+          <Route path="/admin/campaign-playbook" element={<PageTransition><CampaignPlaybook /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
