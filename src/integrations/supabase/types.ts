@@ -1418,34 +1418,52 @@ export type Database = {
       }
       funnel_leads: {
         Row: {
+          audience_segment: string | null
           converted: boolean
           created_at: string
           email: string
           funnel_id: string | null
           id: string
           name: string | null
+          source_page: string | null
           step: string
           stripe_session_id: string | null
+          tags: string[] | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
         }
         Insert: {
+          audience_segment?: string | null
           converted?: boolean
           created_at?: string
           email: string
           funnel_id?: string | null
           id?: string
           name?: string | null
+          source_page?: string | null
           step?: string
           stripe_session_id?: string | null
+          tags?: string[] | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Update: {
+          audience_segment?: string | null
           converted?: boolean
           created_at?: string
           email?: string
           funnel_id?: string | null
           id?: string
           name?: string | null
+          source_page?: string | null
           step?: string
           stripe_session_id?: string | null
+          tags?: string[] | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Relationships: [
           {
