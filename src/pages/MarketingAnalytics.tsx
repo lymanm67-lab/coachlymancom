@@ -4,12 +4,17 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 import {
   BarChart3, Users, Target, TrendingUp, Mail, Zap,
-  ArrowUpRight, ArrowDownRight, Calendar, Filter, RefreshCw, Loader2
+  ArrowUpRight, ArrowDownRight, Calendar, Filter, RefreshCw, Loader2,
+  Plus, Trash2, Eye, EyeOff, Settings
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -29,11 +34,69 @@ interface Stats {
   leadScores: { email: string; score: number; signals: Record<string, boolean> }[];
 }
 
+const PIXEL_TYPES = [
+  { value: "gtm", label: "Google Tag Manager", placeholder: "GTM-XXXXXXX" },
+  { value: "google_analytics", label: "Google Analytics (GA4)", placeholder: "G-XXXXXXXXXX" },
+  { value: "meta_pixel", label: "Meta (Facebook) Pixel", placeholder: "123456789012345" },
+  { value: "linkedin_insight", label: "LinkedIn Insight Tag", placeholder: "1234567" },
+];
+
+interface TrackingPixel {
+  id: string;
+  pixel_type: string;
+  pixel_id: string;
+  is_active: boolean;
+}
+
 const MarketingAnalytics = () => {
   const [range, setRange] = useState<TimeRange>("30d");
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [scoring, setScoring] = useState(false);
+
+  // Pixel management state
+  const [pixels, setPixels] = useState<TrackingPixel[]>([]);
+  const [pixelDialogOpen, setPixelDialogOpen] = useState(false);
+  const [newPixelType, setNewPixelType] = useState("gtm");
+  const [newPixelId, setNewPixelId] = useState("");
+  const [pixelsLoading, setPixelsLoading] = useState(false);
+
+  const fetchPixels = async () => {
+    const { data } = await supabase.from("tracking_config" as any).select("*").order("created_at", { ascending: false });
+    setPixels((data || []) as unknown as TrackingPixel[]);
+  };
+
+  const addPixel = async () => {
+    if (!newPixelId.trim()) return;
+    setPixelsLoading(true);
+    const { error } = await (supabase.from("tracking_config" as any) as any).insert({
+      pixel_type: newPixelType,
+      pixel_id: newPixelId.trim(),
+      is_active: true,
+    });
+    if (error) {
+      toast({ title: "Error adding pixel", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Pixel added!", description: "It will be active on your next page load." });
+      setNewPixelId("");
+      setPixelDialogOpen(false);
+      fetchPixels();
+    }
+    setPixelsLoading(false);
+  };
+
+  const togglePixel = async (id: string, currentActive: boolean) => {
+    await (supabase.from("tracking_config" as any) as any).update({ is_active: !currentActive }).eq("id", id);
+    fetchPixels();
+  };
+
+  const deletePixel = async (id: string) => {
+    await (supabase.from("tracking_config" as any) as any).delete().eq("id", id);
+    toast({ title: "Pixel removed" });
+    fetchPixels();
+  };
+
+  useEffect(() => { fetchPixels(); }, []);
 
   const getRangeDate = (r: TimeRange) => {
     if (r === "all") return "2020-01-01";
@@ -348,6 +411,106 @@ const MarketingAnalytics = () => {
             </motion.div>
           </motion.div>
         ) : null}
+
+        {/* Tracking Pixels Section */}
+        <Card className="mt-8">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Settings className="w-4 h-4" />
+                Tracking Pixels
+              </CardTitle>
+              <Dialog open={pixelDialogOpen} onOpenChange={setPixelDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="gap-1">
+                    <Plus className="w-4 h-4" /> Add Pixel
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Tracking Pixel</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 pt-2">
+                    <div>
+                      <Label>Pixel Type</Label>
+                      <Select value={newPixelType} onValueChange={setNewPixelType}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {PIXEL_TYPES.map(pt => (
+                            <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Pixel ID</Label>
+                      <Input
+                        value={newPixelId}
+                        onChange={e => setNewPixelId(e.target.value)}
+                        placeholder={PIXEL_TYPES.find(p => p.value === newPixelType)?.placeholder}
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {newPixelType === "gtm" && "Find this in your Google Tag Manager account → Admin → Container ID"}
+                        {newPixelType === "google_analytics" && "Find this in Google Analytics → Admin → Data Streams → Measurement ID"}
+                        {newPixelType === "meta_pixel" && "Find this in Meta Events Manager → Data Sources → Pixel ID"}
+                        {newPixelType === "linkedin_insight" && "Find this in LinkedIn Campaign Manager → Analyze → Insight Tag"}
+                      </p>
+                    </div>
+                    <Button onClick={addPixel} disabled={!newPixelId.trim() || pixelsLoading} className="w-full">
+                      {pixelsLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                      Add Pixel
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {pixels.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No tracking pixels configured yet. Click "Add Pixel" to add your Google Tag Manager, GA4, Meta, or LinkedIn pixel.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {pixels.map(pixel => {
+                  const typeInfo = PIXEL_TYPES.find(p => p.value === pixel.pixel_type);
+                  return (
+                    <div key={pixel.id} className="flex items-center justify-between p-3 rounded-lg border border-border/50 bg-muted/20">
+                      <div className="flex items-center gap-3">
+                        <Badge variant={pixel.is_active ? "default" : "outline"} className="text-xs">
+                          {pixel.is_active ? "Active" : "Inactive"}
+                        </Badge>
+                        <div>
+                          <p className="text-sm font-medium">{typeInfo?.label || pixel.pixel_type}</p>
+                          <p className="text-xs text-muted-foreground font-mono">{pixel.pixel_id}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => togglePixel(pixel.id, pixel.is_active)}
+                          title={pixel.is_active ? "Deactivate" : "Activate"}
+                        >
+                          {pixel.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => deletePixel(pixel.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </>
   );
