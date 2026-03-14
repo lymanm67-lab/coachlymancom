@@ -791,6 +791,19 @@ const Teleprompter = () => {
                         )}
                       </SelectContent>
                     </Select>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={saveScript}
+                      disabled={!script.trim() || script === DEFAULT_SCRIPT}
+                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                    >
+                      <Save className="w-3 h-3 mr-1" />
+                      Save
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               {/* Main controls */}
               <div className="flex items-center justify-center gap-3 flex-wrap">
