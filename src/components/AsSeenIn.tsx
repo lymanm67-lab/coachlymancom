@@ -56,8 +56,8 @@ const logos = [
     name: "Greek University",
     url: "https://greekuniversity.org/lyman/",
     svg: (
-      <svg viewBox="0 0 140 32" className="h-5 w-auto" aria-hidden="true">
-        <text x="70" y="22" textAnchor="middle" fontSize="14" fontWeight="bold" fill="currentColor" fontFamily="Georgia, serif" letterSpacing="1">GREEK UNIVERSITY</text>
+      <svg viewBox="0 0 160 32" className="h-5 w-auto" aria-hidden="true">
+        <text x="80" y="22" textAnchor="middle" fontSize="14" fontWeight="bold" fill="currentColor" fontFamily="Georgia, serif" letterSpacing="1">GREEK UNIVERSITY</text>
       </svg>
     ),
   },
