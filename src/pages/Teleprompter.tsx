@@ -71,24 +71,18 @@ const Teleprompter = () => {
 
   const getMaxOffset = useCallback(() => {
     const viewport = scrollRef.current;
-    const content = contentRef.current;
-    if (!viewport || !content) return 0;
-
-    const viewportHeight = viewport.clientHeight || viewport.getBoundingClientRect().height;
-    const contentHeight = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
-
-    if (!viewportHeight || !contentHeight) return 0;
-    return Math.max(0, contentHeight - viewportHeight);
+    if (!viewport) return 0;
+    return Math.max(0, viewport.scrollHeight - viewport.clientHeight);
   }, []);
 
   const applyOffset = useCallback((nextOffset: number) => {
-    const measuredMax = getMaxOffset();
-    if (measuredMax > 0) maxOffsetRef.current = measuredMax;
+    const viewport = scrollRef.current;
+    if (!viewport) return 0;
 
-    const maxOffset = Math.max(0, maxOffsetRef.current);
+    const maxOffset = getMaxOffset();
     const clamped = Math.min(maxOffset, Math.max(0, nextOffset));
+    viewport.scrollTop = clamped;
     scrollOffsetRef.current = clamped;
-    setScrollOffset(clamped);
     return clamped;
   }, [getMaxOffset]);
 
@@ -105,8 +99,6 @@ const Teleprompter = () => {
       const maxOffset = getMaxOffset();
       if (maxOffset <= 0) return;
 
-      maxOffsetRef.current = maxOffset;
-
       if (scrollOffsetRef.current >= maxOffset - 2) {
         applyOffset(0);
       }
@@ -121,12 +113,10 @@ const Teleprompter = () => {
         const deltaMultiplier = Math.max(0.5, (now - lastTick) / 16.6667);
         lastTick = now;
 
-        const liveMax = getMaxOffset();
-        if (liveMax > 0) maxOffsetRef.current = liveMax;
-
         const step = Math.max(0.6, speedRef.current * 0.8) * deltaMultiplier;
         const next = applyOffset(scrollOffsetRef.current + step);
-        if (next >= maxOffsetRef.current - 1) {
+        const maxNow = getMaxOffset();
+        if (next >= maxNow - 1) {
           stopScrolling();
         }
       }, 16);
@@ -142,7 +132,7 @@ const Teleprompter = () => {
           return;
         }
         attempts += 1;
-        if (attempts < 12) requestAnimationFrame(waitForLayout);
+        if (attempts < 24) requestAnimationFrame(waitForLayout);
       };
       requestAnimationFrame(waitForLayout);
       return;
