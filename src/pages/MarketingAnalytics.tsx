@@ -100,6 +100,104 @@ const MarketingAnalytics = () => {
 
   useEffect(() => { fetchPixels(); }, []);
 
+  // AI Pixel Assistant state
+  const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/campaign-coach`;
+  const [pixelChatOpen, setPixelChatOpen] = useState(false);
+  const [pixelMessages, setPixelMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  const [pixelChatInput, setPixelChatInput] = useState("");
+  const [pixelStreaming, setPixelStreaming] = useState(false);
+  const pixelChatEndRef = useRef<HTMLDivElement>(null);
+
+  const PIXEL_QUICK_PROMPTS = [
+    { label: "How to set up Google Tag Manager", prompt: "Walk me through step-by-step how to create a Google Tag Manager account and get my GTM container ID. I'm a complete beginner." },
+    { label: "How to set up Google Analytics (GA4)", prompt: "Walk me through step-by-step how to set up Google Analytics 4, create a property, and find my Measurement ID (G-XXXXXXXXXX). I'm a beginner." },
+    { label: "How to set up Meta (Facebook) Pixel", prompt: "Walk me through step-by-step how to create a Meta (Facebook) Pixel in Events Manager and find my Pixel ID. I'm a beginner." },
+    { label: "How to set up LinkedIn Insight Tag", prompt: "Walk me through step-by-step how to set up a LinkedIn Insight Tag in Campaign Manager and find my Partner ID. I'm a beginner." },
+    { label: "Which pixels do I need?", prompt: "I'm new to tracking pixels. Which ones should I set up for my business? What does each one do? Help me decide which are most important." },
+  ];
+
+  useEffect(() => {
+    pixelChatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [pixelMessages]);
+
+  const sendPixelMessage = async (messageText?: string) => {
+    const text = messageText || pixelChatInput.trim();
+    if (!text || pixelStreaming) return;
+
+    const userMsg = { role: "user" as const, content: text };
+    setPixelMessages(prev => [...prev, userMsg]);
+    setPixelChatInput("");
+    setPixelStreaming(true);
+
+    let assistantSoFar = "";
+
+    try {
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: "You are a tracking pixel setup assistant. Help users set up Google Tag Manager, Google Analytics 4, Meta (Facebook) Pixel, and LinkedIn Insight Tags. Give clear step-by-step instructions with screenshots descriptions. Always mention where to find the pixel/tag ID. Be concise but thorough. Format with numbered steps and bold key actions." },
+            ...pixelMessages,
+            userMsg,
+          ],
+          campaignTemplate: "Tracking Pixel Setup",
+          campaignName: "Pixel Configuration",
+          currentStep: "Adding tracking pixels",
+        }),
+      });
+
+      if (!resp.ok) throw new Error(`Error ${resp.status}`);
+      if (!resp.body) throw new Error("No response body");
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let textBuffer = "";
+
+      const upsert = (chunk: string) => {
+        assistantSoFar += chunk;
+        setPixelMessages(prev => {
+          const last = prev[prev.length - 1];
+          if (last?.role === "assistant") {
+            return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantSoFar } : m);
+          }
+          return [...prev, { role: "assistant", content: assistantSoFar }];
+        });
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        textBuffer += decoder.decode(value, { stream: true });
+
+        let idx: number;
+        while ((idx = textBuffer.indexOf("\n")) !== -1) {
+          let line = textBuffer.slice(0, idx);
+          textBuffer = textBuffer.slice(idx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) upsert(content);
+          } catch { textBuffer = line + "\n" + textBuffer; break; }
+        }
+      }
+    } catch (e: any) {
+      toast({ title: "AI Assistant Error", description: e.message, variant: "destructive" });
+      setPixelMessages(prev =>
+        prev[prev.length - 1]?.role === "assistant" ? prev : [...prev, { role: "assistant", content: "Sorry, I encountered an error. Please try again." }]
+      );
+    } finally {
+      setPixelStreaming(false);
+    }
+  };
+
   const getRangeDate = (r: TimeRange) => {
     if (r === "all") return "2020-01-01";
     const d = new Date();
