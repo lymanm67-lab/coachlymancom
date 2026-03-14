@@ -664,7 +664,7 @@ const Teleprompter = () => {
         {/* Controls bar */}
         <div
           className={`fixed bottom-0 left-0 right-0 z-30 transition-all duration-300 ${
-            showSettings ? "max-h-[320px]" : "max-h-12"
+            showSettings ? "max-h-[420px] overflow-y-auto" : "max-h-12"
           }`}
         >
           {/* Toggle settings */}
