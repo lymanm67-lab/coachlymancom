@@ -46,6 +46,9 @@ const Teleprompter = () => {
   const [showScriptPicker, setShowScriptPicker] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
+  const [recordingTime, setRecordingTime] = useState(0);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
