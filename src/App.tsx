@@ -185,6 +185,8 @@ const AnimatedRoutes = () => {
           <Route path="/compliance-accelerator" element={<PageTransition><ComplianceAccelerator /></PageTransition>} />
           <Route path="/apply" element={<PageTransition><ConsultingApplication /></PageTransition>} />
           <Route path="/strategy-call" element={<PageTransition><StrategyCall /></PageTransition>} />
+          <Route path="/gateway" element={<PageTransition><EcosystemGateway /></PageTransition>} />
+          <Route path="/onboarding" element={<PageTransition><ClientOnboarding /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
