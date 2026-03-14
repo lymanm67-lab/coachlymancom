@@ -100,6 +100,8 @@ const ShatteredMasksAssessment = lazy(() => import("./pages/ShatteredMasksAssess
 const SacredGreeksAssessment = lazy(() => import("./pages/SacredGreeksAssessment"));
 const MarketingMap = lazy(() => import("./pages/MarketingMap"));
 const MarketingAnalytics = lazy(() => import("./pages/MarketingAnalytics"));
+const ContentRetargeting = lazy(() => import("./pages/ContentRetargeting"));
+const LifecycleCampaigns = lazy(() => import("./pages/LifecycleCampaigns"));
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
