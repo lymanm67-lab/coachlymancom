@@ -64,6 +64,12 @@ Deno.serve(async (req) => {
 
     if (!submitRes.ok) {
       const errBody = await submitRes.text();
+      if (submitRes.status === 403 || errBody.includes("Exhausted balance")) {
+        return new Response(JSON.stringify({ error: "Eye correction service balance exhausted. Please top up your fal.ai account." }), {
+          status: 402,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       throw new Error(`fal.ai submit failed [${submitRes.status}]: ${errBody}`);
     }
 
