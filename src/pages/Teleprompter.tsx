@@ -266,32 +266,31 @@ const Teleprompter = () => {
       </Helmet>
 
       <div ref={containerRef} className="h-screen w-screen bg-black flex flex-col overflow-hidden relative">
-        {/* Camera background */}
+        {/* Camera background — always mounted so refs are available */}
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="absolute inset-0 w-full h-full object-cover z-0"
+          style={{
+            opacity: cameraOn ? cameraOpacity / 100 : 0,
+            transform: mirrorCamera ? "scaleX(-1)" : "none",
+            display: cameraOn ? "block" : "none",
+          }}
+        />
+
         {cameraOn && (
-          <>
+          <div className="absolute top-4 right-4 z-20 w-56 h-32 rounded-lg overflow-hidden border border-border bg-card/80 shadow-xl">
             <video
-              ref={videoRef}
+              ref={previewVideoRef}
               autoPlay
               playsInline
               muted
-              className="absolute inset-0 w-full h-full object-cover z-0"
-              style={{
-                opacity: cameraOpacity / 100,
-                transform: mirrorCamera ? "scaleX(-1)" : "none",
-              }}
+              className="w-full h-full object-cover"
+              style={{ transform: mirrorCamera ? "scaleX(-1)" : "none" }}
             />
-
-            <div className="absolute top-4 right-4 z-20 w-56 h-32 rounded-lg overflow-hidden border border-border bg-card/80 shadow-xl">
-              <video
-                ref={previewVideoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-                style={{ transform: mirrorCamera ? "scaleX(-1)" : "none" }}
-              />
-            </div>
-          </>
+          </div>
         )}
 
         {/* Scrolling script overlay */}
