@@ -64,6 +64,13 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TAtLbKM3bFtsNWNu6M4wOpU", cents: 1700 },
     bump: { priceId: "price_1TAtLcKM3bFtsNWNwPf5vLRY", cents: 900 },
   },
+  // FOCUS Six Sigma™
+  "focus-six-sigma": {
+    book: { priceId: "price_1TAzNxKM3bFtsNWNOnu9asvI", cents: 4700 },
+    otm: { priceId: "price_1TAzNyKM3bFtsNWN5ldefNQF", cents: 14700, originalCents: 49700 },
+    downsell: { priceId: "price_1TAzNzKM3bFtsNWNlUrt2yXd", cents: 1700 },
+    bump: { priceId: "price_1TAzNzKM3bFtsNWN86k9YZM9", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>
