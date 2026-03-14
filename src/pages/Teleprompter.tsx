@@ -26,6 +26,7 @@ import {
   Upload,
   Cloud,
   Loader2,
+  Eye,
 } from "lucide-react";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
