@@ -144,33 +144,26 @@ const Teleprompter = () => {
     }
   }, [cameraOn]);
 
-  // Cleanup camera on unmount
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
 
-  const resetScroll = () => {
+  const resetScroll = useCallback(() => {
+    stopScrolling();
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
-    setIsPlaying(false);
-  };
+  }, [stopScrolling]);
 
-  const handlePlayPause = () => {
-    const scrollEl = scrollRef.current;
-
-    if (!isPlaying && scrollEl) {
-      const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
-      if (maxScroll <= 0) return;
-
-      // If already at/near end, restart from top so Play always does something visible
-      if (scrollEl.scrollTop >= maxScroll - 2) {
-        scrollEl.scrollTop = 0;
-      }
+  const handlePlayPause = useCallback(() => {
+    if (isPlaying) {
+      stopScrolling();
+      return;
     }
-
-    setIsPlaying((p) => !p);
-  };
+    startScrolling();
+  }, [isPlaying, startScrolling, stopScrolling]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement && containerRef.current) {
