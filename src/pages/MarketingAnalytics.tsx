@@ -1,22 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 import {
   BarChart3, Users, Target, TrendingUp, Mail, Zap,
   ArrowUpRight, ArrowDownRight, Calendar, Filter, RefreshCw, Loader2,
-  Plus, Trash2, Eye, EyeOff, Settings
+  Plus, Trash2, Eye, EyeOff, Settings, Bot, Send, Sparkles, X, HelpCircle
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import ReactMarkdown from "react-markdown";
 
 type TimeRange = "7d" | "30d" | "90d" | "all";
 
@@ -97,6 +99,104 @@ const MarketingAnalytics = () => {
   };
 
   useEffect(() => { fetchPixels(); }, []);
+
+  // AI Pixel Assistant state
+  const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/campaign-coach`;
+  const [pixelChatOpen, setPixelChatOpen] = useState(false);
+  const [pixelMessages, setPixelMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
+  const [pixelChatInput, setPixelChatInput] = useState("");
+  const [pixelStreaming, setPixelStreaming] = useState(false);
+  const pixelChatEndRef = useRef<HTMLDivElement>(null);
+
+  const PIXEL_QUICK_PROMPTS = [
+    { label: "How to set up Google Tag Manager", prompt: "Walk me through step-by-step how to create a Google Tag Manager account and get my GTM container ID. I'm a complete beginner." },
+    { label: "How to set up Google Analytics (GA4)", prompt: "Walk me through step-by-step how to set up Google Analytics 4, create a property, and find my Measurement ID (G-XXXXXXXXXX). I'm a beginner." },
+    { label: "How to set up Meta (Facebook) Pixel", prompt: "Walk me through step-by-step how to create a Meta (Facebook) Pixel in Events Manager and find my Pixel ID. I'm a beginner." },
+    { label: "How to set up LinkedIn Insight Tag", prompt: "Walk me through step-by-step how to set up a LinkedIn Insight Tag in Campaign Manager and find my Partner ID. I'm a beginner." },
+    { label: "Which pixels do I need?", prompt: "I'm new to tracking pixels. Which ones should I set up for my business? What does each one do? Help me decide which are most important." },
+  ];
+
+  useEffect(() => {
+    pixelChatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [pixelMessages]);
+
+  const sendPixelMessage = async (messageText?: string) => {
+    const text = messageText || pixelChatInput.trim();
+    if (!text || pixelStreaming) return;
+
+    const userMsg = { role: "user" as const, content: text };
+    setPixelMessages(prev => [...prev, userMsg]);
+    setPixelChatInput("");
+    setPixelStreaming(true);
+
+    let assistantSoFar = "";
+
+    try {
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: "You are a tracking pixel setup assistant. Help users set up Google Tag Manager, Google Analytics 4, Meta (Facebook) Pixel, and LinkedIn Insight Tags. Give clear step-by-step instructions with screenshots descriptions. Always mention where to find the pixel/tag ID. Be concise but thorough. Format with numbered steps and bold key actions." },
+            ...pixelMessages,
+            userMsg,
+          ],
+          campaignTemplate: "Tracking Pixel Setup",
+          campaignName: "Pixel Configuration",
+          currentStep: "Adding tracking pixels",
+        }),
+      });
+
+      if (!resp.ok) throw new Error(`Error ${resp.status}`);
+      if (!resp.body) throw new Error("No response body");
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let textBuffer = "";
+
+      const upsert = (chunk: string) => {
+        assistantSoFar += chunk;
+        setPixelMessages(prev => {
+          const last = prev[prev.length - 1];
+          if (last?.role === "assistant") {
+            return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantSoFar } : m);
+          }
+          return [...prev, { role: "assistant", content: assistantSoFar }];
+        });
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        textBuffer += decoder.decode(value, { stream: true });
+
+        let idx: number;
+        while ((idx = textBuffer.indexOf("\n")) !== -1) {
+          let line = textBuffer.slice(0, idx);
+          textBuffer = textBuffer.slice(idx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) upsert(content);
+          } catch { textBuffer = line + "\n" + textBuffer; break; }
+        }
+      }
+    } catch (e: any) {
+      toast({ title: "AI Assistant Error", description: e.message, variant: "destructive" });
+      setPixelMessages(prev =>
+        prev[prev.length - 1]?.role === "assistant" ? prev : [...prev, { role: "assistant", content: "Sorry, I encountered an error. Please try again." }]
+      );
+    } finally {
+      setPixelStreaming(false);
+    }
+  };
 
   const getRangeDate = (r: TimeRange) => {
     if (r === "all") return "2020-01-01";
@@ -265,55 +365,165 @@ const MarketingAnalytics = () => {
                 <Settings className="w-4 h-4" />
                 Tracking Pixels
               </CardTitle>
-              <Dialog open={pixelDialogOpen} onOpenChange={setPixelDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="gap-1">
-                    <Plus className="w-4 h-4" /> Add Pixel
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add Tracking Pixel</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 pt-2">
-                    <div>
-                      <Label>Pixel Type</Label>
-                      <Select value={newPixelType} onValueChange={setNewPixelType}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {PIXEL_TYPES.map(pt => (
-                            <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Pixel ID</Label>
-                      <Input
-                        value={newPixelId}
-                        onChange={e => setNewPixelId(e.target.value)}
-                        placeholder={PIXEL_TYPES.find(p => p.value === newPixelType)?.placeholder}
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {newPixelType === "gtm" && "Find this in your Google Tag Manager account → Admin → Container ID"}
-                        {newPixelType === "google_analytics" && "Find this in Google Analytics → Admin → Data Streams → Measurement ID"}
-                        {newPixelType === "meta_pixel" && "Find this in Meta Events Manager → Data Sources → Pixel ID"}
-                        {newPixelType === "linkedin_insight" && "Find this in LinkedIn Campaign Manager → Analyze → Insight Tag"}
-                      </p>
-                    </div>
-                    <Button onClick={addPixel} disabled={!newPixelId.trim() || pixelsLoading} className="w-full">
-                      {pixelsLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                      Add Pixel
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" className="gap-1" onClick={() => setPixelChatOpen(!pixelChatOpen)}>
+                  <Bot className="w-4 h-4" />
+                  {pixelChatOpen ? "Hide" : ""} AI Guide
+                </Button>
+                <Dialog open={pixelDialogOpen} onOpenChange={setPixelDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="gap-1">
+                      <Plus className="w-4 h-4" /> Add Pixel
                     </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add Tracking Pixel</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 pt-2">
+                      <div>
+                        <Label>Pixel Type</Label>
+                        <Select value={newPixelType} onValueChange={setNewPixelType}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {PIXEL_TYPES.map(pt => (
+                              <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Pixel ID</Label>
+                        <Input
+                          value={newPixelId}
+                          onChange={e => setNewPixelId(e.target.value)}
+                          placeholder={PIXEL_TYPES.find(p => p.value === newPixelType)?.placeholder}
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {newPixelType === "gtm" && "Find this in your Google Tag Manager account → Admin → Container ID"}
+                          {newPixelType === "google_analytics" && "Find this in Google Analytics → Admin → Data Streams → Measurement ID"}
+                          {newPixelType === "meta_pixel" && "Find this in Meta Events Manager → Data Sources → Pixel ID"}
+                          {newPixelType === "linkedin_insight" && "Find this in LinkedIn Campaign Manager → Analyze → Insight Tag"}
+                        </p>
+                      </div>
+                      <Button onClick={addPixel} disabled={!newPixelId.trim() || pixelsLoading} className="w-full">
+                        {pixelsLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                        Add Pixel
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            {/* AI Pixel Guide */}
+            {pixelChatOpen && (
+              <Card className="border-primary/30 overflow-hidden">
+                <CardHeader className="pb-2 bg-gradient-to-r from-primary/10 to-secondary/10">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center">
+                        <Sparkles className="w-3.5 h-3.5 text-primary" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-sm">Pixel Setup Assistant</CardTitle>
+                        <CardDescription className="text-xs">I'll walk you through setting up each tracking pixel step-by-step</CardDescription>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPixelChatOpen(false)}>
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {/* Quick prompts */}
+                  {pixelMessages.length === 0 && (
+                    <div className="p-3 border-b border-border/50">
+                      <p className="text-xs text-muted-foreground mb-2 font-medium">Click one to get started:</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {PIXEL_QUICK_PROMPTS.map(qp => (
+                          <Button
+                            key={qp.label}
+                            variant="outline"
+                            size="sm"
+                            className="text-xs h-auto py-1.5 px-2.5"
+                            onClick={() => sendPixelMessage(qp.prompt)}
+                          >
+                            <HelpCircle className="w-3 h-3 mr-1" />
+                            {qp.label}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Messages */}
+                  {pixelMessages.length > 0 && (
+                    <div className="max-h-72 overflow-y-auto p-3 space-y-3">
+                      {pixelMessages.map((msg, i) => (
+                        <div key={i} className={`flex gap-2 ${msg.role === "user" ? "justify-end" : ""}`}>
+                          {msg.role === "assistant" && (
+                            <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                              <Bot className="w-3 h-3 text-primary" />
+                            </div>
+                          )}
+                          <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
+                            msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"
+                          }`}>
+                            {msg.role === "assistant" ? (
+                              <div className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                                <ReactMarkdown>{msg.content}</ReactMarkdown>
+                              </div>
+                            ) : (
+                              <p>{msg.content}</p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                      {pixelStreaming && pixelMessages[pixelMessages.length - 1]?.role !== "assistant" && (
+                        <div className="flex gap-2">
+                          <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                            <Bot className="w-3 h-3 text-primary animate-pulse" />
+                          </div>
+                          <div className="bg-muted rounded-lg px-3 py-2">
+                            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                          </div>
+                        </div>
+                      )}
+                      <div ref={pixelChatEndRef} />
+                    </div>
+                  )}
+
+                  {/* Input */}
+                  <div className="p-2 border-t border-border/50 flex gap-2">
+                    <Input
+                      value={pixelChatInput}
+                      onChange={e => setPixelChatInput(e.target.value)}
+                      onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPixelMessage(); } }}
+                      placeholder="Ask about pixel setup..."
+                      className="h-9 text-sm"
+                    />
+                    <Button
+                      size="icon"
+                      className="shrink-0 h-9 w-9"
+                      onClick={() => sendPixelMessage()}
+                      disabled={!pixelChatInput.trim() || pixelStreaming}
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Pixel list */}
             {pixels.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">
                 No tracking pixels configured yet. Click "Add Pixel" to add your Google Tag Manager, GA4, Meta, or LinkedIn pixel.
+                {!pixelChatOpen && (
+                  <> <button className="text-primary underline" onClick={() => setPixelChatOpen(true)}>Need help? Ask the AI Guide</button></>
+                )}
               </p>
             ) : (
               <div className="space-y-2">
