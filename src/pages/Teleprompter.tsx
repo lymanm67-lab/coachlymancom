@@ -64,6 +64,7 @@ const Teleprompter = () => {
   const [cloudUrl, setCloudUrl] = useState<string | null>(null);
   const [isCorrectingGaze, setIsCorrectingGaze] = useState(false);
   const [correctedVideoUrl, setCorrectedVideoUrl] = useState<string | null>(null);
+  const [gazeProgress, setGazeProgress] = useState(0);
   const [showRecordings, setShowRecordings] = useState(false);
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
