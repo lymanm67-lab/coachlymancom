@@ -158,6 +158,21 @@ const Teleprompter = () => {
     }
   };
 
+  const pasteFromClipboard = async () => {
+    try {
+      setPasteError(null);
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setScript(text);
+        resetScroll();
+      } else {
+        setPasteError("Clipboard is empty.");
+      }
+    } catch {
+      setPasteError("Clipboard access was blocked. Click in the script box and use Ctrl/Cmd+V.");
+    }
+  };
+
   // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
