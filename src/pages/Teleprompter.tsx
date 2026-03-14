@@ -44,6 +44,7 @@ const Teleprompter = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(5); // 1-10
   const [fontSize, setFontSize] = useState(36);
+  const [textColor, setTextColor] = useState("#ffffff");
   const [cameraOn, setCameraOn] = useState(false);
   const [mirrorCamera, setMirrorCamera] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
