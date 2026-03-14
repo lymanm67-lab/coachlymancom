@@ -31,7 +31,7 @@ Turn on your camera to record while reading.`;
 const Teleprompter = () => {
   const [script, setScript] = useState(DEFAULT_SCRIPT);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState(3); // 1-10
+  const [speed, setSpeed] = useState(5); // 1-10
   const [fontSize, setFontSize] = useState(36);
   const [cameraOn, setCameraOn] = useState(false);
   const [mirrorCamera, setMirrorCamera] = useState(true);
@@ -125,6 +125,22 @@ const Teleprompter = () => {
     setIsPlaying(false);
   };
 
+  const handlePlayPause = () => {
+    const scrollEl = scrollRef.current;
+
+    if (!isPlaying && scrollEl) {
+      const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+      if (maxScroll <= 0) return;
+
+      // If already at/near end, restart from top so Play always does something visible
+      if (scrollEl.scrollTop >= maxScroll - 2) {
+        scrollEl.scrollTop = 0;
+      }
+    }
+
+    setIsPlaying((p) => !p);
+  };
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement && containerRef.current) {
       containerRef.current.requestFullscreen();
@@ -188,6 +204,13 @@ const Teleprompter = () => {
       if (e.target instanceof HTMLTextAreaElement) return;
       if (e.code === "Space") {
         e.preventDefault();
+        const scrollEl = scrollRef.current;
+        if (scrollEl && !isPlaying) {
+          const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+          if (maxScroll > 0 && scrollEl.scrollTop >= maxScroll - 2) {
+            scrollEl.scrollTop = 0;
+          }
+        }
         setIsPlaying((p) => !p);
       }
       if (e.code === "ArrowUp") {
@@ -358,7 +381,7 @@ const Teleprompter = () => {
               {/* Main controls */}
               <div className="flex items-center justify-center gap-3 flex-wrap">
                 <Button
-                  onClick={() => setIsPlaying((p) => !p)}
+                  onClick={handlePlayPause}
                   size="sm"
                   className="bg-accent hover:bg-accent/80 text-white min-w-[100px]"
                 >
