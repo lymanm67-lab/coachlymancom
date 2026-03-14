@@ -1127,11 +1127,35 @@ const Teleprompter = () => {
                       {cloudRecordings.map((rec) => (
                         <div key={rec.name} className="flex items-center gap-2 bg-white/5 rounded-md p-2">
                           <div className="flex-1 min-w-0">
-                            <p className="text-white/70 text-xs truncate">{rec.name}</p>
+                            {editingName === rec.name ? (
+                              <div className="flex items-center gap-1">
+                                <Input
+                                  value={newName}
+                                  onChange={(e) => setNewName(e.target.value)}
+                                  onKeyDown={(e) => { if (e.key === "Enter") renameCloudRecording(rec.name, newName); if (e.key === "Escape") setEditingName(null); }}
+                                  className="h-6 text-xs bg-white/10 border-white/20 text-white px-1"
+                                  autoFocus
+                                />
+                                <button onClick={() => renameCloudRecording(rec.name, newName)} className="text-green-400 hover:text-green-300 p-0.5">
+                                  <Check className="w-3 h-3" />
+                                </button>
+                              </div>
+                            ) : (
+                              <p className="text-white/70 text-xs truncate">{rec.name}</p>
+                            )}
                             {rec.created && (
                               <p className="text-white/30 text-[10px]">{new Date(rec.created).toLocaleString()}</p>
                             )}
                           </div>
+                          {editingName !== rec.name && (
+                            <button
+                              onClick={() => { setEditingName(rec.name); setNewName(rec.name.replace(/\.[^.]+$/, "")); }}
+                              className="text-white/40 hover:text-white/70 p-1 transition-colors"
+                              title="Rename"
+                            >
+                              <Pencil className="w-3 h-3" />
+                            </button>
+                          )}
                           <Button
                             size="sm"
                             variant="outline"
