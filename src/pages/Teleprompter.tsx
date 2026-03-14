@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,6 +23,9 @@ import {
   Circle,
   Square,
   Download,
+  Upload,
+  Cloud,
+  Loader2,
 } from "lucide-react";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
@@ -32,6 +37,7 @@ Adjust the speed, font size, and margins to your liking.
 Turn on your camera to record while reading.`;
 
 const Teleprompter = () => {
+  const { toast } = useToast();
   const [script, setScript] = useState(DEFAULT_SCRIPT);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(5); // 1-10
@@ -50,7 +56,9 @@ const Teleprompter = () => {
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordingTime, setRecordingTime] = useState(0);
   const [recordingCountdown, setRecordingCountdown] = useState<number | null>(null);
-
+  const [isUploading, setIsUploading] = useState(false);
+  const [cloudUrl, setCloudUrl] = useState<string | null>(null);
+  const recordedBlobRef = useRef<Blob | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -249,6 +257,8 @@ const Teleprompter = () => {
         const blob = new Blob(recordedChunksRef.current, { type: mimeType });
         const url = URL.createObjectURL(blob);
         setRecordedUrl(url);
+        recordedBlobRef.current = blob;
+        setCloudUrl(null);
         setIsRecording(false);
         if (recordingTimerRef.current) {
           clearInterval(recordingTimerRef.current);
@@ -313,6 +323,49 @@ const Teleprompter = () => {
     setIsRecording(false);
   }, [clearRecordingCountdown]);
 
+  const uploadToCloud = useCallback(async () => {
+    const blob = recordedBlobRef.current;
+    if (!blob) return;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to save recordings to the cloud.", variant: "destructive" });
+      return;
+    }
+
+    setIsUploading(true);
+    setCloudUrl(null);
+
+    try {
+      const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+      const fileName = `${user.id}/recording-${Date.now()}.${ext}`;
+
+      const { error } = await supabase.storage
+        .from("teleprompter-recordings")
+        .upload(fileName, blob, { contentType: blob.type, upsert: false });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("teleprompter-recordings")
+        .getPublicUrl(fileName);
+
+      // Since bucket is private, generate a signed URL
+      const { data: signedData, error: signedError } = await supabase.storage
+        .from("teleprompter-recordings")
+        .createSignedUrl(fileName, 60 * 60 * 24 * 7); // 7 days
+
+      if (signedError) throw signedError;
+
+      setCloudUrl(signedData.signedUrl);
+      toast({ title: "Saved to cloud", description: "Recording uploaded successfully." });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      toast({ title: "Upload failed", description: msg, variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+    }
+  }, [toast]);
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
     const s = (seconds % 60).toString().padStart(2, "0");
@@ -723,18 +776,44 @@ const Teleprompter = () => {
                   </Button>
                 )}
 
-                {/* Download recorded video */}
+                {/* Download & Cloud save */}
                 {recordedUrl && !isRecording && (
-                  <a href={recordedUrl} download={`recording-${Date.now()}.webm`}>
+                  <>
+                    <a href={recordedUrl} download={`recording-${Date.now()}.webm`}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                      >
+                        <Download className="w-3 h-3 mr-1" />
+                        Download
+                      </Button>
+                    </a>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                      disabled={isUploading || !!cloudUrl}
+                      onClick={uploadToCloud}
+                      className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
                     >
-                      <Download className="w-3 h-3 mr-1" />
-                      Save Video
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                          Uploading…
+                        </>
+                      ) : cloudUrl ? (
+                        <>
+                          <Cloud className="w-3 h-3 mr-1" />
+                          Saved ✓
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3 h-3 mr-1" />
+                          Save to Cloud
+                        </>
+                      )}
                     </Button>
-                  </a>
+                  </>
                 )}
 
                 <div className="h-6 w-px bg-white/20" />
