@@ -827,6 +827,16 @@ const Teleprompter = () => {
                   <span className="w-6 text-center">{fontSize}</span>
                 </div>
 
+                <div className="flex items-center gap-1.5 text-white/70 text-xs">
+                  <span>Color</span>
+                  <input
+                    type="color"
+                    value={textColor}
+                    onChange={(e) => setTextColor(e.target.value)}
+                    className="w-6 h-6 rounded cursor-pointer border border-white/20 bg-transparent p-0"
+                  />
+                </div>
+
                 <div className="h-6 w-px bg-white/20" />
 
                 <Button
