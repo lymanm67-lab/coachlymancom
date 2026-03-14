@@ -28,6 +28,7 @@ const AdminDashboard = () => {
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
   const [videoScripts, setVideoScripts] = useState<{ name: string; content: string }[]>([]);
   const [expandedScript, setExpandedScript] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("start");
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
@@ -217,7 +218,6 @@ const AdminDashboard = () => {
                 { value: "optimize", label: "Optimize", emoji: "⚡", step: 6 },
               ];
 
-              const [activeTab, setActiveTab] = useState("start");
               const currentIndex = TABS.findIndex(t => t.value === activeTab);
               const goNext = () => { if (currentIndex < TABS.length - 1) setActiveTab(TABS[currentIndex + 1].value); };
               const goPrev = () => { if (currentIndex > 0) setActiveTab(TABS[currentIndex - 1].value); };
