@@ -50,7 +50,6 @@ const Teleprompter = () => {
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordingTime, setRecordingTime] = useState(0);
   const [recordingCountdown, setRecordingCountdown] = useState<number | null>(null);
-  const [scrollOffset, setScrollOffset] = useState(0);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -65,7 +64,6 @@ const Teleprompter = () => {
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const speedRef = useRef(speed);
   const scrollOffsetRef = useRef(0);
-  const maxOffsetRef = useRef(0);
 
   useEffect(() => {
     speedRef.current = speed;
