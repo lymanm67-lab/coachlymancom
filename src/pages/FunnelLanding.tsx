@@ -16,6 +16,12 @@ import { toast } from "@/hooks/use-toast";
 import FunnelExitIntent from "@/components/funnel/FunnelExitIntent";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
+import FunnelAuthoritySection from "@/components/funnel/FunnelAuthoritySection";
+import FunnelValueStack from "@/components/funnel/FunnelValueStack";
+import FunnelEducationalSection from "@/components/funnel/FunnelEducationalSection";
+import FunnelAssessmentCTA from "@/components/funnel/FunnelAssessmentCTA";
+import FunnelRiskReversal from "@/components/funnel/FunnelRiskReversal";
+import FunnelStrategyCallCTA from "@/components/funnel/FunnelStrategyCallCTA";
 import AsSeenIn from "@/components/AsSeenIn";
 
 const SITE_URL = "https://coachlyman.com";
