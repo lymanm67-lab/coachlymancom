@@ -1,0 +1,313 @@
+import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { Plus, Edit, Trash2, ExternalLink, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useAllFunnels, type Funnel } from "@/hooks/useFunnel";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import { formatCents } from "@/lib/funnelConfig";
+import { useQueryClient } from "@tanstack/react-query";
+
+const EMPTY_FUNNEL: Partial<Funnel> = {
+  slug: "",
+  name: "",
+  headline: "",
+  subheadline: "",
+  description: "",
+  main_product_name: "",
+  main_price_id: "",
+  main_price_cents: 0,
+  bump_enabled: false,
+  bump_product_name: "",
+  bump_price_id: "",
+  bump_price_cents: 0,
+  bump_description: "",
+  otm_product_name: "",
+  otm_price_id: "",
+  otm_price_cents: 0,
+  otm_original_price_cents: 0,
+  otm_description: "",
+  otm_countdown_minutes: 30,
+  downsell_enabled: true,
+  downsell_product_name: "",
+  downsell_price_id: "",
+  downsell_price_cents: 0,
+  downsell_description: "",
+  calendly_url: "https://calendly.com/coachlyman",
+  calendly_cta_text: "Book a Strategy Call",
+  high_ticket_pitch: "",
+  thank_you_headline: "Thank You for Your Purchase!",
+  thank_you_message: "",
+  delivery_url: "",
+  exit_intent_enabled: true,
+  exit_intent_headline: "Wait! Before You Go...",
+  exit_intent_offer: "",
+  pillar: "general",
+  is_active: true,
+};
+
+const AdminFunnels = () => {
+  const { isAdmin, isLoading: authLoading } = useRequireAdmin();
+  const { data: funnels, isLoading } = useAllFunnels();
+  const queryClient = useQueryClient();
+  const [editingFunnel, setEditingFunnel] = useState<Partial<Funnel> | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) return null;
+
+  const handleSave = async () => {
+    if (!editingFunnel) return;
+    setSaving(true);
+    try {
+      const payload = { ...editingFunnel };
+      delete (payload as any).created_at;
+      delete (payload as any).updated_at;
+
+      if (editingFunnel.id) {
+        const { error } = await supabase
+          .from("funnels" as any)
+          .update(payload)
+          .eq("id", editingFunnel.id);
+        if (error) throw error;
+        toast({ title: "Funnel updated" });
+      } else {
+        delete (payload as any).id;
+        const { error } = await supabase.from("funnels" as any).insert(payload);
+        if (error) throw error;
+        toast({ title: "Funnel created" });
+      }
+      queryClient.invalidateQueries({ queryKey: ["funnels-admin"] });
+      setEditingFunnel(null);
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleActive = async (funnel: Funnel) => {
+    const { error } = await supabase
+      .from("funnels" as any)
+      .update({ is_active: !funnel.is_active })
+      .eq("id", funnel.id);
+    if (!error) queryClient.invalidateQueries({ queryKey: ["funnels-admin"] });
+  };
+
+  const deleteFunnel = async (id: string) => {
+    if (!confirm("Delete this funnel?")) return;
+    const { error } = await supabase.from("funnels" as any).delete().eq("id", id);
+    if (!error) {
+      queryClient.invalidateQueries({ queryKey: ["funnels-admin"] });
+      toast({ title: "Funnel deleted" });
+    }
+  };
+
+  const Field = ({ label, field, type = "text", textarea = false }: { label: string; field: keyof Funnel; type?: string; textarea?: boolean }) => (
+    <div>
+      <Label className="text-xs font-body">{label}</Label>
+      {textarea ? (
+        <Textarea
+          value={(editingFunnel as any)?.[field] || ""}
+          onChange={(e) => setEditingFunnel((prev) => ({ ...prev, [field]: e.target.value }))}
+          className="mt-1"
+          rows={3}
+        />
+      ) : (
+        <Input
+          type={type}
+          value={(editingFunnel as any)?.[field] || ""}
+          onChange={(e) =>
+            setEditingFunnel((prev) => ({
+              ...prev,
+              [field]: type === "number" ? parseInt(e.target.value) || 0 : e.target.value,
+            }))
+          }
+          className="mt-1"
+        />
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <Helmet><title>Admin — Sales Funnels</title></Helmet>
+      <div className="min-h-screen bg-background py-8">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="font-heading text-2xl font-bold">Sales Funnels</h1>
+              <p className="text-sm text-muted-foreground font-body">{funnels?.length || 0} funnels configured</p>
+            </div>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button onClick={() => setEditingFunnel({ ...EMPTY_FUNNEL })} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                  <Plus className="w-4 h-4 mr-2" /> New Funnel
+                </Button>
+              </DialogTrigger>
+            </Dialog>
+          </div>
+
+          <div className="space-y-3">
+            {funnels?.map((f) => (
+              <Card key={f.id} className={`transition-all ${!f.is_active ? "opacity-50" : ""}`}>
+                <CardContent className="p-4 flex items-center gap-4">
+                  <Switch checked={f.is_active} onCheckedChange={() => toggleActive(f)} />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-heading font-bold truncate">{f.name}</h3>
+                      <Badge variant="outline" className="text-xs">{f.pillar}</Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground font-body truncate">
+                      /funnel/{f.slug} • {f.main_product_name} — {formatCents(f.main_price_cents)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
+                      <Button variant="ghost" size="icon"><ExternalLink className="w-4 h-4" /></Button>
+                    </a>
+                    <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => deleteFunnel(f.id)}>
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editingFunnel} onOpenChange={(open) => !open && setEditingFunnel(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-heading">{editingFunnel?.id ? "Edit" : "New"} Funnel</DialogTitle>
+          </DialogHeader>
+          {editingFunnel && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Funnel Name" field="name" />
+                <Field label="Slug (URL path)" field="slug" />
+              </div>
+              <Field label="Pillar" field="pillar" />
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">Landing Page</h4>
+              <Field label="Headline" field="headline" />
+              <Field label="Subheadline" field="subheadline" />
+              <Field label="Description" field="description" textarea />
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Hero Image URL" field="hero_image_url" />
+                <Field label="VSL Video URL" field="vsl_video_url" />
+              </div>
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">Main Product</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Product Name" field="main_product_name" />
+                <Field label="Stripe Price ID" field="main_price_id" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Price (cents)" field="main_price_cents" type="number" />
+                <Field label="Product Image URL" field="main_image_url" />
+              </div>
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">Order Bump</h4>
+              <div className="flex items-center gap-2 mb-2">
+                <Switch
+                  checked={editingFunnel.bump_enabled}
+                  onCheckedChange={(v) => setEditingFunnel((prev) => ({ ...prev, bump_enabled: v }))}
+                />
+                <Label className="text-xs">Enable order bump</Label>
+              </div>
+              {editingFunnel.bump_enabled && (
+                <div className="grid grid-cols-2 gap-4">
+                  <Field label="Bump Product" field="bump_product_name" />
+                  <Field label="Bump Price ID" field="bump_price_id" />
+                  <Field label="Bump Price (cents)" field="bump_price_cents" type="number" />
+                  <Field label="Bump Description" field="bump_description" />
+                </div>
+              )}
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">OTM (One-Time Offer)</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="OTM Product" field="otm_product_name" />
+                <Field label="OTM Price ID" field="otm_price_id" />
+                <Field label="OTM Price (cents)" field="otm_price_cents" type="number" />
+                <Field label="Original Price (cents)" field="otm_original_price_cents" type="number" />
+              </div>
+              <Field label="OTM Description" field="otm_description" textarea />
+              <Field label="Countdown Minutes" field="otm_countdown_minutes" type="number" />
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">Downsell</h4>
+              <div className="flex items-center gap-2 mb-2">
+                <Switch
+                  checked={editingFunnel.downsell_enabled}
+                  onCheckedChange={(v) => setEditingFunnel((prev) => ({ ...prev, downsell_enabled: v }))}
+                />
+                <Label className="text-xs">Enable downsell product</Label>
+              </div>
+              {editingFunnel.downsell_enabled && (
+                <div className="grid grid-cols-2 gap-4">
+                  <Field label="Downsell Product" field="downsell_product_name" />
+                  <Field label="Downsell Price ID" field="downsell_price_id" />
+                  <Field label="Downsell Price (cents)" field="downsell_price_cents" type="number" />
+                  <Field label="Downsell Description" field="downsell_description" />
+                </div>
+              )}
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">High-Ticket CTA</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Calendly URL" field="calendly_url" />
+                <Field label="CTA Button Text" field="calendly_cta_text" />
+              </div>
+              <Field label="High-Ticket Pitch" field="high_ticket_pitch" textarea />
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">Thank You Page</h4>
+              <Field label="Headline" field="thank_you_headline" />
+              <Field label="Message" field="thank_you_message" textarea />
+              <Field label="Delivery URL" field="delivery_url" />
+
+              <h4 className="font-heading font-bold text-sm border-b pb-1">Exit Intent</h4>
+              <div className="flex items-center gap-2 mb-2">
+                <Switch
+                  checked={editingFunnel.exit_intent_enabled}
+                  onCheckedChange={(v) => setEditingFunnel((prev) => ({ ...prev, exit_intent_enabled: v }))}
+                />
+                <Label className="text-xs">Enable exit-intent popup</Label>
+              </div>
+              {editingFunnel.exit_intent_enabled && (
+                <>
+                  <Field label="Exit Intent Headline" field="exit_intent_headline" />
+                  <Field label="Exit Intent Offer" field="exit_intent_offer" textarea />
+                </>
+              )}
+
+              <Button onClick={handleSave} disabled={saving} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
+                {saving ? "Saving..." : editingFunnel.id ? "Update Funnel" : "Create Funnel"}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+export default AdminFunnels;
