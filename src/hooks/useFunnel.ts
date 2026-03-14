@@ -26,6 +26,7 @@ export interface Funnel {
   otm_original_price_cents: number;
   otm_description: string | null;
   otm_image_url: string | null;
+  otm_video_url: string | null;
   otm_countdown_minutes: number;
   downsell_enabled: boolean;
   downsell_product_name: string | null;
