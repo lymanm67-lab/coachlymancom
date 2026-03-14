@@ -63,6 +63,10 @@ const Teleprompter = () => {
   const [cloudUrl, setCloudUrl] = useState<string | null>(null);
   const [isCorrectingGaze, setIsCorrectingGaze] = useState(false);
   const [correctedVideoUrl, setCorrectedVideoUrl] = useState<string | null>(null);
+  const [showRecordings, setShowRecordings] = useState(false);
+  const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
+  const [loadingRecordings, setLoadingRecordings] = useState(false);
+  const [playingRecording, setPlayingRecording] = useState<string | null>(null);
   const recordedBlobRef = useRef<Blob | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -428,6 +432,61 @@ const Teleprompter = () => {
       setIsCorrectingGaze(false);
     }
   }, [cloudUrl, toast, uploadToCloud]);
+
+  const loadCloudRecordings = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to view cloud recordings.", variant: "destructive" });
+      return;
+    }
+    setLoadingRecordings(true);
+    try {
+      const { data: files, error } = await supabase.storage
+        .from("teleprompter-recordings")
+        .list(user.id, { sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw error;
+      if (!files || files.length === 0) {
+        setCloudRecordings([]);
+        setShowRecordings(true);
+        return;
+      }
+      const recordings = await Promise.all(
+        files
+          .filter((f) => f.name.endsWith(".webm") || f.name.endsWith(".mp4"))
+          .map(async (f) => {
+            const { data } = await supabase.storage
+              .from("teleprompter-recordings")
+              .createSignedUrl(`${user.id}/${f.name}`, 60 * 60);
+            return {
+              name: f.name,
+              signedUrl: data?.signedUrl || "",
+              created: f.created_at || "",
+            };
+          })
+      );
+      setCloudRecordings(recordings.filter((r) => r.signedUrl));
+      setShowRecordings(true);
+    } catch (err) {
+      toast({ title: "Failed to load recordings", description: err instanceof Error ? err.message : "Unknown error", variant: "destructive" });
+    } finally {
+      setLoadingRecordings(false);
+    }
+  }, [toast]);
+
+  const deleteCloudRecording = useCallback(async (fileName: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    try {
+      const { error } = await supabase.storage
+        .from("teleprompter-recordings")
+        .remove([`${user.id}/${fileName}`]);
+      if (error) throw error;
+      setCloudRecordings((prev) => prev.filter((r) => r.name !== fileName));
+      toast({ title: "Recording deleted", description: `"${fileName}" removed from cloud.` });
+    } catch (err) {
+      toast({ title: "Delete failed", description: err instanceof Error ? err.message : "Unknown error", variant: "destructive" });
+    }
+  }, [toast]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -987,6 +1046,21 @@ const Teleprompter = () => {
                 <div className="h-6 w-px bg-white/20" />
 
                 <Button
+                  onClick={loadCloudRecordings}
+                  variant="outline"
+                  size="sm"
+                  disabled={loadingRecordings}
+                  className="border-blue-400/40 text-blue-400 hover:bg-blue-400/10 text-xs"
+                >
+                  {loadingRecordings ? (
+                    <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                  ) : (
+                    <Cloud className="w-3 h-3 mr-1" />
+                  )}
+                  My Recordings
+                </Button>
+
+                <Button
                   onClick={toggleFullscreen}
                   variant="outline"
                   size="sm"
@@ -995,6 +1069,57 @@ const Teleprompter = () => {
                   {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
                 </Button>
               </div>
+
+              {/* Cloud recordings panel */}
+              {showRecordings && (
+                <div className="bg-white/5 rounded-lg p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-white/80 text-xs font-semibold flex items-center gap-1">
+                      <Cloud className="w-3 h-3" /> Cloud Recordings
+                    </h3>
+                    <Button variant="ghost" size="sm" onClick={() => { setShowRecordings(false); setPlayingRecording(null); }} className="text-white/50 text-xs h-6 px-2">Close</Button>
+                  </div>
+                  {cloudRecordings.length === 0 ? (
+                    <p className="text-white/40 text-xs text-center py-2">No recordings found.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-48 overflow-y-auto">
+                      {cloudRecordings.map((rec) => (
+                        <div key={rec.name} className="flex items-center gap-2 bg-white/5 rounded-md p-2">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-white/70 text-xs truncate">{rec.name}</p>
+                            {rec.created && (
+                              <p className="text-white/30 text-[10px]">{new Date(rec.created).toLocaleString()}</p>
+                            )}
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setPlayingRecording(playingRecording === rec.signedUrl ? null : rec.signedUrl)}
+                            className="border-white/20 text-white hover:bg-white/10 text-[10px] h-6 px-2"
+                          >
+                            {playingRecording === rec.signedUrl ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                          </Button>
+                          <a href={rec.signedUrl} download={rec.name} target="_blank" rel="noopener noreferrer">
+                            <Button size="sm" variant="outline" className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-[10px] h-6 px-2">
+                              <Download className="w-3 h-3" />
+                            </Button>
+                          </a>
+                          <button
+                            onClick={() => deleteCloudRecording(rec.name)}
+                            className="text-red-400/60 hover:text-red-400 hover:bg-red-400/10 rounded p-1 transition-colors"
+                            title={`Delete "${rec.name}"`}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {playingRecording && (
+                    <video src={playingRecording} controls autoPlay className="w-full max-h-40 rounded-md mt-2" />
+                  )}
+                </div>
+              )}
 
               {(pasteError || cameraError) && (
                 <p className="text-red-300 text-[11px] text-center">
