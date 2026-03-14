@@ -102,6 +102,9 @@ const MarketingMap = lazy(() => import("./pages/MarketingMap"));
 const MarketingAnalytics = lazy(() => import("./pages/MarketingAnalytics"));
 const ContentRetargeting = lazy(() => import("./pages/ContentRetargeting"));
 const LifecycleCampaigns = lazy(() => import("./pages/LifecycleCampaigns"));
+const ABTestingDashboard = lazy(() => import("./pages/ABTestingDashboard"));
+const SEOLandingPagesAdmin = lazy(() => import("./pages/SEOLandingPagesAdmin"));
+const SEOLandingPage = lazy(() => import("./pages/SEOLandingPage"));
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
