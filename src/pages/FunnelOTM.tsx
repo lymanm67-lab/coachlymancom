@@ -133,7 +133,7 @@ const FunnelOTM = () => {
                     <span className="font-heading text-4xl font-bold text-accent">
                       {formatCents(funnel.otm_price_cents)}
                     </span>
-                    <Badge className="bg-green-500/10 text-green-600 border-green-500/30">
+                    <Badge className="bg-accent/10 text-accent border-accent/30">
                       Save {savingsPct}%
                     </Badge>
                   </div>
