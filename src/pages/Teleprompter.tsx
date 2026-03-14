@@ -29,7 +29,10 @@ import {
   Loader2,
   Eye,
   Save,
+  Pencil,
+  Check,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
 
