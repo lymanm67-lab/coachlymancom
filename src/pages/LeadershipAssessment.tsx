@@ -20,81 +20,35 @@ interface AssessmentQuestion {
 }
 
 const QUESTIONS: AssessmentQuestion[] = [
-  // Vision & Purpose (3)
   { id: 1, category: "Vision & Purpose", question: "How clearly can you articulate your personal leadership vision and purpose?", options: [
     { label: "I haven't thought much about my leadership vision", score: 1 },
     { label: "I have a vague sense but struggle to articulate it", score: 2 },
     { label: "I can describe it but haven't formalized it", score: 3 },
     { label: "I have a clear, written vision that guides my decisions", score: 4 },
   ]},
-  { id: 2, category: "Vision & Purpose", question: "How aligned are your daily actions with your long-term leadership goals?", options: [
-    { label: "My days are reactive — I rarely think about long-term goals", score: 1 },
-    { label: "I think about goals but daily chaos takes priority", score: 2 },
-    { label: "Most days align, but I get pulled off track occasionally", score: 3 },
-    { label: "I have systems that keep me aligned every day", score: 4 },
-  ]},
-  { id: 3, category: "Vision & Purpose", question: "Do you have a clear definition of success that goes beyond financial metrics?", options: [
-    { label: "Success for me is mostly about revenue and survival", score: 1 },
-    { label: "I know there's more but haven't defined it yet", score: 2 },
-    { label: "I have some non-financial goals but they're informal", score: 3 },
-    { label: "I have a holistic definition spanning impact, relationships, and growth", score: 4 },
-  ]},
-  // Decision Making (3)
-  { id: 4, category: "Decision Making", question: "How confident are you in making high-stakes decisions under pressure?", options: [
+  { id: 2, category: "Decision Making", question: "How confident are you in making high-stakes decisions under pressure?", options: [
     { label: "I avoid big decisions or delay them as long as possible", score: 1 },
     { label: "I make them but second-guess myself frequently", score: 2 },
     { label: "I'm fairly confident but seek excessive validation", score: 3 },
     { label: "I use a clear framework and decide with confidence", score: 4 },
   ]},
-  { id: 5, category: "Decision Making", question: "Do you have a structured approach for evaluating opportunities vs. distractions?", options: [
-    { label: "I chase most opportunities that come my way", score: 1 },
-    { label: "I try to filter but often say yes to too much", score: 2 },
-    { label: "I have informal criteria but sometimes override them", score: 3 },
-    { label: "I use a clear evaluation framework before committing", score: 4 },
-  ]},
-  { id: 6, category: "Decision Making", question: "How well do you handle failure or setbacks in your leadership journey?", options: [
-    { label: "Setbacks devastate me — I take them very personally", score: 1 },
-    { label: "I recover but it takes a long time and affects my confidence", score: 2 },
-    { label: "I bounce back fairly well and try to learn from them", score: 3 },
-    { label: "I embrace failure as data and adjust quickly without losing momentum", score: 4 },
-  ]},
-  // Team & Influence (3)
-  { id: 7, category: "Team & Influence", question: "How effectively do you develop and empower the people around you?", options: [
+  { id: 3, category: "Team & Influence", question: "How effectively do you develop and empower the people around you?", options: [
     { label: "I mostly work alone or micromanage others", score: 1 },
     { label: "I delegate but don't invest in developing my team", score: 2 },
     { label: "I coach occasionally but lack a consistent development approach", score: 3 },
     { label: "I actively develop others through coaching, mentoring, and delegation", score: 4 },
   ]},
-  { id: 8, category: "Team & Influence", question: "How would your team or peers describe your communication style?", options: [
-    { label: "I avoid difficult conversations and people feel unheard", score: 1 },
-    { label: "I communicate when necessary but not proactively", score: 2 },
-    { label: "I'm a good communicator but could be more strategic", score: 3 },
-    { label: "I communicate with clarity, empathy, and strategic intent", score: 4 },
-  ]},
-  { id: 9, category: "Team & Influence", question: "Do you build relationships that create lasting impact beyond transactions?", options: [
-    { label: "Most of my relationships are transactional", score: 1 },
-    { label: "I want deeper connections but don't know how to build them", score: 2 },
-    { label: "I have some strong relationships but they happen accidentally", score: 3 },
-    { label: "I intentionally cultivate relationships that create mutual growth", score: 4 },
-  ]},
-  // Systems & Sustainability (3)
-  { id: 10, category: "Systems & Sustainability", question: "Do you have systems that allow your leadership to scale beyond your personal effort?", options: [
+  { id: 4, category: "Systems & Sustainability", question: "Do you have systems that allow your leadership to scale beyond your personal effort?", options: [
     { label: "Everything depends on me — if I stop, everything stops", score: 1 },
     { label: "I have some systems but they're fragile and manual", score: 2 },
     { label: "Key processes are systematized but gaps remain", score: 3 },
     { label: "My leadership runs on systems that work with or without me", score: 4 },
   ]},
-  { id: 11, category: "Systems & Sustainability", question: "How well do you manage your energy, health, and personal sustainability?", options: [
-    { label: "I'm burning out — leadership is draining me", score: 1 },
-    { label: "I push through but know I'm not sustainable", score: 2 },
-    { label: "I manage reasonably well but don't prioritize self-care", score: 3 },
-    { label: "I have intentional rhythms for rest, health, and renewal", score: 4 },
-  ]},
-  { id: 12, category: "Systems & Sustainability", question: "Are you building a legacy that will outlast your direct involvement?", options: [
-    { label: "I haven't thought about legacy at all", score: 1 },
-    { label: "I want to leave a legacy but haven't started building one", score: 2 },
-    { label: "I'm planting seeds but it's not yet intentional", score: 3 },
-    { label: "I'm actively building systems, people, and impact that will outlast me", score: 4 },
+  { id: 5, category: "Legacy & Growth", question: "How well do you manage your energy and build a legacy that outlasts your direct involvement?", options: [
+    { label: "I'm burning out and haven't thought about legacy", score: 1 },
+    { label: "I push through but know I'm not sustainable long-term", score: 2 },
+    { label: "I manage reasonably well and I'm planting seeds for the future", score: 3 },
+    { label: "I have intentional rhythms for renewal and actively build lasting impact", score: 4 },
   ]},
 ];
 
