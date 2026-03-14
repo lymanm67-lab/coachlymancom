@@ -649,8 +649,9 @@ const Teleprompter = () => {
           >
             <div ref={contentRef} className="pt-[33vh] pb-[120vh]">
               <div
-                className="text-white text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
+                className="text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
                 style={{
+                  color: textColor,
                   fontSize: `${fontSize}px`,
                   lineHeight: 1.6,
                   textShadow: "0 2px 8px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
