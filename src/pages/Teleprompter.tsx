@@ -37,7 +37,7 @@ const Teleprompter = () => {
   const [mirrorCamera, setMirrorCamera] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSettings, setShowSettings] = useState(true);
-  const [cameraOpacity, setCameraOpacity] = useState(30);
+  const [cameraOpacity, setCameraOpacity] = useState(60);
   const [loadingScripts, setLoadingScripts] = useState(false);
   const [savedScripts, setSavedScripts] = useState<{ name: string; content: string }[]>([]);
   const [showScriptPicker, setShowScriptPicker] = useState(false);
@@ -46,6 +46,7 @@ const Teleprompter = () => {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animFrameRef = useRef<number>();
   const streamRef = useRef<MediaStream | null>(null);
@@ -95,9 +96,17 @@ const Teleprompter = () => {
         audio: false,
       });
       streamRef.current = stream;
+
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => null);
       }
+
+      if (previewVideoRef.current) {
+        previewVideoRef.current.srcObject = stream;
+        await previewVideoRef.current.play().catch(() => null);
+      }
+
       setCameraOn(true);
     } catch {
       setCameraError("Camera permission was blocked. Allow camera access and try again.");
@@ -212,17 +221,30 @@ const Teleprompter = () => {
       <div ref={containerRef} className="h-screen w-screen bg-black flex flex-col overflow-hidden relative">
         {/* Camera background */}
         {cameraOn && (
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className="absolute inset-0 w-full h-full object-cover z-0"
-            style={{
-              opacity: cameraOpacity / 100,
-              transform: mirrorCamera ? "scaleX(-1)" : "none",
-            }}
-          />
+          <>
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="absolute inset-0 w-full h-full object-cover z-0"
+              style={{
+                opacity: cameraOpacity / 100,
+                transform: mirrorCamera ? "scaleX(-1)" : "none",
+              }}
+            />
+
+            <div className="absolute top-4 right-4 z-20 w-56 h-32 rounded-lg overflow-hidden border border-border bg-card/80 shadow-xl">
+              <video
+                ref={previewVideoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover"
+                style={{ transform: mirrorCamera ? "scaleX(-1)" : "none" }}
+              />
+            </div>
+          </>
         )}
 
         {/* Scrolling script overlay */}
