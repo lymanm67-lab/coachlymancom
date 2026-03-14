@@ -359,6 +359,7 @@ const AdminFunnels = () => {
                   <Field label="Downsell Price (cents)" field="downsell_price_cents" type="number" />
                   <Field label="Downsell Description" field="downsell_description" />
                 </div>
+                <VideoField label="Downsell Video URL" field="downsell_video_url" />
               )}
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">High-Ticket CTA</h4>
