@@ -89,6 +89,10 @@ const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
+const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
+const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
+const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication"));
+const StrategyCall = lazy(() => import("./pages/StrategyCall"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -175,6 +179,10 @@ const AnimatedRoutes = () => {
           <Route path="/admin/funnels" element={<PageTransition><AdminFunnels /></PageTransition>} />
           <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
           <Route path="/teleprompter" element={<Teleprompter />} />
+          <Route path="/compliance-scorecard" element={<PageTransition><ComplianceScorecard /></PageTransition>} />
+          <Route path="/compliance-accelerator" element={<PageTransition><ComplianceAccelerator /></PageTransition>} />
+          <Route path="/apply" element={<PageTransition><ConsultingApplication /></PageTransition>} />
+          <Route path="/strategy-call" element={<PageTransition><StrategyCall /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
