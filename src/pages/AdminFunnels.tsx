@@ -339,7 +339,10 @@ const AdminFunnels = () => {
                 <Field label="Original Price (cents)" field="otm_original_price_cents" type="number" />
               </div>
               <Field label="OTM Description" field="otm_description" textarea />
-              <Field label="Countdown Minutes" field="otm_countdown_minutes" type="number" />
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Countdown Minutes" field="otm_countdown_minutes" type="number" />
+                <VideoField label="OTM Video URL" field="otm_video_url" />
+              </div>
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">Downsell</h4>
               <div className="flex items-center gap-2 mb-2">
