@@ -82,6 +82,11 @@ const BroadcastAdmin = lazy(() => import("./pages/BroadcastAdmin"));
 const FinancialCommandCenter = lazy(() => import("./pages/FinancialCommandCenter"));
 const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
+const FunnelLanding = lazy(() => import("./pages/FunnelLanding"));
+const FunnelOTM = lazy(() => import("./pages/FunnelOTM"));
+const FunnelDownsell = lazy(() => import("./pages/FunnelDownsell"));
+const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
+const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
