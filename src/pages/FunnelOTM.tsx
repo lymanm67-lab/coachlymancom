@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,13 @@ import FunnelCountdown from "@/components/funnel/FunnelCountdown";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 
+const SITE_URL = "https://coachlyman.com";
+
 const FunnelOTM = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const testSuffix = searchParams.get("test") === "1" ? "?test=1" : "";
   const { data: funnel, isLoading } = useFunnel(slug);
   const [submitting, setSubmitting] = useState(false);
   const [expired, setExpired] = useState(false);
@@ -33,9 +37,13 @@ const FunnelOTM = () => {
   }
 
   if (!funnel || !funnel.otm_product_name) {
-    navigate(`/funnel/${slug}/thank-you`);
+    navigate(`/funnel/${slug}/thank-you${testSuffix}`);
     return null;
   }
+
+  const canonicalUrl = `${SITE_URL}/funnel/${slug}/offer`;
+  const pageTitle = `Special Offer — ${funnel.otm_product_name} | Dr. Lyman Montgomery`;
+  const pageDesc = funnel.otm_description || `Get ${funnel.otm_product_name} at a special one-time price. Limited availability.`;
 
   const handleAccept = async () => {
     setSubmitting(true);
@@ -49,7 +57,6 @@ const FunnelOTM = () => {
       });
       if (error) throw error;
       if (data?.url) {
-        // After OTM purchase, go to thank you
         sessionStorage.setItem("funnel_otm_purchased", "true");
         window.location.href = data.url;
       }
@@ -62,9 +69,9 @@ const FunnelOTM = () => {
 
   const handleDecline = () => {
     if (funnel.downsell_enabled) {
-      navigate(`/funnel/${slug}/vip`);
+      navigate(`/funnel/${slug}/vip${testSuffix}`);
     } else {
-      navigate(`/funnel/${slug}/thank-you`);
+      navigate(`/funnel/${slug}/thank-you${testSuffix}`);
     }
   };
 
@@ -75,7 +82,14 @@ const FunnelOTM = () => {
     <>
       <FunnelTestMode slug={slug || ""} currentStep="offer" />
       <Helmet>
-        <title>Special Offer — {funnel.otm_product_name}</title>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDesc} />
+        <meta property="og:url" content={canonicalUrl} />
+        {funnel.otm_image_url && <meta property="og:image" content={funnel.otm_image_url} />}
       </Helmet>
 
       <section className="min-h-screen py-16" style={{ background: "var(--gradient-dark)" }}>

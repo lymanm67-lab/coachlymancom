@@ -8,6 +8,8 @@ import { fadeUp, staggerContainer, textReveal } from "@/lib/motion";
 import { useFunnel } from "@/hooks/useFunnel";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 
+const SITE_URL = "https://coachlyman.com";
+
 const FunnelThankYou = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: funnel, isLoading } = useFunnel(slug);
@@ -30,11 +32,19 @@ const FunnelThankYou = () => {
     );
   }
 
+  const canonicalUrl = `${SITE_URL}/funnel/${slug}/thank-you`;
+  const pageTitle = `${funnel.thank_you_headline} | Dr. Lyman Montgomery`;
+
   return (
     <>
       <FunnelTestMode slug={slug || ""} currentStep="thank-you" />
       <Helmet>
-        <title>{funnel.thank_you_headline} | Dr. Lyman Montgomery</title>
+        <title>{pageTitle}</title>
+        <meta name="description" content={funnel.thank_you_message || "Your purchase was successful. Check your email for access instructions."} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:url" content={canonicalUrl} />
       </Helmet>
 
       <section className="min-h-screen py-16 bg-background">
