@@ -514,7 +514,7 @@ const Teleprompter = () => {
               </div>
 
               {/* Bottom spacer */}
-              <div className="h-[67vh]" />
+              <div className="h-[120vh]" />
             </div>
           </div>
         </div>
