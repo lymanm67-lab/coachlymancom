@@ -64,6 +64,7 @@ const Teleprompter = () => {
   const [cloudUrl, setCloudUrl] = useState<string | null>(null);
   const [isCorrectingGaze, setIsCorrectingGaze] = useState(false);
   const [correctedVideoUrl, setCorrectedVideoUrl] = useState<string | null>(null);
+  const [gazeProgress, setGazeProgress] = useState(0);
   const [showRecordings, setShowRecordings] = useState(false);
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
@@ -388,18 +389,28 @@ const Teleprompter = () => {
 
     setIsCorrectingGaze(true);
     setCorrectedVideoUrl(null);
+    setGazeProgress(0);
+
+    // Simulated progress: ramps to ~95% over ~3 minutes
+    const progressInterval = setInterval(() => {
+      setGazeProgress((prev) => {
+        if (prev >= 95) return 95;
+        // Accelerate early, slow down later
+        const increment = prev < 30 ? 3 : prev < 60 ? 2 : prev < 80 ? 1 : 0.5;
+        return Math.min(95, prev + increment);
+      });
+    }, 2000);
 
     try {
       // If not yet uploaded to cloud, upload first
       let videoUrl = cloudUrl;
       if (!videoUrl) {
         await uploadToCloud();
-        // Re-check cloudUrl after upload — we need to get it from storage
         const blob = recordedBlobRef.current;
         if (!blob) throw new Error("No recording available");
 
         const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-        const fileName = `${session.user.id}/recording-${Date.now()}.${ext}`;
+        const fileName = `${(await supabase.auth.getSession()).data.session!.user.id}/recording-${Date.now()}.${ext}`;
 
         const { error: upErr } = await supabase.storage
           .from("teleprompter-recordings")
@@ -408,10 +419,12 @@ const Teleprompter = () => {
 
         const { data: signedData, error: signedErr } = await supabase.storage
           .from("teleprompter-recordings")
-          .createSignedUrl(fileName, 60 * 60); // 1 hour
+          .createSignedUrl(fileName, 60 * 60);
         if (signedErr) throw signedErr;
         videoUrl = signedData.signedUrl;
       }
+
+      setGazeProgress(10);
 
       const { data, error } = await supabase.functions.invoke("eye-correct", {
         body: { video_url: videoUrl },
@@ -421,6 +434,7 @@ const Teleprompter = () => {
       if (data?.error) throw new Error(data.error);
 
       if (data?.video?.url) {
+        setGazeProgress(100);
         setCorrectedVideoUrl(data.video.url);
         toast({ title: "Eye gaze corrected!", description: "Your corrected video is ready to download." });
       } else {
@@ -430,7 +444,9 @@ const Teleprompter = () => {
       const msg = err instanceof Error ? err.message : "Eye correction failed";
       toast({ title: "Eye correction failed", description: msg, variant: "destructive" });
     } finally {
+      clearInterval(progressInterval);
       setIsCorrectingGaze(false);
+      setGazeProgress(0);
     }
   }, [cloudUrl, toast, uploadToCloud]);
 
@@ -996,7 +1012,7 @@ const Teleprompter = () => {
                       {isCorrectingGaze ? (
                         <>
                           <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                          Correcting…
+                          {gazeProgress}%
                         </>
                       ) : correctedVideoUrl ? (
                         <>
