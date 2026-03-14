@@ -64,7 +64,7 @@ const ConsultingApplication = () => {
     }
     setSubmitting(true);
     try {
-      const { error } = await supabase.from("consulting_applications" as any).insert({
+      const { data, error } = await (supabase.from("consulting_applications" as any) as any).insert({
         name: form.name,
         email: form.email,
         phone: form.phone || null,
@@ -75,7 +75,7 @@ const ConsultingApplication = () => {
         current_challenges: form.current_challenges || null,
         monthly_revenue_range: form.monthly_revenue_range || null,
         investment_readiness: form.investment_readiness || null,
-      });
+      }).select("id").single();
       if (error) throw error;
 
       // Add to broadcast contacts
@@ -83,6 +83,13 @@ const ConsultingApplication = () => {
         { email: form.email, name: form.name, agency_name: form.agency_name, source: "consulting_application", tags: ["applicant", "high-ticket"] },
         { onConflict: "email" }
       );
+
+      // Trigger notification (fire and forget)
+      if (data?.id) {
+        supabase.functions.invoke("notify-application", {
+          body: { applicationId: data.id },
+        }).catch(() => {});
+      }
 
       setSubmitted(true);
     } catch (err: any) {

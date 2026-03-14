@@ -2,30 +2,34 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 import { AlertTriangle, Lightbulb, Target, TrendingUp } from "lucide-react";
 
-const PILLAR_CONTENT: Record<string, { problem: string; mistake: string; framework: string; outcome: string }> = {
+const PILLAR_CONTENT: Record<string, { problem: string; mistake: string; framework: string; outcome: string; videoUrl?: string }> = {
   compliance: {
     problem: "Provider agencies face escalating compliance demands, with citations costing thousands and threatening operational licenses.",
     mistake: "Most agencies react to audits instead of building proactive compliance systems — creating a cycle of crisis management.",
     framework: "The FocusOS Five Systems Framework (Structure, Systems, Strategies, Simplicity, Sustainability) transforms reactive agencies into audit-ready organizations.",
     outcome: "Agencies using this framework achieve zero-citation audits and reduce compliance-related costs by up to 60%.",
+    videoUrl: undefined, // Set per-funnel if available
   },
   coaching: {
     problem: "Leaders and entrepreneurs hit growth ceilings when they lack operational systems and strategic frameworks.",
     mistake: "Working harder without working smarter leads to burnout, stagnation, and missed opportunities for scale.",
     framework: "The Focused Driven methodology combines Six Sigma operational excellence with transformative leadership coaching.",
     outcome: "Clients consistently achieve 2-3x revenue growth while reducing operational complexity and leadership stress.",
+    videoUrl: undefined,
   },
   faith: {
     problem: "Faith-based leaders struggle to integrate authentic spiritual values with practical organizational leadership.",
     mistake: "Separating faith from leadership creates internal conflict and limits the transformative impact leaders can have.",
     framework: "The 'From I CAN'T to I WILL' framework bridges faith principles with actionable leadership strategies.",
     outcome: "Leaders discover renewed purpose and build organizations that reflect their deepest values while achieving excellence.",
+    videoUrl: undefined,
   },
   general: {
     problem: "Without clear systems and frameworks, professionals hit invisible ceilings that limit their growth and impact.",
     mistake: "Most people invest in random tactics rather than building foundational systems for sustainable success.",
     framework: "Dr. Montgomery's integrated approach combines operational excellence, leadership development, and purpose-driven strategy.",
     outcome: "Participants build sustainable systems that create lasting transformation in their careers, organizations, and communities.",
+    videoUrl: undefined,
   },
 };
 
@@ -38,10 +42,12 @@ const steps = [
 
 interface Props {
   pillar?: string;
+  videoUrl?: string;
 }
 
-const FunnelEducationalSection = ({ pillar = "general" }: Props) => {
-  const content = PILLAR_CONTENT[pillar] || PILLAR_CONTENT.general;
+const FunnelEducationalSection = ({ pillar = "general", videoUrl }: Props) => {
+  const rawContent = PILLAR_CONTENT[pillar] || PILLAR_CONTENT.general;
+  const content = { ...rawContent, videoUrl: videoUrl || rawContent.videoUrl };
 
   return (
     <section className="py-16" style={{ background: "var(--gradient-dark)" }}>
@@ -61,6 +67,23 @@ const FunnelEducationalSection = ({ pillar = "general" }: Props) => {
               The Problem Most People Ignore
             </h2>
           </motion.div>
+
+          {/* Video Training Embed */}
+          {content.videoUrl && (
+            <motion.div variants={fadeUp} className="mb-12 rounded-xl overflow-hidden border border-white/10 aspect-video bg-black">
+              {content.videoUrl.includes("youtube.com") || content.videoUrl.includes("youtu.be") ? (
+                <iframe
+                  src={content.videoUrl.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title="Training video"
+                />
+              ) : (
+                <video src={content.videoUrl} controls className="w-full h-full object-cover" preload="metadata" />
+              )}
+            </motion.div>
+          )}
 
           <div className="space-y-6">
             {steps.map((step, i) => (

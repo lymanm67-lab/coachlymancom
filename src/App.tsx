@@ -95,6 +95,9 @@ const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication")
 const StrategyCall = lazy(() => import("./pages/StrategyCall"));
 const EcosystemGateway = lazy(() => import("./pages/EcosystemGateway"));
 const ClientOnboarding = lazy(() => import("./pages/ClientOnboarding"));
+const LeadershipAssessment = lazy(() => import("./pages/LeadershipAssessment"));
+const ShatteredMasksAssessment = lazy(() => import("./pages/ShatteredMasksAssessment"));
+const SacredGreeksAssessment = lazy(() => import("./pages/SacredGreeksAssessment"));
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -187,6 +190,9 @@ const AnimatedRoutes = () => {
           <Route path="/strategy-call" element={<PageTransition><StrategyCall /></PageTransition>} />
           <Route path="/gateway" element={<PageTransition><EcosystemGateway /></PageTransition>} />
           <Route path="/onboarding" element={<PageTransition><ClientOnboarding /></PageTransition>} />
+          <Route path="/leadership-assessment" element={<PageTransition><LeadershipAssessment /></PageTransition>} />
+          <Route path="/shattered-masks-assessment" element={<PageTransition><ShatteredMasksAssessment /></PageTransition>} />
+          <Route path="/sacred-greeks-assessment" element={<PageTransition><SacredGreeksAssessment /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
