@@ -709,11 +709,13 @@ const Teleprompter = () => {
                 {/* Record button */}
                 {cameraOn && (
                   <Button
-                    onClick={isRecording ? stopRecording : startRecording}
+                    onClick={isRecording ? stopRecording : beginRecordingCountdown}
                     size="sm"
-                    className={`min-w-[110px] text-xs ${
+                    className={`min-w-[132px] text-xs ${
                       isRecording
                         ? "bg-red-600 hover:bg-red-700 text-white animate-pulse"
+                        : recordingCountdown !== null
+                        ? "bg-muted text-foreground border border-border hover:bg-muted/80"
                         : "bg-red-500/80 hover:bg-red-500 text-white"
                     }`}
                   >
@@ -721,6 +723,11 @@ const Teleprompter = () => {
                       <>
                         <Square className="w-3 h-3 mr-1 fill-current" />
                         Stop {formatTime(recordingTime)}
+                      </>
+                    ) : recordingCountdown !== null ? (
+                      <>
+                        <Square className="w-3 h-3 mr-1" />
+                        Start in 00:0{recordingCountdown}
                       </>
                     ) : (
                       <>
