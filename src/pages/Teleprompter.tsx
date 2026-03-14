@@ -49,6 +49,8 @@ const Teleprompter = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordingTime, setRecordingTime] = useState(0);
+  const [recordingCountdown, setRecordingCountdown] = useState<number | null>(null);
+  const [scrollOffset, setScrollOffset] = useState(0);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -60,8 +62,10 @@ const Teleprompter = () => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const speedRef = useRef(speed);
   const scrollOffsetRef = useRef(0);
+  const maxOffsetRef = useRef(0);
 
   useEffect(() => {
     speedRef.current = speed;
@@ -71,17 +75,22 @@ const Teleprompter = () => {
     const viewport = scrollRef.current;
     const content = contentRef.current;
     if (!viewport || !content) return 0;
-    return Math.max(0, content.scrollHeight - viewport.clientHeight);
+
+    const viewportHeight = viewport.clientHeight || viewport.getBoundingClientRect().height;
+    const contentHeight = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
+
+    if (!viewportHeight || !contentHeight) return 0;
+    return Math.max(0, contentHeight - viewportHeight);
   }, []);
 
   const applyOffset = useCallback((nextOffset: number) => {
-    const content = contentRef.current;
-    if (!content) return 0;
+    const measuredMax = getMaxOffset();
+    if (measuredMax > 0) maxOffsetRef.current = measuredMax;
 
-    const maxOffset = getMaxOffset();
+    const maxOffset = Math.max(0, maxOffsetRef.current);
     const clamped = Math.min(maxOffset, Math.max(0, nextOffset));
     scrollOffsetRef.current = clamped;
-    content.style.transform = `translateY(-${clamped}px)`;
+    setScrollOffset(clamped);
     return clamped;
   }, [getMaxOffset]);
 
@@ -98,6 +107,8 @@ const Teleprompter = () => {
       const maxOffset = getMaxOffset();
       if (maxOffset <= 0) return;
 
+      maxOffsetRef.current = maxOffset;
+
       if (scrollOffsetRef.current >= maxOffset - 2) {
         applyOffset(0);
       }
@@ -105,19 +116,37 @@ const Teleprompter = () => {
       if (animFrameRef.current) clearInterval(animFrameRef.current);
 
       setIsPlaying(true);
+      let lastTick = performance.now();
 
       animFrameRef.current = setInterval(() => {
-        const step = Math.max(0.6, speedRef.current * 0.8);
+        const now = performance.now();
+        const deltaMultiplier = Math.max(0.5, (now - lastTick) / 16.6667);
+        lastTick = now;
+
+        const liveMax = getMaxOffset();
+        if (liveMax > 0) maxOffsetRef.current = liveMax;
+
+        const step = Math.max(0.6, speedRef.current * 0.8) * deltaMultiplier;
         const next = applyOffset(scrollOffsetRef.current + step);
-        if (next >= getMaxOffset() - 1) {
+        if (next >= maxOffsetRef.current - 1) {
           stopScrolling();
         }
       }, 16);
     };
 
-    // Ensure dimensions are ready before starting
-    if (getMaxOffset() <= 0) {
-      requestAnimationFrame(begin);
+    const initialMax = getMaxOffset();
+    if (initialMax <= 0) {
+      let attempts = 0;
+      const waitForLayout = () => {
+        const delayedMax = getMaxOffset();
+        if (delayedMax > 0) {
+          begin();
+          return;
+        }
+        attempts += 1;
+        if (attempts < 12) requestAnimationFrame(waitForLayout);
+      };
+      requestAnimationFrame(waitForLayout);
       return;
     }
 
@@ -126,19 +155,37 @@ const Teleprompter = () => {
 
   // Manual scroll nudge
   const nudgeScroll = useCallback((direction: "up" | "down") => {
-    const amount = fontSize * 2;
+    const amount = Math.max(40, fontSize * 1.75);
     const delta = direction === "down" ? amount : -amount;
     applyOffset(scrollOffsetRef.current + delta);
   }, [applyOffset, fontSize]);
 
+  const clearRecordingCountdown = useCallback(() => {
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setRecordingCountdown(null);
+  }, []);
+
   // Camera — getUserMedia called directly in click handler (user gesture)
   const toggleCamera = async () => {
     if (cameraOn) {
+      clearRecordingCountdown();
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+        recordingTimerRef.current = null;
+      }
+
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
       if (videoRef.current) videoRef.current.srcObject = null;
       if (previewVideoRef.current) previewVideoRef.current.srcObject = null;
       setCameraOn(false);
+      setIsRecording(false);
       setCameraError(null);
       return;
     }
@@ -150,7 +197,6 @@ const Teleprompter = () => {
 
     try {
       setCameraError(null);
-      // CRITICAL: getUserMedia called directly in click handler — no preceding awaits
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: 1280, height: 720 },
         audio: false,
@@ -158,7 +204,6 @@ const Teleprompter = () => {
       streamRef.current = stream;
       setCameraOn(true);
 
-      // Attach stream after state update using rAF to ensure refs are mounted
       requestAnimationFrame(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -177,18 +222,18 @@ const Teleprompter = () => {
     }
   };
 
-  // Recording
-  const startRecording = async () => {
+  const startRecordingNow = useCallback(async () => {
     if (!streamRef.current) {
       setCameraError("Turn on the camera first before recording.");
       return;
     }
 
     try {
-      // Get audio stream too for recording
       let combinedStream = streamRef.current;
+      let audioStream: MediaStream | null = null;
+
       try {
-        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const tracks = [...streamRef.current.getVideoTracks(), ...audioStream.getAudioTracks()];
         combinedStream = new MediaStream(tracks);
       } catch {
@@ -198,6 +243,7 @@ const Teleprompter = () => {
       recordedChunksRef.current = [];
       setRecordedUrl(null);
       setRecordingTime(0);
+      setRecordingCountdown(null);
 
       const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
         ? "video/webm;codecs=vp9"
@@ -220,6 +266,7 @@ const Teleprompter = () => {
           clearInterval(recordingTimerRef.current);
           recordingTimerRef.current = null;
         }
+        audioStream?.getTracks().forEach((track) => track.stop());
       };
 
       recorder.start(1000);
@@ -232,9 +279,42 @@ const Teleprompter = () => {
     } catch {
       setCameraError("Recording is not supported in this browser.");
     }
-  };
+  }, []);
 
-  const stopRecording = () => {
+  const beginRecordingCountdown = useCallback(() => {
+    if (!streamRef.current) {
+      setCameraError("Turn on the camera first before recording.");
+      return;
+    }
+
+    if (recordingCountdown !== null) {
+      clearRecordingCountdown();
+      return;
+    }
+
+    if (isRecording) return;
+
+    setCameraError(null);
+    clearRecordingCountdown();
+
+    let countdownValue = 5;
+    setRecordingCountdown(countdownValue);
+
+    countdownTimerRef.current = setInterval(() => {
+      countdownValue -= 1;
+
+      if (countdownValue <= 0) {
+        clearRecordingCountdown();
+        void startRecordingNow();
+        return;
+      }
+
+      setRecordingCountdown(countdownValue);
+    }, 1000);
+  }, [clearRecordingCountdown, isRecording, recordingCountdown, startRecordingNow]);
+
+  const stopRecording = useCallback(() => {
+    clearRecordingCountdown();
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
@@ -242,7 +322,8 @@ const Teleprompter = () => {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
     }
-  };
+    setIsRecording(false);
+  }, [clearRecordingCountdown]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -255,6 +336,10 @@ const Teleprompter = () => {
     return () => {
       if (animFrameRef.current) clearInterval(animFrameRef.current);
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
@@ -410,11 +495,23 @@ const Teleprompter = () => {
           {/* Guide line */}
           <div className="absolute top-1/3 left-0 right-0 h-px bg-red-500/40 z-20 pointer-events-none" />
 
+          {recordingCountdown !== null && (
+            <div className="absolute inset-0 z-30 pointer-events-none flex items-center justify-center">
+              <div className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-md h-28 w-28 flex items-center justify-center text-5xl font-bold shadow-2xl">
+                {recordingCountdown}
+              </div>
+            </div>
+          )}
+
           <div
             ref={scrollRef}
             className="w-full h-full overflow-hidden px-8 md:px-16 lg:px-24"
           >
-            <div ref={contentRef} className="will-change-transform">
+            <div
+              ref={contentRef}
+              className="will-change-transform"
+              style={{ transform: `translateY(-${scrollOffset}px)` }}
+            >
               {/* Top spacer pushes text to guide line */}
               <div className="h-[33vh]" />
 
@@ -619,11 +716,13 @@ const Teleprompter = () => {
                 {/* Record button */}
                 {cameraOn && (
                   <Button
-                    onClick={isRecording ? stopRecording : startRecording}
+                    onClick={isRecording ? stopRecording : beginRecordingCountdown}
                     size="sm"
-                    className={`min-w-[110px] text-xs ${
+                    className={`min-w-[132px] text-xs ${
                       isRecording
                         ? "bg-red-600 hover:bg-red-700 text-white animate-pulse"
+                        : recordingCountdown !== null
+                        ? "bg-muted text-foreground border border-border hover:bg-muted/80"
                         : "bg-red-500/80 hover:bg-red-500 text-white"
                     }`}
                   >
@@ -631,6 +730,11 @@ const Teleprompter = () => {
                       <>
                         <Square className="w-3 h-3 mr-1 fill-current" />
                         Stop {formatTime(recordingTime)}
+                      </>
+                    ) : recordingCountdown !== null ? (
+                      <>
+                        <Square className="w-3 h-3 mr-1" />
+                        Start in 00:0{recordingCountdown}
                       </>
                     ) : (
                       <>
