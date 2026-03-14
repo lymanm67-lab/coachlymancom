@@ -261,12 +261,12 @@ const AdminDashboard = () => {
                             { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map", desc: "Visual architecture blueprint" },
                             { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder", desc: "Create tracked campaign links" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2 h-auto py-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2 h-auto py-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2 text-left"><item.icon className="w-4 h-4 shrink-0" /> <span className="truncate">{item.label}</span></span>
                                 <ArrowRight className="w-3 h-3 shrink-0" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
