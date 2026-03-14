@@ -292,12 +292,12 @@ const AdminDashboard = () => {
                             { to: "/teleprompter", icon: MonitorPlay, label: "Teleprompter" },
                             { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
                           ].map((item) => (
-                            <Link key={item.to} to={item.to}>
-                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                              <Link to={item.to}>
                                 <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           ))}
                         </div>
                       </CardContent>
