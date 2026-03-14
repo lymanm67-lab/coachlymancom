@@ -45,16 +45,36 @@ const Teleprompter = () => {
   const [cameraError, setCameraError] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animFrameRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const speedRef = useRef(speed);
+  const scrollOffsetRef = useRef(0);
 
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
+
+  const getMaxOffset = useCallback(() => {
+    const viewport = scrollRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return 0;
+    return Math.max(0, content.scrollHeight - viewport.clientHeight);
+  }, []);
+
+  const applyOffset = useCallback((nextOffset: number) => {
+    const content = contentRef.current;
+    if (!content) return 0;
+
+    const maxOffset = getMaxOffset();
+    const clamped = Math.min(maxOffset, Math.max(0, nextOffset));
+    scrollOffsetRef.current = clamped;
+    content.style.transform = `translateY(-${clamped}px)`;
+    return clamped;
+  }, [getMaxOffset]);
 
   const stopScrolling = useCallback(() => {
     if (animFrameRef.current) {
@@ -65,45 +85,42 @@ const Teleprompter = () => {
   }, []);
 
   const startScrolling = useCallback(() => {
-    const scrollEl = scrollRef.current;
-    if (!scrollEl) return;
+    const begin = () => {
+      const maxOffset = getMaxOffset();
+      if (maxOffset <= 0) return;
 
-    const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
-    if (maxScroll <= 0) return;
+      if (scrollOffsetRef.current >= maxOffset - 2) {
+        applyOffset(0);
+      }
 
-    if (scrollEl.scrollTop >= maxScroll - 2) {
-      scrollEl.scrollTop = 0;
+      if (animFrameRef.current) clearInterval(animFrameRef.current);
+
+      setIsPlaying(true);
+
+      animFrameRef.current = setInterval(() => {
+        const step = Math.max(0.6, speedRef.current * 0.8);
+        const next = applyOffset(scrollOffsetRef.current + step);
+        if (next >= getMaxOffset() - 1) {
+          stopScrolling();
+        }
+      }, 16);
+    };
+
+    // Ensure dimensions are ready before starting
+    if (getMaxOffset() <= 0) {
+      requestAnimationFrame(begin);
+      return;
     }
 
-    if (animFrameRef.current) clearInterval(animFrameRef.current);
-
-    setIsPlaying(true);
-
-    // Use setInterval (16ms ≈ 60fps) — more reliable than rAF in iframes
-    animFrameRef.current = setInterval(() => {
-      const el = scrollRef.current;
-      if (!el) {
-        stopScrolling();
-        return;
-      }
-
-      const pixelsPerTick = Math.max(0.5, speedRef.current * 0.7);
-      el.scrollTop += pixelsPerTick;
-
-      const max = el.scrollHeight - el.clientHeight;
-      if (el.scrollTop >= max) {
-        stopScrolling();
-      }
-    }, 16);
-  }, [stopScrolling]);
+    begin();
+  }, [applyOffset, getMaxOffset, stopScrolling]);
 
   // Manual scroll nudge
   const nudgeScroll = useCallback((direction: "up" | "down") => {
-    const el = scrollRef.current;
-    if (!el) return;
     const amount = fontSize * 2;
-    el.scrollTop += direction === "down" ? amount : -amount;
-  }, [fontSize]);
+    const delta = direction === "down" ? amount : -amount;
+    applyOffset(scrollOffsetRef.current + delta);
+  }, [applyOffset, fontSize]);
 
   // Camera — getUserMedia called directly in click handler (user gesture)
   const toggleCamera = async () => {
@@ -159,10 +176,16 @@ const Teleprompter = () => {
     };
   }, []);
 
+  // Re-align content when script/font changes
+  useEffect(() => {
+    stopScrolling();
+    applyOffset(0);
+  }, [script, fontSize, applyOffset, stopScrolling]);
+
   const resetScroll = useCallback(() => {
     stopScrolling();
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [stopScrolling]);
+    applyOffset(0);
+  }, [applyOffset, stopScrolling]);
 
   const handlePlayPause = useCallback(() => {
     if (isPlaying) {
@@ -300,25 +323,26 @@ const Teleprompter = () => {
 
           <div
             ref={scrollRef}
-            className="w-full h-full overflow-y-auto scrollbar-none px-8 md:px-16 lg:px-24"
-            style={{ scrollBehavior: "auto" }}
+            className="w-full h-full overflow-hidden px-8 md:px-16 lg:px-24"
           >
-            {/* Top spacer pushes text to guide line */}
-            <div className="h-[33vh]" />
+            <div ref={contentRef} className="will-change-transform">
+              {/* Top spacer pushes text to guide line */}
+              <div className="h-[33vh]" />
 
-            <div
-              className="text-white text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
-              style={{
-                fontSize: `${fontSize}px`,
-                lineHeight: 1.6,
-                textShadow: "0 2px 8px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
-              }}
-            >
-              {script}
+              <div
+                className="text-white text-center leading-relaxed font-semibold whitespace-pre-wrap max-w-4xl mx-auto"
+                style={{
+                  fontSize: `${fontSize}px`,
+                  lineHeight: 1.6,
+                  textShadow: "0 2px 8px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
+                }}
+              >
+                {script}
+              </div>
+
+              {/* Bottom spacer */}
+              <div className="h-[67vh]" />
             </div>
-
-            {/* Bottom spacer */}
-            <div className="h-[67vh]" />
           </div>
         </div>
 
