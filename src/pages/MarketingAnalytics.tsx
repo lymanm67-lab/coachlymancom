@@ -34,11 +34,69 @@ interface Stats {
   leadScores: { email: string; score: number; signals: Record<string, boolean> }[];
 }
 
+const PIXEL_TYPES = [
+  { value: "gtm", label: "Google Tag Manager", placeholder: "GTM-XXXXXXX" },
+  { value: "google_analytics", label: "Google Analytics (GA4)", placeholder: "G-XXXXXXXXXX" },
+  { value: "meta_pixel", label: "Meta (Facebook) Pixel", placeholder: "123456789012345" },
+  { value: "linkedin_insight", label: "LinkedIn Insight Tag", placeholder: "1234567" },
+];
+
+interface TrackingPixel {
+  id: string;
+  pixel_type: string;
+  pixel_id: string;
+  is_active: boolean;
+}
+
 const MarketingAnalytics = () => {
   const [range, setRange] = useState<TimeRange>("30d");
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [scoring, setScoring] = useState(false);
+
+  // Pixel management state
+  const [pixels, setPixels] = useState<TrackingPixel[]>([]);
+  const [pixelDialogOpen, setPixelDialogOpen] = useState(false);
+  const [newPixelType, setNewPixelType] = useState("gtm");
+  const [newPixelId, setNewPixelId] = useState("");
+  const [pixelsLoading, setPixelsLoading] = useState(false);
+
+  const fetchPixels = async () => {
+    const { data } = await supabase.from("tracking_config" as any).select("*").order("created_at", { ascending: false });
+    setPixels((data || []) as unknown as TrackingPixel[]);
+  };
+
+  const addPixel = async () => {
+    if (!newPixelId.trim()) return;
+    setPixelsLoading(true);
+    const { error } = await (supabase.from("tracking_config" as any) as any).insert({
+      pixel_type: newPixelType,
+      pixel_id: newPixelId.trim(),
+      is_active: true,
+    });
+    if (error) {
+      toast({ title: "Error adding pixel", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Pixel added!", description: "It will be active on your next page load." });
+      setNewPixelId("");
+      setPixelDialogOpen(false);
+      fetchPixels();
+    }
+    setPixelsLoading(false);
+  };
+
+  const togglePixel = async (id: string, currentActive: boolean) => {
+    await (supabase.from("tracking_config" as any) as any).update({ is_active: !currentActive }).eq("id", id);
+    fetchPixels();
+  };
+
+  const deletePixel = async (id: string) => {
+    await (supabase.from("tracking_config" as any) as any).delete().eq("id", id);
+    toast({ title: "Pixel removed" });
+    fetchPixels();
+  };
+
+  useEffect(() => { fetchPixels(); }, []);
 
   const getRangeDate = (r: TimeRange) => {
     if (r === "all") return "2020-01-01";
