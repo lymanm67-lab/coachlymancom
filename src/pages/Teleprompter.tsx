@@ -776,18 +776,44 @@ const Teleprompter = () => {
                   </Button>
                 )}
 
-                {/* Download recorded video */}
+                {/* Download & Cloud save */}
                 {recordedUrl && !isRecording && (
-                  <a href={recordedUrl} download={`recording-${Date.now()}.webm`}>
+                  <>
+                    <a href={recordedUrl} download={`recording-${Date.now()}.webm`}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                      >
+                        <Download className="w-3 h-3 mr-1" />
+                        Download
+                      </Button>
+                    </a>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
+                      disabled={isUploading || !!cloudUrl}
+                      onClick={uploadToCloud}
+                      className="border-accent/40 text-accent hover:bg-accent/10 text-xs"
                     >
-                      <Download className="w-3 h-3 mr-1" />
-                      Save Video
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                          Uploading…
+                        </>
+                      ) : cloudUrl ? (
+                        <>
+                          <Cloud className="w-3 h-3 mr-1" />
+                          Saved ✓
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3 h-3 mr-1" />
+                          Save to Cloud
+                        </>
+                      )}
                     </Button>
-                  </a>
+                  </>
                 )}
 
                 <div className="h-6 w-px bg-white/20" />
