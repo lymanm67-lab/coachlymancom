@@ -498,7 +498,6 @@ const Teleprompter = () => {
             <div
               ref={contentRef}
               className="will-change-transform"
-              style={{ transform: `translateY(-${scrollOffset}px)` }}
             >
               {/* Top spacer pushes text to guide line */}
               <div className="h-[33vh]" />
