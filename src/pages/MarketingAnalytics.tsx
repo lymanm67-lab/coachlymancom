@@ -365,55 +365,165 @@ const MarketingAnalytics = () => {
                 <Settings className="w-4 h-4" />
                 Tracking Pixels
               </CardTitle>
-              <Dialog open={pixelDialogOpen} onOpenChange={setPixelDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="gap-1">
-                    <Plus className="w-4 h-4" /> Add Pixel
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add Tracking Pixel</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 pt-2">
-                    <div>
-                      <Label>Pixel Type</Label>
-                      <Select value={newPixelType} onValueChange={setNewPixelType}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {PIXEL_TYPES.map(pt => (
-                            <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Pixel ID</Label>
-                      <Input
-                        value={newPixelId}
-                        onChange={e => setNewPixelId(e.target.value)}
-                        placeholder={PIXEL_TYPES.find(p => p.value === newPixelType)?.placeholder}
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {newPixelType === "gtm" && "Find this in your Google Tag Manager account → Admin → Container ID"}
-                        {newPixelType === "google_analytics" && "Find this in Google Analytics → Admin → Data Streams → Measurement ID"}
-                        {newPixelType === "meta_pixel" && "Find this in Meta Events Manager → Data Sources → Pixel ID"}
-                        {newPixelType === "linkedin_insight" && "Find this in LinkedIn Campaign Manager → Analyze → Insight Tag"}
-                      </p>
-                    </div>
-                    <Button onClick={addPixel} disabled={!newPixelId.trim() || pixelsLoading} className="w-full">
-                      {pixelsLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                      Add Pixel
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" className="gap-1" onClick={() => setPixelChatOpen(!pixelChatOpen)}>
+                  <Bot className="w-4 h-4" />
+                  {pixelChatOpen ? "Hide" : ""} AI Guide
+                </Button>
+                <Dialog open={pixelDialogOpen} onOpenChange={setPixelDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="gap-1">
+                      <Plus className="w-4 h-4" /> Add Pixel
                     </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add Tracking Pixel</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 pt-2">
+                      <div>
+                        <Label>Pixel Type</Label>
+                        <Select value={newPixelType} onValueChange={setNewPixelType}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {PIXEL_TYPES.map(pt => (
+                              <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Pixel ID</Label>
+                        <Input
+                          value={newPixelId}
+                          onChange={e => setNewPixelId(e.target.value)}
+                          placeholder={PIXEL_TYPES.find(p => p.value === newPixelType)?.placeholder}
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {newPixelType === "gtm" && "Find this in your Google Tag Manager account → Admin → Container ID"}
+                          {newPixelType === "google_analytics" && "Find this in Google Analytics → Admin → Data Streams → Measurement ID"}
+                          {newPixelType === "meta_pixel" && "Find this in Meta Events Manager → Data Sources → Pixel ID"}
+                          {newPixelType === "linkedin_insight" && "Find this in LinkedIn Campaign Manager → Analyze → Insight Tag"}
+                        </p>
+                      </div>
+                      <Button onClick={addPixel} disabled={!newPixelId.trim() || pixelsLoading} className="w-full">
+                        {pixelsLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                        Add Pixel
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            {/* AI Pixel Guide */}
+            {pixelChatOpen && (
+              <Card className="border-primary/30 overflow-hidden">
+                <CardHeader className="pb-2 bg-gradient-to-r from-primary/10 to-secondary/10">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center">
+                        <Sparkles className="w-3.5 h-3.5 text-primary" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-sm">Pixel Setup Assistant</CardTitle>
+                        <CardDescription className="text-xs">I'll walk you through setting up each tracking pixel step-by-step</CardDescription>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setPixelChatOpen(false)}>
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {/* Quick prompts */}
+                  {pixelMessages.length === 0 && (
+                    <div className="p-3 border-b border-border/50">
+                      <p className="text-xs text-muted-foreground mb-2 font-medium">Click one to get started:</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {PIXEL_QUICK_PROMPTS.map(qp => (
+                          <Button
+                            key={qp.label}
+                            variant="outline"
+                            size="sm"
+                            className="text-xs h-auto py-1.5 px-2.5"
+                            onClick={() => sendPixelMessage(qp.prompt)}
+                          >
+                            <HelpCircle className="w-3 h-3 mr-1" />
+                            {qp.label}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Messages */}
+                  {pixelMessages.length > 0 && (
+                    <div className="max-h-72 overflow-y-auto p-3 space-y-3">
+                      {pixelMessages.map((msg, i) => (
+                        <div key={i} className={`flex gap-2 ${msg.role === "user" ? "justify-end" : ""}`}>
+                          {msg.role === "assistant" && (
+                            <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                              <Bot className="w-3 h-3 text-primary" />
+                            </div>
+                          )}
+                          <div className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
+                            msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"
+                          }`}>
+                            {msg.role === "assistant" ? (
+                              <div className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                                <ReactMarkdown>{msg.content}</ReactMarkdown>
+                              </div>
+                            ) : (
+                              <p>{msg.content}</p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                      {pixelStreaming && pixelMessages[pixelMessages.length - 1]?.role !== "assistant" && (
+                        <div className="flex gap-2">
+                          <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                            <Bot className="w-3 h-3 text-primary animate-pulse" />
+                          </div>
+                          <div className="bg-muted rounded-lg px-3 py-2">
+                            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                          </div>
+                        </div>
+                      )}
+                      <div ref={pixelChatEndRef} />
+                    </div>
+                  )}
+
+                  {/* Input */}
+                  <div className="p-2 border-t border-border/50 flex gap-2">
+                    <Input
+                      value={pixelChatInput}
+                      onChange={e => setPixelChatInput(e.target.value)}
+                      onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPixelMessage(); } }}
+                      placeholder="Ask about pixel setup..."
+                      className="h-9 text-sm"
+                    />
+                    <Button
+                      size="icon"
+                      className="shrink-0 h-9 w-9"
+                      onClick={() => sendPixelMessage()}
+                      disabled={!pixelChatInput.trim() || pixelStreaming}
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Pixel list */}
             {pixels.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">
                 No tracking pixels configured yet. Click "Add Pixel" to add your Google Tag Manager, GA4, Meta, or LinkedIn pixel.
+                {!pixelChatOpen && (
+                  <> <button className="text-primary underline" onClick={() => setPixelChatOpen(true)}>Need help? Ask the AI Guide</button></>
+                )}
               </p>
             ) : (
               <div className="space-y-2">
