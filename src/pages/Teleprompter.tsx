@@ -323,7 +323,50 @@ const Teleprompter = () => {
     setIsRecording(false);
   }, [clearRecordingCountdown]);
 
-  const formatTime = (seconds: number) => {
+  const uploadToCloud = useCallback(async () => {
+    const blob = recordedBlobRef.current;
+    if (!blob) return;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to save recordings to the cloud.", variant: "destructive" });
+      return;
+    }
+
+    setIsUploading(true);
+    setCloudUrl(null);
+
+    try {
+      const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+      const fileName = `${user.id}/recording-${Date.now()}.${ext}`;
+
+      const { error } = await supabase.storage
+        .from("teleprompter-recordings")
+        .upload(fileName, blob, { contentType: blob.type, upsert: false });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("teleprompter-recordings")
+        .getPublicUrl(fileName);
+
+      // Since bucket is private, generate a signed URL
+      const { data: signedData, error: signedError } = await supabase.storage
+        .from("teleprompter-recordings")
+        .createSignedUrl(fileName, 60 * 60 * 24 * 7); // 7 days
+
+      if (signedError) throw signedError;
+
+      setCloudUrl(signedData.signedUrl);
+      toast({ title: "Saved to cloud", description: "Recording uploaded successfully." });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      toast({ title: "Upload failed", description: msg, variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+    }
+  }, [toast]);
+
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
     const s = (seconds % 60).toString().padStart(2, "0");
     return `${m}:${s}`;
