@@ -221,17 +221,30 @@ const Teleprompter = () => {
       <div ref={containerRef} className="h-screen w-screen bg-black flex flex-col overflow-hidden relative">
         {/* Camera background */}
         {cameraOn && (
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className="absolute inset-0 w-full h-full object-cover z-0"
-            style={{
-              opacity: cameraOpacity / 100,
-              transform: mirrorCamera ? "scaleX(-1)" : "none",
-            }}
-          />
+          <>
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="absolute inset-0 w-full h-full object-cover z-0"
+              style={{
+                opacity: cameraOpacity / 100,
+                transform: mirrorCamera ? "scaleX(-1)" : "none",
+              }}
+            />
+
+            <div className="absolute top-4 right-4 z-20 w-56 h-32 rounded-lg overflow-hidden border border-border bg-card/80 shadow-xl">
+              <video
+                ref={previewVideoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover"
+                style={{ transform: mirrorCamera ? "scaleX(-1)" : "none" }}
+              />
+            </div>
+          </>
         )}
 
         {/* Scrolling script overlay */}
