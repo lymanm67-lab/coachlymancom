@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -206,188 +206,246 @@ const AdminDashboard = () => {
               </Card>
             </div>
 
-            {/* Admin Tools Grid */}
-            {/* Admin Tools — Categorized with Tabs */}
-            <Tabs defaultValue="marketing" className="mb-8">
-              <TabsList className="mb-4 flex-wrap h-auto gap-1">
-                <TabsTrigger value="marketing">🚀 Marketing</TabsTrigger>
-                <TabsTrigger value="sales">💰 Sales & Funnels</TabsTrigger>
-                <TabsTrigger value="content">📝 Content & Media</TabsTrigger>
-                <TabsTrigger value="community">👥 Community & Learning</TabsTrigger>
-                <TabsTrigger value="ai">🤖 AI & Automation</TabsTrigger>
-                <TabsTrigger value="operations">⚙️ Operations</TabsTrigger>
-              </TabsList>
+            {/* Admin Tools — Sequential Workflow Tabs */}
+            {(() => {
+              const TABS = [
+                { value: "start", label: "START HERE", emoji: "🏁", step: 1 },
+                { value: "content", label: "Create", emoji: "📝", step: 2 },
+                { value: "funnels", label: "Build Funnels", emoji: "🔧", step: 3 },
+                { value: "launch", label: "Launch", emoji: "🚀", step: 4 },
+                { value: "monitor", label: "Monitor", emoji: "📊", step: 5 },
+                { value: "optimize", label: "Optimize", emoji: "⚡", step: 6 },
+              ];
 
-              {/* Marketing */}
-              <TabsContent value="marketing">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Marketing & Growth</CardTitle>
-                    <CardDescription>Campaigns, analytics, SEO, and audience optimization</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {[
-                        { to: "/admin/campaign-playbook", icon: Rocket, label: "Campaign Playbook" },
-                        { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map" },
-                        { to: "/admin/marketing-analytics", icon: BarChart3, label: "Marketing Analytics" },
-                        { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder" },
-                        { to: "/admin/ab-testing", icon: FlaskConical, label: "A/B Testing" },
-                        { to: "/admin/content-retargeting", icon: Target, label: "Retargeting" },
-                        { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
-                        { to: "/seo-dashboard", icon: TrendingUp, label: "SEO Center" },
-                        { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
-                      ].map((item) => (
-                        <Link key={item.to} to={item.to}>
-                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+              const [activeTab, setActiveTab] = useState("start");
+              const currentIndex = TABS.findIndex(t => t.value === activeTab);
+              const goNext = () => { if (currentIndex < TABS.length - 1) setActiveTab(TABS[currentIndex + 1].value); };
+              const goPrev = () => { if (currentIndex > 0) setActiveTab(TABS[currentIndex - 1].value); };
 
-              {/* Sales & Funnels */}
-              <TabsContent value="sales">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Sales & Funnels</CardTitle>
-                    <CardDescription>Funnels, lead management, invoicing, and conversion tracking</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {[
-                        { to: "/admin/funnels", icon: Filter, label: "Funnels" },
-                        { to: "/admin/funnel-analytics", icon: TrendingDown, label: "Funnel Analytics" },
-                        { to: "/admin/webinar", icon: FileText, label: "Webinar Leads" },
-                        { to: "/invoices", icon: Receipt, label: "Invoices" },
-                        { to: "/clients", icon: Users, label: "Clients" },
-                        { to: "/admin/proposals", icon: FileText, label: "Proposals" },
-                      ].map((item) => (
-                        <Link key={item.to} to={item.to}>
-                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+              return (
+                <div className="mb-8">
+                  {/* Step indicator bar */}
+                  <div className="flex items-center gap-1 mb-4 overflow-x-auto pb-2">
+                    {TABS.map((tab, i) => (
+                      <div key={tab.value} className="flex items-center shrink-0">
+                        <button
+                          onClick={() => setActiveTab(tab.value)}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab.value ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}
+                        >
+                          <span className="flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold border-2 ${activeTab === tab.value ? 'border-primary-foreground' : 'border-muted-foreground/30'}">
+                            {tab.step}
+                          </span>
+                          <span>{tab.emoji} {tab.label}</span>
+                        </button>
+                        {i < TABS.length - 1 && <ChevronRight className="w-4 h-4 text-muted-foreground/40 mx-1 shrink-0" />}
+                      </div>
+                    ))}
+                  </div>
 
-              {/* Content & Media */}
-              <TabsContent value="content">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Content & Media</CardTitle>
-                    <CardDescription>Blog, email templates, media production, and broadcasts</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {[
-                        { to: "/admin/broadcasts", icon: Mail, label: "Broadcasts" },
-                        { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
-                        { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
-                        { to: "/content-admin", icon: BookOpen, label: "Content Admin" },
-                        { to: "/media-gallery", icon: FileText, label: "Media Gallery" },
-                        { to: "/image-generator", icon: FileText, label: "Image Gen" },
-                        { to: "/video-generator", icon: FileText, label: "Video Gen" },
-                        { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
-                      ].map((item) => (
-                        <Link key={item.to} to={item.to}>
-                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+                  {/* Step 1: START HERE */}
+                  {activeTab === "start" && (
+                    <Card className="border-primary/30">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center gap-2">
+                          <PlayCircle className="w-5 h-5 text-primary" />
+                          <div>
+                            <CardTitle className="text-base">Step 1: Start Here</CardTitle>
+                            <CardDescription>Plan your campaign, review the big picture, and prepare your playbook</CardDescription>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                          {[
+                            { to: "/admin/campaign-playbook", icon: Rocket, label: "Campaign Playbook", desc: "Start every campaign here" },
+                            { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map", desc: "Visual architecture blueprint" },
+                            { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder", desc: "Create tracked campaign links" },
+                          ].map((item) => (
+                            <Link key={item.to} to={item.to}>
+                              <Button variant="outline" size="sm" className="w-full justify-between gap-2 h-auto py-2">
+                                <span className="flex items-center gap-2 text-left"><item.icon className="w-4 h-4 shrink-0" /> <span className="truncate">{item.label}</span></span>
+                                <ArrowRight className="w-3 h-3 shrink-0" />
+                              </Button>
+                            </Link>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
 
-              {/* Community & Learning */}
-              <TabsContent value="community">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Community & Learning</CardTitle>
-                    <CardDescription>Courses, events, and community management</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {[
-                        { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
-                        { to: "/admin/events", icon: Calendar, label: "Events" },
-                        { to: "/network/communities", icon: Users, label: "Communities" },
-                        { to: "/network/referrals", icon: Star, label: "Referrals" },
-                      ].map((item) => (
-                        <Link key={item.to} to={item.to}>
-                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+                  {/* Step 2: Create Content */}
+                  {activeTab === "content" && (
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Step 2: Create Content & Emails</CardTitle>
+                        <CardDescription>Build your messaging, email templates, and media assets</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                          {[
+                            { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
+                            { to: "/content-admin", icon: BookOpen, label: "Content Admin" },
+                            { to: "/media-gallery", icon: FileText, label: "Media Gallery" },
+                            { to: "/image-generator", icon: FileText, label: "Image Gen" },
+                            { to: "/video-generator", icon: FileText, label: "Video Gen" },
+                            { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
+                            { to: "/teleprompter", icon: MonitorPlay, label: "Teleprompter" },
+                            { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                          ].map((item) => (
+                            <Link key={item.to} to={item.to}>
+                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                                <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Button>
+                            </Link>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
 
-              {/* AI & Automation */}
-              <TabsContent value="ai">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">AI & Automation</CardTitle>
-                    <CardDescription>AI workers, content generation, and automated workflows</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {[
-                        { to: "/ai-workers", icon: Bot, label: "AI Workers" },
-                        { to: "/history", icon: Clock, label: "Worker History" },
-                        { to: "/teleprompter", icon: MonitorPlay, label: "Teleprompter" },
-                      ].map((item) => (
-                        <Link key={item.to} to={item.to}>
-                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+                  {/* Step 3: Build Funnels */}
+                  {activeTab === "funnels" && (
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Step 3: Build Funnels & Offers</CardTitle>
+                        <CardDescription>Set up your sales funnels, courses, events, and landing pages</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                          {[
+                            { to: "/admin/funnels", icon: Filter, label: "Funnels" },
+                            { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
+                            { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
+                            { to: "/admin/events", icon: Calendar, label: "Events" },
+                            { to: "/admin/proposals", icon: FileText, label: "Proposals" },
+                            { to: "/clients", icon: Users, label: "Clients" },
+                          ].map((item) => (
+                            <Link key={item.to} to={item.to}>
+                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                                <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Button>
+                            </Link>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
 
-              {/* Operations */}
-              <TabsContent value="operations">
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Operations & Settings</CardTitle>
-                    <CardDescription>Data cleanup, financial tools, and system administration</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {[
-                        { to: "/financial-command-center", icon: Receipt, label: "Financial Center" },
-                        { to: "/roi-calculator", icon: BarChart3, label: "ROI Calculator" },
-                      ].map((item) => (
-                        <Link key={item.to} to={item.to}>
-                          <Button variant="outline" size="sm" className="w-full justify-between gap-2">
-                            <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Button>
-                        </Link>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
+                  {/* Step 4: Launch */}
+                  {activeTab === "launch" && (
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Step 4: Launch & Distribute</CardTitle>
+                        <CardDescription>Send broadcasts, activate email sequences, and go live</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                          {[
+                            { to: "/admin/broadcasts", icon: Mail, label: "Broadcasts" },
+                            { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
+                            { to: "/admin/webinar", icon: FileText, label: "Webinar Leads" },
+                            { to: "/network/communities", icon: Users, label: "Communities" },
+                            { to: "/network/referrals", icon: Star, label: "Referrals" },
+                          ].map((item) => (
+                            <Link key={item.to} to={item.to}>
+                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                                <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Button>
+                            </Link>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Step 5: Monitor */}
+                  {activeTab === "monitor" && (
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Step 5: Monitor Performance</CardTitle>
+                        <CardDescription>Track conversions, lead flow, and campaign ROI in real time</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                          {[
+                            { to: "/admin/funnel-analytics", icon: TrendingDown, label: "Funnel Analytics" },
+                            { to: "/admin/marketing-analytics", icon: BarChart3, label: "Marketing Analytics" },
+                            { to: "/seo-dashboard", icon: TrendingUp, label: "SEO Center" },
+                            { to: "/invoices", icon: Receipt, label: "Invoices" },
+                            { to: "/financial-command-center", icon: Receipt, label: "Financial Center" },
+                            { to: "/roi-calculator", icon: BarChart3, label: "ROI Calculator" },
+                          ].map((item) => (
+                            <Link key={item.to} to={item.to}>
+                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                                <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Button>
+                            </Link>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Step 6: Optimize */}
+                  {activeTab === "optimize" && (
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Step 6: Optimize & Scale</CardTitle>
+                        <CardDescription>A/B test, retarget, and refine based on data</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                          {[
+                            { to: "/admin/ab-testing", icon: FlaskConical, label: "A/B Testing" },
+                            { to: "/admin/content-retargeting", icon: Target, label: "Retargeting" },
+                            { to: "/ai-workers", icon: Bot, label: "AI Workers" },
+                            { to: "/history", icon: Clock, label: "Worker History" },
+                          ].map((item) => (
+                            <Link key={item.to} to={item.to}>
+                              <Button variant="outline" size="sm" className="w-full justify-between gap-2">
+                                <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Button>
+                            </Link>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Navigation arrows */}
+                  <div className="flex items-center justify-between mt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={goPrev}
+                      disabled={currentIndex === 0}
+                      className="gap-2"
+                    >
+                      <ArrowRight className="w-4 h-4 rotate-180" />
+                      {currentIndex > 0 ? TABS[currentIndex - 1].emoji + " " + TABS[currentIndex - 1].label : "Back"}
+                    </Button>
+                    <span className="text-xs text-muted-foreground font-medium">
+                      Step {currentIndex + 1} of {TABS.length}
+                    </span>
+                    <Button
+                      variant={currentIndex < TABS.length - 1 ? "default" : "outline"}
+                      size="sm"
+                      onClick={goNext}
+                      disabled={currentIndex === TABS.length - 1}
+                      className="gap-2"
+                    >
+                      {currentIndex < TABS.length - 1 ? TABS[currentIndex + 1].emoji + " " + TABS[currentIndex + 1].label : "Done"}
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Data Cleanup Panel */}
             <Card className="mb-8">
