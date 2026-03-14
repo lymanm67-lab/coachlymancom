@@ -109,6 +109,7 @@ const UTMBuilder = lazy(() => import("./pages/UTMBuilder"));
 const FunnelAnalytics = lazy(() => import("./pages/FunnelAnalytics"));
 const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
 const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
+const CampaignPlaybook = lazy(() => import("./pages/CampaignPlaybook"));
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
