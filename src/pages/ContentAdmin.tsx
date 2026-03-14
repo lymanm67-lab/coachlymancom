@@ -853,6 +853,14 @@ const ContentAdmin = () => {
                 <TabsTrigger value="activity">Activity</TabsTrigger>
               </TabsList>
 
+              <div className="mb-6">
+                <Link to="/teleprompter">
+                  <Button variant="outline" size="sm" className="border-accent/40 text-accent hover:bg-accent/10">
+                    <MonitorPlay className="w-4 h-4 mr-1" /> Open Teleprompter
+                  </Button>
+                </Link>
+              </div>
+
               {/* Content Plan */}
               <TabsContent value="content-plan" className="space-y-4">
                 {contentPlans.length === 0 ? (

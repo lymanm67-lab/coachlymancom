@@ -354,6 +354,22 @@ const AdminDashboard = () => {
                 <CardDescription>Send a test welcome email to your own inbox to preview the design.</CardDescription>
               </CardHeader>
             </Card>
+            <Card className="mb-6 border-accent/30 bg-accent/5">
+              <CardContent className="py-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <MonitorPlay className="w-5 h-5 text-accent" />
+                  <div>
+                    <p className="font-semibold text-sm">Teleprompter</p>
+                    <p className="text-xs text-muted-foreground">Record videos with scrolling scripts & camera overlay</p>
+                  </div>
+                </div>
+                <Link to="/teleprompter">
+                  <Button size="sm" variant="outline" className="border-accent/40 text-accent hover:bg-accent/10">
+                    <MonitorPlay className="w-4 h-4 mr-1" /> Launch
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
 
             <Tabs defaultValue="content">
               <TabsList className="mb-4 flex-wrap">
