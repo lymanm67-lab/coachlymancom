@@ -760,70 +760,37 @@ const Teleprompter = () => {
                       <Clipboard className="w-3 h-3 mr-1" />
                       Paste
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={loadStoredScripts}
-                      disabled={loadingScripts}
-                      className="border-white/20 text-white hover:bg-white/10 text-xs"
-                    >
-                      <FileText className="w-3 h-3 mr-1" />
-                      Load
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={saveScript}
-                      disabled={!script.trim() || script === DEFAULT_SCRIPT}
-                      className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"
-                    >
-                      <Save className="w-3 h-3 mr-1" />
-                      Save
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {/* Script picker */}
-              {showScriptPicker && savedScripts.length > 0 && (
-                <div className="flex flex-wrap gap-2 items-center">
-                  {savedScripts.map((s) => (
-                    <div key={s.name} className="flex items-center gap-1 bg-white/5 rounded-md pr-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setScript(s.content);
-                          setShowScriptPicker(false);
+                    <Select
+                      onOpenChange={(open) => { if (open && savedScripts.length === 0) loadStoredScripts(); }}
+                      onValueChange={(val) => {
+                        const found = savedScripts.find((s) => s.name === val);
+                        if (found) {
+                          setScript(found.content);
                           resetScroll();
-                          toast({ title: "Script loaded", description: `"${s.name}" loaded into teleprompter.` });
-                        }}
-                        className="border-accent/40 text-accent hover:bg-accent/10 text-xs border-r-0 rounded-r-none"
-                      >
-                        {s.name}
-                      </Button>
-                      {/* Show delete only for user-saved scripts */}
-                      {s.isUserSaved && (
-                        <button
-                          onClick={(e) => { e.stopPropagation(); deleteScript(s.name); }}
-                          className="text-red-400/60 hover:text-red-400 hover:bg-red-400/10 rounded p-1 transition-colors"
-                          title={`Delete "${s.name}"`}
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowScriptPicker(false)}
-                    className="text-white/50 text-xs"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              )}
+                          toast({ title: "Script loaded", description: `"${found.name}" loaded into teleprompter.` });
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="w-[200px] bg-white/10 border-white/20 text-white text-xs h-8">
+                        <FileText className="w-3 h-3 mr-1 shrink-0" />
+                        <SelectValue placeholder="Load script..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border-border">
+                        {loadingScripts ? (
+                          <div className="flex items-center justify-center py-3">
+                            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                          </div>
+                        ) : savedScripts.length === 0 ? (
+                          <div className="px-3 py-2 text-xs text-muted-foreground">No scripts found</div>
+                        ) : (
+                          savedScripts.map((s) => (
+                            <SelectItem key={s.name} value={s.name} className="text-xs">
+                              {s.isUserSaved ? "📝" : "📄"} {s.name}
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
 
               {/* Main controls */}
               <div className="flex items-center justify-center gap-3 flex-wrap">
