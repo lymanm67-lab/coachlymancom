@@ -265,14 +265,9 @@ const AdminFunnels = () => {
                   </div>
                   <div className="flex gap-2">
                     <a
-                      href={`/funnel/${f.slug}`}
+                      href={`/funnel/${f.slug}?test=1`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => {
-                        sessionStorage.setItem("funnel_slug", f.slug);
-                        sessionStorage.setItem("funnel_email", "test@example.com");
-                        sessionStorage.setItem("funnel_name", "Test User");
-                      }}
                     >
                       <Button variant="ghost" size="icon" title="Test funnel">
                         <FlaskConical className="w-4 h-4 text-amber-500" />
