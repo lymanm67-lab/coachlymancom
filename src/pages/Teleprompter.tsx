@@ -1012,7 +1012,7 @@ const Teleprompter = () => {
                       {isCorrectingGaze ? (
                         <>
                           <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                          Correcting…
+                          {gazeProgress}%
                         </>
                       ) : correctedVideoUrl ? (
                         <>
