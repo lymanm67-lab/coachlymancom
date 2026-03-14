@@ -105,44 +105,51 @@ const Teleprompter = () => {
     animFrameRef.current = requestAnimationFrame(tick);
   }, [stopScrolling]);
 
-  // Camera
-  const toggleCamera = useCallback(async () => {
+  // Camera — getUserMedia called directly in click handler (user gesture)
+  const toggleCamera = async () => {
     if (cameraOn) {
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
+      if (videoRef.current) videoRef.current.srcObject = null;
+      if (previewVideoRef.current) previewVideoRef.current.srcObject = null;
       setCameraOn(false);
       setCameraError(null);
       return;
     }
 
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError("Camera is not supported in this browser context.");
+      setCameraError("Camera is not supported in this browser context. Open the published URL directly in your browser.");
       return;
     }
 
     try {
       setCameraError(null);
+      // CRITICAL: getUserMedia called directly in click handler — no preceding awaits
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: 1280, height: 720 },
         audio: false,
       });
       streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => null);
-      }
-
-      if (previewVideoRef.current) {
-        previewVideoRef.current.srcObject = stream;
-        await previewVideoRef.current.play().catch(() => null);
-      }
-
       setCameraOn(true);
-    } catch {
-      setCameraError("Camera permission was blocked. Allow camera access and try again.");
+
+      // Attach stream after state update using rAF to ensure refs are mounted
+      requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => null);
+        }
+        if (previewVideoRef.current) {
+          previewVideoRef.current.srcObject = stream;
+          previewVideoRef.current.play().catch(() => null);
+        }
+      });
+    } catch (err) {
+      const msg = err instanceof Error && err.name === "NotAllowedError"
+        ? "Camera permission denied. Please allow camera access in your browser settings."
+        : "Camera is not available in this context. Try opening the published URL directly.";
+      setCameraError(msg);
     }
-  }, [cameraOn]);
+  };
 
   // Cleanup on unmount
   useEffect(() => {
