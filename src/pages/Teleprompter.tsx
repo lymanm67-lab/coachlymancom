@@ -548,6 +548,7 @@ const Teleprompter = () => {
     try {
       const scriptFiles = [
         { name: "DODD 5 Systems VSL", path: "/scripts/dodd-5-systems-vsl-script.txt" },
+        { name: "High-Ticket Offer (All Funnels)", path: "/scripts/high-ticket-offer-script.txt" },
       ];
       const loaded: { name: string; content: string; isUserSaved: boolean }[] = [];
       for (const sf of scriptFiles) {
