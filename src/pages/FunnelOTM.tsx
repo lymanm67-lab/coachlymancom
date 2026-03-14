@@ -115,6 +115,16 @@ const FunnelOTM = () => {
                   </span>
                 </div>
                 <CardContent className="p-6 md:p-8">
+                  {(funnel as any).otm_video_url && (
+                    <div className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
+                      <video
+                        src={(funnel as any).otm_video_url}
+                        controls
+                        className="w-full h-full object-cover"
+                        preload="metadata"
+                      />
+                    </div>
+                  )}
                   {funnel.otm_image_url && (
                     <img
                       src={funnel.otm_image_url}

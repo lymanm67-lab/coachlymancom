@@ -61,7 +61,7 @@ const AdminFunnels = () => {
   const queryClient = useQueryClient();
   const [editingFunnel, setEditingFunnel] = useState<Partial<Funnel> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [showRecordingPicker, setShowRecordingPicker] = useState(false);
+  const [pickerTarget, setPickerTarget] = useState<string | null>(null); // field name for video picker
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
 
@@ -176,6 +176,56 @@ const AdminFunnels = () => {
     </div>
   );
 
+  const VideoField = ({ label, field }: { label: string; field: keyof Funnel }) => (
+    <div>
+      <Label className="text-xs font-body">{label}</Label>
+      <div className="flex gap-1 mt-1">
+        <Input
+          value={(editingFunnel as any)?.[field] || ""}
+          onChange={(e) => setEditingFunnel((prev) => ({ ...prev, [field]: e.target.value }))}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          onClick={() => { setPickerTarget(pickerTarget === field ? null : field); loadCloudRecordings(); }}
+        >
+          <Video className="w-4 h-4" />
+        </Button>
+      </div>
+      {pickerTarget === field && (
+        <div className="mt-2 border border-border rounded-md p-2 bg-muted/50 space-y-1 max-h-40 overflow-y-auto">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs font-semibold text-muted-foreground">Cloud Recordings</span>
+            <button onClick={() => setPickerTarget(null)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
+          </div>
+          {loadingRecordings ? (
+            <div className="flex justify-center py-2"><Loader2 className="w-4 h-4 animate-spin text-muted-foreground" /></div>
+          ) : cloudRecordings.length === 0 ? (
+            <p className="text-xs text-muted-foreground text-center py-2">No recordings found. Record one in the Teleprompter.</p>
+          ) : (
+            cloudRecordings.map((rec) => (
+              <button
+                key={rec.name}
+                type="button"
+                onClick={() => {
+                  setEditingFunnel((prev) => ({ ...prev, [field]: rec.signedUrl }));
+                  setPickerTarget(null);
+                  toast({ title: "Recording selected", description: rec.name });
+                }}
+                className="w-full text-left px-2 py-1.5 rounded text-xs hover:bg-accent/10 transition-colors truncate"
+              >
+                🎥 {rec.name}
+                {rec.created && <span className="text-muted-foreground ml-2">{new Date(rec.created).toLocaleDateString()}</span>}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <>
       <Helmet><title>Admin — Sales Funnels</title></Helmet>
@@ -251,53 +301,7 @@ const AdminFunnels = () => {
               <Field label="Description" field="description" textarea />
               <div className="grid grid-cols-2 gap-4">
                 <Field label="Hero Image URL" field="hero_image_url" />
-                <div>
-                  <Label className="text-xs font-body">VSL Video URL</Label>
-                  <div className="flex gap-1 mt-1">
-                    <Input
-                      value={(editingFunnel as any)?.vsl_video_url || ""}
-                      onChange={(e) => setEditingFunnel((prev) => ({ ...prev, vsl_video_url: e.target.value }))}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="shrink-0"
-                      onClick={() => { setShowRecordingPicker(true); loadCloudRecordings(); }}
-                    >
-                      <Video className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  {showRecordingPicker && (
-                    <div className="mt-2 border border-border rounded-md p-2 bg-muted/50 space-y-1 max-h-40 overflow-y-auto">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-semibold text-muted-foreground">Cloud Recordings</span>
-                        <button onClick={() => setShowRecordingPicker(false)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
-                      </div>
-                      {loadingRecordings ? (
-                        <div className="flex justify-center py-2"><Loader2 className="w-4 h-4 animate-spin text-muted-foreground" /></div>
-                      ) : cloudRecordings.length === 0 ? (
-                        <p className="text-xs text-muted-foreground text-center py-2">No recordings found. Record one in the Teleprompter.</p>
-                      ) : (
-                        cloudRecordings.map((rec) => (
-                          <button
-                            key={rec.name}
-                            type="button"
-                            onClick={() => {
-                              setEditingFunnel((prev) => ({ ...prev, vsl_video_url: rec.signedUrl }));
-                              setShowRecordingPicker(false);
-                              toast({ title: "Recording selected", description: rec.name });
-                            }}
-                            className="w-full text-left px-2 py-1.5 rounded text-xs hover:bg-accent/10 transition-colors truncate"
-                          >
-                            🎥 {rec.name}
-                            {rec.created && <span className="text-muted-foreground ml-2">{new Date(rec.created).toLocaleDateString()}</span>}
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
+                <VideoField label="VSL Video URL" field="vsl_video_url" />
               </div>
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">Main Product</h4>
@@ -335,7 +339,10 @@ const AdminFunnels = () => {
                 <Field label="Original Price (cents)" field="otm_original_price_cents" type="number" />
               </div>
               <Field label="OTM Description" field="otm_description" textarea />
-              <Field label="Countdown Minutes" field="otm_countdown_minutes" type="number" />
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Countdown Minutes" field="otm_countdown_minutes" type="number" />
+                <VideoField label="OTM Video URL" field="otm_video_url" />
+              </div>
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">Downsell</h4>
               <div className="flex items-center gap-2 mb-2">
@@ -346,12 +353,15 @@ const AdminFunnels = () => {
                 <Label className="text-xs">Enable downsell product</Label>
               </div>
               {editingFunnel.downsell_enabled && (
-                <div className="grid grid-cols-2 gap-4">
-                  <Field label="Downsell Product" field="downsell_product_name" />
-                  <Field label="Downsell Price ID" field="downsell_price_id" />
-                  <Field label="Downsell Price (cents)" field="downsell_price_cents" type="number" />
-                  <Field label="Downsell Description" field="downsell_description" />
-                </div>
+                <>
+                  <div className="grid grid-cols-2 gap-4">
+                    <Field label="Downsell Product" field="downsell_product_name" />
+                    <Field label="Downsell Price ID" field="downsell_price_id" />
+                    <Field label="Downsell Price (cents)" field="downsell_price_cents" type="number" />
+                    <Field label="Downsell Description" field="downsell_description" />
+                  </div>
+                  <VideoField label="Downsell Video URL" field="downsell_video_url" />
+                </>
               )}
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">High-Ticket CTA</h4>
@@ -360,6 +370,7 @@ const AdminFunnels = () => {
                 <Field label="CTA Button Text" field="calendly_cta_text" />
               </div>
               <Field label="High-Ticket Pitch" field="high_ticket_pitch" textarea />
+              <VideoField label="High-Ticket Video URL" field="high_ticket_video_url" />
 
               <h4 className="font-heading font-bold text-sm border-b pb-1">Thank You Page</h4>
               <Field label="Headline" field="thank_you_headline" />

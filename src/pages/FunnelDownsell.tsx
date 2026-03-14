@@ -87,6 +87,16 @@ const FunnelDownsell = () => {
               <motion.div variants={fadeUp} className="mb-8">
                 <Card className="border-secondary/30 shadow-xl">
                   <CardContent className="p-6 md:p-8">
+                    {(funnel as any).downsell_video_url && (
+                      <div className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
+                        <video
+                          src={(funnel as any).downsell_video_url}
+                          controls
+                          className="w-full h-full object-cover"
+                          preload="metadata"
+                        />
+                      </div>
+                    )}
                     {funnel.downsell_image_url && (
                       <img
                         src={funnel.downsell_image_url}
@@ -131,6 +141,16 @@ const FunnelDownsell = () => {
             <motion.div variants={fadeUp}>
               <Card className="border-accent/30 shadow-xl bg-gradient-to-br from-card to-accent/5">
                 <CardContent className="p-6 md:p-8 text-center">
+                  {(funnel as any).high_ticket_video_url && (
+                    <div className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
+                      <video
+                        src={(funnel as any).high_ticket_video_url}
+                        controls
+                        className="w-full h-full object-cover"
+                        preload="metadata"
+                      />
+                    </div>
+                  )}
                   <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4">
                     <Calendar className="w-8 h-8 text-accent" />
                   </div>

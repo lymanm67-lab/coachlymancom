@@ -1368,12 +1368,14 @@ export type Database = {
           downsell_price_cents: number | null
           downsell_price_id: string | null
           downsell_product_name: string | null
+          downsell_video_url: string | null
           exit_intent_enabled: boolean
           exit_intent_headline: string | null
           exit_intent_offer: string | null
           headline: string
           hero_image_url: string | null
           high_ticket_pitch: string | null
+          high_ticket_video_url: string | null
           id: string
           is_active: boolean
           main_image_url: string | null
@@ -1388,6 +1390,7 @@ export type Database = {
           otm_price_cents: number | null
           otm_price_id: string | null
           otm_product_name: string | null
+          otm_video_url: string | null
           pillar: string
           slug: string
           subheadline: string
@@ -1413,12 +1416,14 @@ export type Database = {
           downsell_price_cents?: number | null
           downsell_price_id?: string | null
           downsell_product_name?: string | null
+          downsell_video_url?: string | null
           exit_intent_enabled?: boolean
           exit_intent_headline?: string | null
           exit_intent_offer?: string | null
           headline?: string
           hero_image_url?: string | null
           high_ticket_pitch?: string | null
+          high_ticket_video_url?: string | null
           id?: string
           is_active?: boolean
           main_image_url?: string | null
@@ -1433,6 +1438,7 @@ export type Database = {
           otm_price_cents?: number | null
           otm_price_id?: string | null
           otm_product_name?: string | null
+          otm_video_url?: string | null
           pillar?: string
           slug: string
           subheadline?: string
@@ -1458,12 +1464,14 @@ export type Database = {
           downsell_price_cents?: number | null
           downsell_price_id?: string | null
           downsell_product_name?: string | null
+          downsell_video_url?: string | null
           exit_intent_enabled?: boolean
           exit_intent_headline?: string | null
           exit_intent_offer?: string | null
           headline?: string
           hero_image_url?: string | null
           high_ticket_pitch?: string | null
+          high_ticket_video_url?: string | null
           id?: string
           is_active?: boolean
           main_image_url?: string | null
@@ -1478,6 +1486,7 @@ export type Database = {
           otm_price_cents?: number | null
           otm_price_id?: string | null
           otm_product_name?: string | null
+          otm_video_url?: string | null
           pillar?: string
           slug?: string
           subheadline?: string
