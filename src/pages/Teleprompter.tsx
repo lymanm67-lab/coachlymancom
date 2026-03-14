@@ -525,6 +525,29 @@ const Teleprompter = () => {
     }
   }, [toast]);
 
+  const renameCloudRecording = useCallback(async (oldName: string, displayName: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const ext = oldName.substring(oldName.lastIndexOf("."));
+    const safeName = displayName.replace(/[^a-zA-Z0-9_\- ]/g, "").trim();
+    if (!safeName) { toast({ title: "Invalid name", variant: "destructive" }); return; }
+    const newFileName = safeName + ext;
+    if (newFileName === oldName) { setEditingName(null); return; }
+    try {
+      const { error: moveErr } = await supabase.storage
+        .from("teleprompter-recordings")
+        .move(`${user.id}/${oldName}`, `${user.id}/${newFileName}`);
+      if (moveErr) throw moveErr;
+      setCloudRecordings((prev) =>
+        prev.map((r) => r.name === oldName ? { ...r, name: newFileName } : r)
+      );
+      setEditingName(null);
+      toast({ title: "Renamed", description: `"${newFileName}"` });
+    } catch (err) {
+      toast({ title: "Rename failed", description: err instanceof Error ? err.message : "Unknown error", variant: "destructive" });
+    }
+  }, [toast]);
+
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
     const s = (seconds % 60).toString().padStart(2, "0");
