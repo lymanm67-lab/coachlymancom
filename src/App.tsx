@@ -105,6 +105,10 @@ const LifecycleCampaigns = lazy(() => import("./pages/LifecycleCampaigns"));
 const ABTestingDashboard = lazy(() => import("./pages/ABTestingDashboard"));
 const SEOLandingPagesAdmin = lazy(() => import("./pages/SEOLandingPagesAdmin"));
 const SEOLandingPage = lazy(() => import("./pages/SEOLandingPage"));
+const UTMBuilder = lazy(() => import("./pages/UTMBuilder"));
+const FunnelAnalytics = lazy(() => import("./pages/FunnelAnalytics"));
+const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
+const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
@@ -206,6 +210,10 @@ const AnimatedRoutes = () => {
           <Route path="/admin/ab-testing" element={<PageTransition><ABTestingDashboard /></PageTransition>} />
           <Route path="/admin/seo-landing-pages" element={<PageTransition><SEOLandingPagesAdmin /></PageTransition>} />
           <Route path="/l/:slug" element={<PageTransition><SEOLandingPage /></PageTransition>} />
+          <Route path="/admin/utm-builder" element={<PageTransition><UTMBuilder /></PageTransition>} />
+          <Route path="/admin/funnel-analytics" element={<PageTransition><FunnelAnalytics /></PageTransition>} />
+          <Route path="/admin/social-proof" element={<PageTransition><SocialProofWidgets /></PageTransition>} />
+          <Route path="/admin/email-templates" element={<PageTransition><EmailTemplateLibrary /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />

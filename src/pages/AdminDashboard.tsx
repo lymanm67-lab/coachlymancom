@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -234,6 +234,10 @@ const AdminDashboard = () => {
                     { to: "/admin/lifecycle-campaigns", icon: TrendingUp, label: "Lifecycle Emails" },
                     { to: "/admin/ab-testing", icon: FlaskConical, label: "A/B Testing" },
                     { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
+                    { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder" },
+                    { to: "/admin/funnel-analytics", icon: TrendingDown, label: "Funnel Analytics" },
+                    { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                    { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
                   ].map((item) => (
                     <Link key={item.to} to={item.to}>
                       <Button variant="outline" size="sm" className="w-full justify-between gap-2">
