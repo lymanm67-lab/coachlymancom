@@ -230,7 +230,7 @@ const ComplianceScorecard = () => {
     setSubmitting(true);
     try {
       const riskInfo = getRiskLevel(totalScore, maxScore);
-      const { data, error } = await supabase.from("compliance_scorecard_results" as any).insert({
+      const { error } = await supabase.from("compliance_scorecard_results" as any).insert({
         name,
         email,
         agency_name: agencyName || null,
@@ -240,10 +240,9 @@ const ComplianceScorecard = () => {
         max_score: maxScore,
         risk_level: riskInfo.level,
         category_scores: categoryScores,
-      }).select("id").single();
+      });
 
       if (error) throw error;
-      setResultId(data?.id);
 
       // Also add to broadcast contacts with scorecard tag
       await supabase.from("broadcast_contacts" as any).upsert(
