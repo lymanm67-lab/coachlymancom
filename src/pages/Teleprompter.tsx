@@ -153,14 +153,32 @@ const Teleprompter = () => {
     applyOffset(scrollOffsetRef.current + delta);
   }, [applyOffset, fontSize]);
 
+  const clearRecordingCountdown = useCallback(() => {
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setRecordingCountdown(null);
+  }, []);
+
   // Camera — getUserMedia called directly in click handler (user gesture)
   const toggleCamera = async () => {
     if (cameraOn) {
+      clearRecordingCountdown();
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+        recordingTimerRef.current = null;
+      }
+
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
       if (videoRef.current) videoRef.current.srcObject = null;
       if (previewVideoRef.current) previewVideoRef.current.srcObject = null;
       setCameraOn(false);
+      setIsRecording(false);
       setCameraError(null);
       return;
     }
@@ -172,7 +190,6 @@ const Teleprompter = () => {
 
     try {
       setCameraError(null);
-      // CRITICAL: getUserMedia called directly in click handler — no preceding awaits
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: 1280, height: 720 },
         audio: false,
@@ -180,7 +197,6 @@ const Teleprompter = () => {
       streamRef.current = stream;
       setCameraOn(true);
 
-      // Attach stream after state update using rAF to ensure refs are mounted
       requestAnimationFrame(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -199,18 +215,18 @@ const Teleprompter = () => {
     }
   };
 
-  // Recording
-  const startRecording = async () => {
+  const startRecordingNow = useCallback(async () => {
     if (!streamRef.current) {
       setCameraError("Turn on the camera first before recording.");
       return;
     }
 
     try {
-      // Get audio stream too for recording
       let combinedStream = streamRef.current;
+      let audioStream: MediaStream | null = null;
+
       try {
-        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const tracks = [...streamRef.current.getVideoTracks(), ...audioStream.getAudioTracks()];
         combinedStream = new MediaStream(tracks);
       } catch {
@@ -220,6 +236,7 @@ const Teleprompter = () => {
       recordedChunksRef.current = [];
       setRecordedUrl(null);
       setRecordingTime(0);
+      setRecordingCountdown(null);
 
       const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
         ? "video/webm;codecs=vp9"
@@ -242,6 +259,7 @@ const Teleprompter = () => {
           clearInterval(recordingTimerRef.current);
           recordingTimerRef.current = null;
         }
+        audioStream?.getTracks().forEach((track) => track.stop());
       };
 
       recorder.start(1000);
@@ -254,9 +272,43 @@ const Teleprompter = () => {
     } catch {
       setCameraError("Recording is not supported in this browser.");
     }
-  };
+  }, []);
 
-  const stopRecording = () => {
+  const beginRecordingCountdown = useCallback(() => {
+    if (!streamRef.current) {
+      setCameraError("Turn on the camera first before recording.");
+      return;
+    }
+
+    if (recordingCountdown !== null) {
+      clearRecordingCountdown();
+      return;
+    }
+
+    if (isRecording) return;
+
+    setCameraError(null);
+    let countdownValue = 5;
+    setRecordingCountdown(countdownValue);
+
+    clearRecordingCountdown();
+    setRecordingCountdown(countdownValue);
+
+    countdownTimerRef.current = setInterval(() => {
+      countdownValue -= 1;
+
+      if (countdownValue <= 0) {
+        clearRecordingCountdown();
+        void startRecordingNow();
+        return;
+      }
+
+      setRecordingCountdown(countdownValue);
+    }, 1000);
+  }, [clearRecordingCountdown, isRecording, recordingCountdown, startRecordingNow]);
+
+  const stopRecording = useCallback(() => {
+    clearRecordingCountdown();
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
@@ -264,7 +316,8 @@ const Teleprompter = () => {
       clearInterval(recordingTimerRef.current);
       recordingTimerRef.current = null;
     }
-  };
+    setIsRecording(false);
+  }, [clearRecordingCountdown]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
