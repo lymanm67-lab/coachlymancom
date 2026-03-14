@@ -673,41 +673,121 @@ Please respond ONLY with a JSON object where keys are field keys and values are 
                 {phase.items.map(item => {
                   const Icon = item.icon;
                   const isDone = checked[item.id];
+                  const isExpanded = expandedStep === item.id;
+                  const hasFields = item.fields && item.fields.length > 0;
+                  const isAiFilling = aiFillingStep === item.id;
+
                   return (
-                    <div
-                      key={item.id}
-                      className={`checklist-item flex items-start gap-3 p-3 rounded-lg transition-colors ${isDone ? 'bg-primary/5 opacity-70' : 'hover:bg-muted/50'}`}
-                    >
-                      <Checkbox
-                        checked={isDone}
-                        onCheckedChange={() => toggleItem(item.id)}
-                        className="mt-0.5 cursor-pointer"
-                      />
-                      <Icon className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
-                      <div className="flex-1 min-w-0 cursor-pointer" onClick={() => toggleItem(item.id)}>
-                        <p className={`font-medium text-sm ${isDone ? 'line-through text-muted-foreground' : ''}`}>{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.description}</p>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0 no-print">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary"
-                          onClick={(e) => { e.stopPropagation(); askAboutStep(item); }}
+                    <div key={item.id} className="rounded-lg overflow-hidden">
+                      <div
+                        className={`checklist-item flex items-start gap-3 p-3 transition-colors ${isDone ? 'bg-primary/5 opacity-70' : 'hover:bg-muted/50'} ${isExpanded ? 'bg-muted/30' : ''}`}
+                      >
+                        <Checkbox
+                          checked={isDone}
+                          onCheckedChange={() => toggleItem(item.id)}
+                          className="mt-0.5 cursor-pointer"
+                        />
+                        <Icon className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
+                        <div
+                          className="flex-1 min-w-0 cursor-pointer"
+                          onClick={() => hasFields ? toggleExpand(item.id) : toggleItem(item.id)}
                         >
-                          <Sparkles className="w-3 h-3" />
-                          Help
-                        </Button>
-                        {item.adminLink && (
-                          <a
-                            href={item.adminLink}
-                            onClick={e => e.stopPropagation()}
-                            className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+                          <p className={`font-medium text-sm ${isDone ? 'line-through text-muted-foreground' : ''}`}>
+                            {item.label}
+                            {hasFields && (
+                              <span className="ml-2 text-xs text-muted-foreground font-normal">
+                                {isExpanded ? "▾" : "▸"} {isExpanded ? "collapse" : "fill in details"}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{item.description}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0 no-print">
+                          {hasFields && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs gap-1 text-accent-foreground hover:text-accent-foreground"
+                              disabled={isAiFilling}
+                              onClick={(e) => { e.stopPropagation(); setExpandedStep(item.id); aiFillStep(item); }}
+                            >
+                              {isAiFilling ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                              AI Fill
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary"
+                            onClick={(e) => { e.stopPropagation(); askAboutStep(item); }}
                           >
-                            {item.linkLabel} <ArrowRight className="w-3 h-3" />
-                          </a>
-                        )}
+                            <Sparkles className="w-3 h-3" />
+                            Help
+                          </Button>
+                          {item.adminLink && (
+                            <a
+                              href={item.adminLink}
+                              onClick={e => e.stopPropagation()}
+                              className="flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+                            >
+                              {item.linkLabel} <ArrowRight className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
                       </div>
+
+                      {/* Expandable fields */}
+                      {isExpanded && hasFields && (
+                        <div className="px-4 pb-4 pt-2 ml-10 border-l-2 border-primary/20 space-y-3 bg-muted/10">
+                          {item.fields!.map(field => (
+                            <div key={field.key}>
+                              <Label className="text-xs font-medium mb-1 block">{field.label}</Label>
+                              {field.type === "select" ? (
+                                <Select
+                                  value={getFieldValue(item.id, field.key)}
+                                  onValueChange={v => updateField(item.id, field.key, v)}
+                                >
+                                  <SelectTrigger className="h-9 text-sm">
+                                    <SelectValue placeholder={`Select ${field.label.toLowerCase()}...`} />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {field.options?.map(opt => (
+                                      <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              ) : field.type === "textarea" ? (
+                                <Textarea
+                                  value={getFieldValue(item.id, field.key)}
+                                  onChange={e => updateField(item.id, field.key, e.target.value)}
+                                  placeholder={field.placeholder}
+                                  className="text-sm min-h-[60px]"
+                                  rows={2}
+                                />
+                              ) : field.type === "number" ? (
+                                <div className="flex items-center gap-1">
+                                  {field.prefix && <span className="text-sm text-muted-foreground font-medium">{field.prefix}</span>}
+                                  <Input
+                                    type="number"
+                                    value={getFieldValue(item.id, field.key)}
+                                    onChange={e => updateField(item.id, field.key, e.target.value)}
+                                    placeholder={field.placeholder}
+                                    className="h-9 text-sm"
+                                  />
+                                  {field.suffix && <span className="text-sm text-muted-foreground font-medium">{field.suffix}</span>}
+                                </div>
+                              ) : (
+                                <Input
+                                  value={getFieldValue(item.id, field.key)}
+                                  onChange={e => updateField(item.id, field.key, e.target.value)}
+                                  placeholder={field.placeholder}
+                                  className="h-9 text-sm"
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
