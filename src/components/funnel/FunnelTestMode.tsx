@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { SkipForward } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -18,31 +18,48 @@ const steps = [
 
 const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [checked, setChecked] = useState(false);
+
+  const isTestMode = searchParams.get("test") === "1";
 
   useEffect(() => {
+    let cancelled = false;
     const check = async () => {
-      // Wait for auth to be ready
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", session.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      if (data) setIsAdmin(true);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session || cancelled) { setChecked(true); return; }
+        const { data } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", session.user.id)
+          .eq("role", "admin")
+          .maybeSingle();
+        if (!cancelled && data) setIsAdmin(true);
+      } finally {
+        if (!cancelled) setChecked(true);
+      }
     };
     check();
 
-    // Also listen for auth state changes (handles new tab scenarios)
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) check();
     });
-    return () => subscription.unsubscribe();
+    return () => { cancelled = true; subscription.unsubscribe(); };
   }, []);
 
-  if (!isAdmin) return null;
+  // Show test bar if admin AND ?test=1 is in URL
+  if (!checked || !isAdmin || !isTestMode) return null;
+
+  // Set session storage for downstream funnel pages
+  useEffect(() => {
+    if (isTestMode && isAdmin) {
+      sessionStorage.setItem("funnel_slug", slug);
+      sessionStorage.setItem("funnel_email", "test@example.com");
+      sessionStorage.setItem("funnel_name", "Test User");
+    }
+  }, [isTestMode, isAdmin, slug]);
 
   const currentIndex = steps.findIndex((s) => s.key === currentStep);
 
@@ -53,12 +70,7 @@ const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
         {steps.map((step, i) => (
           <button
             key={step.key}
-            onClick={() => {
-              sessionStorage.setItem("funnel_slug", slug);
-              sessionStorage.setItem("funnel_email", "test@example.com");
-              sessionStorage.setItem("funnel_name", "Test User");
-              navigate(`/funnel/${slug}${step.path}`);
-            }}
+            onClick={() => navigate(`/funnel/${slug}${step.path}?test=1`)}
             className={`px-2 py-1 rounded text-xs transition-colors ${
               step.key === currentStep
                 ? "bg-white/30 font-bold"
@@ -75,11 +87,8 @@ const FunnelTestMode = ({ slug, currentStep }: FunnelTestModeProps) => {
           variant="secondary"
           className="h-6 text-xs px-2"
           onClick={() => {
-            sessionStorage.setItem("funnel_slug", slug);
-            sessionStorage.setItem("funnel_email", "test@example.com");
-            sessionStorage.setItem("funnel_name", "Test User");
             const next = steps[currentIndex + 1];
-            navigate(`/funnel/${slug}${next.path}`);
+            navigate(`/funnel/${slug}${next.path}?test=1`);
           }}
         >
           <SkipForward className="w-3 h-3 mr-1" />
