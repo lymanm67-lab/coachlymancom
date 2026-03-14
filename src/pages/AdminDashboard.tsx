@@ -26,6 +26,8 @@ const AdminDashboard = () => {
   const [cleanupResult, setCleanupResult] = useState<any>(null);
   const [cleanupRunning, setCleanupRunning] = useState(false);
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
+  const [videoScripts, setVideoScripts] = useState<{ name: string; content: string }[]>([]);
+  const [expandedScript, setExpandedScript] = useState<string | null>(null);
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
