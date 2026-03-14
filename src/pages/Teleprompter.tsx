@@ -17,6 +17,7 @@ import {
   ChevronDown,
   FileText,
   Settings,
+  Clipboard,
 } from "lucide-react";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
