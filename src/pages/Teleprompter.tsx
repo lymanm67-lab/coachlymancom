@@ -56,7 +56,9 @@ const Teleprompter = () => {
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordingTime, setRecordingTime] = useState(0);
   const [recordingCountdown, setRecordingCountdown] = useState<number | null>(null);
-
+  const [isUploading, setIsUploading] = useState(false);
+  const [cloudUrl, setCloudUrl] = useState<string | null>(null);
+  const recordedBlobRef = useRef<Blob | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
