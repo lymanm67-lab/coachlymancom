@@ -71,6 +71,8 @@ const Teleprompter = () => {
   const [showRecordings, setShowRecordings] = useState(false);
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
+  const [editingName, setEditingName] = useState<string | null>(null);
+  const [newName, setNewName] = useState("");
   const [playingRecording, setPlayingRecording] = useState<string | null>(null);
   const recordedBlobRef = useRef<Blob | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
