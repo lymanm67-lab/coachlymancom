@@ -369,6 +369,64 @@ const Teleprompter = () => {
       setIsUploading(false);
     }
   }, [toast]);
+
+  const correctEyeGaze = useCallback(async () => {
+    if (!cloudUrl && !recordedBlobRef.current) return;
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast({ title: "Sign in required", description: "Please sign in to use eye gaze correction.", variant: "destructive" });
+      return;
+    }
+
+    setIsCorrectingGaze(true);
+    setCorrectedVideoUrl(null);
+
+    try {
+      // If not yet uploaded to cloud, upload first
+      let videoUrl = cloudUrl;
+      if (!videoUrl) {
+        await uploadToCloud();
+        // Re-check cloudUrl after upload — we need to get it from storage
+        const blob = recordedBlobRef.current;
+        if (!blob) throw new Error("No recording available");
+
+        const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+        const fileName = `${session.user.id}/recording-${Date.now()}.${ext}`;
+
+        const { error: upErr } = await supabase.storage
+          .from("teleprompter-recordings")
+          .upload(fileName, blob, { contentType: blob.type, upsert: false });
+        if (upErr) throw upErr;
+
+        const { data: signedData, error: signedErr } = await supabase.storage
+          .from("teleprompter-recordings")
+          .createSignedUrl(fileName, 60 * 60); // 1 hour
+        if (signedErr) throw signedErr;
+        videoUrl = signedData.signedUrl;
+      }
+
+      const { data, error } = await supabase.functions.invoke("eye-correct", {
+        body: { video_url: videoUrl },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      if (data?.video?.url) {
+        setCorrectedVideoUrl(data.video.url);
+        toast({ title: "Eye gaze corrected!", description: "Your corrected video is ready to download." });
+      } else {
+        throw new Error("No corrected video returned");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Eye correction failed";
+      toast({ title: "Eye correction failed", description: msg, variant: "destructive" });
+    } finally {
+      setIsCorrectingGaze(false);
+    }
+  }, [cloudUrl, toast, uploadToCloud]);
+
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, "0");
     const s = (seconds % 60).toString().padStart(2, "0");
