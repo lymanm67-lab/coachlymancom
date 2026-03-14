@@ -163,6 +163,38 @@ const FunnelLanding = () => {
                   </div>
                 ))}
               </motion.div>
+
+              {/* VSL Video */}
+              {funnel.vsl_video_url && (
+                <motion.div variants={fadeUp} className="mt-6">
+                  <div className="rounded-xl overflow-hidden border border-white/10 shadow-2xl aspect-video bg-black">
+                    {funnel.vsl_video_url.includes("youtube.com") || funnel.vsl_video_url.includes("youtu.be") ? (
+                      <iframe
+                        src={funnel.vsl_video_url.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
+                        className="w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        title="Product video"
+                      />
+                    ) : funnel.vsl_video_url.includes("vimeo.com") ? (
+                      <iframe
+                        src={funnel.vsl_video_url.replace("vimeo.com/", "player.vimeo.com/video/")}
+                        className="w-full h-full"
+                        allow="autoplay; fullscreen; picture-in-picture"
+                        allowFullScreen
+                        title="Product video"
+                      />
+                    ) : (
+                      <video
+                        src={funnel.vsl_video_url}
+                        controls
+                        className="w-full h-full object-cover"
+                        preload="metadata"
+                      />
+                    )}
+                  </div>
+                </motion.div>
+              )}
             </div>
 
             {/* Right: Form + Product */}
