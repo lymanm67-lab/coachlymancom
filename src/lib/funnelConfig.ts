@@ -51,6 +51,18 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     // No downsell product — Book a Call only
     bump: { priceId: "price_1TAglDKM3bFtsNWNiuNC1UIq", cents: 900 },
   },
+  "focused-driven-ad-blueprint": {
+    book: { priceId: "price_1TAtLPKM3bFtsNWNQjO8nprQ", cents: 3700 },
+    otm: { priceId: "price_1TAtLRKM3bFtsNWNTLEwKygF", cents: 9700, originalCents: 29700 },
+    downsell: { priceId: "price_1TAtLTKM3bFtsNWNHeyCjsb9", cents: 1700 },
+    bump: { priceId: "price_1TAtLVKM3bFtsNWNBRaec8sk", cents: 900 },
+  },
+  "focusos-capital-credit-funding": {
+    book: { priceId: "price_1TAtLXKM3bFtsNWNaBEo2M9d", cents: 4700 },
+    otm: { priceId: "price_1TAtLZKM3bFtsNWNW8PdcyJ7", cents: 14700, originalCents: 49700 },
+    downsell: { priceId: "price_1TAtLbKM3bFtsNWNu6M4wOpU", cents: 1700 },
+    bump: { priceId: "price_1TAtLcKM3bFtsNWNwPf5vLRY", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>
