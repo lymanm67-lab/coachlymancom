@@ -906,6 +906,66 @@ export default function AffiliateDashboard() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* Notification Settings */}
+          <TabsContent value="settings" className="mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2"><Bell className="h-5 w-5" /> Notification Preferences</CardTitle>
+                <CardDescription>Choose how you want to receive conversion alerts, payouts, and account updates.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-border">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Bell className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">In-App Notifications</p>
+                      <p className="text-xs text-muted-foreground">Bell icon alerts in your dashboard</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={affiliate?.notify_in_app !== false}
+                    onCheckedChange={async (checked) => {
+                      await supabase.functions.invoke("affiliate", {
+                        body: { action: "update_notification_prefs", notify_in_app: checked },
+                      });
+                      setAffiliate(prev => prev ? { ...prev, notify_in_app: checked } : prev);
+                      toast.success(`In-app notifications ${checked ? "enabled" : "disabled"}`);
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between p-4 rounded-lg border border-border">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Mail className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">Email Notifications</p>
+                      <p className="text-xs text-muted-foreground">Receive conversion alerts, payout confirmations, and updates via email</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={affiliate?.notify_via_email !== false}
+                    onCheckedChange={async (checked) => {
+                      await supabase.functions.invoke("affiliate", {
+                        body: { action: "update_notification_prefs", notify_via_email: checked },
+                      });
+                      setAffiliate(prev => prev ? { ...prev, notify_via_email: checked } : prev);
+                      toast.success(`Email notifications ${checked ? "enabled" : "disabled"}`);
+                    }}
+                  />
+                </div>
+                <div className="p-4 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground">
+                    <strong>What you'll receive:</strong> Conversion alerts (💰), payout confirmations (💸), commission adjustments, tier promotions, and fraud alerts. 
+                    You can toggle each channel independently.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
     </>
