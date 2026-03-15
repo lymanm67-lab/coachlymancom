@@ -17,6 +17,7 @@ import {
   Users, DollarSign, TrendingUp, Loader2, CreditCard, CheckCircle, XCircle,
   Send, Settings, BarChart3, Eye, FileText, Shield, Star, Crown,
   Megaphone, Handshake, Heart, Clock, AlertTriangle, RotateCcw, Sliders,
+  Image, Upload, Trash2, Plus,
 } from "lucide-react";
 
 // ── Types ──
