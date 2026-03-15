@@ -403,14 +403,14 @@ export default function ProofPastoralGuide() {
               <motion.h1 variants={textReveal} className="text-3xl md:text-5xl font-bold text-primary-foreground leading-tight">
                 The P.R.O.O.F.™ Guide
               </motion.h1>
-              <motion.p variants={fadeUp} className="text-lg md:text-xl text-white/80">
+              <motion.p variants={fadeUp} className="text-lg md:text-xl text-primary-foreground/80">
                 Coaching Students Through Greek Life with Faith
               </motion.p>
-              <motion.p variants={fadeUp} className="text-sm text-white/60 max-w-xl mx-auto">
+              <motion.p variants={fadeUp} className="text-sm text-primary-foreground/60 max-w-xl mx-auto">
                 A complete 3-in-1 resource for pastors, youth leaders, and campus ministers — practical playbook, deep pastoral resource, and ready-to-use workshop guide. Woven with Dr. Lyman's personal Greek life journey.
               </motion.p>
-              <motion.div variants={lineGrow} className="h-px bg-white/20 mx-auto w-48" />
-              <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3 text-xs text-white/50">
+              <motion.div variants={lineGrow} className="h-px bg-primary-foreground/20 mx-auto w-48" />
+              <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3 text-xs text-primary-foreground/50">
                 <span className="flex items-center gap-1"><Church className="w-3 h-3" /> For Pastors & Youth Leaders</span>
                 <span className="flex items-center gap-1"><Users className="w-3 h-3" /> Campus Ministers</span>
                 <span className="flex items-center gap-1"><Cross className="w-3 h-3" /> P.R.O.O.F.™ Framework</span>
