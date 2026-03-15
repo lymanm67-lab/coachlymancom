@@ -173,7 +173,7 @@ export const SCENARIO_TEMPLATES: ScenarioTemplate[] = [
   {
     id: "google-local-service",
     name: "Local Service Business Ads",
-    description: "Target people searching for services in your area. Ideal for agencies, clinics, law firms, and local consultants.",
+    description: "Target people searching for services in your area. Ideal for local entrepreneurs, service providers, coaches, and small businesses.",
     difficulty: "beginner",
     platform: "google",
     industry: "Local Business",
