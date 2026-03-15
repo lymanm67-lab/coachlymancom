@@ -4,7 +4,7 @@ import pathwayIdentity from "@/assets/pathway-identity.jpg";
 const steps = [
   { number: "01", title: "Choose Your Path", description: "Student, alumni, pastor, or parent — we meet you where you are in your journey." },
   { number: "02", title: "Start Today's Devotional", description: "Daily Scripture and reflection tailored to the realities of Greek life." },
-  { number: "03", title: "Track Your Growth", description: "See progress with the P.R.O.O.F. framework, achievements, and spiritual milestones." },
+  { number: "03", title: "Track Your Growth", description: "See progress with the P.R.O.O.F. framework — Pledging, Rituals, Oaths, Obscurity, Founders — plus achievements and spiritual milestones." },
 ];
 
 const SacredGreeksSteps = () => (

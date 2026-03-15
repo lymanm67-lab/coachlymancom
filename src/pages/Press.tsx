@@ -238,7 +238,7 @@ const MEDIA_CATEGORIES = {
         icon: PenLine,
         outlet: "Medium",
         title: "The P.R.O.O.F. Framework: A Biblical Approach to Greek Life",
-        description: "A pinned article introducing the P.R.O.O.F. Framework — a biblical methodology for reconciling Christian faith with Greek-letter organization membership.",
+        description: "A pinned article introducing the P.R.O.O.F. Framework — addressing the 5 most common objections to Greek life (Pledging, Rituals, Oaths, Obscurity, Founders) with biblical methodology.",
         type: "Article",
         url: "https://medium.com/@Lymanmontgomery/the-p-r-o-o-f-framework-a-biblical-approach-to-greek-life-8621a430192c",
       },
