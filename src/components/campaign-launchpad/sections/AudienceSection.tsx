@@ -74,7 +74,7 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Frustrations — What are they afraid of?</Label>
-                <Textarea value={a.frustrations} onChange={e => update("frustrations", e.target.value)} placeholder="e.g., Losing their license, going out of business..." rows={2} />
+                <Textarea value={a.frustrations} onChange={e => update("frustrations", e.target.value)} placeholder="e.g., Running out of cash, losing customers, wasting ad spend..." rows={2} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Objections — Why might they not trust this?</Label>
