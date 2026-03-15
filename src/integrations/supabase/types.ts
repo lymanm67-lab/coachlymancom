@@ -3437,8 +3437,11 @@ export type Database = {
           otm_product_name: string | null
           otm_video_url: string | null
           pillar: string
+          seo_description: string | null
+          seo_title: string | null
           slug: string
           subheadline: string
+          target_keyword: string | null
           thank_you_headline: string
           thank_you_message: string | null
           updated_at: string
@@ -3485,8 +3488,11 @@ export type Database = {
           otm_product_name?: string | null
           otm_video_url?: string | null
           pillar?: string
+          seo_description?: string | null
+          seo_title?: string | null
           slug: string
           subheadline?: string
+          target_keyword?: string | null
           thank_you_headline?: string
           thank_you_message?: string | null
           updated_at?: string
@@ -3533,8 +3539,11 @@ export type Database = {
           otm_product_name?: string | null
           otm_video_url?: string | null
           pillar?: string
+          seo_description?: string | null
+          seo_title?: string | null
           slug?: string
           subheadline?: string
+          target_keyword?: string | null
           thank_you_headline?: string
           thank_you_message?: string | null
           updated_at?: string
