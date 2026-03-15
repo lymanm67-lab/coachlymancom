@@ -313,11 +313,11 @@ const AdminDashboard = () => {
                     </Card>
                   )}
 
-                  {/* Step 4: Launch */}
+                  {/* Step 3: Launch */}
                   {activeTab === "launch" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 4: Launch & Distribute</CardTitle>
+                        <CardTitle className="text-base">Launch & Distribute</CardTitle>
                         <CardDescription>Send broadcasts, activate email sequences, and go live</CardDescription>
                       </CardHeader>
                       <CardContent>
