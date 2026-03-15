@@ -21,6 +21,8 @@ interface Chapter {
   subtitle: string;
   cantQuote: string;
   willQuote: string;
+  storyOpener: string;
+  storyTransformation: string;
   opening: string;
   cantBody: string[];
   shift: string;
