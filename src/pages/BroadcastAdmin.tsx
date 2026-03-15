@@ -26,6 +26,7 @@ import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflowBuilder";
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
 import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
+import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverviewNarration";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
@@ -219,6 +220,13 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             </Card>
           ))}
         </div>
+
+        <BroadcastOverviewNarration
+          contactCount={stats.total}
+          campaignCount={campaigns.length}
+          sequenceCount={sequences.length}
+          sentCount={stats.sent}
+        />
 
         <Tabs defaultValue="contacts" className="space-y-4">
           <TabsList className="flex w-full overflow-x-auto justify-start">
