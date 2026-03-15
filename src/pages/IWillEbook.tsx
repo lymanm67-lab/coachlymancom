@@ -170,6 +170,35 @@ const chapters: Chapter[] = [
     ],
     closing: "You were never meant to change into someone else. You were meant to fully become who you already are — and then leverage that identity to serve others. Open your hands. Open your heart. Open your head. The I WILL leader uses their strengths wisely. And so will you.",
   },
+  {
+    number: 6,
+    cantLetter: "ALL",
+    cantWord: "Self-Sabotage",
+    willLetter: "ALL",
+    willWord: "Self-Awareness",
+    subtitle: "Stop Tripping Before You Fall",
+    cantQuote: "I keep hitting the same wall.",
+    willQuote: "I see the pattern — and I'm breaking it.",
+    opening: "You've read the five letters. You understand the cycle. Now it's time to face the uncomfortable truth that ties them all together: most business owners don't fail because of the market, the economy, or bad luck. They fail because they keep tripping over the same five wires — and they never look down to see what's catching their feet.",
+    cantBody: [
+      "Here's how it plays out in real business: You delay launching the new offer because you're waiting for the 'perfect' time (Inaction). You refuse to hire a coach or consultant because it's 'too expensive' while hemorrhaging revenue from mistakes you keep repeating (Cost). You won't make a bold move without your business partner, spouse, or mentor signing off first (Authority). You insist your systems are 'fine' while your team is burning out and clients are quietly leaving (Need). And underneath it all, you secretly believe that businesses like yours just don't scale — that you're not the type of owner who builds something big (Trust).",
+      "These five trip wires don't announce themselves. They hide inside your habits, your language, and your decision-making patterns. The owner who says 'Let me think about it' every time an opportunity appears isn't being strategic — they're tripping on Inaction. The owner who cuts the marketing budget first every quarter isn't being fiscally responsible — they're tripping on Cost. The owner who calls three people before making any decision isn't being collaborative — they're tripping on Authority.",
+      "The most dangerous part? These patterns feel productive. Hesitation feels like discernment. Frugality feels like wisdom. Consensus-seeking feels like good leadership. But when every decision runs through the same fear filter, you're not leading your business — your I CAN'T cycle is leading it for you.",
+    ],
+    shift: "The shift in this chapter isn't about adding a new letter — it's about seeing all five at once. When you can identify which trip wire is active in any given moment, you move from reactive to strategic. You stop tripping because you finally see the wires.",
+    willBody: [
+      "The Trip Wire Audit is a practice, not a one-time exercise. Every quarter — or every time you feel stuck — run through these five diagnostic questions: Am I delaying a decision I already know the answer to? (Inaction) Am I letting cost anxiety override growth investment? (Cost) Am I waiting for someone else's permission to lead? (Authority) Am I denying a gap that my team, clients, or numbers are clearly showing me? (Need) Am I operating from a belief that I can't actually pull this off? (Trust)",
+      "Business owners who break the cycle don't do it by accident. They build self-awareness into their operating system. They schedule honest reviews. They hire coaches who won't coddle them. They create cultures where their team can flag the trip wires too. The I WILL business owner treats self-sabotage detection like a compliance check — it's not optional, and it happens on a schedule.",
+      "Here's what changes when you stop tripping: You launch faster because you've separated real risk from fear-based hesitation. You invest in growth because you've redefined 'cost' as 'what it costs to stay the same.' You make decisions from conviction because your integrity is your authority. You stay coachable because learning is your competitive advantage. And you scale with confidence because you've replaced 'I can't change' with 'I leverage everything I have.'",
+    ],
+    reflection: [
+      "Which of the five trip wires (Inaction, Cost, Authority, Need, Trust) has caused you the most damage in the last 12 months?",
+      "Think about your last three major business decisions. Which I CAN'T pattern influenced each one?",
+      "If you conducted a Trip Wire Audit with your leadership team this week, which wire do you think they would identify as your biggest blind spot?",
+      "What is one decision you're currently 'thinking about' that you already know the answer to?",
+    ],
+    closing: "You don't fail because the game is rigged. You fail because you keep tripping over wires you refuse to see. But now you see them. All five. Laid out in front of you. The question is no longer 'Why do I keep falling?' The question is 'Will I keep walking the same path — or will I step over the wire?' The I WILL leader stops tripping. And starting today, so do you.",
+  },
 ];
 
 const ChapterNav = ({ current, total, onPrev, onNext }: { current: number; total: number; onPrev: () => void; onNext: () => void }) => (
@@ -282,10 +311,10 @@ const IWillEbook = () => {
     <div className="min-h-screen">
       <Helmet>
         <title>From I CAN'T to I WILL™ Ebook | Coach Lyman Montgomery</title>
-        <meta name="description" content="Read the free ebook based on Dr. Lyman Montgomery's transformative framework. Five chapters exploring Inaction, Cost, Authority, Need, and Trust — and how to break free." />
+        <meta name="description" content="Read the free 6-chapter ebook based on Dr. Lyman Montgomery's transformative framework. Explore Inaction, Cost, Authority, Need, Trust — plus a business-owner capstone on self-sabotage." />
         <link rel="canonical" href={`${SITE_URL}/ebook/i-cant-to-i-will`} />
         <meta property="og:title" content="From I CAN'T to I WILL™ — Free Ebook" />
-        <meta property="og:description" content="A 5-chapter guide to breaking the cycle of excuses and stepping into empowered leadership." />
+        <meta property="og:description" content="A 6-chapter guide to breaking the cycle of excuses and stepping into empowered leadership." />
         <meta property="og:url" content={`${SITE_URL}/ebook/i-cant-to-i-will`} />
         <meta property="og:type" content="book" />
         <script type="application/ld+json">{JSON.stringify({
@@ -293,11 +322,11 @@ const IWillEbook = () => {
           "@type": "Book",
           name: "From I CAN'T to I WILL™",
           author: { "@type": "Person", name: "Dr. Lyman A. Montgomery", url: SITE_URL },
-          description: "A 5-chapter transformative guide exploring how to break free from Inaction, Cost, Authority, Need, and Trust barriers using the I WILL framework.",
+          description: "A 6-chapter transformative guide exploring how to break free from Inaction, Cost, Authority, Need, and Trust barriers — plus a business-owner capstone on self-sabotage.",
           url: `${SITE_URL}/ebook/i-cant-to-i-will`,
           inLanguage: "en",
-          genre: ["Self-Help", "Leadership", "Coaching"],
-          numberOfPages: 5,
+          genre: ["Self-Help", "Leadership", "Coaching", "Business"],
+          numberOfPages: 6,
           isAccessibleForFree: true,
         })}</script>
       </Helmet>
@@ -315,17 +344,17 @@ const IWillEbook = () => {
           >
             <motion.div variants={lineGrow} className="w-16 h-1 bg-primary mx-auto mb-6 rounded-full" />
             <motion.p variants={fadeUp} className="text-xs uppercase tracking-[0.25em] text-primary font-body font-bold mb-3">
-              Free Ebook — 5 Chapters
+              Free Ebook — 6 Chapters
             </motion.p>
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               From <span className="text-destructive">I CAN'T</span> to <span className="text-accent">I WILL</span>™
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-white/60 font-body leading-relaxed max-w-2xl mx-auto mb-8">
-              Five chapters. Five lies that keep you stuck. Five shifts that set you free. Based on the coaching framework by Dr. Lyman A. Montgomery.
+              Five chapters. Five lies that keep you stuck. Five shifts that set you free. Plus a bonus capstone for business owners. Based on the coaching framework by Dr. Lyman A. Montgomery.
             </motion.p>
 
             {/* Table of Contents */}
-            <motion.div variants={fadeUp} className="grid grid-cols-1 sm:grid-cols-5 gap-3 max-w-3xl mx-auto">
+            <motion.div variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 max-w-4xl mx-auto">
               {chapters.map((ch, i) => (
                 <button
                   key={ch.number}
