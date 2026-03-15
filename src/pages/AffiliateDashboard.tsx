@@ -53,6 +53,7 @@ interface CommissionRule {
 interface MarketingAsset {
   id: string; name: string; asset_type: string; description: string | null;
   file_url: string | null; dimensions: string | null; created_at: string;
+  download_count: number;
 }
 
 const LANE_META: Record<string, { icon: any; color: string; label: string }> = {
