@@ -221,19 +221,19 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
         </div>
 
         <Tabs defaultValue="contacts" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-12">
-            <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1" />Contacts</TabsTrigger>
-            <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1" />Import</TabsTrigger>
-            <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1" />Campaigns</TabsTrigger>
-            <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1" />Sequences</TabsTrigger>
-            <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1" />Builder</TabsTrigger>
-            <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1" />Analytics</TabsTrigger>
-            <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1" />A/B Tests</TabsTrigger>
-            <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1" />Forms</TabsTrigger>
-            <TabsTrigger value="segments"><Filter className="h-4 w-4 mr-1" />Segments</TabsTrigger>
-            <TabsTrigger value="automations"><GitBranch className="h-4 w-4 mr-1" />Automations</TabsTrigger>
-            <TabsTrigger value="sms"><MessageSquare className="h-4 w-4 mr-1" />SMS</TabsTrigger>
-            <TabsTrigger value="heatmap"><MousePointerClick className="h-4 w-4 mr-1" />Heatmap</TabsTrigger>
+          <TabsList className="flex w-full overflow-x-auto justify-start">
+            <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Contacts</span></TabsTrigger>
+            <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Import</span></TabsTrigger>
+            <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Campaigns</span></TabsTrigger>
+            <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Sequences</span></TabsTrigger>
+            <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Builder</span></TabsTrigger>
+            <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Analytics</span></TabsTrigger>
+            <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">A/B Tests</span></TabsTrigger>
+            <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Forms</span></TabsTrigger>
+            <TabsTrigger value="segments"><Filter className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Segments</span></TabsTrigger>
+            <TabsTrigger value="automations"><GitBranch className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Automations</span></TabsTrigger>
+            <TabsTrigger value="sms"><MessageSquare className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">SMS</span></TabsTrigger>
+            <TabsTrigger value="heatmap"><MousePointerClick className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Heatmap</span></TabsTrigger>
           </TabsList>
 
           {/* CONTACTS TAB */}
@@ -274,7 +274,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                                 ))}
                               </div>
                             </td>
-                            <td className="p-2 text-muted-foreground text-xs">{c.source}</td>
+                            <td className="p-2 text-muted-foreground text-xs truncate max-w-0">{c.source}</td>
                             <td className="p-2">
                               <Button size="icon" variant="ghost" onClick={() => deleteContact(c.id)}>
                                 <Trash2 className="h-3 w-3 text-destructive" />
@@ -374,10 +374,10 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   <div className="space-y-3">
                     {campaigns.map((c) => (
                       <Card key={c.id}>
-                        <CardContent className="pt-4 flex items-center justify-between">
-                          <div>
-                            <p className="font-semibold">{c.name}</p>
-                            <p className="text-sm text-muted-foreground">Subject: {c.subject}</p>
+                        <CardContent className="pt-4 flex items-center justify-between gap-4">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold truncate">{c.name}</p>
+                            <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
                             <div className="flex gap-2 mt-1">
                               <Badge variant={c.status === "sent" ? "default" : "secondary"}>{c.status}</Badge>
                               {c.sent_at && <span className="text-xs text-muted-foreground">Sent {new Date(c.sent_at).toLocaleDateString()}</span>}
@@ -452,9 +452,9 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   <div className="space-y-3">
                     {sequences.map((s) => (
                       <Card key={s.id}>
-                        <CardContent className="pt-4 flex items-center justify-between">
-                          <div>
-                            <p className="font-semibold">{s.name}</p>
+                        <CardContent className="pt-4 flex items-center justify-between gap-4">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold truncate">{s.name}</p>
                             <div className="flex gap-2 mt-1">
                               <Badge variant={s.is_active ? "default" : "secondary"}>
                                 {s.is_active ? "Active" : "Paused"}
