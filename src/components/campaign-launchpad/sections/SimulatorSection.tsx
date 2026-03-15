@@ -179,6 +179,7 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
           <Badge className={score.overall >= 80 ? "bg-green-500/10 text-green-600" : score.overall >= 50 ? "bg-yellow-500/10 text-yellow-600" : "bg-destructive/10 text-destructive"}>
             {score.grade} — {score.overall}%
           </Badge>
+          <AdTermsGlossary />
           <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => { setShowScenarios(true); }}>
             Scenarios
           </Button>
