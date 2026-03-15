@@ -230,8 +230,8 @@ const AnimatedRoutes = () => {
           <Route path="/team" element={<Navigate to="/" replace />} />
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
-      </Suspense>
-    </AnimatePresence>
+      </AnimatePresence>
+    </Suspense>
   );
 };
 
