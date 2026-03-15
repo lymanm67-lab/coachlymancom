@@ -200,7 +200,7 @@ export const SCENARIO_TEMPLATES: ScenarioTemplate[] = [
     description: "Target decision-makers by job title, company size, and industry. Use LinkedIn's native lead forms for lower friction.",
     difficulty: "intermediate",
     platform: "linkedin",
-    industry: "B2B SaaS / Consulting",
+    industry: "B2B / Professional Services",
     objective: "Lead Generation",
     dailyBudget: "$75/day",
     estimatedCPL: "$30–$80",

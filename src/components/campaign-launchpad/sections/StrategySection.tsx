@@ -28,7 +28,7 @@ export function StrategySection({ draft, updateSection }: SectionProps) {
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">Business Type</Label>
-            <Input value={s.businessType} onChange={e => update("businessType", e.target.value)} placeholder="e.g., Consulting, Agency, Coaching" />
+            <Input value={s.businessType} onChange={e => update("businessType", e.target.value)} placeholder="e.g., Coaching, Service Business, Course Creator" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">Offer Name *</Label>
