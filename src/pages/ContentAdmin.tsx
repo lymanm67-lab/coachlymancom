@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, lazy, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
@@ -12,33 +12,31 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import ContentDashboard from "@/components/blog/ContentDashboard";
-import { CampaignLaunchpad } from "@/components/campaign-launchpad/CampaignLaunchpad";
 
-// Content Studio components
-import { ContentCalendar } from "@/components/content-studio/ContentCalendar";
-import { ScheduledPublisher } from "@/components/content-studio/ScheduledPublisher";
-import { PerformanceDashboard } from "@/components/content-studio/PerformanceDashboard";
-import { BrandVoiceControls } from "@/components/content-studio/BrandVoiceControls";
-import { HeadlineGenerator } from "@/components/content-studio/HeadlineGenerator";
-import { SocialScheduler } from "@/components/content-studio/SocialScheduler";
-import { ContentRepurposer } from "@/components/content-studio/ContentRepurposer";
-import { ContentGrader } from "@/components/content-studio/ContentGrader";
-import { SEOAnalysisPanel } from "@/components/content-studio/SEOAnalysisPanel";
-
-// Extracted sections & tabs
+// Eager imports for always-visible components
 import { PostCard } from "@/components/content-studio/PostCard";
 import { CreateToolbar } from "@/components/content-studio/CreateToolbar";
-import { OptimizeSection } from "@/components/content-studio/OptimizeSection";
-import { DistributeSection } from "@/components/content-studio/DistributeSection";
-import { DistributeSectionEnhanced } from "@/components/content-studio/DistributeSectionEnhanced";
-import { SyndicationQueue } from "@/components/content-studio/SyndicationQueue";
-import { VideoScriptsTab } from "@/components/content-studio/VideoScriptsTab";
-import { TrendsTab } from "@/components/content-studio/TrendsTab";
-import { ScannerTab } from "@/components/content-studio/ScannerTab";
-import { ContentPlanTab } from "@/components/content-studio/ContentPlanTab";
-import { RecordSection } from "@/components/content-studio/RecordSection";
-import { TrackSection } from "@/components/content-studio/TrackSection";
+
+// Lazy-loaded heavy components
+const ContentDashboard = lazy(() => import("@/components/blog/ContentDashboard"));
+const CampaignLaunchpad = lazy(() => import("@/components/campaign-launchpad/CampaignLaunchpad").then(m => ({ default: m.CampaignLaunchpad })));
+const ContentCalendar = lazy(() => import("@/components/content-studio/ContentCalendar").then(m => ({ default: m.ContentCalendar })));
+const PerformanceDashboard = lazy(() => import("@/components/content-studio/PerformanceDashboard").then(m => ({ default: m.PerformanceDashboard })));
+const BrandVoiceControls = lazy(() => import("@/components/content-studio/BrandVoiceControls").then(m => ({ default: m.BrandVoiceControls })));
+const HeadlineGenerator = lazy(() => import("@/components/content-studio/HeadlineGenerator").then(m => ({ default: m.HeadlineGenerator })));
+const SocialScheduler = lazy(() => import("@/components/content-studio/SocialScheduler").then(m => ({ default: m.SocialScheduler })));
+const ContentRepurposer = lazy(() => import("@/components/content-studio/ContentRepurposer").then(m => ({ default: m.ContentRepurposer })));
+const OptimizeSection = lazy(() => import("@/components/content-studio/OptimizeSection").then(m => ({ default: m.OptimizeSection })));
+const DistributeSectionEnhanced = lazy(() => import("@/components/content-studio/DistributeSectionEnhanced").then(m => ({ default: m.DistributeSectionEnhanced })));
+const SyndicationQueue = lazy(() => import("@/components/content-studio/SyndicationQueue").then(m => ({ default: m.SyndicationQueue })));
+const VideoScriptsTab = lazy(() => import("@/components/content-studio/VideoScriptsTab").then(m => ({ default: m.VideoScriptsTab })));
+const TrendsTab = lazy(() => import("@/components/content-studio/TrendsTab").then(m => ({ default: m.TrendsTab })));
+const ScannerTab = lazy(() => import("@/components/content-studio/ScannerTab").then(m => ({ default: m.ScannerTab })));
+const ContentPlanTab = lazy(() => import("@/components/content-studio/ContentPlanTab").then(m => ({ default: m.ContentPlanTab })));
+const RecordSection = lazy(() => import("@/components/content-studio/RecordSection").then(m => ({ default: m.RecordSection })));
+const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
+
+const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
@@ -263,12 +261,31 @@ const ContentAdmin = () => {
 
       {/* ═══════════════ OVERVIEW MODE ═══════════════ */}
       {studioMode === "overview" && (
-        <section className="py-8 bg-dark-section text-dark-section-foreground">
+       <section className="py-8 bg-dark-section text-dark-section-foreground">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto space-y-8">
               <div className="text-center space-y-2">
                 <h2 className="text-2xl font-bold">Welcome to the AI Content Studio</h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto text-sm">Your complete creative command center. Follow the workflow below or jump directly to any section.</p>
+              </div>
+
+              {/* Live metrics */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {[
+                  { label: "Published", value: published.length, icon: CheckCircle, color: "text-green-600" },
+                  { label: "Drafts", value: drafts.length, icon: FileText, color: "text-amber-500" },
+                  { label: "Syndicated", value: posts.filter(p => ((p.syndicated_to as string[]) || []).length > 0).length, icon: Share2, color: "text-blue-500" },
+                  { label: "Avg SEO", value: published.length > 0 ? Math.round(published.reduce((s, p) => s + (p.seo_score || 0), 0) / published.length) : 0, icon: Target, color: "text-primary" },
+                  { label: "Total Words", value: `${Math.round(posts.reduce((s, p) => s + (p.word_count || 0), 0) / 1000)}k`, icon: Type, color: "text-secondary" },
+                ].map(m => (
+                  <Card key={m.label}>
+                    <CardContent className="pt-3 pb-2 text-center">
+                      <m.icon className={`w-4 h-4 mx-auto mb-1 ${m.color}`} />
+                      <p className="text-lg font-bold">{m.value}</p>
+                      <p className="text-[9px] text-muted-foreground">{m.label}</p>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -338,14 +355,14 @@ const ContentAdmin = () => {
         <section className="py-6">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <CampaignLaunchpad />
+              <Suspense fallback={<LazyFallback />}><CampaignLaunchpad /></Suspense>
             </div>
           </div>
         </section>
       )}
 
       {/* ═══════════════ RECORD MODE ═══════════════ */}
-      {studioMode === "record" && <RecordSection />}
+      {studioMode === "record" && <Suspense fallback={<LazyFallback />}><RecordSection /></Suspense>}
 
       {/* ═══════════════ CREATE MODE ═══════════════ */}
       {studioMode === "create" && (
@@ -375,9 +392,9 @@ const ContentAdmin = () => {
           </section>
 
           {/* Section 2: Optimize */}
-          <OptimizeSection thumbnailScores={thumbnailScores} setThumbnailScores={setThumbnailScores} isGenerating={isGenerating} />
+          <Suspense fallback={<LazyFallback />}><OptimizeSection thumbnailScores={thumbnailScores} setThumbnailScores={setThumbnailScores} isGenerating={isGenerating} /></Suspense>
 
-          <DistributeSectionEnhanced posts={posts} />
+          <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>
 
           {/* Section 4: Track */}
           <section className="py-6 border-b border-border bg-muted/20">
@@ -389,7 +406,7 @@ const ContentAdmin = () => {
                 </div>
               </div>
             </div>
-            {!postsLoading && <ContentDashboard posts={posts} />}
+            {!postsLoading && <Suspense fallback={<LazyFallback />}><ContentDashboard posts={posts} /></Suspense>}
           </section>
 
           {/* Content Tabs */}
@@ -455,57 +472,57 @@ const ContentAdmin = () => {
 
                   {/* NEW: Calendar */}
                   <TabsContent value="calendar">
-                    <ContentCalendar posts={posts} onPublish={(id) => publishPost.mutate(id)} onSchedule={async (postId, date) => {
+                    <Suspense fallback={<LazyFallback />}><ContentCalendar posts={posts} onPublish={(id) => publishPost.mutate(id)} onSchedule={async (postId, date) => {
                       const { error } = await supabase.from("blog_posts").update({ scheduled_for: date, status: "draft" }).eq("id", postId);
                       if (error) { toast.error("Schedule failed"); return; }
                       toast.success("Post scheduled!");
                       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
-                    }} />
+                    }} /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Performance Dashboard */}
                   <TabsContent value="performance">
-                    <PerformanceDashboard />
+                    <Suspense fallback={<LazyFallback />}><PerformanceDashboard /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Headlines */}
                   <TabsContent value="headlines">
-                    <HeadlineGenerator />
+                    <Suspense fallback={<LazyFallback />}><HeadlineGenerator /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Brand Voice */}
                   <TabsContent value="brand-voice">
-                    <BrandVoiceControls />
+                    <Suspense fallback={<LazyFallback />}><BrandVoiceControls /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Social Scheduler */}
                   <TabsContent value="social">
-                    <SocialScheduler />
+                    <Suspense fallback={<LazyFallback />}><SocialScheduler /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Repurpose */}
                   <TabsContent value="repurpose">
-                    <ContentRepurposer posts={posts} />
+                    <Suspense fallback={<LazyFallback />}><ContentRepurposer posts={posts} /></Suspense>
                   </TabsContent>
 
                   {/* Video Scripts */}
                   <TabsContent value="video-scripts">
-                    <VideoScriptsTab published={published} />
+                    <Suspense fallback={<LazyFallback />}><VideoScriptsTab published={published} /></Suspense>
                   </TabsContent>
 
                   {/* Content Plan */}
                   <TabsContent value="content-plan">
-                    <ContentPlanTab contentPlans={contentPlans} generatingPlanItem={generatingPlanItem} onGenerateFromPlanItem={handleGenerateFromPlanItem} />
+                    <Suspense fallback={<LazyFallback />}><ContentPlanTab contentPlans={contentPlans} generatingPlanItem={generatingPlanItem} onGenerateFromPlanItem={handleGenerateFromPlanItem} /></Suspense>
                   </TabsContent>
 
                   {/* Trends */}
                   <TabsContent value="trends">
-                    <TrendsTab trendResult={trendResult} isGenerating={isGenerating} onGenerateFromTrend={(p) => generateFromTrend.mutate(p)} generateFromTrendPending={generateFromTrend.isPending} />
+                    <Suspense fallback={<LazyFallback />}><TrendsTab trendResult={trendResult} isGenerating={isGenerating} onGenerateFromTrend={(p) => generateFromTrend.mutate(p)} generateFromTrendPending={generateFromTrend.isPending} /></Suspense>
                   </TabsContent>
 
                   {/* Scanner */}
                   <TabsContent value="scanner">
-                    <ScannerTab scanResult={scanResult} />
+                    <Suspense fallback={<LazyFallback />}><ScannerTab scanResult={scanResult} /></Suspense>
                   </TabsContent>
 
                   {/* Suggestions */}
@@ -533,7 +550,7 @@ const ContentAdmin = () => {
 
                   {/* Syndication Queue */}
                   <TabsContent value="syndication-queue">
-                    <SyndicationQueue posts={posts} />
+                    <Suspense fallback={<LazyFallback />}><SyndicationQueue posts={posts} /></Suspense>
                   </TabsContent>
 
                   {/* Activity */}
@@ -559,10 +576,10 @@ const ContentAdmin = () => {
       )}
 
       {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
-      {studioMode === "distribute" && <DistributeSectionEnhanced posts={posts} />}
+      {studioMode === "distribute" && <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>}
 
       {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
-      {studioMode === "track" && <TrackSection posts={posts} />}
+      {studioMode === "track" && <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>}
 
       <Footer />
     </div>
