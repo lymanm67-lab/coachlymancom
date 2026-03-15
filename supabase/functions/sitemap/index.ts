@@ -28,6 +28,7 @@ const STATIC_PAGES = [
   { loc: "/quizzes", priority: "0.7", changefreq: "monthly" },
   { loc: "/leadership-assessment", priority: "0.7", changefreq: "monthly" },
   { loc: "/results", priority: "0.7", changefreq: "monthly" },
+  { loc: "/ebook/i-cant-to-i-will", priority: "0.8", changefreq: "monthly" },
   { loc: "/faq", priority: "0.6", changefreq: "monthly" },
   { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
   { loc: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
