@@ -354,7 +354,7 @@ const IWillEbook = () => {
             </motion.p>
 
             {/* Table of Contents */}
-            <motion.div variants={fadeUp} className="grid grid-cols-1 sm:grid-cols-5 gap-3 max-w-3xl mx-auto">
+            <motion.div variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 max-w-4xl mx-auto">
               {chapters.map((ch, i) => (
                 <button
                   key={ch.number}
