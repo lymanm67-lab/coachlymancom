@@ -230,6 +230,10 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
         <TabsContent value="export" className="mt-4">
           <ExportBuildSheet draft={draft} score={score} />
         </TabsContent>
+
+        <TabsContent value="golive" className="mt-4">
+          <LiveSetupGuide draft={draft} score={score} />
+        </TabsContent>
       </Tabs>
     </div>
   );
