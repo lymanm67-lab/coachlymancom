@@ -29,7 +29,7 @@ const TrackingPixels = () => {
   }, []);
 
   useEffect(() => {
-    pixels.forEach(({ pixel_type, pixel_id }) Lo=> {
+    pixels.forEach(({ pixel_type, pixel_id }) => {
       const safeId = sanitizePixelId(pixel_id);
       if (!safeId) return;
 
