@@ -28,50 +28,7 @@ interface Product {
   free?: boolean;
 }
 
-const FREE_RESOURCES: Product[] = [
-  {
-    name: "🎁 Free Clarity Checklist",
-    price: "FREE",
-    description: "A quick-start checklist to clarify your goals, identify blind spots, and build momentum — delivered instantly to your inbox.",
-    features: ["Instant PDF download", "Goal clarity framework", "Action step template", "Print-friendly format"],
-    cta: "Download Free",
-    link: "/free-guide",
-    pillar: "all",
-    free: true,
-    badge: "Lead Magnet",
-  },
-  {
-    name: "Pathway Quiz",
-    price: "FREE",
-    description: "Discover which growth pathway fits you best — Coaching, Compliance, or Faith-based Leadership — in under 2 minutes.",
-    features: ["Personalized recommendation", "Curated resource list", "Custom learning path", "Takes 2 minutes"],
-    cta: "Take the Quiz",
-    link: "/start-here",
-    pillar: "all",
-    free: true,
-  },
-  {
-    name: "Compliance Scorecard",
-    price: "FREE",
-    description: "Assess your DODD agency's compliance readiness with this interactive scorecard. Get your risk level instantly.",
-    features: ["Interactive assessment", "Instant risk score", "Category breakdown", "Actionable recommendations"],
-    cta: "Check Your Score",
-    link: "/compliance-scorecard",
-    pillar: "compliance",
-    free: true,
-  },
-  {
-    name: "Free Strategy Call",
-    price: "FREE",
-    description: "A no-pressure conversation with Dr. Montgomery to map out your next steps — whether you buy anything or not.",
-    features: ["30-minute session", "Personalized roadmap", "No obligation", "Expert guidance"],
-    cta: "Book Your Call",
-    link: "/strategy-call",
-    pillar: "all",
-    free: true,
-    badge: "Most Popular",
-  },
-];
+// Free resources moved to /gifts — Welcome Gift Box
 
 const DIGITAL_PRODUCTS: Product[] = [
   {
