@@ -622,6 +622,19 @@ export default function AffiliateDashboard() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* Leaderboard */}
+          <TabsContent value="leaderboard" className="mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Award className="w-5 h-5 text-amber-500" />Partner Leaderboard</CardTitle>
+                <CardDescription>See how you stack up against other partners this month. Top performers earn bonus commissions and exclusive campaigns.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LeaderboardSection affiliateCode={affiliate?.affiliate_code || ""} />
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
     </>
