@@ -130,7 +130,7 @@ const Gifts = () => {
       }
 
       // Add to broadcast contacts with gift-vault tag
-      await supabase.from("broadcast_contacts").upsert(
+      const { data: contactData } = await supabase.from("broadcast_contacts").upsert(
         {
           email: cleanEmail,
           name: cleanName,
@@ -139,7 +139,26 @@ const Gifts = () => {
           status: "active",
         },
         { onConflict: "email" }
-      );
+      ).select("id").single();
+
+      // Auto-enroll in gift-vault nurture sequence (if one exists)
+      if (contactData?.id) {
+        const { data: sequence } = await supabase
+          .from("broadcast_sequences")
+          .select("id")
+          .eq("trigger_type", "gift-vault")
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (sequence?.id) {
+          await supabase.from("broadcast_enrollments").insert({
+            contact_id: contactData.id,
+            sequence_id: sequence.id,
+            status: "active",
+            current_step: 0,
+          });
+        }
+      }
 
       // Store in localStorage for persistence & Products page exit-intent
       localStorage.setItem("cl_gift_vault_unlocked", "true");
@@ -152,7 +171,6 @@ const Gifts = () => {
         content_category: "lead_capture",
         value: 0,
         currency: "USD",
-        email_hash: cleanEmail, // Meta will hash this via Advanced Matching
       });
 
       // Meta standard Lead event for retargeting audiences
