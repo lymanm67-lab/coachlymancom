@@ -96,6 +96,7 @@ const Products = lazy(() => import("./pages/Products"));
 const Gifts = lazy(() => import("./pages/Gifts"));
 const ClaritySuite = lazy(() => import("./pages/ClaritySuite"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
+const IWillEbook = lazy(() => import("./pages/IWillEbook"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
 const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
