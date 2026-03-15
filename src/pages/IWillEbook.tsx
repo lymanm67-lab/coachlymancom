@@ -322,11 +322,11 @@ const IWillEbook = () => {
           "@type": "Book",
           name: "From I CAN'T to I WILL™",
           author: { "@type": "Person", name: "Dr. Lyman A. Montgomery", url: SITE_URL },
-          description: "A 5-chapter transformative guide exploring how to break free from Inaction, Cost, Authority, Need, and Trust barriers using the I WILL framework.",
+          description: "A 6-chapter transformative guide exploring how to break free from Inaction, Cost, Authority, Need, and Trust barriers — plus a business-owner capstone on self-sabotage.",
           url: `${SITE_URL}/ebook/i-cant-to-i-will`,
           inLanguage: "en",
-          genre: ["Self-Help", "Leadership", "Coaching"],
-          numberOfPages: 5,
+          genre: ["Self-Help", "Leadership", "Coaching", "Business"],
+          numberOfPages: 6,
           isAccessibleForFree: true,
         })}</script>
       </Helmet>
