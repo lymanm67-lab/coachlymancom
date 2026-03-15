@@ -613,6 +613,27 @@ const ContentAdmin = () => {
                 </p>
               </div>
 
+              {/* Step Sequence */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  { step: 1, title: "Pick a Studio", desc: "Choose where to start — Create content, build Campaigns, or Record videos", color: "border-accent/30 bg-accent/5", numColor: "bg-accent text-accent-foreground", mode: "create" as const },
+                  { step: 2, title: "Build & Preview", desc: "Use AI tools to generate, refine, and preview your work in real-time", color: "border-primary/30 bg-primary/5", numColor: "bg-primary text-primary-foreground", mode: "campaign" as const },
+                  { step: 3, title: "Launch & Track", desc: "Distribute across channels and monitor performance with analytics", color: "border-green-500/30 bg-green-500/5", numColor: "bg-green-600 text-white", mode: "distribute" as const },
+                ].map((s) => (
+                  <div
+                    key={s.step}
+                    className={`relative p-4 rounded-lg border ${s.color} cursor-pointer hover:scale-[1.02] transition-transform`}
+                    onClick={() => setStudioMode(s.mode)}
+                  >
+                    <div className={`absolute -top-3 left-4 w-6 h-6 rounded-full ${s.numColor} flex items-center justify-center text-xs font-bold`}>
+                      {s.step}
+                    </div>
+                    <p className="font-semibold text-sm mt-1">{s.title}</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">{s.desc}</p>
+                  </div>
+                ))}
+              </div>
+
               {/* Workflow Pipeline */}
               <div className="flex items-center justify-center gap-1 flex-wrap">
                 {[
