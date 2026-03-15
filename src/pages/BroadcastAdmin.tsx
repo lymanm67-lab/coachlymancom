@@ -554,6 +554,21 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             <AdvancedSegmentation />
           </TabsContent>
 
+          {/* AUTOMATIONS TAB */}
+          <TabsContent value="automations">
+            <AutomationWorkflowBuilder />
+          </TabsContent>
+
+          {/* SMS TAB */}
+          <TabsContent value="sms">
+            <SmsBroadcastPanel />
+          </TabsContent>
+
+          {/* HEATMAP TAB */}
+          <TabsContent value="heatmap">
+            <EmailHeatmap />
+          </TabsContent>
+
         </Tabs>
       </div>
     </>
