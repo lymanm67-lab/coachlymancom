@@ -31,11 +31,14 @@ import { PostCard } from "@/components/content-studio/PostCard";
 import { CreateToolbar } from "@/components/content-studio/CreateToolbar";
 import { OptimizeSection } from "@/components/content-studio/OptimizeSection";
 import { DistributeSection } from "@/components/content-studio/DistributeSection";
+import { DistributeSectionEnhanced } from "@/components/content-studio/DistributeSectionEnhanced";
 import { SyndicationQueue } from "@/components/content-studio/SyndicationQueue";
 import { VideoScriptsTab } from "@/components/content-studio/VideoScriptsTab";
 import { TrendsTab } from "@/components/content-studio/TrendsTab";
 import { ScannerTab } from "@/components/content-studio/ScannerTab";
 import { ContentPlanTab } from "@/components/content-studio/ContentPlanTab";
+import { RecordSection } from "@/components/content-studio/RecordSection";
+import { TrackSection } from "@/components/content-studio/TrackSection";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
