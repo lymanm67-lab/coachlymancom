@@ -307,7 +307,13 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
                 </Select>
               </div>
             )}
-          </div>
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">Auto-Refresh (5 min)</Label>
+              <div className="flex items-center gap-2">
+                <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+                <span className="text-xs text-muted-foreground">{autoRefresh ? "Enabled — widget auto-syncs new reviews" : "Disabled"}</span>
+              </div>
+            </div>
           <Button className="w-full" onClick={() => {
             navigator.clipboard.writeText(embedCode);
             sonnerToast.success("Embed code copied! Paste this HTML into any website.");
