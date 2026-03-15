@@ -66,6 +66,7 @@ const TESTIMONIALS = [
 ];
 
 const AdLaunchPlaybook = () => {
+  const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
 
   const handleBuy = async () => {
