@@ -22,6 +22,7 @@ const STATIC_PAGES = [
   { loc: "/compliance-scorecard", priority: "0.8", changefreq: "monthly" },
   { loc: "/compliance-accelerator", priority: "0.8", changefreq: "monthly" },
   { loc: "/membership", priority: "0.8", changefreq: "monthly" },
+  { loc: "/clarity-suite", priority: "0.8", changefreq: "monthly" },
   { loc: "/strategy-call", priority: "0.7", changefreq: "monthly" },
   { loc: "/free-guide", priority: "0.7", changefreq: "monthly" },
   { loc: "/quizzes", priority: "0.7", changefreq: "monthly" },
