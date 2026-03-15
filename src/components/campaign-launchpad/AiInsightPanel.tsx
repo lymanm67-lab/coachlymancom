@@ -117,7 +117,7 @@ export function AiInsightPanel({ insight, loading, draft, currentSection, setAiI
       </CardHeader>
       <CardContent>
         {insight ? (
-          <div className="prose prose-sm max-w-none text-sm">
+          <div className="prose prose-sm prose-invert max-w-none text-sm text-foreground">
             <ReactMarkdown>{insight}</ReactMarkdown>
           </div>
         ) : (
