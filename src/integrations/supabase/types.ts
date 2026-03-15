@@ -88,6 +88,51 @@ export type Database = {
         }
         Relationships: []
       }
+      ad_compliance_reviews: {
+        Row: {
+          ad_copy: string | null
+          ai_recommendations: string | null
+          campaign_id: string
+          created_at: string
+          cta_text: string | null
+          flags: Json
+          id: string
+          landing_page_url: string | null
+          platform: string
+          reviewed_at: string
+          risk_level: string
+          user_id: string
+        }
+        Insert: {
+          ad_copy?: string | null
+          ai_recommendations?: string | null
+          campaign_id: string
+          created_at?: string
+          cta_text?: string | null
+          flags?: Json
+          id?: string
+          landing_page_url?: string | null
+          platform?: string
+          reviewed_at?: string
+          risk_level?: string
+          user_id: string
+        }
+        Update: {
+          ad_copy?: string | null
+          ai_recommendations?: string | null
+          campaign_id?: string
+          created_at?: string
+          cta_text?: string | null
+          flags?: Json
+          id?: string
+          landing_page_url?: string | null
+          platform?: string
+          reviewed_at?: string
+          risk_level?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_content_tasks: {
         Row: {
           completed_at: string | null
@@ -584,6 +629,201 @@ export type Database = {
           name?: string
           trigger_type?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      campaign_alerts: {
+        Row: {
+          alert_type: string
+          campaign_id: string | null
+          created_at: string
+          current_value: number | null
+          id: string
+          is_dismissed: boolean
+          is_read: boolean
+          message: string
+          threshold_metric: string | null
+          threshold_value: number | null
+          title: string
+          triggered_at: string
+          user_id: string
+        }
+        Insert: {
+          alert_type?: string
+          campaign_id?: string | null
+          created_at?: string
+          current_value?: number | null
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          message: string
+          threshold_metric?: string | null
+          threshold_value?: number | null
+          title: string
+          triggered_at?: string
+          user_id: string
+        }
+        Update: {
+          alert_type?: string
+          campaign_id?: string | null
+          created_at?: string
+          current_value?: number | null
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          message?: string
+          threshold_metric?: string | null
+          threshold_value?: number | null
+          title?: string
+          triggered_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      campaign_approvals: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          campaign_id: string
+          checkpoint: string
+          created_at: string
+          id: string
+          notes: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          campaign_id: string
+          checkpoint: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          campaign_id?: string
+          checkpoint?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      campaign_hypotheses: {
+        Row: {
+          campaign_id: string
+          challenger_version: string
+          completed_at: string | null
+          control_version: string
+          created_at: string
+          hypothesis: string
+          id: string
+          next_test_recommendation: string | null
+          result: string | null
+          started_at: string | null
+          status: string
+          success_metric: string
+          success_threshold: string
+          test_duration_days: number
+          updated_at: string
+          user_id: string
+          variable_tested: string
+          winner: string | null
+        }
+        Insert: {
+          campaign_id: string
+          challenger_version?: string
+          completed_at?: string | null
+          control_version?: string
+          created_at?: string
+          hypothesis: string
+          id?: string
+          next_test_recommendation?: string | null
+          result?: string | null
+          started_at?: string | null
+          status?: string
+          success_metric?: string
+          success_threshold?: string
+          test_duration_days?: number
+          updated_at?: string
+          user_id: string
+          variable_tested: string
+          winner?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          challenger_version?: string
+          completed_at?: string | null
+          control_version?: string
+          created_at?: string
+          hypothesis?: string
+          id?: string
+          next_test_recommendation?: string | null
+          result?: string | null
+          started_at?: string | null
+          status?: string
+          success_metric?: string
+          success_threshold?: string
+          test_duration_days?: number
+          updated_at?: string
+          user_id?: string
+          variable_tested?: string
+          winner?: string | null
+        }
+        Relationships: []
+      }
+      campaign_naming_templates: {
+        Row: {
+          audience: string
+          brand: string
+          created_at: string
+          date_format: string
+          generated_name: string | null
+          id: string
+          objective: string
+          offer: string
+          platform: string
+          separator: string
+          template_name: string
+          user_id: string
+        }
+        Insert: {
+          audience?: string
+          brand?: string
+          created_at?: string
+          date_format?: string
+          generated_name?: string | null
+          id?: string
+          objective?: string
+          offer?: string
+          platform?: string
+          separator?: string
+          template_name: string
+          user_id: string
+        }
+        Update: {
+          audience?: string
+          brand?: string
+          created_at?: string
+          date_format?: string
+          generated_name?: string | null
+          id?: string
+          objective?: string
+          offer?: string
+          platform?: string
+          separator?: string
+          template_name?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1783,6 +2023,63 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_quality_feedback: {
+        Row: {
+          application_submitted: boolean
+          booked_call: boolean
+          campaign_id: string | null
+          created_at: string
+          id: string
+          lead_email: string | null
+          lead_name: string | null
+          lead_source: string
+          no_show: boolean
+          notes: string | null
+          objections: string | null
+          outcome: string
+          qualification_status: string
+          revenue_value_cents: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          application_submitted?: boolean
+          booked_call?: boolean
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          lead_email?: string | null
+          lead_name?: string | null
+          lead_source?: string
+          no_show?: boolean
+          notes?: string | null
+          objections?: string | null
+          outcome?: string
+          qualification_status?: string
+          revenue_value_cents?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          application_submitted?: boolean
+          booked_call?: boolean
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          lead_email?: string | null
+          lead_name?: string | null
+          lead_source?: string
+          no_show?: boolean
+          notes?: string | null
+          objections?: string | null
+          outcome?: string
+          qualification_status?: string
+          revenue_value_cents?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       lead_scores: {
         Row: {
           audience_segment: string | null
@@ -2488,6 +2785,63 @@ export type Database = {
           referred_user_id?: string
           referrer_id?: string
           status?: string
+        }
+        Relationships: []
+      }
+      retargeting_journeys: {
+        Row: {
+          audience_size_estimate: string | null
+          campaign_id: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          priority: number
+          recommended_ad_type: string | null
+          recommended_creative_format: string | null
+          recommended_cta: string | null
+          recommended_message_angle: string | null
+          recommended_timing: string | null
+          stage_name: string
+          status: string
+          trigger_behavior: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          audience_size_estimate?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          priority?: number
+          recommended_ad_type?: string | null
+          recommended_creative_format?: string | null
+          recommended_cta?: string | null
+          recommended_message_angle?: string | null
+          recommended_timing?: string | null
+          stage_name: string
+          status?: string
+          trigger_behavior: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          audience_size_estimate?: string | null
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          priority?: number
+          recommended_ad_type?: string | null
+          recommended_creative_format?: string | null
+          recommended_cta?: string | null
+          recommended_message_angle?: string | null
+          recommended_timing?: string | null
+          stage_name?: string
+          status?: string
+          trigger_behavior?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
