@@ -531,7 +531,7 @@ const ContentAdmin = () => {
 
                   {/* Syndication Queue */}
                   <TabsContent value="syndication-queue">
-                    <SyndicationQueue posts={posts} />
+                    <Suspense fallback={<LazyFallback />}><SyndicationQueue posts={posts} /></Suspense>
                   </TabsContent>
 
                   {/* Activity */}
