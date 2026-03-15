@@ -80,6 +80,8 @@ const AdminWebinarRegistrations = lazy(() => import("./pages/AdminWebinarRegistr
 const CoachingForCoaches = lazy(() => import("./pages/CoachingForCoaches"));
 const BroadcastAdmin = lazy(() => import("./pages/BroadcastAdmin"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
+const AffiliateSignup = lazy(() => import("./pages/AffiliateSignup"));
+const AffiliateDashboard = lazy(() => import("./pages/AffiliateDashboard"));
 const FinancialCommandCenter = lazy(() => import("./pages/FinancialCommandCenter"));
 const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
@@ -187,6 +189,8 @@ const AnimatedRoutes = () => {
           <Route path="/admin/webinar" element={<PageTransition><AdminWebinarRegistrations /></PageTransition>} />
           <Route path="/admin/broadcasts" element={<PageTransition><BroadcastAdmin /></PageTransition>} />
           <Route path="/email/preferences" element={<EmailUnsubscribe />} />
+          <Route path="/affiliate" element={<PageTransition><AffiliateSignup /></PageTransition>} />
+          <Route path="/affiliate/dashboard" element={<PageTransition><AffiliateDashboard /></PageTransition>} />
           <Route path="/financial-command-center" element={<PageTransition><FinancialCommandCenter /></PageTransition>} />
           <Route path="/admin/proposals" element={<PageTransition><AdminProposals /></PageTransition>} />
           <Route path="/proposal/:token" element={<PageTransition><ProposalView /></PageTransition>} />

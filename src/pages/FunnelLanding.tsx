@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { captureAffiliateRef } from "@/lib/affiliateTracker";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Check, ShieldCheck, Star, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,8 @@ const FunnelLanding = () => {
   const [email, setEmail] = useState("");
   const [includeBump, setIncludeBump] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => { captureAffiliateRef(); }, []);
 
   if (isLoading) {
     return (
