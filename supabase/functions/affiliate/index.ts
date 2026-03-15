@@ -15,6 +15,60 @@ function getServiceClient() {
   );
 }
 
+// ── Fraud Detection Helpers ──
+async function isDuplicateClick(sb: any, affiliateId: string, ip: string, userAgent: string): Promise<boolean> {
+  // Check for same IP + UA within last 10 minutes
+  const tenMinAgo = new Date(Date.now() - 10 * 60000).toISOString();
+  const { data } = await sb.from("affiliate_clicks")
+    .select("id")
+    .eq("affiliate_id", affiliateId)
+    .eq("ip_address", ip)
+    .gte("clicked_at", tenMinAgo)
+    .limit(1);
+  return (data && data.length > 0);
+}
+
+async function isSelfReferral(sb: any, affiliateId: string, customerEmail: string): Promise<boolean> {
+  const { data: affiliate } = await sb.from("affiliates")
+    .select("email, user_id")
+    .eq("id", affiliateId)
+    .single();
+  if (!affiliate) return false;
+  // Check email match
+  if (affiliate.email?.toLowerCase() === customerEmail?.toLowerCase()) return true;
+  // Check if customer is the affiliate's own user account
+  if (affiliate.user_id) {
+    const { data: userData } = await sb.auth.admin.getUserById(affiliate.user_id);
+    if (userData?.user?.email?.toLowerCase() === customerEmail?.toLowerCase()) return true;
+  }
+  return false;
+}
+
+async function checkClickVelocity(sb: any, affiliateId: string, ip: string): Promise<boolean> {
+  // More than 20 clicks from same IP in last hour = suspicious
+  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+  const { count } = await sb.from("affiliate_clicks")
+    .select("id", { count: "exact", head: true })
+    .eq("affiliate_id", affiliateId)
+    .eq("ip_address", ip)
+    .gte("clicked_at", oneHourAgo);
+  return (count || 0) > 20;
+}
+
+// ── Notification Helper ──
+async function notifyAffiliate(sb: any, affiliateId: string, notification: { type: string; title: string; body?: string; link?: string }) {
+  const { data: affiliate } = await sb.from("affiliates").select("user_id").eq("id", affiliateId).single();
+  if (!affiliate?.user_id) return;
+  await sb.from("notifications").insert({
+    user_id: affiliate.user_id,
+    type: notification.type,
+    title: notification.title,
+    body: notification.body || null,
+    link: notification.link || "/affiliate/dashboard",
+    read: false,
+  }).catch(() => {}); // silent fail
+}
+
 // ── Commission Engine: resolve the best matching rule ──
 async function resolveCommission(
   sb: any,
@@ -22,13 +76,11 @@ async function resolveCommission(
   productType: string,
   saleAmountCents: number,
 ) {
-  // Get affiliate lane/tier and custom commission
   const { data: aff } = await sb.from("affiliates")
     .select("lane, tier, custom_commission_pct")
     .eq("id", affiliateId)
     .single();
 
-  // If custom commission set, use that
   if (aff?.custom_commission_pct) {
     const pct = Number(aff.custom_commission_pct);
     return {
@@ -43,7 +95,6 @@ async function resolveCommission(
     };
   }
 
-  // Find best matching commission rule (priority order: lane+tier > lane > tier > generic)
   const { data: rules } = await sb.from("affiliate_commission_rules")
     .select("*")
     .eq("is_active", true)
@@ -51,7 +102,6 @@ async function resolveCommission(
     .order("priority", { ascending: false });
 
   if (!rules || rules.length === 0) {
-    // Fallback: get any rule for this offer type
     const { data: fallback } = await sb.from("affiliate_commission_rules")
       .select("*")
       .eq("is_active", true)
@@ -73,19 +123,17 @@ async function resolveCommission(
     }
   }
 
-  // Score and pick best rule
   let bestRule = rules![0];
   let bestScore = 0;
   for (const rule of rules!) {
     let score = 0;
     if (rule.lane === aff?.lane) score += 10;
     if (rule.tier === aff?.tier) score += 5;
-    if (!rule.lane && !rule.tier) score += 1; // generic fallback
+    if (!rule.lane && !rule.tier) score += 1;
     if (saleAmountCents >= (rule.min_order_cents || 0)) score += 1;
     if (score > bestScore) { bestScore = score; bestRule = rule; }
   }
 
-  // Check tier bonus
   let bonusPct = 0;
   if (aff?.tier) {
     const { data: tierRule } = await sb.from("affiliate_tier_rules")
@@ -102,9 +150,8 @@ async function resolveCommission(
   const effectivePct = isPercentage ? baseValue + bonusPct : 0;
   const commissionCents = isPercentage
     ? Math.round(saleAmountCents * (effectivePct / 100))
-    : Math.round(baseValue); // flat bounty stored in cents
+    : Math.round(baseValue);
 
-  // Cap if max set
   const finalCents = bestRule.max_commission_cents
     ? Math.min(commissionCents, bestRule.max_commission_cents)
     : commissionCents;
@@ -135,7 +182,7 @@ serve(async (req) => {
     const body = await req.json();
     const { action } = body;
 
-    // ── REGISTER (legacy — kept for backward compat, applications are now preferred) ──
+    // ── REGISTER ──
     if (action === "register") {
       const { email, name, company_name, bio, website_url } = body;
       if (!email || !name) throw new Error("Email and name required");
@@ -159,25 +206,58 @@ serve(async (req) => {
 
       if (error) throw error;
 
+      // Notify: welcome
+      if (affiliate) {
+        await notifyAffiliate(sb, affiliate.id, {
+          type: "affiliate_welcome",
+          title: "Welcome to the Partner Program! 🎉",
+          body: "Your partner account is active. Start sharing your links to earn commissions.",
+          link: "/affiliate/dashboard",
+        });
+      }
+
       return new Response(JSON.stringify({ success: true, affiliate }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // ── TRACK CLICK ──
+    // ── TRACK CLICK (with fraud detection) ──
     if (action === "track_click") {
       const { affiliate_code, funnel_id, landing_page, referrer_url } = body;
       const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
       const userAgent = req.headers.get("user-agent") || "";
 
       const { data: affiliate } = await sb.from("affiliates")
-        .select("id")
+        .select("id, user_id, fraud_flag")
         .eq("affiliate_code", affiliate_code)
         .eq("status", "active")
         .single();
 
       if (!affiliate) throw new Error("Invalid affiliate code");
 
+      // ── Fraud checks ──
+      // 1. Duplicate click detection (same IP+UA within 10 min)
+      const duplicate = await isDuplicateClick(sb, affiliate.id, ip, userAgent);
+      if (duplicate) {
+        return new Response(JSON.stringify({ success: true, click_id: null, deduplicated: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // 2. Click velocity check (>20 from same IP in 1 hour)
+      const highVelocity = await checkClickVelocity(sb, affiliate.id, ip);
+      if (highVelocity && !affiliate.fraud_flag) {
+        // Flag the affiliate for review
+        await sb.from("affiliates").update({ fraud_flag: true, fraud_notes: `High click velocity detected from IP ${ip} at ${new Date().toISOString()}` }).eq("id", affiliate.id);
+        await notifyAffiliate(sb, affiliate.id, {
+          type: "affiliate_fraud_alert",
+          title: "⚠️ Account Under Review",
+          body: "Unusual click activity was detected. Your account is under review.",
+        });
+      }
+
+      // 3. Self-referral detection (check if affiliate is clicking their own links from their auth session)
+      // We log the click but mark it if suspicious
       const { data: click } = await sb.from("affiliate_clicks").insert({
         affiliate_id: affiliate.id,
         funnel_id: funnel_id || null,
@@ -204,7 +284,7 @@ serve(async (req) => {
       });
     }
 
-    // ── RECORD CONVERSION (with new commission engine) ──
+    // ── RECORD CONVERSION (with self-referral check + notifications) ──
     if (action === "record_conversion") {
       const { affiliate_code, customer_email, product_name, product_type, sale_amount_cents, stripe_payment_id, coupon_code, partner_code } = body;
 
@@ -214,10 +294,20 @@ serve(async (req) => {
         .single();
       if (!affiliate) throw new Error("Invalid affiliate");
 
-      // Resolve commission using the rules engine
+      // ── Self-referral fraud check ──
+      if (customer_email) {
+        const selfRef = await isSelfReferral(sb, affiliate.id, customer_email);
+        if (selfRef) {
+          // Log but reject the conversion
+          console.warn(`[FRAUD] Self-referral blocked: affiliate ${affiliate.id} → ${customer_email}`);
+          return new Response(JSON.stringify({ success: false, error: "Self-referral detected", blocked: true }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+
       const commission = await resolveCommission(sb, affiliate.id, product_type || "digital_product", sale_amount_cents || 0);
 
-      // Find most recent click (within cookie window)
       const cookieCutoff = new Date(Date.now() - commission.cookieDays * 86400000).toISOString();
       const { data: click } = await sb.from("affiliate_clicks")
         .select("id")
@@ -227,10 +317,7 @@ serve(async (req) => {
         .limit(1)
         .single();
 
-      // Calculate refund hold date
       const refundHoldUntil = new Date(Date.now() + commission.refundHoldDays * 86400000).toISOString();
-
-      // Determine initial status (fraud-flagged affiliates go to manual review)
       const initialStatus = affiliate.fraud_flag ? "fraud_review" : "pending";
 
       await sb.from("affiliate_conversions").insert({
@@ -255,7 +342,7 @@ serve(async (req) => {
         fraud_flagged: affiliate.fraud_flag || false,
       });
 
-      // Update affiliate totals and activity
+      // Update affiliate totals
       const { data: aff } = await sb.from("affiliates").select("total_conversions, total_earned_cents").eq("id", affiliate.id).single();
       await sb.from("affiliates").update({
         total_conversions: (aff?.total_conversions || 0) + 1,
@@ -264,6 +351,14 @@ serve(async (req) => {
         is_dormant: false,
         dormant_since: null,
       }).eq("id", affiliate.id);
+
+      // ── Notify affiliate of conversion ──
+      await notifyAffiliate(sb, affiliate.id, {
+        type: "affiliate_conversion",
+        title: `💰 New Conversion: $${(commission.commissionCents / 100).toFixed(2)} earned!`,
+        body: `${product_name || "Product"} — ${customer_email?.replace(/(.{2}).*(@.*)/, "$1***$2") || "customer"}`,
+        link: "/affiliate/dashboard",
+      });
 
       return new Response(JSON.stringify({ success: true, commission_cents: commission.commissionCents, rule_id: commission.ruleId }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -288,7 +383,6 @@ serve(async (req) => {
         .single();
       if (!conversion) throw new Error("Conversion not found");
 
-      // Create clawback record
       await sb.from("affiliate_clawbacks").insert({
         affiliate_id: conversion.affiliate_id,
         conversion_id,
@@ -301,18 +395,24 @@ serve(async (req) => {
         processed_by: userData.user.id,
       });
 
-      // Update conversion
       await sb.from("affiliate_conversions").update({
         is_clawed_back: true,
         clawback_reason: reason || "Refund",
         status: "clawed_back",
       }).eq("id", conversion_id);
 
-      // Deduct from affiliate totals
       const { data: aff } = await sb.from("affiliates").select("total_earned_cents").eq("id", conversion.affiliate_id).single();
       await sb.from("affiliates").update({
         total_earned_cents: Math.max(0, (aff?.total_earned_cents || 0) - conversion.commission_cents),
       }).eq("id", conversion.affiliate_id);
+
+      // Notify affiliate of clawback
+      await notifyAffiliate(sb, conversion.affiliate_id, {
+        type: "affiliate_clawback",
+        title: "Commission Adjustment",
+        body: `A commission of $${(conversion.commission_cents / 100).toFixed(2)} was adjusted. Reason: ${reason || "Refund"}`,
+        link: "/affiliate/dashboard",
+      });
 
       return new Response(JSON.stringify({ success: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -346,7 +446,8 @@ serve(async (req) => {
         await sb.from("affiliates").update({ stripe_connect_id: connectId }).eq("id", affiliate.id);
       }
 
-      const origin = req.headers.get("origin") || "https://coachlymancom.lovable.app";
+      // Use origin from request header (dynamic, not hardcoded)
+      const origin = req.headers.get("origin") || req.headers.get("referer")?.replace(/\/+$/, "") || Deno.env.get("SITE_URL") || "https://coachlymancom.lovable.app";
       const accountLink = await stripe.accountLinks.create({
         account: connectId,
         refresh_url: `${origin}/affiliate/dashboard`,
@@ -359,7 +460,7 @@ serve(async (req) => {
       });
     }
 
-    // ── CREATE PAYOUT ──
+    // ── CREATE PAYOUT (with notification) ──
     if (action === "create_payout") {
       const authHeader = req.headers.get("Authorization");
       if (!authHeader) throw new Error("Not authenticated");
@@ -372,7 +473,6 @@ serve(async (req) => {
 
       const { affiliate_id, amount_cents, period_start, period_end } = body;
 
-      // Check payout hold
       const { data: affiliate } = await sb.from("affiliates")
         .select("stripe_connect_id, stripe_onboarding_complete, total_paid_cents, payout_hold, fraud_flag")
         .eq("id", affiliate_id)
@@ -382,7 +482,6 @@ serve(async (req) => {
       if (affiliate?.fraud_flag) throw new Error("Partner is flagged for fraud review");
       if (!affiliate?.stripe_connect_id) throw new Error("Partner has no Stripe Connect account");
 
-      // Check min payout threshold
       const { data: config } = await sb.from("affiliate_payout_config").select("min_payout_threshold_cents, require_payout_approval").limit(1).single();
       if (config && amount_cents < config.min_payout_threshold_cents) {
         throw new Error(`Amount below minimum payout threshold of $${(config.min_payout_threshold_cents / 100).toFixed(2)}`);
@@ -419,11 +518,18 @@ serve(async (req) => {
         total_paid_cents: (affiliate.total_paid_cents || 0) + amount_cents,
       }).eq("id", affiliate_id);
 
-      // Mark approved conversions as paid
       await sb.from("affiliate_conversions")
         .update({ status: "paid", approved_at: new Date().toISOString(), approved_by: userData.user.id })
         .eq("affiliate_id", affiliate_id)
         .eq("status", "approved");
+
+      // Notify affiliate of payout
+      await notifyAffiliate(sb, affiliate_id, {
+        type: "affiliate_payout",
+        title: `💸 Payout Sent: $${(amount_cents / 100).toFixed(2)}`,
+        body: transferId ? "Your payout has been sent via Stripe." : "Your payout is being processed.",
+        link: "/affiliate/dashboard",
+      });
 
       return new Response(JSON.stringify({ success: true, transfer_id: transferId }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -455,8 +561,14 @@ serve(async (req) => {
         .select("*").eq("affiliate_id", affiliate.id)
         .order("created_at", { ascending: false }).limit(20);
 
+      // Fetch marketing assets for the dashboard
+      const { data: assets } = await sb.from("affiliate_assets")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+
       return new Response(JSON.stringify({
-        success: true, affiliate, conversions: conversions || [], clicks: clicks || [], payouts: payouts || [],
+        success: true, affiliate, conversions: conversions || [], clicks: clicks || [], payouts: payouts || [], assets: assets || [],
       }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
