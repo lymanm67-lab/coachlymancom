@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target, BookOpen } from "lucide-react";
+import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target, BookOpen, Calculator, Megaphone, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -108,6 +108,38 @@ const GIFTS: GiftItem[] = [
     link: "/ebook/proof-pastoral-guide",
     pillar: "faith",
     badge: "New",
+    highlight: true,
+  },
+  {
+    id: "roi-calculator",
+    name: "ROI Calculator",
+    description: "See exactly how much revenue, time, and profit you're leaving on the table — and what coaching or compliance investment would return.",
+    icon: Calculator,
+    features: ["Coaching & Compliance modes", "Personalized projections", "Revenue & time savings", "Instant results"],
+    link: "/roi-calculator",
+    pillar: "all",
+    badge: "Interactive",
+    highlight: true,
+  },
+  {
+    id: "ad-launch-toolkit",
+    name: "Ad Launch Toolkit",
+    description: "Everything you need to launch your first paid ad campaign — templates, checklists, compliance tips, and budget planning guides.",
+    icon: Megaphone,
+    features: ["Ad copy templates", "Budget planner", "Compliance checklist", "Platform quick-start guides"],
+    link: "/ad-launch-toolkit",
+    pillar: "coaching",
+    badge: "New",
+  },
+  {
+    id: "credit-to-capital-toolkit",
+    name: "Credit to Capital Toolkit",
+    description: "A step-by-step starter kit to build business credit, improve your bankability score, and position your agency for funding.",
+    icon: Landmark,
+    features: ["Credit-building roadmap", "Vendor starter list", "Bankability scorecard", "Funding readiness checklist"],
+    link: "/financial-command-center",
+    pillar: "coaching",
+    badge: "Capital",
     highlight: true,
   },
   {
