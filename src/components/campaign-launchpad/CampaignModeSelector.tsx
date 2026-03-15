@@ -124,7 +124,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
             </div>
             <h3 className="font-bold">🔍 Audit</h3>
             <p className="text-xs text-muted-foreground">
-              Review an existing campaign. Identify weak spots, missing steps, and get AI fix recommendations.
+              Review an existing campaign. Identify weak spots, wasted spend, and get AI fix recommendations.
             </p>
             <Button size="sm" variant="outline" className="w-full gap-1">
               Audit Mode <ArrowRight className="w-3 h-3" />
