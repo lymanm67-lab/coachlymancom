@@ -267,9 +267,11 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                             <td className="p-2">{c.name || "—"}</td>
                             <td className="p-2">{c.agency_name || "—"}</td>
                             <td className="p-2">
-                              {(c.tags || []).map((t) => (
-                                <Badge key={t} variant="secondary" className="mr-1 text-xs">{t}</Badge>
-                              ))}
+                              <div className="flex flex-wrap gap-x-2.5 gap-y-1">
+                                {(c.tags || []).map((t) => (
+                                  <TagDot key={t} tag={t} />
+                                ))}
+                              </div>
                             </td>
                             <td className="p-2 text-muted-foreground text-xs">{c.source}</td>
                             <td className="p-2">
