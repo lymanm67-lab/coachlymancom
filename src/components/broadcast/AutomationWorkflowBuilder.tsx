@@ -158,11 +158,11 @@ export default function AutomationWorkflowBuilder() {
   const saveWorkflow = async () => {
     if (!selectedWorkflow) return;
     setSaving(true);
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from("automation_workflows")
       .update({
-        nodes: nodes.map(({ id, position, data }) => ({ id, position, data })) as any,
-        edges: edges.map(({ id, source, target, sourceHandle, targetHandle }) => ({ id, source, target, sourceHandle, targetHandle })) as any,
+        nodes: nodes.map(({ id, position, data }) => ({ id, position, data })),
+        edges: edges.map(({ id, source, target, sourceHandle, targetHandle }) => ({ id, source, target, sourceHandle, targetHandle })),
         updated_at: new Date().toISOString(),
       })
       .eq("id", selectedWorkflow.id);
