@@ -606,8 +606,8 @@ export default function ProofPastoralGuide() {
         <ScrollReveal>
           <section className="py-16 bg-gradient-to-br from-[hsl(var(--navy))] to-[hsl(var(--navy)/0.9)]">
             <div className="container mx-auto px-4 text-center max-w-2xl space-y-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-white">Ready to Lead This Conversation?</h2>
-              <p className="text-white/70 text-sm">Bring Dr. Lyman's Sacred Greeks™ training to your campus, church, or conference. Comprehensive leader equipping for navigating faith and Greek life.</p>
+              <h2 className="text-2xl md:text-3xl font-bold text-primary-foreground">Ready to Lead This Conversation?</h2>
+              <p className="text-primary-foreground/70 text-sm">Bring Dr. Lyman's Sacred Greeks™ training to your campus, church, or conference. Comprehensive leader equipping for navigating faith and Greek life.</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link to="/sacred-greeks">
                   <Button size="lg" className="gap-2">
@@ -615,7 +615,7 @@ export default function ProofPastoralGuide() {
                   </Button>
                 </Link>
                 <Link to="/strategy-call">
-                  <Button size="lg" variant="outline" className="gap-2 text-white border-white/30 hover:bg-white/10">
+                  <Button size="lg" variant="outline" className="gap-2 text-primary-foreground border-primary-foreground/30 hover:bg-primary-foreground/10">
                     <MessageCircle className="w-4 h-4" /> Book a Strategy Call
                   </Button>
                 </Link>
