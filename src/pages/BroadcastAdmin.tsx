@@ -221,6 +221,13 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           ))}
         </div>
 
+        <BroadcastOverviewNarration
+          contactCount={stats.total}
+          campaignCount={campaigns.length}
+          sequenceCount={sequences.length}
+          sentCount={stats.sent}
+        />
+
         <Tabs defaultValue="contacts" className="space-y-4">
           <TabsList className="flex w-full overflow-x-auto justify-start">
             <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Contacts</span></TabsTrigger>
