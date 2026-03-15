@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target, BookOpen } from "lucide-react";
+import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target, BookOpen, Calculator, Megaphone, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
