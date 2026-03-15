@@ -871,6 +871,11 @@ const ContentAdmin = () => {
         </div>
       </section>
 
+      </>
+      )}
+
+      {/* ═══════════════ DISTRIBUTE MODE ═══════════════ */}
+      {(studioMode === "create" || studioMode === "distribute") && (
       {/* ═══════════════ 3. DISTRIBUTE ═══════════════ */}
       <section className="py-6 border-b border-dark-section-foreground/10 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
