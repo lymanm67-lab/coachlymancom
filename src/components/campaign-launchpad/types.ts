@@ -1,8 +1,89 @@
 export type CampaignMode = "quick" | "advanced";
+export type SimulatorMode = "practice" | "build" | "audit";
+export type SimulatorPlatform = "meta" | "google" | "linkedin" | "";
+
+export interface SimulatorData {
+  platform: SimulatorPlatform;
+  mode: SimulatorMode;
+  readinessScore: number;
+
+  // Meta fields
+  meta: {
+    objective: string;
+    campaignName: string;
+    specialCategory: string;
+    conversionLocation: string;
+    performanceGoal: string;
+    budget: string;
+    schedule: string;
+    audienceLocation: string;
+    ageRange: string;
+    gender: string;
+    detailedTargeting: string;
+    placements: string;
+    adFormat: string;
+    primaryText: string;
+    headline: string;
+    description: string;
+    cta: string;
+    destinationUrl: string;
+    pixelEvent: string;
+  };
+
+  // Google fields
+  google: {
+    campaignGoal: string;
+    campaignType: string;
+    campaignName: string;
+    networks: string;
+    locationTargeting: string;
+    language: string;
+    budget: string;
+    biddingStrategy: string;
+    adGroupName: string;
+    keywords: string;
+    matchType: string;
+    headlines: string;
+    descriptions: string;
+    landingPage: string;
+    sitelinks: string;
+    callouts: string;
+    conversionTracking: string;
+  };
+
+  // LinkedIn fields
+  linkedin: {
+    objective: string;
+    campaignName: string;
+    audienceLocation: string;
+    companyTargeting: string;
+    industryTargeting: string;
+    jobTitleTargeting: string;
+    seniorityTargeting: string;
+    memberTraits: string;
+    adFormat: string;
+    budget: string;
+    schedule: string;
+    conversionTracking: string;
+    introText: string;
+    headline: string;
+    description: string;
+    destinationUrl: string;
+    cta: string;
+  };
+
+  // Audit mode
+  audit: {
+    existingSetupNotes: string;
+    weaknesses: string[];
+    recommendations: string[];
+  };
+}
 
 export interface CampaignDraft {
   id: string;
   mode: CampaignMode;
+  simulatorMode: SimulatorMode;
   currentSection: number;
   lastUpdated: string;
 
@@ -95,7 +176,10 @@ export interface CampaignDraft {
     prospectingBudgetPct: string;
   };
 
-  // Section 8: Funnel Connection
+  // Section 8: Simulator
+  simulator: SimulatorData;
+
+  // Section 9: Funnel Connection
   funnel: {
     funnelUrl: string;
     thankYouPageUrl: string;
@@ -107,7 +191,7 @@ export interface CampaignDraft {
     followUpActive: boolean;
   };
 
-  // Section 9: Tracking
+  // Section 10: Tracking
   tracking: {
     metaPixelInstalled: boolean;
     conversionsApiActive: boolean;
@@ -143,12 +227,13 @@ export const CAMPAIGN_SECTIONS = [
   { id: 5, label: "Templates", emoji: "📐", quickStart: false },
   { id: 6, label: "Placements", emoji: "📍", quickStart: false },
   { id: 7, label: "Budget", emoji: "💰", quickStart: true },
-  { id: 8, label: "Funnel", emoji: "🔗", quickStart: true },
-  { id: 9, label: "Tracking", emoji: "📊", quickStart: true },
-  { id: 10, label: "Review", emoji: "✅", quickStart: true },
-  { id: 11, label: "Launch", emoji: "🚀", quickStart: true },
-  { id: 12, label: "Dashboard", emoji: "📈", quickStart: false },
-  { id: 13, label: "Optimize", emoji: "⚡", quickStart: false },
+  { id: 8, label: "Simulator", emoji: "🖥️", quickStart: true },
+  { id: 9, label: "Funnel", emoji: "🔗", quickStart: true },
+  { id: 10, label: "Tracking", emoji: "📊", quickStart: true },
+  { id: 11, label: "Review", emoji: "✅", quickStart: true },
+  { id: 12, label: "Launch", emoji: "🚀", quickStart: true },
+  { id: 13, label: "Dashboard", emoji: "📈", quickStart: false },
+  { id: 14, label: "Optimize", emoji: "⚡", quickStart: false },
 ] as const;
 
 export const OBJECTIVES = [
@@ -202,10 +287,21 @@ export const VIDEO_TEMPLATES = [
   { name: "Short Vertical Reel", useCase: "Reels/Stories", runtime: "15-30s", platforms: ["Meta"], ratio: "9:16", hookStructure: "Pattern interrupt → Value → CTA" },
 ] as const;
 
+const EMPTY_SIMULATOR: SimulatorData = {
+  platform: "",
+  mode: "build",
+  readinessScore: 0,
+  meta: { objective: "", campaignName: "", specialCategory: "", conversionLocation: "", performanceGoal: "", budget: "", schedule: "", audienceLocation: "", ageRange: "", gender: "", detailedTargeting: "", placements: "", adFormat: "", primaryText: "", headline: "", description: "", cta: "", destinationUrl: "", pixelEvent: "" },
+  google: { campaignGoal: "", campaignType: "", campaignName: "", networks: "", locationTargeting: "", language: "", budget: "", biddingStrategy: "", adGroupName: "", keywords: "", matchType: "", headlines: "", descriptions: "", landingPage: "", sitelinks: "", callouts: "", conversionTracking: "" },
+  linkedin: { objective: "", campaignName: "", audienceLocation: "", companyTargeting: "", industryTargeting: "", jobTitleTargeting: "", seniorityTargeting: "", memberTraits: "", adFormat: "", budget: "", schedule: "", conversionTracking: "", introText: "", headline: "", description: "", destinationUrl: "", cta: "" },
+  audit: { existingSetupNotes: "", weaknesses: [], recommendations: [] },
+};
+
 export function createEmptyDraft(mode: CampaignMode): CampaignDraft {
   return {
     id: crypto.randomUUID(),
     mode,
+    simulatorMode: "build",
     currentSection: 1,
     lastUpdated: new Date().toISOString(),
     strategy: { campaignName: "", brandName: "", businessType: "", offerName: "", objective: "", desiredAction: "", funnelStage: "", primaryMetric: "", secondaryMetric: "", startDate: "", endDate: "", platformChoice: "" },
@@ -213,6 +309,7 @@ export function createEmptyDraft(mode: CampaignMode): CampaignDraft {
     messaging: { offerTitle: "", offerType: "", offerDescription: "", corePromise: "", mainOutcome: "", cta: "", leadMagnetTitle: "", offerDeadline: "", pricing: "", socialProof: "", testimonials: "", authorityMarkers: "", faq: "", landingPageUrl: "", thankYouPageUrl: "" },
     creative: { adFormat: "", creativeVersions: "1", brandStyle: "", messageTone: "", videoNeeded: false, graphicNeeded: true, imageRatio: "1:1", videoRatio: "9:16", videoLength: "", captionNeeded: true, videoStyle: "", ctaEndScreen: true },
     budget: { totalBudget: "", dailyBudget: "", testBudget: "", campaignLength: "", bidStrategy: "", cplGoal: "", cpcGoal: "", cpbGoal: "", breakEvenPoint: "", expectedConversionValue: "", retargetingBudgetPct: "20", prospectingBudgetPct: "80" },
+    simulator: { ...EMPTY_SIMULATOR },
     funnel: { funnelUrl: "", thankYouPageUrl: "", crmDestination: "", calendarIntegration: "", emailPlatform: "", smsPlatform: "", automationActive: false, followUpActive: false },
     tracking: { metaPixelInstalled: false, conversionsApiActive: false, googleTagInstalled: false, linkedinInsightTag: false, conversionEventName: "", utmSource: "", utmMedium: "", utmCampaign: "", crmIntegrationComplete: false, bookingTrackingComplete: false, revenueTrackingActive: false },
     aiOutputs: { strategySummary: "", audienceSummary: "", messagingSummary: "", creativeSummary: "", platformRecommendation: "", budgetRecommendation: "", launchReadiness: "", optimizationPlan: "" },

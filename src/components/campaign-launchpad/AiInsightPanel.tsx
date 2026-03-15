@@ -21,10 +21,11 @@ const SECTION_PROMPTS: Record<number, string> = {
   3: "Generate: one sentence campaign promise, three hook options, three headline options, two body copy options, one CTA recommendation, common objections with responses, and recommended tone by platform.",
   4: "Provide creative direction: script suggestions, visual concept suggestions, ad structure recommendations, asset requirements list, and flag any missing creative elements.",
   7: "Recommend: basic test budget structure, budget split by audience, budget split by campaign type, test period guidance, and realistic early-stage benchmark expectations for the selected platform.",
-  8: "Review message match across: ad promise, landing page, thank you page, follow-up email, booking page, and final CTA. Flag any missing elements or weak message matches.",
-  9: "Create a tracking readiness checklist showing: ready items, incomplete items, and missing critical setup. Include specific recommendations.",
-  10: "Perform a pre-launch review. Identify what's ready, what needs attention, and what's blocking launch. Give a launch readiness score out of 100.",
-  13: "Based on all campaign data, provide: what's likely to work, potential risks, what to test first, scaling recommendations, and a 7-day post-launch review plan.",
+  8: "Act as a campaign simulator copilot. Review the simulator inputs and: explain what each setting means, recommend best options based on campaign goal, warn if audience is too broad/narrow, warn if budget is too small, warn if CTA is weak, warn if creative doesn't match placement, warn if tracking is incomplete, and provide a readiness score out of 100.",
+  9: "Review message match across: ad promise, landing page, thank you page, follow-up email, booking page, and final CTA. Flag any missing elements or weak message matches.",
+  10: "Create a tracking readiness checklist showing: ready items, incomplete items, and missing critical setup. Include specific recommendations.",
+  11: "Perform a pre-launch review. Identify what's ready, what needs attention, and what's blocking launch. Give a launch readiness score out of 100.",
+  14: "Based on all campaign data, provide: what's likely to work, potential risks, what to test first, scaling recommendations, and a 7-day post-launch review plan.",
 };
 
 export function AiInsightPanel({ insight, loading, draft, currentSection, setAiInsight, setAiLoading }: Props) {
@@ -36,11 +37,13 @@ export function AiInsightPanel({ insight, loading, draft, currentSection, setAiI
 
     const draftSummary = JSON.stringify({
       mode: draft.mode,
+      simulatorMode: draft.simulatorMode,
       strategy: draft.strategy,
       audience: draft.audience,
       messaging: draft.messaging,
       creative: draft.creative,
       budget: draft.budget,
+      simulator: draft.simulator,
       funnel: draft.funnel,
       tracking: draft.tracking,
     }, null, 2);
