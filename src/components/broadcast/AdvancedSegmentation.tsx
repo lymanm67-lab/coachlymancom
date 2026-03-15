@@ -234,8 +234,8 @@ export default function AdvancedSegmentation() {
                     <td className="py-2 px-2 text-muted-foreground">{c.name || "—"}</td>
                     <td className="py-2 px-2">
                       <div className="flex gap-1 flex-wrap">
-                        {(c.tags || []).slice(0, 3).map(t => <Badge key={t} variant="outline" className="text-xs">{t}</Badge>)}
-                        {(c.tags || []).length > 3 && <Badge variant="outline" className="text-xs">+{c.tags.length - 3}</Badge>}
+                        {(c.tags || []).slice(0, 3).map(t => <Badge key={t} variant="outline" className="text-[10px] h-5 px-1.5">{t}</Badge>)}
+                        {(c.tags || []).length > 3 && <Badge variant="outline" className="text-[10px] h-5 px-1.5">+{c.tags.length - 3}</Badge>}
                       </div>
                     </td>
                     <td className="py-2 px-2 text-right">{c.total_opens}</td>

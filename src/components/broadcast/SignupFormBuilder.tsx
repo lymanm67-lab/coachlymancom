@@ -201,7 +201,7 @@ async function clSubmit(e,fid){
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-1 flex-wrap">
-                    {(f.tags || []).map(t => <Badge key={t} variant="outline" className="text-xs">{t}</Badge>)}
+                    {(f.tags || []).map(t => <Badge key={t} variant="outline" className="text-[10px] h-5 px-1.5">{t}</Badge>)}
                   </div>
                 </TableCell>
                 <TableCell className="text-right font-medium">{f.submissions_count}</TableCell>
