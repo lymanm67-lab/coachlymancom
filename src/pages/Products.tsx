@@ -463,6 +463,7 @@ const Products = () => {
         </div>
       </section>
 
+      <GiftVaultExitIntent />
       <Footer />
     </>
   );
