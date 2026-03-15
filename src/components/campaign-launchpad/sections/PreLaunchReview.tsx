@@ -25,6 +25,7 @@ export function PreLaunchReview({ draft }: SectionProps) {
     { label: "Message match confirmed", done: !!d.messaging.landingPageUrl, critical: false },
     { label: "UTM parameters set", done: !!d.tracking.utmSource && !!d.tracking.utmCampaign, critical: false },
     { label: "Geography set", done: !!d.audience.geography, critical: false },
+    { label: "Simulator completed", done: !!d.simulator.platform, critical: false },
     { label: "Thank you page set", done: !!d.funnel.thankYouPageUrl, critical: false },
   ];
 
