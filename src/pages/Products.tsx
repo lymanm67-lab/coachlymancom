@@ -28,50 +28,7 @@ interface Product {
   free?: boolean;
 }
 
-const FREE_RESOURCES: Product[] = [
-  {
-    name: "🎁 Free Clarity Checklist",
-    price: "FREE",
-    description: "A quick-start checklist to clarify your goals, identify blind spots, and build momentum — delivered instantly to your inbox.",
-    features: ["Instant PDF download", "Goal clarity framework", "Action step template", "Print-friendly format"],
-    cta: "Download Free",
-    link: "/free-guide",
-    pillar: "all",
-    free: true,
-    badge: "Lead Magnet",
-  },
-  {
-    name: "Pathway Quiz",
-    price: "FREE",
-    description: "Discover which growth pathway fits you best — Coaching, Compliance, or Faith-based Leadership — in under 2 minutes.",
-    features: ["Personalized recommendation", "Curated resource list", "Custom learning path", "Takes 2 minutes"],
-    cta: "Take the Quiz",
-    link: "/start-here",
-    pillar: "all",
-    free: true,
-  },
-  {
-    name: "Compliance Scorecard",
-    price: "FREE",
-    description: "Assess your DODD agency's compliance readiness with this interactive scorecard. Get your risk level instantly.",
-    features: ["Interactive assessment", "Instant risk score", "Category breakdown", "Actionable recommendations"],
-    cta: "Check Your Score",
-    link: "/compliance-scorecard",
-    pillar: "compliance",
-    free: true,
-  },
-  {
-    name: "Free Strategy Call",
-    price: "FREE",
-    description: "A no-pressure conversation with Dr. Montgomery to map out your next steps — whether you buy anything or not.",
-    features: ["30-minute session", "Personalized roadmap", "No obligation", "Expert guidance"],
-    cta: "Book Your Call",
-    link: "/strategy-call",
-    pillar: "all",
-    free: true,
-    badge: "Most Popular",
-  },
-];
+// Free resources moved to /gifts — Welcome Gift Box
 
 const DIGITAL_PRODUCTS: Product[] = [
   {
@@ -280,10 +237,6 @@ function ProductCard({ product }: { product: Product }) {
 const Products = () => {
   const [activeTab, setActiveTab] = useState("all");
 
-  const filteredFree = activeTab === "all"
-    ? FREE_RESOURCES
-    : FREE_RESOURCES.filter(p => p.pillar === activeTab || p.pillar === "all");
-
   const filteredDigital = activeTab === "all"
     ? DIGITAL_PRODUCTS
     : DIGITAL_PRODUCTS.filter(p => p.pillar === activeTab || p.pillar === "all");
@@ -365,30 +318,31 @@ const Products = () => {
               </TabsList>
             </div>
 
-            {/* Free Resources */}
-            {filteredFree.length > 0 && (
-              <div className="mb-16">
-                <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }}>
-                  <motion.div variants={fadeUp} className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center">
-                      <Gift className="w-5 h-5 text-accent" />
+            {/* Welcome Gift Box CTA */}
+            <div className="mb-16">
+              <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+                <Card className="border-accent/30 bg-gradient-to-r from-accent/5 to-secondary/5">
+                  <CardContent className="p-8 flex flex-col sm:flex-row items-center gap-6">
+                    <div className="w-16 h-16 rounded-2xl bg-accent/15 flex items-center justify-center flex-shrink-0">
+                      <Gift className="w-8 h-8 text-accent" />
                     </div>
-                    <div>
-                      <h2 className="font-heading text-2xl font-bold">Free Resources</h2>
-                      <p className="text-sm text-muted-foreground font-body">Try before you buy — no credit card required</p>
+                    <div className="flex-1 text-center sm:text-left">
+                      <h2 className="font-heading text-xl font-bold mb-1">🎁 Welcome Gift Box</h2>
+                      <p className="text-sm text-muted-foreground font-body">
+                        New here? Unlock free tools, checklists, and guides — our gift to you, just for visiting.
+                      </p>
                     </div>
-                  </motion.div>
-                  <motion.p variants={fadeUp} className="text-xs text-muted-foreground font-body mb-6 ml-[52px]">
-                    Start here to experience the quality of our frameworks and tools at zero risk.
-                  </motion.p>
-                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {filteredFree.map((p) => (
-                      <ProductCard key={p.name} product={p} />
-                    ))}
-                  </div>
-                </motion.div>
-              </div>
-            )}
+                    <Link to="/gifts">
+                      <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2 whitespace-nowrap" size="lg">
+                        <Gift className="w-4 h-4" />
+                        Open Gift Box
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
 
             {/* Digital Products */}
             <div className="mb-16">

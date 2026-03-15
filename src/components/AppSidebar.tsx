@@ -34,6 +34,7 @@ const iconColors = {
 const exploreNav = [
   { title: "Home", url: "/", icon: Home, color: iconColors.explore },
   { title: "Start Here", url: "/start-here", icon: Compass, color: iconColors.explore },
+  { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
   { title: "Products & Services", url: "/products", icon: ShoppingBag, color: "text-accent" },
   { title: "Coaching", url: "/focus-driven-coaching", icon: Target, color: "text-amber-400" },
   { title: "Faith-based Leadership", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
