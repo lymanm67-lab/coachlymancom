@@ -504,8 +504,8 @@ export function LiveSetupGuide({ draft, score }: Props) {
           )}
 
           {completedCount === totalCount && totalCount > 0 && (
-            <div className="bg-green-500/10 border border-green-500/20 rounded-md px-4 py-3 text-center">
-              <p className="text-sm font-semibold text-green-600">🎉 All steps complete! Your campaign is ready to go live.</p>
+            <div className="bg-primary/10 border border-primary/20 rounded-md px-4 py-3 text-center">
+              <p className="text-sm font-semibold text-primary">🎉 All steps complete! Your campaign is ready to go live.</p>
               <p className="text-[10px] text-muted-foreground mt-1">
                 Monitor performance daily for the first week. Optimize based on data after 3-5 days.
               </p>
