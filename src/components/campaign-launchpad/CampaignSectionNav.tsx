@@ -15,8 +15,9 @@ function isSectionStarted(draft: CampaignDraft, sectionId: number): boolean {
     case 3: return !!draft.messaging.offerTitle || !!draft.messaging.cta;
     case 4: return !!draft.creative.adFormat;
     case 7: return !!draft.budget.totalBudget || !!draft.budget.dailyBudget;
-    case 8: return !!draft.funnel.funnelUrl;
-    case 9: return draft.tracking.metaPixelInstalled || draft.tracking.googleTagInstalled;
+    case 8: return !!draft.simulator.platform;
+    case 9: return !!draft.funnel.funnelUrl;
+    case 10: return draft.tracking.metaPixelInstalled || draft.tracking.googleTagInstalled;
     default: return false;
   }
 }
