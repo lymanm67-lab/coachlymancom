@@ -587,6 +587,51 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_simulations: {
+        Row: {
+          created_at: string
+          draft_data: Json
+          grade: string | null
+          id: string
+          is_completed: boolean
+          mode: string
+          platform: string
+          scenario_id: string | null
+          score: number | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          draft_data?: Json
+          grade?: string | null
+          id?: string
+          is_completed?: boolean
+          mode?: string
+          platform?: string
+          scenario_id?: string | null
+          score?: number | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          draft_data?: Json
+          grade?: string | null
+          id?: string
+          is_completed?: boolean
+          mode?: string
+          platform?: string
+          scenario_id?: string | null
+          score?: number | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           certificate_number: string

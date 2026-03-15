@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionProps } from "./SectionProps";
 import { SimulatorPlatform } from "../types";
 import { MetaSimulator } from "./simulator/MetaSimulator";
 import { GoogleSimulator } from "./simulator/GoogleSimulator";
 import { LinkedInSimulator } from "./simulator/LinkedInSimulator";
-import { Monitor, Gamepad2, Hammer, Search, Sparkles } from "lucide-react";
+import { ScenarioSelector } from "./simulator/ScenarioSelector";
+import { CampaignScorecard } from "./simulator/CampaignScorecard";
+import { AdPreview } from "./simulator/AdPreview";
+import { ExportBuildSheet } from "./simulator/ExportBuildSheet";
+import { scoreCampaign } from "../scoring";
+import { ScenarioTemplate } from "../scenarios";
+import { Monitor, Gamepad2, Hammer, Search, Sparkles, Eye, Shield, Download } from "lucide-react";
 
 const PLATFORM_OPTIONS: { value: SimulatorPlatform; label: string; icon: string; color: string }[] = [
   { value: "meta", label: "Meta Ads", icon: "📘", color: "border-blue-500/30 hover:border-blue-500/60" },
@@ -20,6 +27,10 @@ const PLATFORM_OPTIONS: { value: SimulatorPlatform; label: string; icon: string;
 export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoading }: SectionProps) {
   const sim = draft.simulator;
   const simMode = draft.simulatorMode;
+  const [showScenarios, setShowScenarios] = useState(true);
+  const [activeTab, setActiveTab] = useState("setup");
+
+  const score = useMemo(() => scoreCampaign(draft), [draft]);
 
   const updateSim = (field: string, value: any) => {
     updateSection("simulator", { ...sim, [field]: value });
@@ -34,32 +45,27 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
 
   const selectPlatform = (p: SimulatorPlatform) => {
     updateSim("platform", p);
+    setShowScenarios(true);
   };
 
-  // Calculate readiness score
-  const calculateReadiness = (): number => {
-    let score = 0;
-    const total = 10;
-    if (draft.strategy.objective) score++;
-    if (draft.audience.primaryAudience) score++;
-    if (draft.messaging.cta) score++;
-    if (draft.creative.adFormat) score++;
-    if (draft.budget.totalBudget || draft.budget.dailyBudget) score++;
-    if (draft.funnel.funnelUrl) score++;
-    if (draft.tracking.metaPixelInstalled || draft.tracking.googleTagInstalled) score++;
-    if (sim.platform) score++;
+  const handleSelectScenario = (scenario: ScenarioTemplate) => {
+    // Apply prefill values
+    const platform = scenario.platform as "meta" | "google" | "linkedin";
+    const updatedPlatformData = { ...sim[platform] };
+    
+    for (const [key, value] of Object.entries(scenario.prefill)) {
+      const parts = key.split(".");
+      if (parts.length === 2 && parts[0] === platform) {
+        (updatedPlatformData as any)[parts[1]] = value;
+      }
+    }
 
-    // Platform-specific checks
-    if (sim.platform === "meta" && sim.meta.primaryText && sim.meta.headline) score += 2;
-    else if (sim.platform === "google" && sim.google.headlines && sim.google.keywords) score += 2;
-    else if (sim.platform === "linkedin" && sim.linkedin.introText && sim.linkedin.headline) score += 2;
-
-    return Math.round((score / total) * 100);
+    updateSection("simulator", {
+      ...sim,
+      [platform]: updatedPlatformData,
+    });
+    setShowScenarios(false);
   };
-
-  const readiness = calculateReadiness();
-  const readinessLabel = readiness >= 90 ? "Ready to Build Live" : readiness >= 70 ? "Almost Ready" : readiness >= 40 ? "Needs Improvement" : "Not Ready";
-  const readinessColor = readiness >= 90 ? "bg-primary/10 text-primary" : readiness >= 70 ? "bg-yellow-500/10 text-yellow-600" : readiness >= 40 ? "bg-orange-500/10 text-orange-600" : "bg-destructive/10 text-destructive";
 
   // If no platform selected, show platform picker
   if (!sim.platform) {
@@ -102,12 +108,11 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
           </div>
 
           <Card className="border-dashed cursor-pointer hover:border-primary/40 transition-colors" onClick={() => {
-            // Auto-recommend based on strategy
             const platform = draft.strategy.platformChoice;
             if (platform === "Meta Ads") selectPlatform("meta");
             else if (platform === "Google Ads") selectPlatform("google");
             else if (platform === "LinkedIn Ads") selectPlatform("linkedin");
-            else selectPlatform("meta"); // default
+            else selectPlatform("meta");
           }}>
             <CardContent className="py-4 text-center">
               <Sparkles className="w-5 h-5 mx-auto mb-1 text-primary" />
@@ -132,6 +137,28 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
     );
   }
 
+  // Show scenario selector after platform pick (if in practice mode or first time)
+  if (showScenarios && (simMode === "practice" || simMode === "build")) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <Badge variant="outline" className="gap-1">
+            {sim.platform === "meta" ? "📘" : sim.platform === "google" ? "🔍" : "💼"}
+            {sim.platform === "meta" ? "Meta" : sim.platform === "google" ? "Google" : "LinkedIn"}
+          </Badge>
+          <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => selectPlatform("")}>
+            Change Platform
+          </Button>
+        </div>
+        <ScenarioSelector
+          platform={sim.platform}
+          onSelectScenario={handleSelectScenario}
+          onSkip={() => setShowScenarios(false)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {/* Simulator header */}
@@ -147,23 +174,59 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
           </Badge>
         </div>
         <div className="flex items-center gap-2">
-          <Badge className={readinessColor}>{readiness}% — {readinessLabel}</Badge>
+          <Badge className={score.overall >= 80 ? "bg-green-500/10 text-green-600" : score.overall >= 50 ? "bg-yellow-500/10 text-yellow-600" : "bg-destructive/10 text-destructive"}>
+            {score.grade} — {score.overall}%
+          </Badge>
+          <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => { setShowScenarios(true); }}>
+            Scenarios
+          </Button>
           <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => selectPlatform("")}>
             Change Platform
           </Button>
         </div>
       </div>
 
-      {/* Platform simulator */}
-      {sim.platform === "meta" && (
-        <MetaSimulator data={sim.meta} mode={simMode} onChange={(f, v) => updatePlatformData("meta", f, v)} draft={draft} />
-      )}
-      {sim.platform === "google" && (
-        <GoogleSimulator data={sim.google} mode={simMode} onChange={(f, v) => updatePlatformData("google", f, v)} draft={draft} />
-      )}
-      {sim.platform === "linkedin" && (
-        <LinkedInSimulator data={sim.linkedin} mode={simMode} onChange={(f, v) => updatePlatformData("linkedin", f, v)} draft={draft} />
-      )}
+      {/* Tabbed interface: Setup | Preview | Score | Export */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid grid-cols-4 w-full">
+          <TabsTrigger value="setup" className="text-xs gap-1">
+            <Hammer className="w-3 h-3" /> Setup
+          </TabsTrigger>
+          <TabsTrigger value="preview" className="text-xs gap-1">
+            <Eye className="w-3 h-3" /> Preview
+          </TabsTrigger>
+          <TabsTrigger value="score" className="text-xs gap-1">
+            <Shield className="w-3 h-3" /> Score
+          </TabsTrigger>
+          <TabsTrigger value="export" className="text-xs gap-1">
+            <Download className="w-3 h-3" /> Export
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="setup" className="mt-4">
+          {sim.platform === "meta" && (
+            <MetaSimulator data={sim.meta} mode={simMode} onChange={(f, v) => updatePlatformData("meta", f, v)} draft={draft} />
+          )}
+          {sim.platform === "google" && (
+            <GoogleSimulator data={sim.google} mode={simMode} onChange={(f, v) => updatePlatformData("google", f, v)} draft={draft} />
+          )}
+          {sim.platform === "linkedin" && (
+            <LinkedInSimulator data={sim.linkedin} mode={simMode} onChange={(f, v) => updatePlatformData("linkedin", f, v)} draft={draft} />
+          )}
+        </TabsContent>
+
+        <TabsContent value="preview" className="mt-4">
+          <AdPreview draft={draft} />
+        </TabsContent>
+
+        <TabsContent value="score" className="mt-4">
+          <CampaignScorecard score={score} />
+        </TabsContent>
+
+        <TabsContent value="export" className="mt-4">
+          <ExportBuildSheet draft={draft} score={score} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
