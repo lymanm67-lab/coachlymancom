@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { CampaignDraft, CampaignMode, SimulatorMode, CAMPAIGN_SECTIONS, createEmptyDraft } from "./types";
 import { CampaignModeSelector } from "./CampaignModeSelector";
 import { CampaignSectionNav } from "./CampaignSectionNav";
+import { CampaignScorecard } from "./CampaignScorecard";
 import { StrategySection } from "./sections/StrategySection";
 import { AudienceSection } from "./sections/AudienceSection";
 import { MessagingSection } from "./sections/MessagingSection";
@@ -26,7 +27,7 @@ import { OptimizationSection } from "./sections/OptimizationSection";
 import { AiInsightPanel } from "./AiInsightPanel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Gamepad2, Hammer, Search } from "lucide-react";
+import { ArrowRight, Gamepad2, Hammer, Search, BarChart3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const STORAGE_KEY = "campaign-launchpad-draft";
