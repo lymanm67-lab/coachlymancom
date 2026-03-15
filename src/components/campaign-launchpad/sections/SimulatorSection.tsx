@@ -14,9 +14,10 @@ import { ScenarioSelector } from "./simulator/ScenarioSelector";
 import { CampaignScorecard } from "./simulator/CampaignScorecard";
 import { AdPreview } from "./simulator/AdPreview";
 import { ExportBuildSheet } from "./simulator/ExportBuildSheet";
+import { LiveSetupGuide } from "./simulator/LiveSetupGuide";
 import { scoreCampaign } from "../scoring";
 import { ScenarioTemplate } from "../scenarios";
-import { Monitor, Gamepad2, Hammer, Search, Sparkles, Eye, Shield, Download } from "lucide-react";
+import { Monitor, Gamepad2, Hammer, Search, Sparkles, Eye, Shield, Download, Rocket } from "lucide-react";
 
 const PLATFORM_OPTIONS: { value: SimulatorPlatform; label: string; icon: string; color: string }[] = [
   { value: "meta", label: "Meta Ads", icon: "📘", color: "border-blue-500/30 hover:border-blue-500/60" },
@@ -188,7 +189,7 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
 
       {/* Tabbed interface: Setup | Preview | Score | Export */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-5 w-full">
           <TabsTrigger value="setup" className="text-xs gap-1">
             <Hammer className="w-3 h-3" /> Setup
           </TabsTrigger>
@@ -200,6 +201,9 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
           </TabsTrigger>
           <TabsTrigger value="export" className="text-xs gap-1">
             <Download className="w-3 h-3" /> Export
+          </TabsTrigger>
+          <TabsTrigger value="golive" className="text-xs gap-1">
+            <Rocket className="w-3 h-3" /> Go Live
           </TabsTrigger>
         </TabsList>
 
@@ -225,6 +229,10 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
 
         <TabsContent value="export" className="mt-4">
           <ExportBuildSheet draft={draft} score={score} />
+        </TabsContent>
+
+        <TabsContent value="golive" className="mt-4">
+          <LiveSetupGuide draft={draft} score={score} />
         </TabsContent>
       </Tabs>
     </div>
