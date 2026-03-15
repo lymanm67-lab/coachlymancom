@@ -644,19 +644,19 @@ const ContentAdmin = () => {
                     <span className="font-semibold text-sm">Getting Started Tips</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-muted-foreground">
-                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                    <div className="p-2.5 rounded bg-primary/10 border border-primary/20 space-y-1">
                       <p className="font-medium text-foreground text-xs">🎯 New to campaigns?</p>
                       <p>Start with Campaign → choose "Practice Mode" → pick a Beginner scenario template. You'll learn how real ad platforms work without spending a cent.</p>
                     </div>
-                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                    <div className="p-2.5 rounded bg-accent/10 border border-accent/20 space-y-1">
                       <p className="font-medium text-foreground text-xs">📝 Want content fast?</p>
                       <p>Go to Create → click "Generate Article" for an instant AI-written, SEO-optimized blog post. Or use "30-Day Plan" for a full content strategy.</p>
                     </div>
-                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                    <div className="p-2.5 rounded bg-secondary/10 border border-secondary/20 space-y-1">
                       <p className="font-medium text-foreground text-xs">🎥 Recording a video?</p>
                       <p>Generate a video script in Create, then hop to Record → Teleprompter. Your script auto-loads and scrolls while you record with webcam overlay.</p>
                     </div>
-                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                    <div className="p-2.5 rounded bg-green-500/10 border border-green-500/20 space-y-1">
                       <p className="font-medium text-foreground text-xs">📊 Ready to launch ads?</p>
                       <p>Complete the Campaign Launch Pad, hit "Export Build Sheet", and use the CSV to set up your real campaign in Meta/Google/LinkedIn Ads Manager.</p>
                     </div>
