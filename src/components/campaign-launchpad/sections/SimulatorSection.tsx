@@ -14,9 +14,10 @@ import { ScenarioSelector } from "./simulator/ScenarioSelector";
 import { CampaignScorecard } from "./simulator/CampaignScorecard";
 import { AdPreview } from "./simulator/AdPreview";
 import { ExportBuildSheet } from "./simulator/ExportBuildSheet";
+import { LiveSetupGuide } from "./simulator/LiveSetupGuide";
 import { scoreCampaign } from "../scoring";
 import { ScenarioTemplate } from "../scenarios";
-import { Monitor, Gamepad2, Hammer, Search, Sparkles, Eye, Shield, Download } from "lucide-react";
+import { Monitor, Gamepad2, Hammer, Search, Sparkles, Eye, Shield, Download, Rocket } from "lucide-react";
 
 const PLATFORM_OPTIONS: { value: SimulatorPlatform; label: string; icon: string; color: string }[] = [
   { value: "meta", label: "Meta Ads", icon: "📘", color: "border-blue-500/30 hover:border-blue-500/60" },
