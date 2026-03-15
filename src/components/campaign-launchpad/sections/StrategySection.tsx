@@ -20,7 +20,7 @@ export function StrategySection({ draft, updateSection }: SectionProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs">Campaign Name *</Label>
-            <Input value={s.campaignName} onChange={e => update("campaignName", e.target.value)} placeholder="e.g., DODD Compliance Spring 2026" />
+            <Input value={s.campaignName} onChange={e => update("campaignName", e.target.value)} placeholder="e.g., Spring Coaching Launch 2026" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">Brand Name</Label>
