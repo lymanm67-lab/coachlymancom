@@ -272,6 +272,7 @@ export default function AffiliateDashboard() {
             <TabsTrigger value="payouts">Payouts</TabsTrigger>
             <TabsTrigger value="commissions">Commission Rates</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
+            <TabsTrigger value="leaderboard">🏆 Leaderboard</TabsTrigger>
           </TabsList>
 
           {/* Promo Links */}
