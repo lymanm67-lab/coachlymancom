@@ -251,6 +251,12 @@ const ChapterContent = ({ chapter }: { chapter: Chapter }) => (
       <p className="text-lg text-muted-foreground font-body italic">{chapter.subtitle}</p>
     </div>
 
+    {/* Story Opener */}
+    <div className="my-10 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 md:p-8">
+      <h3 className="font-heading text-lg font-bold text-amber-600 dark:text-amber-400 mb-4 m-0">📖 Real Story</h3>
+      <p className="text-foreground/80 font-body leading-relaxed italic">{chapter.storyOpener}</p>
+    </div>
+
     {/* Opening */}
     <p className="text-foreground/90 font-body text-lg leading-relaxed first-letter:text-5xl first-letter:font-heading first-letter:font-bold first-letter:text-primary first-letter:float-left first-letter:mr-2 first-letter:mt-1">
       {chapter.opening}
