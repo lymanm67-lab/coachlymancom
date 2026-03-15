@@ -70,7 +70,7 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Desired Outcomes — What would success look like?</Label>
-                <Textarea value={a.desiredOutcomes} onChange={e => update("desiredOutcomes", e.target.value)} placeholder="e.g., Passing reviews with confidence, predictable revenue..." rows={2} />
+                <Textarea value={a.desiredOutcomes} onChange={e => update("desiredOutcomes", e.target.value)} placeholder="e.g., Consistent leads, booked calls, predictable revenue..." rows={2} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Frustrations — What are they afraid of?</Label>
