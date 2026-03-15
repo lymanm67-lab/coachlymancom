@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { CampaignDraft, CampaignMode, CAMPAIGN_SECTIONS, createEmptyDraft } from "./types";
+import { CampaignDraft, CampaignMode, SimulatorMode, CAMPAIGN_SECTIONS, createEmptyDraft } from "./types";
 import { CampaignModeSelector } from "./CampaignModeSelector";
 import { CampaignSectionNav } from "./CampaignSectionNav";
 import { StrategySection } from "./sections/StrategySection";
@@ -9,6 +9,7 @@ import { CreativeSection } from "./sections/CreativeSection";
 import { TemplateLibrary } from "./sections/TemplateLibrary";
 import { PlacementSection } from "./sections/PlacementSection";
 import { BudgetSection } from "./sections/BudgetSection";
+import { SimulatorSection } from "./sections/SimulatorSection";
 import { FunnelSection } from "./sections/FunnelSection";
 import { TrackingSection } from "./sections/TrackingSection";
 import { PreLaunchReview } from "./sections/PreLaunchReview";
@@ -17,7 +18,8 @@ import { TrackingDashboard } from "./sections/TrackingDashboard";
 import { OptimizationSection } from "./sections/OptimizationSection";
 import { AiInsightPanel } from "./AiInsightPanel";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Save } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Gamepad2, Hammer, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const STORAGE_KEY = "campaign-launchpad-draft";
@@ -25,7 +27,11 @@ const STORAGE_KEY = "campaign-launchpad-draft";
 function loadDraft(): CampaignDraft | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    // Migrate old drafts that don't have simulator
+    if (!parsed.simulator) return null;
+    return parsed;
   } catch { return null; }
 }
 
@@ -56,17 +62,25 @@ export function CampaignLaunchpad() {
     updateDraft({ [key]: value } as Partial<CampaignDraft>);
   }, [updateDraft]);
 
-  const startCampaign = (mode: CampaignMode) => {
+  const startCampaign = (mode: CampaignMode, simMode: SimulatorMode) => {
     const newDraft = createEmptyDraft(mode);
+    newDraft.simulatorMode = simMode;
+    newDraft.simulator.mode = simMode;
     saveDraft(newDraft);
     setDraft(newDraft);
-    toast({ title: "Campaign started!", description: `${mode === "quick" ? "Quick Start" : "Advanced Strategy"} mode activated.` });
+    toast({ title: "Campaign started!", description: `${mode === "quick" ? "Quick Start" : "Advanced Strategy"} + ${simMode === "practice" ? "Practice" : simMode === "audit" ? "Audit" : "Build"} mode activated.` });
   };
 
   const switchMode = (mode: CampaignMode) => {
     if (!draft) return;
     updateDraft({ mode });
     toast({ title: `Switched to ${mode === "quick" ? "Quick Start" : "Advanced Strategy"} mode` });
+  };
+
+  const switchSimMode = (simMode: SimulatorMode) => {
+    if (!draft) return;
+    updateDraft({ simulatorMode: simMode, simulator: { ...draft.simulator, mode: simMode } });
+    toast({ title: `Simulator: ${simMode === "practice" ? "Practice" : simMode === "audit" ? "Audit" : "Build"} mode` });
   };
 
   const resetDraft = () => {
@@ -94,12 +108,23 @@ export function CampaignLaunchpad() {
     <div className="space-y-4">
       {/* Mode indicator + actions */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
             {draft.mode === "quick" ? "⚡ Quick Start" : "🧠 Advanced Strategy"}
           </span>
+          <Badge variant="outline" className="text-[10px] gap-1">
+            {draft.simulatorMode === "practice" ? <Gamepad2 className="w-3 h-3" /> : draft.simulatorMode === "audit" ? <Search className="w-3 h-3" /> : <Hammer className="w-3 h-3" />}
+            {draft.simulatorMode === "practice" ? "Practice" : draft.simulatorMode === "audit" ? "Audit" : "Build"}
+          </Badge>
           <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => switchMode(draft.mode === "quick" ? "advanced" : "quick")}>
-            Switch to {draft.mode === "quick" ? "Advanced" : "Quick Start"}
+            Switch Workflow
+          </Button>
+          <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => {
+            const modes: SimulatorMode[] = ["practice", "build", "audit"];
+            const idx = modes.indexOf(draft.simulatorMode);
+            switchSimMode(modes[(idx + 1) % modes.length]);
+          }}>
+            Switch Sim Mode
           </Button>
         </div>
         <div className="flex items-center gap-2">
@@ -130,12 +155,13 @@ export function CampaignLaunchpad() {
           {currentSection === 5 && <TemplateLibrary {...sectionProps} />}
           {currentSection === 6 && <PlacementSection {...sectionProps} />}
           {currentSection === 7 && <BudgetSection {...sectionProps} />}
-          {currentSection === 8 && <FunnelSection {...sectionProps} />}
-          {currentSection === 9 && <TrackingSection {...sectionProps} />}
-          {currentSection === 10 && <PreLaunchReview {...sectionProps} />}
-          {currentSection === 11 && <LaunchControl {...sectionProps} />}
-          {currentSection === 12 && <TrackingDashboard {...sectionProps} />}
-          {currentSection === 13 && <OptimizationSection {...sectionProps} />}
+          {currentSection === 8 && <SimulatorSection {...sectionProps} />}
+          {currentSection === 9 && <FunnelSection {...sectionProps} />}
+          {currentSection === 10 && <TrackingSection {...sectionProps} />}
+          {currentSection === 11 && <PreLaunchReview {...sectionProps} />}
+          {currentSection === 12 && <LaunchControl {...sectionProps} />}
+          {currentSection === 13 && <TrackingDashboard {...sectionProps} />}
+          {currentSection === 14 && <OptimizationSection {...sectionProps} />}
         </div>
         <div className="lg:col-span-1">
           <AiInsightPanel insight={aiInsight} loading={aiLoading} draft={draft} currentSection={currentSection} setAiInsight={setAiInsight} setAiLoading={setAiLoading} />
