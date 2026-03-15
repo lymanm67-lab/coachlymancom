@@ -15,6 +15,7 @@ import {
   DollarSign, MousePointerClick, TrendingUp, Copy, CreditCard,
   Loader2, Link2, BarChart3, ArrowUpRight, Star, Shield, Crown,
   Megaphone, Handshake, Heart, Zap, Target, Award, ChevronRight,
+  Image, FileText, Mail, MessageSquare, Download,
 } from "lucide-react";
 
 // ── Types ──
