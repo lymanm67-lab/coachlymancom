@@ -114,7 +114,6 @@ const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
 const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
 const CampaignPlaybook = lazy(() => import("./pages/CampaignPlaybook"));
 const AnimatedRoutes = () => {
-  const location = useLocation();
   return (
     <Suspense
       fallback={
@@ -123,8 +122,7 @@ const AnimatedRoutes = () => {
         </div>
       }
     >
-      <AnimatePresence mode="popLayout">
-        <Routes location={location} key={location.pathname}>
+        <Routes>
           <Route path="/" element={<PageTransition><Index /></PageTransition>} />
           <Route path="/sacred-not-sinful" element={<PageTransition><SacredNotSinful /></PageTransition>} />
           <Route path="/focus-driven-coaching" element={<PageTransition><FocusDrivenCoaching /></PageTransition>} />
