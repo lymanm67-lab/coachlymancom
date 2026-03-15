@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine, Gift } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -275,6 +275,7 @@ const AdminDashboard = () => {
                               { to: "/admin/events", icon: Calendar, label: "Events" },
                               { to: "/network/communities", icon: Users, label: "Communities" },
                               { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                              { to: "/admin/affiliates", icon: Gift, label: "Affiliates" },
                               { to: "/ai-workers", icon: Bot, label: "AI Workers" },
                             ].map((item) => (
                               <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>

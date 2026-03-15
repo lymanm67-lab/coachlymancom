@@ -43,6 +43,7 @@ const appsLinks = [
   { to: "/financial-command-center", label: "FocusOS Capital" },
   { to: "/clarity-app", label: "Clarity" },
   { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
+  { to: "/affiliate/dashboard", label: "Affiliates" },
 ];
 
 const socialLinks = [
