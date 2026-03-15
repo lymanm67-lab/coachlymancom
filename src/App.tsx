@@ -4,7 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 const MobileBottomNav = lazy(() => import("./components/MobileBottomNav"));
@@ -114,17 +113,15 @@ const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
 const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
 const CampaignPlaybook = lazy(() => import("./pages/CampaignPlaybook"));
 const AnimatedRoutes = () => {
-  const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
-      <Suspense
-        fallback={
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-          </div>
-        }
-      >
-        <Routes location={location} key={location.pathname}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+        <Routes>
           <Route path="/" element={<PageTransition><Index /></PageTransition>} />
           <Route path="/sacred-not-sinful" element={<PageTransition><SacredNotSinful /></PageTransition>} />
           <Route path="/focus-driven-coaching" element={<PageTransition><FocusDrivenCoaching /></PageTransition>} />
@@ -230,8 +227,7 @@ const AnimatedRoutes = () => {
           <Route path="/team" element={<Navigate to="/" replace />} />
           <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
-      </Suspense>
-    </AnimatePresence>
+    </Suspense>
   );
 };
 
@@ -271,7 +267,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <BrowserRouter future={{ v7_relativeSplatPath: true }}>
             <AppShell />
           </BrowserRouter>
         </TooltipProvider>
