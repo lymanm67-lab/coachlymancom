@@ -275,6 +275,7 @@ const AdminDashboard = () => {
                               { to: "/admin/events", icon: Calendar, label: "Events" },
                               { to: "/network/communities", icon: Users, label: "Communities" },
                               { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                              { to: "/admin/affiliates", icon: Gift, label: "Affiliates" },
                               { to: "/ai-workers", icon: Bot, label: "AI Workers" },
                             ].map((item) => (
                               <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
