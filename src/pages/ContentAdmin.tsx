@@ -876,7 +876,6 @@ const ContentAdmin = () => {
 
       {/* ═══════════════ DISTRIBUTE MODE ═══════════════ */}
       {(studioMode === "create" || studioMode === "distribute") && (
-      {/* ═══════════════ 3. DISTRIBUTE ═══════════════ */}
       <section className="py-6 border-b border-dark-section-foreground/10 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto space-y-4">
@@ -923,8 +922,10 @@ const ContentAdmin = () => {
           </div>
         </div>
       </section>
+      )}
 
-      {/* ═══════════════ 4. TRACK ═══════════════ */}
+      {/* ═══════════════ TRACK MODE (visible in create + track) ═══════════════ */}
+      {(studioMode === "create" || studioMode === "track") && (
       <section className="py-6 border-b border-border bg-muted/20">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
@@ -937,8 +938,10 @@ const ContentAdmin = () => {
         </div>
         {!postsLoading && <ContentDashboard posts={posts} />}
       </section>
+      )}
 
-      {/* ═══════════════ CONTENT TABS ═══════════════ */}
+      {/* ═══════════════ CONTENT TABS (create mode only) ═══════════════ */}
+      {studioMode === "create" && (
       <section className="py-8 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
