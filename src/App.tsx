@@ -91,6 +91,7 @@ const FunnelOTM = lazy(() => import("./pages/FunnelOTM"));
 const FunnelDownsell = lazy(() => import("./pages/FunnelDownsell"));
 const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
+const AdLaunchPlaybook = lazy(() => import("./pages/AdLaunchPlaybook"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
@@ -199,6 +200,7 @@ const AnimatedRoutes = () => {
           <Route path="/funnel/:slug/vip" element={<PageTransition><FunnelDownsell /></PageTransition>} />
           <Route path="/funnel/:slug/thank-you" element={<PageTransition><FunnelThankYou /></PageTransition>} />
           <Route path="/admin/funnels" element={<PageTransition><AdminFunnels /></PageTransition>} />
+          <Route path="/ad-launch-playbook" element={<PageTransition><AdLaunchPlaybook /></PageTransition>} />
           <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
           <Route path="/teleprompter" element={<Teleprompter />} />
           <Route path="/compliance-scorecard" element={<PageTransition><ComplianceScorecard /></PageTransition>} />
