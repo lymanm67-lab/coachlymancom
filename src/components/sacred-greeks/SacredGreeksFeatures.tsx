@@ -17,7 +17,7 @@ const features = [
   {
     icon: Shield,
     title: "P.R.O.O.F. Framework",
-    description: "A biblical framework to evaluate Greek practices — Pledge, Ritual, Oaths, Obscurity, Founders.",
+    description: "A biblical framework addressing the 5 common objections to Greek life — Pledging, Rituals, Oaths, Obscurity, Founders.",
     color: "from-accent/20 to-accent/5",
     border: "border-accent/30",
     iconBg: "bg-accent/15",
