@@ -22,9 +22,30 @@ import FunnelEducationalSection from "@/components/funnel/FunnelEducationalSecti
 import FunnelAssessmentCTA from "@/components/funnel/FunnelAssessmentCTA";
 import FunnelRiskReversal from "@/components/funnel/FunnelRiskReversal";
 import FunnelStrategyCallCTA from "@/components/funnel/FunnelStrategyCallCTA";
+import FunnelSocialProofBar from "@/components/funnel/FunnelSocialProofBar";
+import FunnelFAQ from "@/components/funnel/FunnelFAQ";
 import AsSeenIn from "@/components/AsSeenIn";
 
 const SITE_URL = "https://coachlyman.com";
+
+/* ── Pillar-specific hero trust badges ── */
+const PILLAR_BADGES: Record<string, { icon: any; text: string }[]> = {
+  compliance: [
+    { icon: ShieldCheck, text: "DODD-Compliant Systems" },
+    { icon: Star, text: "Zero-Citation Track Record" },
+    { icon: Zap, text: "Instant Access" },
+  ],
+  coaching: [
+    { icon: ShieldCheck, text: "Secure Checkout" },
+    { icon: Star, text: "600+ Entrepreneurs Served" },
+    { icon: Zap, text: "Instant Access" },
+  ],
+  faith: [
+    { icon: ShieldCheck, text: "Scripture-Grounded" },
+    { icon: Star, text: "4.9/5 Reader Rating" },
+    { icon: Zap, text: "Instant Access" },
+  ],
+};
 
 const FunnelLanding = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -54,6 +75,8 @@ const FunnelLanding = () => {
   }
 
   const canonicalUrl = `${SITE_URL}/funnel/${funnel.slug}`;
+  const normalizedPillar = funnel.pillar?.toLowerCase() === "sacred greeks" ? "faith" : (funnel.pillar?.toLowerCase() ?? "coaching");
+  const trustBadges = PILLAR_BADGES[normalizedPillar] || PILLAR_BADGES.coaching;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,11 +87,9 @@ const FunnelLanding = () => {
     setSubmitting(true);
 
     try {
-      // Capture UTM and segment data
       const urlParams = new URLSearchParams(window.location.search);
       const audienceSegment = sessionStorage.getItem("audience_segment") || null;
 
-      // Save lead with segmentation
       await supabase.from("funnel_leads" as any).insert({
         funnel_id: funnel.id,
         email,
@@ -82,7 +103,6 @@ const FunnelLanding = () => {
         tags: [funnel.pillar, audienceSegment].filter(Boolean),
       });
 
-      // Also add to broadcast contacts with enriched tags
       await supabase.from("broadcast_contacts" as any).upsert(
         {
           email,
@@ -93,10 +113,8 @@ const FunnelLanding = () => {
         { onConflict: "email" }
       );
 
-      // Create checkout
-      const priceId = funnel.main_price_id;
-
       const origin = window.location.origin;
+      const priceId = funnel.main_price_id;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           priceId: includeBump && funnel.bump_price_id ? undefined : priceId,
@@ -141,6 +159,12 @@ const FunnelLanding = () => {
       availability: "https://schema.org/InStock",
       url: canonicalUrl,
     },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.9",
+      ratingCount: "127",
+      bestRating: "5",
+    },
   };
 
   return (
@@ -184,7 +208,7 @@ const FunnelLanding = () => {
           >
             {/* Left: Copy */}
             <div>
-              {/* VSL Video — above title */}
+              {/* VSL Video */}
               {funnel.vsl_video_url && (
                 <motion.div variants={fadeUp} className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
                   {funnel.vsl_video_url.includes("youtube.com") || funnel.vsl_video_url.includes("youtu.be") ? (
@@ -216,7 +240,7 @@ const FunnelLanding = () => {
 
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
               <motion.p variants={fadeUp} className="text-accent font-semibold font-body text-sm uppercase tracking-wider mb-3">
-                {funnel.pillar} • Dr. Lyman Montgomery
+                {normalizedPillar === "compliance" ? "For DODD Agency Owners" : normalizedPillar === "faith" ? "For Pastors & Church Leaders" : "For Entrepreneurs & Coaches"} • Dr. Lyman Montgomery
               </motion.p>
               <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
                 {funnel.headline}
@@ -228,20 +252,15 @@ const FunnelLanding = () => {
                 {funnel.description}
               </motion.p>
 
-              {/* Trust badges */}
+              {/* Pillar-specific trust badges */}
               <motion.div variants={fadeUp} className="flex gap-4 mb-6">
-                {[
-                  { icon: ShieldCheck, text: "Secure Checkout" },
-                  { icon: Star, text: "4.9/5 Rating" },
-                  { icon: Zap, text: "Instant Access" },
-                ].map(({ icon: Icon, text }) => (
+                {trustBadges.map(({ icon: Icon, text }) => (
                   <div key={text} className="flex items-center gap-1.5 text-white/70 text-xs font-body">
                     <Icon className="w-4 h-4 text-accent" />
                     {text}
                   </div>
                 ))}
               </motion.div>
-
             </div>
 
             {/* Right: Form + Product */}
@@ -312,7 +331,7 @@ const FunnelLanding = () => {
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       ) : (
                         <>
-                          Yes, I Want This!
+                          {normalizedPillar === "compliance" ? "Get Audit-Ready Now" : normalizedPillar === "faith" ? "Get the Book Now" : "Yes, I Want This!"}
                           <ArrowRight className="w-5 h-5 ml-2" />
                         </>
                       )}
@@ -331,7 +350,7 @@ const FunnelLanding = () => {
 
       {/* Sticky Mobile CTA */}
       <FunnelMobileCTA
-        label="Get It Now"
+        label={normalizedPillar === "compliance" ? "Get Audit-Ready" : "Get It Now"}
         price={formatCents(funnel.main_price_cents)}
         onClick={() => {
           const el = document.getElementById("funnel-form");
@@ -339,20 +358,26 @@ const FunnelLanding = () => {
         }}
       />
 
-      {/* Social Proof */}
+      {/* NEW: Social Proof Metrics Bar */}
+      <FunnelSocialProofBar pillar={funnel.pillar} />
+
+      {/* Social Proof — As Seen In */}
       <AsSeenIn />
 
       {/* Educational Context — Why This Matters */}
       <FunnelEducationalSection pillar={funnel.pillar} />
 
       {/* Authority & Trust Building */}
-      <FunnelAuthoritySection variant="full" showTestimonials />
+      <FunnelAuthoritySection variant="full" showTestimonials pillar={funnel.pillar} />
 
       {/* Value Stack — What You're Getting */}
       <FunnelValueStack funnel={funnel} />
 
       {/* Risk Reversal — Remove Hesitation */}
-      <FunnelRiskReversal />
+      <FunnelRiskReversal pillar={funnel.pillar} />
+
+      {/* NEW: FAQ Section */}
+      <FunnelFAQ pillar={funnel.pillar} />
 
       {/* Assessment CTA — Alternative Entry */}
       <FunnelAssessmentCTA pillar={funnel.pillar} />
@@ -361,6 +386,7 @@ const FunnelLanding = () => {
       <FunnelStrategyCallCTA
         calendlyUrl={funnel.calendly_url}
         ctaText={funnel.calendly_cta_text}
+        pillar={funnel.pillar}
       />
     </>
   );
