@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, Check, Calendar, Star, Shield, Target, Zap, BookOpen, Users, Award, Sparkles, ShieldCheck, Heart } from "lucide-react";
+import { ArrowRight, Check, Calendar, Star, Shield, Target, Zap, BookOpen, Users, Award, Sparkles, ShieldCheck, Heart, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +25,53 @@ interface Product {
   pillar: "coaching" | "compliance" | "faith" | "all";
   badge?: string;
   popular?: boolean;
+  free?: boolean;
 }
+
+const FREE_RESOURCES: Product[] = [
+  {
+    name: "🎁 Free Clarity Checklist",
+    price: "FREE",
+    description: "A quick-start checklist to clarify your goals, identify blind spots, and build momentum — delivered instantly to your inbox.",
+    features: ["Instant PDF download", "Goal clarity framework", "Action step template", "Print-friendly format"],
+    cta: "Download Free",
+    link: "/free-guide",
+    pillar: "all",
+    free: true,
+    badge: "Lead Magnet",
+  },
+  {
+    name: "Pathway Quiz",
+    price: "FREE",
+    description: "Discover which growth pathway fits you best — Coaching, Compliance, or Faith-based Leadership — in under 2 minutes.",
+    features: ["Personalized recommendation", "Curated resource list", "Custom learning path", "Takes 2 minutes"],
+    cta: "Take the Quiz",
+    link: "/start-here",
+    pillar: "all",
+    free: true,
+  },
+  {
+    name: "Compliance Scorecard",
+    price: "FREE",
+    description: "Assess your DODD agency's compliance readiness with this interactive scorecard. Get your risk level instantly.",
+    features: ["Interactive assessment", "Instant risk score", "Category breakdown", "Actionable recommendations"],
+    cta: "Check Your Score",
+    link: "/compliance-scorecard",
+    pillar: "compliance",
+    free: true,
+  },
+  {
+    name: "Free Strategy Call",
+    price: "FREE",
+    description: "A no-pressure conversation with Dr. Montgomery to map out your next steps — whether you buy anything or not.",
+    features: ["30-minute session", "Personalized roadmap", "No obligation", "Expert guidance"],
+    cta: "Book Your Call",
+    link: "/strategy-call",
+    pillar: "all",
+    free: true,
+    badge: "Most Popular",
+  },
+];
 
 const DIGITAL_PRODUCTS: Product[] = [
   {
@@ -211,7 +257,14 @@ function ProductCard({ product }: { product: Product }) {
               </a>
             ) : (
               <Link to={product.link}>
-                <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-1.5" size="lg">
+                <Button
+                  variant={product.free ? "outline" : "default"}
+                  className={product.free
+                    ? "w-full font-semibold gap-1.5 border-accent text-accent hover:bg-accent hover:text-accent-foreground"
+                    : "w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-1.5"}
+                  size="lg"
+                >
+                  {product.free && <Gift className="w-4 h-4" />}
                   {product.cta}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -226,6 +279,10 @@ function ProductCard({ product }: { product: Product }) {
 
 const Products = () => {
   const [activeTab, setActiveTab] = useState("all");
+
+  const filteredFree = activeTab === "all"
+    ? FREE_RESOURCES
+    : FREE_RESOURCES.filter(p => p.pillar === activeTab || p.pillar === "all");
 
   const filteredDigital = activeTab === "all"
     ? DIGITAL_PRODUCTS
@@ -307,6 +364,31 @@ const Products = () => {
                 <TabsTrigger value="faith" className="text-xs">Faith</TabsTrigger>
               </TabsList>
             </div>
+
+            {/* Free Resources */}
+            {filteredFree.length > 0 && (
+              <div className="mb-16">
+                <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+                  <motion.div variants={fadeUp} className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center">
+                      <Gift className="w-5 h-5 text-accent" />
+                    </div>
+                    <div>
+                      <h2 className="font-heading text-2xl font-bold">Free Resources</h2>
+                      <p className="text-sm text-muted-foreground font-body">Try before you buy — no credit card required</p>
+                    </div>
+                  </motion.div>
+                  <motion.p variants={fadeUp} className="text-xs text-muted-foreground font-body mb-6 ml-[52px]">
+                    Start here to experience the quality of our frameworks and tools at zero risk.
+                  </motion.p>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {filteredFree.map((p) => (
+                      <ProductCard key={p.name} product={p} />
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+            )}
 
             {/* Digital Products */}
             <div className="mb-16">
