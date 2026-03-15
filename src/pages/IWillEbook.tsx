@@ -21,6 +21,8 @@ interface Chapter {
   subtitle: string;
   cantQuote: string;
   willQuote: string;
+  storyOpener: string;
+  storyTransformation: string;
   opening: string;
   cantBody: string[];
   shift: string;
@@ -39,6 +41,8 @@ const chapters: Chapter[] = [
     subtitle: "From Waiting to Choosing",
     cantQuote: "I will wait and see.",
     willQuote: "I choose my direction.",
+    storyOpener: "Marcus had been sitting on his business idea for three years. He had the plan. He had the skills. He even had seed money from his father-in-law. But every Monday morning, he'd look at his notebook, close it, and drive to a job that made him miserable. 'I'm just waiting for the right time,' he told his wife. She stopped asking about it after year two. His brother-in-law launched a similar concept nine months later — and by year three, that business was doing $400K in revenue. Marcus still had the notebook.",
+    storyTransformation: "Everything shifted when Marcus attended a workshop led by Dr. Montgomery. During a breakout session, Dr. Montgomery looked at him and said, 'Marcus, you're not waiting for the right time — you're hiding from the wrong fear.' That night, Marcus opened the notebook. By Friday, he'd filed his LLC. Within 90 days, he had his first three clients. 'I didn't need the perfect plan,' Marcus said later. 'I needed to stop treating my fear like wisdom.'",
     opening: "Every stuck season starts with the same silent agreement: I'll wait and see. It feels safe. Reasonable even. But inaction is never neutral — it's a vote for the status quo. When you refuse to move, you're not pressing pause; you're giving permission for your circumstances to decide your future.",
     cantBody: [
       "Inaction disguises itself as wisdom. It sounds like patience, but it's actually fear wearing a lab coat. You tell yourself you're gathering information, being strategic, waiting for the right moment. But the right moment is a myth. There is no traffic-free highway to your destiny.",
@@ -67,6 +71,8 @@ const chapters: Chapter[] = [
     subtitle: "From Scarcity to Self-Worth",
     cantQuote: "It costs too much.",
     willQuote: "I deserve to grow and heal.",
+    storyOpener: "Denise was a gifted counselor who'd been told by three different mentors that she needed to get her coaching certification. Each time, she pulled up the program page, saw the tuition, and closed the tab. 'I just can't justify spending that on myself,' she'd say — while spending $300 a month on subscriptions she barely used. When her best friend got certified and tripled her income in 18 months, Denise didn't celebrate. She cried in her car. Not because she was jealous — but because she knew she'd told herself she wasn't worth the investment.",
+    storyTransformation: "Denise finally enrolled after a conversation with Dr. Montgomery at a conference. He asked her one question: 'Denise, if your daughter came to you and said she wasn't worth investing in, what would you tell her?' She couldn't answer without tears. She enrolled the next week. Within a year, she'd built a private practice earning more than her full-time salary — and she'd stopped apologizing for investing in herself.",
     opening: "The second lie of the I CAN'T cycle is about cost. Not just financial cost — emotional cost, social cost, the cost of being seen trying and possibly failing. 'It costs too much' is rarely about money. It's about worth. People who believe they're not worth the investment will always find the price too high.",
     cantBody: [
       "Cost-based thinking is scarcity thinking. It counts what you'll lose instead of what you'll gain. It calculates the risk of action while ignoring the compounding cost of inaction. The coaching program is too expensive — but what's the cost of another year stuck? The certification takes too long — but how long have you already been waiting?",
@@ -95,6 +101,8 @@ const chapters: Chapter[] = [
     subtitle: "From Permission to Alignment",
     cantQuote: "I need permission first.",
     willQuote: "My actions match my beliefs.",
+    storyOpener: "Pastor James had been leading his congregation for 14 years. When a group of college students asked him to address the tension between their faith and Greek-letter membership, he froze. Not because he didn't have an opinion — he had a strong one. But he wouldn't share it without the district superintendent's written blessing. He drafted the email three times. Never sent it. Months passed. The students stopped coming to church. They didn't leave because Pastor James said the wrong thing. They left because he said nothing at all.",
+    storyTransformation: "When Pastor James finally attended a Sacred Greeks™ training led by Dr. Montgomery, something broke open. 'You already have the authority,' Dr. Montgomery told the room. 'Your integrity gives you permission.' Pastor James went home that weekend and delivered a sermon on identity, covenant, and belonging that became the most shared message in his church's history. Three of those college students came back. One of them is now a youth leader.",
     opening: "The third link in the I CAN'T chain is the need for external authority — the compulsive search for someone else's approval before you'll trust your own conviction. 'I need permission first' sounds humble. But it's actually a refusal to own your power.",
     cantBody: [
       "The authority trap is seductive because it looks like wisdom. You consult leaders, mentors, boards, committees. You run polls. You ask for opinions. And none of this is inherently wrong — until it becomes a substitute for your own decision-making. When you won't move without someone else's sign-off, you've outsourced your calling.",
@@ -123,6 +131,8 @@ const chapters: Chapter[] = [
     subtitle: "From Denial to Discovery",
     cantQuote: "I don't really need it.",
     willQuote: "I stay open to feedback.",
+    storyOpener: "Tamika ran a DODD agency with 45 employees. On paper, everything was fine. But her incident reports had tripled in six months, staff turnover was at 38%, and her last two reviews had required corrective action plans. When a colleague suggested she hire a compliance consultant, Tamika bristled. 'I've been doing this for 12 years. I don't need someone to tell me how to run my agency.' She said it with conviction. But the numbers told a different story.",
+    storyTransformation: "It took a near-decertification scare to crack Tamika's armor. She finally reached out to Dr. Montgomery's Focused Driven Compliance™ program — not because she suddenly believed she needed help, but because she was out of options. 'The first session humbled me,' she admitted later. 'He didn't tell me anything I didn't already know deep down. He just created a space where I could finally hear it.' Within six months, her incident rate dropped by 60%, turnover fell to 15%, and she passed her next review with zero findings. 'I didn't need to know more,' Tamika said. 'I needed to stop pretending I knew enough.'",
     opening: "Of all five links in the I CAN'T chain, this one might be the most dangerous — because it feels the most logical. 'I don't really need it' is the ultimate self-deception. It turns willful ignorance into a strategy and calls stubbornness self-sufficiency.",
     cantBody: [
       "The denial of need is a survival mechanism. You've built your identity around competence, independence, and self-reliance. Admitting you need help feels like admitting you're not enough. So you rationalize. You tell yourself you've read enough books. You've been doing this long enough. You don't need coaching, accountability, or feedback.",
@@ -151,6 +161,8 @@ const chapters: Chapter[] = [
     subtitle: "From Self-Doubt to Strategic Strength",
     cantQuote: "I can't change.",
     willQuote: "I use my strengths wisely.",
+    storyOpener: "Darnell grew up hearing one phrase more than any other: 'People like us don't do things like that.' When he told his family he wanted to start a coaching practice, his uncle laughed. His mother said, 'Just keep your good job, baby.' His best friend said, 'That's a white people thing.' By the time Darnell was 35, he'd internalized the message so deeply that he couldn't even write 'Life Coach' on a business card without feeling like a fraud. He had the training. He had the testimonials from people he'd helped for free. But he couldn't charge for it — because deep down, he believed he couldn't really change what he was.",
+    storyTransformation: "Darnell's turning point came during a group coaching session with Dr. Montgomery. They were working through the F.I.S.T. Approach, and when Dr. Montgomery asked the group to trace their 'I can't change' belief back to its source, Darnell broke down. 'It was never my belief,' he said. 'It was my uncle's fear, dressed up as love.' That week, Darnell printed business cards. Within a year, he had a full roster of clients, a podcast, and a waitlist. He didn't become someone new. He leveraged who he'd always been — a natural coach who finally stopped apologizing for the gift.",
     opening: "The final lie of the I CAN'T cycle is the deepest wound: 'I can't change.' This isn't about logistics or resources. It's about identity. When you believe you can't change, you've made your limitations your permanent address. You've decided that who you are now is who you'll always be.",
     cantBody: [
       "This belief is the bedrock of every other excuse in the I CAN'T cycle. Inaction persists because you believe change is impossible. Cost feels too high because transformation seems out of reach. You seek authority because you don't trust yourself. You deny need because growth feels pointless if change can't happen.",
@@ -179,6 +191,8 @@ const chapters: Chapter[] = [
     subtitle: "Stop Tripping Before You Fall",
     cantQuote: "I keep hitting the same wall.",
     willQuote: "I see the pattern — and I'm breaking it.",
+    storyOpener: "Keisha had started and stalled three businesses in five years. Each one followed the same pattern: a burst of inspiration, a flurry of activity, then a slow fade into nothing. She blamed the economy, her business partner, the algorithm. But when she sat down with Dr. Montgomery for a strategy session and he walked her through the five I CAN'T trip wires, she went quiet. 'That's all of them,' she whispered. 'I've tripped on every single one.' Inaction killed her first business — she waited eight months to launch her website. Cost killed the second — she refused to invest in ads because 'it's too risky.' And trust killed the third — she didn't believe someone with her background could build something sustainable.",
+    storyTransformation: "Dr. Montgomery gave Keisha one assignment: run the Trip Wire Audit every Sunday night for 90 days. Just five questions. Which wire caught you this week? She texted him after week three: 'I can see it now. I can actually see the wire before I hit it.' By month six, Keisha had launched her fourth business — but this time, she launched it differently. She launched with intention, invested in herself, made decisions without waiting for permission, stayed coachable, and leveraged her story of three failures as her unique selling point. That business crossed six figures in its first year.",
     opening: "You've read the five letters. You understand the cycle. Now it's time to face the uncomfortable truth that ties them all together: most business owners don't fail because of the market, the economy, or bad luck. They fail because they keep tripping over the same five wires — and they never look down to see what's catching their feet.",
     cantBody: [
       "Here's how it plays out in real business: You delay launching the new offer because you're waiting for the 'perfect' time (Inaction). You refuse to hire a coach or consultant because it's 'too expensive' while hemorrhaging revenue from mistakes you keep repeating (Cost). You won't make a bold move without your business partner, spouse, or mentor signing off first (Authority). You insist your systems are 'fine' while your team is burning out and clients are quietly leaving (Need). And underneath it all, you secretly believe that businesses like yours just don't scale — that you're not the type of owner who builds something big (Trust).",
@@ -237,6 +251,12 @@ const ChapterContent = ({ chapter }: { chapter: Chapter }) => (
       <p className="text-lg text-muted-foreground font-body italic">{chapter.subtitle}</p>
     </div>
 
+    {/* Story Opener */}
+    <div className="my-10 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 md:p-8">
+      <h3 className="font-heading text-lg font-bold text-amber-600 dark:text-amber-400 mb-4 m-0">📖 Real Story</h3>
+      <p className="text-foreground/80 font-body leading-relaxed italic">{chapter.storyOpener}</p>
+    </div>
+
     {/* Opening */}
     <p className="text-foreground/90 font-body text-lg leading-relaxed first-letter:text-5xl first-letter:font-heading first-letter:font-bold first-letter:text-primary first-letter:float-left first-letter:mr-2 first-letter:mt-1">
       {chapter.opening}
@@ -256,6 +276,12 @@ const ChapterContent = ({ chapter }: { chapter: Chapter }) => (
       {chapter.cantBody.map((para, i) => (
         <p key={i} className="text-foreground/80 font-body leading-relaxed">{para}</p>
       ))}
+    </div>
+
+    {/* Story Transformation */}
+    <div className="my-10 rounded-2xl border border-accent/20 bg-accent/5 p-6 md:p-8">
+      <h3 className="font-heading text-lg font-bold text-accent mb-4 m-0">✨ The Transformation</h3>
+      <p className="text-foreground/80 font-body leading-relaxed italic">{chapter.storyTransformation}</p>
     </div>
 
     {/* The Shift */}
