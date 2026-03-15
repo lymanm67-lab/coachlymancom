@@ -37,11 +37,13 @@ export function AiInsightPanel({ insight, loading, draft, currentSection, setAiI
 
     const draftSummary = JSON.stringify({
       mode: draft.mode,
+      simulatorMode: draft.simulatorMode,
       strategy: draft.strategy,
       audience: draft.audience,
       messaging: draft.messaging,
       creative: draft.creative,
       budget: draft.budget,
+      simulator: draft.simulator,
       funnel: draft.funnel,
       tracking: draft.tracking,
     }, null, 2);
