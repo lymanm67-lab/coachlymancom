@@ -24,7 +24,7 @@ export interface TrackContentParams {
 
 export async function trackContent(params: TrackContentParams) {
   try {
-    await supabase.from("content_engagements" as any).insert({
+    await supabase.from("content_engagements").insert({
       visitor_id: getVisitorId(),
       email: params.email || null,
       content_type: params.contentType,
@@ -33,7 +33,7 @@ export async function trackContent(params: TrackContentParams) {
       content_category: params.contentCategory || null,
       engagement_type: params.engagementType || "view",
       duration_seconds: params.durationSeconds || 0,
-      metadata_json: params.metadata || {},
+      metadata_json: (params.metadata || {}) as any,
     });
   } catch (e) {
     // Silent fail - tracking should never break UX
