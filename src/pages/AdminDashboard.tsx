@@ -207,12 +207,11 @@ const AdminDashboard = () => {
             {/* Admin Tools — Sequential Workflow Tabs */}
             {(() => {
               const TABS = [
-                { value: "start", label: "START HERE", emoji: "🏁", step: 1 },
-                { value: "content", label: "Create", emoji: "📝", step: 2 },
-                { value: "funnels", label: "Build Funnels", emoji: "🔧", step: 3 },
-                { value: "launch", label: "Launch", emoji: "🚀", step: 4 },
-                { value: "monitor", label: "Monitor", emoji: "📊", step: 5 },
-                { value: "optimize", label: "Optimize", emoji: "⚡", step: 6 },
+                { value: "overview", label: "Overview", emoji: "📊", step: 1 },
+                { value: "funnels", label: "Funnels & Offers", emoji: "🔧", step: 2 },
+                { value: "launch", label: "Launch", emoji: "🚀", step: 3 },
+                { value: "monitor", label: "Monitor", emoji: "📈", step: 4 },
+                { value: "optimize", label: "Optimize", emoji: "⚡", step: 5 },
               ];
 
               const currentIndex = TABS.findIndex(t => t.value === activeTab);
