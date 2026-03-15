@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Gift, ArrowRight, Lock, Unlock, Mail, Sparkles, Check, Heart, Shield, BookOpen, Target } from "lucide-react";
+import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import Footer from "@/components/Footer";
 const SITE_URL = "https://coachlyman.com";
 
 interface GiftItem {
+  id: string;
   name: string;
   description: string;
   icon: React.ElementType;
@@ -28,6 +29,7 @@ interface GiftItem {
 
 const GIFTS: GiftItem[] = [
   {
+    id: "clarity-checklist",
     name: "Clarity Checklist",
     description: "A quick-start checklist to clarify your goals, identify blind spots, and build momentum — delivered instantly.",
     icon: Target,
@@ -38,6 +40,7 @@ const GIFTS: GiftItem[] = [
     highlight: true,
   },
   {
+    id: "pathway-quiz",
     name: "Pathway Quiz",
     description: "Discover which growth pathway fits you best — Coaching, Compliance, or Faith-based Leadership — in under 2 minutes.",
     icon: Sparkles,
@@ -46,6 +49,7 @@ const GIFTS: GiftItem[] = [
     pillar: "all",
   },
   {
+    id: "compliance-scorecard",
     name: "Compliance Scorecard",
     description: "Assess your DODD agency's compliance readiness with this interactive scorecard. Get your risk level instantly.",
     icon: Shield,
@@ -55,6 +59,7 @@ const GIFTS: GiftItem[] = [
     badge: "DODD Owners",
   },
   {
+    id: "strategy-call",
     name: "Free Strategy Call",
     description: "A no-pressure conversation with Dr. Montgomery to map out your next steps — whether you buy anything or not.",
     icon: Heart,
@@ -80,12 +85,30 @@ const PILLAR_LABELS = {
   all: "All Pillars",
 };
 
+// Helper to fire tracking events
+const fireTrackingEvent = (eventName: string, params: Record<string, string | number> = {}) => {
+  // Meta Pixel
+  if (typeof window !== "undefined" && (window as any).fbq) {
+    (window as any).fbq("trackCustom", eventName, params);
+  }
+  // GA4 / GTM
+  if (typeof window !== "undefined" && (window as any).gtag) {
+    (window as any).gtag("event", eventName, params);
+  }
+  // GTM dataLayer
+  if (typeof window !== "undefined" && (window as any).dataLayer) {
+    (window as any).dataLayer.push({ event: eventName, ...params });
+  }
+};
+
 const Gifts = () => {
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [claimedGifts, setClaimedGifts] = useState<Set<string>>(new Set());
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,9 +116,12 @@ const Gifts = () => {
 
     setLoading(true);
     try {
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanName = firstName.trim();
+
       // Save to email_subscribers for lead capture
       const { error } = await supabase.from("email_subscribers").insert({
-        email: email.trim().toLowerCase(),
+        email: cleanEmail,
         source: "gift-vault",
       });
 
@@ -103,22 +129,53 @@ const Gifts = () => {
         throw error;
       }
 
-      // Also add to broadcast contacts
+      // Add to broadcast contacts with gift-vault tag
       await supabase.from("broadcast_contacts").upsert(
         {
-          email: email.trim().toLowerCase(),
-          name: firstName.trim(),
+          email: cleanEmail,
+          name: cleanName,
           source: "gift-vault",
-          tags: ["gift-vault", "lead"],
+          tags: ["gift-vault", "lead", "nurture-eligible"],
           status: "active",
         },
         { onConflict: "email" }
       );
 
+      // Store in localStorage for persistence & Products page exit-intent
+      localStorage.setItem("cl_gift_vault_unlocked", "true");
+      localStorage.setItem("cl_gift_vault_email", cleanEmail);
+      localStorage.setItem("cl_gift_vault_name", cleanName);
+
+      // 🔥 Fire Meta Pixel + GA4 conversion events
+      fireTrackingEvent("GiftVaultUnlocked", {
+        content_name: "Welcome Gift Box",
+        content_category: "lead_capture",
+        value: 0,
+        currency: "USD",
+        email_hash: cleanEmail, // Meta will hash this via Advanced Matching
+      });
+
+      // Meta standard Lead event for retargeting audiences
+      if ((window as any).fbq) {
+        (window as any).fbq("track", "Lead", {
+          content_name: "Gift Vault",
+          content_category: "gift-vault",
+        });
+      }
+
+      // GA4 generate_lead event
+      if ((window as any).gtag) {
+        (window as any).gtag("event", "generate_lead", {
+          event_category: "gift-vault",
+          event_label: "vault_unlock",
+          value: 0,
+        });
+      }
+
       setUnlocked(true);
       toast({
         title: "🎁 Your gifts are unlocked!",
-        description: `Welcome, ${firstName}! Explore your welcome gifts below.`,
+        description: `Welcome, ${cleanName}! Explore your welcome gifts below.`,
       });
     } catch (err) {
       toast({
@@ -129,6 +186,37 @@ const Gifts = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleClaimGift = async (gift: GiftItem) => {
+    const storedEmail = localStorage.getItem("cl_gift_vault_email") || email.trim().toLowerCase();
+
+    // Track gift claim in database
+    await supabase.from("gift_claims").insert({
+      email: storedEmail,
+      gift_name: gift.name,
+      gift_link: gift.link,
+      pillar: gift.pillar,
+      source: "gift-vault",
+    });
+
+    // Fire tracking events for this specific gift claim
+    fireTrackingEvent("GiftClaimed", {
+      content_name: gift.name,
+      content_category: gift.pillar,
+      gift_id: gift.id,
+    });
+
+    // Mark as claimed locally
+    setClaimedGifts((prev) => new Set(prev).add(gift.id));
+
+    toast({
+      title: `🎁 ${gift.name} claimed!`,
+      description: "Redirecting you now...",
+    });
+
+    // Navigate after a brief delay
+    setTimeout(() => navigate(gift.link), 600);
   };
 
   const jsonLd = {
@@ -181,7 +269,6 @@ const Gifts = () => {
         <div className="container mx-auto max-w-5xl">
           <AnimatePresence mode="wait">
             {!unlocked ? (
-              /* ── Email Gate ── */
               <motion.div
                 key="gate"
                 initial={{ opacity: 0, y: 20 }}
@@ -242,7 +329,6 @@ const Gifts = () => {
                       </p>
                     </form>
 
-                    {/* Preview tease */}
                     <div className="mt-6 pt-6 border-t border-border">
                       <p className="text-xs text-muted-foreground font-body font-semibold mb-3 text-center">What's inside:</p>
                       <div className="space-y-2">
@@ -260,7 +346,6 @@ const Gifts = () => {
                   </CardContent>
                 </Card>
 
-                {/* Social proof */}
                 <div className="text-center mt-6">
                   <p className="text-xs text-muted-foreground font-body">
                     Joined by <span className="font-semibold text-foreground">600+</span> leaders who started here
@@ -268,7 +353,6 @@ const Gifts = () => {
                 </div>
               </motion.div>
             ) : (
-              /* ── Unlocked Gift Cards ── */
               <motion.div
                 key="unlocked"
                 variants={staggerContainer(0.1)}
@@ -291,9 +375,10 @@ const Gifts = () => {
                 <div className="grid sm:grid-cols-2 gap-6">
                   {GIFTS.map((gift) => {
                     const Icon = gift.icon;
+                    const isClaimed = claimedGifts.has(gift.id);
                     return (
                       <motion.div key={gift.name} variants={fadeUp}>
-                        <Card className={`h-full flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${gift.highlight ? "border-accent/40 ring-1 ring-accent/20" : "border-border/50"}`}>
+                        <Card className={`h-full flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${gift.highlight ? "border-accent/40 ring-1 ring-accent/20" : "border-border/50"} ${isClaimed ? "opacity-75" : ""}`}>
                           {gift.highlight && (
                             <div className="bg-gradient-to-r from-accent to-secondary text-accent-foreground text-center text-xs font-semibold py-1.5 font-body">
                               🎁 Handpicked for You
@@ -332,13 +417,26 @@ const Gifts = () => {
                             </div>
 
                             <div className="mt-auto">
-                              <Link to={gift.link}>
-                                <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-accent-foreground font-semibold gap-2" size="lg">
-                                  <Gift className="w-4 h-4" />
-                                  Claim This Gift
-                                  <ArrowRight className="w-4 h-4" />
-                                </Button>
-                              </Link>
+                              <Button
+                                variant="outline"
+                                className={`w-full font-semibold gap-2 ${isClaimed ? "border-emerald-500 text-emerald-600" : "border-accent text-accent hover:bg-accent hover:text-accent-foreground"}`}
+                                size="lg"
+                                onClick={() => handleClaimGift(gift)}
+                                disabled={isClaimed}
+                              >
+                                {isClaimed ? (
+                                  <>
+                                    <Check className="w-4 h-4" />
+                                    Claimed!
+                                  </>
+                                ) : (
+                                  <>
+                                    <Gift className="w-4 h-4" />
+                                    Claim This Gift
+                                    <ArrowRight className="w-4 h-4" />
+                                  </>
+                                )}
+                              </Button>
                             </div>
                           </CardContent>
                         </Card>
