@@ -25,8 +25,12 @@ export const ExitIntentReviewPopup = ({
   ctaUrl = "https://calendly.com/coachlyman",
   delay = 0,
 }: ExitIntentReviewPopupProps) => {
+  const location = useLocation();
   const [show, setShow] = useState(false);
   const [currentReview, setCurrentReview] = useState(0);
+
+  // Don't show on homepage (has its own exit intent) or admin routes
+  const isExcluded = location.pathname === "/" || location.pathname.startsWith("/admin");
 
   const handleDismiss = useCallback(() => {
     setShow(false);
