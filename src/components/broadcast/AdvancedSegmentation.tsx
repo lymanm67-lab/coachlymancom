@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import TagDot from "@/components/broadcast/TagDot";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -233,9 +234,9 @@ export default function AdvancedSegmentation() {
                     <td className="py-2 px-2 font-medium">{c.email}</td>
                     <td className="py-2 px-2 text-muted-foreground">{c.name || "—"}</td>
                     <td className="py-2 px-2">
-                      <div className="flex gap-1 flex-wrap">
-                        {(c.tags || []).slice(0, 3).map(t => <Badge key={t} variant="outline" className="text-[10px] h-5 px-1.5">{t}</Badge>)}
-                        {(c.tags || []).length > 3 && <Badge variant="outline" className="text-[10px] h-5 px-1.5">+{c.tags.length - 3}</Badge>}
+                      <div className="flex flex-wrap gap-x-2.5 gap-y-1">
+                        {(c.tags || []).slice(0, 3).map(t => <TagDot key={t} tag={t} />)}
+                        {(c.tags || []).length > 3 && <span className="text-[11px] text-muted-foreground">+{c.tags.length - 3}</span>}
                       </div>
                     </td>
                     <td className="py-2 px-2 text-right">{c.total_opens}</td>
