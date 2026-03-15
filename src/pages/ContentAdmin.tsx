@@ -398,20 +398,24 @@ const ContentAdmin = () => {
               <div className="max-w-5xl mx-auto">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="mb-6 flex-wrap">
+                    {/* Content */}
                     <TabsTrigger value="posts">Drafts ({drafts.length})</TabsTrigger>
                     <TabsTrigger value="published">Published ({published.length})</TabsTrigger>
                     <TabsTrigger value="calendar"><CalendarDays className="w-4 h-4 mr-1" /> Calendar</TabsTrigger>
-                    <TabsTrigger value="performance"><BarChart3 className="w-4 h-4 mr-1" /> Performance</TabsTrigger>
-                    <TabsTrigger value="headlines"><Type className="w-4 h-4 mr-1" /> Headlines</TabsTrigger>
-                    <TabsTrigger value="brand-voice"><Palette className="w-4 h-4 mr-1" /> Brand Voice</TabsTrigger>
-                    <TabsTrigger value="social"><Globe2 className="w-4 h-4 mr-1" /> Social</TabsTrigger>
-                    <TabsTrigger value="repurpose"><RefreshCw className="w-4 h-4 mr-1" /> Repurpose</TabsTrigger>
+                    <TabsTrigger value="content-plan"><CalendarDays className="w-4 h-4 mr-1" /> Plans</TabsTrigger>
+                    {/* Generation */}
                     <TabsTrigger value="video-scripts"><Clapperboard className="w-4 h-4 mr-1" /> Scripts</TabsTrigger>
-                    <TabsTrigger value="content-plan"><CalendarDays className="w-4 h-4 mr-1" /> Plans ({contentPlans.length})</TabsTrigger>
+                    <TabsTrigger value="headlines"><Type className="w-4 h-4 mr-1" /> Headlines</TabsTrigger>
+                    <TabsTrigger value="repurpose"><RefreshCw className="w-4 h-4 mr-1" /> Repurpose</TabsTrigger>
+                    {/* Intelligence */}
                     <TabsTrigger value="trends"><TrendingUp className="w-4 h-4 mr-1" /> Trends</TabsTrigger>
                     <TabsTrigger value="scanner">Scanner</TabsTrigger>
                     <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
+                    {/* Settings & Distribution */}
+                    <TabsTrigger value="brand-voice"><Palette className="w-4 h-4 mr-1" /> Voice</TabsTrigger>
+                    <TabsTrigger value="social"><Globe2 className="w-4 h-4 mr-1" /> Social</TabsTrigger>
                     <TabsTrigger value="syndication-queue"><Share2 className="w-4 h-4 mr-1" /> Syndicate ({unsyndicated.length})</TabsTrigger>
+                    <TabsTrigger value="performance"><BarChart3 className="w-4 h-4 mr-1" /> Performance</TabsTrigger>
                     <TabsTrigger value="activity">Activity</TabsTrigger>
                   </TabsList>
 
