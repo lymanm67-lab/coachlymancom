@@ -10,6 +10,7 @@ import {
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
   Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck, FileText,
+  ShoppingBag,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -33,6 +34,7 @@ const iconColors = {
 const exploreNav = [
   { title: "Home", url: "/", icon: Home, color: iconColors.explore },
   { title: "Start Here", url: "/start-here", icon: Compass, color: iconColors.explore },
+  { title: "Products & Services", url: "/products", icon: ShoppingBag, color: "text-accent" },
   { title: "Coaching", url: "/focus-driven-coaching", icon: Target, color: "text-amber-400" },
   { title: "Faith-based Leadership", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
   { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
