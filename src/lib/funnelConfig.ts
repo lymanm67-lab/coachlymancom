@@ -99,6 +99,62 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TBFyDKM3bFtsNWNKaXEruC4", cents: 1700 },
     bump: { priceId: "price_1TBFyBKM3bFtsNWNtsQf7VBq", cents: 900 },
   },
+  // The Monetize Me Starter Map™
+  "monetize-me-starter-map": {
+    book: { priceId: "price_1TBGCpKM3bFtsNWNo0f1V3wj", cents: 2700 },
+    otm: { priceId: "price_1TBGCsKM3bFtsNWNxlijXgEc", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TBGCtKM3bFtsNWNMp6WfG3u", cents: 700 },
+    bump: { priceId: "price_1TBGCqKM3bFtsNWNtmT8VwSB", cents: 900 },
+  },
+  // The FAST Sales Accelerator™
+  "fast-sales-accelerator": {
+    book: { priceId: "price_1TBGCvKM3bFtsNWNOBIIsJmD", cents: 2700 },
+    otm: { priceId: "price_1TBGCxKM3bFtsNWNi0hoJK4x", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TBGCyKM3bFtsNWN0R35dBBC", cents: 700 },
+    bump: { priceId: "price_1TBGCwKM3bFtsNWNZgW8mssi", cents: 900 },
+  },
+  // The Speaker Launch Playbook™
+  "speaker-launch-playbook": {
+    book: { priceId: "price_1TBGCzKM3bFtsNWNaj0NQcCJ", cents: 2700 },
+    otm: { priceId: "price_1TBGD2KM3bFtsNWNyLFcgAu9", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TBGD3KM3bFtsNWNkXbbZMRf", cents: 700 },
+    bump: { priceId: "price_1TBGD0KM3bFtsNWN1KLkgKtA", cents: 900 },
+  },
+  // The Business Audit Blueprint™
+  "business-audit-blueprint": {
+    book: { priceId: "price_1TBGD4KM3bFtsNWNT7JSi4ZG", cents: 3700 },
+    otm: { priceId: "price_1TBGD6KM3bFtsNWN6hwzZuLo", cents: 9700, originalCents: 29700 },
+    downsell: { priceId: "price_1TBGD8KM3bFtsNWNB5ulIbM5", cents: 1700 },
+    bump: { priceId: "price_1TBGD5KM3bFtsNWNYrQpi0Cj", cents: 900 },
+  },
+  // The Clarity Roadmap Workbook™
+  "clarity-roadmap-workbook": {
+    book: { priceId: "price_1TBGD9KM3bFtsNWNeY8vhgxh", cents: 2700 },
+    otm: { priceId: "price_1TBGDBKM3bFtsNWN3UTwrH3H", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TBGDDKM3bFtsNWNoO374Izz", cents: 700 },
+    bump: { priceId: "price_1TBGDAKM3bFtsNWNhZ9139KO", cents: 900 },
+  },
+  // The Engagement Pulse Scorecard™
+  "engagement-pulse-scorecard": {
+    book: { priceId: "price_1TBGDEKM3bFtsNWN1sULiKmD", cents: 2700 },
+    otm: { priceId: "price_1TBGDGKM3bFtsNWNpagTJnVQ", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TBGDHKM3bFtsNWNnLLgeD0g", cents: 700 },
+    bump: { priceId: "price_1TBGDFKM3bFtsNWNMobwV3nI", cents: 900 },
+  },
+  // The Faith & Fraternity Field Guide™
+  "faith-fraternity-field-guide": {
+    book: { priceId: "price_1TBGDJKM3bFtsNWNead6SozQ", cents: 1900 },
+    otm: { priceId: "price_1TBGDLKM3bFtsNWN1wFiWzrt", cents: 3700, originalCents: 9700 },
+    downsell: { priceId: "price_1TBGDNKM3bFtsNWNwcsAI57S", cents: 700 },
+    bump: { priceId: "price_1TBGDKKM3bFtsNWNz9OIGlbl", cents: 700 },
+  },
+  // The 5 Persona Quick-Type Quiz™
+  "5-persona-quick-type-quiz": {
+    book: { priceId: "price_1TBGDOKM3bFtsNWNgofzuFwa", cents: 2700 },
+    otm: { priceId: "price_1TBGDRKM3bFtsNWNQJNrslhc", cents: 9700, originalCents: 29700 },
+    downsell: { priceId: "price_1TBGDRKM3bFtsNWNWbvU6nuw", cents: 1700 },
+    bump: { priceId: "price_1TBGDPKM3bFtsNWNXcuNUGSh", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>
