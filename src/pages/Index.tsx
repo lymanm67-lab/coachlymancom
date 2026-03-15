@@ -235,6 +235,7 @@ const Index = () => {
       </main>
       <StickyMobileCTA />
       <ExitIntentPopup />
+      <LiveSocialProof />
       <CookieConsent />
       <LazySection minHeight="200px">
         <Footer />
