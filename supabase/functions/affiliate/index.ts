@@ -15,17 +15,47 @@ function getServiceClient() {
   );
 }
 
+// ── Device Fingerprint Generator ──
+function generateDeviceFingerprint(req: Request): string {
+  const ua = req.headers.get("user-agent") || "";
+  const accept = req.headers.get("accept") || "";
+  const lang = req.headers.get("accept-language") || "";
+  const encoding = req.headers.get("accept-encoding") || "";
+  // Create a simple hash from browser characteristics
+  const raw = `${ua}|${accept}|${lang}|${encoding}`;
+  let hash = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const chr = raw.charCodeAt(i);
+    hash = ((hash << 5) - hash) + chr;
+    hash |= 0;
+  }
+  return `fp_${Math.abs(hash).toString(36)}`;
+}
+
 // ── Fraud Detection Helpers ──
-async function isDuplicateClick(sb: any, affiliateId: string, ip: string, userAgent: string): Promise<boolean> {
-  // Check for same IP + UA within last 10 minutes
+async function isDuplicateClick(sb: any, affiliateId: string, ip: string, userAgent: string, fingerprint: string): Promise<boolean> {
   const tenMinAgo = new Date(Date.now() - 10 * 60000).toISOString();
-  const { data } = await sb.from("affiliate_clicks")
+  // Check IP+UA combo
+  const { data: ipMatch } = await sb.from("affiliate_clicks")
     .select("id")
     .eq("affiliate_id", affiliateId)
     .eq("ip_address", ip)
     .gte("clicked_at", tenMinAgo)
     .limit(1);
-  return (data && data.length > 0);
+  if (ipMatch && ipMatch.length > 0) return true;
+
+  // Check device fingerprint (catches same device with different IP/VPN)
+  if (fingerprint) {
+    const { data: fpMatch } = await sb.from("affiliate_clicks")
+      .select("id")
+      .eq("affiliate_id", affiliateId)
+      .eq("device_fingerprint", fingerprint)
+      .gte("clicked_at", tenMinAgo)
+      .limit(1);
+    if (fpMatch && fpMatch.length > 0) return true;
+  }
+
+  return false;
 }
 
 async function isSelfReferral(sb: any, affiliateId: string, customerEmail: string): Promise<boolean> {
@@ -34,9 +64,7 @@ async function isSelfReferral(sb: any, affiliateId: string, customerEmail: strin
     .eq("id", affiliateId)
     .single();
   if (!affiliate) return false;
-  // Check email match
   if (affiliate.email?.toLowerCase() === customerEmail?.toLowerCase()) return true;
-  // Check if customer is the affiliate's own user account
   if (affiliate.user_id) {
     const { data: userData } = await sb.auth.admin.getUserById(affiliate.user_id);
     if (userData?.user?.email?.toLowerCase() === customerEmail?.toLowerCase()) return true;
@@ -45,7 +73,6 @@ async function isSelfReferral(sb: any, affiliateId: string, customerEmail: strin
 }
 
 async function checkClickVelocity(sb: any, affiliateId: string, ip: string): Promise<boolean> {
-  // More than 20 clicks from same IP in last hour = suspicious
   const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
   const { count } = await sb.from("affiliate_clicks")
     .select("id", { count: "exact", head: true })
@@ -55,18 +82,63 @@ async function checkClickVelocity(sb: any, affiliateId: string, ip: string): Pro
   return (count || 0) > 20;
 }
 
-// ── Notification Helper ──
+// Check device fingerprint across ALL affiliates (same device, multiple accounts)
+async function checkCrossAccountFingerprint(sb: any, affiliateId: string, fingerprint: string): Promise<boolean> {
+  if (!fingerprint) return false;
+  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+  const { data } = await sb.from("affiliate_clicks")
+    .select("affiliate_id")
+    .neq("affiliate_id", affiliateId)
+    .eq("device_fingerprint", fingerprint)
+    .gte("clicked_at", oneHourAgo)
+    .limit(1);
+  return (data && data.length > 0);
+}
+
+// ── Notification Helper (supports in-app + email) ──
 async function notifyAffiliate(sb: any, affiliateId: string, notification: { type: string; title: string; body?: string; link?: string }) {
-  const { data: affiliate } = await sb.from("affiliates").select("user_id").eq("id", affiliateId).single();
-  if (!affiliate?.user_id) return;
-  await sb.from("notifications").insert({
-    user_id: affiliate.user_id,
-    type: notification.type,
-    title: notification.title,
-    body: notification.body || null,
-    link: notification.link || "/affiliate/dashboard",
-    read: false,
-  }).catch(() => {}); // silent fail
+  const { data: affiliate } = await sb.from("affiliates")
+    .select("user_id, email, name, notify_via_email, notify_in_app")
+    .eq("id", affiliateId).single();
+  if (!affiliate) return;
+
+  // In-app notification
+  if (affiliate.notify_in_app !== false && affiliate.user_id) {
+    await sb.from("notifications").insert({
+      user_id: affiliate.user_id,
+      type: notification.type,
+      title: notification.title,
+      body: notification.body || null,
+      link: notification.link || "/affiliate/dashboard",
+      read: false,
+    }).catch(() => {});
+  }
+
+  // Email notification
+  if (affiliate.notify_via_email !== false && affiliate.email) {
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    if (resendKey) {
+      try {
+        await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: "Coach Lyman Partners <partners@coachlymancom.lovable.app>",
+            to: affiliate.email,
+            subject: notification.title.replace(/[^\x20-\x7E]/g, "").trim(),
+            html: `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;">
+              <h2 style="color:#1a1a2e;margin:0 0 16px;">${notification.title}</h2>
+              ${notification.body ? `<p style="color:#4a5568;line-height:1.6;margin:0 0 24px;">${notification.body}</p>` : ""}
+              <a href="https://coachlymancom.lovable.app${notification.link || "/affiliate/dashboard"}" style="display:inline-block;background:#1a1a2e;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">View Dashboard</a>
+              <p style="color:#a0aec0;font-size:12px;margin:24px 0 0;">You're receiving this because you're a CoachLyman partner. <a href="https://coachlymancom.lovable.app/affiliate/dashboard" style="color:#a0aec0;">Manage preferences</a></p>
+            </div>`,
+          }),
+        });
+      } catch (e) {
+        console.error("Email notification failed:", e);
+      }
+    }
+  }
 }
 
 // ── Commission Engine: resolve the best matching rule ──
@@ -206,7 +278,6 @@ serve(async (req) => {
 
       if (error) throw error;
 
-      // Notify: welcome
       if (affiliate) {
         await notifyAffiliate(sb, affiliate.id, {
           type: "affiliate_welcome",
@@ -221,11 +292,12 @@ serve(async (req) => {
       });
     }
 
-    // ── TRACK CLICK (with fraud detection) ──
+    // ── TRACK CLICK (with fraud detection + device fingerprinting) ──
     if (action === "track_click") {
       const { affiliate_code, funnel_id, landing_page, referrer_url } = body;
       const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
       const userAgent = req.headers.get("user-agent") || "";
+      const fingerprint = generateDeviceFingerprint(req);
 
       const { data: affiliate } = await sb.from("affiliates")
         .select("id, user_id, fraud_flag")
@@ -236,18 +308,17 @@ serve(async (req) => {
       if (!affiliate) throw new Error("Invalid affiliate code");
 
       // ── Fraud checks ──
-      // 1. Duplicate click detection (same IP+UA within 10 min)
-      const duplicate = await isDuplicateClick(sb, affiliate.id, ip, userAgent);
+      // 1. Duplicate click (same IP+UA or same device fingerprint within 10 min)
+      const duplicate = await isDuplicateClick(sb, affiliate.id, ip, userAgent, fingerprint);
       if (duplicate) {
         return new Response(JSON.stringify({ success: true, click_id: null, deduplicated: true }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
-      // 2. Click velocity check (>20 from same IP in 1 hour)
+      // 2. Click velocity (>20 from same IP in 1 hour)
       const highVelocity = await checkClickVelocity(sb, affiliate.id, ip);
       if (highVelocity && !affiliate.fraud_flag) {
-        // Flag the affiliate for review
         await sb.from("affiliates").update({ fraud_flag: true, fraud_notes: `High click velocity detected from IP ${ip} at ${new Date().toISOString()}` }).eq("id", affiliate.id);
         await notifyAffiliate(sb, affiliate.id, {
           type: "affiliate_fraud_alert",
@@ -256,21 +327,33 @@ serve(async (req) => {
         });
       }
 
-      // 3. Self-referral detection (check if affiliate is clicking their own links from their auth session)
-      // We log the click but mark it if suspicious
+      // 3. Cross-account fingerprint check (same device clicking for multiple affiliates)
+      const crossAccount = await checkCrossAccountFingerprint(sb, affiliate.id, fingerprint);
+      if (crossAccount && !affiliate.fraud_flag) {
+        await sb.from("affiliates").update({
+          fraud_flag: true,
+          fraud_notes: `Cross-account device fingerprint detected (${fingerprint}) at ${new Date().toISOString()}`,
+        }).eq("id", affiliate.id);
+        await notifyAffiliate(sb, affiliate.id, {
+          type: "affiliate_fraud_alert",
+          title: "⚠️ Suspicious Device Activity",
+          body: "The same device was detected generating clicks for multiple partner accounts.",
+        });
+      }
+
       const { data: click } = await sb.from("affiliate_clicks").insert({
         affiliate_id: affiliate.id,
         funnel_id: funnel_id || null,
         landing_page: landing_page || null,
         ip_address: ip,
         user_agent: userAgent,
+        device_fingerprint: fingerprint,
         referrer_url: referrer_url || null,
         utm_source: body.utm_source || null,
         utm_medium: body.utm_medium || null,
         utm_campaign: body.utm_campaign || null,
       }).select("id").single();
 
-      // Update click count and last_active
       const { data: aff } = await sb.from("affiliates").select("total_clicks").eq("id", affiliate.id).single();
       await sb.from("affiliates").update({
         total_clicks: (aff?.total_clicks || 0) + 1,
@@ -294,11 +377,9 @@ serve(async (req) => {
         .single();
       if (!affiliate) throw new Error("Invalid affiliate");
 
-      // ── Self-referral fraud check ──
       if (customer_email) {
         const selfRef = await isSelfReferral(sb, affiliate.id, customer_email);
         if (selfRef) {
-          // Log but reject the conversion
           console.warn(`[FRAUD] Self-referral blocked: affiliate ${affiliate.id} → ${customer_email}`);
           return new Response(JSON.stringify({ success: false, error: "Self-referral detected", blocked: true }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -342,7 +423,6 @@ serve(async (req) => {
         fraud_flagged: affiliate.fraud_flag || false,
       });
 
-      // Update affiliate totals
       const { data: aff } = await sb.from("affiliates").select("total_conversions, total_earned_cents").eq("id", affiliate.id).single();
       await sb.from("affiliates").update({
         total_conversions: (aff?.total_conversions || 0) + 1,
@@ -352,7 +432,6 @@ serve(async (req) => {
         dormant_since: null,
       }).eq("id", affiliate.id);
 
-      // ── Notify affiliate of conversion ──
       await notifyAffiliate(sb, affiliate.id, {
         type: "affiliate_conversion",
         title: `💰 New Conversion: $${(commission.commissionCents / 100).toFixed(2)} earned!`,
@@ -361,6 +440,58 @@ serve(async (req) => {
       });
 
       return new Response(JSON.stringify({ success: true, commission_cents: commission.commissionCents, rule_id: commission.ruleId }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── TRACK ASSET DOWNLOAD ──
+    if (action === "track_asset_download") {
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader) throw new Error("Not authenticated");
+      const token = authHeader.replace("Bearer ", "");
+      const { data: userData } = await sb.auth.getUser(token);
+      if (!userData.user) throw new Error("Not authenticated");
+
+      const { data: affiliate } = await sb.from("affiliates").select("id").eq("user_id", userData.user.id).single();
+      if (!affiliate) throw new Error("Not a partner");
+
+      const { asset_id } = body;
+      if (!asset_id) throw new Error("asset_id required");
+
+      await sb.from("affiliate_asset_downloads").insert({
+        asset_id,
+        affiliate_id: affiliate.id,
+      });
+
+      // Increment download_count on the asset
+      const { data: asset } = await sb.from("affiliate_assets").select("download_count").eq("id", asset_id).single();
+      await sb.from("affiliate_assets").update({
+        download_count: (asset?.download_count || 0) + 1,
+      }).eq("id", asset_id);
+
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── UPDATE NOTIFICATION PREFERENCES ──
+    if (action === "update_notification_prefs") {
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader) throw new Error("Not authenticated");
+      const token = authHeader.replace("Bearer ", "");
+      const { data: userData } = await sb.auth.getUser(token);
+      if (!userData.user) throw new Error("Not authenticated");
+
+      const { data: affiliate } = await sb.from("affiliates").select("id").eq("user_id", userData.user.id).single();
+      if (!affiliate) throw new Error("Not a partner");
+
+      const { notify_via_email, notify_in_app } = body;
+      await sb.from("affiliates").update({
+        notify_via_email: notify_via_email ?? true,
+        notify_in_app: notify_in_app ?? true,
+      }).eq("id", affiliate.id);
+
+      return new Response(JSON.stringify({ success: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -406,7 +537,6 @@ serve(async (req) => {
         total_earned_cents: Math.max(0, (aff?.total_earned_cents || 0) - conversion.commission_cents),
       }).eq("id", conversion.affiliate_id);
 
-      // Notify affiliate of clawback
       await notifyAffiliate(sb, conversion.affiliate_id, {
         type: "affiliate_clawback",
         title: "Commission Adjustment",
@@ -446,7 +576,6 @@ serve(async (req) => {
         await sb.from("affiliates").update({ stripe_connect_id: connectId }).eq("id", affiliate.id);
       }
 
-      // Use origin from request header (dynamic, not hardcoded)
       const origin = req.headers.get("origin") || req.headers.get("referer")?.replace(/\/+$/, "") || Deno.env.get("SITE_URL") || "https://coachlymancom.lovable.app";
       const accountLink = await stripe.accountLinks.create({
         account: connectId,
@@ -523,7 +652,6 @@ serve(async (req) => {
         .eq("affiliate_id", affiliate_id)
         .eq("status", "approved");
 
-      // Notify affiliate of payout
       await notifyAffiliate(sb, affiliate_id, {
         type: "affiliate_payout",
         title: `💸 Payout Sent: $${(amount_cents / 100).toFixed(2)}`,
@@ -561,11 +689,11 @@ serve(async (req) => {
         .select("*").eq("affiliate_id", affiliate.id)
         .order("created_at", { ascending: false }).limit(20);
 
-      // Fetch marketing assets for the dashboard
+      // Fetch marketing assets sorted by popularity (download_count)
       const { data: assets } = await sb.from("affiliate_assets")
         .select("*")
         .eq("is_active", true)
-        .order("created_at", { ascending: false });
+        .order("download_count", { ascending: false });
 
       return new Response(JSON.stringify({
         success: true, affiliate, conversions: conversions || [], clicks: clicks || [], payouts: payouts || [], assets: assets || [],

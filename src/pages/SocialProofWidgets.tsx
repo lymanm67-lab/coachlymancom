@@ -167,6 +167,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
   const [widgetType, setWidgetType] = useState<"testimonial_slider" | "trust_bar" | "review_wall" | "star_rating">("testimonial_slider");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [maxItems, setMaxItems] = useState(3);
+  const [autoRefresh, setAutoRefresh] = useState(true);
   const origin = window.location.origin;
 
   const generateEmbedCode = () => {
@@ -182,6 +183,20 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
     const starColor = "#f59e0b";
     const borderColor = theme === "dark" ? "#334155" : "#e2e8f0";
 
+    // Auto-refresh script that fetches fresh data every 5 min
+    const refreshScript = autoRefresh ? `
+<script>
+(function(){
+  var widget=document.currentScript.parentElement;
+  var src='${origin}/api/widget-data?type=${widgetType}';
+  setInterval(function(){
+    fetch(src).then(function(r){return r.json()}).then(function(d){
+      if(d.html) widget.innerHTML=d.html;
+    }).catch(function(){});
+  }, 300000);
+})();
+</script>` : "";
+
     if (widgetType === "star_rating") {
       const avgRating = testimonials.length > 0
         ? (testimonials.reduce((s, t) => s + t.rating, 0) / testimonials.length).toFixed(1)
@@ -191,7 +206,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
   <span style="color:${starColor};font-size:18px;">★★★★★</span>
   <span style="font-weight:700;font-size:16px;color:${textColor};">${avgRating}</span>
   <span style="color:${mutedColor};font-size:13px;">(${testimonials.length} reviews)</span>
-</div>`;
+</div>${refreshScript}`;
     }
 
     if (widgetType === "trust_bar") {
@@ -209,7 +224,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
       return `<!-- CoachLyman Trust Badge Bar -->
 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:16px;background:${bgColor};font-family:system-ui,sans-serif;">
     ${badgeHtml}
-</div>`;
+</div>${refreshScript}`;
     }
 
     if (widgetType === "review_wall") {
@@ -224,7 +239,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
       return `<!-- CoachLyman Review Wall Widget -->
 <div style="display:flex;gap:16px;overflow-x:auto;padding:16px;background:${bgColor};font-family:system-ui,sans-serif;">
     ${cards}
-</div>`;
+</div>${refreshScript}`;
     }
 
     // testimonial_slider
@@ -243,7 +258,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
     <div style="display:flex;justify-content:center;gap:8px;padding:0 0 20px;">
       ${testimonials.slice(0, maxItems).map((_, i) => `<button onclick="document.querySelectorAll('[id^=cl-slide]').forEach(s=>s.style.display='none');document.getElementById('cl-slide-${i}').style.display='block'" style="width:8px;height:8px;border-radius:50%;border:none;background:${i === 0 ? starColor : borderColor};cursor:pointer;"></button>`).join("")}
     </div>
-</div>`;
+</div>${refreshScript}`;
   };
 
   const embedCode = generateEmbedCode();
@@ -292,6 +307,13 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
                 </Select>
               </div>
             )}
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">Auto-Refresh (5 min)</Label>
+              <div className="flex items-center gap-2">
+                <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+                <span className="text-xs text-muted-foreground">{autoRefresh ? "Enabled — widget auto-syncs new reviews" : "Disabled"}</span>
+              </div>
+            </div>
           </div>
           <Button className="w-full" onClick={() => {
             navigator.clipboard.writeText(embedCode);

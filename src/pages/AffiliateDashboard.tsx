@@ -15,8 +15,10 @@ import {
   DollarSign, MousePointerClick, TrendingUp, Copy, CreditCard,
   Loader2, Link2, BarChart3, ArrowUpRight, Star, Shield, Crown,
   Megaphone, Handshake, Heart, Zap, Target, Award, ChevronRight,
-  Image, FileText, Mail, MessageSquare, Download, ExternalLink,
+  Image, FileText, Mail, MessageSquare, Download, ExternalLink, Bell, Settings,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 // ── Types ──
 interface AffiliateData {
@@ -27,6 +29,7 @@ interface AffiliateData {
   total_qualified_appointments: number;
   trailing_30d_revenue_cents: number; trailing_60d_revenue_cents: number;
   trailing_90d_revenue_cents: number;
+  notify_via_email: boolean; notify_in_app: boolean;
 }
 
 interface Conversion {
@@ -52,6 +55,7 @@ interface CommissionRule {
 interface MarketingAsset {
   id: string; name: string; asset_type: string; description: string | null;
   file_url: string | null; dimensions: string | null; created_at: string;
+  download_count: number;
 }
 
 const LANE_META: Record<string, { icon: any; color: string; label: string }> = {
@@ -90,6 +94,21 @@ const ASSET_TYPE_ICONS: Record<string, any> = {
   video: FileText,
 };
 
+/* ── Mini Sparkline (SVG) ── */
+const Sparkline = ({ data, color = "hsl(var(--primary))" }: { data: number[]; color?: string }) => {
+  if (data.length < 2) return null;
+  const max = Math.max(...data, 1);
+  const min = Math.min(...data, 0);
+  const range = max - min || 1;
+  const w = 80, h = 24;
+  const points = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / range) * h}`).join(" ");
+  return (
+    <svg width={w} height={h} className="shrink-0">
+      <polyline points={points} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
 /* ── Leaderboard Section ── */
 const LEADERBOARD_PERIODS = [
   { label: "This Month", days: 30 },
@@ -101,7 +120,8 @@ const LEADERBOARD_PERIODS = [
 const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
   const [leaders, setLeaders] = useState<any[]>([]);
   const [loadingBoard, setLoadingBoard] = useState(true);
-  const [period, setPeriod] = useState(0); // index into LEADERBOARD_PERIODS
+  const [period, setPeriod] = useState(0);
+  const [sparklines, setSparklines] = useState<Record<string, number[]>>({});
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -109,7 +129,6 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
       const selected = LEADERBOARD_PERIODS[period];
 
       if (selected.days === 0) {
-        // All time — use affiliates table directly for richer data
         const { data } = await supabase
           .from("affiliates" as any)
           .select("id, name, first_name, last_name, total_conversions, total_earned_cents, tier, lane, affiliate_code")
@@ -125,7 +144,6 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
           is_you: a.affiliate_code === affiliateCode,
         })) || []);
       } else {
-        // Use snapshots with date filter
         const cutoff = new Date(Date.now() - selected.days * 86400000).toISOString().slice(0, 10);
         const { data } = await supabase
           .from("affiliate_performance_snapshots" as any)
@@ -134,7 +152,6 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
           .order("total_revenue_cents", { ascending: false })
           .limit(10);
 
-        // Enrich with names from affiliates table
         const ids = (data as any[])?.map(d => d.affiliate_id) || [];
         let nameMap: Record<string, string> = {};
         if (ids.length > 0) {
@@ -159,11 +176,33 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
     fetchLeaderboard();
   }, [period, affiliateCode]);
 
+  // Fetch 30-day sparkline data for top affiliates
+  useEffect(() => {
+    const fetchSparklines = async () => {
+      if (leaders.length === 0) return;
+      const ids = leaders.map(l => l.affiliate_id);
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      const { data } = await supabase
+        .from("affiliate_performance_snapshots" as any)
+        .select("affiliate_id, snapshot_date, total_revenue_cents")
+        .in("affiliate_id", ids)
+        .gte("snapshot_date", thirtyDaysAgo)
+        .order("snapshot_date", { ascending: true });
+
+      const grouped: Record<string, number[]> = {};
+      (data as any[])?.forEach(row => {
+        if (!grouped[row.affiliate_id]) grouped[row.affiliate_id] = [];
+        grouped[row.affiliate_id].push(row.total_revenue_cents || 0);
+      });
+      setSparklines(grouped);
+    };
+    fetchSparklines();
+  }, [leaders]);
+
   const rankIcons = ["🥇", "🥈", "🥉"];
 
   return (
     <div className="space-y-4">
-      {/* Period Filter */}
       <div className="flex gap-2 flex-wrap">
         {LEADERBOARD_PERIODS.map((p, i) => (
           <Button key={p.label} size="sm" variant={period === i ? "default" : "outline"} onClick={() => setPeriod(i)} className="text-xs">
@@ -196,6 +235,10 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
                 </p>
                 <p className="text-xs text-muted-foreground capitalize">{l.current_tier || "starter"}</p>
               </div>
+              {/* Sparkline trend */}
+              {sparklines[l.affiliate_id] && sparklines[l.affiliate_id].length >= 2 && (
+                <Sparkline data={sparklines[l.affiliate_id]} />
+              )}
               <div className="text-right">
                 <p className="font-bold text-sm">${((l.total_revenue_cents || 0) / 100).toFixed(0)}</p>
                 <p className="text-[10px] text-muted-foreground">{l.total_sales || 0} sales</p>
@@ -208,8 +251,16 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
   );
 };
 
-/* ── Marketing Assets Library ── */
+/* ── Marketing Assets Library (with download tracking) ── */
 const AssetsLibrary = ({ assets }: { assets: MarketingAsset[] }) => {
+  const trackDownload = async (assetId: string) => {
+    try {
+      await supabase.functions.invoke("affiliate", {
+        body: { action: "track_asset_download", asset_id: assetId },
+      });
+    } catch {} // silent
+  };
+
   if (assets.length === 0) {
     return (
       <Card>
@@ -231,7 +282,7 @@ const AssetsLibrary = ({ assets }: { assets: MarketingAsset[] }) => {
     <Card>
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2"><Image className="h-5 w-5" /> Marketing Assets</CardTitle>
-        <CardDescription>Download banners, social graphics, and brand materials for your promotions</CardDescription>
+        <CardDescription>Download banners, social graphics, and brand materials — sorted by popularity</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -262,11 +313,18 @@ const AssetsLibrary = ({ assets }: { assets: MarketingAsset[] }) => {
                     {asset.dimensions && (
                       <span className="text-[10px] text-muted-foreground">{asset.dimensions}</span>
                     )}
+                    {asset.download_count > 0 && (
+                      <span className="text-[10px] text-muted-foreground">🔥 {asset.download_count} downloads</span>
+                    )}
                     {asset.file_url && (
-                      <Button size="sm" variant="outline" className="ml-auto h-7 text-xs" asChild>
-                        <a href={asset.file_url} target="_blank" rel="noopener noreferrer" download>
-                          <Download className="h-3 w-3 mr-1" /> Download
-                        </a>
+                      <Button
+                        size="sm" variant="outline" className="ml-auto h-7 text-xs"
+                        onClick={() => {
+                          trackDownload(asset.id);
+                          window.open(asset.file_url!, "_blank");
+                        }}
+                      >
+                        <Download className="h-3 w-3 mr-1" /> Download
                       </Button>
                     )}
                   </div>
@@ -480,6 +538,7 @@ export default function AffiliateDashboard() {
             <TabsTrigger value="commissions">Commission Rates</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
             <TabsTrigger value="leaderboard">🏆 Leaderboard</TabsTrigger>
+            <TabsTrigger value="settings"><Settings className="h-3.5 w-3.5 mr-1" />Settings</TabsTrigger>
           </TabsList>
 
           {/* Promo Links */}
@@ -844,6 +903,66 @@ export default function AffiliateDashboard() {
               </CardHeader>
               <CardContent>
                 <LeaderboardSection affiliateCode={affiliate?.affiliate_code || ""} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Notification Settings */}
+          <TabsContent value="settings" className="mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2"><Bell className="h-5 w-5" /> Notification Preferences</CardTitle>
+                <CardDescription>Choose how you want to receive conversion alerts, payouts, and account updates.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center justify-between p-4 rounded-lg border border-border">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Bell className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">In-App Notifications</p>
+                      <p className="text-xs text-muted-foreground">Bell icon alerts in your dashboard</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={affiliate?.notify_in_app !== false}
+                    onCheckedChange={async (checked) => {
+                      await supabase.functions.invoke("affiliate", {
+                        body: { action: "update_notification_prefs", notify_in_app: checked },
+                      });
+                      setAffiliate(prev => prev ? { ...prev, notify_in_app: checked } : prev);
+                      toast.success(`In-app notifications ${checked ? "enabled" : "disabled"}`);
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between p-4 rounded-lg border border-border">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Mail className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">Email Notifications</p>
+                      <p className="text-xs text-muted-foreground">Receive conversion alerts, payout confirmations, and updates via email</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={affiliate?.notify_via_email !== false}
+                    onCheckedChange={async (checked) => {
+                      await supabase.functions.invoke("affiliate", {
+                        body: { action: "update_notification_prefs", notify_via_email: checked },
+                      });
+                      setAffiliate(prev => prev ? { ...prev, notify_via_email: checked } : prev);
+                      toast.success(`Email notifications ${checked ? "enabled" : "disabled"}`);
+                    }}
+                  />
+                </div>
+                <div className="p-4 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground">
+                    <strong>What you'll receive:</strong> Conversion alerts (💰), payout confirmations (💸), commission adjustments, tier promotions, and fraud alerts. 
+                    You can toggle each channel independently.
+                  </p>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

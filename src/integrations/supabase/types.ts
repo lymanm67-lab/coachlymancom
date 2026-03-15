@@ -291,12 +291,49 @@ export type Database = {
           },
         ]
       }
+      affiliate_asset_downloads: {
+        Row: {
+          affiliate_id: string
+          asset_id: string
+          downloaded_at: string
+          id: string
+        }
+        Insert: {
+          affiliate_id: string
+          asset_id: string
+          downloaded_at?: string
+          id?: string
+        }
+        Update: {
+          affiliate_id?: string
+          asset_id?: string
+          downloaded_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_asset_downloads_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_asset_downloads_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       affiliate_assets: {
         Row: {
           asset_type: string
           created_at: string
           description: string | null
           dimensions: string | null
+          download_count: number | null
           file_url: string | null
           funnel_id: string | null
           id: string
@@ -308,6 +345,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           dimensions?: string | null
+          download_count?: number | null
           file_url?: string | null
           funnel_id?: string | null
           id?: string
@@ -319,6 +357,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           dimensions?: string | null
+          download_count?: number | null
           file_url?: string | null
           funnel_id?: string | null
           id?: string
@@ -399,6 +438,7 @@ export type Database = {
         Row: {
           affiliate_id: string
           clicked_at: string
+          device_fingerprint: string | null
           funnel_id: string | null
           id: string
           ip_address: string | null
@@ -412,6 +452,7 @@ export type Database = {
         Insert: {
           affiliate_id: string
           clicked_at?: string
+          device_fingerprint?: string | null
           funnel_id?: string | null
           id?: string
           ip_address?: string | null
@@ -425,6 +466,7 @@ export type Database = {
         Update: {
           affiliate_id?: string
           clicked_at?: string
+          device_fingerprint?: string | null
           funnel_id?: string | null
           id?: string
           ip_address?: string | null
@@ -978,6 +1020,8 @@ export type Database = {
           last_active_at: string | null
           last_name: string | null
           name: string
+          notify_in_app: boolean | null
+          notify_via_email: boolean | null
           payment_method_preference: string | null
           payout_hold: boolean | null
           payout_hold_reason: string | null
@@ -1030,6 +1074,8 @@ export type Database = {
           last_active_at?: string | null
           last_name?: string | null
           name: string
+          notify_in_app?: boolean | null
+          notify_via_email?: boolean | null
           payment_method_preference?: string | null
           payout_hold?: boolean | null
           payout_hold_reason?: string | null
@@ -1082,6 +1128,8 @@ export type Database = {
           last_active_at?: string | null
           last_name?: string | null
           name?: string
+          notify_in_app?: boolean | null
+          notify_via_email?: boolean | null
           payment_method_preference?: string | null
           payout_hold?: boolean | null
           payout_hold_reason?: string | null
