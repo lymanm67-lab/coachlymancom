@@ -278,6 +278,12 @@ const ChapterContent = ({ chapter }: { chapter: Chapter }) => (
       ))}
     </div>
 
+    {/* Story Transformation */}
+    <div className="my-10 rounded-2xl border border-accent/20 bg-accent/5 p-6 md:p-8">
+      <h3 className="font-heading text-lg font-bold text-accent mb-4 m-0">✨ The Transformation</h3>
+      <p className="text-foreground/80 font-body leading-relaxed italic">{chapter.storyTransformation}</p>
+    </div>
+
     {/* The Shift */}
     <div className="my-10 text-center">
       <div className="inline-flex items-center gap-3 bg-primary/10 border border-primary/20 rounded-full px-6 py-3">
