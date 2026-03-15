@@ -250,23 +250,23 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   <p className="text-center text-muted-foreground py-8">No contacts yet. Import a CSV to get started.</p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                     <table className="w-full text-sm table-fixed">
                       <thead>
                         <tr className="border-b">
-                          <th className="text-left p-2">Email</th>
-                          <th className="text-left p-2">Name</th>
-                          <th className="text-left p-2">Agency</th>
-                          <th className="text-left p-2">Tags</th>
-                          <th className="text-left p-2">Source</th>
-                          <th className="p-2"></th>
+                          <th className="text-left p-2 w-[28%]">Email</th>
+                          <th className="text-left p-2 w-[16%]">Name</th>
+                          <th className="text-left p-2 w-[16%]">Agency</th>
+                          <th className="text-left p-2 w-[24%]">Tags</th>
+                          <th className="text-left p-2 w-[10%]">Source</th>
+                          <th className="p-2 w-[6%]"></th>
                         </tr>
                       </thead>
                       <tbody>
                         {contacts.map((c) => (
                           <tr key={c.id} className="border-b hover:bg-muted/50">
-                            <td className="p-2 font-mono text-xs">{c.email}</td>
-                            <td className="p-2">{c.name || "—"}</td>
-                            <td className="p-2">{c.agency_name || "—"}</td>
+                            <td className="p-2 font-mono text-xs truncate max-w-0">{c.email}</td>
+                            <td className="p-2 truncate max-w-0">{c.name || "—"}</td>
+                            <td className="p-2 truncate max-w-0">{c.agency_name || "—"}</td>
                             <td className="p-2">
                               <div className="flex flex-wrap gap-x-2.5 gap-y-1">
                                 {(c.tags || []).map((t) => (
