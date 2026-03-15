@@ -12,6 +12,13 @@ import { BudgetSection } from "./sections/BudgetSection";
 import { SimulatorSection } from "./sections/SimulatorSection";
 import { FunnelSection } from "./sections/FunnelSection";
 import { TrackingSection } from "./sections/TrackingSection";
+import { CampaignNamingSection } from "./sections/CampaignNamingSection";
+import { HypothesisTestingSection } from "./sections/HypothesisTestingSection";
+import { ComplianceReviewSection } from "./sections/ComplianceReviewSection";
+import { RetargetingJourneySection } from "./sections/RetargetingJourneySection";
+import { LeadQualitySection } from "./sections/LeadQualitySection";
+import { SmartAlertsSection } from "./sections/SmartAlertsSection";
+import { ApprovalWorkflowSection } from "./sections/ApprovalWorkflowSection";
 import { PreLaunchReview } from "./sections/PreLaunchReview";
 import { LaunchControl } from "./sections/LaunchControl";
 import { TrackingDashboard } from "./sections/TrackingDashboard";
@@ -158,10 +165,17 @@ export function CampaignLaunchpad() {
           {currentSection === 8 && <SimulatorSection {...sectionProps} />}
           {currentSection === 9 && <FunnelSection {...sectionProps} />}
           {currentSection === 10 && <TrackingSection {...sectionProps} />}
-          {currentSection === 11 && <PreLaunchReview {...sectionProps} />}
-          {currentSection === 12 && <LaunchControl {...sectionProps} />}
-          {currentSection === 13 && <TrackingDashboard {...sectionProps} />}
-          {currentSection === 14 && <OptimizationSection {...sectionProps} />}
+          {currentSection === 11 && <CampaignNamingSection {...sectionProps} />}
+          {currentSection === 12 && <HypothesisTestingSection {...sectionProps} />}
+          {currentSection === 13 && <ComplianceReviewSection {...sectionProps} />}
+          {currentSection === 14 && <RetargetingJourneySection {...sectionProps} />}
+          {currentSection === 15 && <LeadQualitySection {...sectionProps} />}
+          {currentSection === 16 && <SmartAlertsSection {...sectionProps} />}
+          {currentSection === 17 && <ApprovalWorkflowSection {...sectionProps} />}
+          {currentSection === 18 && <PreLaunchReview {...sectionProps} />}
+          {currentSection === 19 && <LaunchControl {...sectionProps} />}
+          {currentSection === 20 && <TrackingDashboard {...sectionProps} />}
+          {currentSection === 21 && <OptimizationSection {...sectionProps} />}
         </div>
         <div className="lg:col-span-1">
           <AiInsightPanel insight={aiInsight} loading={aiLoading} draft={draft} currentSection={currentSection} setAiInsight={setAiInsight} setAiLoading={setAiLoading} />

@@ -230,10 +230,17 @@ export const CAMPAIGN_SECTIONS = [
   { id: 8, label: "Simulator", emoji: "🖥️", quickStart: true },
   { id: 9, label: "Funnel", emoji: "🔗", quickStart: true },
   { id: 10, label: "Tracking", emoji: "📊", quickStart: true },
-  { id: 11, label: "Review", emoji: "✅", quickStart: true },
-  { id: 12, label: "Launch", emoji: "🚀", quickStart: true },
-  { id: 13, label: "Dashboard", emoji: "📈", quickStart: false },
-  { id: 14, label: "Optimize", emoji: "⚡", quickStart: false },
+  { id: 11, label: "Naming", emoji: "🏷️", quickStart: true },
+  { id: 12, label: "Hypothesis", emoji: "🧪", quickStart: true },
+  { id: 13, label: "Compliance", emoji: "🛡️", quickStart: true },
+  { id: 14, label: "Retargeting", emoji: "🔄", quickStart: false },
+  { id: 15, label: "Lead Quality", emoji: "📈", quickStart: false },
+  { id: 16, label: "Alerts", emoji: "🔔", quickStart: false },
+  { id: 17, label: "Approvals", emoji: "✅", quickStart: true },
+  { id: 18, label: "Review", emoji: "📋", quickStart: true },
+  { id: 19, label: "Launch", emoji: "🚀", quickStart: true },
+  { id: 20, label: "Dashboard", emoji: "📈", quickStart: false },
+  { id: 21, label: "Optimize", emoji: "⚡", quickStart: false },
 ] as const;
 
 export const OBJECTIVES = [
