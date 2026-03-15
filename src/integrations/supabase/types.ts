@@ -524,6 +524,99 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_workflow_runs: {
+        Row: {
+          completed_at: string | null
+          contact_id: string
+          current_node_id: string | null
+          history: Json | null
+          id: string
+          next_action_at: string | null
+          started_at: string | null
+          status: string | null
+          workflow_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          contact_id: string
+          current_node_id?: string | null
+          history?: Json | null
+          id?: string
+          next_action_at?: string | null
+          started_at?: string | null
+          status?: string | null
+          workflow_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          contact_id?: string
+          current_node_id?: string | null
+          history?: Json | null
+          id?: string
+          next_action_at?: string | null
+          started_at?: string | null
+          status?: string | null
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_workflow_runs_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "broadcast_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_workflow_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "automation_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_workflows: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          edges: Json | null
+          id: string
+          is_active: boolean | null
+          name: string
+          nodes: Json | null
+          stats: Json | null
+          trigger_config: Json | null
+          trigger_type: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          edges?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          nodes?: Json | null
+          stats?: Json | null
+          trigger_config?: Json | null
+          trigger_type?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          edges?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          nodes?: Json | null
+          stats?: Json | null
+          trigger_config?: Json | null
+          trigger_type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       backlink_submissions: {
         Row: {
           created_at: string
@@ -744,6 +837,7 @@ export type Database = {
       broadcast_campaigns: {
         Row: {
           campaign_type: string
+          channels: string[] | null
           created_at: string
           created_by: string | null
           html_body: string
@@ -752,6 +846,7 @@ export type Database = {
           scheduled_at: string | null
           segment_filter: Json | null
           sent_at: string | null
+          sms_body: string | null
           status: string
           subject: string
           total_clicks: number | null
@@ -762,6 +857,7 @@ export type Database = {
         }
         Insert: {
           campaign_type?: string
+          channels?: string[] | null
           created_at?: string
           created_by?: string | null
           html_body: string
@@ -770,6 +866,7 @@ export type Database = {
           scheduled_at?: string | null
           segment_filter?: Json | null
           sent_at?: string | null
+          sms_body?: string | null
           status?: string
           subject: string
           total_clicks?: number | null
@@ -780,6 +877,7 @@ export type Database = {
         }
         Update: {
           campaign_type?: string
+          channels?: string[] | null
           created_at?: string
           created_by?: string | null
           html_body?: string
@@ -788,6 +886,7 @@ export type Database = {
           scheduled_at?: string | null
           segment_filter?: Json | null
           sent_at?: string | null
+          sms_body?: string | null
           status?: string
           subject?: string
           total_clicks?: number | null
@@ -906,6 +1005,7 @@ export type Database = {
       broadcast_sends: {
         Row: {
           campaign_id: string | null
+          channel: string | null
           clicks_count: number | null
           contact_id: string | null
           created_at: string
@@ -916,6 +1016,7 @@ export type Database = {
           resend_id: string | null
           sent_at: string | null
           sequence_id: string | null
+          sms_sid: string | null
           status: string
           step_id: string | null
           subject: string
@@ -924,6 +1025,7 @@ export type Database = {
         }
         Insert: {
           campaign_id?: string | null
+          channel?: string | null
           clicks_count?: number | null
           contact_id?: string | null
           created_at?: string
@@ -934,6 +1036,7 @@ export type Database = {
           resend_id?: string | null
           sent_at?: string | null
           sequence_id?: string | null
+          sms_sid?: string | null
           status?: string
           step_id?: string | null
           subject: string
@@ -942,6 +1045,7 @@ export type Database = {
         }
         Update: {
           campaign_id?: string | null
+          channel?: string | null
           clicks_count?: number | null
           contact_id?: string | null
           created_at?: string
@@ -952,6 +1056,7 @@ export type Database = {
           resend_id?: string | null
           sent_at?: string | null
           sequence_id?: string | null
+          sms_sid?: string | null
           status?: string
           step_id?: string | null
           subject?: string
@@ -2074,6 +2179,8 @@ export type Database = {
           email: string
           id: string
           ip_address: string | null
+          link_position: number | null
+          link_text: string | null
           send_id: string | null
           url: string
           user_agent: string | null
@@ -2085,6 +2192,8 @@ export type Database = {
           email: string
           id?: string
           ip_address?: string | null
+          link_position?: number | null
+          link_text?: string | null
           send_id?: string | null
           url: string
           user_agent?: string | null
@@ -2096,6 +2205,8 @@ export type Database = {
           email?: string
           id?: string
           ip_address?: string | null
+          link_position?: number | null
+          link_text?: string | null
           send_id?: string | null
           url?: string
           user_agent?: string | null

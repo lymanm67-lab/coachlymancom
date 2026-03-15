@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   Upload, Send, Users, Mail, BarChart3, Clock, CheckCircle,
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
-  FlaskConical, FormInput, Filter,
+  FlaskConical, FormInput, Filter, GitBranch, MessageSquare, MousePointerClick,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
@@ -22,6 +22,9 @@ import EmailAnalyticsDashboard from "@/components/broadcast/EmailAnalyticsDashbo
 import ABTestManager from "@/components/broadcast/ABTestManager";
 import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
 import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
+import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflowBuilder";
+import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
+import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
@@ -217,7 +220,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
         </div>
 
         <Tabs defaultValue="contacts" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-12">
             <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1" />Contacts</TabsTrigger>
             <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1" />Import</TabsTrigger>
             <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1" />Campaigns</TabsTrigger>
@@ -227,6 +230,9 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1" />A/B Tests</TabsTrigger>
             <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1" />Forms</TabsTrigger>
             <TabsTrigger value="segments"><Filter className="h-4 w-4 mr-1" />Segments</TabsTrigger>
+            <TabsTrigger value="automations"><GitBranch className="h-4 w-4 mr-1" />Automations</TabsTrigger>
+            <TabsTrigger value="sms"><MessageSquare className="h-4 w-4 mr-1" />SMS</TabsTrigger>
+            <TabsTrigger value="heatmap"><MousePointerClick className="h-4 w-4 mr-1" />Heatmap</TabsTrigger>
           </TabsList>
 
           {/* CONTACTS TAB */}
@@ -546,6 +552,21 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           {/* SEGMENTS TAB */}
           <TabsContent value="segments">
             <AdvancedSegmentation />
+          </TabsContent>
+
+          {/* AUTOMATIONS TAB */}
+          <TabsContent value="automations">
+            <AutomationWorkflowBuilder />
+          </TabsContent>
+
+          {/* SMS TAB */}
+          <TabsContent value="sms">
+            <SmsBroadcastPanel />
+          </TabsContent>
+
+          {/* HEATMAP TAB */}
+          <TabsContent value="heatmap">
+            <EmailHeatmap />
           </TabsContent>
 
         </Tabs>
