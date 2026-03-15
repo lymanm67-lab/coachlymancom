@@ -161,7 +161,167 @@ const TestimonialWall = ({ testimonials }: { testimonials: Testimonial[] }) => {
   );
 };
 
-const SocialProofWidgets = () => {
+/* ── Embed Widget Code Generator ── */
+const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: Testimonial[]; selectedBadges: string[] }) => {
+  const [widgetType, setWidgetType] = useState<"testimonial_slider" | "trust_bar" | "review_wall" | "star_rating">("testimonial_slider");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [maxItems, setMaxItems] = useState(3);
+  const origin = window.location.origin;
+
+  const generateEmbedCode = () => {
+    const dataUri = encodeURIComponent(JSON.stringify(
+      widgetType === "trust_bar"
+        ? { badges: selectedBadges }
+        : { testimonials: testimonials.slice(0, maxItems).map(t => ({ name: t.name, role: t.role, text: t.text, rating: t.rating })) }
+    ));
+
+    const bgColor = theme === "dark" ? "#1a1a2e" : "#ffffff";
+    const textColor = theme === "dark" ? "#e2e8f0" : "#1a202c";
+    const mutedColor = theme === "dark" ? "#94a3b8" : "#64748b";
+    const starColor = "#f59e0b";
+    const borderColor = theme === "dark" ? "#334155" : "#e2e8f0";
+
+    if (widgetType === "star_rating") {
+      const avgRating = testimonials.length > 0
+        ? (testimonials.reduce((s, t) => s + t.rating, 0) / testimonials.length).toFixed(1)
+        : "5.0";
+      return `<!-- CoachLyman Star Rating Widget -->
+<div style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:${bgColor};border:1px solid ${borderColor};border-radius:8px;font-family:system-ui,sans-serif;">
+  <span style="color:${starColor};font-size:18px;">★★★★★</span>
+  <span style="font-weight:700;font-size:16px;color:${textColor};">${avgRating}</span>
+  <span style="color:${mutedColor};font-size:13px;">(${testimonials.length} reviews)</span>
+</div>`;
+    }
+
+    if (widgetType === "trust_bar") {
+      const badgeHtml = selectedBadges.map(b => {
+        const badge = [
+          { label: "50,000+ Leaders Coached", icon: "🎓" },
+          { label: "42+ Organizations Transformed", icon: "🏢" },
+          { label: "30+ Years Experience", icon: "⭐" },
+          { label: "100% Satisfaction Guaranteed", icon: "✅" },
+          { label: "Secure Checkout", icon: "🔒" },
+          { label: "Money-Back Guarantee", icon: "💰" },
+        ].find(x => x.label === b);
+        return `<span style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:${theme === "dark" ? "#1e293b" : "#f8fafc"};border:1px solid ${borderColor};border-radius:999px;font-size:12px;font-weight:600;color:${textColor};">${badge?.icon || "✓"} ${b}</span>`;
+      }).join("\n    ");
+      return `<!-- CoachLyman Trust Badge Bar -->
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:16px;background:${bgColor};font-family:system-ui,sans-serif;">
+    ${badgeHtml}
+</div>`;
+    }
+
+    if (widgetType === "review_wall") {
+      const cards = testimonials.slice(0, maxItems).map(t =>
+        `<div style="padding:20px;border:1px solid ${borderColor};border-radius:12px;background:${theme === "dark" ? "#1e293b" : "#f8fafc"};min-width:280px;max-width:320px;">
+      <div style="color:${starColor};font-size:14px;margin-bottom:8px;">${"★".repeat(t.rating)}${"☆".repeat(5 - t.rating)}</div>
+      <p style="font-size:14px;color:${textColor};font-style:italic;line-height:1.5;margin:0 0 12px;">"${t.text}"</p>
+      <p style="font-size:13px;font-weight:600;color:${textColor};margin:0;">— ${t.name}</p>
+      <p style="font-size:11px;color:${mutedColor};margin:2px 0 0;">${t.role}</p>
+    </div>`
+      ).join("\n    ");
+      return `<!-- CoachLyman Review Wall Widget -->
+<div style="display:flex;gap:16px;overflow-x:auto;padding:16px;background:${bgColor};font-family:system-ui,sans-serif;">
+    ${cards}
+</div>`;
+    }
+
+    // testimonial_slider
+    const slides = testimonials.slice(0, maxItems).map((t, i) =>
+      `<div id="cl-slide-${i}" style="display:${i === 0 ? "block" : "none"};text-align:center;padding:32px 24px;">
+      <div style="color:${starColor};font-size:18px;margin-bottom:12px;">${"★".repeat(t.rating)}</div>
+      <p style="font-size:16px;color:${textColor};font-style:italic;line-height:1.6;max-width:500px;margin:0 auto 16px;">"${t.text}"</p>
+      <p style="font-weight:600;color:${textColor};margin:0;">— ${t.name}</p>
+      <p style="font-size:12px;color:${mutedColor};margin:4px 0 0;">${t.role}</p>
+    </div>`
+    ).join("\n    ");
+
+    return `<!-- CoachLyman Testimonial Slider Widget -->
+<div id="cl-widget" style="background:${bgColor};border:1px solid ${borderColor};border-radius:16px;overflow:hidden;font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;">
+    ${slides}
+    <div style="display:flex;justify-content:center;gap:8px;padding:0 0 20px;">
+      ${testimonials.slice(0, maxItems).map((_, i) => `<button onclick="document.querySelectorAll('[id^=cl-slide]').forEach(s=>s.style.display='none');document.getElementById('cl-slide-${i}').style.display='block'" style="width:8px;height:8px;border-radius:50%;border:none;background:${i === 0 ? starColor : borderColor};cursor:pointer;"></button>`).join("")}
+    </div>
+</div>`;
+  };
+
+  const embedCode = generateEmbedCode();
+
+  return (
+    <div className="grid md:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2"><ExternalLink className="h-5 w-5" /> Embed Widget Generator</CardTitle>
+          <CardDescription>Generate embeddable HTML widgets for external websites — no JavaScript required</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">Widget Type</Label>
+            <Select value={widgetType} onValueChange={(v: any) => setWidgetType(v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="testimonial_slider">Testimonial Slider</SelectItem>
+                <SelectItem value="review_wall">Review Wall (Horizontal)</SelectItem>
+                <SelectItem value="trust_bar">Trust Badge Bar</SelectItem>
+                <SelectItem value="star_rating">Star Rating Badge</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1.5 block">Theme</Label>
+              <Select value={theme} onValueChange={(v: any) => setTheme(v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="light">Light</SelectItem>
+                  <SelectItem value="dark">Dark</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {widgetType !== "trust_bar" && widgetType !== "star_rating" && (
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">Max Items</Label>
+                <Select value={String(maxItems)} onValueChange={(v) => setMaxItems(Number(v))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="3">3</SelectItem>
+                    <SelectItem value="5">5</SelectItem>
+                    <SelectItem value="10">10</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+          <Button className="w-full" onClick={() => {
+            navigator.clipboard.writeText(embedCode);
+            toast({ title: "Embed code copied!", description: "Paste this HTML into any website." });
+          }}>
+            <Copy className="w-4 h-4 mr-2" /> Copy Embed Code
+          </Button>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Code Preview</CardTitle>
+          <CardDescription>Copy this HTML and paste it into any website's source code</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="relative">
+            <pre className="bg-muted/50 border rounded-lg p-4 text-xs overflow-auto max-h-[400px] whitespace-pre-wrap break-all font-mono text-muted-foreground">
+              {embedCode}
+            </pre>
+          </div>
+          <div className="mt-4 p-4 rounded-lg border bg-muted/20">
+            <p className="text-xs font-semibold mb-2">Live Preview:</p>
+            <div dangerouslySetInnerHTML={{ __html: embedCode }} />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const { checking, isAdmin } = useRequireAdmin();
