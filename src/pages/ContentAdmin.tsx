@@ -414,27 +414,62 @@ const ContentAdmin = () => {
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className="mb-6 flex-wrap">
-                    {/* Content */}
-                    <TabsTrigger value="posts">Drafts ({drafts.length})</TabsTrigger>
-                    <TabsTrigger value="published">Published ({published.length})</TabsTrigger>
-                    <TabsTrigger value="calendar"><CalendarDays className="w-4 h-4 mr-1" /> Calendar</TabsTrigger>
-                    <TabsTrigger value="content-plan"><CalendarDays className="w-4 h-4 mr-1" /> Plans</TabsTrigger>
-                    {/* Generation */}
-                    <TabsTrigger value="video-scripts"><Clapperboard className="w-4 h-4 mr-1" /> Scripts</TabsTrigger>
-                    <TabsTrigger value="headlines"><Type className="w-4 h-4 mr-1" /> Headlines</TabsTrigger>
-                    <TabsTrigger value="repurpose"><RefreshCw className="w-4 h-4 mr-1" /> Repurpose</TabsTrigger>
-                    {/* Intelligence */}
-                    <TabsTrigger value="trends"><TrendingUp className="w-4 h-4 mr-1" /> Trends</TabsTrigger>
-                    <TabsTrigger value="scanner">Scanner</TabsTrigger>
-                    <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
-                    {/* Settings & Distribution */}
-                    <TabsTrigger value="brand-voice"><Palette className="w-4 h-4 mr-1" /> Voice</TabsTrigger>
-                    <TabsTrigger value="social"><Globe2 className="w-4 h-4 mr-1" /> Social</TabsTrigger>
-                    <TabsTrigger value="syndication-queue"><Share2 className="w-4 h-4 mr-1" /> Syndicate ({unsyndicated.length})</TabsTrigger>
-                    <TabsTrigger value="performance"><BarChart3 className="w-4 h-4 mr-1" /> Performance</TabsTrigger>
-                    <TabsTrigger value="activity">Activity</TabsTrigger>
-                  </TabsList>
+                  <div className="mb-6 space-y-3">
+                    {/* Phase 1: Strategy & Planning */}
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-accent/70 flex items-center gap-1.5 pl-1">
+                        <span className="w-4 h-4 rounded-full bg-accent/20 flex items-center justify-center text-[9px] font-bold text-accent">1</span>
+                        Strategy & Planning
+                      </p>
+                      <TabsList className="w-full justify-start">
+                        <TabsTrigger value="content-plan"><CalendarDays className="w-3.5 h-3.5 mr-1" /> Plans</TabsTrigger>
+                        <TabsTrigger value="trends"><TrendingUp className="w-3.5 h-3.5 mr-1" /> Trends</TabsTrigger>
+                        <TabsTrigger value="scanner"><Search className="w-3.5 h-3.5 mr-1" /> Scanner</TabsTrigger>
+                        <TabsTrigger value="suggestions"><Lightbulb className="w-3.5 h-3.5 mr-1" /> Ideas ({suggestionTasks.length})</TabsTrigger>
+                        <TabsTrigger value="calendar"><CalendarDays className="w-3.5 h-3.5 mr-1" /> Calendar</TabsTrigger>
+                      </TabsList>
+                    </div>
+
+                    {/* Phase 2: Create & Generate */}
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-primary/70 flex items-center gap-1.5 pl-1">
+                        <span className="w-4 h-4 rounded-full bg-primary/20 flex items-center justify-center text-[9px] font-bold text-primary">2</span>
+                        Create & Generate
+                      </p>
+                      <TabsList className="w-full justify-start">
+                        <TabsTrigger value="posts"><FileText className="w-3.5 h-3.5 mr-1" /> Drafts ({drafts.length})</TabsTrigger>
+                        <TabsTrigger value="published"><CheckCircle className="w-3.5 h-3.5 mr-1" /> Published ({published.length})</TabsTrigger>
+                        <TabsTrigger value="headlines"><Type className="w-3.5 h-3.5 mr-1" /> Headlines</TabsTrigger>
+                        <TabsTrigger value="video-scripts"><Clapperboard className="w-3.5 h-3.5 mr-1" /> Scripts</TabsTrigger>
+                        <TabsTrigger value="brand-voice"><Palette className="w-3.5 h-3.5 mr-1" /> Voice</TabsTrigger>
+                      </TabsList>
+                    </div>
+
+                    {/* Phase 3: Distribute & Repurpose */}
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary/70 flex items-center gap-1.5 pl-1">
+                        <span className="w-4 h-4 rounded-full bg-secondary/20 flex items-center justify-center text-[9px] font-bold text-secondary">3</span>
+                        Distribute & Repurpose
+                      </p>
+                      <TabsList className="w-full justify-start">
+                        <TabsTrigger value="repurpose"><RefreshCw className="w-3.5 h-3.5 mr-1" /> Repurpose</TabsTrigger>
+                        <TabsTrigger value="social"><Globe2 className="w-3.5 h-3.5 mr-1" /> Social</TabsTrigger>
+                        <TabsTrigger value="syndication-queue"><Share2 className="w-3.5 h-3.5 mr-1" /> Syndicate ({unsyndicated.length})</TabsTrigger>
+                      </TabsList>
+                    </div>
+
+                    {/* Phase 4: Measure & Optimize */}
+                    <div className="space-y-1.5">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-600/70 flex items-center gap-1.5 pl-1">
+                        <span className="w-4 h-4 rounded-full bg-green-600/20 flex items-center justify-center text-[9px] font-bold text-green-600">4</span>
+                        Measure & Optimize
+                      </p>
+                      <TabsList className="w-full justify-start">
+                        <TabsTrigger value="performance"><BarChart3 className="w-3.5 h-3.5 mr-1" /> Performance</TabsTrigger>
+                        <TabsTrigger value="activity"><Clock className="w-3.5 h-3.5 mr-1" /> Activity</TabsTrigger>
+                      </TabsList>
+                    </div>
+                  </div>
 
                   <div className="mb-4">
                     <Link to="/teleprompter">
