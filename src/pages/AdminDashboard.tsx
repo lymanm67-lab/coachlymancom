@@ -370,11 +370,11 @@ const AdminDashboard = () => {
                     </Card>
                   )}
 
-                  {/* Step 6: Optimize */}
+                  {/* Step 5: Optimize */}
                   {activeTab === "optimize" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 6: Optimize & Scale</CardTitle>
+                        <CardTitle className="text-base">Optimize & Scale</CardTitle>
                         <CardDescription>A/B test, retarget, and refine based on data</CardDescription>
                       </CardHeader>
                       <CardContent>
