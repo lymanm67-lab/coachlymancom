@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   Upload, Send, Users, Mail, BarChart3, Clock, CheckCircle,
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
-  FlaskConical, FormInput, Filter,
+  FlaskConical, FormInput, Filter, GitBranch, MessageSquare, MousePointerClick,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
