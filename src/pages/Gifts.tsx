@@ -153,14 +153,35 @@ const fireTrackingEvent = (eventName: string, params: Record<string, string | nu
   }
 };
 
+type PillarFilter = "coaching" | "compliance" | "faith" | "all";
+
+interface PillarOption {
+  value: PillarFilter;
+  label: string;
+  emoji: string;
+  description: string;
+}
+
+const PILLAR_OPTIONS: PillarOption[] = [
+  { value: "coaching", label: "I'm a Coach or Leader", emoji: "🎯", description: "Grow your coaching practice and lead with clarity" },
+  { value: "compliance", label: "I Run a DODD Agency", emoji: "🛡️", description: "Stay audit-ready and scale with confidence" },
+  { value: "faith", label: "I Navigate Faith & Greek Life", emoji: "✝️", description: "Bridge faith and fraternity with Scripture" },
+  { value: "all", label: "Show Me Everything", emoji: "🎁", description: "Browse the full gift collection" },
+];
+
 const Gifts = () => {
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [unlocked, setUnlocked] = useState(false);
+  const [selectedPillar, setSelectedPillar] = useState<PillarFilter | null>(null);
   const [loading, setLoading] = useState(false);
   const [claimedGifts, setClaimedGifts] = useState<Set<string>>(new Set());
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  const filteredGifts = selectedPillar === "all" || !selectedPillar
+    ? GIFTS
+    : GIFTS.filter((g) => g.pillar === selectedPillar || g.pillar === "all");
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
