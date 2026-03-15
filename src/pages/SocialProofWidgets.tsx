@@ -262,6 +262,7 @@ const SocialProofWidgets = () => {
             <TabsTrigger value="wall"><Star className="w-4 h-4 mr-2" />Review Wall</TabsTrigger>
             <TabsTrigger value="notifications"><Bell className="w-4 h-4 mr-2" />Purchase Popups</TabsTrigger>
             <TabsTrigger value="badges"><ShieldCheck className="w-4 h-4 mr-2" />Trust Badges</TabsTrigger>
+            <TabsTrigger value="embed"><ExternalLink className="w-4 h-4 mr-2" />Embed Widget</TabsTrigger>
           </TabsList>
 
           {/* ── Branded Reviews (SignalBoost-style) ── */}
