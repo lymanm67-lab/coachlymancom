@@ -87,7 +87,7 @@ export const ExitIntentReviewPopup = ({
       clearTimeout(fallbackTimer);
       clearTimeout(scrollTimer);
     };
-  }, [delay]);
+  }, [delay, isExcluded]);
 
   // Cycle reviews
   useEffect(() => {
