@@ -478,20 +478,20 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                     <p className="text-sm text-muted-foreground">No emails sent yet</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                     <table className="w-full text-sm table-fixed">
                         <thead>
                           <tr className="border-b">
-                            <th className="text-left p-2">Email</th>
-                            <th className="text-left p-2">Subject</th>
-                            <th className="text-left p-2">Status</th>
-                            <th className="text-left p-2">Sent</th>
+                            <th className="text-left p-2 w-[30%]">Email</th>
+                            <th className="text-left p-2 w-[35%]">Subject</th>
+                            <th className="text-left p-2 w-[15%]">Status</th>
+                            <th className="text-left p-2 w-[20%]">Sent</th>
                           </tr>
                         </thead>
                         <tbody>
                           {sendLogs.map((l) => (
                             <tr key={l.id} className="border-b">
-                              <td className="p-2 font-mono text-xs">{l.email}</td>
-                              <td className="p-2 text-xs">{l.subject}</td>
+                              <td className="p-2 font-mono text-xs truncate max-w-0">{l.email}</td>
+                              <td className="p-2 text-xs truncate max-w-0">{l.subject}</td>
                               <td className="p-2">
                                 <Badge variant={l.status === "sent" ? "default" : "destructive"} className="text-xs">
                                   {l.status}
