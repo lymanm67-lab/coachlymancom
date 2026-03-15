@@ -71,6 +71,13 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TAzNzKM3bFtsNWNlUrt2yXd", cents: 1700 },
     bump: { priceId: "price_1TAzNzKM3bFtsNWN86k9YZM9", cents: 900 },
   },
+  // Ad Campaign Simulator™
+  "ad-campaign-simulator": {
+    book: { priceId: "price_1TB4b8KM3bFtsNWN6h8QYwQV", cents: 3700 },
+    otm: { priceId: "price_1TB4b9KM3bFtsNWNGba8Wld7", cents: 9700, originalCents: 29700 },
+    downsell: { priceId: "price_1TB4bBKM3bFtsNWN7NfyunLb", cents: 1700 },
+    bump: { priceId: "price_1TB4bCKM3bFtsNWNLqz1TlcA", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>
