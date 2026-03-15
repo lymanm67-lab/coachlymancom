@@ -208,7 +208,7 @@ export default function AutomationWorkflowBuilder() {
 
   const deleteWorkflow = async (id: string) => {
     if (!confirm("Delete this workflow?")) return;
-    await supabase.from("automation_workflows").delete().eq("id", id);
+    await (supabase as any).from("automation_workflows").delete().eq("id", id);
     if (selectedWorkflow?.id === id) { setSelectedWorkflow(null); setNodes([]); setEdges([]); }
     fetchWorkflows();
     toast.success("Workflow deleted");
