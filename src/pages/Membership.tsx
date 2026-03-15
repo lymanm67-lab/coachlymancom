@@ -262,6 +262,52 @@ const Membership = () => {
           </div>
         </section>
 
+        {/* Clarity Suite™ Preview */}
+        <section className="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <div className="text-center mb-8">
+              <Badge variant="outline" className="text-accent border-accent/30 mb-3">
+                <Sparkles className="w-3 h-3 mr-1" /> Premium Exclusive
+              </Badge>
+              <h2 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-3">
+                Meet Your AI Coaching Team
+              </h2>
+              <p className="text-muted-foreground text-sm max-w-xl mx-auto">
+                Five specialized AI workers — built on Dr. Lyman's proprietary frameworks — working for you 24/7 inside the Clarity Suite™.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+              {[
+                { name: "Clarity", role: "Pathfinder", color: "text-amber-500", bg: "bg-amber-500/10" },
+                { name: "Maven", role: "Strategist", color: "text-blue-500", bg: "bg-blue-500/10" },
+                { name: "Mirror", role: "Identity Coach", color: "text-purple-500", bg: "bg-purple-500/10" },
+                { name: "Forge", role: "Discipline", color: "text-orange-500", bg: "bg-orange-500/10" },
+                { name: "Story", role: "Producer", color: "text-teal-500", bg: "bg-teal-500/10" },
+              ].map((w) => (
+                <Card key={w.name} className="border-border/50 text-center">
+                  <CardContent className="p-4">
+                    <div className={`w-10 h-10 rounded-lg ${w.bg} flex items-center justify-center mx-auto mb-2`}>
+                      <span className={`text-lg font-bold ${w.color}`}>{w.name[0]}</span>
+                    </div>
+                    <p className="font-heading text-sm font-bold text-foreground">{w.name}</p>
+                    <p className="text-[11px] text-muted-foreground">{w.role}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Link to="/clarity-suite">
+                <Button variant="outline" className="border-accent/40 text-accent hover:bg-accent hover:text-accent-foreground">
+                  Meet the Full Team
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
+        </section>
+
         {/* Trust / FAQ */}
         <section className="container mx-auto px-4 py-12 max-w-2xl">
           <div className="text-center mb-8">
