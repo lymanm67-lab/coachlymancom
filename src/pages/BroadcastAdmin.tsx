@@ -14,9 +14,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   Upload, Send, Users, Mail, BarChart3, Clock, CheckCircle,
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
+  FlaskConical, FormInput, Filter,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
+import EmailAnalyticsDashboard from "@/components/broadcast/EmailAnalyticsDashboard";
+import ABTestManager from "@/components/broadcast/ABTestManager";
+import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
+import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
