@@ -237,10 +237,6 @@ function ProductCard({ product }: { product: Product }) {
 const Products = () => {
   const [activeTab, setActiveTab] = useState("all");
 
-  const filteredFree = activeTab === "all"
-    ? FREE_RESOURCES
-    : FREE_RESOURCES.filter(p => p.pillar === activeTab || p.pillar === "all");
-
   const filteredDigital = activeTab === "all"
     ? DIGITAL_PRODUCTS
     : DIGITAL_PRODUCTS.filter(p => p.pillar === activeTab || p.pillar === "all");
