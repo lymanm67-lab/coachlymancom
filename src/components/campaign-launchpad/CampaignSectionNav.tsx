@@ -18,6 +18,19 @@ function isSectionStarted(draft: CampaignDraft, sectionId: number): boolean {
     case 8: return !!draft.simulator.platform;
     case 9: return !!draft.funnel.funnelUrl;
     case 10: return draft.tracking.metaPixelInstalled || draft.tracking.googleTagInstalled;
+    case 11: return !!localStorage.getItem(`naming-${draft.id}`);
+    case 12: {
+      const stored = localStorage.getItem(`hypotheses-${draft.id}`);
+      if (!stored) return false;
+      const tests = JSON.parse(stored);
+      return tests.some((t: any) => t.hypothesis);
+    }
+    case 17: {
+      const stored = localStorage.getItem(`approvals-${draft.id}`);
+      if (!stored) return false;
+      const approvals = JSON.parse(stored);
+      return Object.values(approvals).some((a: any) => a.status === "approved");
+    }
     default: return false;
   }
 }
