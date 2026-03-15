@@ -80,6 +80,8 @@ const AdminWebinarRegistrations = lazy(() => import("./pages/AdminWebinarRegistr
 const CoachingForCoaches = lazy(() => import("./pages/CoachingForCoaches"));
 const BroadcastAdmin = lazy(() => import("./pages/BroadcastAdmin"));
 const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
+const AffiliateSignup = lazy(() => import("./pages/AffiliateSignup"));
+const AffiliateDashboard = lazy(() => import("./pages/AffiliateDashboard"));
 const FinancialCommandCenter = lazy(() => import("./pages/FinancialCommandCenter"));
 const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
