@@ -455,7 +455,12 @@ const ContentAdmin = () => {
 
                   {/* NEW: Calendar */}
                   <TabsContent value="calendar">
-                    <ContentCalendar posts={posts} onPublish={(id) => publishPost.mutate(id)} />
+                    <ContentCalendar posts={posts} onPublish={(id) => publishPost.mutate(id)} onSchedule={async (postId, date) => {
+                      const { error } = await supabase.from("blog_posts").update({ scheduled_for: date, status: "draft" }).eq("id", postId);
+                      if (error) { toast.error("Schedule failed"); return; }
+                      toast.success("Post scheduled!");
+                      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+                    }} />
                   </TabsContent>
 
                   {/* NEW: Performance Dashboard */}
