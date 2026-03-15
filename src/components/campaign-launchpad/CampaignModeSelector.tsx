@@ -94,7 +94,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
             </div>
             <h3 className="font-bold">🎮 Practice</h3>
             <p className="text-xs text-muted-foreground">
-              Learn how platform ad setups work before spending money. Guided walkthrough with examples.
+              Learn how platform ad setups work before spending money. Guided walkthrough with real-world examples for entrepreneurs.
             </p>
             <Button size="sm" className="w-full gap-1">
               Practice Mode <ArrowRight className="w-3 h-3" />
