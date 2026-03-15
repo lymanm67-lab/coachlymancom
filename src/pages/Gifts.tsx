@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target, BookOpen, Calculator, Megaphone, Landmark } from "lucide-react";
+import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target, BookOpen, Calculator, Megaphone, Landmark, FileText, MessageSquare, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -40,13 +40,15 @@ const GIFTS: GiftItem[] = [
     highlight: true,
   },
   {
-    id: "pathway-quiz",
-    name: "Pathway Quiz",
-    description: "Discover which growth pathway fits you best — Coaching, Compliance, or Faith-based Leadership — in under 2 minutes.",
-    icon: Sparkles,
-    features: ["Personalized recommendation", "Curated resource list", "Custom learning path", "Takes 2 minutes"],
-    link: "/start-here",
-    pillar: "all",
+    id: "client-onboarding-kit",
+    name: "Client Onboarding Swipe Kit",
+    description: "Done-for-you email templates, intake forms, and welcome scripts to onboard your first (or next) coaching client like a pro.",
+    icon: MessageSquare,
+    features: ["5 email templates", "Client intake form", "Welcome script", "Copy-paste ready"],
+    link: "/free-guide",
+    pillar: "coaching",
+    badge: "Swipe File",
+    highlight: true,
   },
   {
     id: "compliance-scorecard",
@@ -143,15 +145,25 @@ const GIFTS: GiftItem[] = [
     highlight: true,
   },
   {
-    id: "strategy-call",
-    name: "Free Strategy Call",
-    description: "A no-pressure conversation with Dr. Montgomery to map out your next steps — whether you buy anything or not.",
-    icon: Heart,
-    features: ["30-minute session", "Personalized roadmap", "No obligation", "Expert guidance"],
-    link: "/strategy-call",
-    pillar: "all",
-    badge: "Most Requested",
+    id: "pricing-cheat-sheet",
+    name: "Coaching Pricing Cheat Sheet",
+    description: "A one-page reference guide with proven pricing models, package structures, and scripts to confidently quote your rates.",
+    icon: ClipboardList,
+    features: ["3 pricing models", "Package templates", "Rate negotiation scripts", "Print-friendly PDF"],
+    link: "/free-guide",
+    pillar: "coaching",
+    badge: "Cheat Sheet",
     highlight: true,
+  },
+  {
+    id: "social-caption-vault",
+    name: "30-Day Social Caption Vault",
+    description: "30 days of ready-to-post social media captions for coaches — just customize and publish. Covers launches, testimonials, and authority posts.",
+    icon: FileText,
+    features: ["30 captions", "Platform-optimized", "Hashtag sets included", "Canva graphic prompts"],
+    link: "/free-guide",
+    pillar: "coaching",
+    badge: "Swipe File",
   },
 ];
 
