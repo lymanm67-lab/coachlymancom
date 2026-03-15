@@ -358,6 +358,31 @@ const Products = () => {
               </TabsList>
             </div>
 
+            {/* Free Resources */}
+            {filteredFree.length > 0 && (
+              <div className="mb-16">
+                <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+                  <motion.div variants={fadeUp} className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center">
+                      <Gift className="w-5 h-5 text-accent" />
+                    </div>
+                    <div>
+                      <h2 className="font-heading text-2xl font-bold">Free Resources</h2>
+                      <p className="text-sm text-muted-foreground font-body">Try before you buy — no credit card required</p>
+                    </div>
+                  </motion.div>
+                  <motion.p variants={fadeUp} className="text-xs text-muted-foreground font-body mb-6 ml-[52px]">
+                    Start here to experience the quality of our frameworks and tools at zero risk.
+                  </motion.p>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {filteredFree.map((p) => (
+                      <ProductCard key={p.name} product={p} />
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
+            )}
+
             {/* Digital Products */}
             <div className="mb-16">
               <motion.div variants={staggerContainer(0.08)} initial="hidden" whileInView="visible" viewport={{ once: true }}>
