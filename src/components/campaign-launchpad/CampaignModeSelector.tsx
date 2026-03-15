@@ -109,7 +109,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
             </div>
             <h3 className="font-bold">🔨 Build</h3>
             <p className="text-xs text-muted-foreground">
-              Prepare a real campaign build sheet. Enter all required inputs and generate an exportable plan.
+              Prepare a real campaign build sheet. Enter all required inputs and generate an exportable plan for your business.
             </p>
             <Button size="sm" variant="outline" className="w-full gap-1 border-accent/40 text-accent hover:bg-accent/10">
               Build Mode <ArrowRight className="w-3 h-3" />
