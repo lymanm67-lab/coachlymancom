@@ -3542,6 +3542,36 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_claims: {
+        Row: {
+          claimed_at: string
+          email: string
+          gift_link: string
+          gift_name: string
+          id: string
+          pillar: string
+          source: string | null
+        }
+        Insert: {
+          claimed_at?: string
+          email: string
+          gift_link: string
+          gift_name: string
+          id?: string
+          pillar?: string
+          source?: string | null
+        }
+        Update: {
+          claimed_at?: string
+          email?: string
+          gift_link?: string
+          gift_name?: string
+          id?: string
+          pillar?: string
+          source?: string | null
+        }
+        Relationships: []
+      }
       lead_quality_feedback: {
         Row: {
           application_submitted: boolean
