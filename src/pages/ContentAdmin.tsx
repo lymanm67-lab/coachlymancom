@@ -557,10 +557,10 @@ const ContentAdmin = () => {
       )}
 
       {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
-      {studioMode === "distribute" && <DistributeSectionEnhanced posts={posts} />}
+      {studioMode === "distribute" && <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>}
 
       {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
-      {studioMode === "track" && <TrackSection posts={posts} />}
+      {studioMode === "track" && <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>}
 
       <Footer />
     </div>
