@@ -397,6 +397,7 @@ const Products = () => {
       </Helmet>
 
       <Header />
+      <Breadcrumbs items={[{ label: "Products & Services" }]} />
 
       {/* Hero */}
       <section className="relative min-h-[50vh] flex items-center" style={{ background: "var(--gradient-dark)" }}>
