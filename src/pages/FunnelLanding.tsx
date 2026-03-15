@@ -389,6 +389,15 @@ const FunnelLanding = () => {
       {/* Value Stack — What You're Getting */}
       <FunnelValueStack funnel={funnel} />
 
+      {/* Bonus: Ad Launch Playbook™ — show on ad/marketing funnels */}
+      {(funnel.slug === "ad-campaign-simulator" || funnel.slug === "focused-driven-ad-blueprint") && (
+        <section className="py-12 px-4">
+          <div className="container mx-auto max-w-2xl">
+            <FunnelBonusPlaybook />
+          </div>
+        </section>
+      )}
+
       {/* Risk Reversal — Remove Hesitation */}
       <FunnelRiskReversal pillar={funnel.pillar} />
 

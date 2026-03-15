@@ -200,6 +200,7 @@ const AnimatedRoutes = () => {
           <Route path="/funnel/:slug/vip" element={<PageTransition><FunnelDownsell /></PageTransition>} />
           <Route path="/funnel/:slug/thank-you" element={<PageTransition><FunnelThankYou /></PageTransition>} />
           <Route path="/admin/funnels" element={<PageTransition><AdminFunnels /></PageTransition>} />
+          <Route path="/ad-launch-playbook" element={<PageTransition><AdLaunchPlaybook /></PageTransition>} />
           <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
           <Route path="/teleprompter" element={<Teleprompter />} />
           <Route path="/compliance-scorecard" element={<PageTransition><ComplianceScorecard /></PageTransition>} />
