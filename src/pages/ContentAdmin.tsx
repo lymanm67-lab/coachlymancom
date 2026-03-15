@@ -387,7 +387,7 @@ const ContentAdmin = () => {
                 </div>
               </div>
             </div>
-            {!postsLoading && <ContentDashboard posts={posts} />}
+            {!postsLoading && <Suspense fallback={<LazyFallback />}><ContentDashboard posts={posts} /></Suspense>}
           </section>
 
           {/* Content Tabs */}
