@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, lazy, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
@@ -12,33 +12,31 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import ContentDashboard from "@/components/blog/ContentDashboard";
-import { CampaignLaunchpad } from "@/components/campaign-launchpad/CampaignLaunchpad";
 
-// Content Studio components
-import { ContentCalendar } from "@/components/content-studio/ContentCalendar";
-import { ScheduledPublisher } from "@/components/content-studio/ScheduledPublisher";
-import { PerformanceDashboard } from "@/components/content-studio/PerformanceDashboard";
-import { BrandVoiceControls } from "@/components/content-studio/BrandVoiceControls";
-import { HeadlineGenerator } from "@/components/content-studio/HeadlineGenerator";
-import { SocialScheduler } from "@/components/content-studio/SocialScheduler";
-import { ContentRepurposer } from "@/components/content-studio/ContentRepurposer";
-import { ContentGrader } from "@/components/content-studio/ContentGrader";
-import { SEOAnalysisPanel } from "@/components/content-studio/SEOAnalysisPanel";
-
-// Extracted sections & tabs
+// Eager imports for always-visible components
 import { PostCard } from "@/components/content-studio/PostCard";
 import { CreateToolbar } from "@/components/content-studio/CreateToolbar";
-import { OptimizeSection } from "@/components/content-studio/OptimizeSection";
-import { DistributeSection } from "@/components/content-studio/DistributeSection";
-import { DistributeSectionEnhanced } from "@/components/content-studio/DistributeSectionEnhanced";
-import { SyndicationQueue } from "@/components/content-studio/SyndicationQueue";
-import { VideoScriptsTab } from "@/components/content-studio/VideoScriptsTab";
-import { TrendsTab } from "@/components/content-studio/TrendsTab";
-import { ScannerTab } from "@/components/content-studio/ScannerTab";
-import { ContentPlanTab } from "@/components/content-studio/ContentPlanTab";
-import { RecordSection } from "@/components/content-studio/RecordSection";
-import { TrackSection } from "@/components/content-studio/TrackSection";
+
+// Lazy-loaded heavy components
+const ContentDashboard = lazy(() => import("@/components/blog/ContentDashboard"));
+const CampaignLaunchpad = lazy(() => import("@/components/campaign-launchpad/CampaignLaunchpad").then(m => ({ default: m.CampaignLaunchpad })));
+const ContentCalendar = lazy(() => import("@/components/content-studio/ContentCalendar").then(m => ({ default: m.ContentCalendar })));
+const PerformanceDashboard = lazy(() => import("@/components/content-studio/PerformanceDashboard").then(m => ({ default: m.PerformanceDashboard })));
+const BrandVoiceControls = lazy(() => import("@/components/content-studio/BrandVoiceControls").then(m => ({ default: m.BrandVoiceControls })));
+const HeadlineGenerator = lazy(() => import("@/components/content-studio/HeadlineGenerator").then(m => ({ default: m.HeadlineGenerator })));
+const SocialScheduler = lazy(() => import("@/components/content-studio/SocialScheduler").then(m => ({ default: m.SocialScheduler })));
+const ContentRepurposer = lazy(() => import("@/components/content-studio/ContentRepurposer").then(m => ({ default: m.ContentRepurposer })));
+const OptimizeSection = lazy(() => import("@/components/content-studio/OptimizeSection").then(m => ({ default: m.OptimizeSection })));
+const DistributeSectionEnhanced = lazy(() => import("@/components/content-studio/DistributeSectionEnhanced").then(m => ({ default: m.DistributeSectionEnhanced })));
+const SyndicationQueue = lazy(() => import("@/components/content-studio/SyndicationQueue").then(m => ({ default: m.SyndicationQueue })));
+const VideoScriptsTab = lazy(() => import("@/components/content-studio/VideoScriptsTab").then(m => ({ default: m.VideoScriptsTab })));
+const TrendsTab = lazy(() => import("@/components/content-studio/TrendsTab").then(m => ({ default: m.TrendsTab })));
+const ScannerTab = lazy(() => import("@/components/content-studio/ScannerTab").then(m => ({ default: m.ScannerTab })));
+const ContentPlanTab = lazy(() => import("@/components/content-studio/ContentPlanTab").then(m => ({ default: m.ContentPlanTab })));
+const RecordSection = lazy(() => import("@/components/content-studio/RecordSection").then(m => ({ default: m.RecordSection })));
+const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
+
+const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
