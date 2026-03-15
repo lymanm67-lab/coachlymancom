@@ -21,7 +21,7 @@ export const SCENARIO_TEMPLATES: ScenarioTemplate[] = [
   {
     id: "meta-webinar-funnel",
     name: "Launch a Webinar Funnel",
-    description: "Drive registrations for a free webinar using Meta lead ads. Perfect for coaches and consultants building their audience.",
+    description: "Drive registrations for a free webinar using Meta lead ads. Perfect for entrepreneurs, coaches, and service providers building their audience.",
     difficulty: "beginner",
     platform: "meta",
     industry: "Coaching / Consulting",
