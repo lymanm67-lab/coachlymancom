@@ -344,7 +344,7 @@ const IWillEbook = () => {
           >
             <motion.div variants={lineGrow} className="w-16 h-1 bg-primary mx-auto mb-6 rounded-full" />
             <motion.p variants={fadeUp} className="text-xs uppercase tracking-[0.25em] text-primary font-body font-bold mb-3">
-              Free Ebook — 5 Chapters
+              Free Ebook — 6 Chapters
             </motion.p>
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               From <span className="text-destructive">I CAN'T</span> to <span className="text-accent">I WILL</span>™
