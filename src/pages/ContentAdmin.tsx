@@ -345,35 +345,7 @@ const ContentAdmin = () => {
       )}
 
       {/* ═══════════════ RECORD MODE ═══════════════ */}
-      {studioMode === "record" && (
-        <section className="py-8 bg-dark-section text-dark-section-foreground">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto space-y-4">
-              <h2 className="text-xl font-bold">Production Studio</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Link to="/teleprompter">
-                  <Card className="hover:border-secondary/50 transition-colors cursor-pointer">
-                    <CardContent className="pt-6 text-center space-y-2">
-                      <MonitorPlay className="w-10 h-10 mx-auto text-secondary" />
-                      <p className="font-semibold">Teleprompter Suite</p>
-                      <p className="text-xs text-muted-foreground">Scrolling scripts with webcam overlay & recording</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-                <Link to="/video-generator">
-                  <Card className="hover:border-secondary/50 transition-colors cursor-pointer">
-                    <CardContent className="pt-6 text-center space-y-2">
-                      <Video className="w-10 h-10 mx-auto text-secondary" />
-                      <p className="font-semibold">Video Generator</p>
-                      <p className="text-xs text-muted-foreground">AI-powered video creation from text prompts</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {studioMode === "record" && <RecordSection />}
 
       {/* ═══════════════ CREATE MODE ═══════════════ */}
       {studioMode === "create" && (
