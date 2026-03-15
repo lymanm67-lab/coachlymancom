@@ -146,11 +146,11 @@ async function generateBlogPost(supabase: any, taskId: string, requestedCategory
 ${existingPosts.map((p: any) => `- "${p.title}" → /blog/${p.slug} (${p.category})`).join("\n")}`
     : "";
 
-  const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist, PR specialist, and publicist. Dr. Lyman is a leadership coach, compliance consultant, and author who leads the Focused Driven Leadership Ecosystem. His brand covers THREE PRIMARY NICHES:
+  const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist, PR specialist, and publicist. Dr. Lyman is a leadership coach, entrepreneur advisor, and author who leads the Focused Driven Leadership Ecosystem. His brand covers THREE PRIMARY NICHES:
 
 1. **Sacred Greeks** (for Pastors & Youth Leaders): Faith integration for Black Greek Letter Organization members. Helping pastors, youth leaders, and university professionals bridge Greek identity with spiritual calling.
-2. **Focused Driven Compliance** (for DODD Agency Leaders): DODD compliance systems, scaling strategies, and operational excellence for developmental disability agency owners.
-3. **Focused Driven Lifestyle Coaching** (for Emerging Coaches): Business coaching for coaches who want to build and scale their practice. Key book: "Shattered Masks" — a transformational guide on identity, authenticity, and breakthrough for business coaching.
+2. **Focused Driven Compliance** (for DODD Service Providers & Founders): DODD compliance systems, scaling strategies, and operational excellence for founder-led service organizations and developmental disability providers.
+3. **Focused Driven Lifestyle Coaching** (for Entrepreneurs & Emerging Coaches): Business coaching for entrepreneurs, coaches, and founders who want to build and scale their practice. Key book: "Shattered Masks" — a transformational guide on identity, authenticity, and breakthrough for founder-led growth.
 
 KEY BOOKS TO REFERENCE:
 - "Shattered Masks" — Dr. Lyman's popular book on shattering limiting identities. Reference under Coaching (life coaching) and Focused Driven Lifestyle (business coaching) articles.
