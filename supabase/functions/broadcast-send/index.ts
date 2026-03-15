@@ -92,25 +92,91 @@ serve(async (req) => {
 
       let sent = 0;
       let failed = 0;
+      const baseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+      const trackFnUrl = `${baseUrl}/functions/v1/email-track`;
+      const unsubUrl = `${baseUrl.replace('.supabase.co', '.supabase.co').replace('https://', 'https://')}/functions/v1/email-track`;
+
+      // Check for A/B test
+      const { data: abTest } = await serviceClient
+        .from("email_ab_tests")
+        .select("*")
+        .eq("campaign_id", campaign_id)
+        .eq("status", "active")
+        .single();
 
       for (const contact of contacts) {
+        // Check unsubscribe
+        const { data: unsub } = await serviceClient
+          .from("email_unsubscribes")
+          .select("id, resubscribed_at")
+          .eq("email", contact.email)
+          .single();
+        if (unsub && !unsub.resubscribed_at) continue;
+
+        // A/B test variant selection
+        let subject = campaign.subject;
+        let variant = null;
+        if (abTest && abTest.variable === "subject") {
+          const ratio = abTest.split_percentage / 100;
+          variant = Math.random() < ratio ? "A" : "B";
+          subject = variant === "A" ? abTest.variant_a : abTest.variant_b;
+        }
+
         // Personalize
         let html = campaign.html_body
           .replace(/\{\{name\}\}/g, contact.name || "there")
           .replace(/\{\{agency\}\}/g, contact.agency_name || "your agency")
           .replace(/\{\{email\}\}/g, contact.email);
 
+        // Generate tracking ID
+        const trackingId = crypto.randomUUID();
+
+        // Wrap links for click tracking
+        html = html.replace(
+          /href="(https?:\/\/[^"]+)"/g,
+          (match, url) => {
+            if (url.includes("unsubscribe") || url.includes("email-track")) return match;
+            return `href="${trackFnUrl}?t=${trackingId}&type=click&url=${encodeURIComponent(url)}"`;
+          }
+        );
+
+        // Inject open tracking pixel
+        html = html.replace(
+          "</body>",
+          `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" /></body>`
+        );
+        // Fallback if no </body>
+        if (!html.includes("type=open")) {
+          html += `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" />`;
+        }
+
+        // Add unsubscribe link if not present
+        if (!html.includes("unsubscribe")) {
+          html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="https://coachlymancom.lovable.app/email/preferences?email=${encodeURIComponent(contact.email)}" style="color:#999;">Unsubscribe</a> | <a href="https://coachlymancom.lovable.app/email/preferences?email=${encodeURIComponent(contact.email)}" style="color:#999;">Manage preferences</a></p>`;
+        }
+
         try {
-          const resendId = await sendEmail(contact.email, campaign.subject, html, resendKey);
+          const resendId = await sendEmail(contact.email, subject, html, resendKey);
           await serviceClient.from("broadcast_sends").insert({
             contact_id: contact.id,
             campaign_id: campaign.id,
             email: contact.email,
-            subject: campaign.subject,
+            subject,
             status: "sent",
             resend_id: resendId,
             sent_at: new Date().toISOString(),
+            tracking_id: trackingId,
+            variant,
           });
+
+          // Update A/B test counters
+          if (abTest && variant) {
+            const field = variant === "A" ? "variant_a_sends" : "variant_b_sends";
+            await serviceClient.from("email_ab_tests")
+              .update({ [field]: (abTest[field] || 0) + 1 })
+              .eq("id", abTest.id);
+          }
+
           sent++;
         } catch (err) {
           failed++;
@@ -118,9 +184,11 @@ serve(async (req) => {
             contact_id: contact.id,
             campaign_id: campaign.id,
             email: contact.email,
-            subject: campaign.subject,
+            subject,
             status: "failed",
             error_message: err instanceof Error ? err.message : String(err),
+            tracking_id: trackingId,
+            variant,
           });
         }
 
@@ -128,10 +196,15 @@ serve(async (req) => {
         if (sent % 10 === 0) await new Promise((r) => setTimeout(r, 1000));
       }
 
-      // Update campaign status
+      // Update campaign status with totals
       await serviceClient
         .from("broadcast_campaigns")
-        .update({ status: "sent", sent_at: new Date().toISOString() })
+        .update({
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          total_sent: sent,
+          total_failed: failed,
+        })
         .eq("id", campaign.id);
 
       return new Response(JSON.stringify({ success: true, sent, failed }), {
