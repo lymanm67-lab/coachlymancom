@@ -265,8 +265,9 @@ export default function AffiliateDashboard() {
 
         {/* Main Tabs */}
         <Tabs defaultValue="links">
-          <TabsList>
+          <TabsList className="flex-wrap">
             <TabsTrigger value="links">Promo Links</TabsTrigger>
+            <TabsTrigger value="assets">Assets & Swipe Copy</TabsTrigger>
             <TabsTrigger value="conversions">Conversions</TabsTrigger>
             <TabsTrigger value="payouts">Payouts</TabsTrigger>
             <TabsTrigger value="commissions">Commission Rates</TabsTrigger>
