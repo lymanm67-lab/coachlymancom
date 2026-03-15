@@ -191,6 +191,7 @@ const AnimatedRoutes = () => {
           <Route path="/affiliate/dashboard" element={<PageTransition><AffiliateDashboard /></PageTransition>} />
           <Route path="/financial-command-center" element={<PageTransition><FinancialCommandCenter /></PageTransition>} />
           <Route path="/admin/proposals" element={<PageTransition><AdminProposals /></PageTransition>} />
+          <Route path="/admin/affiliates" element={<PageTransition><AdminAffiliatesPage /></PageTransition>} />
           <Route path="/proposal/:token" element={<PageTransition><ProposalView /></PageTransition>} />
           <Route path="/funnel/:slug" element={<PageTransition><FunnelLanding /></PageTransition>} />
           <Route path="/funnel/:slug/offer" element={<PageTransition><FunnelOTM /></PageTransition>} />
