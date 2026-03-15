@@ -32,6 +32,7 @@ const STATIC_PAGES = [
   { loc: "/ebook/sacred-greeks-field-guide", priority: "0.8", changefreq: "monthly" },
   { loc: "/ebook/coachs-first-90-days", priority: "0.8", changefreq: "monthly" },
   { loc: "/ebook/mask-you-wear-at-work", priority: "0.8", changefreq: "monthly" },
+  { loc: "/ebook/proof-pastoral-guide", priority: "0.8", changefreq: "monthly" },
   { loc: "/faq", priority: "0.6", changefreq: "monthly" },
   { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
   { loc: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
