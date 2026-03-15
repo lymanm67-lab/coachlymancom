@@ -27,6 +27,7 @@ interface AffiliateData {
   total_qualified_appointments: number;
   trailing_30d_revenue_cents: number; trailing_60d_revenue_cents: number;
   trailing_90d_revenue_cents: number;
+  notify_via_email: boolean; notify_in_app: boolean;
 }
 
 interface Conversion {
