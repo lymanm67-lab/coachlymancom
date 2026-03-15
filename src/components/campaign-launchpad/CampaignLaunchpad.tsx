@@ -166,50 +166,53 @@ export function CampaignLaunchpad() {
       {showScorecard && <CampaignScorecard draft={draft} />}
 
       {/* Section Content */}
-      {!showScorecard && <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2">
-          {currentSection === 1 && <StrategySection {...sectionProps} />}
-          {currentSection === 2 && <AudienceSection {...sectionProps} />}
-          {currentSection === 3 && <MessagingSection {...sectionProps} />}
-          {currentSection === 4 && <CreativeSection {...sectionProps} />}
-          {currentSection === 5 && <TemplateLibrary {...sectionProps} />}
-          {currentSection === 6 && <PlacementSection {...sectionProps} />}
-          {currentSection === 7 && <BudgetSection {...sectionProps} />}
-          {currentSection === 8 && <SimulatorSection {...sectionProps} />}
-          {currentSection === 9 && <FunnelSection {...sectionProps} />}
-          {currentSection === 10 && <TrackingSection {...sectionProps} />}
-          {currentSection === 11 && <CampaignNamingSection {...sectionProps} />}
-          {currentSection === 12 && <HypothesisTestingSection {...sectionProps} />}
-          {currentSection === 13 && <ComplianceReviewSection {...sectionProps} />}
-          {currentSection === 14 && <RetargetingJourneySection {...sectionProps} />}
-          {currentSection === 15 && <LeadQualitySection {...sectionProps} />}
-          {currentSection === 16 && <SmartAlertsSection {...sectionProps} />}
-          {currentSection === 17 && <ApprovalWorkflowSection {...sectionProps} />}
-          {currentSection === 18 && <PreLaunchReview {...sectionProps} />}
-          {currentSection === 19 && <LaunchControl {...sectionProps} />}
-          {currentSection === 20 && <TrackingDashboard {...sectionProps} />}
-          {currentSection === 21 && <OptimizationSection {...sectionProps} />}
-        </div>
-        <div className="lg:col-span-1">
-          <AiInsightPanel insight={aiInsight} loading={aiLoading} draft={draft} currentSection={currentSection} setAiInsight={setAiInsight} setAiLoading={setAiLoading} />
-        </div>
-      </div>
+      {!showScorecard && (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2">
+              {currentSection === 1 && <StrategySection {...sectionProps} />}
+              {currentSection === 2 && <AudienceSection {...sectionProps} />}
+              {currentSection === 3 && <MessagingSection {...sectionProps} />}
+              {currentSection === 4 && <CreativeSection {...sectionProps} />}
+              {currentSection === 5 && <TemplateLibrary {...sectionProps} />}
+              {currentSection === 6 && <PlacementSection {...sectionProps} />}
+              {currentSection === 7 && <BudgetSection {...sectionProps} />}
+              {currentSection === 8 && <SimulatorSection {...sectionProps} />}
+              {currentSection === 9 && <FunnelSection {...sectionProps} />}
+              {currentSection === 10 && <TrackingSection {...sectionProps} />}
+              {currentSection === 11 && <CampaignNamingSection {...sectionProps} />}
+              {currentSection === 12 && <HypothesisTestingSection {...sectionProps} />}
+              {currentSection === 13 && <ComplianceReviewSection {...sectionProps} />}
+              {currentSection === 14 && <RetargetingJourneySection {...sectionProps} />}
+              {currentSection === 15 && <LeadQualitySection {...sectionProps} />}
+              {currentSection === 16 && <SmartAlertsSection {...sectionProps} />}
+              {currentSection === 17 && <ApprovalWorkflowSection {...sectionProps} />}
+              {currentSection === 18 && <PreLaunchReview {...sectionProps} />}
+              {currentSection === 19 && <LaunchControl {...sectionProps} />}
+              {currentSection === 20 && <TrackingDashboard {...sectionProps} />}
+              {currentSection === 21 && <OptimizationSection {...sectionProps} />}
+            </div>
+            <div className="lg:col-span-1">
+              <AiInsightPanel insight={aiInsight} loading={aiLoading} draft={draft} currentSection={currentSection} setAiInsight={setAiInsight} setAiLoading={setAiLoading} />
+            </div>
+          </div>
 
-      {/* Navigation arrows */}
-      <div className="flex items-center justify-between pt-2">
-        <Button variant="outline" size="sm" onClick={goPrev} disabled={currentIdx === 0} className="gap-2">
-          <ArrowRight className="w-4 h-4 rotate-180" />
-          {currentIdx > 0 ? `${visibleSections[currentIdx - 1].emoji} ${visibleSections[currentIdx - 1].label}` : "Back"}
-        </Button>
-        <span className="text-xs text-muted-foreground font-medium">
-          Section {currentIdx + 1} of {visibleSections.length}
-        </span>
-        <Button variant={currentIdx < visibleSections.length - 1 ? "default" : "outline"} size="sm" onClick={goNext} disabled={currentIdx === visibleSections.length - 1} className="gap-2">
-          {currentIdx < visibleSections.length - 1 ? `${visibleSections[currentIdx + 1].emoji} ${visibleSections[currentIdx + 1].label}` : "Complete"}
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-      </div>
-      </>}
+          {/* Navigation arrows */}
+          <div className="flex items-center justify-between pt-2">
+            <Button variant="outline" size="sm" onClick={goPrev} disabled={currentIdx === 0} className="gap-2">
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              {currentIdx > 0 ? `${visibleSections[currentIdx - 1].emoji} ${visibleSections[currentIdx - 1].label}` : "Back"}
+            </Button>
+            <span className="text-xs text-muted-foreground font-medium">
+              Section {currentIdx + 1} of {visibleSections.length}
+            </span>
+            <Button variant={currentIdx < visibleSections.length - 1 ? "default" : "outline"} size="sm" onClick={goNext} disabled={currentIdx === visibleSections.length - 1} className="gap-2">
+              {currentIdx < visibleSections.length - 1 ? `${visibleSections[currentIdx + 1].emoji} ${visibleSections[currentIdx + 1].label}` : "Complete"}
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
