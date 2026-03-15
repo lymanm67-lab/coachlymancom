@@ -15,6 +15,7 @@ import {
   DollarSign, MousePointerClick, TrendingUp, Copy, CreditCard,
   Loader2, Link2, BarChart3, ArrowUpRight, Star, Shield, Crown,
   Megaphone, Handshake, Heart, Zap, Target, Award, ChevronRight,
+  Image, FileText, Mail, MessageSquare, Download,
 } from "lucide-react";
 
 // ── Types ──
@@ -264,8 +265,9 @@ export default function AffiliateDashboard() {
 
         {/* Main Tabs */}
         <Tabs defaultValue="links">
-          <TabsList>
+          <TabsList className="flex-wrap">
             <TabsTrigger value="links">Promo Links</TabsTrigger>
+            <TabsTrigger value="assets">Assets & Swipe Copy</TabsTrigger>
             <TabsTrigger value="conversions">Conversions</TabsTrigger>
             <TabsTrigger value="payouts">Payouts</TabsTrigger>
             <TabsTrigger value="commissions">Commission Rates</TabsTrigger>
@@ -294,6 +296,152 @@ export default function AffiliateDashboard() {
                       </Button>
                     </div>
                   ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Promotional Assets & Swipe Copy */}
+          <TabsContent value="assets" className="mt-4 space-y-4">
+            {/* Swipe Copy */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2"><MessageSquare className="h-5 w-5" /> Swipe Copy</CardTitle>
+                <CardDescription>Ready-to-use copy for emails, social posts, and DMs. Click to copy.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {[
+                  {
+                    label: "Email Introduction",
+                    category: "Email",
+                    text: `I wanted to share something that's been a game-changer for me — Dr. Lyman Montgomery's leadership and compliance training. Whether you're a coach, agency owner, or faith-based leader, his programs deliver real, measurable results.\n\nCheck it out here: https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}`,
+                  },
+                  {
+                    label: "Social Media Post",
+                    category: "Social",
+                    text: `🔥 If you're serious about leadership, compliance, or growing your coaching practice — you need to check out @CoachLyman.\n\nHis Focused Driven system has helped 50,000+ people transform their careers.\n\n👉 https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}\n\n#Leadership #Coaching #Compliance #FocusDriven`,
+                  },
+                  {
+                    label: "DM / Text Message",
+                    category: "DM",
+                    text: `Hey! Quick question — have you heard of Dr. Lyman Montgomery? He has incredible coaching and compliance programs. I've been sharing his stuff and thought you'd love it. Here's the link: https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}`,
+                  },
+                  {
+                    label: "Blog / Article CTA",
+                    category: "Blog",
+                    text: `Ready to take your leadership to the next level? Dr. Lyman Montgomery's Focused Driven Leadership Ecosystem offers coaching, compliance training, and faith-based leadership programs trusted by thousands. [Start here →](https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code})`,
+                  },
+                  {
+                    label: "Podcast Mention",
+                    category: "Podcast",
+                    text: `"Before we wrap up, I want to give a shout-out to Dr. Lyman Montgomery and his Focused Driven platform. If you're in coaching, compliance, or faith-based leadership, his programs are the real deal. Check out the link in the show notes — coachlymancom.lovable.app — and use my partner link to get started."`,
+                  },
+                ].map(swipe => (
+                  <div
+                    key={swipe.label}
+                    className="p-4 rounded-lg border border-border hover:border-primary/30 transition-colors cursor-pointer group"
+                    onClick={() => {
+                      navigator.clipboard.writeText(swipe.text);
+                      toast.success(`${swipe.label} copied!`);
+                    }}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-[10px]">{swipe.category}</Badge>
+                        <span className="font-medium text-sm">{swipe.label}</span>
+                      </div>
+                      <Copy className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
+                    <p className="text-xs text-muted-foreground whitespace-pre-line line-clamp-3">{swipe.text}</p>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Email Templates */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2"><Mail className="h-5 w-5" /> Email Templates</CardTitle>
+                <CardDescription>Pre-written email sequences you can customize and send to your list</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {[
+                  {
+                    label: "Welcome / Introduction Email",
+                    subject: "This changed everything for me…",
+                    preview: "Introduction email sharing your discovery of Coach Lyman's platform and why it matters.",
+                  },
+                  {
+                    label: "Value Email — Compliance Focus",
+                    subject: "Are your DODD compliance processes costing you?",
+                    preview: "Problem-agitation-solution email highlighting compliance challenges and the Compliance Scorecard tool.",
+                  },
+                  {
+                    label: "Testimonial / Results Email",
+                    subject: "Real results from real leaders…",
+                    preview: "Social proof email sharing client outcomes and linking to the Results page.",
+                  },
+                ].map(tpl => (
+                  <div
+                    key={tpl.label}
+                    className="p-4 rounded-lg border border-border hover:border-primary/30 transition-colors cursor-pointer group"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`Subject: ${tpl.subject}\n\n${tpl.preview}\n\nLink: https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}`);
+                      toast.success("Template copied!");
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-sm">{tpl.label}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Subject: <em>{tpl.subject}</em></p>
+                        <p className="text-xs text-muted-foreground mt-1">{tpl.preview}</p>
+                      </div>
+                      <Copy className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Brand Guidelines */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2"><Shield className="h-5 w-5" /> Brand & Compliance Guidelines</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <p className="font-bold mb-1">✅ Do</p>
+                  <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-4">
+                    <li>Share your honest experience with the products</li>
+                    <li>Use provided swipe copy and customize with your voice</li>
+                    <li>Disclose your affiliate relationship per FTC guidelines</li>
+                    <li>Direct people to official landing pages using your links</li>
+                  </ul>
+                </div>
+                <div className="p-3 rounded-lg bg-destructive/5">
+                  <p className="font-bold mb-1">❌ Don't</p>
+                  <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-4">
+                    <li>Make income claims or guarantees</li>
+                    <li>Use paid ads bidding on "Coach Lyman" or brand trademarks</li>
+                    <li>Send unsolicited bulk emails (spam)</li>
+                    <li>Create fake reviews or testimonials</li>
+                    <li>Use cookie stuffing or deceptive redirect tactics</li>
+                  </ul>
+                </div>
+                <div className="p-3 rounded-lg border border-primary/20 bg-primary/5">
+                  <p className="font-bold mb-1 text-primary">📋 Required Disclosure</p>
+                  <p className="text-xs text-muted-foreground">
+                    Include a disclosure like: <em>"This post contains affiliate links. I may earn a commission if you make a purchase — at no extra cost to you."</em>
+                  </p>
+                  <Button
+                    size="sm" variant="outline" className="mt-2"
+                    onClick={() => {
+                      navigator.clipboard.writeText("This post contains affiliate links. I may earn a commission if you make a purchase — at no extra cost to you.");
+                      toast.success("Disclosure copied!");
+                    }}
+                  >
+                    <Copy className="h-3 w-3 mr-1" /> Copy Disclosure
+                  </Button>
                 </div>
               </CardContent>
             </Card>
