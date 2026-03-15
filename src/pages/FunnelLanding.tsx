@@ -28,6 +28,7 @@ import FunnelRiskReversal from "@/components/funnel/FunnelRiskReversal";
 import FunnelStrategyCallCTA from "@/components/funnel/FunnelStrategyCallCTA";
 import FunnelSocialProofBar from "@/components/funnel/FunnelSocialProofBar";
 import FunnelFAQ from "@/components/funnel/FunnelFAQ";
+import { FunnelBonusPlaybook } from "@/components/funnel/FunnelBonusPlaybook";
 import AsSeenIn from "@/components/AsSeenIn";
 
 const SITE_URL = "https://coachlyman.com";
