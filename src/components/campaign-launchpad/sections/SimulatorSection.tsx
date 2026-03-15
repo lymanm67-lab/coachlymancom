@@ -18,6 +18,7 @@ import { LiveSetupGuide } from "./simulator/LiveSetupGuide";
 import { scoreCampaign } from "../scoring";
 import { ScenarioTemplate } from "../scenarios";
 import { Monitor, Gamepad2, Hammer, Search, Sparkles, Eye, Shield, Download, Rocket } from "lucide-react";
+import { AdTermsGlossary } from "./simulator/AdTermsGlossary";
 
 const PLATFORM_OPTIONS: { value: SimulatorPlatform; label: string; icon: string; color: string }[] = [
   { value: "meta", label: "Meta Ads", icon: "📘", color: "border-blue-500/30 hover:border-blue-500/60" },
