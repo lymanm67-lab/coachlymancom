@@ -40,6 +40,7 @@ export const ExitIntentReviewPopup = ({
   }, []);
 
   useEffect(() => {
+    if (isExcluded) return;
     // Don't show if already dismissed this session
     try {
       if (sessionStorage.getItem(STORAGE_KEY)) return;
