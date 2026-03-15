@@ -373,9 +373,9 @@ const ContentAdmin = () => {
           </section>
 
           {/* Section 2: Optimize */}
-          <OptimizeSection thumbnailScores={thumbnailScores} setThumbnailScores={setThumbnailScores} isGenerating={isGenerating} />
+          <Suspense fallback={<LazyFallback />}><OptimizeSection thumbnailScores={thumbnailScores} setThumbnailScores={setThumbnailScores} isGenerating={isGenerating} /></Suspense>
 
-          <DistributeSectionEnhanced posts={posts} />
+          <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>
 
           {/* Section 4: Track */}
           <section className="py-6 border-b border-border bg-muted/20">
