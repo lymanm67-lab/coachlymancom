@@ -477,19 +477,17 @@ const ContentAdmin = () => {
 
                   {/* NEW: Calendar */}
                   <TabsContent value="calendar">
-                    <ContentCalendar posts={posts} onUpdatePost={(id, updates) => {
-                      supabase.from("blog_posts").update(updates).eq("id", id).then(() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] }));
-                    }} />
+                    <ContentCalendar posts={posts} onPublish={(id) => publishPost.mutate(id)} />
                   </TabsContent>
 
                   {/* NEW: Performance Dashboard */}
                   <TabsContent value="performance">
-                    <PerformanceDashboard posts={posts} />
+                    <PerformanceDashboard />
                   </TabsContent>
 
                   {/* NEW: Headlines */}
                   <TabsContent value="headlines">
-                    <HeadlineGenerator posts={posts} />
+                    <HeadlineGenerator />
                   </TabsContent>
 
                   {/* NEW: Brand Voice */}
@@ -499,7 +497,7 @@ const ContentAdmin = () => {
 
                   {/* NEW: Social Scheduler */}
                   <TabsContent value="social">
-                    <SocialScheduler posts={posts} />
+                    <SocialScheduler />
                   </TabsContent>
 
                   {/* NEW: Repurpose */}
