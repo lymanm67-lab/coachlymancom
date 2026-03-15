@@ -61,6 +61,9 @@ const StrategyCall = () => {
         })}</script>
       </Helmet>
 
+      <Header />
+      <Breadcrumbs items={[{ label: "Strategy Call" }]} />
+
       {/* Hero */}
       <section className="relative min-h-[70vh] flex items-center" style={{ background: "linear-gradient(135deg, hsl(215 40% 10%), hsl(215 50% 6%))" }}>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,hsl(45_80%_50%/0.06),transparent_70%)]" />
