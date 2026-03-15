@@ -223,6 +223,7 @@ export default function AdminAffiliates() {
           <TabsTrigger value="applications">Applications ({pendingApps})</TabsTrigger>
           <TabsTrigger value="partners">Partners</TabsTrigger>
           <TabsTrigger value="commissions">Commission Rules</TabsTrigger>
+          <TabsTrigger value="assets">📦 Marketing Assets</TabsTrigger>
           <TabsTrigger value="clawbacks">Clawbacks ({clawbacks.length})</TabsTrigger>
           <TabsTrigger value="settings">Payout Settings</TabsTrigger>
         </TabsList>
