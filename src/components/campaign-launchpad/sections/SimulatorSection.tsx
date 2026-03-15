@@ -189,7 +189,7 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
 
       {/* Tabbed interface: Setup | Preview | Score | Export */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-5 w-full">
           <TabsTrigger value="setup" className="text-xs gap-1">
             <Hammer className="w-3 h-3" /> Setup
           </TabsTrigger>
@@ -201,6 +201,9 @@ export function SimulatorSection({ draft, updateSection, setAiInsight, setAiLoad
           </TabsTrigger>
           <TabsTrigger value="export" className="text-xs gap-1">
             <Download className="w-3 h-3" /> Export
+          </TabsTrigger>
+          <TabsTrigger value="golive" className="text-xs gap-1">
+            <Rocket className="w-3 h-3" /> Go Live
           </TabsTrigger>
         </TabsList>
 
