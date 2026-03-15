@@ -249,8 +249,16 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
   );
 };
 
-/* ── Marketing Assets Library ── */
+/* ── Marketing Assets Library (with download tracking) ── */
 const AssetsLibrary = ({ assets }: { assets: MarketingAsset[] }) => {
+  const trackDownload = async (assetId: string) => {
+    try {
+      await supabase.functions.invoke("affiliate", {
+        body: { action: "track_asset_download", asset_id: assetId },
+      });
+    } catch {} // silent
+  };
+
   if (assets.length === 0) {
     return (
       <Card>
@@ -272,7 +280,7 @@ const AssetsLibrary = ({ assets }: { assets: MarketingAsset[] }) => {
     <Card>
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2"><Image className="h-5 w-5" /> Marketing Assets</CardTitle>
-        <CardDescription>Download banners, social graphics, and brand materials for your promotions</CardDescription>
+        <CardDescription>Download banners, social graphics, and brand materials — sorted by popularity</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -303,11 +311,18 @@ const AssetsLibrary = ({ assets }: { assets: MarketingAsset[] }) => {
                     {asset.dimensions && (
                       <span className="text-[10px] text-muted-foreground">{asset.dimensions}</span>
                     )}
+                    {asset.download_count > 0 && (
+                      <span className="text-[10px] text-muted-foreground">🔥 {asset.download_count} downloads</span>
+                    )}
                     {asset.file_url && (
-                      <Button size="sm" variant="outline" className="ml-auto h-7 text-xs" asChild>
-                        <a href={asset.file_url} target="_blank" rel="noopener noreferrer" download>
-                          <Download className="h-3 w-3 mr-1" /> Download
-                        </a>
+                      <Button
+                        size="sm" variant="outline" className="ml-auto h-7 text-xs"
+                        onClick={() => {
+                          trackDownload(asset.id);
+                          window.open(asset.file_url!, "_blank");
+                        }}
+                      >
+                        <Download className="h-3 w-3 mr-1" /> Download
                       </Button>
                     )}
                   </div>
