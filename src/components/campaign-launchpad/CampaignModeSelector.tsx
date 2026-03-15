@@ -17,7 +17,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
         <div className="text-center space-y-2">
           <h2 className="text-2xl font-display font-bold">🚀 AI Campaign Launch Pad</h2>
           <p className="text-muted-foreground max-w-lg mx-auto">
-            Plan, build, simulate, and launch ad campaigns for Meta, Google, and LinkedIn with AI-powered strategic guidance.
+            Plan, build, simulate, and launch ad campaigns for Meta, Google, and LinkedIn — built for entrepreneurs, founders, and small business owners.
           </p>
         </div>
 
