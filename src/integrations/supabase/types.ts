@@ -133,6 +133,164 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_applications: {
+        Row: {
+          admin_notes: string | null
+          admin_score: number | null
+          admin_tags: string[] | null
+          affiliate_id: string | null
+          agreed_to_claims_policy: boolean | null
+          agreed_to_disclosure: boolean | null
+          agreed_to_prohibited_methods: boolean | null
+          agreed_to_terms: boolean | null
+          approved_at: string | null
+          audience_description: string | null
+          audience_fit_score: number | null
+          brand_fit_score: number | null
+          business_name: string | null
+          communities_managed: string | null
+          compliance_risk_score: number | null
+          country: string | null
+          created_at: string
+          email: string
+          estimated_email_list_size: string | null
+          estimated_social_reach: string | null
+          estimated_website_traffic: string | null
+          first_name: string
+          has_affiliate_experience: boolean | null
+          id: string
+          last_name: string
+          main_channels_used: string[] | null
+          niche_or_market: string | null
+          offers_to_promote: string[] | null
+          past_campaign_examples: string | null
+          payment_method_preference: string | null
+          phone: string | null
+          preferred_lane: Database["public"]["Enums"]["partner_lane"] | null
+          promo_experience_score: number | null
+          promotion_plan: string | null
+          rejected_at: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          social_profiles: Json | null
+          status:
+            | Database["public"]["Enums"]["affiliate_application_status"]
+            | null
+          tax_status: string | null
+          timezone: string | null
+          traffic_quality_score: number | null
+          updated_at: string
+          website_url: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          admin_score?: number | null
+          admin_tags?: string[] | null
+          affiliate_id?: string | null
+          agreed_to_claims_policy?: boolean | null
+          agreed_to_disclosure?: boolean | null
+          agreed_to_prohibited_methods?: boolean | null
+          agreed_to_terms?: boolean | null
+          approved_at?: string | null
+          audience_description?: string | null
+          audience_fit_score?: number | null
+          brand_fit_score?: number | null
+          business_name?: string | null
+          communities_managed?: string | null
+          compliance_risk_score?: number | null
+          country?: string | null
+          created_at?: string
+          email: string
+          estimated_email_list_size?: string | null
+          estimated_social_reach?: string | null
+          estimated_website_traffic?: string | null
+          first_name: string
+          has_affiliate_experience?: boolean | null
+          id?: string
+          last_name: string
+          main_channels_used?: string[] | null
+          niche_or_market?: string | null
+          offers_to_promote?: string[] | null
+          past_campaign_examples?: string | null
+          payment_method_preference?: string | null
+          phone?: string | null
+          preferred_lane?: Database["public"]["Enums"]["partner_lane"] | null
+          promo_experience_score?: number | null
+          promotion_plan?: string | null
+          rejected_at?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          social_profiles?: Json | null
+          status?:
+            | Database["public"]["Enums"]["affiliate_application_status"]
+            | null
+          tax_status?: string | null
+          timezone?: string | null
+          traffic_quality_score?: number | null
+          updated_at?: string
+          website_url?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          admin_score?: number | null
+          admin_tags?: string[] | null
+          affiliate_id?: string | null
+          agreed_to_claims_policy?: boolean | null
+          agreed_to_disclosure?: boolean | null
+          agreed_to_prohibited_methods?: boolean | null
+          agreed_to_terms?: boolean | null
+          approved_at?: string | null
+          audience_description?: string | null
+          audience_fit_score?: number | null
+          brand_fit_score?: number | null
+          business_name?: string | null
+          communities_managed?: string | null
+          compliance_risk_score?: number | null
+          country?: string | null
+          created_at?: string
+          email?: string
+          estimated_email_list_size?: string | null
+          estimated_social_reach?: string | null
+          estimated_website_traffic?: string | null
+          first_name?: string
+          has_affiliate_experience?: boolean | null
+          id?: string
+          last_name?: string
+          main_channels_used?: string[] | null
+          niche_or_market?: string | null
+          offers_to_promote?: string[] | null
+          past_campaign_examples?: string | null
+          payment_method_preference?: string | null
+          phone?: string | null
+          preferred_lane?: Database["public"]["Enums"]["partner_lane"] | null
+          promo_experience_score?: number | null
+          promotion_plan?: string | null
+          rejected_at?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          social_profiles?: Json | null
+          status?:
+            | Database["public"]["Enums"]["affiliate_application_status"]
+            | null
+          tax_status?: string | null
+          timezone?: string | null
+          traffic_quality_score?: number | null
+          updated_at?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_applications_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       affiliate_assets: {
         Row: {
           asset_type: string
@@ -173,6 +331,66 @@ export type Database = {
             columns: ["funnel_id"]
             isOneToOne: false
             referencedRelation: "funnels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_clawbacks: {
+        Row: {
+          affiliate_id: string
+          amount_cents: number
+          conversion_id: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          original_commission_cents: number | null
+          processed_at: string | null
+          processed_by: string | null
+          reason: string
+          status: string | null
+          type: string
+        }
+        Insert: {
+          affiliate_id: string
+          amount_cents?: number
+          conversion_id?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          original_commission_cents?: number | null
+          processed_at?: string | null
+          processed_by?: string | null
+          reason: string
+          status?: string | null
+          type?: string
+        }
+        Update: {
+          affiliate_id?: string
+          amount_cents?: number
+          conversion_id?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          original_commission_cents?: number | null
+          processed_at?: string | null
+          processed_by?: string | null
+          reason?: string
+          status?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_clawbacks_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_clawbacks_conversion_id_fkey"
+            columns: ["conversion_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_conversions"
             referencedColumns: ["id"]
           },
         ]
@@ -264,20 +482,118 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_commission_rules: {
+        Row: {
+          attribution: Database["public"]["Enums"]["attribution_model"] | null
+          clawback_on_chargeback: boolean | null
+          clawback_on_refund: boolean | null
+          commission_type: Database["public"]["Enums"]["commission_type"]
+          commission_value: number
+          cookie_duration_days: number | null
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          lane: Database["public"]["Enums"]["partner_lane"] | null
+          max_commission_cents: number | null
+          min_order_cents: number | null
+          min_subscription_months: number | null
+          name: string
+          offer_type: string
+          priority: number | null
+          qualifying_action:
+            | Database["public"]["Enums"]["qualifying_action"]
+            | null
+          recurring_duration_months: number | null
+          refund_hold_days: number | null
+          tier: Database["public"]["Enums"]["partner_tier"] | null
+          updated_at: string
+        }
+        Insert: {
+          attribution?: Database["public"]["Enums"]["attribution_model"] | null
+          clawback_on_chargeback?: boolean | null
+          clawback_on_refund?: boolean | null
+          commission_type?: Database["public"]["Enums"]["commission_type"]
+          commission_value?: number
+          cookie_duration_days?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          lane?: Database["public"]["Enums"]["partner_lane"] | null
+          max_commission_cents?: number | null
+          min_order_cents?: number | null
+          min_subscription_months?: number | null
+          name: string
+          offer_type?: string
+          priority?: number | null
+          qualifying_action?:
+            | Database["public"]["Enums"]["qualifying_action"]
+            | null
+          recurring_duration_months?: number | null
+          refund_hold_days?: number | null
+          tier?: Database["public"]["Enums"]["partner_tier"] | null
+          updated_at?: string
+        }
+        Update: {
+          attribution?: Database["public"]["Enums"]["attribution_model"] | null
+          clawback_on_chargeback?: boolean | null
+          clawback_on_refund?: boolean | null
+          commission_type?: Database["public"]["Enums"]["commission_type"]
+          commission_value?: number
+          cookie_duration_days?: number | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          lane?: Database["public"]["Enums"]["partner_lane"] | null
+          max_commission_cents?: number | null
+          min_order_cents?: number | null
+          min_subscription_months?: number | null
+          name?: string
+          offer_type?: string
+          priority?: number | null
+          qualifying_action?:
+            | Database["public"]["Enums"]["qualifying_action"]
+            | null
+          recurring_duration_months?: number | null
+          refund_hold_days?: number | null
+          tier?: Database["public"]["Enums"]["partner_tier"] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       affiliate_conversions: {
         Row: {
           affiliate_id: string
           approved_at: string | null
           approved_by: string | null
+          attribution_model:
+            | Database["public"]["Enums"]["attribution_model"]
+            | null
+          clawback_reason: string | null
           click_id: string | null
           commission_cents: number
           commission_pct: number
+          commission_rule_id: string | null
           converted_at: string
+          coupon_code: string | null
           customer_email: string
+          customer_retained: boolean | null
+          fraud_flagged: boolean | null
+          fraud_review_notes: string | null
           funnel_id: string | null
           id: string
+          is_clawed_back: boolean | null
+          is_recurring: boolean | null
+          partner_code: string | null
           product_name: string
           product_type: string
+          qualifying_action:
+            | Database["public"]["Enums"]["qualifying_action"]
+            | null
+          recurring_month: number | null
+          refund_hold_until: string | null
           sale_amount_cents: number
           status: string
           stripe_payment_id: string | null
@@ -286,15 +602,32 @@ export type Database = {
           affiliate_id: string
           approved_at?: string | null
           approved_by?: string | null
+          attribution_model?:
+            | Database["public"]["Enums"]["attribution_model"]
+            | null
+          clawback_reason?: string | null
           click_id?: string | null
           commission_cents?: number
           commission_pct: number
+          commission_rule_id?: string | null
           converted_at?: string
+          coupon_code?: string | null
           customer_email: string
+          customer_retained?: boolean | null
+          fraud_flagged?: boolean | null
+          fraud_review_notes?: string | null
           funnel_id?: string | null
           id?: string
+          is_clawed_back?: boolean | null
+          is_recurring?: boolean | null
+          partner_code?: string | null
           product_name: string
           product_type?: string
+          qualifying_action?:
+            | Database["public"]["Enums"]["qualifying_action"]
+            | null
+          recurring_month?: number | null
+          refund_hold_until?: string | null
           sale_amount_cents?: number
           status?: string
           stripe_payment_id?: string | null
@@ -303,15 +636,32 @@ export type Database = {
           affiliate_id?: string
           approved_at?: string | null
           approved_by?: string | null
+          attribution_model?:
+            | Database["public"]["Enums"]["attribution_model"]
+            | null
+          clawback_reason?: string | null
           click_id?: string | null
           commission_cents?: number
           commission_pct?: number
+          commission_rule_id?: string | null
           converted_at?: string
+          coupon_code?: string | null
           customer_email?: string
+          customer_retained?: boolean | null
+          fraud_flagged?: boolean | null
+          fraud_review_notes?: string | null
           funnel_id?: string | null
           id?: string
+          is_clawed_back?: boolean | null
+          is_recurring?: boolean | null
+          partner_code?: string | null
           product_name?: string
           product_type?: string
+          qualifying_action?:
+            | Database["public"]["Enums"]["qualifying_action"]
+            | null
+          recurring_month?: number | null
+          refund_hold_until?: string | null
           sale_amount_cents?: number
           status?: string
           stripe_payment_id?: string | null
@@ -332,6 +682,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "affiliate_conversions_commission_rule_id_fkey"
+            columns: ["commission_rule_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_commission_rules"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "affiliate_conversions_funnel_id_fkey"
             columns: ["funnel_id"]
             isOneToOne: false
@@ -339,6 +696,75 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      affiliate_payout_config: {
+        Row: {
+          auto_dormancy_enabled: boolean | null
+          chargeback_clawback_enabled: boolean | null
+          created_at: string
+          default_attribution:
+            | Database["public"]["Enums"]["attribution_model"]
+            | null
+          default_cookie_duration_days: number | null
+          default_payout_frequency:
+            | Database["public"]["Enums"]["payout_frequency"]
+            | null
+          default_refund_hold_days: number | null
+          dormancy_threshold_days: number | null
+          fraud_auto_hold_enabled: boolean | null
+          id: string
+          max_clawback_window_days: number | null
+          min_payout_threshold_cents: number | null
+          payout_currency: string | null
+          require_payout_approval: boolean | null
+          require_w9_before_payout: boolean | null
+          updated_at: string
+        }
+        Insert: {
+          auto_dormancy_enabled?: boolean | null
+          chargeback_clawback_enabled?: boolean | null
+          created_at?: string
+          default_attribution?:
+            | Database["public"]["Enums"]["attribution_model"]
+            | null
+          default_cookie_duration_days?: number | null
+          default_payout_frequency?:
+            | Database["public"]["Enums"]["payout_frequency"]
+            | null
+          default_refund_hold_days?: number | null
+          dormancy_threshold_days?: number | null
+          fraud_auto_hold_enabled?: boolean | null
+          id?: string
+          max_clawback_window_days?: number | null
+          min_payout_threshold_cents?: number | null
+          payout_currency?: string | null
+          require_payout_approval?: boolean | null
+          require_w9_before_payout?: boolean | null
+          updated_at?: string
+        }
+        Update: {
+          auto_dormancy_enabled?: boolean | null
+          chargeback_clawback_enabled?: boolean | null
+          created_at?: string
+          default_attribution?:
+            | Database["public"]["Enums"]["attribution_model"]
+            | null
+          default_cookie_duration_days?: number | null
+          default_payout_frequency?:
+            | Database["public"]["Enums"]["payout_frequency"]
+            | null
+          default_refund_hold_days?: number | null
+          dormancy_threshold_days?: number | null
+          fraud_auto_hold_enabled?: boolean | null
+          id?: string
+          max_clawback_window_days?: number | null
+          min_payout_threshold_cents?: number | null
+          payout_currency?: string | null
+          require_payout_approval?: boolean | null
+          require_w9_before_payout?: boolean | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       affiliate_payouts: {
         Row: {
@@ -387,69 +813,296 @@ export type Database = {
           },
         ]
       }
+      affiliate_performance_snapshots: {
+        Row: {
+          affiliate_id: string
+          conversion_rate: number | null
+          created_at: string
+          current_tier: Database["public"]["Enums"]["partner_tier"] | null
+          id: string
+          snapshot_date: string
+          total_clicks: number | null
+          total_qualified_appointments: number | null
+          total_revenue_cents: number | null
+          total_sales: number | null
+          trailing_30d_revenue_cents: number | null
+          trailing_30d_sales: number | null
+          trailing_60d_revenue_cents: number | null
+          trailing_60d_sales: number | null
+          trailing_90d_revenue_cents: number | null
+          trailing_90d_sales: number | null
+        }
+        Insert: {
+          affiliate_id: string
+          conversion_rate?: number | null
+          created_at?: string
+          current_tier?: Database["public"]["Enums"]["partner_tier"] | null
+          id?: string
+          snapshot_date?: string
+          total_clicks?: number | null
+          total_qualified_appointments?: number | null
+          total_revenue_cents?: number | null
+          total_sales?: number | null
+          trailing_30d_revenue_cents?: number | null
+          trailing_30d_sales?: number | null
+          trailing_60d_revenue_cents?: number | null
+          trailing_60d_sales?: number | null
+          trailing_90d_revenue_cents?: number | null
+          trailing_90d_sales?: number | null
+        }
+        Update: {
+          affiliate_id?: string
+          conversion_rate?: number | null
+          created_at?: string
+          current_tier?: Database["public"]["Enums"]["partner_tier"] | null
+          id?: string
+          snapshot_date?: string
+          total_clicks?: number | null
+          total_qualified_appointments?: number | null
+          total_revenue_cents?: number | null
+          total_sales?: number | null
+          trailing_30d_revenue_cents?: number | null
+          trailing_30d_sales?: number | null
+          trailing_60d_revenue_cents?: number | null
+          trailing_60d_sales?: number | null
+          trailing_90d_revenue_cents?: number | null
+          trailing_90d_sales?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_performance_snapshots_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_tier_rules: {
+        Row: {
+          bonus_eligible: boolean | null
+          commission_bonus_pct: number | null
+          created_at: string
+          description: string | null
+          exclusive_campaigns: boolean | null
+          id: string
+          is_active: boolean | null
+          is_manual_only: boolean | null
+          lane: Database["public"]["Enums"]["partner_lane"] | null
+          min_qualified_appointments: number | null
+          min_recurring_retention_months: number | null
+          min_revenue_cents: number | null
+          min_sales: number | null
+          payout_frequency:
+            | Database["public"]["Enums"]["payout_frequency"]
+            | null
+          performance_window_days: number | null
+          support_priority: string | null
+          tier: Database["public"]["Enums"]["partner_tier"]
+          training_access_level: string | null
+          updated_at: string
+        }
+        Insert: {
+          bonus_eligible?: boolean | null
+          commission_bonus_pct?: number | null
+          created_at?: string
+          description?: string | null
+          exclusive_campaigns?: boolean | null
+          id?: string
+          is_active?: boolean | null
+          is_manual_only?: boolean | null
+          lane?: Database["public"]["Enums"]["partner_lane"] | null
+          min_qualified_appointments?: number | null
+          min_recurring_retention_months?: number | null
+          min_revenue_cents?: number | null
+          min_sales?: number | null
+          payout_frequency?:
+            | Database["public"]["Enums"]["payout_frequency"]
+            | null
+          performance_window_days?: number | null
+          support_priority?: string | null
+          tier: Database["public"]["Enums"]["partner_tier"]
+          training_access_level?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bonus_eligible?: boolean | null
+          commission_bonus_pct?: number | null
+          created_at?: string
+          description?: string | null
+          exclusive_campaigns?: boolean | null
+          id?: string
+          is_active?: boolean | null
+          is_manual_only?: boolean | null
+          lane?: Database["public"]["Enums"]["partner_lane"] | null
+          min_qualified_appointments?: number | null
+          min_recurring_retention_months?: number | null
+          min_revenue_cents?: number | null
+          min_sales?: number | null
+          payout_frequency?:
+            | Database["public"]["Enums"]["payout_frequency"]
+            | null
+          performance_window_days?: number | null
+          support_priority?: string | null
+          tier?: Database["public"]["Enums"]["partner_tier"]
+          training_access_level?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       affiliates: {
         Row: {
+          admin_score: number | null
           affiliate_code: string
+          agreed_to_claims_policy: boolean | null
+          agreed_to_disclosure: boolean | null
+          agreed_to_prohibited_methods: boolean | null
+          agreed_to_terms: boolean | null
+          application_id: string | null
           bio: string | null
           commission_tier: string | null
           company_name: string | null
+          country: string | null
           created_at: string
           custom_commission_pct: number | null
+          dormant_since: string | null
           email: string
+          first_name: string | null
+          fraud_flag: boolean | null
+          fraud_notes: string | null
           id: string
+          internal_notes: string | null
+          internal_tags: string[] | null
+          is_dormant: boolean | null
+          lane: Database["public"]["Enums"]["partner_lane"] | null
+          last_active_at: string | null
+          last_name: string | null
           name: string
+          payment_method_preference: string | null
+          payout_hold: boolean | null
+          payout_hold_reason: string | null
+          phone: string | null
           social_links: Json | null
           status: string
           stripe_connect_id: string | null
           stripe_onboarding_complete: boolean | null
+          tax_status: string | null
+          terms_agreed_at: string | null
+          tier: Database["public"]["Enums"]["partner_tier"] | null
+          tier_promoted_at: string | null
+          timezone: string | null
           total_clicks: number | null
           total_conversions: number | null
           total_earned_cents: number | null
           total_paid_cents: number | null
+          total_qualified_appointments: number | null
+          trailing_30d_revenue_cents: number | null
+          trailing_60d_revenue_cents: number | null
+          trailing_90d_revenue_cents: number | null
           updated_at: string
           user_id: string | null
           website_url: string | null
         }
         Insert: {
+          admin_score?: number | null
           affiliate_code?: string
+          agreed_to_claims_policy?: boolean | null
+          agreed_to_disclosure?: boolean | null
+          agreed_to_prohibited_methods?: boolean | null
+          agreed_to_terms?: boolean | null
+          application_id?: string | null
           bio?: string | null
           commission_tier?: string | null
           company_name?: string | null
+          country?: string | null
           created_at?: string
           custom_commission_pct?: number | null
+          dormant_since?: string | null
           email: string
+          first_name?: string | null
+          fraud_flag?: boolean | null
+          fraud_notes?: string | null
           id?: string
+          internal_notes?: string | null
+          internal_tags?: string[] | null
+          is_dormant?: boolean | null
+          lane?: Database["public"]["Enums"]["partner_lane"] | null
+          last_active_at?: string | null
+          last_name?: string | null
           name: string
+          payment_method_preference?: string | null
+          payout_hold?: boolean | null
+          payout_hold_reason?: string | null
+          phone?: string | null
           social_links?: Json | null
           status?: string
           stripe_connect_id?: string | null
           stripe_onboarding_complete?: boolean | null
+          tax_status?: string | null
+          terms_agreed_at?: string | null
+          tier?: Database["public"]["Enums"]["partner_tier"] | null
+          tier_promoted_at?: string | null
+          timezone?: string | null
           total_clicks?: number | null
           total_conversions?: number | null
           total_earned_cents?: number | null
           total_paid_cents?: number | null
+          total_qualified_appointments?: number | null
+          trailing_30d_revenue_cents?: number | null
+          trailing_60d_revenue_cents?: number | null
+          trailing_90d_revenue_cents?: number | null
           updated_at?: string
           user_id?: string | null
           website_url?: string | null
         }
         Update: {
+          admin_score?: number | null
           affiliate_code?: string
+          agreed_to_claims_policy?: boolean | null
+          agreed_to_disclosure?: boolean | null
+          agreed_to_prohibited_methods?: boolean | null
+          agreed_to_terms?: boolean | null
+          application_id?: string | null
           bio?: string | null
           commission_tier?: string | null
           company_name?: string | null
+          country?: string | null
           created_at?: string
           custom_commission_pct?: number | null
+          dormant_since?: string | null
           email?: string
+          first_name?: string | null
+          fraud_flag?: boolean | null
+          fraud_notes?: string | null
           id?: string
+          internal_notes?: string | null
+          internal_tags?: string[] | null
+          is_dormant?: boolean | null
+          lane?: Database["public"]["Enums"]["partner_lane"] | null
+          last_active_at?: string | null
+          last_name?: string | null
           name?: string
+          payment_method_preference?: string | null
+          payout_hold?: boolean | null
+          payout_hold_reason?: string | null
+          phone?: string | null
           social_links?: Json | null
           status?: string
           stripe_connect_id?: string | null
           stripe_onboarding_complete?: boolean | null
+          tax_status?: string | null
+          terms_agreed_at?: string | null
+          tier?: Database["public"]["Enums"]["partner_tier"] | null
+          tier_promoted_at?: string | null
+          timezone?: string | null
           total_clicks?: number | null
           total_conversions?: number | null
           total_earned_cents?: number | null
           total_paid_cents?: number | null
+          total_qualified_appointments?: number | null
+          trailing_30d_revenue_cents?: number | null
+          trailing_60d_revenue_cents?: number | null
+          trailing_90d_revenue_cents?: number | null
           updated_at?: string
           user_id?: string | null
           website_url?: string | null
@@ -4145,7 +4798,50 @@ export type Database = {
       }
     }
     Enums: {
+      affiliate_application_status:
+        | "draft"
+        | "submitted"
+        | "under_review"
+        | "approved"
+        | "waitlisted"
+        | "rejected"
+        | "suspended"
+        | "terminated"
       app_role: "admin" | "coach" | "client"
+      attribution_model:
+        | "last_click"
+        | "first_click"
+        | "coupon_code"
+        | "partner_code"
+        | "manual"
+        | "hybrid"
+      commission_type:
+        | "one_time_percentage"
+        | "recurring_percentage"
+        | "flat_bounty_sale"
+        | "flat_bounty_appointment"
+        | "revenue_share"
+        | "custom_rev_share"
+        | "tiered"
+      partner_lane:
+        | "affiliate"
+        | "referral_partner"
+        | "ambassador"
+        | "strategic"
+      partner_tier: "starter" | "growth" | "elite" | "strategic"
+      payout_frequency:
+        | "monthly"
+        | "twice_monthly"
+        | "net_15"
+        | "net_30"
+        | "net_45"
+        | "after_refund_window"
+      qualifying_action:
+        | "purchase_completed"
+        | "payment_collected"
+        | "appointment_attended"
+        | "lead_approved"
+        | "subscription_retained"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4273,7 +4969,56 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      affiliate_application_status: [
+        "draft",
+        "submitted",
+        "under_review",
+        "approved",
+        "waitlisted",
+        "rejected",
+        "suspended",
+        "terminated",
+      ],
       app_role: ["admin", "coach", "client"],
+      attribution_model: [
+        "last_click",
+        "first_click",
+        "coupon_code",
+        "partner_code",
+        "manual",
+        "hybrid",
+      ],
+      commission_type: [
+        "one_time_percentage",
+        "recurring_percentage",
+        "flat_bounty_sale",
+        "flat_bounty_appointment",
+        "revenue_share",
+        "custom_rev_share",
+        "tiered",
+      ],
+      partner_lane: [
+        "affiliate",
+        "referral_partner",
+        "ambassador",
+        "strategic",
+      ],
+      partner_tier: ["starter", "growth", "elite", "strategic"],
+      payout_frequency: [
+        "monthly",
+        "twice_monthly",
+        "net_15",
+        "net_30",
+        "net_45",
+        "after_refund_window",
+      ],
+      qualifying_action: [
+        "purchase_completed",
+        "payment_collected",
+        "appointment_attended",
+        "lead_approved",
+        "subscription_retained",
+      ],
     },
   },
 } as const
