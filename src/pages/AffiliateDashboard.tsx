@@ -15,8 +15,10 @@ import {
   DollarSign, MousePointerClick, TrendingUp, Copy, CreditCard,
   Loader2, Link2, BarChart3, ArrowUpRight, Star, Shield, Crown,
   Megaphone, Handshake, Heart, Zap, Target, Award, ChevronRight,
-  Image, FileText, Mail, MessageSquare, Download, ExternalLink,
+  Image, FileText, Mail, MessageSquare, Download, ExternalLink, Bell, Settings,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 // ── Types ──
 interface AffiliateData {
