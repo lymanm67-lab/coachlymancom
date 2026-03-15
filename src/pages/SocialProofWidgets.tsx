@@ -320,8 +320,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
     </div>
   );
 };
-
-
+const SocialProofWidgets = () => {
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const { checking, isAdmin } = useRequireAdmin();
