@@ -7,6 +7,7 @@ import SocialProofBar from "@/components/SocialProofBar";
 import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import LiveSocialProof from "@/components/LiveSocialProof";
 import TrustBadges from "@/components/TrustBadges";
 import AnnouncementBar from "@/components/AnnouncementBar";
 
@@ -235,6 +236,7 @@ const Index = () => {
       </main>
       <StickyMobileCTA />
       <ExitIntentPopup />
+      <LiveSocialProof />
       <CookieConsent />
       <LazySection minHeight="200px">
         <Footer />

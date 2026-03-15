@@ -15,6 +15,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/funnelConfig";
 import { toast } from "@/hooks/use-toast";
 import FunnelExitIntent from "@/components/funnel/FunnelExitIntent";
+import FunnelScarcityTimer from "@/components/funnel/FunnelScarcityTimer";
+import InlineROICalculator from "@/components/InlineROICalculator";
+import LiveSocialProof from "@/components/LiveSocialProof";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 import FunnelAuthoritySection from "@/components/funnel/FunnelAuthoritySection";
@@ -274,9 +277,18 @@ const FunnelLanding = () => {
                     <img
                       src={funnel.main_image_url}
                       alt={funnel.main_product_name}
-                      className="w-full rounded-lg mb-6"
+                      className="w-full rounded-lg mb-4"
                     />
                   )}
+                  {/* Scarcity Timer */}
+                  <div className="mb-4">
+                    <FunnelScarcityTimer
+                      minutes={30}
+                      spotsLeft={Math.max(2, 7 - Math.floor(Math.random() * 3))}
+                      totalSpots={20}
+                      message={normalizedPillar === "compliance" ? "Audit-ready pricing ends soon" : "Special pricing expires soon"}
+                    />
+                  </div>
                   <Badge className="bg-accent/10 text-accent border-accent/30 mb-3">
                     Limited Time Offer
                   </Badge>
@@ -382,6 +394,15 @@ const FunnelLanding = () => {
       {/* NEW: FAQ Section */}
       <FunnelFAQ pillar={funnel.pillar} />
 
+      {/* Inline ROI Calculator — before final CTA */}
+      {(normalizedPillar === "compliance" || normalizedPillar === "coaching") && (
+        <section className="py-12 px-4 bg-muted/20 border-y border-border">
+          <div className="container mx-auto max-w-4xl">
+            <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : "coaching"} />
+          </div>
+        </section>
+      )}
+
       {/* Assessment CTA — Alternative Entry */}
       <FunnelAssessmentCTA pillar={funnel.pillar} />
 
@@ -391,6 +412,9 @@ const FunnelLanding = () => {
         ctaText={funnel.calendly_cta_text}
         pillar={funnel.pillar}
       />
+
+      {/* Live Social Proof Toasts */}
+      <LiveSocialProof />
     </>
   );
 };
