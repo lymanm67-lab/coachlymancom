@@ -76,6 +76,33 @@ const Membership = () => {
         <meta name="twitter:title" content="Membership Plans | Coach Lyman" />
         <meta name="twitter:description" content="Join the leadership network. Start free or go Premium for the full experience." />
         <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": "Membership Plans",
+          "url": "https://www.coachlyman.com/membership",
+          "mainEntity": {
+            "@type": "Product",
+            "name": "Coach Lyman Premium Membership",
+            "description": "Full access to premium courses, events, masterminds, and 1-on-1 coaching priority.",
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Free Tier",
+                "price": "0",
+                "priceCurrency": "USD"
+              },
+              {
+                "@type": "Offer",
+                "name": "Premium Monthly",
+                "price": "29",
+                "priceCurrency": "USD",
+                "billingIncrement": 1,
+                "unitCode": "MON"
+              }
+            ]
+          }
+        })}</script>
       </Helmet>
       <Header />
       <Breadcrumbs items={[{ label: "Membership" }]} />

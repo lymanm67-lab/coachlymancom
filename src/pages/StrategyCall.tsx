@@ -33,6 +33,29 @@ const StrategyCall = () => {
         <link rel="canonical" href={`${SITE_URL}/strategy-call`} />
         <meta property="og:title" content="Book a Free Strategy Call — DODD Compliance" />
         <meta property="og:description" content="30-minute complimentary consultation with Dr. Lyman Montgomery for DODD provider agency owners." />
+        <meta property="og:url" content={`${SITE_URL}/strategy-call`} />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Service",
+          "name": "Free DODD Compliance Strategy Call",
+          "description": "30-minute complimentary compliance strategy session with Dr. Lyman Montgomery for DODD provider agency owners.",
+          "provider": {
+            "@type": "Person",
+            "name": "Dr. Lyman A. Montgomery",
+            "url": "https://www.coachlyman.com",
+            "jobTitle": "Leadership Coach & Compliance Consultant"
+          },
+          "url": `${SITE_URL}/strategy-call`,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock"
+          },
+          "areaServed": { "@type": "Country", "name": "US" }
+        })}</script>
       </Helmet>
 
       {/* Hero */}

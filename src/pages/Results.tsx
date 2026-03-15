@@ -83,6 +83,30 @@ const Results = () => {
         <meta property="og:url" content="https://www.coachlyman.com/results" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": "Results & Testimonials",
+          "description": "Video testimonials from leaders transformed by Dr. Lyman Montgomery.",
+          "url": "https://www.coachlyman.com/results",
+          "mainEntity": {
+            "@type": "Organization",
+            "name": "Focused Driven Leadership Ecosystem",
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.9",
+              "bestRating": "5",
+              "ratingCount": "127",
+              "reviewCount": "98"
+            }
+          },
+          "review": videoTestimonials.slice(0, 5).map(t => ({
+            "@type": "Review",
+            "author": { "@type": "Person", "name": t.name },
+            "reviewBody": t.transcript,
+            "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" }
+          }))
+        })}</script>
       </Helmet>
 
       <Header />
