@@ -314,7 +314,7 @@ const IWillEbook = () => {
         <meta name="description" content="Read the free 6-chapter ebook based on Dr. Lyman Montgomery's transformative framework. Explore Inaction, Cost, Authority, Need, Trust — plus a business-owner capstone on self-sabotage." />
         <link rel="canonical" href={`${SITE_URL}/ebook/i-cant-to-i-will`} />
         <meta property="og:title" content="From I CAN'T to I WILL™ — Free Ebook" />
-        <meta property="og:description" content="A 5-chapter guide to breaking the cycle of excuses and stepping into empowered leadership." />
+        <meta property="og:description" content="A 6-chapter guide to breaking the cycle of excuses and stepping into empowered leadership." />
         <meta property="og:url" content={`${SITE_URL}/ebook/i-cant-to-i-will`} />
         <meta property="og:type" content="book" />
         <script type="application/ld+json">{JSON.stringify({
