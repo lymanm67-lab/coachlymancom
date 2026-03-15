@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown, Globe, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone } from "lucide-react";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown, Globe, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -23,7 +23,7 @@ const ContentAdmin = () => {
   const queryClient = useQueryClient();
   const { checking, isAdmin } = useRequireAdmin();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [studioMode, setStudioMode] = useState(searchParams.get("mode") || "create");
+  const [studioMode, setStudioMode] = useState(searchParams.get("mode") || "overview");
   const [activeTab, setActiveTab] = useState("posts");
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
@@ -578,6 +578,7 @@ const ContentAdmin = () => {
             {/* Studio Mode Switcher */}
             <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
               {[
+                { id: "overview", label: "Overview", icon: LayoutDashboard, desc: "Studio Guide" },
                 { id: "create", label: "Create", icon: FileText, desc: "Articles, SEO & Scripts" },
                 { id: "campaign", label: "Campaign", icon: Megaphone, desc: "Ad Launch Pad & Simulator" },
                 { id: "record", label: "Record", icon: MonitorPlay, desc: "Teleprompter & Video" },
@@ -597,6 +598,261 @@ const ContentAdmin = () => {
           </div>
         </div>
       </section>
+
+      {/* ═══════════════ OVERVIEW MODE ═══════════════ */}
+      {studioMode === "overview" && (
+        <section className="py-8 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto space-y-8">
+
+              {/* Welcome */}
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-bold">Welcome to the AI Content Studio</h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
+                  Your complete creative command center for content creation, campaign building, video production, and distribution — all powered by AI. Follow the workflow below or jump directly to any section.
+                </p>
+              </div>
+
+              {/* Workflow Pipeline */}
+              <div className="flex items-center justify-center gap-1 flex-wrap">
+                {[
+                  { label: "Create", icon: PenTool, color: "bg-accent/15 text-accent border-accent/30" },
+                  { label: "Campaign", icon: Megaphone, color: "bg-primary/15 text-primary border-primary/30" },
+                  { label: "Record", icon: Play, color: "bg-secondary/15 text-secondary border-secondary/30" },
+                  { label: "Distribute", icon: Radio, color: "bg-blue-500/15 text-blue-600 border-blue-500/30" },
+                  { label: "Track", icon: LineChart, color: "bg-green-500/15 text-green-600 border-green-500/30" },
+                ].map((step, i) => (
+                  <div key={step.label} className="flex items-center gap-1">
+                    <Badge variant="outline" className={`gap-1.5 px-3 py-1.5 text-xs ${step.color}`}>
+                      <step.icon className="w-3.5 h-3.5" />
+                      {step.label}
+                    </Badge>
+                    {i < 4 && <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />}
+                  </div>
+                ))}
+              </div>
+
+              {/* ── CREATE CONTENT ── */}
+              <Card className="border-accent/20">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-accent/15">
+                      <PenTool className="w-4 h-4 text-accent" />
+                    </div>
+                    Create Content
+                  </CardTitle>
+                  <CardDescription>Generate SEO-optimized articles, video scripts, and content plans</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      { title: "SEO Content Engine", desc: "Analyze any site and auto-generate a 30-day keyword-targeted content plan with AI articles (1,500–3,000+ words)", icon: Globe, badge: "Automated" },
+                      { title: "Generate Article", desc: "One-click AI article generation across your 3 niches: Sacred Greeks, Compliance, or Lifestyle Coaching", icon: FileText, badge: "AI" },
+                      { title: "Content Ideas", desc: "Get AI-suggested topics based on trending keywords, audience gaps, and competitor analysis", icon: Lightbulb, badge: "AI" },
+                      { title: "Scan & Respond", desc: "Scan the web for relevant industry conversations and auto-generate response content", icon: Search, badge: "AI" },
+                      { title: "Trend Evaluator", desc: "Discover trending topics in your niches and generate timely content to ride the wave", icon: TrendingUp, badge: "AI" },
+                      { title: "Video Scripts", desc: "Generate teleprompter-ready scripts from topics or convert existing blog posts into video scripts", icon: Clapperboard, badge: "AI" },
+                    ].map(item => (
+                      <div key={item.title} className="p-3 rounded-lg border bg-muted/30 space-y-1.5 hover:border-accent/40 transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <item.icon className="w-4 h-4 text-accent" />
+                            <span className="text-sm font-medium">{item.title}</span>
+                          </div>
+                          <Badge variant="secondary" className="text-[9px] h-4">{item.badge}</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <Button className="mt-4 bg-accent hover:bg-accent/90" size="sm" onClick={() => setStudioMode("create")}>
+                    <PenTool className="w-3.5 h-3.5 mr-1.5" /> Open Create Studio <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* ── CREATE CAMPAIGNS ── */}
+              <Card className="border-primary/20">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-primary/15">
+                      <Megaphone className="w-4 h-4 text-primary" />
+                    </div>
+                    Create Campaigns
+                  </CardTitle>
+                  <CardDescription>Build, simulate, and export ad campaigns for Meta, Google, and LinkedIn</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      { title: "AI Campaign Launch Pad", desc: "14-section guided workflow: Strategy → Audience → Messaging → Creative → Budget → Simulator → Launch", icon: Rocket, badge: "Full Suite" },
+                      { title: "Ad Simulator", desc: "Practice building real campaigns in a risk-free environment. Choose from 11 pre-built scenarios across 3 platforms", icon: Gauge, badge: "Simulator" },
+                      { title: "Live Ad Preview", desc: "See exactly how your ads will look on Facebook Feed, Google Search, or LinkedIn Feed — updates in real-time", icon: Eye, badge: "Preview" },
+                      { title: "Campaign Scorecard", desc: "Field-by-field grading (A–F) with warnings, strengths, and actionable recommendations to improve before launching", icon: Shield, badge: "Scoring" },
+                      { title: "Exportable Build Sheets", desc: "Download complete campaign setups as CSV or JSON — take directly into the real ad platform and start running", icon: ExternalLink, badge: "Export" },
+                      { title: "Scenario Templates", desc: "Pre-built practice campaigns: webinar funnels, retargeting, B2B lead gen, high-ticket calls, and more", icon: BookOpen, badge: "Templates" },
+                    ].map(item => (
+                      <div key={item.title} className="p-3 rounded-lg border bg-muted/30 space-y-1.5 hover:border-primary/40 transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <item.icon className="w-4 h-4 text-primary" />
+                            <span className="text-sm font-medium">{item.title}</span>
+                          </div>
+                          <Badge variant="secondary" className="text-[9px] h-4">{item.badge}</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <Button className="mt-4" size="sm" onClick={() => setStudioMode("campaign")}>
+                    <Megaphone className="w-3.5 h-3.5 mr-1.5" /> Open Campaign Studio <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* ── RECORD & PRODUCE ── */}
+              <Card className="border-secondary/20">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-secondary/15">
+                      <Play className="w-4 h-4 text-secondary" />
+                    </div>
+                    Record & Produce
+                  </CardTitle>
+                  <CardDescription>Video production, AI voice, image generation, and teleprompter tools</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      { title: "Teleprompter Suite", desc: "Scrolling scripts with webcam overlay, recording, and AI eye-gaze correction for professional talking-head videos", icon: MonitorPlay, badge: "Production" },
+                      { title: "Video Generator", desc: "AI-powered video creation from text prompts — generate promotional clips, explainers, and social content", icon: Video, badge: "AI" },
+                      { title: "Image Generator", desc: "Create AI thumbnails, ad creatives, social graphics, and branded visual assets for any platform", icon: ImageIcon, badge: "AI" },
+                      { title: "Text to Speech", desc: "Convert scripts to professional AI voiceovers with multiple voice options for videos and podcasts", icon: Mic, badge: "AI" },
+                    ].map(item => (
+                      <div key={item.title} className="p-3 rounded-lg border bg-muted/30 space-y-1.5 hover:border-secondary/40 transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <item.icon className="w-4 h-4 text-secondary" />
+                            <span className="text-sm font-medium">{item.title}</span>
+                          </div>
+                          <Badge variant="secondary" className="text-[9px] h-4">{item.badge}</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <Button variant="secondary" className="mt-4" size="sm" onClick={() => setStudioMode("record")}>
+                    <Play className="w-3.5 h-3.5 mr-1.5" /> Open Production Studio <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* ── DISTRIBUTE ── */}
+              <Card className="border-blue-500/20">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-blue-500/15">
+                      <Radio className="w-4 h-4 text-blue-600" />
+                    </div>
+                    Distribute
+                  </CardTitle>
+                  <CardDescription>Broadcast, syndicate, and amplify your content across channels</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      { title: "Broadcast Center", desc: "Email campaigns, drip sequences, and contact segmentation — send targeted messages to your audience", icon: Mail, badge: "Email" },
+                      { title: "Content Syndication", desc: "One-click publish to Mastodon, Medium, LinkedIn, Substack, and Vocal Media from a single dashboard", icon: Share2, badge: "Multi-Platform" },
+                      { title: "Media Gallery", desc: "Centralized asset management for all images, videos, and files used across your content", icon: FolderOpen, badge: "Assets" },
+                      { title: "Bulk Syndication", desc: "Batch-syndicate all unsyndicated published posts across platforms in one operation", icon: Zap, badge: "Automation" },
+                    ].map(item => (
+                      <div key={item.title} className="p-3 rounded-lg border bg-muted/30 space-y-1.5 hover:border-blue-500/40 transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <item.icon className="w-4 h-4 text-blue-600" />
+                            <span className="text-sm font-medium">{item.title}</span>
+                          </div>
+                          <Badge variant="secondary" className="text-[9px] h-4">{item.badge}</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <Button variant="outline" className="mt-4 border-blue-500/30 text-blue-600 hover:bg-blue-500/10" size="sm" onClick={() => setStudioMode("distribute")}>
+                    <Radio className="w-3.5 h-3.5 mr-1.5" /> Open Distribution Hub <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* ── TRACK & ANALYZE ── */}
+              <Card className="border-green-500/20">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-green-500/15">
+                      <LineChart className="w-4 h-4 text-green-600" />
+                    </div>
+                    Track & Analyze
+                  </CardTitle>
+                  <CardDescription>Monitor content performance, engagement, and optimization opportunities</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      { title: "Content Dashboard", desc: "Publishing volume, read-time estimates, virality scores, and engagement-by-niche comparisons", icon: BarChart3, badge: "Analytics" },
+                      { title: "Thumbnail Scoring", desc: "AI evaluates every thumbnail for click-worthiness and suggests improvements", icon: Eye, badge: "AI" },
+                      { title: "Niche Performance", desc: "Compare Sacred Greeks vs. Compliance vs. Lifestyle Coaching content effectiveness side-by-side", icon: Target, badge: "Insights" },
+                      { title: "SEO Tracking", desc: "Monitor keyword rankings, backlink progress, and content indexing status across all published articles", icon: Search, badge: "SEO" },
+                    ].map(item => (
+                      <div key={item.title} className="p-3 rounded-lg border bg-muted/30 space-y-1.5 hover:border-green-500/40 transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <item.icon className="w-4 h-4 text-green-600" />
+                            <span className="text-sm font-medium">{item.title}</span>
+                          </div>
+                          <Badge variant="secondary" className="text-[9px] h-4">{item.badge}</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <Button variant="outline" className="mt-4 border-green-500/30 text-green-600 hover:bg-green-500/10" size="sm" onClick={() => setStudioMode("track")}>
+                    <LineChart className="w-3.5 h-3.5 mr-1.5" /> Open Analytics <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Quick Tips */}
+              <Card className="border-dashed">
+                <CardContent className="pt-5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Lightbulb className="w-5 h-5 text-primary" />
+                    <span className="font-semibold text-sm">Getting Started Tips</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-muted-foreground">
+                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                      <p className="font-medium text-foreground text-xs">🎯 New to campaigns?</p>
+                      <p>Start with Campaign → choose "Practice Mode" → pick a Beginner scenario template. You'll learn how real ad platforms work without spending a cent.</p>
+                    </div>
+                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                      <p className="font-medium text-foreground text-xs">📝 Want content fast?</p>
+                      <p>Go to Create → click "Generate Article" for an instant AI-written, SEO-optimized blog post. Or use "30-Day Plan" for a full content strategy.</p>
+                    </div>
+                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                      <p className="font-medium text-foreground text-xs">🎥 Recording a video?</p>
+                      <p>Generate a video script in Create, then hop to Record → Teleprompter. Your script auto-loads and scrolls while you record with webcam overlay.</p>
+                    </div>
+                    <div className="p-2.5 rounded bg-muted/30 space-y-1">
+                      <p className="font-medium text-foreground text-xs">📊 Ready to launch ads?</p>
+                      <p>Complete the Campaign Launch Pad, hit "Export Build Sheet", and use the CSV to set up your real campaign in Meta/Google/LinkedIn Ads Manager.</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ═══════════════ CAMPAIGN MODE ═══════════════ */}
       {studioMode === "campaign" && (
