@@ -24,7 +24,7 @@ export const SCENARIO_TEMPLATES: ScenarioTemplate[] = [
     description: "Drive registrations for a free webinar using Meta lead ads. Perfect for entrepreneurs, coaches, and service providers building their audience.",
     difficulty: "beginner",
     platform: "meta",
-    industry: "Coaching / Consulting",
+    industry: "Coaching / Entrepreneurship",
     objective: "Lead Generation",
     dailyBudget: "$30/day",
     estimatedCPL: "$8–$15",
