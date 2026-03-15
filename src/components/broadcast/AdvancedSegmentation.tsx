@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import TagDot from "@/components/broadcast/TagDot";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
