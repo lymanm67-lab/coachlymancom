@@ -427,7 +427,7 @@ const Gifts = () => {
                     <div className="mt-6 pt-6 border-t border-border">
                       <p className="text-xs text-muted-foreground font-body font-semibold mb-3 text-center">What's inside:</p>
                       <div className="space-y-2">
-                        {GIFTS.filter((g) => g.icon === BookOpen || g.id === "clarity-checklist").map((gift) => (
+                        {GIFTS.filter((g) => g.icon === BookOpen && g.pillar === "coaching").map((gift) => (
                           <div key={gift.name} className="flex items-center gap-2 text-sm font-body text-muted-foreground">
                             <Gift className="w-3.5 h-3.5 text-accent/50" />
                             <span>{gift.name}</span>
