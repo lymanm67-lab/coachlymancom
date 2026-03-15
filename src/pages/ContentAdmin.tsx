@@ -23,7 +23,7 @@ const ContentAdmin = () => {
   const queryClient = useQueryClient();
   const { checking, isAdmin } = useRequireAdmin();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [studioMode, setStudioMode] = useState(searchParams.get("mode") || "create");
+  const [studioMode, setStudioMode] = useState(searchParams.get("mode") || "overview");
   const [activeTab, setActiveTab] = useState("posts");
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
