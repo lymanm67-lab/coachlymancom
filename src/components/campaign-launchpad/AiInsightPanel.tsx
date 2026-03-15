@@ -123,7 +123,7 @@ export function AiInsightPanel({ insight, loading, draft, currentSection, setAiI
         ) : (
           <div className="text-center py-8 text-muted-foreground">
             <Bot className="w-8 h-8 mx-auto mb-2 opacity-40" />
-            <p className="text-xs">Click "Get AI Insight" for strategic recommendations based on your campaign data.</p>
+            <p className="text-xs">Click "Get AI Insight" for strategic recommendations tailored to your business.</p>
           </div>
         )}
       </CardContent>
