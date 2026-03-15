@@ -128,6 +128,47 @@ const FunnelDownsell = () => {
                     <p className="text-muted-foreground font-body text-sm mb-4">
                       {funnel.downsell_description || "A quick-reference resource to get you started immediately."}
                     </p>
+
+                    {/* Enhanced content for Ad Launch Playbook™ downsell */}
+                    {slug === "ad-campaign-simulator" && (
+                      <div className="bg-accent/5 border border-accent/20 rounded-lg p-4 mb-4 space-y-3">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-accent">
+                          <Rocket className="w-4 h-4" />
+                          What's Inside the Ad Launch Playbook™
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {[
+                            { icon: "📘", name: "Meta Ads", cards: "8 cards" },
+                            { icon: "🔍", name: "Google Ads", cards: "8 cards" },
+                            { icon: "💼", name: "LinkedIn Ads", cards: "7 cards" },
+                          ].map((p) => (
+                            <div key={p.name} className="text-center p-3 rounded-md bg-card border border-border">
+                              <span className="text-2xl">{p.icon}</span>
+                              <p className="text-xs font-semibold mt-1">{p.name}</p>
+                              <p className="text-[10px] text-muted-foreground">{p.cards}</p>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="space-y-1.5">
+                          {[
+                            "Step-by-step setup for all 3 platforms",
+                            "Printable checklist format",
+                            "Pre-filled with your simulator data",
+                            "Pro tips from campaign experts",
+                          ].map((b) => (
+                            <div key={b} className="flex items-center gap-2 text-xs font-body text-muted-foreground">
+                              <Check className="w-3 h-3 text-accent flex-shrink-0" />
+                              {b}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[10px] text-accent font-medium">
+                          <Printer className="w-3 h-3" />
+                          Print & follow along in the real ad platform
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex items-baseline gap-2 mb-6">
                       <span className="font-heading text-3xl font-bold text-accent">
                         {formatCents(funnel.downsell_price_cents || 0)}
