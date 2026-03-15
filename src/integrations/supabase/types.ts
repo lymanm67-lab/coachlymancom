@@ -133,6 +133,329 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_assets: {
+        Row: {
+          asset_type: string
+          created_at: string
+          description: string | null
+          dimensions: string | null
+          file_url: string | null
+          funnel_id: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+        }
+        Insert: {
+          asset_type?: string
+          created_at?: string
+          description?: string | null
+          dimensions?: string | null
+          file_url?: string | null
+          funnel_id?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+        }
+        Update: {
+          asset_type?: string
+          created_at?: string
+          description?: string | null
+          dimensions?: string | null
+          file_url?: string | null
+          funnel_id?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_assets_funnel_id_fkey"
+            columns: ["funnel_id"]
+            isOneToOne: false
+            referencedRelation: "funnels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_clicks: {
+        Row: {
+          affiliate_id: string
+          clicked_at: string
+          funnel_id: string | null
+          id: string
+          ip_address: string | null
+          landing_page: string | null
+          referrer_url: string | null
+          user_agent: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          clicked_at?: string
+          funnel_id?: string | null
+          id?: string
+          ip_address?: string | null
+          landing_page?: string | null
+          referrer_url?: string | null
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          clicked_at?: string
+          funnel_id?: string | null
+          id?: string
+          ip_address?: string | null
+          landing_page?: string | null
+          referrer_url?: string | null
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_clicks_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_clicks_funnel_id_fkey"
+            columns: ["funnel_id"]
+            isOneToOne: false
+            referencedRelation: "funnels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_commission_rates: {
+        Row: {
+          commission_pct: number
+          created_at: string
+          id: string
+          is_active: boolean | null
+          is_recurring: boolean | null
+          product_name: string
+          product_type: string
+        }
+        Insert: {
+          commission_pct: number
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          is_recurring?: boolean | null
+          product_name: string
+          product_type: string
+        }
+        Update: {
+          commission_pct?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          is_recurring?: boolean | null
+          product_name?: string
+          product_type?: string
+        }
+        Relationships: []
+      }
+      affiliate_conversions: {
+        Row: {
+          affiliate_id: string
+          approved_at: string | null
+          approved_by: string | null
+          click_id: string | null
+          commission_cents: number
+          commission_pct: number
+          converted_at: string
+          customer_email: string
+          funnel_id: string | null
+          id: string
+          product_name: string
+          product_type: string
+          sale_amount_cents: number
+          status: string
+          stripe_payment_id: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          approved_at?: string | null
+          approved_by?: string | null
+          click_id?: string | null
+          commission_cents?: number
+          commission_pct: number
+          converted_at?: string
+          customer_email: string
+          funnel_id?: string | null
+          id?: string
+          product_name: string
+          product_type?: string
+          sale_amount_cents?: number
+          status?: string
+          stripe_payment_id?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          click_id?: string | null
+          commission_cents?: number
+          commission_pct?: number
+          converted_at?: string
+          customer_email?: string
+          funnel_id?: string | null
+          id?: string
+          product_name?: string
+          product_type?: string
+          sale_amount_cents?: number
+          status?: string
+          stripe_payment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_conversions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_conversions_click_id_fkey"
+            columns: ["click_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_clicks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_conversions_funnel_id_fkey"
+            columns: ["funnel_id"]
+            isOneToOne: false
+            referencedRelation: "funnels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_payouts: {
+        Row: {
+          affiliate_id: string
+          amount_cents: number
+          created_at: string
+          id: string
+          notes: string | null
+          paid_at: string | null
+          period_end: string | null
+          period_start: string | null
+          status: string
+          stripe_transfer_id: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          amount_cents: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          status?: string
+          stripe_transfer_id?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          status?: string
+          stripe_transfer_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_payouts_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliates: {
+        Row: {
+          affiliate_code: string
+          bio: string | null
+          commission_tier: string | null
+          company_name: string | null
+          created_at: string
+          custom_commission_pct: number | null
+          email: string
+          id: string
+          name: string
+          social_links: Json | null
+          status: string
+          stripe_connect_id: string | null
+          stripe_onboarding_complete: boolean | null
+          total_clicks: number | null
+          total_conversions: number | null
+          total_earned_cents: number | null
+          total_paid_cents: number | null
+          updated_at: string
+          user_id: string | null
+          website_url: string | null
+        }
+        Insert: {
+          affiliate_code?: string
+          bio?: string | null
+          commission_tier?: string | null
+          company_name?: string | null
+          created_at?: string
+          custom_commission_pct?: number | null
+          email: string
+          id?: string
+          name: string
+          social_links?: Json | null
+          status?: string
+          stripe_connect_id?: string | null
+          stripe_onboarding_complete?: boolean | null
+          total_clicks?: number | null
+          total_conversions?: number | null
+          total_earned_cents?: number | null
+          total_paid_cents?: number | null
+          updated_at?: string
+          user_id?: string | null
+          website_url?: string | null
+        }
+        Update: {
+          affiliate_code?: string
+          bio?: string | null
+          commission_tier?: string | null
+          company_name?: string | null
+          created_at?: string
+          custom_commission_pct?: number | null
+          email?: string
+          id?: string
+          name?: string
+          social_links?: Json | null
+          status?: string
+          stripe_connect_id?: string | null
+          stripe_onboarding_complete?: boolean | null
+          total_clicks?: number | null
+          total_conversions?: number | null
+          total_earned_cents?: number | null
+          total_paid_cents?: number | null
+          updated_at?: string
+          user_id?: string | null
+          website_url?: string | null
+        }
+        Relationships: []
+      }
       ai_content_tasks: {
         Row: {
           completed_at: string | null
