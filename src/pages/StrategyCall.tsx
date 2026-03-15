@@ -200,6 +200,7 @@ const StrategyCall = () => {
           </motion.div>
         </div>
       </section>
+      <Footer />
     </>
   );
 };
