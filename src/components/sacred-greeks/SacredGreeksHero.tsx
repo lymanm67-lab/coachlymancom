@@ -41,7 +41,7 @@ const SacredGreeksHero = () => {
 
           <motion.p variants={fadeUp} className="text-lg md:text-xl text-muted-foreground mb-4 leading-relaxed font-body">
             Equip your ministry, campus, or congregation with the{" "}
-            <strong className="text-foreground">P.R.O.O.F. Framework</strong> — practical, biblical tools for navigating Greek life and faith.
+            <strong className="text-foreground">P.R.O.O.F. Framework</strong> — addressing the 5 common objections to Greek life: Pledging, Rituals, Oaths, Obscurity, and Founders.
           </motion.p>
 
           <motion.p variants={fadeUp} className="text-base text-muted-foreground mb-10 max-w-xl font-body">

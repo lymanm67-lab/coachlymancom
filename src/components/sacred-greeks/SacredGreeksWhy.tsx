@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 
 const whySacredGreeks = [
   { icon: Flame, title: "Built for Ministry Leaders", description: "Not a generic faith resource. Every tool addresses the real questions pastors, youth leaders, and chaplains hear from Greek members." },
-  { icon: BookOpen, title: "P.R.O.O.F. Framework", description: "A unique theological framework your team can use to evaluate Greek practices biblically and counsel members with confidence." },
+  { icon: BookOpen, title: "P.R.O.O.F. Framework", description: "A biblical framework addressing the 5 most common objections to Greek life — Pledging, Rituals, Oaths, Obscurity, and Founders — so your team can counsel with confidence." },
   { icon: Users, title: "Credibility That Connects", description: "Dr. Lyman Montgomery is a Greek himself (Phi Beta Sigma). He speaks from lived experience — not theory — which resonates with your audience." },
   { icon: Star, title: "Complete Ecosystem", description: "Book, podcast, web app, speaking, and curriculum — everything you need to run a campus or church series on faith and Greek life." },
 ];
