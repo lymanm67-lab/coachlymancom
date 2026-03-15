@@ -209,6 +209,7 @@ const AnimatedRoutes = () => {
           <Route path="/gifts" element={<PageTransition><Gifts /></PageTransition>} />
           <Route path="/clarity-suite" element={<PageTransition><ClaritySuite /></PageTransition>} />
           <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
+          <Route path="/ebook/i-cant-to-i-will" element={<PageTransition><IWillEbook /></PageTransition>} />
           <Route path="/teleprompter" element={<Teleprompter />} />
           <Route path="/compliance-scorecard" element={<PageTransition><ComplianceScorecard /></PageTransition>} />
           <Route path="/compliance-accelerator" element={<PageTransition><ComplianceAccelerator /></PageTransition>} />

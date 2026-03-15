@@ -59,6 +59,17 @@ const GIFTS: GiftItem[] = [
     badge: "DODD Owners",
   },
   {
+    id: "i-will-ebook",
+    name: "From I CAN'T to I WILL™ Ebook",
+    description: "A free 5-chapter ebook based on Dr. Montgomery's transformative framework — break free from Inaction, Cost, Authority, Need, and Trust.",
+    icon: BookOpen,
+    features: ["5 in-depth chapters", "Reflection questions", "F.I.S.T. Approach", "Instant access"],
+    link: "/ebook/i-cant-to-i-will",
+    pillar: "coaching",
+    badge: "New",
+    highlight: true,
+  },
+  {
     id: "strategy-call",
     name: "Free Strategy Call",
     description: "A no-pressure conversation with Dr. Montgomery to map out your next steps — whether you buy anything or not.",
