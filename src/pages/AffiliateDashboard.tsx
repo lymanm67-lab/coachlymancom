@@ -76,6 +76,57 @@ const PROMO_LINKS = [
   { label: "FocusOS Capital", path: "/focusos-capital" },
 ];
 
+/* ── Leaderboard Section ── */
+const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
+  const [leaders, setLeaders] = useState<any[]>([]);
+  const [loadingBoard, setLoadingBoard] = useState(true);
+
+  useEffect(() => {
+    const fetchLeaderboard = async () => {
+      const { data } = await supabase
+        .from("affiliate_performance_snapshots" as any)
+        .select("affiliate_id, total_sales, total_revenue_cents, current_tier")
+        .order("total_revenue_cents", { ascending: false })
+        .limit(10);
+      setLeaders((data as any) || []);
+      setLoadingBoard(false);
+    };
+    fetchLeaderboard();
+  }, []);
+
+  if (loadingBoard) return <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin" /></div>;
+
+  if (leaders.length === 0) {
+    return (
+      <div className="text-center py-8 space-y-2">
+        <Award className="w-10 h-10 mx-auto text-muted-foreground/40" />
+        <p className="text-muted-foreground">Leaderboard data coming soon. Keep driving conversions!</p>
+      </div>
+    );
+  }
+
+  const rankIcons = ["🥇", "🥈", "🥉"];
+  return (
+    <div className="space-y-2">
+      {leaders.map((l: any, i: number) => (
+        <div key={l.affiliate_id} className="flex items-center gap-3 p-3 rounded-lg border border-border">
+          <span className="text-lg w-8 text-center font-bold">
+            {i < 3 ? rankIcons[i] : `#${i + 1}`}
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-sm truncate">Partner #{i + 1}</p>
+            <p className="text-xs text-muted-foreground">{l.current_tier || "starter"}</p>
+          </div>
+          <div className="text-right">
+            <p className="font-bold text-sm">${((l.total_revenue_cents || 0) / 100).toFixed(0)}</p>
+            <p className="text-[10px] text-muted-foreground">{l.total_sales || 0} sales</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export default function AffiliateDashboard() {
   const [searchParams] = useSearchParams();
   const [affiliate, setAffiliate] = useState<AffiliateData | null>(null);
