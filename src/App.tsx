@@ -7,6 +7,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 const MobileBottomNav = lazy(() => import("./components/MobileBottomNav"));
+const ExitIntentPopup = lazy(() => import("./components/ExitIntentReviewPopup").then(m => ({ default: m.ExitIntentReviewPopup })));
 import PageTransition from "./components/PageTransition";
 // Eager-load critical route
 import Index from "./pages/Index";
