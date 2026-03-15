@@ -314,6 +314,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
                 <span className="text-xs text-muted-foreground">{autoRefresh ? "Enabled — widget auto-syncs new reviews" : "Disabled"}</span>
               </div>
             </div>
+          </div>
           <Button className="w-full" onClick={() => {
             navigator.clipboard.writeText(embedCode);
             sonnerToast.success("Embed code copied! Paste this HTML into any website.");
