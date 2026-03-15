@@ -423,6 +423,10 @@ const BlogPost = () => {
           </aside>
           </div>
         </div>
+        {/* Product recommendations based on post category */}
+        <div className="max-w-4xl mx-auto px-4">
+          <BlogProductCTA category={post.category} />
+        </div>
       </article>
 
       {/* Related Posts */}
