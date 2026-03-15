@@ -32,7 +32,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
               <div>
                 <h3 className="font-bold text-lg">⚡ Quick Start</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Fewer fields, faster launch. AI fills in smart defaults so you can go from idea to campaign draft in minutes.
+                  Fewer fields, faster launch. AI fills in smart defaults so you can go from idea to campaign draft in minutes — perfect for busy founders.
                 </p>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1 text-left">
