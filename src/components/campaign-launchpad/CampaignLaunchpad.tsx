@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { CampaignDraft, CampaignMode, SimulatorMode, CAMPAIGN_SECTIONS, createEmptyDraft } from "./types";
 import { CampaignModeSelector } from "./CampaignModeSelector";
 import { CampaignSectionNav } from "./CampaignSectionNav";
+import { CampaignScorecard } from "./CampaignScorecard";
 import { StrategySection } from "./sections/StrategySection";
 import { AudienceSection } from "./sections/AudienceSection";
 import { MessagingSection } from "./sections/MessagingSection";
@@ -26,7 +27,7 @@ import { OptimizationSection } from "./sections/OptimizationSection";
 import { AiInsightPanel } from "./AiInsightPanel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Gamepad2, Hammer, Search } from "lucide-react";
+import { ArrowRight, Gamepad2, Hammer, Search, BarChart3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const STORAGE_KEY = "campaign-launchpad-draft";
@@ -51,6 +52,7 @@ export function CampaignLaunchpad() {
   const [draft, setDraft] = useState<CampaignDraft | null>(loadDraft);
   const [aiInsight, setAiInsight] = useState<string>("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [showScorecard, setShowScorecard] = useState(false);
 
   const sections = draft
     ? CAMPAIGN_SECTIONS.filter(s => draft.mode === "advanced" || s.quickStart)
@@ -135,6 +137,14 @@ export function CampaignLaunchpad() {
           </Button>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant={showScorecard ? "default" : "outline"}
+            size="sm"
+            className="text-xs h-7 gap-1"
+            onClick={() => setShowScorecard(!showScorecard)}
+          >
+            <BarChart3 className="w-3 h-3" /> {showScorecard ? "Hide Scorecard" : "View Scorecard"}
+          </Button>
           <span className="text-xs text-muted-foreground">
             Saved {new Date(draft.lastUpdated).toLocaleTimeString()}
           </span>
@@ -152,50 +162,57 @@ export function CampaignLaunchpad() {
         draft={draft}
       />
 
-      {/* Section Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2">
-          {currentSection === 1 && <StrategySection {...sectionProps} />}
-          {currentSection === 2 && <AudienceSection {...sectionProps} />}
-          {currentSection === 3 && <MessagingSection {...sectionProps} />}
-          {currentSection === 4 && <CreativeSection {...sectionProps} />}
-          {currentSection === 5 && <TemplateLibrary {...sectionProps} />}
-          {currentSection === 6 && <PlacementSection {...sectionProps} />}
-          {currentSection === 7 && <BudgetSection {...sectionProps} />}
-          {currentSection === 8 && <SimulatorSection {...sectionProps} />}
-          {currentSection === 9 && <FunnelSection {...sectionProps} />}
-          {currentSection === 10 && <TrackingSection {...sectionProps} />}
-          {currentSection === 11 && <CampaignNamingSection {...sectionProps} />}
-          {currentSection === 12 && <HypothesisTestingSection {...sectionProps} />}
-          {currentSection === 13 && <ComplianceReviewSection {...sectionProps} />}
-          {currentSection === 14 && <RetargetingJourneySection {...sectionProps} />}
-          {currentSection === 15 && <LeadQualitySection {...sectionProps} />}
-          {currentSection === 16 && <SmartAlertsSection {...sectionProps} />}
-          {currentSection === 17 && <ApprovalWorkflowSection {...sectionProps} />}
-          {currentSection === 18 && <PreLaunchReview {...sectionProps} />}
-          {currentSection === 19 && <LaunchControl {...sectionProps} />}
-          {currentSection === 20 && <TrackingDashboard {...sectionProps} />}
-          {currentSection === 21 && <OptimizationSection {...sectionProps} />}
-        </div>
-        <div className="lg:col-span-1">
-          <AiInsightPanel insight={aiInsight} loading={aiLoading} draft={draft} currentSection={currentSection} setAiInsight={setAiInsight} setAiLoading={setAiLoading} />
-        </div>
-      </div>
+      {/* Scorecard View */}
+      {showScorecard && <CampaignScorecard draft={draft} />}
 
-      {/* Navigation arrows */}
-      <div className="flex items-center justify-between pt-2">
-        <Button variant="outline" size="sm" onClick={goPrev} disabled={currentIdx === 0} className="gap-2">
-          <ArrowRight className="w-4 h-4 rotate-180" />
-          {currentIdx > 0 ? `${visibleSections[currentIdx - 1].emoji} ${visibleSections[currentIdx - 1].label}` : "Back"}
-        </Button>
-        <span className="text-xs text-muted-foreground font-medium">
-          Section {currentIdx + 1} of {visibleSections.length}
-        </span>
-        <Button variant={currentIdx < visibleSections.length - 1 ? "default" : "outline"} size="sm" onClick={goNext} disabled={currentIdx === visibleSections.length - 1} className="gap-2">
-          {currentIdx < visibleSections.length - 1 ? `${visibleSections[currentIdx + 1].emoji} ${visibleSections[currentIdx + 1].label}` : "Complete"}
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-      </div>
+      {/* Section Content */}
+      {!showScorecard && (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2">
+              {currentSection === 1 && <StrategySection {...sectionProps} />}
+              {currentSection === 2 && <AudienceSection {...sectionProps} />}
+              {currentSection === 3 && <MessagingSection {...sectionProps} />}
+              {currentSection === 4 && <CreativeSection {...sectionProps} />}
+              {currentSection === 5 && <TemplateLibrary {...sectionProps} />}
+              {currentSection === 6 && <PlacementSection {...sectionProps} />}
+              {currentSection === 7 && <BudgetSection {...sectionProps} />}
+              {currentSection === 8 && <SimulatorSection {...sectionProps} />}
+              {currentSection === 9 && <FunnelSection {...sectionProps} />}
+              {currentSection === 10 && <TrackingSection {...sectionProps} />}
+              {currentSection === 11 && <CampaignNamingSection {...sectionProps} />}
+              {currentSection === 12 && <HypothesisTestingSection {...sectionProps} />}
+              {currentSection === 13 && <ComplianceReviewSection {...sectionProps} />}
+              {currentSection === 14 && <RetargetingJourneySection {...sectionProps} />}
+              {currentSection === 15 && <LeadQualitySection {...sectionProps} />}
+              {currentSection === 16 && <SmartAlertsSection {...sectionProps} />}
+              {currentSection === 17 && <ApprovalWorkflowSection {...sectionProps} />}
+              {currentSection === 18 && <PreLaunchReview {...sectionProps} />}
+              {currentSection === 19 && <LaunchControl {...sectionProps} />}
+              {currentSection === 20 && <TrackingDashboard {...sectionProps} />}
+              {currentSection === 21 && <OptimizationSection {...sectionProps} />}
+            </div>
+            <div className="lg:col-span-1">
+              <AiInsightPanel insight={aiInsight} loading={aiLoading} draft={draft} currentSection={currentSection} setAiInsight={setAiInsight} setAiLoading={setAiLoading} />
+            </div>
+          </div>
+
+          {/* Navigation arrows */}
+          <div className="flex items-center justify-between pt-2">
+            <Button variant="outline" size="sm" onClick={goPrev} disabled={currentIdx === 0} className="gap-2">
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              {currentIdx > 0 ? `${visibleSections[currentIdx - 1].emoji} ${visibleSections[currentIdx - 1].label}` : "Back"}
+            </Button>
+            <span className="text-xs text-muted-foreground font-medium">
+              Section {currentIdx + 1} of {visibleSections.length}
+            </span>
+            <Button variant={currentIdx < visibleSections.length - 1 ? "default" : "outline"} size="sm" onClick={goNext} disabled={currentIdx === visibleSections.length - 1} className="gap-2">
+              {currentIdx < visibleSections.length - 1 ? `${visibleSections[currentIdx + 1].emoji} ${visibleSections[currentIdx + 1].label}` : "Complete"}
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -93,6 +93,8 @@ export function ContentCalendar({ posts, onPublish, onSchedule }: ContentCalenda
     if (draggedPost && onSchedule) {
       onSchedule(draggedPost, dateStr);
       setDraggedPost(null);
+    } else {
+      setDraggedPost(null);
     }
   };
 
