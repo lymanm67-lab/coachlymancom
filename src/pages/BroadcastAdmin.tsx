@@ -374,10 +374,10 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   <div className="space-y-3">
                     {campaigns.map((c) => (
                       <Card key={c.id}>
-                        <CardContent className="pt-4 flex items-center justify-between">
-                          <div>
-                            <p className="font-semibold">{c.name}</p>
-                            <p className="text-sm text-muted-foreground">Subject: {c.subject}</p>
+                        <CardContent className="pt-4 flex items-center justify-between gap-4">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold truncate">{c.name}</p>
+                            <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
                             <div className="flex gap-2 mt-1">
                               <Badge variant={c.status === "sent" ? "default" : "secondary"}>{c.status}</Badge>
                               {c.sent_at && <span className="text-xs text-muted-foreground">Sent {new Date(c.sent_at).toLocaleDateString()}</span>}
