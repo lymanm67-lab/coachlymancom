@@ -20,7 +20,7 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs">Primary Audience *</Label>
-            <Input value={a.primaryAudience} onChange={e => update("primaryAudience", e.target.value)} placeholder="e.g., DODD agency owners in Ohio" />
+            <Input value={a.primaryAudience} onChange={e => update("primaryAudience", e.target.value)} placeholder="e.g., Small business owners, coaches, service providers" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">Geography *</Label>
