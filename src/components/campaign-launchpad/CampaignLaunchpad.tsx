@@ -53,21 +53,20 @@ function exportMetaAdsCSV(draft: CampaignDraft) {
   const headers = [
     "Campaign Name", "Ad Set Name", "Ad Name", "Campaign Objective",
     "Daily Budget", "Audience Name", "Platform", "Primary Text",
-    "Headline", "Call to Action", "Website URL", "Image/Video URL"
+    "Headline", "Call to Action", "Website URL"
   ];
   const row = [
     `"${draft.strategy.campaignName || 'Untitled'}"`,
-    `"${draft.audience?.targetDescription || 'Core Audience'}"`,
+    `"${draft.audience?.primaryAudience || 'Core Audience'}"`,
     `"${draft.strategy.campaignName || 'Ad'} - V1"`,
     `"${draft.strategy.objective || 'CONVERSIONS'}"`,
     draft.budget?.dailyBudget || "20",
-    `"${draft.audience?.targetDescription || ''}"`,
+    `"${draft.audience?.primaryAudience || ''}"`,
     `"${draft.simulator?.platform || 'Facebook'}"`,
-    `"${(draft.messaging?.primaryText || '').replace(/"/g, '""')}"`,
-    `"${(draft.messaging?.headline || '').replace(/"/g, '""')}"`,
+    `"${(draft.messaging?.offerDescription || '').replace(/"/g, '""')}"`,
+    `"${(draft.messaging?.offerTitle || '').replace(/"/g, '""')}"`,
     `"${draft.messaging?.cta || 'LEARN_MORE'}"`,
-    `"${draft.funnel?.landingPageUrl || ''}"`,
-    `"${draft.creative?.imageUrl || ''}"`,
+    `"${draft.messaging?.landingPageUrl || ''}"`,
   ];
   return [headers.join(","), row.join(",")].join("\n");
 }
@@ -84,14 +83,14 @@ function exportGoogleAdsCSV(draft: CampaignDraft) {
     `"${draft.strategy.campaignName || 'Untitled'}"`,
     "Search",
     draft.budget?.dailyBudget || "20",
-    `"${draft.audience?.targetDescription || 'Ad Group 1'}"`,
-    draft.budget?.maxCpc || "2.00",
-    `"${(draft.messaging?.headline || '').substring(0, 30)}"`,
-    `"${(draft.messaging?.subHeadline || '').substring(0, 30)}"`,
+    `"${draft.audience?.primaryAudience || 'Ad Group 1'}"`,
+    draft.budget?.cpcGoal || "2.00",
+    `"${(draft.messaging?.offerTitle || '').substring(0, 30)}"`,
+    `"${(draft.messaging?.corePromise || '').substring(0, 30)}"`,
     `"${(draft.strategy.campaignName || '').substring(0, 30)}"`,
-    `"${(draft.messaging?.primaryText || '').substring(0, 90)}"`,
-    `"${(draft.messaging?.secondaryText || '').substring(0, 90)}"`,
-    `"${draft.funnel?.landingPageUrl || ''}"`,
+    `"${(draft.messaging?.offerDescription || '').substring(0, 90)}"`,
+    `"${(draft.messaging?.mainOutcome || '').substring(0, 90)}"`,
+    `"${draft.messaging?.landingPageUrl || ''}"`,
     `"${draft.strategy.campaignName?.replace(/\s/g, '-').substring(0, 15) || ''}"`,
   ];
   return [headers.join(","), row.join(",")].join("\n");
