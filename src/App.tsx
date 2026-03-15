@@ -93,6 +93,7 @@ const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 const AdLaunchPlaybook = lazy(() => import("./pages/AdLaunchPlaybook"));
 const Products = lazy(() => import("./pages/Products"));
+const Gifts = lazy(() => import("./pages/Gifts"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
