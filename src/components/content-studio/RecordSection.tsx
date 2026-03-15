@@ -1,0 +1,193 @@
+import { useState, useRef, useCallback } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { MonitorPlay, Video, Mic, Monitor, StopCircle, Play, Download, Trash2, Clock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+
+type RecordingType = "audio" | "screen" | null;
+
+export function RecordSection() {
+  const [recording, setRecording] = useState<RecordingType>(null);
+  const [recordedBlobs, setRecordedBlobs] = useState<{ type: RecordingType; url: string; blob: Blob; duration: number }[]>([]);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const startTimeRef = useRef<number>(0);
+
+  const startRecording = useCallback(async (type: RecordingType) => {
+    try {
+      let stream: MediaStream;
+      if (type === "audio") {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } else {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      }
+
+      const mimeType = type === "audio" ? "audio/webm" : "video/webm";
+      const recorder = new MediaRecorder(stream, { mimeType });
+      chunksRef.current = [];
+      startTimeRef.current = Date.now();
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
+        setRecordedBlobs((prev) => [...prev, { type, url, blob, duration }]);
+        stream.getTracks().forEach((t) => t.stop());
+        setRecording(null);
+        toast.success(`${type === "audio" ? "Audio" : "Screen"} recording saved!`);
+      };
+
+      recorder.start(1000);
+      mediaRecorderRef.current = recorder;
+      setRecording(type);
+    } catch (err: any) {
+      toast.error(err.message || "Could not start recording");
+      setRecording(null);
+    }
+  }, []);
+
+  const stopRecording = useCallback(() => {
+    mediaRecorderRef.current?.stop();
+  }, []);
+
+  const deleteRecording = useCallback((index: number) => {
+    setRecordedBlobs((prev) => {
+      URL.revokeObjectURL(prev[index].url);
+      return prev.filter((_, i) => i !== index);
+    });
+  }, []);
+
+  const downloadRecording = useCallback((rec: { url: string; type: RecordingType; blob: Blob }) => {
+    const ext = rec.type === "audio" ? "webm" : "webm";
+    const a = document.createElement("a");
+    a.href = rec.url;
+    a.download = `${rec.type}-recording-${Date.now()}.${ext}`;
+    a.click();
+  }, []);
+
+  const formatDuration = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
+
+  return (
+    <section className="py-8 bg-dark-section text-dark-section-foreground">
+      <div className="container mx-auto px-4">
+        <div className="max-w-5xl mx-auto space-y-6">
+          <div>
+            <h2 className="text-xl font-bold">Production Studio</h2>
+            <p className="text-sm text-muted-foreground">Record, capture, and produce content in multiple formats</p>
+          </div>
+
+          {/* Primary tools */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link to="/teleprompter">
+              <Card className="hover:border-secondary/50 transition-colors cursor-pointer h-full">
+                <CardContent className="pt-6 text-center space-y-2">
+                  <MonitorPlay className="w-10 h-10 mx-auto text-secondary" />
+                  <p className="font-semibold text-sm">Teleprompter Suite</p>
+                  <p className="text-[11px] text-muted-foreground">Scrolling scripts with webcam overlay & recording</p>
+                  <Badge variant="outline" className="text-[10px] border-secondary/30 text-secondary">Video + Script</Badge>
+                </CardContent>
+              </Card>
+            </Link>
+
+            <Link to="/video-generator">
+              <Card className="hover:border-secondary/50 transition-colors cursor-pointer h-full">
+                <CardContent className="pt-6 text-center space-y-2">
+                  <Video className="w-10 h-10 mx-auto text-secondary" />
+                  <p className="font-semibold text-sm">Video Generator</p>
+                  <p className="text-[11px] text-muted-foreground">AI-powered video creation from text prompts</p>
+                  <Badge variant="outline" className="text-[10px] border-secondary/30 text-secondary">AI Video</Badge>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* Audio Recorder */}
+            <Card className={`transition-colors h-full ${recording === "audio" ? "border-red-500 ring-1 ring-red-500/30" : "hover:border-secondary/50"}`}>
+              <CardContent className="pt-6 text-center space-y-2">
+                <Mic className={`w-10 h-10 mx-auto ${recording === "audio" ? "text-red-500 animate-pulse" : "text-secondary"}`} />
+                <p className="font-semibold text-sm">Audio Recorder</p>
+                <p className="text-[11px] text-muted-foreground">Record voiceovers, podcasts & narration</p>
+                {recording === "audio" ? (
+                  <Button size="sm" variant="destructive" onClick={stopRecording} className="w-full">
+                    <StopCircle className="w-3.5 h-3.5 mr-1" /> Stop Recording
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => startRecording("audio")} disabled={recording !== null} className="w-full border-secondary/40 text-secondary hover:bg-secondary/10">
+                    <Play className="w-3.5 h-3.5 mr-1" /> Start Recording
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Screen Recorder */}
+            <Card className={`transition-colors h-full ${recording === "screen" ? "border-red-500 ring-1 ring-red-500/30" : "hover:border-secondary/50"}`}>
+              <CardContent className="pt-6 text-center space-y-2">
+                <Monitor className={`w-10 h-10 mx-auto ${recording === "screen" ? "text-red-500 animate-pulse" : "text-secondary"}`} />
+                <p className="font-semibold text-sm">Screen Recorder</p>
+                <p className="text-[11px] text-muted-foreground">Capture screen for tutorials & demos</p>
+                {recording === "screen" ? (
+                  <Button size="sm" variant="destructive" onClick={stopRecording} className="w-full">
+                    <StopCircle className="w-3.5 h-3.5 mr-1" /> Stop Recording
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => startRecording("screen")} disabled={recording !== null} className="w-full border-secondary/40 text-secondary hover:bg-secondary/10">
+                    <Play className="w-3.5 h-3.5 mr-1" /> Start Recording
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Recordings list */}
+          {recordedBlobs.length > 0 && (
+            <Card>
+              <CardContent className="pt-4 space-y-2">
+                <p className="text-sm font-semibold">Recent Recordings ({recordedBlobs.length})</p>
+                {recordedBlobs.map((rec, i) => (
+                  <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg border bg-muted/20">
+                    {rec.type === "audio" ? <Mic className="w-4 h-4 text-secondary shrink-0" /> : <Monitor className="w-4 h-4 text-secondary shrink-0" />}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium capitalize">{rec.type} Recording</p>
+                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <Clock className="w-3 h-3" /> {formatDuration(rec.duration)}
+                      </div>
+                    </div>
+                    {rec.type === "audio" ? (
+                      <audio controls src={rec.url} className="h-8 max-w-[200px]" />
+                    ) : (
+                      <video controls src={rec.url} className="h-16 max-w-[120px] rounded" />
+                    )}
+                    <div className="flex gap-1 shrink-0">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => downloadRecording(rec)}>
+                        <Download className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => deleteRecording(i)}>
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Workflow tip */}
+          <Card className="border-dashed border-secondary/30">
+            <CardContent className="pt-4 pb-3">
+              <p className="text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">💡 Pro Tip:</span> Generate a video script in{" "}
+                <button onClick={() => {}} className="text-secondary underline">Create → Scripts</button>, then open the{" "}
+                <Link to="/teleprompter" className="text-secondary underline">Teleprompter</Link> to record with your webcam while reading.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+}
