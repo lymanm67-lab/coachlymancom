@@ -394,6 +394,15 @@ const FunnelLanding = () => {
       {/* NEW: FAQ Section */}
       <FunnelFAQ pillar={funnel.pillar} />
 
+      {/* Inline ROI Calculator — before final CTA */}
+      {(normalizedPillar === "compliance" || normalizedPillar === "coaching") && (
+        <section className="py-12 px-4 bg-muted/20 border-y border-border">
+          <div className="container mx-auto max-w-4xl">
+            <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : "coaching"} />
+          </div>
+        </section>
+      )}
+
       {/* Assessment CTA — Alternative Entry */}
       <FunnelAssessmentCTA pillar={funnel.pillar} />
 
@@ -403,6 +412,9 @@ const FunnelLanding = () => {
         ctaText={funnel.calendly_cta_text}
         pillar={funnel.pillar}
       />
+
+      {/* Live Social Proof Toasts */}
+      <LiveSocialProof />
     </>
   );
 };
