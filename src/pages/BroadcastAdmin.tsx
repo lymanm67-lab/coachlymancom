@@ -274,7 +274,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                                 ))}
                               </div>
                             </td>
-                            <td className="p-2 text-muted-foreground text-xs">{c.source}</td>
+                            <td className="p-2 text-muted-foreground text-xs truncate max-w-0">{c.source}</td>
                             <td className="p-2">
                               <Button size="icon" variant="ghost" onClick={() => deleteContact(c.id)}>
                                 <Trash2 className="h-3 w-3 text-destructive" />
