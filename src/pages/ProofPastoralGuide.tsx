@@ -387,8 +387,8 @@ export default function ProofPastoralGuide() {
       <Header />
       <main className="min-h-screen bg-background">
         <Breadcrumbs items={[
-          { label: "Home", to: "/" },
-          { label: "Free Gifts", to: "/gifts" },
+          { label: "Home", href: "/" },
+          { label: "Free Gifts", href: "/gifts" },
           { label: "P.R.O.O.F.™ Pastoral Guide" },
         ]} />
 
@@ -396,11 +396,11 @@ export default function ProofPastoralGuide() {
         <section className="relative py-16 md:py-24 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--navy))] via-[hsl(var(--navy)/0.95)] to-[hsl(var(--navy)/0.85)]" />
           <div className="relative container mx-auto px-4 text-center max-w-3xl">
-            <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6">
+            <motion.div variants={staggerContainer()} initial="hidden" animate="visible" className="space-y-6">
               <motion.div variants={fadeUp}>
-                <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-xs mb-4">Free Pastoral Resource · 3-in-1 Guide</Badge>
+                <Badge className="bg-primary/20 text-primary-foreground border-primary/30 text-xs mb-4">Free Pastoral Resource · 3-in-1 Guide</Badge>
               </motion.div>
-              <motion.h1 variants={textReveal} className="text-3xl md:text-5xl font-bold text-white leading-tight">
+              <motion.h1 variants={textReveal} className="text-3xl md:text-5xl font-bold text-primary-foreground leading-tight">
                 The P.R.O.O.F.™ Guide
               </motion.h1>
               <motion.p variants={fadeUp} className="text-lg md:text-xl text-white/80">
