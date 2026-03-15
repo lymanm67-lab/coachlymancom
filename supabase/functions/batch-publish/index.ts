@@ -34,7 +34,7 @@ serve(async (req) => {
     console.log(`[${i+1}/${articles.length}] Publishing: ${art.title}`);
     if (i > 0) await sleep(5000);
 
-    const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist for CoachLyman.com. Write comprehensive articles of 1500+ words. Dr. Lyman is a compliance consultant, leadership coach, and founder of FocusDrivenCompliance.com and SacredGreeks.com.
+    const systemPrompt = `You are Dr. Lyman Montgomery's SEO content strategist for CoachLyman.com. Write comprehensive articles of 1500+ words. Dr. Lyman is a leadership coach, entrepreneur advisor, and founder of FocusDrivenCompliance.com and SacredGreeks.com. He helps entrepreneurs, founders, and small business owners build focused, scalable businesses.
 
 Requirements: TARGET KEYWORD: "${art.keyword}", 3-5 internal links, external backlinks to SacredGreeks.com and FocusDrivenCompliance.com, H2/H3 structure, FAQ section (3-5 questions), About Dr. Lyman Montgomery section. MINIMUM 1500 WORDS.`;
 

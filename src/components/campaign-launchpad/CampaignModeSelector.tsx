@@ -17,7 +17,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
         <div className="text-center space-y-2">
           <h2 className="text-2xl font-display font-bold">🚀 AI Campaign Launch Pad</h2>
           <p className="text-muted-foreground max-w-lg mx-auto">
-            Plan, build, simulate, and launch ad campaigns for Meta, Google, and LinkedIn with AI-powered strategic guidance.
+            Plan, build, simulate, and launch ad campaigns for Meta, Google, and LinkedIn — built for entrepreneurs, founders, and small business owners.
           </p>
         </div>
 
@@ -32,7 +32,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
               <div>
                 <h3 className="font-bold text-lg">⚡ Quick Start</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Fewer fields, faster launch. AI fills in smart defaults so you can go from idea to campaign draft in minutes.
+                  Fewer fields, faster launch. AI fills in smart defaults so you can go from idea to campaign draft in minutes — perfect for busy founders.
                 </p>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1 text-left">
@@ -55,7 +55,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
               <div>
                 <h3 className="font-bold text-lg">🧠 Advanced Strategy</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Full campaign planning with deep targeting, creative strategy, platform simulator, budget modeling, and optimization.
+                  Full campaign planning with deep targeting, creative strategy, platform simulator, budget modeling, and optimization — for founders ready to scale.
                 </p>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1 text-left">
@@ -94,7 +94,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
             </div>
             <h3 className="font-bold">🎮 Practice</h3>
             <p className="text-xs text-muted-foreground">
-              Learn how platform ad setups work before spending money. Guided walkthrough with examples.
+              Learn how platform ad setups work before spending money. Guided walkthrough with real-world examples for entrepreneurs.
             </p>
             <Button size="sm" className="w-full gap-1">
               Practice Mode <ArrowRight className="w-3 h-3" />
@@ -109,7 +109,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
             </div>
             <h3 className="font-bold">🔨 Build</h3>
             <p className="text-xs text-muted-foreground">
-              Prepare a real campaign build sheet. Enter all required inputs and generate an exportable plan.
+              Prepare a real campaign build sheet. Enter all required inputs and generate an exportable plan for your business.
             </p>
             <Button size="sm" variant="outline" className="w-full gap-1 border-accent/40 text-accent hover:bg-accent/10">
               Build Mode <ArrowRight className="w-3 h-3" />
@@ -124,7 +124,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
             </div>
             <h3 className="font-bold">🔍 Audit</h3>
             <p className="text-xs text-muted-foreground">
-              Review an existing campaign. Identify weak spots, missing steps, and get AI fix recommendations.
+              Review an existing campaign. Identify weak spots, wasted spend, and get AI fix recommendations.
             </p>
             <Button size="sm" variant="outline" className="w-full gap-1">
               Audit Mode <ArrowRight className="w-3 h-3" />

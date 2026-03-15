@@ -56,7 +56,7 @@ export function LinkedInSimulator({ data, mode, onChange, draft }: Props) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Campaign Name *</Label>
-              <Input value={data.campaignName} onChange={e => onChange("campaignName", e.target.value)} placeholder={draft.strategy.campaignName || "e.g., Agency-Compliance-LeadGen"} />
+              <Input value={data.campaignName} onChange={e => onChange("campaignName", e.target.value)} placeholder={draft.strategy.campaignName || "e.g., Coaching-B2B-LeadGen"} />
             </div>
           </div>
         </CardContent>

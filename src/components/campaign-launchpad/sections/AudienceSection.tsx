@@ -20,7 +20,7 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs">Primary Audience *</Label>
-            <Input value={a.primaryAudience} onChange={e => update("primaryAudience", e.target.value)} placeholder="e.g., DODD agency owners in Ohio" />
+            <Input value={a.primaryAudience} onChange={e => update("primaryAudience", e.target.value)} placeholder="e.g., Small business owners, coaches, service providers" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">Geography *</Label>
@@ -49,7 +49,7 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Job Title / Role</Label>
-                <Input value={a.jobTitle} onChange={e => update("jobTitle", e.target.value)} placeholder="e.g., Agency Owner, Executive Director" />
+                <Input value={a.jobTitle} onChange={e => update("jobTitle", e.target.value)} placeholder="e.g., Founder, CEO, Business Owner" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Awareness Level</Label>
@@ -66,19 +66,19 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Psychographic Prompts</p>
               <div className="space-y-1.5">
                 <Label className="text-xs">Pain Points — What are they tired of?</Label>
-                <Textarea value={a.painPoints} onChange={e => update("painPoints", e.target.value)} placeholder="e.g., Scrambling before every review, staff turnover..." rows={2} />
+                <Textarea value={a.painPoints} onChange={e => update("painPoints", e.target.value)} placeholder="e.g., Not enough leads, wearing too many hats, inconsistent revenue..." rows={2} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Desired Outcomes — What would success look like?</Label>
-                <Textarea value={a.desiredOutcomes} onChange={e => update("desiredOutcomes", e.target.value)} placeholder="e.g., Passing reviews with confidence, predictable revenue..." rows={2} />
+                <Textarea value={a.desiredOutcomes} onChange={e => update("desiredOutcomes", e.target.value)} placeholder="e.g., Consistent leads, booked calls, predictable revenue..." rows={2} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Frustrations — What are they afraid of?</Label>
-                <Textarea value={a.frustrations} onChange={e => update("frustrations", e.target.value)} placeholder="e.g., Losing their license, going out of business..." rows={2} />
+                <Textarea value={a.frustrations} onChange={e => update("frustrations", e.target.value)} placeholder="e.g., Running out of cash, losing customers, wasting ad spend..." rows={2} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Objections — Why might they not trust this?</Label>
-                <Textarea value={a.objections} onChange={e => update("objections", e.target.value)} placeholder="e.g., 'I've tried consultants before and nothing changed'" rows={2} />
+                <Textarea value={a.objections} onChange={e => update("objections", e.target.value)} placeholder="e.g., 'I've tried ads before and wasted money', 'I don't have time'" rows={2} />
               </div>
             </div>
           </>
