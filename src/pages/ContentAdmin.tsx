@@ -554,20 +554,10 @@ const ContentAdmin = () => {
       )}
 
       {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
-      {studioMode === "distribute" && <DistributeSection posts={posts} />}
+      {studioMode === "distribute" && <DistributeSectionEnhanced posts={posts} />}
 
       {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
-      {studioMode === "track" && (
-        <section className="py-6">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto mb-6">
-              <h2 className="text-xl font-bold mb-4">Content Performance</h2>
-              <PerformanceDashboard />
-            </div>
-          </div>
-          {!postsLoading && <ContentDashboard posts={posts} />}
-        </section>
-      )}
+      {studioMode === "track" && <TrackSection posts={posts} />}
 
       <Footer />
     </div>
