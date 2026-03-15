@@ -114,6 +114,7 @@ const AI_WORKERS: AIWorker[] = [
 ];
 
 const ClaritySuite = () => {
+  const navigate = useNavigate();
   const canonicalUrl = `${SITE_URL}/clarity-suite`;
 
   return (
@@ -151,7 +152,15 @@ const ClaritySuite = () => {
       {/* Hero */}
       <section className="relative overflow-hidden" style={{ background: "var(--gradient-dark)" }}>
         <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-40" />
-        <div className="container mx-auto px-4 py-20 md:py-28 relative z-10">
+        <div className="container mx-auto px-4 pt-6 pb-20 md:pb-28 relative z-10">
+          <Button
+            onClick={() => navigate("/products")}
+            variant="ghost"
+            className="text-white/70 hover:text-white hover:bg-white/10 mb-8"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Products
+          </Button>
           <motion.div
             variants={staggerContainer(0.12)}
             initial="hidden"
