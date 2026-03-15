@@ -178,17 +178,18 @@ const FunnelLanding = () => {
     <>
       <FunnelTestMode slug={funnel.slug} currentStep="landing" />
       <Helmet>
-        <title>{funnel.main_product_name} | Dr. Lyman Montgomery</title>
-        <meta name="description" content={funnel.description} />
+        <title>{funnel.seo_title || `${funnel.main_product_name} | Dr. Lyman Montgomery`}</title>
+        <meta name="description" content={funnel.seo_description || funnel.description} />
+        {funnel.target_keyword && <meta name="keywords" content={funnel.target_keyword} />}
         <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={`${funnel.main_product_name} | Dr. Lyman Montgomery`} />
-        <meta property="og:description" content={funnel.description} />
+        <meta property="og:title" content={funnel.seo_title || `${funnel.main_product_name} | Dr. Lyman Montgomery`} />
+        <meta property="og:description" content={funnel.seo_description || funnel.description} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:type" content="product" />
         {funnel.hero_image_url && <meta property="og:image" content={funnel.hero_image_url} />}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={funnel.main_product_name} />
-        <meta name="twitter:description" content={funnel.description} />
+        <meta name="twitter:title" content={funnel.seo_title || funnel.main_product_name} />
+        <meta name="twitter:description" content={funnel.seo_description || funnel.description} />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
