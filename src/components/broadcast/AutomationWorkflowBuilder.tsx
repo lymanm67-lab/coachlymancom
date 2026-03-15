@@ -200,7 +200,7 @@ export default function AutomationWorkflowBuilder() {
   };
 
   const toggleActive = async (wf: Workflow) => {
-    await supabase.from("automation_workflows").update({ is_active: !wf.is_active }).eq("id", wf.id);
+    await (supabase as any).from("automation_workflows").update({ is_active: !wf.is_active }).eq("id", wf.id);
     fetchWorkflows();
     if (selectedWorkflow?.id === wf.id) setSelectedWorkflow({ ...wf, is_active: !wf.is_active });
     toast.success(wf.is_active ? "Workflow paused" : "Workflow activated");
