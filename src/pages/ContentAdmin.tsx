@@ -31,11 +31,14 @@ import { PostCard } from "@/components/content-studio/PostCard";
 import { CreateToolbar } from "@/components/content-studio/CreateToolbar";
 import { OptimizeSection } from "@/components/content-studio/OptimizeSection";
 import { DistributeSection } from "@/components/content-studio/DistributeSection";
+import { DistributeSectionEnhanced } from "@/components/content-studio/DistributeSectionEnhanced";
 import { SyndicationQueue } from "@/components/content-studio/SyndicationQueue";
 import { VideoScriptsTab } from "@/components/content-studio/VideoScriptsTab";
 import { TrendsTab } from "@/components/content-studio/TrendsTab";
 import { ScannerTab } from "@/components/content-studio/ScannerTab";
 import { ContentPlanTab } from "@/components/content-studio/ContentPlanTab";
+import { RecordSection } from "@/components/content-studio/RecordSection";
+import { TrackSection } from "@/components/content-studio/TrackSection";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
@@ -342,35 +345,7 @@ const ContentAdmin = () => {
       )}
 
       {/* ═══════════════ RECORD MODE ═══════════════ */}
-      {studioMode === "record" && (
-        <section className="py-8 bg-dark-section text-dark-section-foreground">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto space-y-4">
-              <h2 className="text-xl font-bold">Production Studio</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Link to="/teleprompter">
-                  <Card className="hover:border-secondary/50 transition-colors cursor-pointer">
-                    <CardContent className="pt-6 text-center space-y-2">
-                      <MonitorPlay className="w-10 h-10 mx-auto text-secondary" />
-                      <p className="font-semibold">Teleprompter Suite</p>
-                      <p className="text-xs text-muted-foreground">Scrolling scripts with webcam overlay & recording</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-                <Link to="/video-generator">
-                  <Card className="hover:border-secondary/50 transition-colors cursor-pointer">
-                    <CardContent className="pt-6 text-center space-y-2">
-                      <Video className="w-10 h-10 mx-auto text-secondary" />
-                      <p className="font-semibold">Video Generator</p>
-                      <p className="text-xs text-muted-foreground">AI-powered video creation from text prompts</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {studioMode === "record" && <RecordSection />}
 
       {/* ═══════════════ CREATE MODE ═══════════════ */}
       {studioMode === "create" && (
@@ -402,8 +377,7 @@ const ContentAdmin = () => {
           {/* Section 2: Optimize */}
           <OptimizeSection thumbnailScores={thumbnailScores} setThumbnailScores={setThumbnailScores} isGenerating={isGenerating} />
 
-          {/* Section 3: Distribute */}
-          <DistributeSection posts={posts} />
+          <DistributeSectionEnhanced posts={posts} />
 
           {/* Section 4: Track */}
           <section className="py-6 border-b border-border bg-muted/20">
@@ -424,20 +398,24 @@ const ContentAdmin = () => {
               <div className="max-w-5xl mx-auto">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="mb-6 flex-wrap">
+                    {/* Content */}
                     <TabsTrigger value="posts">Drafts ({drafts.length})</TabsTrigger>
                     <TabsTrigger value="published">Published ({published.length})</TabsTrigger>
                     <TabsTrigger value="calendar"><CalendarDays className="w-4 h-4 mr-1" /> Calendar</TabsTrigger>
-                    <TabsTrigger value="performance"><BarChart3 className="w-4 h-4 mr-1" /> Performance</TabsTrigger>
-                    <TabsTrigger value="headlines"><Type className="w-4 h-4 mr-1" /> Headlines</TabsTrigger>
-                    <TabsTrigger value="brand-voice"><Palette className="w-4 h-4 mr-1" /> Brand Voice</TabsTrigger>
-                    <TabsTrigger value="social"><Globe2 className="w-4 h-4 mr-1" /> Social</TabsTrigger>
-                    <TabsTrigger value="repurpose"><RefreshCw className="w-4 h-4 mr-1" /> Repurpose</TabsTrigger>
+                    <TabsTrigger value="content-plan"><CalendarDays className="w-4 h-4 mr-1" /> Plans</TabsTrigger>
+                    {/* Generation */}
                     <TabsTrigger value="video-scripts"><Clapperboard className="w-4 h-4 mr-1" /> Scripts</TabsTrigger>
-                    <TabsTrigger value="content-plan"><CalendarDays className="w-4 h-4 mr-1" /> Plans ({contentPlans.length})</TabsTrigger>
+                    <TabsTrigger value="headlines"><Type className="w-4 h-4 mr-1" /> Headlines</TabsTrigger>
+                    <TabsTrigger value="repurpose"><RefreshCw className="w-4 h-4 mr-1" /> Repurpose</TabsTrigger>
+                    {/* Intelligence */}
                     <TabsTrigger value="trends"><TrendingUp className="w-4 h-4 mr-1" /> Trends</TabsTrigger>
                     <TabsTrigger value="scanner">Scanner</TabsTrigger>
                     <TabsTrigger value="suggestions">Ideas ({suggestionTasks.length})</TabsTrigger>
+                    {/* Settings & Distribution */}
+                    <TabsTrigger value="brand-voice"><Palette className="w-4 h-4 mr-1" /> Voice</TabsTrigger>
+                    <TabsTrigger value="social"><Globe2 className="w-4 h-4 mr-1" /> Social</TabsTrigger>
                     <TabsTrigger value="syndication-queue"><Share2 className="w-4 h-4 mr-1" /> Syndicate ({unsyndicated.length})</TabsTrigger>
+                    <TabsTrigger value="performance"><BarChart3 className="w-4 h-4 mr-1" /> Performance</TabsTrigger>
                     <TabsTrigger value="activity">Activity</TabsTrigger>
                   </TabsList>
 
@@ -576,20 +554,10 @@ const ContentAdmin = () => {
       )}
 
       {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
-      {studioMode === "distribute" && <DistributeSection posts={posts} />}
+      {studioMode === "distribute" && <DistributeSectionEnhanced posts={posts} />}
 
       {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
-      {studioMode === "track" && (
-        <section className="py-6">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto mb-6">
-              <h2 className="text-xl font-bold mb-4">Content Performance</h2>
-              <PerformanceDashboard />
-            </div>
-          </div>
-          {!postsLoading && <ContentDashboard posts={posts} />}
-        </section>
-      )}
+      {studioMode === "track" && <TrackSection posts={posts} />}
 
       <Footer />
     </div>
