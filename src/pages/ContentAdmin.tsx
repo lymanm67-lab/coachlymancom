@@ -1805,6 +1805,7 @@ const ContentAdmin = () => {
           </div>
         </div>
       </section>
+      )}
 
       <Footer />
     </div>
