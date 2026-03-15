@@ -137,6 +137,14 @@ export function CampaignLaunchpad() {
           </Button>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant={showScorecard ? "default" : "outline"}
+            size="sm"
+            className="text-xs h-7 gap-1"
+            onClick={() => setShowScorecard(!showScorecard)}
+          >
+            <BarChart3 className="w-3 h-3" /> {showScorecard ? "Hide Scorecard" : "View Scorecard"}
+          </Button>
           <span className="text-xs text-muted-foreground">
             Saved {new Date(draft.lastUpdated).toLocaleTimeString()}
           </span>
