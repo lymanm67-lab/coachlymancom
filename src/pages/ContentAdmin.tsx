@@ -584,7 +584,7 @@ const ContentAdmin = () => {
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto mb-6">
               <h2 className="text-xl font-bold mb-4">Content Performance</h2>
-              <PerformanceDashboard posts={posts} />
+              <PerformanceDashboard />
             </div>
           </div>
           {!postsLoading && <ContentDashboard posts={posts} />}
