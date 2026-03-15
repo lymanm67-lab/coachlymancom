@@ -66,7 +66,7 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Psychographic Prompts</p>
               <div className="space-y-1.5">
                 <Label className="text-xs">Pain Points — What are they tired of?</Label>
-                <Textarea value={a.painPoints} onChange={e => update("painPoints", e.target.value)} placeholder="e.g., Scrambling before every review, staff turnover..." rows={2} />
+                <Textarea value={a.painPoints} onChange={e => update("painPoints", e.target.value)} placeholder="e.g., Not enough leads, wearing too many hats, inconsistent revenue..." rows={2} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Desired Outcomes — What would success look like?</Label>
