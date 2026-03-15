@@ -30,7 +30,7 @@ export const SCENARIO_TEMPLATES: ScenarioTemplate[] = [
     estimatedCPL: "$8–$15",
     estimatedReach: "2,000–5,000/day",
     timeToComplete: "15 min",
-    tags: ["webinar", "lead gen", "coaches"],
+    tags: ["webinar", "lead gen", "entrepreneurs"],
     prefill: {
       "meta.objective": "Leads",
       "meta.performanceGoal": "Maximize number of leads",
