@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ContentDashboard from "@/components/blog/ContentDashboard";
+import { CampaignLaunchpad } from "@/components/campaign-launchpad/CampaignLaunchpad";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
