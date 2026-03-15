@@ -49,7 +49,7 @@ export function AudienceSection({ draft, updateSection }: SectionProps) {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Job Title / Role</Label>
-                <Input value={a.jobTitle} onChange={e => update("jobTitle", e.target.value)} placeholder="e.g., Agency Owner, Executive Director" />
+                <Input value={a.jobTitle} onChange={e => update("jobTitle", e.target.value)} placeholder="e.g., Founder, CEO, Business Owner" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Awareness Level</Label>
