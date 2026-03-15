@@ -452,9 +452,9 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   <div className="space-y-3">
                     {sequences.map((s) => (
                       <Card key={s.id}>
-                        <CardContent className="pt-4 flex items-center justify-between">
-                          <div>
-                            <p className="font-semibold">{s.name}</p>
+                        <CardContent className="pt-4 flex items-center justify-between gap-4">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold truncate">{s.name}</p>
                             <div className="flex gap-2 mt-1">
                               <Badge variant={s.is_active ? "default" : "secondary"}>
                                 {s.is_active ? "Active" : "Paused"}
