@@ -83,7 +83,7 @@ export default function AdvancedSegmentation() {
 
   const applyFilters = async () => {
     setLoading(true);
-    let query = supabase.from("broadcast_contacts")
+    let query: any = supabase.from("broadcast_contacts")
       .select("id, email, name, agency_name, tags, source, status, total_opens, total_clicks, engagement_score, is_unsubscribed, created_at")
       .order("created_at", { ascending: false });
 
@@ -100,19 +100,19 @@ export default function AdvancedSegmentation() {
       } else if (field.type === "number") {
         const num = parseFloat(rule.value);
         if (rule.operator === "gt") query = query.gt(rule.field, num);
-        if (rule.operator === "gte") query = query.gte(rule.field, num);
-        if (rule.operator === "lt") query = query.lt(rule.field, num);
-        if (rule.operator === "lte") query = query.lte(rule.field, num);
-        if (rule.operator === "eq") query = query.eq(rule.field, num);
+        else if (rule.operator === "gte") query = query.gte(rule.field, num);
+        else if (rule.operator === "lt") query = query.lt(rule.field, num);
+        else if (rule.operator === "lte") query = query.lte(rule.field, num);
+        else if (rule.operator === "eq") query = query.eq(rule.field, num);
       } else if (field.type === "boolean") {
         query = query.eq(rule.field, rule.value === "true");
       } else if (field.type === "date") {
         if (rule.operator === "gt") query = query.gt(rule.field, rule.value);
-        if (rule.operator === "lt") query = query.lt(rule.field, rule.value);
+        else if (rule.operator === "lt") query = query.lt(rule.field, rule.value);
       } else {
         if (rule.operator === "eq") query = query.eq(rule.field, rule.value);
-        if (rule.operator === "neq") query = query.neq(rule.field, rule.value);
-        if (rule.operator === "contains") query = query.ilike(rule.field, `%${rule.value}%`);
+        else if (rule.operator === "neq") query = query.neq(rule.field, rule.value);
+        else if (rule.operator === "contains") query = query.ilike(rule.field, `%${rule.value}%`);
       }
     }
 
