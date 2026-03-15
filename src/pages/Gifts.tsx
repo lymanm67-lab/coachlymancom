@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target } from "lucide-react";
+import { Gift, ArrowRight, Lock, Unlock, Sparkles, Check, Heart, Shield, Target, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +57,17 @@ const GIFTS: GiftItem[] = [
     link: "/compliance-scorecard",
     pillar: "compliance",
     badge: "DODD Owners",
+  },
+  {
+    id: "i-will-ebook",
+    name: "From I CAN'T to I WILL™ Ebook",
+    description: "A free 5-chapter ebook based on Dr. Montgomery's transformative framework — break free from Inaction, Cost, Authority, Need, and Trust.",
+    icon: BookOpen,
+    features: ["5 in-depth chapters", "Reflection questions", "F.I.S.T. Approach", "Instant access"],
+    link: "/ebook/i-cant-to-i-will",
+    pillar: "coaching",
+    badge: "New",
+    highlight: true,
   },
   {
     id: "strategy-call",

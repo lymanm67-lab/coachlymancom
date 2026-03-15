@@ -96,6 +96,7 @@ const Products = lazy(() => import("./pages/Products"));
 const Gifts = lazy(() => import("./pages/Gifts"));
 const ClaritySuite = lazy(() => import("./pages/ClaritySuite"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
+const IWillEbook = lazy(() => import("./pages/IWillEbook"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
 const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
@@ -208,6 +209,7 @@ const AnimatedRoutes = () => {
           <Route path="/gifts" element={<PageTransition><Gifts /></PageTransition>} />
           <Route path="/clarity-suite" element={<PageTransition><ClaritySuite /></PageTransition>} />
           <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
+          <Route path="/ebook/i-cant-to-i-will" element={<PageTransition><IWillEbook /></PageTransition>} />
           <Route path="/teleprompter" element={<Teleprompter />} />
           <Route path="/compliance-scorecard" element={<PageTransition><ComplianceScorecard /></PageTransition>} />
           <Route path="/compliance-accelerator" element={<PageTransition><ComplianceAccelerator /></PageTransition>} />
