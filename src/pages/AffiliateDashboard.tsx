@@ -92,6 +92,21 @@ const ASSET_TYPE_ICONS: Record<string, any> = {
   video: FileText,
 };
 
+/* ── Mini Sparkline (SVG) ── */
+const Sparkline = ({ data, color = "hsl(var(--primary))" }: { data: number[]; color?: string }) => {
+  if (data.length < 2) return null;
+  const max = Math.max(...data, 1);
+  const min = Math.min(...data, 0);
+  const range = max - min || 1;
+  const w = 80, h = 24;
+  const points = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / range) * h}`).join(" ");
+  return (
+    <svg width={w} height={h} className="shrink-0">
+      <polyline points={points} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
 /* ── Leaderboard Section ── */
 const LEADERBOARD_PERIODS = [
   { label: "This Month", days: 30 },
@@ -103,7 +118,8 @@ const LEADERBOARD_PERIODS = [
 const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
   const [leaders, setLeaders] = useState<any[]>([]);
   const [loadingBoard, setLoadingBoard] = useState(true);
-  const [period, setPeriod] = useState(0); // index into LEADERBOARD_PERIODS
+  const [period, setPeriod] = useState(0);
+  const [sparklines, setSparklines] = useState<Record<string, number[]>>({});
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -111,7 +127,6 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
       const selected = LEADERBOARD_PERIODS[period];
 
       if (selected.days === 0) {
-        // All time — use affiliates table directly for richer data
         const { data } = await supabase
           .from("affiliates" as any)
           .select("id, name, first_name, last_name, total_conversions, total_earned_cents, tier, lane, affiliate_code")
@@ -127,7 +142,6 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
           is_you: a.affiliate_code === affiliateCode,
         })) || []);
       } else {
-        // Use snapshots with date filter
         const cutoff = new Date(Date.now() - selected.days * 86400000).toISOString().slice(0, 10);
         const { data } = await supabase
           .from("affiliate_performance_snapshots" as any)
@@ -136,7 +150,6 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
           .order("total_revenue_cents", { ascending: false })
           .limit(10);
 
-        // Enrich with names from affiliates table
         const ids = (data as any[])?.map(d => d.affiliate_id) || [];
         let nameMap: Record<string, string> = {};
         if (ids.length > 0) {
@@ -161,11 +174,33 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
     fetchLeaderboard();
   }, [period, affiliateCode]);
 
+  // Fetch 30-day sparkline data for top affiliates
+  useEffect(() => {
+    const fetchSparklines = async () => {
+      if (leaders.length === 0) return;
+      const ids = leaders.map(l => l.affiliate_id);
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      const { data } = await supabase
+        .from("affiliate_performance_snapshots" as any)
+        .select("affiliate_id, snapshot_date, total_revenue_cents")
+        .in("affiliate_id", ids)
+        .gte("snapshot_date", thirtyDaysAgo)
+        .order("snapshot_date", { ascending: true });
+
+      const grouped: Record<string, number[]> = {};
+      (data as any[])?.forEach(row => {
+        if (!grouped[row.affiliate_id]) grouped[row.affiliate_id] = [];
+        grouped[row.affiliate_id].push(row.total_revenue_cents || 0);
+      });
+      setSparklines(grouped);
+    };
+    fetchSparklines();
+  }, [leaders]);
+
   const rankIcons = ["🥇", "🥈", "🥉"];
 
   return (
     <div className="space-y-4">
-      {/* Period Filter */}
       <div className="flex gap-2 flex-wrap">
         {LEADERBOARD_PERIODS.map((p, i) => (
           <Button key={p.label} size="sm" variant={period === i ? "default" : "outline"} onClick={() => setPeriod(i)} className="text-xs">
@@ -198,6 +233,10 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
                 </p>
                 <p className="text-xs text-muted-foreground capitalize">{l.current_tier || "starter"}</p>
               </div>
+              {/* Sparkline trend */}
+              {sparklines[l.affiliate_id] && sparklines[l.affiliate_id].length >= 2 && (
+                <Sparkline data={sparklines[l.affiliate_id]} />
+              )}
               <div className="text-right">
                 <p className="font-bold text-sm">${((l.total_revenue_cents || 0) / 100).toFixed(0)}</p>
                 <p className="text-[10px] text-muted-foreground">{l.total_sales || 0} sales</p>
