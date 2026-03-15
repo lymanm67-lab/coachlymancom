@@ -14,9 +14,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   Upload, Send, Users, Mail, BarChart3, Clock, CheckCircle,
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
+  FlaskConical, FormInput, Filter,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
+import EmailAnalyticsDashboard from "@/components/broadcast/EmailAnalyticsDashboard";
+import ABTestManager from "@/components/broadcast/ABTestManager";
+import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
+import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
@@ -212,12 +217,16 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
         </div>
 
         <Tabs defaultValue="contacts" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-9">
             <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1" />Contacts</TabsTrigger>
             <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1" />Import</TabsTrigger>
             <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1" />Campaigns</TabsTrigger>
             <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1" />Sequences</TabsTrigger>
             <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1" />Builder</TabsTrigger>
+            <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1" />Analytics</TabsTrigger>
+            <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1" />A/B Tests</TabsTrigger>
+            <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1" />Forms</TabsTrigger>
+            <TabsTrigger value="segments"><Filter className="h-4 w-4 mr-1" />Segments</TabsTrigger>
           </TabsList>
 
           {/* CONTACTS TAB */}
@@ -517,6 +526,26 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                 />
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* ANALYTICS TAB */}
+          <TabsContent value="analytics">
+            <EmailAnalyticsDashboard />
+          </TabsContent>
+
+          {/* A/B TESTS TAB */}
+          <TabsContent value="ab-tests">
+            <ABTestManager />
+          </TabsContent>
+
+          {/* FORMS TAB */}
+          <TabsContent value="forms">
+            <SignupFormBuilder />
+          </TabsContent>
+
+          {/* SEGMENTS TAB */}
+          <TabsContent value="segments">
+            <AdvancedSegmentation />
           </TabsContent>
 
         </Tabs>
