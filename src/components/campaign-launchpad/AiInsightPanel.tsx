@@ -16,16 +16,16 @@ interface Props {
 }
 
 const SECTION_PROMPTS: Record<number, string> = {
-  1: "Based on the campaign strategy, summarize: the campaign goal, the offer, the main CTA, the likely best ad platform (Meta/Google/LinkedIn), and the recommended campaign type. Be specific and actionable.",
-  2: "Convert the audience inputs into: audience summary, buyer profile snapshot, pain point summary, trust triggers, messaging opportunities, and a recommended targeting approach by platform (Meta/Google/LinkedIn).",
-  3: "Generate: one sentence campaign promise, three hook options, three headline options, two body copy options, one CTA recommendation, common objections with responses, and recommended tone by platform.",
-  4: "Provide creative direction: script suggestions, visual concept suggestions, ad structure recommendations, asset requirements list, and flag any missing creative elements.",
-  7: "Recommend: basic test budget structure, budget split by audience, budget split by campaign type, test period guidance, and realistic early-stage benchmark expectations for the selected platform.",
-  8: "Act as a campaign simulator copilot. Review the simulator inputs and: explain what each setting means, recommend best options based on campaign goal, warn if audience is too broad/narrow, warn if budget is too small, warn if CTA is weak, warn if creative doesn't match placement, warn if tracking is incomplete, and provide a readiness score out of 100.",
-  9: "Review message match across: ad promise, landing page, thank you page, follow-up email, booking page, and final CTA. Flag any missing elements or weak message matches.",
-  10: "Create a tracking readiness checklist showing: ready items, incomplete items, and missing critical setup. Include specific recommendations.",
-  11: "Perform a pre-launch review. Identify what's ready, what needs attention, and what's blocking launch. Give a launch readiness score out of 100.",
-  14: "Based on all campaign data, provide: what's likely to work, potential risks, what to test first, scaling recommendations, and a 7-day post-launch review plan.",
+  1: "Based on the campaign strategy, summarize: the campaign goal, the offer, the main CTA, the likely best ad platform (Meta/Google/LinkedIn), and the recommended campaign type. Be specific and actionable for a founder or entrepreneur running this themselves.",
+  2: "Convert the audience inputs into: audience summary, ideal customer profile, pain point summary, trust triggers, messaging opportunities, and a recommended targeting approach by platform. Frame this for a founder selling to their market.",
+  3: "Generate: one sentence campaign promise, three hook options, three headline options, two body copy options, one CTA recommendation, common objections with responses, and recommended tone. Tailor for an entrepreneur promoting their offer.",
+  4: "Provide creative direction: script suggestions, visual concept suggestions, ad structure recommendations, asset requirements list, and flag any missing creative elements. Keep it practical for a founder creating assets themselves.",
+  7: "Recommend: basic test budget structure, budget split by audience, budget split by campaign type, test period guidance, and realistic early-stage benchmark expectations. Frame for an entrepreneur with a limited budget who needs profitable results fast.",
+  8: "Act as a campaign simulator copilot for an entrepreneur. Review the simulator inputs and: explain what each setting means in plain language, recommend best options based on campaign goal, warn if audience is too broad/narrow, warn if budget is too small, warn if CTA is weak, warn if creative doesn't match placement, warn if tracking is incomplete, and provide a readiness score out of 100.",
+  9: "Review message match across: ad promise, landing page, thank you page, follow-up email, booking page, and final CTA. Flag any missing elements or weak message matches. Frame advice for a founder-led funnel.",
+  10: "Create a tracking readiness checklist showing: ready items, incomplete items, and missing critical setup. Include specific recommendations a non-technical founder can implement.",
+  11: "Perform a pre-launch review. Identify what's ready, what needs attention, and what's blocking launch. Give a launch readiness score out of 100. Frame as a final check for an entrepreneur about to spend real money.",
+  14: "Based on all campaign data, provide: what's likely to work, potential risks, what to test first, scaling recommendations, and a 7-day post-launch review plan. Focus on profit-oriented decisions for a small business owner.",
 };
 
 export function AiInsightPanel({ insight, loading, draft, currentSection, setAiInsight, setAiLoading }: Props) {
