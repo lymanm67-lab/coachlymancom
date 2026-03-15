@@ -291,18 +291,15 @@ const AdminDashboard = () => {
                   {activeTab === "funnels" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 3: Build Funnels & Offers</CardTitle>
-                        <CardDescription>Set up your sales funnels, courses, events, and landing pages</CardDescription>
+                        <CardTitle className="text-base">Funnels & Offers</CardTitle>
+                        <CardDescription>Set up your sales funnels, landing pages, and conversion paths</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                           {[
                             { to: "/admin/funnels", icon: Filter, label: "Funnels" },
                             { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
-                            { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
-                            { to: "/admin/events", icon: Calendar, label: "Events" },
-                            { to: "/admin/proposals", icon: FileText, label: "Proposals" },
-                            { to: "/clients", icon: Users, label: "Clients" },
+                            { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
                           ].map((item) => (
                             <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
                               <Link to={item.to}>
