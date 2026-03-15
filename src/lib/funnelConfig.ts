@@ -78,6 +78,27 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TB4bBKM3bFtsNWN7NfyunLb", cents: 1700 },
     bump: { priceId: "price_1TB4bCKM3bFtsNWNLqz1TlcA", cents: 900 },
   },
+  // The Story Casting Cheat Sheet™
+  "story-casting-cheat-sheet": {
+    book: { priceId: "price_1TBFxzKM3bFtsNWNqdoHduNG", cents: 2700 },
+    otm: { priceId: "price_1TBFy2KM3bFtsNWNFr8InXDo", cents: 4700, originalCents: 14700 },
+    downsell: { priceId: "price_1TBFy3KM3bFtsNWNC37KTPzC", cents: 700 },
+    bump: { priceId: "price_1TBFy0KM3bFtsNWNJ3ea6XLg", cents: 900 },
+  },
+  // The 5S Diagnostic Starter™
+  "5s-diagnostic-starter": {
+    book: { priceId: "price_1TBFy4KM3bFtsNWNaGZwAgcT", cents: 3700 },
+    otm: { priceId: "price_1TBFy7KM3bFtsNWNGeNcLypm", cents: 9700, originalCents: 29700 },
+    downsell: { priceId: "price_1TBFy8KM3bFtsNWNH2MDNr0q", cents: 1700 },
+    bump: { priceId: "price_1TBFy6KM3bFtsNWNYy5CPpeB", cents: 900 },
+  },
+  // The Mock Audit Survival Kit™
+  "mock-audit-survival-kit": {
+    book: { priceId: "price_1TBFy9KM3bFtsNWNJRUzQFt9", cents: 3700 },
+    otm: { priceId: "price_1TBFyBKM3bFtsNWNVNgjxi8q", cents: 9700, originalCents: 29700 },
+    downsell: { priceId: "price_1TBFyDKM3bFtsNWNKaXEruC4", cents: 1700 },
+    bump: { priceId: "price_1TBFyBKM3bFtsNWNtsQf7VBq", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>
