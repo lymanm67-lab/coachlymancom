@@ -238,43 +238,56 @@ const AdminDashboard = () => {
                     ))}
                   </div>
 
-                  {/* Step 1: START HERE — Campaign Launch Pad */}
-                  {activeTab === "start" && (
-                    <CampaignLaunchpad />
+                  {/* Step 1: Overview — Quick Links */}
+                  {activeTab === "overview" && (
+                    <div className="space-y-4">
+                      {/* Quick launch to Content Studio */}
+                      <Card className="border-accent/30 bg-accent/5">
+                        <CardContent className="py-4 flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <PenLine className="w-5 h-5 text-accent" />
+                            <div>
+                              <p className="font-semibold text-sm">Content Studio</p>
+                              <p className="text-xs text-muted-foreground">Create content, plan campaigns, record videos — all in one place</p>
+                            </div>
+                          </div>
+                          <Button size="sm" variant="outline" className="border-accent/40 text-accent hover:bg-accent/10" asChild>
+                            <Link to="/content-admin"><PenLine className="w-4 h-4 mr-1" /> Open Studio</Link>
+                          </Button>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-base">Operations Hub</CardTitle>
+                          <CardDescription>Client management, proposals, invoices & system tools</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                            {[
+                              { to: "/clients", icon: Users, label: "Clients" },
+                              { to: "/admin/proposals", icon: FileText, label: "Proposals" },
+                              { to: "/invoices", icon: Receipt, label: "Invoices" },
+                              { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
+                              { to: "/admin/events", icon: Calendar, label: "Events" },
+                              { to: "/network/communities", icon: Users, label: "Communities" },
+                              { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                              { to: "/ai-workers", icon: Bot, label: "AI Workers" },
+                            ].map((item) => (
+                              <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                                <Link to={item.to}>
+                                  <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                                  <ArrowRight className="w-3 h-3" />
+                                </Link>
+                              </Button>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
                   )}
 
-                  {/* Step 2: Create Content */}
-                  {activeTab === "content" && (
-                    <Card>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 2: Create Content & Emails</CardTitle>
-                        <CardDescription>Build your messaging, email templates, and media assets</CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                          {[
-                            { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
-                            { to: "/content-admin", icon: BookOpen, label: "Content Admin" },
-                            { to: "/media-gallery", icon: FileText, label: "Media Gallery" },
-                            { to: "/image-generator", icon: FileText, label: "Image Gen" },
-                            { to: "/video-generator", icon: FileText, label: "Video Gen" },
-                            { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
-                            { to: "/teleprompter", icon: MonitorPlay, label: "Teleprompter" },
-                            { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
-                          ].map((item) => (
-                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
-                              <Link to={item.to}>
-                                <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                                <ArrowRight className="w-3 h-3" />
-                              </Link>
-                            </Button>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-
-                  {/* Step 3: Build Funnels */}
+                  {/* Step 2: Funnels & Offers */}
                   {activeTab === "funnels" && (
                     <Card>
                       <CardHeader className="pb-3">
