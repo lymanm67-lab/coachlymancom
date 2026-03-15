@@ -350,7 +350,7 @@ const IWillEbook = () => {
               From <span className="text-destructive">I CAN'T</span> to <span className="text-accent">I WILL</span>™
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-white/60 font-body leading-relaxed max-w-2xl mx-auto mb-8">
-              Five chapters. Five lies that keep you stuck. Five shifts that set you free. Based on the coaching framework by Dr. Lyman A. Montgomery.
+              Five chapters. Five lies that keep you stuck. Five shifts that set you free. Plus a bonus capstone for business owners. Based on the coaching framework by Dr. Lyman A. Montgomery.
             </motion.p>
 
             {/* Table of Contents */}
