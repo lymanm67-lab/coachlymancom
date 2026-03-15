@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import GiftVaultExitIntent from "@/components/GiftVaultExitIntent";
 
 const SITE_URL = "https://coachlyman.com";
 const CALENDLY_URL = "https://calendly.com/coachlyman";
@@ -462,6 +463,7 @@ const Products = () => {
         </div>
       </section>
 
+      <GiftVaultExitIntent />
       <Footer />
     </>
   );
