@@ -4,32 +4,28 @@ import { AlertTriangle, Lightbulb, Target, TrendingUp } from "lucide-react";
 
 const PILLAR_CONTENT: Record<string, { problem: string; mistake: string; framework: string; outcome: string; videoUrl?: string }> = {
   compliance: {
-    problem: "Provider agencies face escalating compliance demands, with citations costing thousands and threatening operational licenses.",
-    mistake: "Most agencies react to audits instead of building proactive compliance systems — creating a cycle of crisis management.",
-    framework: "The FocusOS Five Systems Framework (Structure, Systems, Strategies, Simplicity, Sustainability) transforms reactive agencies into audit-ready organizations.",
-    outcome: "Agencies using this framework achieve zero-citation audits and reduce compliance-related costs by up to 60%.",
-    videoUrl: undefined, // Set per-funnel if available
+    problem: "DODD provider agencies face escalating compliance demands — citations can cost tens of thousands of dollars and put your license, your staff, and your clients at risk.",
+    mistake: "Most agency owners react to audits instead of building proactive systems. They scramble before reviews, patch problems after citations, and stay stuck in crisis mode — never scaling because they're always surviving.",
+    framework: "Dr. Montgomery's 5 Systems Framework (Structure, Systems, Strategies, Simplicity, Sustainability) gives DODD owners a step-by-step path from reactive to audit-ready — with documentation, staff training, and operational clarity built in.",
+    outcome: "Agencies using this framework achieve zero-citation audits, reduce compliance costs by up to 60%, and finally have the operational confidence to scale without fear.",
   },
   coaching: {
-    problem: "Leaders and entrepreneurs hit growth ceilings when they lack operational systems and strategic frameworks.",
-    mistake: "Working harder without working smarter leads to burnout, stagnation, and missed opportunities for scale.",
-    framework: "The Focused Driven methodology combines Six Sigma operational excellence with transformative leadership coaching.",
-    outcome: "Clients consistently achieve 2-3x revenue growth while reducing operational complexity and leadership stress.",
-    videoUrl: undefined,
+    problem: "Entrepreneurs and founders hit invisible ceilings — revenue plateaus, burnout from wearing every hat, and no clear system for what to do next.",
+    mistake: "Working harder without working smarter leads to exhaustion, not growth. Most founders invest in random tactics instead of building the operational systems that create sustainable scale.",
+    framework: "The Focused Driven methodology combines Six Sigma operational excellence with transformational coaching — giving entrepreneurs a proven framework to systemize, delegate, and grow profitably.",
+    outcome: "Clients consistently achieve 2-3x revenue growth, reduce operational chaos, and finally step into the CEO role — leading their business instead of being trapped inside it.",
   },
   faith: {
-    problem: "Faith-based leaders struggle to integrate authentic spiritual values with practical organizational leadership.",
-    mistake: "Separating faith from leadership creates internal conflict and limits the transformative impact leaders can have.",
-    framework: "The 'From I CAN'T to I WILL' framework bridges faith principles with actionable leadership strategies.",
-    outcome: "Leaders discover renewed purpose and build organizations that reflect their deepest values while achieving excellence.",
-    videoUrl: undefined,
+    problem: "Pastors, youth leaders, and chapter advisors face an impossible tension — how do you lead authentically when your faith community questions your Greek-letter affiliation?",
+    mistake: "Avoiding the conversation doesn't make it go away. Silence creates shame, and shame drives young people away from both the church and their organizations.",
+    framework: "The Sacred, Not Sinful™ framework provides a biblically-grounded, scholarly approach that transforms the faith-versus-fraternity conflict into a powerful ministry opportunity.",
+    outcome: "Church leaders who embrace this framework see engagement triple as young men and women finally find a space where their faith AND their Greek experience are honored.",
   },
   general: {
-    problem: "Without clear systems and frameworks, professionals hit invisible ceilings that limit their growth and impact.",
-    mistake: "Most people invest in random tactics rather than building foundational systems for sustainable success.",
-    framework: "Dr. Montgomery's integrated approach combines operational excellence, leadership development, and purpose-driven strategy.",
-    outcome: "Participants build sustainable systems that create lasting transformation in their careers, organizations, and communities.",
-    videoUrl: undefined,
+    problem: "Without clear systems and frameworks, entrepreneurs and leaders hit invisible ceilings that limit their growth, income, and impact.",
+    mistake: "Most people invest in random courses and tactics rather than building the foundational systems that create sustainable, compounding success.",
+    framework: "Dr. Montgomery's integrated approach combines operational excellence, leadership development, and purpose-driven strategy — whether you're building an agency, coaching practice, or ministry.",
+    outcome: "Participants build sustainable systems that create lasting transformation in their businesses, organizations, and communities — with measurable results in 90 days or less.",
   },
 };
 
@@ -46,8 +42,15 @@ interface Props {
 }
 
 const FunnelEducationalSection = ({ pillar = "general", videoUrl }: Props) => {
-  const rawContent = PILLAR_CONTENT[pillar] || PILLAR_CONTENT.general;
+  const normalizedPillar = pillar?.toLowerCase() === "sacred greeks" ? "faith" : (pillar?.toLowerCase() ?? "general");
+  const rawContent = PILLAR_CONTENT[normalizedPillar] || PILLAR_CONTENT.general;
   const content = { ...rawContent, videoUrl: videoUrl || rawContent.videoUrl };
+
+  const sectionHeadline = normalizedPillar === "compliance"
+    ? "Why Most DODD Agencies Stay Stuck"
+    : normalizedPillar === "faith"
+    ? "The Conversation No One Wants to Have"
+    : "The Problem Most Entrepreneurs Ignore";
 
   return (
     <section className="py-16" style={{ background: "var(--gradient-dark)" }}>
@@ -64,7 +67,7 @@ const FunnelEducationalSection = ({ pillar = "general", videoUrl }: Props) => {
               Why This Matters
             </p>
             <h2 className="font-heading text-3xl font-bold text-white mb-2">
-              The Problem Most People Ignore
+              {sectionHeadline}
             </h2>
           </motion.div>
 
