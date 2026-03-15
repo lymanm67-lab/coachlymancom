@@ -123,7 +123,7 @@ const AnimatedRoutes = () => {
         </div>
       }
     >
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="popLayout">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<PageTransition><Index /></PageTransition>} />
           <Route path="/sacred-not-sinful" element={<PageTransition><SacredNotSinful /></PageTransition>} />
