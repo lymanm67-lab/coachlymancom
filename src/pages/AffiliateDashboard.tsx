@@ -91,52 +91,119 @@ const ASSET_TYPE_ICONS: Record<string, any> = {
 };
 
 /* ── Leaderboard Section ── */
+const LEADERBOARD_PERIODS = [
+  { label: "This Month", days: 30 },
+  { label: "Last 60 Days", days: 60 },
+  { label: "Last 90 Days", days: 90 },
+  { label: "All Time", days: 0 },
+];
+
 const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
   const [leaders, setLeaders] = useState<any[]>([]);
   const [loadingBoard, setLoadingBoard] = useState(true);
+  const [period, setPeriod] = useState(0); // index into LEADERBOARD_PERIODS
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
-      const { data } = await supabase
-        .from("affiliate_performance_snapshots" as any)
-        .select("affiliate_id, total_sales, total_revenue_cents, current_tier")
-        .order("total_revenue_cents", { ascending: false })
-        .limit(10);
-      setLeaders((data as any) || []);
+      setLoadingBoard(true);
+      const selected = LEADERBOARD_PERIODS[period];
+
+      if (selected.days === 0) {
+        // All time — use affiliates table directly for richer data
+        const { data } = await supabase
+          .from("affiliates" as any)
+          .select("id, name, first_name, last_name, total_conversions, total_earned_cents, tier, lane, affiliate_code")
+          .eq("status", "active")
+          .order("total_earned_cents", { ascending: false })
+          .limit(10);
+        setLeaders((data as any[])?.map(a => ({
+          affiliate_id: a.id,
+          display_name: a.first_name ? `${a.first_name} ${(a.last_name || "")[0]}.` : a.name?.split(" ").map((w: string, i: number) => i === 0 ? w : w[0] + ".").join(" ") || "Partner",
+          total_sales: a.total_conversions || 0,
+          total_revenue_cents: a.total_earned_cents || 0,
+          current_tier: a.tier || "starter",
+          is_you: a.affiliate_code === affiliateCode,
+        })) || []);
+      } else {
+        // Use snapshots with date filter
+        const cutoff = new Date(Date.now() - selected.days * 86400000).toISOString().slice(0, 10);
+        const { data } = await supabase
+          .from("affiliate_performance_snapshots" as any)
+          .select("affiliate_id, total_sales, total_revenue_cents, current_tier")
+          .gte("snapshot_date", cutoff)
+          .order("total_revenue_cents", { ascending: false })
+          .limit(10);
+
+        // Enrich with names from affiliates table
+        const ids = (data as any[])?.map(d => d.affiliate_id) || [];
+        let nameMap: Record<string, string> = {};
+        if (ids.length > 0) {
+          const { data: affiliates } = await supabase
+            .from("affiliates" as any)
+            .select("id, name, first_name, last_name, affiliate_code")
+            .in("id", ids);
+          (affiliates as any[])?.forEach(a => {
+            nameMap[a.id] = a.first_name ? `${a.first_name} ${(a.last_name || "")[0]}.` : a.name?.split(" ").map((w: string, i: number) => i === 0 ? w : w[0] + ".").join(" ") || "Partner";
+            if (a.affiliate_code === affiliateCode) nameMap[a.id + "_you"] = "true";
+          });
+        }
+
+        setLeaders((data as any[])?.map(l => ({
+          ...l,
+          display_name: nameMap[l.affiliate_id] || "Partner",
+          is_you: nameMap[l.affiliate_id + "_you"] === "true",
+        })) || []);
+      }
       setLoadingBoard(false);
     };
     fetchLeaderboard();
-  }, []);
-
-  if (loadingBoard) return <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin" /></div>;
-
-  if (leaders.length === 0) {
-    return (
-      <div className="text-center py-8 space-y-2">
-        <Award className="w-10 h-10 mx-auto text-muted-foreground/40" />
-        <p className="text-muted-foreground">Leaderboard data coming soon. Keep driving conversions!</p>
-      </div>
-    );
-  }
+  }, [period, affiliateCode]);
 
   const rankIcons = ["🥇", "🥈", "🥉"];
+
   return (
-    <div className="space-y-2">
-      {leaders.map((l: any, i: number) => (
-        <div key={l.affiliate_id} className="flex items-center gap-3 p-3 rounded-lg border border-border">
-          <span className="text-lg w-8 text-center font-bold">
-            {i < 3 ? rankIcons[i] : `#${i + 1}`}
-          </span>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-sm truncate">Partner #{i + 1}</p>
-            <p className="text-xs text-muted-foreground">{l.current_tier || "starter"}</p>
-          </div>
-          <div className="text-right">
-            <p className="font-bold text-sm">${((l.total_revenue_cents || 0) / 100).toFixed(0)}</p>
-            <p className="text-[10px] text-muted-foreground">{l.total_sales || 0} sales</p>
-          </div>
+    <div className="space-y-4">
+      {/* Period Filter */}
+      <div className="flex gap-2 flex-wrap">
+        {LEADERBOARD_PERIODS.map((p, i) => (
+          <Button key={p.label} size="sm" variant={period === i ? "default" : "outline"} onClick={() => setPeriod(i)} className="text-xs">
+            {p.label}
+          </Button>
+        ))}
+      </div>
+
+      {loadingBoard ? (
+        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin" /></div>
+      ) : leaders.length === 0 ? (
+        <div className="text-center py-8 space-y-2">
+          <Award className="w-10 h-10 mx-auto text-muted-foreground/40" />
+          <p className="text-muted-foreground">Leaderboard data coming soon. Keep driving conversions!</p>
         </div>
-      ))}
+      ) : (
+        <div className="space-y-2">
+          {leaders.map((l: any, i: number) => (
+            <div key={l.affiliate_id} className={`flex items-center gap-3 p-3 rounded-lg border ${l.is_you ? "border-primary bg-primary/5" : "border-border"}`}>
+              <span className="text-lg w-8 text-center font-bold">
+                {i < 3 ? rankIcons[i] : `#${i + 1}`}
+              </span>
+              <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-sm font-bold shrink-0">
+                {(l.display_name || "P")[0]}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-sm truncate">
+                  {l.display_name}
+                  {l.is_you && <Badge className="ml-2 text-[10px] px-1.5">You</Badge>}
+                </p>
+                <p className="text-xs text-muted-foreground capitalize">{l.current_tier || "starter"}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-bold text-sm">${((l.total_revenue_cents || 0) / 100).toFixed(0)}</p>
+                <p className="text-[10px] text-muted-foreground">{l.total_sales || 0} sales</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
