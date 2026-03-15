@@ -256,6 +256,7 @@ const AppShell = () => {
           <TawkToChat />
           <AIChatbot />
           <MobileBottomNav />
+          <ExitIntentPopup />
           <TrackingPixels />
         </>
       )}
