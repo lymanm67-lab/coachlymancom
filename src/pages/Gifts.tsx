@@ -203,12 +203,16 @@ const Gifts = () => {
       }
 
       // Add to broadcast contacts with gift-vault tag
+      const pillarTag = selectedPillar && selectedPillar !== "all" ? `interest-${selectedPillar}` : null;
+      const tags = ["gift-vault", "lead", "nurture-eligible"];
+      if (pillarTag) tags.push(pillarTag);
+
       const { data: contactData } = await supabase.from("broadcast_contacts").upsert(
         {
           email: cleanEmail,
           name: cleanName,
           source: "gift-vault",
-          tags: ["gift-vault", "lead", "nurture-eligible"],
+          tags,
           status: "active",
         },
         { onConflict: "email" }
