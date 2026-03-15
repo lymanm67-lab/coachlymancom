@@ -288,12 +288,17 @@ export type Database = {
           content: string
           content_plan_id: string | null
           created_at: string
+          eeat_score: number | null
           email_summary: string | null
+          engagement_score: number | null
           excerpt: string | null
           id: string
           image_url: string | null
           published_at: string | null
+          readability_score: number | null
+          scheduled_for: string | null
           seo_description: string | null
+          seo_score: number | null
           seo_title: string | null
           slug: string
           social_caption: string | null
@@ -311,12 +316,17 @@ export type Database = {
           content: string
           content_plan_id?: string | null
           created_at?: string
+          eeat_score?: number | null
           email_summary?: string | null
+          engagement_score?: number | null
           excerpt?: string | null
           id?: string
           image_url?: string | null
           published_at?: string | null
+          readability_score?: number | null
+          scheduled_for?: string | null
           seo_description?: string | null
+          seo_score?: number | null
           seo_title?: string | null
           slug: string
           social_caption?: string | null
@@ -334,12 +344,17 @@ export type Database = {
           content?: string
           content_plan_id?: string | null
           created_at?: string
+          eeat_score?: number | null
           email_summary?: string | null
+          engagement_score?: number | null
           excerpt?: string | null
           id?: string
           image_url?: string | null
           published_at?: string | null
+          readability_score?: number | null
+          scheduled_for?: string | null
           seo_description?: string | null
+          seo_score?: number | null
           seo_title?: string | null
           slug?: string
           social_caption?: string | null
@@ -360,6 +375,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      brand_voice_profiles: {
+        Row: {
+          audience_description: string | null
+          created_at: string
+          example_phrases: string[] | null
+          id: string
+          is_default: boolean
+          name: string
+          style_notes: string | null
+          tone: string
+          updated_at: string
+          user_id: string
+          vocabulary_preferences: string | null
+        }
+        Insert: {
+          audience_description?: string | null
+          created_at?: string
+          example_phrases?: string[] | null
+          id?: string
+          is_default?: boolean
+          name: string
+          style_notes?: string | null
+          tone?: string
+          updated_at?: string
+          user_id: string
+          vocabulary_preferences?: string | null
+        }
+        Update: {
+          audience_description?: string | null
+          created_at?: string
+          example_phrases?: string[] | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          style_notes?: string | null
+          tone?: string
+          updated_at?: string
+          user_id?: string
+          vocabulary_preferences?: string | null
+        }
+        Relationships: []
       }
       broadcast_campaigns: {
         Row: {
@@ -3005,6 +3062,53 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      social_scheduled_posts: {
+        Row: {
+          blog_post_id: string | null
+          content: string
+          created_at: string
+          external_url: string | null
+          id: string
+          platform: string
+          posted_at: string | null
+          scheduled_for: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          blog_post_id?: string | null
+          content: string
+          created_at?: string
+          external_url?: string | null
+          id?: string
+          platform: string
+          posted_at?: string | null
+          scheduled_for: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          blog_post_id?: string | null
+          content?: string
+          created_at?: string
+          external_url?: string | null
+          id?: string
+          platform?: string
+          posted_at?: string | null
+          scheduled_for?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_scheduled_posts_blog_post_id_fkey"
+            columns: ["blog_post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       streaks: {
         Row: {
