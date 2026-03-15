@@ -1,6 +1,9 @@
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { Calendar, Check, Star, Shield, Clock, Users, ArrowRight, Award, BookOpen } from "lucide-react";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +36,33 @@ const StrategyCall = () => {
         <link rel="canonical" href={`${SITE_URL}/strategy-call`} />
         <meta property="og:title" content="Book a Free Strategy Call — DODD Compliance" />
         <meta property="og:description" content="30-minute complimentary consultation with Dr. Lyman Montgomery for DODD provider agency owners." />
+        <meta property="og:url" content={`${SITE_URL}/strategy-call`} />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Service",
+          "name": "Free DODD Compliance Strategy Call",
+          "description": "30-minute complimentary compliance strategy session with Dr. Lyman Montgomery for DODD provider agency owners.",
+          "provider": {
+            "@type": "Person",
+            "name": "Dr. Lyman A. Montgomery",
+            "url": "https://www.coachlyman.com",
+            "jobTitle": "Leadership Coach & Compliance Consultant"
+          },
+          "url": `${SITE_URL}/strategy-call`,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock"
+          },
+          "areaServed": { "@type": "Country", "name": "US" }
+        })}</script>
       </Helmet>
+
+      <Header />
+      <Breadcrumbs items={[{ label: "Strategy Call" }]} />
 
       {/* Hero */}
       <section className="relative min-h-[70vh] flex items-center" style={{ background: "linear-gradient(135deg, hsl(215 40% 10%), hsl(215 50% 6%))" }}>
@@ -171,6 +200,7 @@ const StrategyCall = () => {
           </motion.div>
         </div>
       </section>
+      <Footer />
     </>
   );
 };

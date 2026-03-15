@@ -221,6 +221,18 @@ const FreeGuide = () => {
           <p className="text-muted-foreground">— Dr. Lyman A. Montgomery</p>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="bg-muted/30 border-t py-12">
+        <div className="container mx-auto px-4 text-center">
+          <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} CoachLyman.com — Focused Driven™ Leadership Ecosystem</p>
+          <div className="flex justify-center gap-6 mt-4">
+            <a href="/privacy-policy" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy</a>
+            <a href="/terms-of-service" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Terms</a>
+            <a href="/#contact" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Contact</a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
