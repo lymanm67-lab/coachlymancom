@@ -261,12 +261,31 @@ const ContentAdmin = () => {
 
       {/* ═══════════════ OVERVIEW MODE ═══════════════ */}
       {studioMode === "overview" && (
-        <section className="py-8 bg-dark-section text-dark-section-foreground">
+       <section className="py-8 bg-dark-section text-dark-section-foreground">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto space-y-8">
               <div className="text-center space-y-2">
                 <h2 className="text-2xl font-bold">Welcome to the AI Content Studio</h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto text-sm">Your complete creative command center. Follow the workflow below or jump directly to any section.</p>
+              </div>
+
+              {/* Live metrics */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {[
+                  { label: "Published", value: published.length, icon: CheckCircle, color: "text-green-600" },
+                  { label: "Drafts", value: drafts.length, icon: FileText, color: "text-amber-500" },
+                  { label: "Syndicated", value: posts.filter(p => ((p.syndicated_to as string[]) || []).length > 0).length, icon: Share2, color: "text-blue-500" },
+                  { label: "Avg SEO", value: published.length > 0 ? Math.round(published.reduce((s, p) => s + (p.seo_score || 0), 0) / published.length) : 0, icon: Target, color: "text-primary" },
+                  { label: "Total Words", value: `${Math.round(posts.reduce((s, p) => s + (p.word_count || 0), 0) / 1000)}k`, icon: Type, color: "text-secondary" },
+                ].map(m => (
+                  <Card key={m.label}>
+                    <CardContent className="pt-3 pb-2 text-center">
+                      <m.icon className={`w-4 h-4 mx-auto mb-1 ${m.color}`} />
+                      <p className="text-lg font-bold">{m.value}</p>
+                      <p className="text-[9px] text-muted-foreground">{m.label}</p>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
