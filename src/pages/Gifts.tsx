@@ -529,7 +529,7 @@ const Gifts = () => {
                 </motion.div>
 
                 <div className="grid sm:grid-cols-2 gap-6">
-                  {GIFTS.map((gift) => {
+                  {filteredGifts.map((gift) => {
                     const Icon = gift.icon;
                     const isClaimed = claimedGifts.has(gift.id);
                     return (
