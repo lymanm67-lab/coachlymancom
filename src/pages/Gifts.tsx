@@ -102,9 +102,9 @@ const GIFTS: GiftItem[] = [
   {
     id: "proof-pastoral-guide",
     name: "P.R.O.O.F.™ Pastoral Guide",
-    description: "A 3-in-1 guide for pastors and youth leaders — playbook, pastoral resource, and workshop tool for coaching students through Greek life with faith.",
+    description: "Address the 5 most common objections to Greek life — Pledging, Rituals, Oaths, Obscurity, and Founders — with Scripture, context, and Dr. Lyman's personal story.",
     icon: BookOpen,
-    features: ["5 chapters", "Dr. Lyman's personal story", "Conversation scripts", "Workshop activities", "Scripture anchors"],
+    features: ["5 objections addressed", "Dr. Lyman's personal story", "Scripture-based responses", "Workshop activities", "Conversation scripts"],
     link: "/ebook/proof-pastoral-guide",
     pillar: "faith",
     badge: "New",
