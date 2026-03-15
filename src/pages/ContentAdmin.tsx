@@ -453,57 +453,57 @@ const ContentAdmin = () => {
 
                   {/* NEW: Calendar */}
                   <TabsContent value="calendar">
-                    <ContentCalendar posts={posts} onPublish={(id) => publishPost.mutate(id)} onSchedule={async (postId, date) => {
+                    <Suspense fallback={<LazyFallback />}><ContentCalendar posts={posts} onPublish={(id) => publishPost.mutate(id)} onSchedule={async (postId, date) => {
                       const { error } = await supabase.from("blog_posts").update({ scheduled_for: date, status: "draft" }).eq("id", postId);
                       if (error) { toast.error("Schedule failed"); return; }
                       toast.success("Post scheduled!");
                       queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
-                    }} />
+                    }} /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Performance Dashboard */}
                   <TabsContent value="performance">
-                    <PerformanceDashboard />
+                    <Suspense fallback={<LazyFallback />}><PerformanceDashboard /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Headlines */}
                   <TabsContent value="headlines">
-                    <HeadlineGenerator />
+                    <Suspense fallback={<LazyFallback />}><HeadlineGenerator /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Brand Voice */}
                   <TabsContent value="brand-voice">
-                    <BrandVoiceControls />
+                    <Suspense fallback={<LazyFallback />}><BrandVoiceControls /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Social Scheduler */}
                   <TabsContent value="social">
-                    <SocialScheduler />
+                    <Suspense fallback={<LazyFallback />}><SocialScheduler /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Repurpose */}
                   <TabsContent value="repurpose">
-                    <ContentRepurposer posts={posts} />
+                    <Suspense fallback={<LazyFallback />}><ContentRepurposer posts={posts} /></Suspense>
                   </TabsContent>
 
                   {/* Video Scripts */}
                   <TabsContent value="video-scripts">
-                    <VideoScriptsTab published={published} />
+                    <Suspense fallback={<LazyFallback />}><VideoScriptsTab published={published} /></Suspense>
                   </TabsContent>
 
                   {/* Content Plan */}
                   <TabsContent value="content-plan">
-                    <ContentPlanTab contentPlans={contentPlans} generatingPlanItem={generatingPlanItem} onGenerateFromPlanItem={handleGenerateFromPlanItem} />
+                    <Suspense fallback={<LazyFallback />}><ContentPlanTab contentPlans={contentPlans} generatingPlanItem={generatingPlanItem} onGenerateFromPlanItem={handleGenerateFromPlanItem} /></Suspense>
                   </TabsContent>
 
                   {/* Trends */}
                   <TabsContent value="trends">
-                    <TrendsTab trendResult={trendResult} isGenerating={isGenerating} onGenerateFromTrend={(p) => generateFromTrend.mutate(p)} generateFromTrendPending={generateFromTrend.isPending} />
+                    <Suspense fallback={<LazyFallback />}><TrendsTab trendResult={trendResult} isGenerating={isGenerating} onGenerateFromTrend={(p) => generateFromTrend.mutate(p)} generateFromTrendPending={generateFromTrend.isPending} /></Suspense>
                   </TabsContent>
 
                   {/* Scanner */}
                   <TabsContent value="scanner">
-                    <ScannerTab scanResult={scanResult} />
+                    <Suspense fallback={<LazyFallback />}><ScannerTab scanResult={scanResult} /></Suspense>
                   </TabsContent>
 
                   {/* Suggestions */}
