@@ -243,35 +243,9 @@ const AdminDashboard = () => {
                     ))}
                   </div>
 
-                  {/* Step 1: START HERE */}
+                  {/* Step 1: START HERE — Campaign Launch Pad */}
                   {activeTab === "start" && (
-                    <Card className="border-primary/30">
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center gap-2">
-                          <PlayCircle className="w-5 h-5 text-primary" />
-                          <div>
-                            <CardTitle className="text-base">Step 1: Start Here</CardTitle>
-                            <CardDescription>Plan your campaign, review the big picture, and prepare your playbook</CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                          {[
-                            { to: "/admin/campaign-playbook", icon: Rocket, label: "Campaign Playbook", desc: "Start every campaign here" },
-                            { to: "/admin/marketing-map", icon: Layers, label: "Marketing Map", desc: "Visual architecture blueprint" },
-                            { to: "/admin/utm-builder", icon: Link2, label: "UTM Builder", desc: "Create tracked campaign links" },
-                          ].map((item) => (
-                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2 h-auto py-2" asChild>
-                              <Link to={item.to}>
-                                <span className="flex items-center gap-2 text-left"><item.icon className="w-4 h-4 shrink-0" /> <span className="truncate">{item.label}</span></span>
-                                <ArrowRight className="w-3 h-3 shrink-0" />
-                              </Link>
-                            </Button>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
+                    <CampaignLaunchpad />
                   )}
 
                   {/* Step 2: Create Content */}
