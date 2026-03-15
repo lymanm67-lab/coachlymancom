@@ -537,6 +537,11 @@ export default function AdminAffiliates() {
             </div>
           )}
         </TabsContent>
+
+        {/* ── Marketing Assets Tab ── */}
+        <TabsContent value="assets" className="mt-4">
+          <AdminAssetManager />
+        </TabsContent>
       </Tabs>
 
       {/* ── Application Review Dialog ── */}
