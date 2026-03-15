@@ -341,11 +341,11 @@ const AdminDashboard = () => {
                     </Card>
                   )}
 
-                  {/* Step 5: Monitor */}
+                  {/* Step 4: Monitor */}
                   {activeTab === "monitor" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 5: Monitor Performance</CardTitle>
+                        <CardTitle className="text-base">Monitor Performance</CardTitle>
                         <CardDescription>Track conversions, lead flow, and campaign ROI in real time</CardDescription>
                       </CardHeader>
                       <CardContent>
