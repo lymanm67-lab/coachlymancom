@@ -340,7 +340,7 @@ function StepCard({ step, checked, onToggle, expanded, onExpand }: {
   onExpand: () => void;
 }) {
   return (
-    <Card className={`transition-all print:break-inside-avoid ${checked ? "border-green-500/40 bg-green-500/5" : ""}`}>
+    <Card className={`transition-all print:break-inside-avoid ${checked ? "border-primary/40 bg-primary/5" : ""}`}>
       <CardContent className="pt-4 pb-3 space-y-2">
         <div className="flex items-start gap-3">
           <div className="pt-0.5 print:hidden">
