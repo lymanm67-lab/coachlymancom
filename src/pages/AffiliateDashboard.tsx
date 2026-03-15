@@ -15,7 +15,7 @@ import {
   DollarSign, MousePointerClick, TrendingUp, Copy, CreditCard,
   Loader2, Link2, BarChart3, ArrowUpRight, Star, Shield, Crown,
   Megaphone, Handshake, Heart, Zap, Target, Award, ChevronRight,
-  Image, FileText, Mail, MessageSquare, Download,
+  Image, FileText, Mail, MessageSquare, Download, ExternalLink,
 } from "lucide-react";
 
 // ── Types ──
@@ -49,6 +49,11 @@ interface CommissionRule {
   commission_value: number; is_active: boolean;
 }
 
+interface MarketingAsset {
+  id: string; name: string; asset_type: string; description: string | null;
+  file_url: string | null; dimensions: string | null; created_at: string;
+}
+
 const LANE_META: Record<string, { icon: any; color: string; label: string }> = {
   affiliate: { icon: Megaphone, label: "Affiliate", color: "text-blue-500" },
   referral_partner: { icon: Handshake, label: "Referral Partner", color: "text-primary" },
@@ -75,6 +80,15 @@ const PROMO_LINKS = [
   { label: "Sacred Greeks", path: "/sacred-greeks" },
   { label: "FocusOS Capital", path: "/focusos-capital" },
 ];
+
+const ASSET_TYPE_ICONS: Record<string, any> = {
+  banner: Image,
+  logo: Image,
+  social_graphic: Image,
+  email_template: Mail,
+  document: FileText,
+  video: FileText,
+};
 
 /* ── Leaderboard Section ── */
 const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
@@ -127,6 +141,78 @@ const LeaderboardSection = ({ affiliateCode }: { affiliateCode: string }) => {
   );
 };
 
+/* ── Marketing Assets Library ── */
+const AssetsLibrary = ({ assets }: { assets: MarketingAsset[] }) => {
+  if (assets.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2"><Image className="h-5 w-5" /> Marketing Assets</CardTitle>
+          <CardDescription>Banners, social graphics, and brand assets will appear here once uploaded by the team.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 space-y-2">
+            <Image className="w-10 h-10 mx-auto text-muted-foreground/40" />
+            <p className="text-muted-foreground text-sm">No assets available yet. Check back soon!</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg flex items-center gap-2"><Image className="h-5 w-5" /> Marketing Assets</CardTitle>
+        <CardDescription>Download banners, social graphics, and brand materials for your promotions</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {assets.map(asset => {
+            const AssetIcon = ASSET_TYPE_ICONS[asset.asset_type] || Image;
+            return (
+              <div key={asset.id} className="border border-border rounded-lg overflow-hidden hover:border-primary/30 transition-colors group">
+                {asset.file_url && asset.asset_type !== "document" && asset.asset_type !== "email_template" ? (
+                  <div className="aspect-video bg-muted relative overflow-hidden">
+                    <img src={asset.file_url} alt={asset.name} className="w-full h-full object-cover" loading="lazy" />
+                  </div>
+                ) : (
+                  <div className="aspect-video bg-muted/50 flex items-center justify-center">
+                    <AssetIcon className="h-10 w-10 text-muted-foreground/40" />
+                  </div>
+                )}
+                <div className="p-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="font-medium text-sm truncate">{asset.name}</p>
+                    <Badge variant="outline" className="text-[10px] capitalize shrink-0 ml-2">
+                      {asset.asset_type.replace(/_/g, " ")}
+                    </Badge>
+                  </div>
+                  {asset.description && (
+                    <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{asset.description}</p>
+                  )}
+                  <div className="flex items-center gap-2">
+                    {asset.dimensions && (
+                      <span className="text-[10px] text-muted-foreground">{asset.dimensions}</span>
+                    )}
+                    {asset.file_url && (
+                      <Button size="sm" variant="outline" className="ml-auto h-7 text-xs" asChild>
+                        <a href={asset.file_url} target="_blank" rel="noopener noreferrer" download>
+                          <Download className="h-3 w-3 mr-1" /> Download
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 export default function AffiliateDashboard() {
   const [searchParams] = useSearchParams();
   const [affiliate, setAffiliate] = useState<AffiliateData | null>(null);
@@ -134,12 +220,15 @@ export default function AffiliateDashboard() {
   const [payouts, setPayouts] = useState<Payout[]>([]);
   const [tierRules, setTierRules] = useState<TierRule[]>([]);
   const [commissionRules, setCommissionRules] = useState<CommissionRule[]>([]);
+  const [assets, setAssets] = useState<MarketingAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
 
+  // Dynamic origin for links (no hardcoded domain)
+  const origin = window.location.origin;
+
   const fetchData = useCallback(async () => {
     setLoading(true);
-    // Get affiliate data from edge function
     const { data, error } = await supabase.functions.invoke("affiliate", {
       body: { action: "get_stats" },
     });
@@ -151,8 +240,8 @@ export default function AffiliateDashboard() {
     setAffiliate(data.affiliate);
     setConversions(data.conversions || []);
     setPayouts(data.payouts || []);
+    setAssets(data.assets || []);
 
-    // Get tier rules and commission rules
     const [trRes, crRes] = await Promise.all([
       supabase.from("affiliate_tier_rules" as any).select("*").eq("is_active", true).order("tier"),
       supabase.from("affiliate_commission_rules" as any).select("*").eq("is_active", true).order("offer_type"),
@@ -181,7 +270,7 @@ export default function AffiliateDashboard() {
   };
 
   const copyLink = (path: string) => {
-    const link = `https://coachlymancom.lovable.app${path}?ref=${affiliate?.affiliate_code}`;
+    const link = `${origin}${path}?ref=${affiliate?.affiliate_code}`;
     navigator.clipboard.writeText(link);
     toast.success("Link copied!");
   };
@@ -221,7 +310,6 @@ export default function AffiliateDashboard() {
   const LaneIcon = laneMeta.icon;
   const TierIcon = tierMeta.icon;
 
-  // Tier progress calculation
   const currentTierIndex = ["starter", "growth", "elite", "strategic"].indexOf(affiliate.tier);
   const nextTier = currentTierIndex < 3 ? ["starter", "growth", "elite", "strategic"][currentTierIndex + 1] : null;
   const nextTierRule = nextTier ? tierRules.find(r => r.tier === nextTier) : null;
@@ -319,6 +407,7 @@ export default function AffiliateDashboard() {
           <TabsList className="flex-wrap">
             <TabsTrigger value="links">Promo Links</TabsTrigger>
             <TabsTrigger value="assets">Assets & Swipe Copy</TabsTrigger>
+            <TabsTrigger value="library">📦 Asset Library</TabsTrigger>
             <TabsTrigger value="conversions">Conversions</TabsTrigger>
             <TabsTrigger value="payouts">Payouts</TabsTrigger>
             <TabsTrigger value="commissions">Commission Rates</TabsTrigger>
@@ -340,7 +429,7 @@ export default function AffiliateDashboard() {
                       <div>
                         <p className="font-medium text-sm">{link.label}</p>
                         <p className="text-xs text-muted-foreground truncate max-w-[280px]">
-                          coachlymancom.lovable.app{link.path}?ref={affiliate.affiliate_code}
+                          {origin}{link.path}?ref={affiliate.affiliate_code}
                         </p>
                       </div>
                       <Button size="sm" variant="ghost" onClick={() => copyLink(link.path)}>
@@ -366,27 +455,27 @@ export default function AffiliateDashboard() {
                   {
                     label: "Email Introduction",
                     category: "Email",
-                    text: `I wanted to share something that's been a game-changer for me — Dr. Lyman Montgomery's leadership and compliance training. Whether you're a coach, agency owner, or faith-based leader, his programs deliver real, measurable results.\n\nCheck it out here: https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}`,
+                    text: `I wanted to share something that's been a game-changer for me — Dr. Lyman Montgomery's leadership and compliance training. Whether you're a coach, agency owner, or faith-based leader, his programs deliver real, measurable results.\n\nCheck it out here: ${origin}?ref=${affiliate?.affiliate_code}`,
                   },
                   {
                     label: "Social Media Post",
                     category: "Social",
-                    text: `🔥 If you're serious about leadership, compliance, or growing your coaching practice — you need to check out @CoachLyman.\n\nHis Focused Driven system has helped 50,000+ people transform their careers.\n\n👉 https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}\n\n#Leadership #Coaching #Compliance #FocusDriven`,
+                    text: `🔥 If you're serious about leadership, compliance, or growing your coaching practice — you need to check out @CoachLyman.\n\nHis Focused Driven system has helped 50,000+ people transform their careers.\n\n👉 ${origin}?ref=${affiliate?.affiliate_code}\n\n#Leadership #Coaching #Compliance #FocusDriven`,
                   },
                   {
                     label: "DM / Text Message",
                     category: "DM",
-                    text: `Hey! Quick question — have you heard of Dr. Lyman Montgomery? He has incredible coaching and compliance programs. I've been sharing his stuff and thought you'd love it. Here's the link: https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}`,
+                    text: `Hey! Quick question — have you heard of Dr. Lyman Montgomery? He has incredible coaching and compliance programs. I've been sharing his stuff and thought you'd love it. Here's the link: ${origin}?ref=${affiliate?.affiliate_code}`,
                   },
                   {
                     label: "Blog / Article CTA",
                     category: "Blog",
-                    text: `Ready to take your leadership to the next level? Dr. Lyman Montgomery's Focused Driven Leadership Ecosystem offers coaching, compliance training, and faith-based leadership programs trusted by thousands. [Start here →](https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code})`,
+                    text: `Ready to take your leadership to the next level? Dr. Lyman Montgomery's Focused Driven Leadership Ecosystem offers coaching, compliance training, and faith-based leadership programs trusted by thousands. [Start here →](${origin}?ref=${affiliate?.affiliate_code})`,
                   },
                   {
                     label: "Podcast Mention",
                     category: "Podcast",
-                    text: `"Before we wrap up, I want to give a shout-out to Dr. Lyman Montgomery and his Focused Driven platform. If you're in coaching, compliance, or faith-based leadership, his programs are the real deal. Check out the link in the show notes — coachlymancom.lovable.app — and use my partner link to get started."`,
+                    text: `"Before we wrap up, I want to give a shout-out to Dr. Lyman Montgomery and his Focused Driven platform. If you're in coaching, compliance, or faith-based leadership, his programs are the real deal. Check out the link in the show notes and use my partner link to get started."`,
                   },
                 ].map(swipe => (
                   <div
@@ -438,7 +527,7 @@ export default function AffiliateDashboard() {
                     key={tpl.label}
                     className="p-4 rounded-lg border border-border hover:border-primary/30 transition-colors cursor-pointer group"
                     onClick={() => {
-                      navigator.clipboard.writeText(`Subject: ${tpl.subject}\n\n${tpl.preview}\n\nLink: https://coachlymancom.lovable.app?ref=${affiliate?.affiliate_code}`);
+                      navigator.clipboard.writeText(`Subject: ${tpl.subject}\n\n${tpl.preview}\n\nLink: ${origin}?ref=${affiliate?.affiliate_code}`);
                       toast.success("Template copied!");
                     }}
                   >
@@ -497,6 +586,11 @@ export default function AffiliateDashboard() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Marketing Assets Library */}
+          <TabsContent value="library" className="mt-4">
+            <AssetsLibrary assets={assets} />
           </TabsContent>
 
           {/* Conversions */}
