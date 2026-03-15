@@ -106,7 +106,7 @@ export default function AutomationWorkflowBuilder() {
 
   const fetchWorkflows = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase
+    const { data } = await (supabase as any)
       .from("automation_workflows")
       .select("*")
       .order("created_at", { ascending: false });
