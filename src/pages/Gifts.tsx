@@ -447,7 +447,60 @@ const Gifts = () => {
                   </p>
                 </div>
               </motion.div>
+            ) : !selectedPillar ? (
+              /* Step 2: Pillar Selection */
+              <motion.div
+                key="pillar-select"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="max-w-2xl mx-auto"
+              >
+                <div className="text-center mb-8">
+                  <div className="inline-flex items-center gap-2 bg-accent/10 border border-accent/30 rounded-full px-4 py-1.5 mb-4">
+                    <Unlock className="w-4 h-4 text-accent" />
+                    <span className="text-accent font-semibold font-body text-sm">Gift Box Unlocked!</span>
+                  </div>
+                  <h2 className="font-heading text-3xl font-bold mb-2">
+                    Welcome, {firstName}! 🎉
+                  </h2>
+                  <p className="text-muted-foreground font-body">
+                    One quick question so we can show you the most relevant gifts:
+                  </p>
+                </div>
+
+                <h3 className="font-heading text-xl font-bold text-center mb-6">What brings you here today?</h3>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {PILLAR_OPTIONS.map((opt) => (
+                    <motion.button
+                      key={opt.value}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => {
+                        setSelectedPillar(opt.value);
+                        // Update contact tags with pillar interest
+                        const storedEmail = localStorage.getItem("cl_gift_vault_email");
+                        if (storedEmail && opt.value !== "all") {
+                          supabase.from("broadcast_contacts").update({
+                            tags: ["gift-vault", "lead", "nurture-eligible", `interest-${opt.value}`],
+                          }).eq("email", storedEmail);
+                        }
+                        fireTrackingEvent("GiftBoxSegmented", {
+                          content_category: opt.value,
+                        });
+                      }}
+                      className="text-left p-5 rounded-xl border border-border/50 bg-card hover:border-accent/50 hover:shadow-md transition-all group"
+                    >
+                      <span className="text-2xl mb-2 block">{opt.emoji}</span>
+                      <h4 className="font-heading font-bold text-base mb-1 group-hover:text-accent transition-colors">{opt.label}</h4>
+                      <p className="text-xs text-muted-foreground font-body">{opt.description}</p>
+                    </motion.button>
+                  ))}
+                </div>
+              </motion.div>
             ) : (
+              /* Step 3: Filtered Gift Display */
               <motion.div
                 key="unlocked"
                 variants={staggerContainer(0.1)}
@@ -455,16 +508,24 @@ const Gifts = () => {
                 animate="visible"
               >
                 <motion.div variants={fadeUp} className="text-center mb-10">
-                  <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-4 py-1.5 mb-4">
-                    <Unlock className="w-4 h-4 text-emerald-600" />
-                    <span className="text-emerald-600 font-semibold font-body text-sm">Gift Box Unlocked!</span>
+                  <div className="inline-flex items-center gap-2 bg-accent/10 border border-accent/30 rounded-full px-4 py-1.5 mb-4">
+                    <Unlock className="w-4 h-4 text-accent" />
+                    <span className="text-accent font-semibold font-body text-sm">
+                      {selectedPillar === "all" ? "All Gifts" : `${PILLAR_LABELS[selectedPillar]} Gifts`}
+                    </span>
                   </div>
                   <h2 className="font-heading text-3xl font-bold mb-2">
-                    Welcome, {firstName}! 🎉
+                    Your Curated Gifts, {firstName} 🎉
                   </h2>
-                  <p className="text-muted-foreground font-body">
-                    Your {GIFTS.length} welcome gifts are ready. Claim any (or all!) below.
+                  <p className="text-muted-foreground font-body mb-4">
+                    {filteredGifts.length} gift{filteredGifts.length !== 1 ? "s" : ""} picked just for you.
                   </p>
+                  <button
+                    onClick={() => setSelectedPillar(null)}
+                    className="text-xs text-accent hover:underline font-semibold font-body"
+                  >
+                    ← Change my selection
+                  </button>
                 </motion.div>
 
                 <div className="grid sm:grid-cols-2 gap-6">
