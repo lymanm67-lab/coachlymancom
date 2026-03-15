@@ -377,8 +377,7 @@ const ContentAdmin = () => {
           {/* Section 2: Optimize */}
           <OptimizeSection thumbnailScores={thumbnailScores} setThumbnailScores={setThumbnailScores} isGenerating={isGenerating} />
 
-          {/* Section 3: Distribute */}
-          <DistributeSection posts={posts} />
+          <DistributeSectionEnhanced posts={posts} />
 
           {/* Section 4: Track */}
           <section className="py-6 border-b border-border bg-muted/20">
