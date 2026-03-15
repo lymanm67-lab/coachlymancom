@@ -343,7 +343,7 @@ const ContentAdmin = () => {
       )}
 
       {/* ═══════════════ RECORD MODE ═══════════════ */}
-      {studioMode === "record" && <RecordSection />}
+      {studioMode === "record" && <Suspense fallback={<LazyFallback />}><RecordSection /></Suspense>}
 
       {/* ═══════════════ CREATE MODE ═══════════════ */}
       {studioMode === "create" && (
