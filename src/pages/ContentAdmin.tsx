@@ -7,8 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown, Globe, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Bot, FileText, Sparkles, Send, Trash2, Eye, CheckCircle, Clock, AlertCircle, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, Copy, TrendingUp, Flame, ArrowUpRight, Zap, ImageIcon, ChevronDown, Globe, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,10 +17,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ContentDashboard from "@/components/blog/ContentDashboard";
+import { CampaignLaunchpad } from "@/components/campaign-launchpad/CampaignLaunchpad";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
   const { checking, isAdmin } = useRequireAdmin();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [studioMode, setStudioMode] = useState(searchParams.get("mode") || "create");
   const [activeTab, setActiveTab] = useState("posts");
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
@@ -570,11 +573,113 @@ const ContentAdmin = () => {
                 <p className="text-muted-foreground text-sm">Sacred Greeks · Compliance · Lifestyle Coaching</p>
               </div>
             </div>
-            <p className="text-muted-foreground">Create → Optimize → Distribute → Track — all in one place.</p>
+            <p className="text-muted-foreground">Create → Campaign → Record → Distribute → Track</p>
+
+            {/* Studio Mode Switcher */}
+            <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
+              {[
+                { id: "create", label: "Create", icon: FileText, desc: "Articles, SEO & Scripts" },
+                { id: "campaign", label: "Campaign", icon: Megaphone, desc: "Ad Launch Pad & Simulator" },
+                { id: "record", label: "Record", icon: MonitorPlay, desc: "Teleprompter & Video" },
+                { id: "distribute", label: "Distribute", icon: Share2, desc: "Email & Syndication" },
+                { id: "track", label: "Track", icon: BarChart3, desc: "Analytics & Performance" },
+              ].map((mode) => (
+                <button
+                  key={mode.id}
+                  onClick={() => setStudioMode(mode.id)}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all shrink-0 ${studioMode === mode.id ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}
+                >
+                  <mode.icon className="w-4 h-4" />
+                  <span>{mode.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
+      {/* ═══════════════ CAMPAIGN MODE ═══════════════ */}
+      {studioMode === "campaign" && (
+        <section className="py-6 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto">
+              <CampaignLaunchpad />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ═══════════════ RECORD MODE ═══════════════ */}
+      {studioMode === "record" && (
+        <section className="py-6 bg-dark-section text-dark-section-foreground">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto space-y-6">
+              <div className="flex items-center gap-2 mb-2">
+                <MonitorPlay className="w-6 h-6 text-accent" />
+                <h2 className="text-xl font-semibold">Video Production</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card className="border-accent/30 bg-accent/5">
+                  <CardContent className="py-6 flex flex-col items-center text-center gap-3">
+                    <MonitorPlay className="w-10 h-10 text-accent" />
+                    <div>
+                      <p className="font-semibold">Teleprompter Suite</p>
+                      <p className="text-sm text-muted-foreground">Scrolling scripts, webcam overlay, recording & AI eye-gaze correction</p>
+                    </div>
+                    <Button className="bg-accent hover:bg-accent/90" asChild>
+                      <Link to="/teleprompter"><MonitorPlay className="w-4 h-4 mr-2" /> Launch Teleprompter</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="py-6 flex flex-col items-center text-center gap-3">
+                    <Video className="w-10 h-10 text-primary" />
+                    <div>
+                      <p className="font-semibold">Video Generator</p>
+                      <p className="text-sm text-muted-foreground">AI-powered video creation from text prompts</p>
+                    </div>
+                    <Button variant="outline" asChild>
+                      <Link to="/video-generator"><Video className="w-4 h-4 mr-2" /> Open Generator</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="py-6 flex flex-col items-center text-center gap-3">
+                    <ImageIcon className="w-10 h-10 text-secondary" />
+                    <div>
+                      <p className="font-semibold">Image Generator</p>
+                      <p className="text-sm text-muted-foreground">AI thumbnail & creative asset generation</p>
+                    </div>
+                    <Button variant="outline" asChild>
+                      <Link to="/image-generator"><ImageIcon className="w-4 h-4 mr-2" /> Open Generator</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="py-6 flex flex-col items-center text-center gap-3">
+                    <Mic className="w-10 h-10 text-muted-foreground" />
+                    <div>
+                      <p className="font-semibold">Text to Speech</p>
+                      <p className="text-sm text-muted-foreground">Convert scripts to professional voiceovers</p>
+                    </div>
+                    <Button variant="outline" asChild>
+                      <Link to="/tts-demo"><Mic className="w-4 h-4 mr-2" /> Open TTS</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ═══════════════ CREATE MODE — original sections ═══════════════ */}
+      {studioMode === "create" && (
+      <>
       {/* ═══════════════ 1. CREATE ═══════════════ */}
       <section className="py-6 border-b border-dark-section-foreground/10 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
@@ -766,7 +871,11 @@ const ContentAdmin = () => {
         </div>
       </section>
 
-      {/* ═══════════════ 3. DISTRIBUTE ═══════════════ */}
+      </>
+      )}
+
+      {/* ═══════════════ DISTRIBUTE MODE ═══════════════ */}
+      {(studioMode === "create" || studioMode === "distribute") && (
       <section className="py-6 border-b border-dark-section-foreground/10 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto space-y-4">
@@ -813,8 +922,10 @@ const ContentAdmin = () => {
           </div>
         </div>
       </section>
+      )}
 
-      {/* ═══════════════ 4. TRACK ═══════════════ */}
+      {/* ═══════════════ TRACK MODE (visible in create + track) ═══════════════ */}
+      {(studioMode === "create" || studioMode === "track") && (
       <section className="py-6 border-b border-border bg-muted/20">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
@@ -827,8 +938,10 @@ const ContentAdmin = () => {
         </div>
         {!postsLoading && <ContentDashboard posts={posts} />}
       </section>
+      )}
 
-      {/* ═══════════════ CONTENT TABS ═══════════════ */}
+      {/* ═══════════════ CONTENT TABS (create mode only) ═══════════════ */}
+      {studioMode === "create" && (
       <section className="py-8 bg-dark-section text-dark-section-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
@@ -1692,6 +1805,7 @@ const ContentAdmin = () => {
           </div>
         </div>
       </section>
+      )}
 
       <Footer />
     </div>

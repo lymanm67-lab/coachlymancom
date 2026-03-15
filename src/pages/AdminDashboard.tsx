@@ -9,11 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { CampaignLaunchpad } from "@/components/campaign-launchpad/CampaignLaunchpad";
 
 const AdminDashboard = () => {
   const { toast } = useToast();
@@ -29,7 +28,7 @@ const AdminDashboard = () => {
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
   const [videoScripts, setVideoScripts] = useState<{ name: string; content: string }[]>([]);
   const [expandedScript, setExpandedScript] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState("start");
+  const [activeTab, setActiveTab] = useState("overview");
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
@@ -211,12 +210,11 @@ const AdminDashboard = () => {
             {/* Admin Tools — Sequential Workflow Tabs */}
             {(() => {
               const TABS = [
-                { value: "start", label: "START HERE", emoji: "🏁", step: 1 },
-                { value: "content", label: "Create", emoji: "📝", step: 2 },
-                { value: "funnels", label: "Build Funnels", emoji: "🔧", step: 3 },
-                { value: "launch", label: "Launch", emoji: "🚀", step: 4 },
-                { value: "monitor", label: "Monitor", emoji: "📊", step: 5 },
-                { value: "optimize", label: "Optimize", emoji: "⚡", step: 6 },
+                { value: "overview", label: "Overview", emoji: "📊", step: 1 },
+                { value: "funnels", label: "Funnels & Offers", emoji: "🔧", step: 2 },
+                { value: "launch", label: "Launch", emoji: "🚀", step: 3 },
+                { value: "monitor", label: "Monitor", emoji: "📈", step: 4 },
+                { value: "optimize", label: "Optimize", emoji: "⚡", step: 5 },
               ];
 
               const currentIndex = TABS.findIndex(t => t.value === activeTab);
@@ -243,58 +241,68 @@ const AdminDashboard = () => {
                     ))}
                   </div>
 
-                  {/* Step 1: START HERE — Campaign Launch Pad */}
-                  {activeTab === "start" && (
-                    <CampaignLaunchpad />
+                  {/* Step 1: Overview — Quick Links */}
+                  {activeTab === "overview" && (
+                    <div className="space-y-4">
+                      {/* Quick launch to Content Studio */}
+                      <Card className="border-accent/30 bg-accent/5">
+                        <CardContent className="py-4 flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <PenLine className="w-5 h-5 text-accent" />
+                            <div>
+                              <p className="font-semibold text-sm">Content Studio</p>
+                              <p className="text-xs text-muted-foreground">Create content, plan campaigns, record videos — all in one place</p>
+                            </div>
+                          </div>
+                          <Button size="sm" variant="outline" className="border-accent/40 text-accent hover:bg-accent/10" asChild>
+                            <Link to="/content-admin"><PenLine className="w-4 h-4 mr-1" /> Open Studio</Link>
+                          </Button>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-base">Operations Hub</CardTitle>
+                          <CardDescription>Client management, proposals, invoices & system tools</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                            {[
+                              { to: "/clients", icon: Users, label: "Clients" },
+                              { to: "/admin/proposals", icon: FileText, label: "Proposals" },
+                              { to: "/invoices", icon: Receipt, label: "Invoices" },
+                              { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
+                              { to: "/admin/events", icon: Calendar, label: "Events" },
+                              { to: "/network/communities", icon: Users, label: "Communities" },
+                              { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
+                              { to: "/ai-workers", icon: Bot, label: "AI Workers" },
+                            ].map((item) => (
+                              <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                                <Link to={item.to}>
+                                  <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
+                                  <ArrowRight className="w-3 h-3" />
+                                </Link>
+                              </Button>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
                   )}
 
-                  {/* Step 2: Create Content */}
-                  {activeTab === "content" && (
-                    <Card>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 2: Create Content & Emails</CardTitle>
-                        <CardDescription>Build your messaging, email templates, and media assets</CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                          {[
-                            { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
-                            { to: "/content-admin", icon: BookOpen, label: "Content Admin" },
-                            { to: "/media-gallery", icon: FileText, label: "Media Gallery" },
-                            { to: "/image-generator", icon: FileText, label: "Image Gen" },
-                            { to: "/video-generator", icon: FileText, label: "Video Gen" },
-                            { to: "/tts-demo", icon: FileText, label: "Text to Speech" },
-                            { to: "/teleprompter", icon: MonitorPlay, label: "Teleprompter" },
-                            { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
-                          ].map((item) => (
-                            <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
-                              <Link to={item.to}>
-                                <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
-                                <ArrowRight className="w-3 h-3" />
-                              </Link>
-                            </Button>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-
-                  {/* Step 3: Build Funnels */}
+                  {/* Step 2: Funnels & Offers */}
                   {activeTab === "funnels" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 3: Build Funnels & Offers</CardTitle>
-                        <CardDescription>Set up your sales funnels, courses, events, and landing pages</CardDescription>
+                        <CardTitle className="text-base">Funnels & Offers</CardTitle>
+                        <CardDescription>Set up your sales funnels, landing pages, and conversion paths</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                           {[
                             { to: "/admin/funnels", icon: Filter, label: "Funnels" },
                             { to: "/admin/seo-landing-pages", icon: Globe, label: "SEO Pages" },
-                            { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
-                            { to: "/admin/events", icon: Calendar, label: "Events" },
-                            { to: "/admin/proposals", icon: FileText, label: "Proposals" },
-                            { to: "/clients", icon: Users, label: "Clients" },
+                            { to: "/admin/email-templates", icon: Palette, label: "Email Templates" },
                           ].map((item) => (
                             <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
                               <Link to={item.to}>
@@ -308,11 +316,11 @@ const AdminDashboard = () => {
                     </Card>
                   )}
 
-                  {/* Step 4: Launch */}
+                  {/* Step 3: Launch */}
                   {activeTab === "launch" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 4: Launch & Distribute</CardTitle>
+                        <CardTitle className="text-base">Launch & Distribute</CardTitle>
                         <CardDescription>Send broadcasts, activate email sequences, and go live</CardDescription>
                       </CardHeader>
                       <CardContent>
@@ -336,11 +344,11 @@ const AdminDashboard = () => {
                     </Card>
                   )}
 
-                  {/* Step 5: Monitor */}
+                  {/* Step 4: Monitor */}
                   {activeTab === "monitor" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 5: Monitor Performance</CardTitle>
+                        <CardTitle className="text-base">Monitor Performance</CardTitle>
                         <CardDescription>Track conversions, lead flow, and campaign ROI in real time</CardDescription>
                       </CardHeader>
                       <CardContent>
@@ -365,11 +373,11 @@ const AdminDashboard = () => {
                     </Card>
                   )}
 
-                  {/* Step 6: Optimize */}
+                  {/* Step 5: Optimize */}
                   {activeTab === "optimize" && (
                     <Card>
                       <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Step 6: Optimize & Scale</CardTitle>
+                        <CardTitle className="text-base">Optimize & Scale</CardTitle>
                         <CardDescription>A/B test, retarget, and refine based on data</CardDescription>
                       </CardHeader>
                       <CardContent>
@@ -535,22 +543,6 @@ const AdminDashboard = () => {
                 </div>
                 <CardDescription>Send a test welcome email to your own inbox to preview the design.</CardDescription>
               </CardHeader>
-            </Card>
-            <Card className="mb-6 border-accent/30 bg-accent/5">
-              <CardContent className="py-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <MonitorPlay className="w-5 h-5 text-accent" />
-                  <div>
-                    <p className="font-semibold text-sm">Teleprompter</p>
-                    <p className="text-xs text-muted-foreground">Record videos with scrolling scripts & camera overlay</p>
-                  </div>
-                </div>
-                <Link to="/teleprompter">
-                  <Button size="sm" variant="outline" className="border-accent/40 text-accent hover:bg-accent/10">
-                    <MonitorPlay className="w-4 h-4 mr-1" /> Launch
-                  </Button>
-                </Link>
-              </CardContent>
             </Card>
 
             <Tabs defaultValue="content">
