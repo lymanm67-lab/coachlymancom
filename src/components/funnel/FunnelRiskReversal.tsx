@@ -1,31 +1,84 @@
 import { motion } from "framer-motion";
 import { fadeUp } from "@/lib/motion";
-import { Shield, HeartHandshake, BookOpen, Users } from "lucide-react";
+import { Shield, HeartHandshake, BookOpen, Users, Clock, BadgeCheck } from "lucide-react";
 
-const guarantees = [
-  {
-    icon: Shield,
-    title: "Implementation Support",
-    description: "You'll never feel lost. Our team guides you through every step of implementation.",
-  },
-  {
-    icon: HeartHandshake,
-    title: "Extended Coaching Access",
-    description: "If you don't hit your milestones, we'll extend your coaching at no additional cost.",
-  },
-  {
-    icon: BookOpen,
-    title: "Additional Training Resources",
-    description: "Access our full library of frameworks, templates, and guides throughout your journey.",
-  },
-  {
-    icon: Users,
-    title: "Community Support",
-    description: "Join a private community of leaders and agency owners on the same journey.",
-  },
-];
+const PILLAR_GUARANTEES: Record<string, { icon: any; title: string; description: string }[]> = {
+  compliance: [
+    {
+      icon: Shield,
+      title: "Audit-Ready or We'll Fix It Free",
+      description: "If you implement the 5 Systems and still receive citations, we'll review your setup and provide corrective guidance at no cost.",
+    },
+    {
+      icon: Clock,
+      title: "60-Day Implementation Window",
+      description: "You have a full 60 days to work through the material. If it's not right for your agency, reach out for a full refund.",
+    },
+    {
+      icon: BadgeCheck,
+      title: "Compliance Power Day Consultation",
+      description: "Every agency purchase includes a complimentary strategy session to help you map the systems to your specific operations.",
+    },
+    {
+      icon: Users,
+      title: "Ongoing Community Support",
+      description: "Join a private community of DODD agency owners sharing best practices, templates, and real-world audit strategies.",
+    },
+  ],
+  coaching: [
+    {
+      icon: Shield,
+      title: "30-Day Results Guarantee",
+      description: "Use the frameworks for 30 days. If you don't see measurable progress toward your goals, we'll refund your investment — no questions asked.",
+    },
+    {
+      icon: HeartHandshake,
+      title: "Extended Coaching Support",
+      description: "If you hit a wall, we'll extend your coaching access at no additional cost until you break through.",
+    },
+    {
+      icon: BookOpen,
+      title: "Full Resource Library Access",
+      description: "Get lifetime access to frameworks, templates, planners, and guides — everything you need to build and grow.",
+    },
+    {
+      icon: Users,
+      title: "Community of Entrepreneurs",
+      description: "You're not alone. Join a private community of founders, coaches, and business owners on the same growth path.",
+    },
+  ],
+  faith: [
+    {
+      icon: Shield,
+      title: "Scripture-Backed, Research-Verified",
+      description: "Every framework is grounded in biblical scholarship. If you find it misaligned with Scripture, we'll discuss and make it right.",
+    },
+    {
+      icon: HeartHandshake,
+      title: "Ministry Support Included",
+      description: "Need help adapting the material for your congregation or chapter? We'll provide guidance for your specific context.",
+    },
+    {
+      icon: BookOpen,
+      title: "Discussion Guide & Resources",
+      description: "Receive a complete facilitator guide with discussion prompts, Scripture references, and group exercise plans.",
+    },
+    {
+      icon: Users,
+      title: "Sacred Greeks Community",
+      description: "Connect with pastors, youth leaders, and chapter advisors who share your commitment to bridging faith and fraternity.",
+    },
+  ],
+};
 
-const FunnelRiskReversal = () => {
+interface Props {
+  pillar?: string;
+}
+
+const FunnelRiskReversal = ({ pillar = "coaching" }: Props) => {
+  const normalizedPillar = pillar?.toLowerCase() === "sacred greeks" ? "faith" : (pillar?.toLowerCase() ?? "coaching");
+  const guarantees = PILLAR_GUARANTEES[normalizedPillar] || PILLAR_GUARANTEES.coaching;
+
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
@@ -43,7 +96,11 @@ const FunnelRiskReversal = () => {
             We've Removed All The Risk
           </h2>
           <p className="text-muted-foreground font-body">
-            We're so confident in this program that we back it with these commitments.
+            {normalizedPillar === "compliance"
+              ? "We stand behind every framework because we've seen it transform agencies just like yours."
+              : normalizedPillar === "faith"
+              ? "We believe in this work because it's rooted in truth. Your investment is protected."
+              : "We're so confident in these frameworks that we back every purchase with these commitments."}
           </p>
         </motion.div>
 

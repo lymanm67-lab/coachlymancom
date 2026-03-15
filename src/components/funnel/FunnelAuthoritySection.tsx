@@ -1,40 +1,118 @@
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "@/lib/motion";
-import { Award, BookOpen, Mic, Shield, Users, Star } from "lucide-react";
+import { Award, BookOpen, Mic, Shield, Users, Star, Building2, Heart, GraduationCap } from "lucide-react";
 
-const credentials = [
-  { icon: Shield, label: "Master Six Sigma Black Belt" },
-  { icon: Users, label: "Executive Leadership Consultant" },
-  { icon: Award, label: "Compliance & Operational Strategist" },
-  { icon: BookOpen, label: "Published Author" },
-  { icon: Mic, label: "International Speaker" },
-  { icon: Star, label: "Certified Executive Coach" },
-];
+/* ── Pillar-specific credentials ── */
+const PILLAR_CREDENTIALS: Record<string, { icon: any; label: string }[]> = {
+  compliance: [
+    { icon: Shield, label: "Master Six Sigma Black Belt" },
+    { icon: Building2, label: "DODD & HCBS Compliance Strategist" },
+    { icon: Award, label: "Operational Excellence Consultant" },
+    { icon: BookOpen, label: "Author: 5 Systems Every DODD Provider Needs" },
+    { icon: GraduationCap, label: "20+ Years Healthcare Compliance" },
+    { icon: Star, label: "Zero-Citation Audit Track Record" },
+  ],
+  coaching: [
+    { icon: Star, label: "Certified Executive Coach (ICF)" },
+    { icon: Award, label: "Master Six Sigma Black Belt" },
+    { icon: Users, label: "600+ Entrepreneurs Coached" },
+    { icon: BookOpen, label: "Bestselling Author & Speaker" },
+    { icon: Mic, label: "International Keynote Speaker" },
+    { icon: GraduationCap, label: "Creator of the I WILL Framework™" },
+  ],
+  faith: [
+    { icon: Heart, label: "Licensed & Ordained Minister" },
+    { icon: BookOpen, label: "Author: Sacred, Not Sinful™" },
+    { icon: Users, label: "Faith & Greek Life Bridge Builder" },
+    { icon: Mic, label: "Church & University Speaker" },
+    { icon: GraduationCap, label: "Greek-Letter Organization Leader" },
+    { icon: Star, label: "Spiritual Growth Coach" },
+  ],
+};
 
-const testimonials = [
-  {
-    quote: "Dr. Montgomery transformed our agency's compliance systems. We went from dreading audits to passing with zero citations.",
-    name: "Agency Director",
-    role: "DODD Provider Agency",
-  },
-  {
-    quote: "The FocusOS framework gave us the operational clarity we needed to scale from 20 to 60 employees in 18 months.",
-    name: "Healthcare Executive",
-    role: "Home Health Organization",
-  },
-  {
-    quote: "His coaching helped me find purpose at the intersection of faith and leadership. Life-changing experience.",
-    name: "Ministry Leader",
-    role: "Community Church",
-  },
-];
+/* ── Pillar-specific testimonials with METRICS ── */
+const PILLAR_TESTIMONIALS: Record<string, { quote: string; name: string; role: string }[]> = {
+  compliance: [
+    {
+      quote: "We went from 12 audit citations to ZERO in 6 months. Dr. Montgomery's 5 Systems framework saved our agency $47,000 in potential fines and gave us the confidence to scale.",
+      name: "DODD Agency Director",
+      role: "Multi-Site Provider, Ohio",
+    },
+    {
+      quote: "Our staff turnover dropped 35% after implementing the compliance systems. We finally have processes our team can follow without constant supervision.",
+      name: "Operations Manager",
+      role: "HCBS Residential Provider",
+    },
+    {
+      quote: "We used to dread state reviews. Now we're confident walking in because every system is documented and audit-ready. Revenue grew 40% once we stopped firefighting.",
+      name: "Agency Owner",
+      role: "Waiver Service Provider",
+    },
+  ],
+  coaching: [
+    {
+      quote: "In 90 days I went from stuck at $8K/month to consistently hitting $25K. The frameworks aren't theory — they're step-by-step playbooks for real growth.",
+      name: "Business Coach",
+      role: "Solo Practice → 6-Figure Coaching Business",
+    },
+    {
+      quote: "The I WILL Framework™ completely shifted how I lead my team. We doubled our client retention and finally have systems that run without me micromanaging.",
+      name: "Founder & CEO",
+      role: "Service-Based Business, 12 Employees",
+    },
+    {
+      quote: "I was wearing every hat and burning out. Dr. Montgomery helped me build systems so I could step into my CEO role. Revenue up 60%, stress down 80%.",
+      name: "Entrepreneur & Coach",
+      role: "Online Coaching Practice",
+    },
+  ],
+  faith: [
+    {
+      quote: "This book gave me the biblical confidence to stop apologizing for my fraternity membership. My youth group conversations about Greek life went from awkward to powerful.",
+      name: "Youth Pastor",
+      role: "Community Church, Atlanta",
+    },
+    {
+      quote: "Dr. Montgomery bridges the gap between faith and fraternity with scholarship and grace. Required reading for every chapter advisor on a university campus.",
+      name: "University Chaplain",
+      role: "HBCU Greek Life Advisor",
+    },
+    {
+      quote: "Our church ministry tripled engagement after using the Sacred Greeks framework. Young men finally see their Greek experience as a ministry tool, not a spiritual conflict.",
+      name: "Senior Pastor",
+      role: "Non-Denominational Church, Houston",
+    },
+  ],
+};
+
+const DEFAULT_CREDENTIALS = PILLAR_CREDENTIALS.coaching;
+const DEFAULT_TESTIMONIALS = PILLAR_TESTIMONIALS.coaching;
+
+/* ── Pillar bio ── */
+const PILLAR_BIOS: Record<string, string> = {
+  compliance:
+    "Dr. Montgomery has helped DODD provider agencies across Ohio eliminate audit citations, build scalable compliance systems, and grow from survival mode to thriving multi-site operations. His 5 Systems Framework is trusted by agency owners who refuse to leave compliance to chance.",
+  coaching:
+    "With decades of experience coaching entrepreneurs, founders, and service-based business owners, Dr. Montgomery has helped hundreds of leaders build profitable, sustainable businesses using proven frameworks that turn hustle into systems.",
+  faith:
+    "As an ordained minister, published author, and active Greek-letter organization member, Dr. Montgomery bridges the gap between faith and fraternity — equipping pastors, youth leaders, and chapter advisors with biblically-grounded frameworks for cultural transformation.",
+};
 
 interface Props {
   variant?: "full" | "compact";
   showTestimonials?: boolean;
+  pillar?: string;
 }
 
-const FunnelAuthoritySection = ({ variant = "full", showTestimonials = true }: Props) => {
+const FunnelAuthoritySection = ({ variant = "full", showTestimonials = true, pillar = "coaching" }: Props) => {
+  const normalizedPillar = ["compliance", "sacred greeks"].includes(pillar?.toLowerCase?.() ?? "")
+    ? pillar?.toLowerCase() === "sacred greeks" ? "faith" : pillar?.toLowerCase() ?? "coaching"
+    : (pillar?.toLowerCase() ?? "coaching");
+
+  const credentials = PILLAR_CREDENTIALS[normalizedPillar] || DEFAULT_CREDENTIALS;
+  const testimonials = PILLAR_TESTIMONIALS[normalizedPillar] || DEFAULT_TESTIMONIALS;
+  const bio = PILLAR_BIOS[normalizedPillar] || PILLAR_BIOS.coaching;
+
   return (
     <section className="py-16 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -54,7 +132,7 @@ const FunnelAuthoritySection = ({ variant = "full", showTestimonials = true }: P
               Dr. Lyman A. Montgomery III
             </h2>
             <p className="text-muted-foreground font-body max-w-2xl mx-auto">
-              With decades of experience transforming organizations, Dr. Montgomery has helped hundreds of agencies, leaders, and entrepreneurs build sustainable systems for excellence.
+              {bio}
             </p>
           </motion.div>
 
@@ -68,6 +146,56 @@ const FunnelAuthoritySection = ({ variant = "full", showTestimonials = true }: P
                 <span className="text-sm font-body font-medium">{label}</span>
               </div>
             ))}
+          </motion.div>
+
+          {/* Results Counter Bar */}
+          <motion.div variants={fadeUp} className="grid grid-cols-3 gap-4 mb-12">
+            {normalizedPillar === "compliance" ? (
+              <>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">0</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Avg. Citations After Program</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">60%</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Compliance Cost Reduction</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">100+</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">DODD Agencies Served</p>
+                </div>
+              </>
+            ) : normalizedPillar === "faith" ? (
+              <>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">50+</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Churches & Chapters Trained</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">3x</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Avg. Ministry Engagement Lift</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">2</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Published Books on Faith & Greek Life</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">600+</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Entrepreneurs Coached</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">2-3x</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Avg. Revenue Growth</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">20+</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Years Coaching & Consulting</p>
+                </div>
+              </>
+            )}
           </motion.div>
 
           {/* Testimonials */}

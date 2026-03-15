@@ -4,13 +4,34 @@ import { ArrowRight, Calendar, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
+const PILLAR_CTA: Record<string, { headline: string; subtext: string; applyLabel: string }> = {
+  compliance: {
+    headline: "Ready to Make Your Agency Audit-Proof?",
+    subtext: "Schedule a free Compliance Power Day consultation with Dr. Montgomery. We'll audit your current systems, identify gaps, and build a custom compliance roadmap — in one session.",
+    applyLabel: "Apply for Agency Consulting",
+  },
+  coaching: {
+    headline: "Ready to Build a Business That Runs Without You?",
+    subtext: "Book a free clarity call with Dr. Montgomery to identify your biggest growth opportunity and build a custom action plan for your next 90 days.",
+    applyLabel: "Apply for Executive Coaching",
+  },
+  faith: {
+    headline: "Ready to Lead the Faith & Fraternity Conversation?",
+    subtext: "Schedule a free strategy session to explore how Dr. Montgomery can support your ministry, chapter, or university program with a customized engagement plan.",
+    applyLabel: "Apply for Ministry Consulting",
+  },
+};
+
 interface Props {
   calendlyUrl?: string;
   ctaText?: string;
+  pillar?: string;
 }
 
-const FunnelStrategyCallCTA = ({ calendlyUrl, ctaText = "Book Your Strategy Call" }: Props) => {
+const FunnelStrategyCallCTA = ({ calendlyUrl, ctaText = "Book Your Strategy Call", pillar = "coaching" }: Props) => {
   const navigate = useNavigate();
+  const normalizedPillar = pillar?.toLowerCase() === "sacred greeks" ? "faith" : (pillar?.toLowerCase() ?? "coaching");
+  const ctaCopy = PILLAR_CTA[normalizedPillar] || PILLAR_CTA.coaching;
 
   return (
     <section className="py-16" style={{ background: "var(--gradient-dark)" }}>
@@ -27,10 +48,10 @@ const FunnelStrategyCallCTA = ({ calendlyUrl, ctaText = "Book Your Strategy Call
             Limited Spots Available
           </div>
           <h2 className="font-heading text-3xl font-bold text-white mb-4">
-            Ready to Transform Your Organization?
+            {ctaCopy.headline}
           </h2>
           <p className="text-white/70 font-body mb-8 max-w-lg mx-auto">
-            Schedule a complimentary strategy session with Dr. Montgomery to assess your challenges and create a customized action plan.
+            {ctaCopy.subtext}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button
@@ -54,7 +75,7 @@ const FunnelStrategyCallCTA = ({ calendlyUrl, ctaText = "Book Your Strategy Call
               className="border-white/20 text-white hover:bg-white/10 h-14 px-8"
               onClick={() => navigate("/apply")}
             >
-              Apply for Consulting
+              {ctaCopy.applyLabel}
             </Button>
           </div>
         </motion.div>
