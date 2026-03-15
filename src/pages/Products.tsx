@@ -257,7 +257,14 @@ function ProductCard({ product }: { product: Product }) {
               </a>
             ) : (
               <Link to={product.link}>
-                <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-1.5" size="lg">
+                <Button
+                  variant={product.free ? "outline" : "default"}
+                  className={product.free
+                    ? "w-full font-semibold gap-1.5 border-accent text-accent hover:bg-accent hover:text-accent-foreground"
+                    : "w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-1.5"}
+                  size="lg"
+                >
+                  {product.free && <Gift className="w-4 h-4" />}
                   {product.cta}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
