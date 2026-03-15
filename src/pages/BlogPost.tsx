@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const BlogTableOfContents = lazy(() => import("@/components/BlogTableOfContents"));
+import { BlogProductCTA } from "@/components/BlogProductCTA";
 
 const BlogPost = () => {
   const [copied, setCopied] = useState(false);
@@ -421,6 +422,10 @@ const BlogPost = () => {
             </Suspense>
           </aside>
           </div>
+        </div>
+        {/* Product recommendations based on post category */}
+        <div className="max-w-4xl mx-auto px-4">
+          <BlogProductCTA category={post.category} />
         </div>
       </article>
 

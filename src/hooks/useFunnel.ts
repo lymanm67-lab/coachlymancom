@@ -46,6 +46,9 @@ export interface Funnel {
   exit_intent_headline: string | null;
   exit_intent_offer: string | null;
   pillar: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  target_keyword: string | null;
 }
 
 export const useFunnel = (slug: string | undefined) => {
