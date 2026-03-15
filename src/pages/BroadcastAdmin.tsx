@@ -528,6 +528,26 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             </Card>
           </TabsContent>
 
+          {/* ANALYTICS TAB */}
+          <TabsContent value="analytics">
+            <EmailAnalyticsDashboard />
+          </TabsContent>
+
+          {/* A/B TESTS TAB */}
+          <TabsContent value="ab-tests">
+            <ABTestManager />
+          </TabsContent>
+
+          {/* FORMS TAB */}
+          <TabsContent value="forms">
+            <SignupFormBuilder />
+          </TabsContent>
+
+          {/* SEGMENTS TAB */}
+          <TabsContent value="segments">
+            <AdvancedSegmentation />
+          </TabsContent>
+
         </Tabs>
       </div>
     </>
