@@ -24,7 +24,7 @@ export interface TrackContentParams {
 
 export async function trackContent(params: TrackContentParams) {
   try {
-    await supabase.from("content_engagements" as any).insert({
+    await supabase.from("content_engagements").insert({
       visitor_id: getVisitorId(),
       email: params.email || null,
       content_type: params.contentType,
