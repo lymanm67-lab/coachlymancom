@@ -1,0 +1,248 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+
+/**
+ * Email engagement tracking edge function.
+ * Handles:
+ *   GET /email-track?t={tracking_id}&type=open  → 1x1 transparent pixel
+ *   GET /email-track?t={tracking_id}&type=click&url={encoded_url} → redirect + log
+ *   POST /email-track  → batch tracking events
+ */
+
+const TRANSPARENT_PIXEL = Uint8Array.from(atob(
+  "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+), c => c.charCodeAt(0));
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+function getServiceClient() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } }
+  );
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  const url = new URL(req.url);
+  const trackingId = url.searchParams.get("t");
+  const type = url.searchParams.get("type") || "open";
+  const redirectUrl = url.searchParams.get("url");
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const userAgent = req.headers.get("user-agent") || "";
+
+  const sb = getServiceClient();
+
+  try {
+    if (req.method === "GET" && trackingId) {
+      // Look up the send record
+      const { data: send } = await sb
+        .from("broadcast_sends")
+        .select("id, campaign_id, contact_id, email")
+        .eq("tracking_id", trackingId)
+        .single();
+
+      if (send) {
+        if (type === "open") {
+          // Record open
+          await sb.from("email_opens").insert({
+            send_id: send.id,
+            campaign_id: send.campaign_id,
+            contact_id: send.contact_id,
+            email: send.email,
+            ip_address: ip,
+            user_agent: userAgent,
+          });
+
+          // Increment counters
+          await sb.rpc("increment_open_counters" as any, {
+            p_send_id: send.id,
+            p_campaign_id: send.campaign_id,
+            p_contact_id: send.contact_id,
+          }).catch(() => {
+            // Fallback: direct updates if RPC doesn't exist
+            sb.from("broadcast_sends").update({ opens_count: (send as any).opens_count + 1 }).eq("id", send.id);
+          });
+
+          return new Response(TRANSPARENT_PIXEL, {
+            headers: {
+              "Content-Type": "image/gif",
+              "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+              "Pragma": "no-cache",
+              "Expires": "0",
+            },
+          });
+        }
+
+        if (type === "click" && redirectUrl) {
+          const decodedUrl = decodeURIComponent(redirectUrl);
+
+          // Record click
+          await sb.from("email_clicks").insert({
+            send_id: send.id,
+            campaign_id: send.campaign_id,
+            contact_id: send.contact_id,
+            email: send.email,
+            url: decodedUrl,
+            ip_address: ip,
+            user_agent: userAgent,
+          });
+
+          // Increment counters
+          await sb.from("broadcast_sends")
+            .update({ clicks_count: ((send as any).clicks_count || 0) + 1 })
+            .eq("id", send.id);
+
+          // Update contact engagement
+          await sb.from("broadcast_contacts")
+            .update({
+              total_clicks: ((send as any).total_clicks || 0) + 1,
+              last_clicked_at: new Date().toISOString(),
+            })
+            .eq("id", send.contact_id);
+
+          return new Response(null, {
+            status: 302,
+            headers: { Location: decodedUrl },
+          });
+        }
+      }
+
+      // Fallback: return pixel for open, redirect for click
+      if (type === "click" && redirectUrl) {
+        return new Response(null, { status: 302, headers: { Location: decodeURIComponent(redirectUrl) } });
+      }
+      return new Response(TRANSPARENT_PIXEL, { headers: { "Content-Type": "image/gif" } });
+    }
+
+    // POST: batch unsubscribe
+    if (req.method === "POST") {
+      const body = await req.json();
+      
+      if (body.action === "unsubscribe") {
+        await sb.from("email_unsubscribes").upsert(
+          { email: body.email, reason: body.reason || "user_request", source: body.source || "preference_center" },
+          { onConflict: "email" }
+        );
+        await sb.from("broadcast_contacts")
+          .update({ is_unsubscribed: true, status: "unsubscribed" })
+          .eq("email", body.email);
+
+        return new Response(JSON.stringify({ success: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (body.action === "update_preferences") {
+        for (const pref of body.preferences || []) {
+          await sb.from("email_preferences").upsert(
+            { email: body.email, category: pref.category, opted_in: pref.opted_in, updated_at: new Date().toISOString() },
+            { onConflict: "email,category" }
+          );
+        }
+        return new Response(JSON.stringify({ success: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (body.action === "resubscribe") {
+        await sb.from("email_unsubscribes")
+          .update({ resubscribed_at: new Date().toISOString() })
+          .eq("email", body.email);
+        await sb.from("broadcast_contacts")
+          .update({ is_unsubscribed: false, status: "active" })
+          .eq("email", body.email);
+
+        return new Response(JSON.stringify({ success: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Signup form submission
+      if (body.action === "form_submit") {
+        const { form_id, fields } = body;
+        const { data: form } = await sb.from("email_signup_forms")
+          .select("*")
+          .eq("id", form_id)
+          .eq("is_active", true)
+          .single();
+
+        if (!form) throw new Error("Form not found or inactive");
+
+        // Add contact
+        await sb.from("broadcast_contacts").upsert(
+          {
+            email: fields.email,
+            name: fields.name || null,
+            agency_name: fields.agency_name || null,
+            source: `form_${form.name}`,
+            tags: form.tags || [],
+          },
+          { onConflict: "email" }
+        );
+
+        // Increment submissions
+        await sb.from("email_signup_forms")
+          .update({ submissions_count: (form.submissions_count || 0) + 1 })
+          .eq("id", form_id);
+
+        // Auto-enroll in sequence if configured
+        if (form.sequence_id) {
+          const { data: contact } = await sb.from("broadcast_contacts")
+            .select("id")
+            .eq("email", fields.email)
+            .single();
+
+          if (contact) {
+            const { data: steps } = await sb.from("broadcast_sequence_steps")
+              .select("delay_hours")
+              .eq("sequence_id", form.sequence_id)
+              .order("step_order", { ascending: true })
+              .limit(1);
+
+            const delayHours = steps?.[0]?.delay_hours || 0;
+            await sb.from("broadcast_enrollments").upsert(
+              {
+                contact_id: contact.id,
+                sequence_id: form.sequence_id,
+                current_step: 0,
+                status: "active",
+                next_send_at: new Date(Date.now() + delayHours * 3600000).toISOString(),
+              },
+              { onConflict: "contact_id,sequence_id" as any }
+            );
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true, message: form.success_message }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    return new Response(JSON.stringify({ error: "Invalid request" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    console.error("[EMAIL-TRACK]", error);
+    // For tracking, always return gracefully
+    if (type === "open") {
+      return new Response(TRANSPARENT_PIXEL, { headers: { "Content-Type": "image/gif" } });
+    }
+    if (type === "click" && redirectUrl) {
+      return new Response(null, { status: 302, headers: { Location: decodeURIComponent(redirectUrl) } });
+    }
+    return new Response(JSON.stringify({ error: String(error) }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
