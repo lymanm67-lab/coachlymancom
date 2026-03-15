@@ -567,6 +567,11 @@ const SocialProofWidgets = () => {
               </Card>
             </div>
           </TabsContent>
+
+          {/* ── Embed Widget Code Generator ── */}
+          <TabsContent value="embed">
+            <EmbedWidgetGenerator testimonials={testimonials} selectedBadges={selectedBadges} />
+          </TabsContent>
         </Tabs>
       </div>
     </div>
