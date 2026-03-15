@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Clapperboard, FileText, Loader2, Video, Copy } from "lucide-react";
+import { Clapperboard, FileText, Loader2, Video, Copy, MonitorPlay } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export function VideoScriptsTab({ published }: { published: any[] }) {
+  const navigate = useNavigate();
   const [scriptTopic, setScriptTopic] = useState("");
   const [scriptNiche, setScriptNiche] = useState("Focused Driven Lifestyle Coaching");
   const [scriptResult, setScriptResult] = useState<any>(null);
@@ -38,6 +39,16 @@ export function VideoScriptsTab({ published }: { published: any[] }) {
       setScriptLoading(false);
       setScriptFromPostId(null);
     }
+  };
+
+  const handleLaunchInTeleprompter = () => {
+    if (!scriptResult) return;
+    const fullScript = scriptResult.sections?.map((s: any) => `[${s.timestamp}] ${s.title}\n\n${s.script}`).join("\n\n---\n\n") || "";
+    // Store script in sessionStorage for teleprompter to pick up
+    sessionStorage.setItem("teleprompter-script", fullScript);
+    sessionStorage.setItem("teleprompter-title", scriptResult.youtube_title || "Generated Script");
+    navigate("/teleprompter");
+    toast.success("Script loaded into Teleprompter!");
   };
 
   return (
@@ -132,9 +143,9 @@ export function VideoScriptsTab({ published }: { published: any[] }) {
               }}>
                 <Copy className="w-4 h-4 mr-1" /> Copy Script
               </Button>
-              <Link to="/teleprompter">
-                <Button size="sm" className="bg-accent hover:bg-accent/90">Open Teleprompter</Button>
-              </Link>
+              <Button size="sm" className="bg-accent hover:bg-accent/90 gap-1" onClick={handleLaunchInTeleprompter}>
+                <MonitorPlay className="w-4 h-4" /> Launch in Teleprompter
+              </Button>
             </div>
           </CardContent>
         </Card>

@@ -1,8 +1,9 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Mail, FolderOpen, Video, Globe, Loader2, Linkedin, BookOpen, PenTool, Twitter, Share2, Copy, ExternalLink } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Mail, FolderOpen, Video, Globe, Loader2, Linkedin, BookOpen, PenTool, Twitter, Share2, Copy, ExternalLink, Rss, Clock, Check, Send, Calendar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -23,11 +24,32 @@ function PlatformCard({ icon: Icon, label, description, href, badge }: { icon: a
   );
 }
 
+function copyForPlatform(post: any, platform: string) {
+  const canonical = `https://www.coachlyman.com/blog/${post.slug}`;
+  let text = "";
+  if (platform === "linkedin") {
+    text = `${post.title}\n\n${post.excerpt || post.seo_description || ""}\n\n🔗 Read more: ${canonical}\n\n#Leadership #Coaching #FocusDriven`;
+  } else if (platform === "medium") {
+    text = `# ${post.title}\n\n${post.content?.substring(0, 2000) || ""}\n\n---\n*Originally published at [coachlyman.com](${canonical})*`;
+  } else if (platform === "substack") {
+    text = `${post.title}\n\n${post.content?.substring(0, 2000) || ""}\n\nOriginally published at ${canonical}`;
+  } else if (platform === "devto") {
+    text = `---\ntitle: ${post.title}\npublished: true\ntags: ${post.category}\ncanonical_url: ${canonical}\n---\n\n${post.content?.substring(0, 3000) || ""}`;
+  }
+  navigator.clipboard.writeText(text);
+  toast.success(`${platform} content copied with canonical link!`);
+}
+
 export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
   const queryClient = useQueryClient();
   const bulkSyncAbortRef = useRef(false);
   const [bulkSyndicating, setBulkSyndicating] = useState(false);
   const [bulkSyncProgress, setBulkSyncProgress] = useState({ completed: 0, failed: 0, total: 0 });
+  const [selectedPostId, setSelectedPostId] = useState<string>("");
+  const [copiedPlatform, setCopiedPlatform] = useState<string | null>(null);
+
+  const published = useMemo(() => posts.filter(p => p.status === "published"), [posts]);
+  const selectedPost = published.find(p => p.id === selectedPostId);
 
   const handleBulkSyndicateToMastodon = useCallback(async () => {
     const unsyndicated = posts.filter(
@@ -53,8 +75,25 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
     toast.success(`Bulk syndication complete: ${completed} posted, ${failed} failed`);
   }, [posts, queryClient]);
 
-  const publishedCount = posts.filter(p => p.status === "published").length;
+  const handleCopyForPlatform = (platform: string) => {
+    if (!selectedPost) { toast.error("Select a post first"); return; }
+    copyForPlatform(selectedPost, platform);
+    setCopiedPlatform(platform);
+    // Mark as syndicated in DB
+    const current = (selectedPost.syndicated_to as string[]) || [];
+    if (!current.includes(platform)) {
+      supabase.from("blog_posts").update({ syndicated_to: [...current, platform] }).eq("id", selectedPost.id).then(() => {
+        queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      });
+    }
+    setTimeout(() => setCopiedPlatform(null), 2000);
+  };
+
+  const publishedCount = published.length;
   const syndicatedCount = posts.filter(p => ((p.syndicated_to as string[]) || []).length > 0).length;
+
+  // RSS feed URL
+  const rssFeedUrl = `${window.location.origin}/rss.xml`;
 
   return (
     <section className="py-6 border-b border-dark-section-foreground/10 bg-dark-section text-dark-section-foreground">
@@ -83,10 +122,46 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
             </div>
           </div>
 
-          {/* External platforms */}
+          {/* RSS Feed */}
+          <Card className="border-accent/20">
+            <CardContent className="pt-4 pb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Rss className="w-4 h-4 text-accent" />
+                  <div>
+                    <p className="text-xs font-medium">RSS Feed Auto-Distribution</p>
+                    <p className="text-[10px] text-muted-foreground">Subscribers & aggregators get new posts automatically</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Input value={rssFeedUrl} readOnly className="text-[10px] h-7 w-48 bg-muted/30" />
+                  <Button size="sm" variant="outline" className="h-7 text-[10px]" onClick={() => { navigator.clipboard.writeText(rssFeedUrl); toast.success("RSS URL copied!"); }}>
+                    <Copy className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Cross-posting with content formatter */}
           <div>
             <p className="text-[11px] text-muted-foreground font-medium mb-2 uppercase tracking-wider">Cross-Post to Platforms</p>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            
+            {/* Post selector */}
+            <div className="mb-3">
+              <select
+                value={selectedPostId}
+                onChange={(e) => setSelectedPostId(e.target.value)}
+                className="w-full h-9 px-3 text-xs rounded-md border bg-background"
+              >
+                <option value="">Select a post to cross-post...</option>
+                {published.slice(0, 30).map(p => (
+                  <option key={p.id} value={p.id}>{p.title}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
               {/* Mastodon - API automated */}
               <Button
                 onClick={() => bulkSyndicating ? (bulkSyncAbortRef.current = true) : handleBulkSyndicateToMastodon()}
@@ -98,25 +173,36 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
                 <Badge variant="outline" className="text-[8px] px-1 border-green-500/40 text-green-600">API</Badge>
               </Button>
 
-              {/* Manual platforms with copy */}
+              {/* Formatted copy platforms */}
               {[
-                { icon: Linkedin, label: "LinkedIn", url: "https://www.linkedin.com/feed/" },
-                { icon: BookOpen, label: "Medium", url: "https://medium.com/new-story" },
-                { icon: PenTool, label: "Substack", url: "https://substack.com" },
-                { icon: Twitter, label: "X / Twitter", url: "https://twitter.com/compose/tweet" },
+                { key: "linkedin", icon: Linkedin, label: "LinkedIn", url: "https://www.linkedin.com/feed/" },
+                { key: "medium", icon: BookOpen, label: "Medium", url: "https://medium.com/new-story" },
+                { key: "substack", icon: PenTool, label: "Substack", url: "https://substack.com" },
+                { key: "devto", icon: ExternalLink, label: "Dev.to", url: "https://dev.to/new" },
+                { key: "twitter", icon: Twitter, label: "X / Twitter", url: "https://twitter.com/compose/tweet" },
               ].map((platform) => (
-                <Button
-                  key={platform.label}
-                  variant="outline"
-                  className="h-auto py-3 flex-col gap-1 hover:border-accent/50"
-                  onClick={() => window.open(platform.url, "_blank")}
-                >
-                  <platform.icon className="w-5 h-5" />
-                  <span className="text-[10px] font-medium">{platform.label}</span>
-                  <Badge variant="outline" className="text-[8px] px-1 border-muted-foreground/30 text-muted-foreground">Manual</Badge>
-                </Button>
+                <div key={platform.key} className="flex flex-col gap-1">
+                  <Button
+                    variant="outline"
+                    className="h-auto py-3 flex-col gap-1 hover:border-accent/50"
+                    onClick={() => {
+                      handleCopyForPlatform(platform.key);
+                      window.open(platform.url, "_blank");
+                    }}
+                    disabled={!selectedPost}
+                  >
+                    <platform.icon className="w-5 h-5" />
+                    <span className="text-[10px] font-medium">{platform.label}</span>
+                    <Badge variant="outline" className="text-[8px] px-1 border-blue-500/30 text-blue-500">
+                      {copiedPlatform === platform.key ? <Check className="w-2.5 h-2.5" /> : "Copy+Open"}
+                    </Badge>
+                  </Button>
+                </div>
               ))}
             </div>
+            {!selectedPost && (
+              <p className="text-[10px] text-muted-foreground mt-2">☝️ Select a post above to format & copy content for each platform with canonical links</p>
+            )}
           </div>
 
           {/* Progress bar */}
@@ -132,6 +218,26 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
               <p className="text-xs text-muted-foreground">✅ {bulkSyncProgress.completed} · ❌ {bulkSyncProgress.failed} · 5s delay</p>
             </div>
           )}
+
+          {/* Social Scheduler link */}
+          <Card className="border-dashed border-accent/30">
+            <CardContent className="pt-4 pb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-accent" />
+                  <p className="text-xs text-muted-foreground">
+                    <span className="font-semibold text-foreground">Schedule posts</span> with optimal timing in{" "}
+                    <span className="text-accent font-medium">Create → Social Scheduler</span>
+                  </p>
+                </div>
+                <Link to="/content-admin?mode=create&tab=social">
+                  <Button size="sm" variant="outline" className="text-xs gap-1">
+                    <Clock className="w-3 h-3" /> Open Scheduler
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </section>

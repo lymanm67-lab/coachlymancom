@@ -1,19 +1,27 @@
 import { useState, useRef, useCallback } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MonitorPlay, Video, Mic, Monitor, StopCircle, Play, Download, Trash2, Clock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Input } from "@/components/ui/input";
+import { MonitorPlay, Video, Mic, Monitor, StopCircle, Play, Download, Trash2, Clock, Image, Sparkles, Loader2, ArrowRight, Upload } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 type RecordingType = "audio" | "screen" | null;
 
 export function RecordSection() {
+  const navigate = useNavigate();
   const [recording, setRecording] = useState<RecordingType>(null);
   const [recordedBlobs, setRecordedBlobs] = useState<{ type: RecordingType; url: string; blob: Blob; duration: number }[]>([]);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startTimeRef = useRef<number>(0);
+
+  // Thumbnail generator state
+  const [thumbPrompt, setThumbPrompt] = useState("");
+  const [thumbLoading, setThumbLoading] = useState(false);
+  const [thumbUrl, setThumbUrl] = useState<string | null>(null);
 
   const startRecording = useCallback(async (type: RecordingType) => {
     try {
@@ -43,11 +51,24 @@ export function RecordSection() {
         toast.success(`${type === "audio" ? "Audio" : "Screen"} recording saved!`);
       };
 
+      // Handle user stopping screen share via browser UI
+      if (type === "screen") {
+        stream.getVideoTracks()[0].onended = () => {
+          if (mediaRecorderRef.current?.state === "recording") {
+            mediaRecorderRef.current.stop();
+          }
+        };
+      }
+
       recorder.start(1000);
       mediaRecorderRef.current = recorder;
       setRecording(type);
     } catch (err: any) {
-      toast.error(err.message || "Could not start recording");
+      if (err.name === "NotAllowedError") {
+        toast.error("Permission denied. Please allow access to your microphone/screen.");
+      } else {
+        toast.error(err.message || "Could not start recording");
+      }
       setRecording(null);
     }
   }, []);
@@ -70,6 +91,43 @@ export function RecordSection() {
     a.download = `${rec.type}-recording-${Date.now()}.${ext}`;
     a.click();
   }, []);
+
+  const uploadToCloud = useCallback(async (rec: { blob: Blob; type: RecordingType }) => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { toast.error("Sign in to upload recordings"); return; }
+      const filename = `${rec.type}-${Date.now()}.webm`;
+      const { error } = await supabase.storage.from("teleprompter-recordings").upload(`${user.id}/${filename}`, rec.blob);
+      if (error) throw error;
+      toast.success("Uploaded to cloud!");
+    } catch (err: any) {
+      toast.error("Upload failed: " + err.message);
+    }
+  }, []);
+
+  // AI Thumbnail Generator
+  const handleGenerateThumbnail = async () => {
+    if (!thumbPrompt.trim()) { toast.error("Enter a thumbnail description"); return; }
+    setThumbLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("lovable-ai", {
+        body: {
+          prompt: `Generate a YouTube video thumbnail concept. The thumbnail should be eye-catching, high contrast, with bold text overlay potential. Theme: ${thumbPrompt}. Return a detailed visual description that could be used as an image generation prompt.`,
+          model: "google/gemini-2.5-flash",
+        },
+      });
+      if (error) throw error;
+      // For now, provide the AI description - actual image generation would need an image model
+      setThumbUrl(null);
+      toast.success("Thumbnail concept generated! Use this description in an image generator.");
+      // Show the concept
+      toast(data?.text?.substring(0, 200) || "Concept ready", { duration: 10000 });
+    } catch (err: any) {
+      toast.error("Generation failed: " + err.message);
+    } finally {
+      setThumbLoading(false);
+    }
+  };
 
   const formatDuration = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
@@ -143,6 +201,31 @@ export function RecordSection() {
             </Card>
           </div>
 
+          {/* AI Thumbnail Creator */}
+          <Card className="border-accent/30">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <Image className="w-4 h-4 text-accent" /> AI Thumbnail Creator
+              </CardTitle>
+              <CardDescription className="text-xs">Generate eye-catching video thumbnails with AI</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-2">
+                <Input
+                  value={thumbPrompt}
+                  onChange={(e) => setThumbPrompt(e.target.value)}
+                  placeholder="e.g., DODD compliance guide, bold red text, professional speaker"
+                  className="text-xs h-9"
+                />
+                <Button size="sm" onClick={handleGenerateThumbnail} disabled={thumbLoading || !thumbPrompt.trim()} className="shrink-0">
+                  {thumbLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 mr-1" />}
+                  Generate
+                </Button>
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-2">💡 Tip: Use with the <Link to="/image-generator" className="text-accent underline">Image Generator</Link> for full visual creation</p>
+            </CardContent>
+          </Card>
+
           {/* Recordings list */}
           {recordedBlobs.length > 0 && (
             <Card>
@@ -163,6 +246,9 @@ export function RecordSection() {
                       <video controls src={rec.url} className="h-16 max-w-[120px] rounded" />
                     )}
                     <div className="flex gap-1 shrink-0">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" title="Upload to cloud" onClick={() => uploadToCloud(rec)}>
+                        <Upload className="w-3.5 h-3.5" />
+                      </Button>
                       <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => downloadRecording(rec)}>
                         <Download className="w-3.5 h-3.5" />
                       </Button>
@@ -176,14 +262,18 @@ export function RecordSection() {
             </Card>
           )}
 
-          {/* Workflow tip */}
+          {/* Script-to-Teleprompter workflow */}
           <Card className="border-dashed border-secondary/30">
             <CardContent className="pt-4 pb-3">
-              <p className="text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">💡 Pro Tip:</span> Generate a video script in{" "}
-                <button onClick={() => {}} className="text-secondary underline">Create → Scripts</button>, then open the{" "}
-                <Link to="/teleprompter" className="text-secondary underline">Teleprompter</Link> to record with your webcam while reading.
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">🎯 Workflow:</span> Generate a script in{" "}
+                  <span className="text-secondary font-medium">Create → Scripts</span>, then launch it directly in the Teleprompter to record.
+                </p>
+                <Button size="sm" variant="outline" className="text-xs gap-1 shrink-0" onClick={() => navigate("/teleprompter")}>
+                  <ArrowRight className="w-3 h-3" /> Open Teleprompter
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>

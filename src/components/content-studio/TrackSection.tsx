@@ -1,25 +1,38 @@
 import { useMemo, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, CalendarDays, Link2, BarChart3, Target, Users, Eye, ShoppingCart } from "lucide-react";
 import { PerformanceDashboard } from "./PerformanceDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+type TimePeriod = "7d" | "30d" | "90d" | "all";
+
+function getDateCutoff(period: TimePeriod): string | null {
+  if (period === "all") return null;
+  const d = new Date();
+  d.setDate(d.getDate() - (period === "7d" ? 7 : period === "30d" ? 30 : 90));
+  return d.toISOString();
+}
+
 export function TrackSection({ posts }: { posts: any[] }) {
   const [exporting, setExporting] = useState(false);
+  const [period, setPeriod] = useState<TimePeriod>("30d");
+  const [comparePeriod, setComparePeriod] = useState(false);
+
+  const cutoff = getDateCutoff(period);
 
   // Fetch engagements for attribution
   const { data: engagements = [] } = useQuery({
-    queryKey: ["content-engagements-track"],
+    queryKey: ["content-engagements-track", period],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("content_engagements")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(1000);
+      let q = supabase.from("content_engagements").select("*").order("created_at", { ascending: false }).limit(1000);
+      if (cutoff) q = q.gte("created_at", cutoff);
+      const { data, error } = await q;
       if (error) throw error;
       return data;
     },
@@ -29,11 +42,7 @@ export function TrackSection({ posts }: { posts: any[] }) {
   const { data: leads = [] } = useQuery({
     queryKey: ["lead-scores-track"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lead_scores")
-        .select("*")
-        .order("updated_at", { ascending: false })
-        .limit(500);
+      const { data, error } = await supabase.from("lead_scores").select("*").order("updated_at", { ascending: false }).limit(500);
       if (error) throw error;
       return data || [];
     },
@@ -43,25 +52,33 @@ export function TrackSection({ posts }: { posts: any[] }) {
   const { data: subscribers = [] } = useQuery({
     queryKey: ["subscribers-track"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("email_subscribers")
-        .select("email, created_at, source")
-        .order("created_at", { ascending: false })
-        .limit(500);
+      const { data, error } = await supabase.from("email_subscribers").select("email, created_at, source").order("created_at", { ascending: false }).limit(500);
       if (error) throw error;
       return data || [];
     },
   });
 
-  // Attribution: match content viewers with subscribers/leads
+  // Fetch funnel leads for full attribution
+  const { data: funnelLeads = [] } = useQuery({
+    queryKey: ["funnel-leads-track"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("funnel_leads" as any).select("email, converted, created_at, utm_source, utm_medium, utm_campaign").order("created_at", { ascending: false }).limit(500);
+      if (error) return [];
+      return data || [];
+    },
+  });
+
+  // Attribution: content → lead → sale
   const attribution = useMemo(() => {
     const subscriberEmails = new Set(subscribers.map(s => s.email));
     const engagedEmails = new Set(engagements.filter(e => e.email).map(e => e.email!));
     const overlap = [...engagedEmails].filter(e => subscriberEmails.has(e));
-
-    // Content → Lead funnel
     const contentToLead = overlap.length;
     const conversionRate = engagedEmails.size > 0 ? ((contentToLead / engagedEmails.size) * 100).toFixed(1) : "0";
+
+    // Content → Sale (via funnel leads)
+    const convertedEmails = new Set((funnelLeads as any[]).filter((l: any) => l.converted).map((l: any) => l.email));
+    const contentToSale = [...engagedEmails].filter(e => convertedEmails.has(e)).length;
 
     // Top converting content
     const contentConversions: Record<string, { title: string; conversions: number }> = {};
@@ -74,8 +91,44 @@ export function TrackSection({ posts }: { posts: any[] }) {
     });
     const topConverting = Object.values(contentConversions).sort((a, b) => b.conversions - a.conversions).slice(0, 5);
 
-    return { contentToLead, conversionRate, topConverting, totalEngaged: engagedEmails.size };
-  }, [engagements, subscribers]);
+    // UTM source breakdown
+    const utmBreakdown: Record<string, { views: number; leads: number; conversions: number }> = {};
+    (funnelLeads as any[]).forEach((l: any) => {
+      const src = l.utm_source || "direct";
+      if (!utmBreakdown[src]) utmBreakdown[src] = { views: 0, leads: 1, conversions: l.converted ? 1 : 0 };
+      else { utmBreakdown[src].leads++; if (l.converted) utmBreakdown[src].conversions++; }
+    });
+    engagements.forEach(e => {
+      const meta = e.metadata_json as any;
+      const src = meta?.utm_source || "organic";
+      if (!utmBreakdown[src]) utmBreakdown[src] = { views: 1, leads: 0, conversions: 0 };
+      else utmBreakdown[src].views++;
+    });
+
+    return { contentToLead, contentToSale, conversionRate, topConverting, totalEngaged: engagedEmails.size, utmBreakdown };
+  }, [engagements, subscribers, funnelLeads]);
+
+  // Period comparison
+  const previousPeriodStats = useMemo(() => {
+    if (!comparePeriod) return null;
+    const days = period === "7d" ? 7 : period === "30d" ? 30 : period === "90d" ? 90 : 365;
+    const prevEnd = new Date();
+    prevEnd.setDate(prevEnd.getDate() - days);
+    const prevStart = new Date(prevEnd);
+    prevStart.setDate(prevStart.getDate() - days);
+    
+    const prevEngagements = engagements.filter(e => {
+      const d = new Date(e.created_at);
+      return d >= prevStart && d <= prevEnd;
+    });
+    return {
+      views: prevEngagements.length,
+      current: engagements.length,
+      change: engagements.length > 0 && prevEngagements.length > 0
+        ? (((engagements.length - prevEngagements.length) / prevEngagements.length) * 100).toFixed(1)
+        : null,
+    };
+  }, [comparePeriod, period, engagements]);
 
   // Post performance summary
   const postMetrics = useMemo(() => {
@@ -102,77 +155,157 @@ export function TrackSection({ posts }: { posts: any[] }) {
       const headers = ["Title", "Category", "SEO Score", "Engagement", "Virality", "Words", "Published", "Syndicated To"];
       const rows = postMetrics.map(p => [
         `"${p.title.replace(/"/g, '""')}"`,
-        p.category,
-        p.seo_score,
-        p.engagement_score,
-        p.virality_score,
-        p.word_count,
-        p.published_at || "",
-        `"${p.syndicated_to.join(", ")}"`,
+        p.category, p.seo_score, p.engagement_score, p.virality_score, p.word_count,
+        p.published_at || "", `"${p.syndicated_to.join(", ")}"`,
       ]);
       const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
       const blob = new Blob([csv], { type: "text/csv" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `content-performance-${new Date().toISOString().split("T")[0]}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url;
+      a.download = `content-performance-${period}-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click(); URL.revokeObjectURL(url);
       toast.success("CSV exported!");
-    } catch {
-      toast.error("Export failed");
-    } finally {
-      setExporting(false);
-    }
+    } catch { toast.error("Export failed"); } finally { setExporting(false); }
+  };
+
+  // PDF-style report export (rich CSV with attribution)
+  const handleExportFullReport = () => {
+    try {
+      const lines = [
+        `Content Performance Report - ${new Date().toLocaleDateString()}`,
+        `Period: ${period === "all" ? "All Time" : `Last ${period.replace("d", " days")}`}`,
+        "",
+        "ATTRIBUTION FUNNEL",
+        `Identified Visitors,${attribution.totalEngaged}`,
+        `Content → Lead,${attribution.contentToLead}`,
+        `Content → Sale,${attribution.contentToSale}`,
+        `Conversion Rate,${attribution.conversionRate}%`,
+        "",
+        "UTM SOURCE BREAKDOWN",
+        "Source,Views,Leads,Conversions",
+        ...Object.entries(attribution.utmBreakdown).map(([src, v]) => `${src},${v.views},${v.leads},${v.conversions}`),
+        "",
+        "TOP CONVERTING CONTENT",
+        "Title,Conversions",
+        ...attribution.topConverting.map(c => `"${c.title.replace(/"/g, '""')}",${c.conversions}`),
+        "",
+        "POST SCORECARD",
+        "Title,Category,SEO,Engagement,Virality,Words,Published,Platforms",
+        ...postMetrics.map(p => `"${p.title.replace(/"/g, '""')}",${p.category},${p.seo_score},${p.engagement_score},${p.virality_score},${p.word_count},${p.published_at || ""},${p.syndicated_to.length}`),
+      ];
+      const csv = lines.join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url;
+      a.download = `full-content-report-${period}-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click(); URL.revokeObjectURL(url);
+      toast.success("Full report exported!");
+    } catch { toast.error("Export failed"); }
   };
 
   const trendIcon = (val: number) => {
-    if (val > 70) return <ArrowUpRight className="w-3.5 h-3.5 text-green-500" />;
-    if (val > 40) return <Minus className="w-3.5 h-3.5 text-amber-500" />;
-    return <ArrowDownRight className="w-3.5 h-3.5 text-red-500" />;
+    if (val > 70) return <ArrowUpRight className="w-3.5 h-3.5 text-green-500 inline" />;
+    if (val > 40) return <Minus className="w-3.5 h-3.5 text-amber-500 inline" />;
+    return <ArrowDownRight className="w-3.5 h-3.5 text-red-500 inline" />;
   };
 
   return (
     <section className="py-6">
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h2 className="text-xl font-bold">Content Performance</h2>
-              <p className="text-sm text-muted-foreground">Analytics, attribution & export</p>
+              <p className="text-sm text-muted-foreground">Attribution, UTM tracking, benchmarks & export</p>
             </div>
-            <Button variant="outline" size="sm" onClick={handleExportCSV} disabled={exporting || postMetrics.length === 0}>
-              <Download className="w-4 h-4 mr-1" /> {exporting ? "Exporting..." : "Export CSV"}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
+                <SelectTrigger className="h-8 w-28 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7d">Last 7 days</SelectItem>
+                  <SelectItem value="30d">Last 30 days</SelectItem>
+                  <SelectItem value="90d">Last 90 days</SelectItem>
+                  <SelectItem value="all">All time</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant={comparePeriod ? "default" : "outline"} size="sm" className="text-xs h-8" onClick={() => setComparePeriod(!comparePeriod)}>
+                <CalendarDays className="w-3 h-3 mr-1" /> Compare
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleExportCSV} disabled={exporting || postMetrics.length === 0} className="text-xs h-8">
+                <Download className="w-3 h-3 mr-1" /> CSV
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleExportFullReport} className="text-xs h-8">
+                <FileText className="w-3 h-3 mr-1" /> Full Report
+              </Button>
+            </div>
           </div>
 
-          {/* Attribution panel */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Card>
-              <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-2xl font-bold text-primary">{attribution.totalEngaged}</p>
-                <p className="text-[10px] text-muted-foreground">Identified Visitors</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-2xl font-bold text-accent">{attribution.contentToLead}</p>
-                <p className="text-[10px] text-muted-foreground">Content → Lead</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-2xl font-bold text-green-600">{attribution.conversionRate}%</p>
-                <p className="text-[10px] text-muted-foreground">Conversion Rate</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-4 pb-3 text-center">
-                <p className="text-2xl font-bold">{leads.length}</p>
-                <p className="text-[10px] text-muted-foreground">Scored Leads</p>
-              </CardContent>
-            </Card>
+          {/* Attribution funnel */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            {[
+              { label: "Identified Visitors", value: attribution.totalEngaged, icon: Eye, color: "text-primary" },
+              { label: "Content → Lead", value: attribution.contentToLead, icon: Users, color: "text-accent" },
+              { label: "Content → Sale", value: attribution.contentToSale, icon: ShoppingCart, color: "text-green-600" },
+              { label: "Conversion Rate", value: `${attribution.conversionRate}%`, icon: Target, color: "text-amber-600" },
+              { label: "Scored Leads", value: leads.length, icon: BarChart3, color: "text-secondary" },
+            ].map(m => (
+              <Card key={m.label}>
+                <CardContent className="pt-4 pb-3 text-center">
+                  <m.icon className={`w-4 h-4 mx-auto mb-1 ${m.color}`} />
+                  <p className="text-2xl font-bold">{m.value}</p>
+                  <p className="text-[10px] text-muted-foreground">{m.label}</p>
+                  {comparePeriod && previousPeriodStats?.change && m.label === "Identified Visitors" && (
+                    <Badge variant="outline" className={`text-[9px] mt-1 ${Number(previousPeriodStats.change) > 0 ? "text-green-600 border-green-500/30" : "text-red-600 border-red-500/30"}`}>
+                      {Number(previousPeriodStats.change) > 0 ? "+" : ""}{previousPeriodStats.change}% vs prev
+                    </Badge>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
           </div>
+
+          {/* UTM Source Breakdown */}
+          {Object.keys(attribution.utmBreakdown).length > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Link2 className="w-4 h-4 text-primary" /> UTM Source Attribution
+                </CardTitle>
+                <CardDescription className="text-xs">How traffic sources convert through your funnel</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b text-muted-foreground">
+                        <th className="text-left py-2 pr-4 font-medium">Source</th>
+                        <th className="text-center py-2 px-2 font-medium">Views</th>
+                        <th className="text-center py-2 px-2 font-medium">Leads</th>
+                        <th className="text-center py-2 px-2 font-medium">Conversions</th>
+                        <th className="text-center py-2 px-2 font-medium">Conv. Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(attribution.utmBreakdown)
+                        .sort((a, b) => b[1].leads - a[1].leads)
+                        .slice(0, 10)
+                        .map(([src, v]) => (
+                          <tr key={src} className="border-b border-muted/30 hover:bg-muted/10">
+                            <td className="py-2 pr-4 font-medium">{src}</td>
+                            <td className="text-center py-2 px-2">{v.views}</td>
+                            <td className="text-center py-2 px-2">{v.leads}</td>
+                            <td className="text-center py-2 px-2">{v.conversions}</td>
+                            <td className="text-center py-2 px-2">
+                              {v.leads > 0 ? ((v.conversions / v.leads) * 100).toFixed(0) : 0}%
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Top converting content */}
           {attribution.topConverting.length > 0 && (
