@@ -207,7 +207,15 @@ const FunnelLanding = () => {
       {/* Hero Section */}
       <section className="relative min-h-[80vh] flex items-center" style={{ background: "var(--gradient-dark)" }}>
         <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-60" />
-        <div className="container mx-auto px-4 py-16 relative z-10">
+        <div className="container mx-auto px-4 pt-6 pb-16 relative z-10">
+          <Button
+            onClick={() => navigate("/products")}
+            variant="ghost"
+            className="text-white/70 hover:text-white hover:bg-white/10 mb-6"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Products
+          </Button>
           <motion.div
             variants={staggerContainer(0.12)}
             initial="hidden"
