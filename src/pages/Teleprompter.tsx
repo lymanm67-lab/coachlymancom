@@ -607,8 +607,55 @@ const Teleprompter = () => {
     setLoadingScripts(true);
     try {
       const scriptFiles = [
-        { name: "DODD 5 Systems VSL", path: "/scripts/dodd-5-systems-vsl-script.txt" },
+        // General
         { name: "High-Ticket Offer (All Funnels)", path: "/scripts/high-ticket-offer-script.txt" },
+        { name: "DODD 5 Systems VSL", path: "/scripts/dodd-5-systems-vsl-script.txt" },
+        // Sacred Not Sinful
+        { name: "Sacred Not Sinful — VSL", path: "/scripts/sacred-not-sinful-vsl-script.txt" },
+        { name: "Sacred Not Sinful — OTM", path: "/scripts/sacred-not-sinful-otm-script.txt" },
+        { name: "Sacred Not Sinful — Downsell", path: "/scripts/sacred-not-sinful-downsell-script.txt" },
+        // Shattered Masks
+        { name: "Shattered Masks — VSL", path: "/scripts/shattered-masks-vsl-script.txt" },
+        { name: "Shattered Masks — OTM", path: "/scripts/shattered-masks-otm-script.txt" },
+        { name: "Shattered Masks — Downsell", path: "/scripts/shattered-masks-downsell-script.txt" },
+        // Focused Driven Lifestyles
+        { name: "Focused Driven Lifestyles — VSL", path: "/scripts/focused-driven-lifestyles-vsl-script.txt" },
+        { name: "Focused Driven Lifestyles — OTM", path: "/scripts/focused-driven-lifestyles-otm-script.txt" },
+        { name: "Focused Driven Lifestyles — Downsell", path: "/scripts/focused-driven-lifestyles-downsell-script.txt" },
+        // 7-Minute Success Journal
+        { name: "7-Minute Success Journal — VSL", path: "/scripts/7-minute-success-journal-vsl-script.txt" },
+        { name: "7-Minute Success Journal — OTM", path: "/scripts/7-minute-success-journal-otm-script.txt" },
+        { name: "7-Minute Success Journal — Downsell", path: "/scripts/7-minute-success-journal-downsell-script.txt" },
+        // Harmony in the Hustle
+        { name: "Harmony in the Hustle — VSL", path: "/scripts/harmony-in-the-hustle-vsl-script.txt" },
+        { name: "Harmony in the Hustle — OTM", path: "/scripts/harmony-in-the-hustle-otm-script.txt" },
+        { name: "Harmony in the Hustle — Downsell", path: "/scripts/harmony-in-the-hustle-downsell-script.txt" },
+        // Start & Grow
+        { name: "Start & Grow — VSL", path: "/scripts/start-grow-vsl-script.txt" },
+        { name: "Start & Grow — OTM", path: "/scripts/start-grow-otm-script.txt" },
+        { name: "Start & Grow — Downsell", path: "/scripts/start-grow-downsell-script.txt" },
+        // Focused Driven Agency
+        { name: "Focused Driven Agency — VSL", path: "/scripts/focused-driven-agency-vsl-script.txt" },
+        { name: "Focused Driven Agency — OTM", path: "/scripts/focused-driven-agency-otm-script.txt" },
+        { name: "Focused Driven Agency — Downsell", path: "/scripts/focused-driven-agency-downsell-script.txt" },
+        // Focused Driven Ad Blueprint
+        { name: "Ad Blueprint — VSL", path: "/scripts/focused-driven-ad-blueprint-vsl-script.txt" },
+        // FocusOS Capital Credit Funding
+        { name: "Capital Credit & Funding — VSL", path: "/scripts/focusos-capital-credit-funding-vsl-script.txt" },
+        // FOCUS Six Sigma
+        { name: "FOCUS Six Sigma — VSL", path: "/scripts/focus-six-sigma-vsl-script.txt" },
+        // Webinar Funnel
+        { name: "Webinar Funnel — VSL", path: "/scripts/webinar-funnel-vsl-script.txt" },
+        { name: "Webinar Funnel — OTM", path: "/scripts/webinar-funnel-otm-script.txt" },
+        { name: "Webinar Funnel — Downsell", path: "/scripts/webinar-funnel-downsell-script.txt" },
+        // Join Community
+        { name: "Join Community — VSL", path: "/scripts/join-community-vsl-script.txt" },
+        { name: "Join Community — OTM", path: "/scripts/join-community-otm-script.txt" },
+        { name: "Join Community — Downsell", path: "/scripts/join-community-downsell-script.txt" },
+        // Free Guide
+        { name: "Free Guide — VSL", path: "/scripts/free-guide-vsl-script.txt" },
+        { name: "Free Guide — OTM", path: "/scripts/free-guide-otm-script.txt" },
+        { name: "Free Guide — Downsell", path: "/scripts/free-guide-downsell-script.txt" },
       ];
       const loaded: { name: string; content: string; isUserSaved: boolean }[] = [];
       for (const sf of scriptFiles) {
