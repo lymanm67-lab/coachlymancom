@@ -55,7 +55,7 @@ export function CampaignModeSelector({ onSelect }: Props) {
               <div>
                 <h3 className="font-bold text-lg">🧠 Advanced Strategy</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Full campaign planning with deep targeting, creative strategy, platform simulator, budget modeling, and optimization.
+                  Full campaign planning with deep targeting, creative strategy, platform simulator, budget modeling, and optimization — for founders ready to scale.
                 </p>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1 text-left">
