@@ -80,6 +80,36 @@ const DIGITAL_PRODUCTS: Product[] = [
     link: "/funnel/focus-six-sigma",
     pillar: "compliance",
   },
+  {
+    name: "The Story Casting Cheat Sheet™",
+    price: "$27",
+    description: "Your 7-step roadmap from blank page to published book — covers writing, publishing, and launching on Amazon.",
+    features: ["7-phase writing process", "Publishing checklist", "Launch day blueprint", "Amazon formatting guide"],
+    cta: "Get the Cheat Sheet",
+    link: "/funnel/story-casting-cheat-sheet",
+    pillar: "coaching",
+    badge: "New",
+  },
+  {
+    name: "The 5S Diagnostic Starter™",
+    price: "$37",
+    description: "Assess your agency's readiness to scale across Structure, Staffing, Systems, Sustainability, and Scale.",
+    features: ["5-pillar diagnostic tool", "Bottleneck identifier", "Prioritized action plan", "Growth readiness score"],
+    cta: "Run Your Diagnostic",
+    link: "/funnel/5s-diagnostic-starter",
+    pillar: "compliance",
+    badge: "New",
+  },
+  {
+    name: "The Mock Audit Survival Kit™",
+    price: "$37",
+    description: "The exact pre-audit checklist and documentation templates used to maintain a zero-citation track record.",
+    features: ["Complete pre-audit checklist", "Documentation templates", "Staff readiness assessment", "Citation prevention framework"],
+    cta: "Get Audit-Ready",
+    link: "/funnel/mock-audit-survival-kit",
+    pillar: "compliance",
+    badge: "New",
+  },
 ];
 
 const MEMBERSHIP: Product = {
