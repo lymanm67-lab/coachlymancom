@@ -184,12 +184,12 @@ export default function AutomationWorkflowBuilder() {
         config: { trigger_type: newForm.trigger_type },
       },
     };
-    const { data, error } = await supabase.from("automation_workflows").insert({
+    const { data, error } = await (supabase as any).from("automation_workflows").insert({
       name: newForm.name,
       description: newForm.description,
       trigger_type: newForm.trigger_type,
-      nodes: [triggerNode] as any,
-      edges: [] as any,
+      nodes: [triggerNode],
+      edges: [],
     }).select().single();
     if (error) { toast.error(error.message); return; }
     toast.success("Workflow created");
