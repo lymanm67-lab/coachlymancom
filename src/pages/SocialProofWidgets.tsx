@@ -10,10 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Copy, Loader2, ShieldCheck, Star, Bell, MessageSquare, Plus, Trash2, Sparkles, Download, Image as ImageIcon } from "lucide-react";
+import { Copy, Loader2, ShieldCheck, Star, Bell, MessageSquare, Plus, Trash2, Sparkles, Download, Image as ImageIcon, Wand2, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Testimonial {
   id: string;
@@ -21,7 +22,6 @@ interface Testimonial {
   role: string;
   text: string;
   rating: number;
-  avatar?: string;
 }
 
 interface PurchaseNotification {
@@ -40,6 +40,8 @@ interface ReviewCard {
   platform: "google" | "facebook" | "yelp" | "website";
   format: "square" | "story";
   gradient: string;
+  generatedImageUrl?: string;
+  generating?: boolean;
 }
 
 const DEFAULT_TESTIMONIALS: Testimonial[] = [
@@ -80,36 +82,12 @@ const PLATFORM_LABELS: Record<string, { label: string; color: string }> = {
 };
 
 const DEFAULT_REVIEWS: ReviewCard[] = [
-  {
-    id: "r1",
-    reviewerName: "Sarah M.",
-    reviewText: "Coach Lyman's compliance framework saved our agency from a critical audit finding. Worth every penny.",
-    rating: 5,
-    platform: "google",
-    format: "square",
-    gradient: GRADIENTS[0].value,
-  },
-  {
-    id: "r2",
-    reviewerName: "Marcus J.",
-    reviewText: "The Sacred Greeks leadership model completely transformed how I run my organization. A true paradigm shift.",
-    rating: 5,
-    platform: "facebook",
-    format: "story",
-    gradient: GRADIENTS[1].value,
-  },
-  {
-    id: "r3",
-    reviewerName: "Patricia W.",
-    reviewText: "Went from surviving to thriving in 90 days. The coaching is unmatched.",
-    rating: 5,
-    platform: "google",
-    format: "square",
-    gradient: GRADIENTS[5].value,
-  },
+  { id: "r1", reviewerName: "Sarah M.", reviewText: "Coach Lyman's compliance framework saved our agency from a critical audit finding. Worth every penny.", rating: 5, platform: "google", format: "square", gradient: GRADIENTS[0].value },
+  { id: "r2", reviewerName: "Marcus J.", reviewText: "The Sacred Greeks leadership model completely transformed how I run my organization. A true paradigm shift.", rating: 5, platform: "facebook", format: "story", gradient: GRADIENTS[1].value },
+  { id: "r3", reviewerName: "Patricia W.", reviewText: "Went from surviving to thriving in 90 days. The coaching is unmatched.", rating: 5, platform: "google", format: "square", gradient: GRADIENTS[5].value },
 ];
 
-/* ── Branded Review Card Component (SignalBoost-style) ── */
+/* ── Branded Review Card (CSS Preview) ── */
 const BrandedReviewCard = ({ review }: { review: ReviewCard }) => {
   const gradientObj = GRADIENTS.find(g => g.value === review.gradient) || GRADIENTS[0];
   const platformInfo = PLATFORM_LABELS[review.platform];
@@ -120,41 +98,25 @@ const BrandedReviewCard = ({ review }: { review: ReviewCard }) => {
       className={`relative overflow-hidden rounded-2xl shadow-2xl ${isStory ? "aspect-[9/16] max-w-[240px]" : "aspect-square max-w-[320px]"} w-full mx-auto`}
       style={{ background: review.gradient }}
     >
-      {/* Subtle pattern overlay */}
       <div className="absolute inset-0 opacity-[0.04]" style={{
         backgroundImage: `radial-gradient(circle at 25% 25%, white 1px, transparent 1px), radial-gradient(circle at 75% 75%, white 1px, transparent 1px)`,
         backgroundSize: "40px 40px",
       }} />
-
-      {/* Glowing accent orb */}
       <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full opacity-10" style={{
         background: "radial-gradient(circle, hsl(var(--primary)) 0%, transparent 70%)",
       }} />
-
-      {/* Content */}
       <div className={`relative z-10 h-full flex flex-col justify-between ${isStory ? "p-6" : "p-7"}`}>
-        {/* Header */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-white/90 font-display text-xs font-bold tracking-[0.2em] uppercase">
-              CoachLyman.com
-            </span>
-            <Badge className={`text-[10px] border-0 ${platformInfo.color}`}>
-              {platformInfo.label}
-            </Badge>
+            <span className="text-white/90 font-display text-xs font-bold tracking-[0.2em] uppercase">CoachLyman.com</span>
+            <Badge className={`text-[10px] border-0 ${platformInfo.color}`}>{platformInfo.label}</Badge>
           </div>
           <div className="w-10 h-[2px] bg-primary/60 rounded-full" />
         </div>
-
-        {/* Quote */}
         <div className="flex-1 flex flex-col justify-center py-4">
           <div className={`text-5xl leading-none mb-2 opacity-30 ${gradientObj.text}`}>"</div>
-          <p className={`${isStory ? "text-sm" : "text-base"} leading-relaxed text-white/90 font-medium italic`}>
-            {review.reviewText}
-          </p>
+          <p className={`${isStory ? "text-sm" : "text-base"} leading-relaxed text-white/90 font-medium italic`}>{review.reviewText}</p>
         </div>
-
-        {/* Footer */}
         <div className="space-y-3">
           <div className="flex text-amber-400 text-sm gap-0.5">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -162,15 +124,38 @@ const BrandedReviewCard = ({ review }: { review: ReviewCard }) => {
             ))}
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white font-bold text-sm">
-              {review.reviewerName[0]}
-            </div>
+            <div className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white font-bold text-sm">{review.reviewerName[0]}</div>
             <div>
               <p className="text-white font-semibold text-sm">— {review.reviewerName}</p>
               <p className="text-white/40 text-[10px] uppercase tracking-wider">Verified Client</p>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+};
+
+/* ── Animated Testimonial Wall ── */
+const TestimonialWall = ({ testimonials }: { testimonials: Testimonial[] }) => {
+  if (testimonials.length === 0) return null;
+
+  return (
+    <div className="relative overflow-hidden py-4">
+      <div className="flex gap-4 animate-marquee">
+        {[...testimonials, ...testimonials].map((t, i) => (
+          <div key={`${t.id}-${i}`} className="min-w-[300px] max-w-[300px] p-5 rounded-xl border bg-card/80 backdrop-blur-sm shadow-lg flex-shrink-0">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center text-sm font-bold">{t.name[0]}</div>
+              <div>
+                <p className="font-semibold text-sm">{t.name}</p>
+                <p className="text-xs text-muted-foreground">{t.role}</p>
+              </div>
+            </div>
+            <div className="text-amber-400 text-xs mb-2">{"★".repeat(t.rating)}{"☆".repeat(5 - t.rating)}</div>
+            <p className="text-sm text-muted-foreground italic leading-relaxed">"{t.text}"</p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -186,18 +171,10 @@ const SocialProofWidgets = () => {
   const [notifEnabled, setNotifEnabled] = useState(true);
   const [selectedBadges, setSelectedBadges] = useState<string[]>(["50,000+ Leaders Coached", "Secure Checkout", "Money-Back Guarantee"]);
   const [activeNotif, setActiveNotif] = useState(0);
-
   const [newTestimonial, setNewTestimonial] = useState({ name: "", role: "", text: "", rating: 5 });
-
-  // Review Cards state
   const [reviewCards, setReviewCards] = useState<ReviewCard[]>(DEFAULT_REVIEWS);
   const [newReview, setNewReview] = useState<Omit<ReviewCard, "id">>({
-    reviewerName: "",
-    reviewText: "",
-    rating: 5,
-    platform: "google",
-    format: "square",
-    gradient: GRADIENTS[0].value,
+    reviewerName: "", reviewText: "", rating: 5, platform: "google", format: "square", gradient: GRADIENTS[0].value,
   });
 
   const addTestimonial = () => {
@@ -212,6 +189,38 @@ const SocialProofWidgets = () => {
     setReviewCards(prev => [...prev, { ...newReview, id: crypto.randomUUID() }]);
     setNewReview({ reviewerName: "", reviewText: "", rating: 5, platform: "google", format: "square", gradient: GRADIENTS[0].value });
     toast({ title: "Review card created!" });
+  };
+
+  const generateAIImage = async (reviewId: string) => {
+    const review = reviewCards.find(r => r.id === reviewId);
+    if (!review) return;
+
+    setReviewCards(prev => prev.map(r => r.id === reviewId ? { ...r, generating: true } : r));
+
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-review-image", {
+        body: {
+          reviewerName: review.reviewerName,
+          reviewText: review.reviewText,
+          rating: review.rating,
+          platform: review.platform,
+          format: review.format,
+          brandName: "CoachLyman.com",
+        },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setReviewCards(prev => prev.map(r =>
+        r.id === reviewId ? { ...r, generatedImageUrl: data.imageUrl, generating: false } : r
+      ));
+      toast({ title: "AI image generated!", description: "Your branded review graphic is ready." });
+    } catch (err: any) {
+      console.error("AI image generation error:", err);
+      setReviewCards(prev => prev.map(r => r.id === reviewId ? { ...r, generating: false } : r));
+      toast({ title: "Generation failed", description: err.message || "Please try again.", variant: "destructive" });
+    }
   };
 
   const toggleBadge = (label: string) => {
@@ -242,14 +251,15 @@ const SocialProofWidgets = () => {
           <Star className="w-8 h-8 text-primary" />
           <div>
             <h1 className="text-3xl font-bold">Social Proof Widgets</h1>
-            <p className="text-muted-foreground">Branded reviews, testimonials, purchase popups & trust badges</p>
+            <p className="text-muted-foreground">AI-powered branded reviews, testimonials, purchase popups & trust badges</p>
           </div>
         </div>
 
         <Tabs defaultValue="reviews">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 flex-wrap">
             <TabsTrigger value="reviews"><Sparkles className="w-4 h-4 mr-2" />Branded Reviews</TabsTrigger>
             <TabsTrigger value="testimonials"><MessageSquare className="w-4 h-4 mr-2" />Testimonials</TabsTrigger>
+            <TabsTrigger value="wall"><Star className="w-4 h-4 mr-2" />Review Wall</TabsTrigger>
             <TabsTrigger value="notifications"><Bell className="w-4 h-4 mr-2" />Purchase Popups</TabsTrigger>
             <TabsTrigger value="badges"><ShieldCheck className="w-4 h-4 mr-2" />Trust Badges</TabsTrigger>
           </TabsList>
@@ -257,7 +267,6 @@ const SocialProofWidgets = () => {
           {/* ── Branded Reviews (SignalBoost-style) ── */}
           <TabsContent value="reviews">
             <div className="grid lg:grid-cols-[1fr_1.4fr] gap-8">
-              {/* Builder */}
               <div className="space-y-4">
                 <Card>
                   <CardHeader>
@@ -265,27 +274,17 @@ const SocialProofWidgets = () => {
                       <Sparkles className="w-5 h-5 text-primary" />
                       Create Review Card
                     </CardTitle>
-                    <CardDescription>Generate branded social-media-ready review graphics</CardDescription>
+                    <CardDescription>Generate branded social-media-ready review graphics. Create a CSS preview, then use AI to generate a downloadable image.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
                       <Label className="text-xs text-muted-foreground mb-1.5 block">Reviewer Name</Label>
-                      <Input
-                        placeholder="e.g. Sarah M."
-                        value={newReview.reviewerName}
-                        onChange={e => setNewReview(p => ({ ...p, reviewerName: e.target.value }))}
-                      />
+                      <Input placeholder="e.g. Sarah M." value={newReview.reviewerName} onChange={e => setNewReview(p => ({ ...p, reviewerName: e.target.value }))} />
                     </div>
                     <div>
                       <Label className="text-xs text-muted-foreground mb-1.5 block">Review Text</Label>
-                      <Textarea
-                        placeholder="Their review or testimonial..."
-                        value={newReview.reviewText}
-                        onChange={e => setNewReview(p => ({ ...p, reviewText: e.target.value }))}
-                        rows={3}
-                      />
+                      <Textarea placeholder="Their review or testimonial..." value={newReview.reviewText} onChange={e => setNewReview(p => ({ ...p, reviewText: e.target.value }))} rows={3} />
                     </div>
-
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label className="text-xs text-muted-foreground mb-1.5 block">Platform</Label>
@@ -310,45 +309,29 @@ const SocialProofWidgets = () => {
                         </Select>
                       </div>
                     </div>
-
                     <div>
                       <Label className="text-xs text-muted-foreground mb-1.5 block">Color Theme</Label>
                       <div className="grid grid-cols-3 gap-2">
                         {GRADIENTS.map(g => (
-                          <button
-                            key={g.label}
-                            onClick={() => setNewReview(p => ({ ...p, gradient: g.value }))}
+                          <button key={g.label} onClick={() => setNewReview(p => ({ ...p, gradient: g.value }))}
                             className={`h-10 rounded-lg border-2 transition-all ${newReview.gradient === g.value ? "border-primary shadow-md scale-105" : "border-transparent"}`}
-                            style={{ background: g.value }}
-                            title={g.label}
-                          />
+                            style={{ background: g.value }} title={g.label} />
                         ))}
                       </div>
                     </div>
-
                     <div>
                       <Label className="text-xs text-muted-foreground mb-1.5 block">Rating</Label>
                       <div className="flex gap-1">
                         {[1, 2, 3, 4, 5].map(r => (
-                          <button
-                            key={r}
-                            onClick={() => setNewReview(p => ({ ...p, rating: r }))}
-                            className={`text-xl transition-transform hover:scale-110 ${r <= newReview.rating ? "text-amber-400" : "text-muted-foreground/20"}`}
-                          >
-                            ★
-                          </button>
+                          <button key={r} onClick={() => setNewReview(p => ({ ...p, rating: r }))}
+                            className={`text-xl transition-transform hover:scale-110 ${r <= newReview.rating ? "text-amber-400" : "text-muted-foreground/20"}`}>★</button>
                         ))}
                       </div>
                     </div>
-
-                    <Button onClick={addReviewCard} className="w-full btn-premium">
-                      <Plus className="w-4 h-4 mr-2" />Generate Card
-                    </Button>
+                    <Button onClick={addReviewCard} className="w-full btn-premium"><Plus className="w-4 h-4 mr-2" />Create Card</Button>
                   </CardContent>
                 </Card>
-                <Button variant="outline" className="w-full" onClick={() => copySnippet("reviews")}>
-                  <Copy className="w-4 h-4 mr-2" />Copy Component Code
-                </Button>
+                <Button variant="outline" className="w-full" onClick={() => copySnippet("reviews")}><Copy className="w-4 h-4 mr-2" />Copy Component Code</Button>
               </div>
 
               {/* Gallery */}
@@ -362,30 +345,53 @@ const SocialProofWidgets = () => {
                 </div>
 
                 {reviewCards.length === 0 ? (
-                  <Card>
-                    <CardContent className="py-12 text-center">
-                      <Sparkles className="w-10 h-10 mx-auto mb-3 text-muted-foreground/40" />
-                      <p className="text-muted-foreground">No review cards yet. Create your first one!</p>
-                    </CardContent>
-                  </Card>
+                  <Card><CardContent className="py-12 text-center">
+                    <Sparkles className="w-10 h-10 mx-auto mb-3 text-muted-foreground/40" />
+                    <p className="text-muted-foreground">No review cards yet. Create your first one!</p>
+                  </CardContent></Card>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {reviewCards.map(review => (
-                      <div key={review.id} className="group relative">
-                        <BrandedReviewCard review={review} />
-                        {/* Overlay controls */}
-                        <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1.5">
+                      <div key={review.id} className="group relative space-y-3">
+                        {/* Show AI-generated image if available, else CSS preview */}
+                        {review.generatedImageUrl ? (
+                          <div className={`relative overflow-hidden rounded-2xl shadow-2xl ${review.format === "story" ? "aspect-[9/16] max-w-[240px]" : "aspect-square max-w-[320px]"} w-full mx-auto`}>
+                            <img src={review.generatedImageUrl} alt={`Review by ${review.reviewerName}`} className="w-full h-full object-cover" />
+                          </div>
+                        ) : (
+                          <BrandedReviewCard review={review} />
+                        )}
+
+                        {/* Action bar */}
+                        <div className="flex items-center gap-2 flex-wrap">
                           <Button
-                            size="icon"
-                            variant="secondary"
-                            className="w-7 h-7 bg-black/60 hover:bg-black/80 backdrop-blur text-white border-0"
-                            onClick={() => setReviewCards(prev => prev.filter(r => r.id !== review.id))}
+                            size="sm"
+                            variant={review.generatedImageUrl ? "outline" : "default"}
+                            className={review.generatedImageUrl ? "" : "btn-premium"}
+                            disabled={review.generating}
+                            onClick={() => generateAIImage(review.id)}
                           >
+                            {review.generating ? (
+                              <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />Generating...</>
+                            ) : review.generatedImageUrl ? (
+                              <><Wand2 className="w-3.5 h-3.5 mr-1.5" />Regenerate</>
+                            ) : (
+                              <><Wand2 className="w-3.5 h-3.5 mr-1.5" />Generate AI Image</>
+                            )}
+                          </Button>
+                          {review.generatedImageUrl && (
+                            <a href={review.generatedImageUrl} target="_blank" rel="noopener noreferrer">
+                              <Button size="sm" variant="outline"><Download className="w-3.5 h-3.5 mr-1.5" />Download</Button>
+                            </a>
+                          )}
+                          <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive ml-auto"
+                            onClick={() => setReviewCards(prev => prev.filter(r => r.id !== review.id))}>
                             <Trash2 className="w-3.5 h-3.5" />
                           </Button>
                         </div>
+
                         {/* Caption suggestion */}
-                        <p className="mt-2 text-[11px] text-muted-foreground italic leading-snug">
+                        <p className="text-[11px] text-muted-foreground italic leading-snug">
                           <span className="font-semibold text-foreground/70">Suggested caption:</span>{" "}
                           "{review.reviewText.slice(0, 60)}…" — {review.reviewerName} ⭐ #{review.platform}review #leadership #5stars
                         </p>
@@ -440,6 +446,27 @@ const SocialProofWidgets = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* ── Animated Review Wall ── */}
+          <TabsContent value="wall">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2"><Star className="w-5 h-5 text-primary" />Animated Testimonial Wall</CardTitle>
+                <CardDescription>Auto-scrolling marquee of client testimonials — embed on any page for social proof. Add testimonials in the Testimonials tab.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="rounded-xl border bg-muted/20 overflow-hidden p-4">
+                  <TestimonialWall testimonials={testimonials} />
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <Button variant="outline" onClick={() => {
+                    navigator.clipboard.writeText(`<TestimonialWall testimonials={${JSON.stringify(testimonials.map(t => ({ name: t.name, role: t.role, text: t.text, rating: t.rating })))}} />`);
+                    toast({ title: "Wall snippet copied!" });
+                  }}><Copy className="w-4 h-4 mr-2" />Copy Wall Code</Button>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* ── Purchase Notifications ── */}
@@ -507,11 +534,8 @@ const SocialProofWidgets = () => {
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {TRUST_BADGES.map(badge => (
-                    <button
-                      key={badge.label}
-                      onClick={() => toggleBadge(badge.label)}
-                      className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-colors text-left ${selectedBadges.includes(badge.label) ? "border-primary bg-primary/5" : "border-border"}`}
-                    >
+                    <button key={badge.label} onClick={() => toggleBadge(badge.label)}
+                      className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-colors text-left ${selectedBadges.includes(badge.label) ? "border-primary bg-primary/5" : "border-border"}`}>
                       <span className="text-xl">{badge.icon}</span>
                       <span className="text-sm font-medium">{badge.label}</span>
                       {selectedBadges.includes(badge.label) && <Badge className="ml-auto text-xs">Active</Badge>}
