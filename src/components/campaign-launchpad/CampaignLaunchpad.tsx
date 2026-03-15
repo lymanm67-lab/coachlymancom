@@ -27,8 +27,10 @@ import { OptimizationSection } from "./sections/OptimizationSection";
 import { AiInsightPanel } from "./AiInsightPanel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Gamepad2, Hammer, Search, BarChart3 } from "lucide-react";
+import { ArrowRight, Gamepad2, Hammer, Search, BarChart3, Save, Download, Cloud } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useCampaignPersistence } from "@/hooks/useCampaignPersistence";
+import { scoreCampaign } from "./scoring";
 
 const STORAGE_KEY = "campaign-launchpad-draft";
 
@@ -37,18 +39,77 @@ function loadDraft(): CampaignDraft | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    // Migrate old drafts that don't have simulator
     if (!parsed.simulator) return null;
     return parsed;
   } catch { return null; }
 }
 
-function saveDraft(draft: CampaignDraft) {
+function saveDraftLocal(draft: CampaignDraft) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, lastUpdated: new Date().toISOString() }));
+}
+
+/** Export campaign as Meta Ads CSV (Bulk Upload format) */
+function exportMetaAdsCSV(draft: CampaignDraft) {
+  const headers = [
+    "Campaign Name", "Ad Set Name", "Ad Name", "Campaign Objective",
+    "Daily Budget", "Audience Name", "Platform", "Primary Text",
+    "Headline", "Call to Action", "Website URL", "Image/Video URL"
+  ];
+  const row = [
+    `"${draft.strategy.campaignName || 'Untitled'}"`,
+    `"${draft.audience?.targetDescription || 'Core Audience'}"`,
+    `"${draft.strategy.campaignName || 'Ad'} - V1"`,
+    `"${draft.strategy.objective || 'CONVERSIONS'}"`,
+    draft.budget?.dailyBudget || "20",
+    `"${draft.audience?.targetDescription || ''}"`,
+    `"${draft.simulator?.platform || 'Facebook'}"`,
+    `"${(draft.messaging?.primaryText || '').replace(/"/g, '""')}"`,
+    `"${(draft.messaging?.headline || '').replace(/"/g, '""')}"`,
+    `"${draft.messaging?.cta || 'LEARN_MORE'}"`,
+    `"${draft.funnel?.landingPageUrl || ''}"`,
+    `"${draft.creative?.imageUrl || ''}"`,
+  ];
+  return [headers.join(","), row.join(",")].join("\n");
+}
+
+/** Export campaign as Google Ads CSV (Editor format) */
+function exportGoogleAdsCSV(draft: CampaignDraft) {
+  const headers = [
+    "Campaign", "Campaign Type", "Campaign Daily Budget",
+    "Ad Group", "Ad Group Default Max CPC",
+    "Headline 1", "Headline 2", "Headline 3",
+    "Description 1", "Description 2", "Final URL", "Path 1"
+  ];
+  const row = [
+    `"${draft.strategy.campaignName || 'Untitled'}"`,
+    "Search",
+    draft.budget?.dailyBudget || "20",
+    `"${draft.audience?.targetDescription || 'Ad Group 1'}"`,
+    draft.budget?.maxCpc || "2.00",
+    `"${(draft.messaging?.headline || '').substring(0, 30)}"`,
+    `"${(draft.messaging?.subHeadline || '').substring(0, 30)}"`,
+    `"${(draft.strategy.campaignName || '').substring(0, 30)}"`,
+    `"${(draft.messaging?.primaryText || '').substring(0, 90)}"`,
+    `"${(draft.messaging?.secondaryText || '').substring(0, 90)}"`,
+    `"${draft.funnel?.landingPageUrl || ''}"`,
+    `"${draft.strategy.campaignName?.replace(/\s/g, '-').substring(0, 15) || ''}"`,
+  ];
+  return [headers.join(","), row.join(",")].join("\n");
+}
+
+function downloadCSV(content: string, filename: string) {
+  const blob = new Blob([content], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function CampaignLaunchpad() {
   const { toast } = useToast();
+  const { saveCampaign, saving } = useCampaignPersistence();
   const [draft, setDraft] = useState<CampaignDraft | null>(loadDraft);
   const [aiInsight, setAiInsight] = useState<string>("");
   const [aiLoading, setAiLoading] = useState(false);
@@ -62,7 +123,7 @@ export function CampaignLaunchpad() {
     setDraft(prev => {
       if (!prev) return prev;
       const updated = { ...prev, ...partial, lastUpdated: new Date().toISOString() };
-      saveDraft(updated);
+      saveDraftLocal(updated);
       return updated;
     });
   }, []);
@@ -75,7 +136,7 @@ export function CampaignLaunchpad() {
     const newDraft = createEmptyDraft(mode);
     newDraft.simulatorMode = simMode;
     newDraft.simulator.mode = simMode;
-    saveDraft(newDraft);
+    saveDraftLocal(newDraft);
     setDraft(newDraft);
     toast({ title: "Campaign started!", description: `${mode === "quick" ? "Quick Start" : "Advanced Strategy"} + ${simMode === "practice" ? "Practice" : simMode === "audit" ? "Audit" : "Build"} mode activated.` });
   };
@@ -97,6 +158,20 @@ export function CampaignLaunchpad() {
     setDraft(null);
     setAiInsight("");
     toast({ title: "Campaign draft cleared" });
+  };
+
+  const handleSaveToCloud = async () => {
+    if (!draft) return;
+    const score = scoreCampaign(draft);
+    await saveCampaign(draft, score);
+  };
+
+  const handleExportAdPlatform = (platform: "meta" | "google") => {
+    if (!draft) return;
+    const csv = platform === "meta" ? exportMetaAdsCSV(draft) : exportGoogleAdsCSV(draft);
+    const filename = `${draft.strategy.campaignName || "campaign"}-${platform}-ads-${new Date().toISOString().split("T")[0]}.csv`;
+    downloadCSV(csv, filename);
+    toast({ title: `${platform === "meta" ? "Meta" : "Google"} Ads CSV exported!`, description: "Import this file into the ad platform's bulk upload tool." });
   };
 
   const currentSection = draft?.currentSection ?? 1;
@@ -136,7 +211,16 @@ export function CampaignLaunchpad() {
             Switch Sim Mode
           </Button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={handleSaveToCloud} disabled={saving}>
+            <Cloud className="w-3 h-3" /> {saving ? "Saving..." : "Save to Cloud"}
+          </Button>
+          <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={() => handleExportAdPlatform("meta")}>
+            <Download className="w-3 h-3" /> Meta Ads CSV
+          </Button>
+          <Button variant="outline" size="sm" className="text-xs h-7 gap-1" onClick={() => handleExportAdPlatform("google")}>
+            <Download className="w-3 h-3" /> Google Ads CSV
+          </Button>
           <Button
             variant={showScorecard ? "default" : "outline"}
             size="sm"
