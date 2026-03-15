@@ -82,6 +82,7 @@ const EmailUnsubscribe = lazy(() => import("./pages/EmailUnsubscribe"));
 const AffiliateSignup = lazy(() => import("./pages/AffiliateSignup"));
 const AffiliateDashboard = lazy(() => import("./pages/AffiliateDashboard"));
 const FinancialCommandCenter = lazy(() => import("./pages/FinancialCommandCenter"));
+const AdminAffiliatesPage = lazy(() => import("./components/admin/AdminAffiliates"));
 const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
 const FunnelLanding = lazy(() => import("./pages/FunnelLanding"));
