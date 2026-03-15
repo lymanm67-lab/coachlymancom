@@ -52,6 +52,7 @@ export function CampaignLaunchpad() {
   const [draft, setDraft] = useState<CampaignDraft | null>(loadDraft);
   const [aiInsight, setAiInsight] = useState<string>("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [showScorecard, setShowScorecard] = useState(false);
 
   const sections = draft
     ? CAMPAIGN_SECTIONS.filter(s => draft.mode === "advanced" || s.quickStart)
