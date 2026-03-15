@@ -100,6 +100,7 @@ const IWillEbook = lazy(() => import("./pages/IWillEbook"));
 const SacredGreeksEbook = lazy(() => import("./pages/SacredGreeksEbook"));
 const CoachFirst90DaysEbook = lazy(() => import("./pages/CoachFirst90DaysEbook"));
 const MaskAtWorkEbook = lazy(() => import("./pages/MaskAtWorkEbook"));
+const ProofPastoralGuide = lazy(() => import("./pages/ProofPastoralGuide"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
 const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
@@ -216,6 +217,7 @@ const AnimatedRoutes = () => {
           <Route path="/ebook/sacred-greeks-field-guide" element={<PageTransition><SacredGreeksEbook /></PageTransition>} />
           <Route path="/ebook/coachs-first-90-days" element={<PageTransition><CoachFirst90DaysEbook /></PageTransition>} />
           <Route path="/ebook/mask-you-wear-at-work" element={<PageTransition><MaskAtWorkEbook /></PageTransition>} />
+          <Route path="/ebook/proof-pastoral-guide" element={<PageTransition><ProofPastoralGuide /></PageTransition>} />
           <Route path="/teleprompter" element={<Teleprompter />} />
           <Route path="/compliance-scorecard" element={<PageTransition><ComplianceScorecard /></PageTransition>} />
           <Route path="/compliance-accelerator" element={<PageTransition><ComplianceAccelerator /></PageTransition>} />

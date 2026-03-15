@@ -100,6 +100,17 @@ const GIFTS: GiftItem[] = [
     badge: "New",
   },
   {
+    id: "proof-pastoral-guide",
+    name: "P.R.O.O.F.™ Pastoral Guide",
+    description: "A 3-in-1 guide for pastors and youth leaders — playbook, pastoral resource, and workshop tool for coaching students through Greek life with faith.",
+    icon: BookOpen,
+    features: ["5 chapters", "Dr. Lyman's personal story", "Conversation scripts", "Workshop activities", "Scripture anchors"],
+    link: "/ebook/proof-pastoral-guide",
+    pillar: "faith",
+    badge: "New",
+    highlight: true,
+  },
+  {
     id: "strategy-call",
     name: "Free Strategy Call",
     description: "A no-pressure conversation with Dr. Montgomery to map out your next steps — whether you buy anything or not.",
