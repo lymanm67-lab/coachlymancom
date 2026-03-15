@@ -294,7 +294,7 @@ const EmbedWidgetGenerator = ({ testimonials, selectedBadges }: { testimonials: 
           </div>
           <Button className="w-full" onClick={() => {
             navigator.clipboard.writeText(embedCode);
-            toast({ title: "Embed code copied!", description: "Paste this HTML into any website." });
+            sonnerToast.success("Embed code copied! Paste this HTML into any website.");
           }}>
             <Copy className="w-4 h-4 mr-2" /> Copy Embed Code
           </Button>

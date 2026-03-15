@@ -70,6 +70,163 @@ const STATUS_VARIANTS: Record<string, "default" | "secondary" | "outline" | "des
   terminated: "destructive", draft: "outline",
 };
 
+/* ── Admin Asset Manager ── */
+const AdminAssetManager = () => {
+  const [assets, setAssets] = useState<any[]>([]);
+  const [loadingAssets, setLoadingAssets] = useState(true);
+  const [newAsset, setNewAsset] = useState({ name: "", asset_type: "banner", description: "", file_url: "", dimensions: "" });
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    const fetchAssets = async () => {
+      const { data } = await supabase.from("affiliate_assets" as any).select("*").order("created_at", { ascending: false });
+      setAssets((data as any) || []);
+      setLoadingAssets(false);
+    };
+    fetchAssets();
+  }, []);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    const ext = file.name.split(".").pop();
+    const path = `affiliate-assets/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("ai-images").upload(path, file, { contentType: file.type });
+    if (error) {
+      toast.error("Upload failed: " + error.message);
+      setUploading(false);
+      return;
+    }
+    const { data: urlData } = supabase.storage.from("ai-images").getPublicUrl(path);
+    setNewAsset(prev => ({ ...prev, file_url: urlData.publicUrl }));
+    toast.success("File uploaded!");
+    setUploading(false);
+  };
+
+  const createAsset = async () => {
+    if (!newAsset.name) { toast.error("Name is required"); return; }
+    const { error } = await supabase.from("affiliate_assets" as any).insert({
+      name: newAsset.name,
+      asset_type: newAsset.asset_type,
+      description: newAsset.description || null,
+      file_url: newAsset.file_url || null,
+      dimensions: newAsset.dimensions || null,
+      is_active: true,
+    });
+    if (error) { toast.error("Failed to create asset"); return; }
+    toast.success("Asset created!");
+    setNewAsset({ name: "", asset_type: "banner", description: "", file_url: "", dimensions: "" });
+    const { data } = await supabase.from("affiliate_assets" as any).select("*").order("created_at", { ascending: false });
+    setAssets((data as any) || []);
+  };
+
+  const deleteAsset = async (id: string) => {
+    await supabase.from("affiliate_assets" as any).delete().eq("id", id);
+    setAssets(prev => prev.filter(a => a.id !== id));
+    toast.success("Asset deleted");
+  };
+
+  const toggleActive = async (id: string, current: boolean) => {
+    await supabase.from("affiliate_assets" as any).update({ is_active: !current }).eq("id", id);
+    setAssets(prev => prev.map(a => a.id === id ? { ...a, is_active: !current } : a));
+  };
+
+  return (
+    <div className="grid md:grid-cols-[1fr_1.5fr] gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2"><Upload className="h-5 w-5" /> Upload Asset</CardTitle>
+          <CardDescription>Add banners, graphics, and documents for affiliates to download</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div>
+            <Label className="text-xs text-muted-foreground">Name</Label>
+            <Input value={newAsset.name} onChange={e => setNewAsset(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Facebook Banner 1200x628" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs text-muted-foreground">Type</Label>
+              <Select value={newAsset.asset_type} onValueChange={v => setNewAsset(p => ({ ...p, asset_type: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="banner">Banner</SelectItem>
+                  <SelectItem value="social_graphic">Social Graphic</SelectItem>
+                  <SelectItem value="logo">Logo</SelectItem>
+                  <SelectItem value="email_template">Email Template</SelectItem>
+                  <SelectItem value="document">Document</SelectItem>
+                  <SelectItem value="video">Video</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground">Dimensions</Label>
+              <Input value={newAsset.dimensions} onChange={e => setNewAsset(p => ({ ...p, dimensions: e.target.value }))} placeholder="1200x628" />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground">Description</Label>
+            <Textarea value={newAsset.description} onChange={e => setNewAsset(p => ({ ...p, description: e.target.value }))} rows={2} placeholder="Optional description..." />
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground">File</Label>
+            <div className="flex gap-2">
+              <Input type="file" accept="image/*,.pdf,.doc,.docx" onChange={handleFileUpload} disabled={uploading} />
+              {uploading && <Loader2 className="h-5 w-5 animate-spin mt-2" />}
+            </div>
+            {newAsset.file_url && (
+              <p className="text-xs text-green-600 mt-1 truncate">✓ {newAsset.file_url.split("/").pop()}</p>
+            )}
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground">Or paste URL</Label>
+            <Input value={newAsset.file_url} onChange={e => setNewAsset(p => ({ ...p, file_url: e.target.value }))} placeholder="https://..." />
+          </div>
+          <Button onClick={createAsset} className="w-full"><Plus className="h-4 w-4 mr-2" /> Create Asset</Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Asset Library ({assets.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loadingAssets ? (
+            <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
+          ) : assets.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">No assets yet. Upload your first one!</p>
+          ) : (
+            <div className="space-y-3">
+              {assets.map(asset => (
+                <div key={asset.id} className="flex items-center gap-3 p-3 rounded-lg border border-border">
+                  {asset.file_url && (asset.asset_type === "banner" || asset.asset_type === "social_graphic" || asset.asset_type === "logo") ? (
+                    <img src={asset.file_url} alt={asset.name} className="w-16 h-12 rounded object-cover border" />
+                  ) : (
+                    <div className="w-16 h-12 rounded bg-muted flex items-center justify-center"><Image className="h-5 w-5 text-muted-foreground/40" /></div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm truncate">{asset.name}</p>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-[10px] capitalize">{asset.asset_type?.replace(/_/g, " ")}</Badge>
+                      {asset.dimensions && <span className="text-[10px] text-muted-foreground">{asset.dimensions}</span>}
+                      <Badge variant={asset.is_active ? "default" : "secondary"} className="text-[10px] cursor-pointer" onClick={() => toggleActive(asset.id, asset.is_active)}>
+                        {asset.is_active ? "Active" : "Hidden"}
+                      </Badge>
+                    </div>
+                  </div>
+                  <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => deleteAsset(asset.id)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
 export default function AdminAffiliates() {
   const { isAdmin, checking } = useRequireAdmin();
   const [affiliates, setAffiliates] = useState<Affiliate[]>([]);
