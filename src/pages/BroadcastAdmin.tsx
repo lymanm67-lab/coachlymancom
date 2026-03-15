@@ -221,19 +221,19 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
         </div>
 
         <Tabs defaultValue="contacts" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-12">
-            <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1" />Contacts</TabsTrigger>
-            <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1" />Import</TabsTrigger>
-            <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1" />Campaigns</TabsTrigger>
-            <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1" />Sequences</TabsTrigger>
-            <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1" />Builder</TabsTrigger>
-            <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1" />Analytics</TabsTrigger>
-            <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1" />A/B Tests</TabsTrigger>
-            <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1" />Forms</TabsTrigger>
-            <TabsTrigger value="segments"><Filter className="h-4 w-4 mr-1" />Segments</TabsTrigger>
-            <TabsTrigger value="automations"><GitBranch className="h-4 w-4 mr-1" />Automations</TabsTrigger>
-            <TabsTrigger value="sms"><MessageSquare className="h-4 w-4 mr-1" />SMS</TabsTrigger>
-            <TabsTrigger value="heatmap"><MousePointerClick className="h-4 w-4 mr-1" />Heatmap</TabsTrigger>
+          <TabsList className="flex w-full overflow-x-auto justify-start">
+            <TabsTrigger value="contacts"><Users className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Contacts</span></TabsTrigger>
+            <TabsTrigger value="import"><Upload className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Import</span></TabsTrigger>
+            <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Campaigns</span></TabsTrigger>
+            <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Sequences</span></TabsTrigger>
+            <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Builder</span></TabsTrigger>
+            <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Analytics</span></TabsTrigger>
+            <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">A/B Tests</span></TabsTrigger>
+            <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Forms</span></TabsTrigger>
+            <TabsTrigger value="segments"><Filter className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Segments</span></TabsTrigger>
+            <TabsTrigger value="automations"><GitBranch className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Automations</span></TabsTrigger>
+            <TabsTrigger value="sms"><MessageSquare className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">SMS</span></TabsTrigger>
+            <TabsTrigger value="heatmap"><MousePointerClick className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Heatmap</span></TabsTrigger>
           </TabsList>
 
           {/* CONTACTS TAB */}
