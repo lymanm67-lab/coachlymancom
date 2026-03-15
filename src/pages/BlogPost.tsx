@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const BlogTableOfContents = lazy(() => import("@/components/BlogTableOfContents"));
+import { BlogProductCTA } from "@/components/BlogProductCTA";
 
 const BlogPost = () => {
   const [copied, setCopied] = useState(false);
