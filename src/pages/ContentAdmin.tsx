@@ -18,6 +18,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ContentDashboard from "@/components/blog/ContentDashboard";
 import { CampaignLaunchpad } from "@/components/campaign-launchpad/CampaignLaunchpad";
+import { ContentCalendar } from "@/components/content-studio/ContentCalendar";
+import { ScheduledPublisher } from "@/components/content-studio/ScheduledPublisher";
+import { PerformanceDashboard } from "@/components/content-studio/PerformanceDashboard";
+import { BrandVoiceControls } from "@/components/content-studio/BrandVoiceControls";
+import { HeadlineGenerator } from "@/components/content-studio/HeadlineGenerator";
+import { SocialScheduler } from "@/components/content-studio/SocialScheduler";
+import { ContentRepurposer } from "@/components/content-studio/ContentRepurposer";
+import { ContentGrader } from "@/components/content-studio/ContentGrader";
+import { SEOAnalysisPanel } from "@/components/content-studio/SEOAnalysisPanel";
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
