@@ -1,0 +1,3 @@
+UPDATE funnels SET bump_audio_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-narrations/universal-bump-narration.mp3' WHERE bump_audio_url IS NULL OR bump_audio_url = '';
+UPDATE funnels SET downsell_audio_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-narrations/universal-downsell-narration.mp3' WHERE downsell_audio_url IS NULL OR downsell_audio_url = '';
+UPDATE funnels SET thankyou_audio_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-narrations/universal-thankyou-narration.mp3' WHERE thankyou_audio_url IS NULL OR thankyou_audio_url = '';

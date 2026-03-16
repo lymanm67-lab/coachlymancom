@@ -132,11 +132,11 @@ const FunnelOTM = () => {
                   </span>
                 </div>
                 <CardContent className="p-6 md:p-8">
-                  {(funnel as any).otm_video_url ? (
+                  {funnel.otm_video_url ? (
                     <div className="mb-6">
                       <VSLPlayer
-                        videoUrl={(funnel as any).otm_video_url}
-                        audioUrl={(funnel as any).otm_audio_url || undefined}
+                        videoUrl={funnel.otm_video_url}
+                        audioUrl={funnel.otm_audio_url || undefined}
                         poster={funnel.otm_image_url || undefined}
                       />
                     </div>
