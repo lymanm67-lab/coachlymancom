@@ -59,10 +59,10 @@ serve(async (req) => {
               previous_text: i > 0 ? chunks[i - 1].slice(-200) : undefined,
               next_text: i < chunks.length - 1 ? chunks[i + 1].slice(0, 200) : undefined,
               voice_settings: {
-                stability: 0.6,
-                similarity_boost: 0.8,
-                style: 0.4,
-                use_speaker_boost: true,
+                stability: 0.78,
+                similarity_boost: 0.65,
+                style: 0.1,
+                use_speaker_boost: false,
               },
             }),
           }
@@ -119,10 +119,10 @@ serve(async (req) => {
             text: cleanText,
             model_id: "eleven_multilingual_v2",
             voice_settings: {
-              stability: 0.6,
-              similarity_boost: 0.8,
-              style: 0.4,
-              use_speaker_boost: true,
+              stability: 0.78,
+              similarity_boost: 0.65,
+              style: 0.1,
+              use_speaker_boost: false,
             },
           }),
         }
