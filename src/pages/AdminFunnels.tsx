@@ -64,6 +64,7 @@ const AdminFunnels = () => {
   const [pickerTarget, setPickerTarget] = useState<string | null>(null); // field name for video picker
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
+  const [sectionsOpen, setSectionsOpen] = useState({ analytics: true, funnelList: true });
 
   const loadCloudRecordings = async () => {
     const { data: { user } } = await supabase.auth.getUser();
