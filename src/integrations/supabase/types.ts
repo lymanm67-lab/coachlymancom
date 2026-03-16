@@ -2855,6 +2855,128 @@ export type Database = {
           },
         ]
       }
+      courage_mission_completions: {
+        Row: {
+          completed_at: string
+          courage_points: number
+          id: string
+          mission_id: string
+          reflection: string | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          courage_points?: number
+          id?: string
+          mission_id: string
+          reflection?: string | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          courage_points?: number
+          id?: string
+          mission_id?: string
+          reflection?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courage_mission_completions_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "courage_missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courage_missions: {
+        Row: {
+          courage_points: number
+          created_at: string
+          description: string | null
+          difficulty_level: number
+          domain: string
+          id: string
+          is_active: boolean
+          reflection_prompt: string | null
+          title: string
+        }
+        Insert: {
+          courage_points?: number
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number
+          domain?: string
+          id?: string
+          is_active?: boolean
+          reflection_prompt?: string | null
+          title: string
+        }
+        Update: {
+          courage_points?: number
+          created_at?: string
+          description?: string | null
+          difficulty_level?: number
+          domain?: string
+          id?: string
+          is_active?: boolean
+          reflection_prompt?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      courage_profiles: {
+        Row: {
+          challenge_completed_at: string | null
+          challenge_rejections: number
+          challenge_started_at: string | null
+          courage_index: number
+          created_at: string
+          current_streak: number
+          id: string
+          last_activity_date: string | null
+          longest_streak: number
+          total_journal_entries: number
+          total_missions_completed: number
+          total_rejections_logged: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          challenge_completed_at?: string | null
+          challenge_rejections?: number
+          challenge_started_at?: string | null
+          courage_index?: number
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_activity_date?: string | null
+          longest_streak?: number
+          total_journal_entries?: number
+          total_missions_completed?: number
+          total_rejections_logged?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          challenge_completed_at?: string | null
+          challenge_rejections?: number
+          challenge_started_at?: string | null
+          courage_index?: number
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_activity_date?: string | null
+          longest_streak?: number
+          total_journal_entries?: number
+          total_missions_completed?: number
+          total_rejections_logged?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       course_modules: {
         Row: {
           course_id: string
@@ -4744,6 +4866,48 @@ export type Database = {
           referred_user_id?: string
           referrer_id?: string
           status?: string
+        }
+        Relationships: []
+      }
+      rejection_journal: {
+        Row: {
+          action_taken: string | null
+          courage_points: number
+          created_at: string
+          domain: string
+          emotion: string | null
+          id: string
+          interpretation: string | null
+          rejection_type: string | null
+          situation: string
+          truth: string | null
+          user_id: string
+        }
+        Insert: {
+          action_taken?: string | null
+          courage_points?: number
+          created_at?: string
+          domain?: string
+          emotion?: string | null
+          id?: string
+          interpretation?: string | null
+          rejection_type?: string | null
+          situation: string
+          truth?: string | null
+          user_id: string
+        }
+        Update: {
+          action_taken?: string | null
+          courage_points?: number
+          created_at?: string
+          domain?: string
+          emotion?: string | null
+          id?: string
+          interpretation?: string | null
+          rejection_type?: string | null
+          situation?: string
+          truth?: string | null
+          user_id?: string
         }
         Relationships: []
       }
