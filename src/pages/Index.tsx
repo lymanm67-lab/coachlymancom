@@ -262,6 +262,7 @@ const Index = () => {
       </main>
       <StickyMobileCTA />
       <ExitIntentPopup />
+      <PWAInstallBanner />
       <LiveSocialProof />
       <CookieConsent />
       <LazySection minHeight="200px">
