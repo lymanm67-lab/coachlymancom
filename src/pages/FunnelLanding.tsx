@@ -64,6 +64,11 @@ const FunnelLanding = () => {
   const [email, setEmail] = useState("");
   const [includeBump, setIncludeBump] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(() => {
+    // Show quiz if no segment stored yet and not coming from a direct link with utm params
+    return !sessionStorage.getItem("audience_segment") && !searchParams.get("utm_source");
+  });
+  const [quizCompleted, setQuizCompleted] = useState(false);
 
   useEffect(() => { captureAffiliateRef(); }, []);
 
