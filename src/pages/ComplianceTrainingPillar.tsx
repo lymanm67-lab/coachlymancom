@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Shield, Scale, FileCheck, AlertTriangle, CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import PillarPageLinks from "@/components/PillarPageLinks";
 
 const sections = [
   {
