@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, CalendarDays, Link2, BarChart3, Target, Users, Eye, ShoppingCart, ExternalLink, Zap, Edit } from "lucide-react";
+import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, CalendarDays, Link2, BarChart3, Target, Users, Eye, ShoppingCart, ExternalLink, Zap, Edit, ChevronDown, ChevronRight, ChevronsUpDown } from "lucide-react";
 import { PerformanceDashboard } from "./PerformanceDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +27,10 @@ export function TrackSection({ posts }: { posts: any[] }) {
   const [exporting, setExporting] = useState(false);
   const [period, setPeriod] = useState<TimePeriod>("30d");
   const [comparePeriod, setComparePeriod] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    funnels: true, utm: true, topConverting: true, performance: false, postScorecard: false,
+  });
+  const toggleSection = (key: string) => setOpenSections(prev => ({ ...prev, [key]: !prev[key] }));
 
   const cutoff = getDateCutoff(period);
 
@@ -268,176 +272,224 @@ export function TrackSection({ posts }: { posts: any[] }) {
             ))}
           </div>
 
-          {/* Sales Funnels Quick Reference */}
+          {/* Expand / Collapse All */}
+          <div className="flex justify-end">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs h-7 gap-1"
+              onClick={() => {
+                const allKeys = ["funnels", "utm", "topConverting", "performance", "postScorecard"];
+                const allOpen = allKeys.every(k => openSections[k]);
+                const next: Record<string, boolean> = {};
+                allKeys.forEach(k => next[k] = !allOpen);
+                setOpenSections(next);
+              }}
+            >
+              <ChevronsUpDown className="w-3.5 h-3.5" />
+              {["funnels", "utm", "topConverting", "performance", "postScorecard"].every(k => openSections[k]) ? "Collapse All" : "Expand All"}
+            </Button>
+          </div>
+
+          {/* Sales Funnels Accordion */}
           {funnels && funnels.length > 0 && (
             <Card>
-              <CardHeader className="pb-2">
+              <CardHeader className="pb-0 cursor-pointer select-none" onClick={() => toggleSection("funnels")}>
                 <div className="flex items-center justify-between">
-                  <div>
+                  <div className="flex items-center gap-2">
+                    {openSections.funnels ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                     <CardTitle className="text-sm flex items-center gap-2">
                       <Zap className="w-4 h-4 text-accent" /> Sales Funnels
                     </CardTitle>
-                    <CardDescription className="text-xs">Click a funnel to open in Live or Test mode</CardDescription>
+                    <Badge variant="outline" className="text-[9px]">{funnels.length}</Badge>
                   </div>
-                  <Link to="/admin/funnels">
+                  <Link to="/admin/funnels" onClick={e => e.stopPropagation()}>
                     <Button variant="outline" size="sm" className="text-xs h-7">
                       <Edit className="w-3 h-3 mr-1" /> Manage All
                     </Button>
                   </Link>
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {funnels.map((f: any) => (
-                    <div key={f.id} className={`group relative p-3 rounded-lg border transition-all hover:shadow-md ${f.is_active ? 'bg-muted/30 border-border hover:border-primary/40' : 'bg-muted/10 border-border/50 opacity-60'}`}>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <h4 className="text-xs font-bold truncate flex-1">{f.name}</h4>
-                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                          <Badge variant="outline" className="text-[9px] px-1.5 py-0">{f.pillar}</Badge>
-                          {f.is_active ? (
-                            <Badge className="text-[9px] px-1.5 py-0 bg-green-600/20 text-green-700 border-green-500/30">Live</Badge>
-                          ) : (
-                            <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Off</Badge>
-                          )}
+              {openSections.funnels && (
+                <CardContent className="pt-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {funnels.map((f: any) => (
+                      <div key={f.id} className={`group relative p-3 rounded-lg border transition-all hover:shadow-md ${f.is_active ? 'bg-muted/30 border-border hover:border-primary/40' : 'bg-muted/10 border-border/50 opacity-60'}`}>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <h4 className="text-xs font-bold truncate flex-1">{f.name}</h4>
+                          <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                            <Badge variant="outline" className="text-[9px] px-1.5 py-0">{f.pillar}</Badge>
+                            {f.is_active ? (
+                              <Badge className="text-[9px] px-1.5 py-0 bg-green-600/20 text-green-700 border-green-500/30">Live</Badge>
+                            ) : (
+                              <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Off</Badge>
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground mb-2 truncate">{f.main_product_name} — {formatCents(f.main_price_cents)}</p>
+                        {(f.otm_product_name || (f.downsell_enabled && f.downsell_product_name)) && (
+                          <div className="flex items-center gap-2 mb-2">
+                            {f.otm_product_name && <span className="text-[9px] text-muted-foreground">+OTM {formatCents(f.otm_price_cents)}</span>}
+                            {f.downsell_enabled && f.downsell_product_name && <span className="text-[9px] text-muted-foreground">+DS {formatCents(f.downsell_price_cents)}</span>}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
+                            <Button variant="outline" size="sm" className="h-6 text-[10px] px-2">
+                              <ExternalLink className="w-3 h-3 mr-1" /> Live
+                            </Button>
+                          </a>
+                          <a href={`/funnel/${f.slug}?test=1`} target="_blank" rel="noopener noreferrer">
+                            <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2">
+                              🧪 Test
+                            </Button>
+                          </a>
                         </div>
                       </div>
-                      <p className="text-[10px] text-muted-foreground mb-2 truncate">{f.main_product_name} — {formatCents(f.main_price_cents)}</p>
-                      {(f.otm_product_name || (f.downsell_enabled && f.downsell_product_name)) && (
-                        <div className="flex items-center gap-2 mb-2">
-                          {f.otm_product_name && (
-                            <span className="text-[9px] text-muted-foreground">+OTM {formatCents(f.otm_price_cents)}</span>
-                          )}
-                          {f.downsell_enabled && f.downsell_product_name && (
-                            <span className="text-[9px] text-muted-foreground">+DS {formatCents(f.downsell_price_cents)}</span>
-                          )}
-                        </div>
-                      )}
-                      <div className="flex items-center gap-1.5">
-                        <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
-                          <Button variant="outline" size="sm" className="h-6 text-[10px] px-2">
-                            <ExternalLink className="w-3 h-3 mr-1" /> Live
-                          </Button>
-                        </a>
-                        <a href={`/funnel/${f.slug}?test=1`} target="_blank" rel="noopener noreferrer">
-                          <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2">
-                            🧪 Test
-                          </Button>
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
+                    ))}
+                  </div>
+                </CardContent>
+              )}
             </Card>
           )}
 
-          {/* UTM Source Breakdown */}
+          {/* UTM Source Accordion */}
           {Object.keys(attribution.utmBreakdown).length > 0 && (
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Link2 className="w-4 h-4 text-primary" /> UTM Source Attribution
-                </CardTitle>
-                <CardDescription className="text-xs">How traffic sources convert through your funnel</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="border-b text-muted-foreground">
-                        <th className="text-left py-2 pr-4 font-medium">Source</th>
-                        <th className="text-center py-2 px-2 font-medium">Views</th>
-                        <th className="text-center py-2 px-2 font-medium">Leads</th>
-                        <th className="text-center py-2 px-2 font-medium">Conversions</th>
-                        <th className="text-center py-2 px-2 font-medium">Conv. Rate</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(attribution.utmBreakdown)
-                        .sort((a, b) => b[1].leads - a[1].leads)
-                        .slice(0, 10)
-                        .map(([src, v]) => (
-                          <tr key={src} className="border-b border-muted/30 hover:bg-muted/10">
-                            <td className="py-2 pr-4 font-medium">{src}</td>
-                            <td className="text-center py-2 px-2">{v.views}</td>
-                            <td className="text-center py-2 px-2">{v.leads}</td>
-                            <td className="text-center py-2 px-2">{v.conversions}</td>
-                            <td className="text-center py-2 px-2">
-                              {v.leads > 0 ? ((v.conversions / v.leads) * 100).toFixed(0) : 0}%
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
+              <CardHeader className="pb-0 cursor-pointer select-none" onClick={() => toggleSection("utm")}>
+                <div className="flex items-center gap-2">
+                  {openSections.utm ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Link2 className="w-4 h-4 text-primary" /> UTM Source Attribution
+                  </CardTitle>
+                  <Badge variant="outline" className="text-[9px]">{Object.keys(attribution.utmBreakdown).length}</Badge>
                 </div>
-              </CardContent>
+              </CardHeader>
+              {openSections.utm && (
+                <CardContent className="pt-3">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b text-muted-foreground">
+                          <th className="text-left py-2 pr-4 font-medium">Source</th>
+                          <th className="text-center py-2 px-2 font-medium">Views</th>
+                          <th className="text-center py-2 px-2 font-medium">Leads</th>
+                          <th className="text-center py-2 px-2 font-medium">Conversions</th>
+                          <th className="text-center py-2 px-2 font-medium">Conv. Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(attribution.utmBreakdown)
+                          .sort((a, b) => b[1].leads - a[1].leads)
+                          .slice(0, 10)
+                          .map(([src, v]) => (
+                            <tr key={src} className="border-b border-muted/30 hover:bg-muted/10">
+                              <td className="py-2 pr-4 font-medium">{src}</td>
+                              <td className="text-center py-2 px-2">{v.views}</td>
+                              <td className="text-center py-2 px-2">{v.leads}</td>
+                              <td className="text-center py-2 px-2">{v.conversions}</td>
+                              <td className="text-center py-2 px-2">
+                                {v.leads > 0 ? ((v.conversions / v.leads) * 100).toFixed(0) : 0}%
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              )}
             </Card>
           )}
 
-          {/* Top converting content */}
+          {/* Top Converting Content Accordion */}
           {attribution.topConverting.length > 0 && (
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-accent" /> Top Converting Content
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-1.5">
-                  {attribution.topConverting.map((item, i) => (
-                    <div key={i} className="flex items-center gap-3 p-2 rounded hover:bg-muted/30">
-                      <span className="text-xs font-bold text-muted-foreground w-5">{i + 1}</span>
-                      <p className="text-xs font-medium flex-1 truncate">{item.title}</p>
-                      <Badge variant="outline" className="text-[10px]">{item.conversions} conversions</Badge>
-                    </div>
-                  ))}
+              <CardHeader className="pb-0 cursor-pointer select-none" onClick={() => toggleSection("topConverting")}>
+                <div className="flex items-center gap-2">
+                  {openSections.topConverting ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-accent" /> Top Converting Content
+                  </CardTitle>
+                  <Badge variant="outline" className="text-[9px]">{attribution.topConverting.length}</Badge>
                 </div>
-              </CardContent>
+              </CardHeader>
+              {openSections.topConverting && (
+                <CardContent className="pt-3">
+                  <div className="space-y-1.5">
+                    {attribution.topConverting.map((item, i) => (
+                      <div key={i} className="flex items-center gap-3 p-2 rounded hover:bg-muted/30">
+                        <span className="text-xs font-bold text-muted-foreground w-5">{i + 1}</span>
+                        <p className="text-xs font-medium flex-1 truncate">{item.title}</p>
+                        <Badge variant="outline" className="text-[10px]">{item.conversions} conversions</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              )}
             </Card>
           )}
 
-          {/* Performance dashboard */}
-          <PerformanceDashboard />
+          {/* Performance Dashboard Accordion */}
+          <Card>
+            <CardHeader className="pb-0 cursor-pointer select-none" onClick={() => toggleSection("performance")}>
+              <div className="flex items-center gap-2">
+                {openSections.performance ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-primary" /> Engagement Analytics
+                </CardTitle>
+              </div>
+            </CardHeader>
+            {openSections.performance && (
+              <CardContent className="pt-3">
+                <PerformanceDashboard />
+              </CardContent>
+            )}
+          </Card>
 
-          {/* Post metrics table */}
+          {/* Post Scorecard Accordion */}
           {postMetrics.length > 0 && (
             <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <FileText className="w-4 h-4" /> Post Scorecard
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="border-b text-muted-foreground">
-                        <th className="text-left py-2 pr-4 font-medium">Title</th>
-                        <th className="text-center py-2 px-2 font-medium">SEO</th>
-                        <th className="text-center py-2 px-2 font-medium">Engagement</th>
-                        <th className="text-center py-2 px-2 font-medium">Virality</th>
-                        <th className="text-center py-2 px-2 font-medium">Words</th>
-                        <th className="text-center py-2 px-2 font-medium">Platforms</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {postMetrics.slice(0, 15).map((p, i) => (
-                        <tr key={i} className="border-b border-muted/30 hover:bg-muted/10">
-                          <td className="py-2 pr-4 max-w-[200px] truncate font-medium">{p.title}</td>
-                          <td className="text-center py-2 px-2">{trendIcon(p.seo_score)} {p.seo_score}</td>
-                          <td className="text-center py-2 px-2">{trendIcon(p.engagement_score)} {p.engagement_score}</td>
-                          <td className="text-center py-2 px-2">{trendIcon(p.virality_score)} {p.virality_score}</td>
-                          <td className="text-center py-2 px-2">{p.word_count.toLocaleString()}</td>
-                          <td className="text-center py-2 px-2">{p.syndicated_to.length}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              <CardHeader className="pb-0 cursor-pointer select-none" onClick={() => toggleSection("postScorecard")}>
+                <div className="flex items-center gap-2">
+                  {openSections.postScorecard ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <FileText className="w-4 h-4" /> Post Scorecard
+                  </CardTitle>
+                  <Badge variant="outline" className="text-[9px]">{postMetrics.length}</Badge>
                 </div>
-              </CardContent>
+              </CardHeader>
+              {openSections.postScorecard && (
+                <CardContent className="pt-3">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b text-muted-foreground">
+                          <th className="text-left py-2 pr-4 font-medium">Title</th>
+                          <th className="text-center py-2 px-2 font-medium">SEO</th>
+                          <th className="text-center py-2 px-2 font-medium">Engagement</th>
+                          <th className="text-center py-2 px-2 font-medium">Virality</th>
+                          <th className="text-center py-2 px-2 font-medium">Words</th>
+                          <th className="text-center py-2 px-2 font-medium">Platforms</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {postMetrics.slice(0, 15).map((p, i) => (
+                          <tr key={i} className="border-b border-muted/30 hover:bg-muted/10">
+                            <td className="py-2 pr-4 max-w-[200px] truncate font-medium">{p.title}</td>
+                            <td className="text-center py-2 px-2">{trendIcon(p.seo_score)} {p.seo_score}</td>
+                            <td className="text-center py-2 px-2">{trendIcon(p.engagement_score)} {p.engagement_score}</td>
+                            <td className="text-center py-2 px-2">{trendIcon(p.virality_score)} {p.virality_score}</td>
+                            <td className="text-center py-2 px-2">{p.word_count.toLocaleString()}</td>
+                            <td className="text-center py-2 px-2">{p.syndicated_to.length}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              )}
             </Card>
           )}
-
 
 
         </div>
