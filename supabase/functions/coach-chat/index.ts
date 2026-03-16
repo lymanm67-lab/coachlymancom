@@ -17,7 +17,7 @@ Dr. Lyman A. Montgomery III leads three interconnected programs:
 
 Key facts:
 - 500+ leaders coached, 30+ organizations served, 30+ years experience, 7 published books
-- Free resources: Leadership quiz at /quizzes, free guide at /free-guide
+- Free resources: Courage Value Score at /rejection-advantage/value-score, Find Your Path at /quizzes
 - Book a call: https://calendly.com/coachlyman
 - Books page: /books
 - Training: /training
