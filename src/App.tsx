@@ -135,6 +135,9 @@ const RejectionJournal = lazy(() => import("./pages/RejectionJournal"));
 const RejectionsChallenge = lazy(() => import("./pages/RejectionsChallenge"));
 const DailyCourageLoop = lazy(() => import("./pages/DailyCourageLoop"));
 const MasksAssessment = lazy(() => import("./pages/MasksAssessment"));
+const RejectionSimulator = lazy(() => import("./pages/RejectionSimulator"));
+const ShieldCoach = lazy(() => import("./pages/ShieldCoach"));
+const RejectionWisdom = lazy(() => import("./pages/RejectionWisdom"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
@@ -264,6 +267,9 @@ const AnimatedRoutes = () => {
           <Route path="/rejection-advantage/challenge" element={<RejectionsChallenge />} />
           <Route path="/rejection-advantage/daily" element={<DailyCourageLoop />} />
           <Route path="/rejection-advantage/masks" element={<MasksAssessment />} />
+          <Route path="/rejection-advantage/simulator" element={<RejectionSimulator />} />
+          <Route path="/rejection-advantage/shield" element={<ShieldCoach />} />
+          <Route path="/rejection-advantage/wisdom" element={<RejectionWisdom />} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
