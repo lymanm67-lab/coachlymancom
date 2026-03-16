@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import {
   Plus, Headphones, Wand2, Upload, Trash2, RefreshCw,
   AudioLines, BookOpen, Settings, FileText, Library,
+  Play, Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
