@@ -114,6 +114,7 @@ export function useRejectionJournal() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["rejection-journal", userId] });
       qc.invalidateQueries({ queryKey: ["courage-profile", userId] });
+      qc.invalidateQueries({ queryKey: ["courage-leaderboard"] });
     },
   });
 
