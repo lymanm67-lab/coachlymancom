@@ -135,6 +135,9 @@ const RejectionJournal = lazy(() => import("./pages/RejectionJournal"));
 const RejectionsChallenge = lazy(() => import("./pages/RejectionsChallenge"));
 const DailyCourageLoop = lazy(() => import("./pages/DailyCourageLoop"));
 const MasksAssessment = lazy(() => import("./pages/MasksAssessment"));
+const RejectionSimulator = lazy(() => import("./pages/RejectionSimulator"));
+const ShieldCoach = lazy(() => import("./pages/ShieldCoach"));
+const RejectionWisdom = lazy(() => import("./pages/RejectionWisdom"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
