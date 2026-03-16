@@ -247,6 +247,7 @@ const ContentAdmin = () => {
                 { id: "create", label: "Create", icon: FileText },
                 { id: "campaign", label: "Campaign", icon: Megaphone },
                 { id: "record", label: "Record", icon: MonitorPlay },
+                { id: "audio", label: "Audio", icon: Radio },
                 { id: "distribute", label: "Distribute", icon: Share2 },
                 { id: "track", label: "Track", icon: BarChart3 },
               ].map((mode) => (
