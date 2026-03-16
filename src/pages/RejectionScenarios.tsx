@@ -5,7 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart, Briefcase, Users, TrendingUp, MessageSquare, Crown, ChevronDown, ChevronUp, Lightbulb, DollarSign, ShieldCheck, Search, Target } from "lucide-react";
+import { ArrowRight, Heart, Briefcase, Users, TrendingUp, MessageSquare, Crown, ChevronDown, ChevronUp, Lightbulb, DollarSign, ShieldCheck, Search, Target, ThumbsDown, AlertTriangle, Frown, RefreshCw } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 
 /* ── Domain scenarios with CANT-driven discovery questions ── */
 const SCENARIOS = [
@@ -256,9 +257,65 @@ const CANT_COLORS: Record<string, string> = {
   T: "from-blue-500 to-indigo-500",
 };
 
+/* ── Negative Feedback types ── */
+const FEEDBACK_TYPES = [
+  {
+    id: "result",
+    label: "Result-Based",
+    icon: Target,
+    headline: "\"I didn't get the result I desired.\"",
+    color: "from-red-500 to-rose-600",
+    bg: "bg-red-500/10",
+    border: "border-red-500/20",
+    description: "The outcome fell short of expectations. The product, service, or effort didn't deliver what was promised or anticipated.",
+    cantMapping: "This is primarily a Trust (T) and Need (N) barrier — they trusted the promise but the result didn't match, eroding future trust.",
+    discoveryQuestions: [
+      "What specific result were you expecting vs. what you received?",
+      "On a scale of 1-10, how far off was the actual result from what you envisioned?",
+      "Was the expectation set clearly upfront, or was it assumed?",
+      "What would the ideal outcome have looked like?",
+      "If we could close the gap between what you got and what you expected, what would that look like?",
+      "Is there a partial result that was valuable, even if the full result wasn't achieved?",
+    ],
+    recoveryActions: [
+      { action: "Acknowledge the gap", detail: "Validate that the result didn't meet their standard. Don't minimize." },
+      { action: "Quantify the shortfall", detail: "Help them articulate exactly what's missing so you can address it." },
+      { action: "Offer a path to the result", detail: "Propose a specific plan to bridge the gap — additional support, adjustment, or extension." },
+      { action: "Reset the value equation", detail: "Show how the remaining value + corrective action > the cost they've invested." },
+    ],
+  },
+  {
+    id: "experience",
+    label: "Experience-Based",
+    icon: Frown,
+    headline: "\"It wasn't the way I desired or wanted it.\"",
+    color: "from-purple-500 to-violet-600",
+    bg: "bg-purple-500/10",
+    border: "border-purple-500/20",
+    description: "The result may have been adequate, but the journey, process, communication, or delivery felt wrong. The experience itself was the problem.",
+    cantMapping: "This is primarily a Cost (C) barrier — the hidden emotional, relational, or process costs exceeded what they were willing to pay.",
+    discoveryQuestions: [
+      "What part of the experience felt off or frustrating to you?",
+      "Was there a specific moment where things went wrong?",
+      "How did you want to feel during this process vs. how you actually felt?",
+      "Was the communication clear, timely, and respectful?",
+      "If the result was the same but the experience was different, would you feel satisfied?",
+      "What would the ideal experience look like if we did this again?",
+    ],
+    recoveryActions: [
+      { action: "Separate result from experience", detail: "Clarify: 'It sounds like the outcome was okay, but the way we got there wasn't. Am I reading that right?'" },
+      { action: "Own the process failure", detail: "Take responsibility for the experience gap without being defensive." },
+      { action: "Redesign the journey", detail: "Propose specific process changes — communication cadence, check-ins, transparency." },
+      { action: "Restore emotional equity", detail: "People remember how you made them feel. A genuine gesture of care goes further than a discount." },
+    ],
+  },
+];
+
 export default function RejectionScenarios() {
   const [active, setActive] = useState<string | null>(null);
   const [expandedCant, setExpandedCant] = useState<string | null>(null);
+  const [feedbackType, setFeedbackType] = useState<string | null>(null);
+  const [feedbackNote, setFeedbackNote] = useState("");
 
   return (
     <RRALayout>
@@ -384,6 +441,115 @@ export default function RejectionScenarios() {
             );
           })()}
         </AnimatePresence>
+
+        {/* ══════ Negative Feedback Navigator ══════ */}
+        <div className="space-y-6 pt-6 border-t border-white/5">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium">
+              <ThumbsDown className="w-3 h-3" /> Negative Feedback Navigator
+            </div>
+            <h2 className="text-2xl md:text-3xl font-black tracking-tight">
+              When Feedback is <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-purple-500">Negative</span>
+            </h2>
+            <p className="text-white/50 max-w-xl mx-auto text-sm">
+              Negative feedback falls into two categories. Diagnose which one you're facing to recover the relationship and the opportunity.
+            </p>
+          </motion.div>
+
+          {/* Type selector */}
+          <div className="grid sm:grid-cols-2 gap-4">
+            {FEEDBACK_TYPES.map(ft => {
+              const isSel = feedbackType === ft.id;
+              return (
+                <button
+                  key={ft.id}
+                  onClick={() => setFeedbackType(isSel ? null : ft.id)}
+                  className={`p-5 rounded-xl border text-left transition-all ${
+                    isSel ? `${ft.bg} ${ft.border} ring-1 ring-current` : "bg-white/[0.02] border-white/5 hover:bg-white/[0.04]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${ft.color} flex items-center justify-center`}>
+                      <ft.icon className="w-5 h-5 text-white" />
+                    </div>
+                    <span className={`font-bold ${isSel ? "text-white" : "text-white/60"}`}>{ft.label}</span>
+                  </div>
+                  <p className={`text-sm font-semibold italic ${isSel ? "text-white/80" : "text-white/40"}`}>{ft.headline}</p>
+                  <p className="text-xs text-white/30 mt-2 line-clamp-2">{ft.description}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active feedback detail */}
+          <AnimatePresence mode="wait">
+            {feedbackType && (() => {
+              const ft = FEEDBACK_TYPES.find(f => f.id === feedbackType)!;
+              return (
+                <motion.div
+                  key={feedbackType}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="space-y-5"
+                >
+                  {/* CAN'T Mapping */}
+                  <div className={`p-4 rounded-xl ${ft.bg} ${ft.border} flex items-start gap-3`}>
+                    <AlertTriangle className="w-5 h-5 text-amber-400 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <div className="text-sm font-bold text-white/80">CAN'T Model Insight</div>
+                      <p className="text-xs text-white/60 mt-1">{ft.cantMapping}</p>
+                    </div>
+                  </div>
+
+                  {/* Discovery Questions */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-white/50 uppercase tracking-wider flex items-center gap-2">
+                      <Search className="w-4 h-4 text-amber-400" /> Discovery Questions
+                    </h3>
+                    <div className="grid sm:grid-cols-2 gap-2">
+                      {ft.discoveryQuestions.map((q, i) => (
+                        <div key={i} className="flex items-start gap-2 p-3 rounded-lg bg-white/[0.03] border border-white/5">
+                          <Target className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+                          <span className="text-sm text-white/70 italic">"{q}"</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Recovery Actions */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-white/50 uppercase tracking-wider flex items-center gap-2">
+                      <RefreshCw className="w-4 h-4 text-emerald-400" /> Recovery Playbook
+                    </h3>
+                    <div className="space-y-2">
+                      {ft.recoveryActions.map((ra, i) => (
+                        <div key={i} className="p-3 rounded-lg bg-white/[0.03] border border-white/5">
+                          <div className="text-sm font-bold text-white/80 flex items-center gap-2">
+                            <span className="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center text-[10px] text-white font-black flex-shrink-0">{i + 1}</span>
+                            {ra.action}
+                          </div>
+                          <p className="text-xs text-white/50 mt-1 ml-7">{ra.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Self-reflection notepad */}
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold text-white/40 uppercase tracking-wider">Your Reflection</h3>
+                    <Textarea
+                      value={feedbackNote}
+                      onChange={e => setFeedbackNote(e.target.value)}
+                      placeholder="Write about a time you received this type of negative feedback. What barrier was really at play?"
+                      className="bg-white/[0.03] border-white/10 text-white/80 placeholder:text-white/20 min-h-[80px] resize-none"
+                    />
+                  </div>
+                </motion.div>
+              );
+            })()}
+          </AnimatePresence>
+        </div>
 
         {/* Bridge to Value Score Calculator */}
         <Card className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border-amber-500/10">
