@@ -485,7 +485,7 @@ export default function GiftShop() {
         {/* ═══════════════════════════════════════════════
             CATEGORY SHOWCASE — Premium Cards
         ═══════════════════════════════════════════════ */}
-        <section className="container mx-auto px-4 py-16 max-w-5xl">
+        <section className="container mx-auto px-4 py-12 max-w-5xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
             <h2 className="font-heading text-display md:text-display-lg font-bold text-foreground mb-3">
               {displayCount}+ Interactive Tools & Resources
