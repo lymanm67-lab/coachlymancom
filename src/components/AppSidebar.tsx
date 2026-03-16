@@ -46,6 +46,7 @@ const exploreNav = [
 const mediaNav = [
   { title: "Press & Media", url: "/press", icon: Newspaper, color: iconColors.media },
   { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
+  { title: "Audio Library", url: "/audio-library", icon: AudioLines, color: "text-amber-400" },
   { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
   { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
   { title: "Events", url: "/webinar", icon: Presentation, color: iconColors.media },
@@ -72,6 +73,7 @@ const resourcesNav = [
 const adminNav = [
   { title: "Admin Hub", url: "/admin", icon: Settings, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
+  { title: "Audio Library", url: "/admin/audio-library", icon: AudioLines, color: iconColors.admin },
   { title: "Affiliates", url: "/admin/affiliates", icon: Gift, color: iconColors.admin },
   { title: "Proposals", url: "/admin/proposals", icon: FileText, color: iconColors.admin },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
