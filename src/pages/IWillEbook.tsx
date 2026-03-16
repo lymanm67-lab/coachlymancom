@@ -408,7 +408,7 @@ const IWillEbook = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <AnimatePresence mode="wait">
-              <ChapterContent chapter={chapters[currentChapter]} />
+              <ChapterContent chapter={chapters[currentChapter]} chapterIndex={currentChapter} totalChapters={chapters.length} />
             </AnimatePresence>
             <ChapterNav
               current={currentChapter}
