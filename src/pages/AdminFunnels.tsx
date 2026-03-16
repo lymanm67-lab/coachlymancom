@@ -62,10 +62,11 @@ const AdminFunnels = () => {
   const queryClient = useQueryClient();
   const [editingFunnel, setEditingFunnel] = useState<Partial<Funnel> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [pickerTarget, setPickerTarget] = useState<string | null>(null); // field name for video picker
+  const [pickerTarget, setPickerTarget] = useState<string | null>(null);
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState({ analytics: true, funnelList: true });
+  const [vslProducerSlug, setVslProducerSlug] = useState<string | null>(null);
 
   const loadCloudRecordings = async () => {
     const { data: { user } } = await supabase.auth.getUser();
