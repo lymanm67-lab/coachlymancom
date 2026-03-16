@@ -1448,7 +1448,7 @@ const VideoGeneratorPage = () => {
                           {composeStep === "narration" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating narration…</>}
                           {composeStep === "clips" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating clips ({composeProgress.clipsGenerated}/{composeProgress.totalClips})…</>}
                           {composeStep === "composing" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Composing final video via Shotstack…</>}
-                          {composeStep === "done" && <><CheckCircle className="w-3 h-3 text-green-500" /> Complete!</>}
+                          {composeStep === "done" && <><CheckCircle className="w-3 h-3 text-green-500" /> Complete</>}
                           {composeStep === "error" && <><AlertCircle className="w-3 h-3 text-destructive" /> {composeProgress.error}</>}
                         </div>
                       </div>
