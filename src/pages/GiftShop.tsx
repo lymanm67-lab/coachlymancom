@@ -37,6 +37,9 @@ export default function GiftShop() {
   const [selectedGift, setSelectedGift] = useState<GiftShopItem | null>(null);
   const [claimedGifts, setClaimedGifts] = useState<Set<string>>(new Set());
   const [subscriberId, setSubscriberId] = useState<string | null>(null);
+  const [showFocusReset, setShowFocusReset] = useState(false);
+  const [sacredSegmentGift, setSacredSegmentGift] = useState<GiftShopItem | null>(null);
+  const [sacredSegmentDone, setSacredSegmentDone] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem(UNLOCK_KEY);
