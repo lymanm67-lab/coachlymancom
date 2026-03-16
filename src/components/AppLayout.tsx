@@ -12,7 +12,8 @@ interface AppLayoutProps {
 }
 
 // Routes that render full-screen without layout chrome
-const FULLSCREEN_ROUTES = ["/teleprompter", "/rejection-advantage", "/rejection-advantage/assessment"];
+const FULLSCREEN_ROUTES = ["/teleprompter"];
+const FULLSCREEN_PREFIX = ["/rejection-advantage"];
 
 const AppLayout = ({ children }: AppLayoutProps) => {
   const isMobile = useIsMobile();
