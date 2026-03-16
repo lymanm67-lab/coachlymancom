@@ -521,6 +521,30 @@ const VideoGeneratorPage = () => {
       return;
     }
 
+    // Step 2.5: Face-swap if enabled
+    if (composeFaceSwap && clipUrls.length > 0) {
+      setComposeStep("faceswap");
+      const swappedUrls: string[] = [];
+      for (let i = 0; i < clipUrls.length; i++) {
+        try {
+          const { data, error } = await supabase.functions.invoke("face-swap", {
+            body: { video_url: clipUrls[i], funnel_slug: `compose-${Date.now()}` },
+          });
+          if (error) throw error;
+          if (data?.error) throw new Error(data.error);
+          swappedUrls.push(data.swapped_url || clipUrls[i]);
+        } catch (err: any) {
+          console.warn(`Face-swap failed for clip ${i}, using original:`, err.message);
+          swappedUrls.push(clipUrls[i]); // fallback to original
+        }
+        setComposeProgress((p) => ({ ...p, clipsGenerated: i + 1 }));
+      }
+      // Replace clip URLs with face-swapped versions
+      clipUrls.length = 0;
+      clipUrls.push(...swappedUrls);
+      setComposeProgress((p) => ({ ...p, clipUrls: [...clipUrls] }));
+    }
+
     // Step 3: Compose via Shotstack
     setComposeStep("composing");
     try {
