@@ -1,0 +1,1 @@
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/business-accelerator-product.jpg' WHERE slug = 'start-grow';
