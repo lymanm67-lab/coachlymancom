@@ -171,14 +171,12 @@ const ChapterContent = ({ chapter, chapterIndex, totalChapters }: { chapter: Cha
       <p className="text-foreground/80 font-body leading-relaxed italic">{chapter.storyTransformation}</p>
     </div>
 
-    <div className="my-10 rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8">
-      <h3 className="font-heading text-lg font-bold text-primary mb-4 m-0">🪞 Reflection Questions</h3>
-      <ol className="space-y-3 list-decimal list-inside">
-        {chapter.reflection.map((q, i) => (
-          <li key={i} className="text-foreground/80 font-body leading-relaxed">{q}</li>
-        ))}
-      </ol>
-    </div>
+    <InteractiveReflection
+      guideSlug="mask-you-wear-at-work"
+      chapterIndex={chapterIndex}
+      questions={chapter.reflection}
+      totalChapters={totalChapters}
+    />
 
     <div className="my-10 text-center border-t border-border/50 pt-8">
       <p className="text-lg font-body text-foreground/90 italic max-w-2xl mx-auto leading-relaxed">{chapter.closing}</p>
