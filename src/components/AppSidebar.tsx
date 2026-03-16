@@ -46,6 +46,7 @@ const exploreNav = [
 const mediaNav = [
   { title: "Press & Media", url: "/press", icon: Newspaper, color: iconColors.media },
   { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
+  { title: "Audio Library", url: "/audio-library", icon: AudioLines, color: "text-amber-400" },
   { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
   { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
   { title: "Events", url: "/webinar", icon: Presentation, color: iconColors.media },

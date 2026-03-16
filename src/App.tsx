@@ -247,6 +247,9 @@ const AnimatedRoutes = () => {
           <Route path="/admin/email-templates" element={<PageTransition><EmailTemplateLibrary /></PageTransition>} />
           <Route path="/admin/campaign-playbook" element={<PageTransition><CampaignPlaybook /></PageTransition>} />
           <Route path="/workflow-office-system" element={<PageTransition><WorkflowOfficeSystem /></PageTransition>} />
+          <Route path="/audio-library" element={<PageTransition><AudioLibrary /></PageTransition>} />
+          <Route path="/audio-library/subscribe" element={<PageTransition><AudioLibrarySubscribe /></PageTransition>} />
+          <Route path="/admin/audio-library" element={<PageTransition><AudioLibraryAdmin /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
