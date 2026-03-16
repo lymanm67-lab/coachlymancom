@@ -583,7 +583,7 @@ export default function GiftShop() {
             LOCKED PREVIEW — Enticing Sneak Peek
         ═══════════════════════════════════════════════ */}
         {!unlocked && (
-          <section className="container mx-auto px-4 py-20 max-w-6xl">
+          <section className="container mx-auto px-4 py-12 max-w-6xl">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
               <h2 className="font-heading text-heading-lg md:text-display font-bold text-foreground mb-3">A Sneak Peek Inside</h2>
               <p className="text-muted-foreground">Here's a taste of what's waiting for you…</p>
