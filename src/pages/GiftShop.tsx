@@ -993,7 +993,7 @@ export default function GiftShop() {
               className="bg-card rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <GiftDetailModal gift={selectedGift} claimed={claimedGifts.has(selectedGift.id)} onClaim={() => handleClaim(selectedGift)} onClose={() => setSelectedGift(null)} />
+              <GiftDetailModal gift={selectedGift} claimed={claimedGifts.has(selectedGift.id)} onClaim={() => handleClaim(selectedGift)} onClose={() => setSelectedGift(null)} giftTts={giftTts} />
             </motion.div>
           </motion.div>
         )}
