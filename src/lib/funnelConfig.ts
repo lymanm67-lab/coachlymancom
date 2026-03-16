@@ -155,6 +155,13 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TBGDRKM3bFtsNWNWbvU6nuw", cents: 1700 },
     bump: { priceId: "price_1TBGDPKM3bFtsNWNXcuNUGSh", cents: 900 },
   },
+  // The Rejection Advantage™ Starter Kit
+  "rejection-advantage-starter-kit": {
+    book: { priceId: "price_1TBi4kKM3bFtsNWNxhMS6Mfl", cents: 3700 },
+    otm: { priceId: "price_1TBi4mKM3bFtsNWNjIAqo4Uf", cents: 9700, originalCents: 29700 },
+    downsell: { priceId: "price_1TBi4nKM3bFtsNWNxM0kUiJC", cents: 1700 },
+    bump: { priceId: "price_1TBi4lKM3bFtsNWNlcApTvcf", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>
