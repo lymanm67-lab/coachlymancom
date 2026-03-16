@@ -125,6 +125,9 @@ const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
 const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
 const CampaignPlaybook = lazy(() => import("./pages/CampaignPlaybook"));
 const WorkflowOfficeSystem = lazy(() => import("./pages/WorkflowOfficeSystem"));
+const AudioLibrary = lazy(() => import("./pages/AudioLibrary"));
+const AudioLibrarySubscribe = lazy(() => import("./pages/AudioLibrarySubscribe"));
+const AudioLibraryAdmin = lazy(() => import("./pages/AudioLibraryAdmin"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
