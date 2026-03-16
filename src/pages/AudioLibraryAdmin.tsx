@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import AudiobookCreator from "@/components/audio-library/AudiobookCreator";
 import { useAudioCategories, useAudioTracks, useAudioSeries } from "@/hooks/useAudioLibrary";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
