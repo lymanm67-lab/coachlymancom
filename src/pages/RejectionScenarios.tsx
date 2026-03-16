@@ -5,7 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart, Briefcase, Users, TrendingUp, MessageSquare, Crown, ChevronDown, ChevronUp, Lightbulb, DollarSign, ShieldCheck, Search, Target } from "lucide-react";
+import { ArrowRight, Heart, Briefcase, Users, TrendingUp, MessageSquare, Crown, ChevronDown, ChevronUp, Lightbulb, DollarSign, ShieldCheck, Search, Target, ThumbsDown, AlertTriangle, Frown, RefreshCw } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 
 /* ── Domain scenarios with CANT-driven discovery questions ── */
 const SCENARIOS = [
