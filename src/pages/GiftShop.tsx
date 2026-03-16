@@ -83,7 +83,7 @@ function useGiftTTS() {
             apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ text, voiceId: "JBFqnCBsd6RMkjVDRZzb" }),
+          body: JSON.stringify({ text, voiceId: "gyXGf6WExgNvq2dyemv3" }),
         }
       );
       if (!res.ok) throw new Error("TTS failed");
@@ -121,7 +121,7 @@ function useGiftShopTTS() {
             apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ text, voiceId: "JBFqnCBsd6RMkjVDRZzb" }),
+          body: JSON.stringify({ text, voiceId: "gyXGf6WExgNvq2dyemv3" }),
         }
       );
       if (!res.ok) throw new Error("TTS failed");

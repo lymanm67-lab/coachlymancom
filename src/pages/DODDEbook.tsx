@@ -56,7 +56,7 @@ const DODDEbook = () => {
           },
           body: JSON.stringify({
             text,
-            voiceId: "JBFqnCBsd6RMkjVDRZzb", // George - professional male voice
+            voiceId: "gyXGf6WExgNvq2dyemv3", // Cloned voice
           }),
         }
       );

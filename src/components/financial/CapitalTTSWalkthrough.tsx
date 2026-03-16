@@ -10,7 +10,7 @@ import {
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
-const VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // George – warm & authoritative
+const VOICE_ID = "gyXGf6WExgNvq2dyemv3"; // Cloned voice
 
 /* ── TTS Overview narration ── */
 const OVERVIEW_NARRATION =

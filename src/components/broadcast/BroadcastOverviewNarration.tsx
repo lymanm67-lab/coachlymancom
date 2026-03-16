@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { AudioLines, BookOpen, ChevronDown, ChevronUp, Loader2, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-const VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
+const VOICE_ID = "gyXGf6WExgNvq2dyemv3";
 
 interface BroadcastOverviewNarrationProps {
   contactCount: number;

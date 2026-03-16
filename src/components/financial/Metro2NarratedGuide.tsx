@@ -33,7 +33,7 @@ interface WalkthroughScenario {
   narration: string;
 }
 
-const VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
+const VOICE_ID = "gyXGf6WExgNvq2dyemv3";
 
 const humanizeBureau = (bureau: string) =>
   bureau.charAt(0).toUpperCase() + bureau.slice(1).toLowerCase();

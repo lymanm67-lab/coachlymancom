@@ -452,7 +452,7 @@ const VideoGeneratorPage = () => {
       try {
         const slug = `compose-${Date.now()}`;
         const { data, error } = await supabase.functions.invoke("generate-vsl-narration", {
-          body: { scriptText: composeNarration.trim(), funnelSlug: slug, voiceId: "JBFqnCBsd6RMkjVDRZzb" },
+          body: { scriptText: composeNarration.trim(), funnelSlug: slug, voiceId: "gyXGf6WExgNvq2dyemv3" },
         });
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
