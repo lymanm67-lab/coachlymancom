@@ -73,7 +73,7 @@ const Hero = () => {
             </Link>
             <Link to="/quizzes">
               <Button size="lg" variant="outline" className="border-dark-section-foreground/40 text-dark-section-foreground hover:bg-dark-section-foreground/10 border-2 font-semibold text-sm px-4 py-5 w-full shadow-lg">
-                Take Quiz → Find Your Path
+                Find Your Path
                 <ArrowRight className="ml-2 w-4 h-4 shrink-0" />
               </Button>
             </Link>
