@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { InteractiveReflection, EbookProgressBar } from "@/components/InteractiveReflection";
 import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
