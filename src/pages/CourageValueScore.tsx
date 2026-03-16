@@ -4,9 +4,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
-import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
+import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 /* ── Score interpretation bands ── */
 const BANDS = [
