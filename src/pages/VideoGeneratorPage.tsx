@@ -1476,14 +1476,16 @@ const VideoGeneratorPage = () => {
                     {composeRunning && (
                       <div className="space-y-2 p-3 rounded-lg bg-muted/50">
                         <Progress value={
-                          composeStep === "narration" ? 15 :
-                          composeStep === "clips" ? 20 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 50 :
+                          composeStep === "narration" ? 10 :
+                          composeStep === "clips" ? 15 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 35 :
+                          composeStep === "faceswap" ? 55 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 20 :
                           composeStep === "composing" ? 80 :
                           composeStep === "done" ? 100 : 0
                         } className="h-2" />
                         <div className="flex items-center gap-2 text-xs">
                           {composeStep === "narration" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating narration…</>}
                           {composeStep === "clips" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating clips ({composeProgress.clipsGenerated}/{composeProgress.totalClips})…</>}
+                          {composeStep === "faceswap" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Face-swapping clips ({composeProgress.clipsGenerated}/{composeProgress.totalClips})…</>}
                           {composeStep === "composing" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Composing final video via Shotstack…</>}
                           {composeStep === "done" && <><CheckCircle className="w-3 h-3 text-green-500" /> Complete</>}
                           {composeStep === "error" && <><AlertCircle className="w-3 h-3 text-destructive" /> {composeProgress.error}</>}
