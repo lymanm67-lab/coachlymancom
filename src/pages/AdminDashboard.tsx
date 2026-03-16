@@ -320,30 +320,32 @@ const AdminDashboard = () => {
                         <CardContent>
                           <div className="space-y-2">
                             {[
-                              { name: "Clarity Checklist", pillar: "Coaching", link: "/free-guide", badge: "Fan Favorite" },
-                              { name: "Client Onboarding Swipe Kit", pillar: "Coaching", link: "/free-guide", badge: "Swipe File" },
-                              { name: "Compliance Scorecard", pillar: "Compliance", link: "/compliance-scorecard", badge: "DODD Owners" },
-                              { name: "From I CAN'T to I WILL™ Ebook", pillar: "Coaching", link: "/ebook/i-cant-to-i-will", badge: "New" },
-                              { name: "Sacred Greeks™ Field Guide", pillar: "Faith", link: "/ebook/sacred-greeks-field-guide", badge: "New" },
-                              { name: "The Coach's First 90 Days™", pillar: "Coaching", link: "/ebook/coachs-first-90-days", badge: "New" },
-                              { name: "The Mask You Wear at Work™", pillar: "Coaching", link: "/ebook/mask-you-wear-at-work", badge: "New" },
-                              { name: "P.R.O.O.F.™ Pastoral Guide", pillar: "Faith", link: "/ebook/proof-pastoral-guide", badge: "New" },
-                              { name: "ROI Calculator", pillar: "All", link: "/roi-calculator", badge: "Interactive" },
-                              { name: "Ad Launch Toolkit", pillar: "Coaching", link: "/ad-launch-toolkit", badge: "New" },
-                              { name: "Credit to Capital Toolkit", pillar: "Coaching", link: "/financial-command-center", badge: "Capital" },
-                              { name: "Coaching Pricing Cheat Sheet", pillar: "Coaching", link: "/free-guide", badge: "Cheat Sheet" },
-                              { name: "30-Day Social Caption Vault", pillar: "Coaching", link: "/free-guide", badge: "Swipe File" },
+                              { name: "Clarity Checklist", pillar: "Coaching", link: "/free-guide", badge: "Fan Favorite", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "Client Onboarding Swipe Kit", pillar: "Coaching", link: "/free-guide", badge: "Swipe File", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "Compliance Scorecard", pillar: "Compliance", link: "/compliance-scorecard", badge: "DODD Owners", badgeColor: "border-secondary text-secondary-foreground bg-secondary/10" },
+                              { name: "From I CAN'T to I WILL™ Ebook", pillar: "Coaching", link: "/ebook/i-cant-to-i-will", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "Sacred Greeks™ Field Guide", pillar: "Faith", link: "/ebook/sacred-greeks-field-guide", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "The Coach's First 90 Days™", pillar: "Coaching", link: "/ebook/coachs-first-90-days", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "The Mask You Wear at Work™", pillar: "Coaching", link: "/ebook/mask-you-wear-at-work", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "P.R.O.O.F.™ Pastoral Guide", pillar: "Faith", link: "/ebook/proof-pastoral-guide", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "ROI Calculator", pillar: "All", link: "/roi-calculator", badge: "Interactive", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "Ad Launch Toolkit", pillar: "Coaching", link: "/ad-launch-toolkit", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "Credit to Capital Toolkit", pillar: "Coaching", link: "/financial-command-center", badge: "Capital", badgeColor: "border-secondary text-secondary-foreground bg-secondary/10" },
+                              { name: "Coaching Pricing Cheat Sheet", pillar: "Coaching", link: "/free-guide", badge: "Cheat Sheet", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "30-Day Social Caption Vault", pillar: "Coaching", link: "/free-guide", badge: "Swipe File", badgeColor: "border-accent text-accent bg-accent/10" },
                             ].map((gift) => (
                               <div key={gift.name} className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors">
                                 <div className="flex items-center gap-3">
-                                  <Gift className="w-4 h-4 text-muted-foreground shrink-0" />
+                                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${gift.pillar === "Coaching" ? "bg-accent/10" : gift.pillar === "Compliance" ? "bg-secondary/10" : gift.pillar === "Faith" ? "bg-primary/10" : "bg-muted"}`}>
+                                    <Gift className={`w-4 h-4 ${gift.pillar === "Coaching" ? "text-accent" : gift.pillar === "Compliance" ? "text-secondary-foreground" : gift.pillar === "Faith" ? "text-primary" : "text-muted-foreground"}`} />
+                                  </div>
                                   <div>
                                     <p className="text-sm font-medium">{gift.name}</p>
                                     <p className="text-xs text-muted-foreground">{gift.pillar} · {gift.link}</p>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <Badge variant="outline" className="text-xs">{gift.badge}</Badge>
+                                  <Badge variant="outline" className={`text-xs ${gift.badgeColor}`}>{gift.badge}</Badge>
                                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" asChild>
                                     <Link to={gift.link}><ArrowRight className="w-3 h-3" /></Link>
                                   </Button>
