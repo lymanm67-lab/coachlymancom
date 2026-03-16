@@ -243,9 +243,9 @@ export default function GiftShop() {
             </p>
           </motion.div>
           <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
+             variants={staggerContainer()}
+             initial="hidden"
+             whileInView="visible"
             viewport={{ once: true }}
             className="grid sm:grid-cols-3 gap-6 mt-12"
           >
