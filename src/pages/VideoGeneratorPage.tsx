@@ -148,7 +148,8 @@ const VideoGeneratorPage = () => {
   const [composeNarration, setComposeNarration] = useState("");
   const [composeClipCount, setComposeClipCount] = useState(3);
   const [composeRunning, setComposeRunning] = useState(false);
-  const [composeStep, setComposeStep] = useState<"idle" | "narration" | "clips" | "composing" | "done" | "error">("idle");
+  const [composeFaceSwap, setComposeFaceSwap] = useState(true);
+  const [composeStep, setComposeStep] = useState<"idle" | "narration" | "clips" | "faceswap" | "composing" | "done" | "error">("idle");
   const [composeProgress, setComposeProgress] = useState({ clipsGenerated: 0, totalClips: 3, audioUrl: "", clipUrls: [] as string[], finalUrl: "", error: "" });
 
   // Gallery state
