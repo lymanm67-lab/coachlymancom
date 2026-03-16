@@ -17,6 +17,7 @@ import { formatCents } from "@/lib/funnelConfig";
 import { useQueryClient } from "@tanstack/react-query";
 import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 import VSLProducer from "@/components/funnel/VSLProducer";
+import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
@@ -280,6 +281,23 @@ const AdminFunnels = () => {
             {sectionsOpen.analytics && (
               <CardContent className="pt-0">
                 <FunnelAnalytics funnels={funnels} />
+              </CardContent>
+            )}
+          </Card>
+
+          {/* Universal Video Producer */}
+          <Card className="mb-4">
+            <div
+              className="flex items-center gap-2 p-4 cursor-pointer select-none"
+              onClick={() => setSectionsOpen(prev => ({ ...prev, universalVideos: !prev.universalVideos }))}
+            >
+              {sectionsOpen.universalVideos ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+              <h3 className="font-heading font-bold text-lg">Universal Funnel Videos</h3>
+              <Badge variant="outline" className="text-[9px]">Bump · OTM · Downsell · Thank You</Badge>
+            </div>
+            {sectionsOpen.universalVideos && (
+              <CardContent className="pt-0">
+                <UniversalVideoProducer />
               </CardContent>
             )}
           </Card>

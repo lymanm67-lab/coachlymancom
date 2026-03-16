@@ -111,7 +111,7 @@ const FunnelDownsell = () => {
                         <video
                           src={(funnel as any).downsell_video_url}
                           controls
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                           preload="metadata"
                         />
                       </div>

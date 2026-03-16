@@ -3402,6 +3402,7 @@ export type Database = {
           bump_price_cents: number | null
           bump_price_id: string | null
           bump_product_name: string | null
+          bump_video_url: string | null
           calendly_cta_text: string
           calendly_url: string
           created_at: string
@@ -3454,6 +3455,7 @@ export type Database = {
           bump_price_cents?: number | null
           bump_price_id?: string | null
           bump_product_name?: string | null
+          bump_video_url?: string | null
           calendly_cta_text?: string
           calendly_url?: string
           created_at?: string
@@ -3506,6 +3508,7 @@ export type Database = {
           bump_price_cents?: number | null
           bump_price_id?: string | null
           bump_product_name?: string | null
+          bump_video_url?: string | null
           calendly_cta_text?: string
           calendly_url?: string
           created_at?: string
