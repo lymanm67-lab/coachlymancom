@@ -1,4 +1,5 @@
 import { useState } from "react";
+import VSLPlayer from "@/components/funnel/VSLPlayer";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Calendar, Check, Download, Printer, Rocket, Monitor } from "lucide-react";
