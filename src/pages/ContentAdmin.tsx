@@ -35,6 +35,7 @@ const ScannerTab = lazy(() => import("@/components/content-studio/ScannerTab").t
 const ContentPlanTab = lazy(() => import("@/components/content-studio/ContentPlanTab").then(m => ({ default: m.ContentPlanTab })));
 const RecordSection = lazy(() => import("@/components/content-studio/RecordSection").then(m => ({ default: m.RecordSection })));
 const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
+const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
@@ -72,6 +73,14 @@ const ContentAdmin = () => {
       return data;
     },
   });
+
+  // Sync studioMode with URL search params
+  useEffect(() => {
+    const modeParam = searchParams.get("mode");
+    if (modeParam && modeParam !== studioMode) {
+      setStudioMode(modeParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -238,7 +247,7 @@ const ContentAdmin = () => {
                 <p className="text-muted-foreground text-sm">Sacred Greeks · Compliance · Lifestyle Coaching</p>
               </div>
             </div>
-            <p className="text-muted-foreground">Create → Campaign → Record → Distribute → Track</p>
+            <p className="text-muted-foreground">Create → Campaign → Record → Audio → Distribute → Track</p>
 
             <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
               {[
@@ -246,6 +255,7 @@ const ContentAdmin = () => {
                 { id: "create", label: "Create", icon: FileText },
                 { id: "campaign", label: "Campaign", icon: Megaphone },
                 { id: "record", label: "Record", icon: MonitorPlay },
+                { id: "audio", label: "Audio", icon: Radio },
                 { id: "distribute", label: "Distribute", icon: Share2 },
                 { id: "track", label: "Track", icon: BarChart3 },
               ].map((mode) => (
@@ -609,6 +619,9 @@ const ContentAdmin = () => {
           </section>
         </>
       )}
+
+      {/* ═══════════════ AUDIO MODE ═══════════════ */}
+      {studioMode === "audio" && <Suspense fallback={<LazyFallback />}><AudioStudioSection /></Suspense>}
 
       {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
       {studioMode === "distribute" && <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>}
