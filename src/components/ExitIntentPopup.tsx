@@ -88,9 +88,9 @@ const ExitIntentPopup = () => {
               <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4">
                 <Zap className="w-8 h-8 text-accent" />
               </div>
-              <h3 className="font-heading text-2xl font-bold mb-2">One Question Before You Go</h3>
+              <h3 className="font-heading text-2xl font-bold mb-2">Leaders Who Hesitate Lose $100K+</h3>
               <p className="text-muted-foreground font-body">
-                What if <strong>one invisible fear</strong> is costing you six figures? Find out in 2 minutes — free.
+                Take the 2-minute <strong>Courage Value Score</strong> and discover the hidden pattern holding you back — free.
               </p>
             </div>
             <form onSubmit={handleSubmit} className="space-y-3">

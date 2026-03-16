@@ -48,7 +48,7 @@ const VideoTestimonialCards = () => {
                   className="w-9 h-9 rounded-full border-2 border-background bg-accent/20 flex items-center justify-center"
                 >
                   <span className="text-xs font-bold text-accent">
-                    {["TJ", "MT", "DR", "KW", "SM"][i]}
+                    {["SS", "WB", "CH", "KW", "JT"][i]}
                   </span>
                 </div>
               ))}
