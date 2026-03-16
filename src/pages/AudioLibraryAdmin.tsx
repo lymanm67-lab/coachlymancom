@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import {
   Plus, Headphones, Wand2, Upload, Trash2, RefreshCw,
   AudioLines, BookOpen, Settings, FileText, Library,
+  Play, Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -399,6 +400,30 @@ const AudioLibraryAdmin = () => {
                         <Badge variant={track.is_published ? "default" : "secondary"} className="text-xs">
                           {track.is_published ? "Published" : "Draft"}
                         </Badge>
+                        {track.audio_url && (
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => {
+                            const audio = new Audio(track.audio_url!);
+                            audio.play();
+                          }}>
+                            <Play className="w-4 h-4" />
+                          </Button>
+                        )}
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => {
+                          setTrackForm({
+                            title: track.title,
+                            description: track.description || "",
+                            content_type: track.content_type || "lesson",
+                            access_tier: track.access_tier || "free",
+                            category_id: track.category_id || "",
+                            series_id: track.series_id || "",
+                            text_for_narration: "",
+                            is_daily_wisdom: track.is_daily_wisdom || false,
+                            daily_wisdom_date: track.daily_wisdom_date || "",
+                          });
+                          setShowAddTrack(true);
+                        }}>
+                          <Pencil className="w-4 h-4" />
+                        </Button>
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDeleteTrack(track.id)}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
