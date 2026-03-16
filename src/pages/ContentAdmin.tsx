@@ -74,6 +74,14 @@ const ContentAdmin = () => {
     },
   });
 
+  // Sync studioMode with URL search params
+  useEffect(() => {
+    const modeParam = searchParams.get("mode");
+    if (modeParam && modeParam !== studioMode) {
+      setStudioMode(modeParam);
+    }
+  }, [searchParams]);
+
   useEffect(() => {
     const fetchPlans = async () => {
       const { data, error } = await supabase.functions.invoke("seo-content-engine", { body: { action: "get_plans" } });
