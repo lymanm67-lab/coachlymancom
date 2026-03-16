@@ -416,7 +416,7 @@ const AudioLibraryAdmin = () => {
                             access_tier: track.access_tier || "free",
                             category_id: track.category_id || "",
                             series_id: track.series_id || "",
-                            text_for_narration: track.transcript || "",
+                            text_for_narration: "",
                             is_daily_wisdom: track.is_daily_wisdom || false,
                             daily_wisdom_date: track.daily_wisdom_date || "",
                           });
