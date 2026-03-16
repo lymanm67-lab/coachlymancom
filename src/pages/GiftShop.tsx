@@ -151,7 +151,7 @@ export default function GiftShop() {
       ? GIFT_SHOP_ITEMS
       : GIFT_SHOP_ITEMS.filter((g) => g.category === activeCategory);
 
-  const categories: (GiftCategory | "all")[] = ["all", "personal", "family", "business"];
+  const categories: (GiftCategory | "all")[] = ["all", "personal", "family", "business", "sacred"];
 
   return (
     <>
