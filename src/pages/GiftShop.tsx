@@ -176,7 +176,7 @@ export default function GiftShop() {
                 <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-5">
                   Welcome to the
                   <br />
-                  <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">
+                  <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">
                     Gift Shop
                   </span>
                 </h1>
