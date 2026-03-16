@@ -491,7 +491,7 @@ export default function GiftShop() {
               {displayCount}+ Interactive Tools & Resources
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              ROI calculators, leadership quizzes, business growth planners & more — tools you'll actually use to get results.
+              ROI calculators, ad launch toolkits, growth strategy planners & more — tools you'll actually use to get results.
             </p>
           </motion.div>
 
