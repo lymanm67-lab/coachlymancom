@@ -27,7 +27,6 @@ const navigateLinks = [
 
 const servicesLinks = [
   { to: "/focus-driven-coaching", label: "Coaching" },
-  { to: "/rejection-advantage", label: "Rejection Advantage™" },
   { to: "/sacred-greeks", label: "Faith-based Leadership" },
   { to: "/focused-driven-compliance", label: "Compliance & HR" },
 ];
