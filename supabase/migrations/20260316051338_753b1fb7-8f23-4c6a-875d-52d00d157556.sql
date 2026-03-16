@@ -1,0 +1,1 @@
+UPDATE public.funnels SET vsl_video_url = '/videos/focused-driven-agency-vsl.mp4' WHERE slug = 'focused-driven-agency';
