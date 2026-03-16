@@ -16,6 +16,8 @@ const caseStudies = [
       "A mid-career executive was stuck at a revenue plateau with no clarity. Through 1-on-1 coaching and the I WILL™ framework, she tripled her business revenue and reclaimed work-life balance.",
     stat: "300%",
     statLabel: "Revenue Growth",
+    secondaryStat: "9 mo",
+    secondaryLabel: "Time to Result",
     link: "/results",
   },
   {
@@ -26,8 +28,10 @@ const caseStudies = [
     headline: "Zero audit findings after 18 months of violations",
     description:
       "An Ohio DODD agency had 14 deficiencies and was facing decertification. With the Compliance Power Day and ongoing support, they achieved a clean audit in under 6 months.",
-    stat: "0",
-    statLabel: "Audit Findings",
+    stat: "14→0",
+    statLabel: "Deficiencies Cleared",
+    secondaryStat: "$340K",
+    secondaryLabel: "Funding Preserved",
     link: "/results",
   },
   {
@@ -40,6 +44,8 @@ const caseStudies = [
       "A university chaplain used the PROOF™ framework to launch the first faith-and-fraternity dialogue series, drawing 200+ students and healing a decade-long divide on campus.",
     stat: "200+",
     statLabel: "Students Reached",
+    secondaryStat: "4",
+    secondaryLabel: "Chapters Involved",
     link: "/results",
   },
 ];
