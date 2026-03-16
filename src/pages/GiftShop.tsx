@@ -46,18 +46,68 @@ const INTERACTIVE_GIFTS: Record<string, string> = {
   ai_caption_generator: "caption_generator",
 };
 
-/* ── TTS Overview Hook ── */
+/* ── Per-Gift TTS Hook ── */
+function useGiftTTS() {
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const cacheRef = useRef<Map<string, string>>(new Map());
+
+  const stop = useCallback(() => {
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
+    setPlayingId(null);
+  }, []);
+
+  const play = useCallback(async (gift: GiftShopItem) => {
+    if (playingId === gift.id) { stop(); return; }
+    stop();
+    const cached = cacheRef.current.get(gift.id);
+    if (cached) {
+      const audio = new Audio(cached);
+      audio.onended = () => setPlayingId(null);
+      audioRef.current = audio;
+      audio.play();
+      setPlayingId(gift.id);
+      return;
+    }
+    setLoadingId(gift.id);
+    try {
+      const text = `${gift.title}. ${gift.description}. This ${gift.type.toLowerCase()} is best for ${gift.bestFor}. It takes about ${gift.estimatedTime}. Here's what it helps you do: ${gift.resultHelps}. What's included: ${gift.includes.slice(0, 5).join(", ")}.`;
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ text, voiceId: "JBFqnCBsd6RMkjVDRZzb" }),
+        }
+      );
+      if (!res.ok) throw new Error("TTS failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      cacheRef.current.set(gift.id, url);
+      const audio = new Audio(url);
+      audio.onended = () => setPlayingId(null);
+      audioRef.current = audio;
+      audio.play();
+      setPlayingId(gift.id);
+    } catch { /* silent */ } finally { setLoadingId(null); }
+  }, [playingId, stop]);
+
+  return { playingId, loadingId, play, stop };
+}
+
+/* ── Hero TTS Hook ── */
 function useGiftShopTTS() {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const play = useCallback(async () => {
-    if (audioRef.current) {
-      audioRef.current.play();
-      setPlaying(true);
-      return;
-    }
+    if (audioRef.current) { audioRef.current.play(); setPlaying(true); return; }
     setLoading(true);
     try {
       const text = `Welcome to the Coach Lyman Gift Shop — your personal vault of free, premium tools. Inside, you'll find interactive quizzes that reveal your leadership style, AI-powered caption generators for your social media, ROI calculators for your business, faith assessments for spiritual clarity, and so much more. Every tool is designed to help you grow — personally, in your family, in your business, and in your faith. Just enter your name and email to unlock all 24 plus gifts. Let's get started.`;
@@ -81,19 +131,11 @@ function useGiftShopTTS() {
       audioRef.current = audio;
       audio.play();
       setPlaying(true);
-    } catch {
-      // silently fail — TTS is enhancement only
-    } finally {
-      setLoading(false);
-    }
+    } catch { /* silent */ } finally { setLoading(false); }
   }, []);
 
   const stop = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      setPlaying(false);
-    }
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; setPlaying(false); }
   }, []);
 
   return { playing, loading, play, stop };
@@ -115,6 +157,7 @@ function FloatingParticle({ delay, x, size }: { delay: number; x: string; size: 
 export default function GiftShop() {
   const { toast } = useToast();
   const tts = useGiftShopTTS();
+  const giftTts = useGiftTTS();
   const [unlocked, setUnlocked] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -858,7 +901,24 @@ export default function GiftShop() {
                           <Icon className="w-7 h-7" />
                         </div>
                         <h3 className="font-heading text-lg font-bold text-foreground mb-2 group-hover:text-accent transition-colors duration-300">{gift.title}</h3>
-                        <p className="text-sm text-muted-foreground mb-5 flex-1 leading-relaxed">{gift.description}</p>
+                        <p className="text-sm text-muted-foreground mb-4 flex-1 leading-relaxed">{gift.description}</p>
+
+                        {/* Per-gift TTS listen button */}
+                        <button
+                          onClick={(e) => { e.stopPropagation(); giftTts.play(gift); }}
+                          disabled={giftTts.loadingId === gift.id}
+                          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-accent transition-colors mb-4 py-1.5 px-3 rounded-lg bg-muted/50 hover:bg-accent/10 w-fit"
+                        >
+                          {giftTts.loadingId === gift.id ? (
+                            <div className="w-3.5 h-3.5 border-2 border-accent/40 border-t-accent rounded-full animate-spin" />
+                          ) : giftTts.playingId === gift.id ? (
+                            <VolumeX className="w-3.5 h-3.5 text-accent" />
+                          ) : (
+                            <Volume2 className="w-3.5 h-3.5" />
+                          )}
+                          {giftTts.loadingId === gift.id ? "Loading…" : giftTts.playingId === gift.id ? "Stop" : "Listen to Overview"}
+                        </button>
+
                         <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/30">
                           <span className="text-xs text-muted-foreground flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {gift.estimatedTime}</span>
                           <span className="text-sm font-semibold text-accent flex items-center gap-1 group-hover:gap-2 transition-all duration-300">
@@ -933,7 +993,7 @@ export default function GiftShop() {
               className="bg-card rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <GiftDetailModal gift={selectedGift} claimed={claimedGifts.has(selectedGift.id)} onClaim={() => handleClaim(selectedGift)} onClose={() => setSelectedGift(null)} />
+              <GiftDetailModal gift={selectedGift} claimed={claimedGifts.has(selectedGift.id)} onClaim={() => handleClaim(selectedGift)} onClose={() => setSelectedGift(null)} giftTts={giftTts} />
             </motion.div>
           </motion.div>
         )}
@@ -998,7 +1058,7 @@ export default function GiftShop() {
 }
 
 /* ── Gift Detail Modal Component ── */
-function GiftDetailModal({ gift, claimed, onClaim, onClose }: { gift: GiftShopItem; claimed: boolean; onClaim: () => void; onClose: () => void }) {
+function GiftDetailModal({ gift, claimed, onClaim, onClose, giftTts }: { gift: GiftShopItem; claimed: boolean; onClaim: () => void; onClose: () => void; giftTts: ReturnType<typeof useGiftTTS> }) {
   const catMeta = CATEGORY_META[gift.category];
   const Icon = gift.icon;
   return (
@@ -1010,9 +1070,26 @@ function GiftDetailModal({ gift, claimed, onClaim, onClose }: { gift: GiftShopIt
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm" style={{ backgroundColor: `${catMeta.color}12`, color: catMeta.color }}>
             <Icon className="w-8 h-8" />
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {/* TTS button in modal */}
+            <button
+              onClick={() => giftTts.play(gift)}
+              disabled={giftTts.loadingId === gift.id}
+              className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent hover:bg-accent/20 transition-colors"
+              title="Listen to overview"
+            >
+              {giftTts.loadingId === gift.id ? (
+                <div className="w-4 h-4 border-2 border-accent/40 border-t-accent rounded-full animate-spin" />
+              ) : giftTts.playingId === gift.id ? (
+                <VolumeX className="w-4 h-4" />
+              ) : (
+                <Volume2 className="w-4 h-4" />
+              )}
+            </button>
+            <button onClick={onClose} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 mb-3">
