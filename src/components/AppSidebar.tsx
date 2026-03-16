@@ -173,19 +173,39 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-1 bg-dark-section text-dark-section-foreground">
-        {/* Explore */}
+        {/* Navigate */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sky-400/70 font-body font-semibold">Explore</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sky-400/70 font-body font-semibold">Navigate</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{navigateNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Media Hub */}
+        {/* Services */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media Hub</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-amber-400/70 font-body font-semibold">Services</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{servicesNav.map(renderNavItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="opacity-30" />
+
+        {/* Learn */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-violet-400/70 font-body font-semibold">Learn</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{learnNav.map(renderNavItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="opacity-30" />
+
+        {/* Media & Events */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media & Events</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{mediaNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -193,7 +213,7 @@ export function AppSidebar() {
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Community Hub — single link */}
+        {/* Community Hub */}
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-emerald-400/70 font-body font-semibold">Community</SidebarGroupLabel>
           <SidebarGroupContent>
