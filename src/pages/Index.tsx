@@ -8,6 +8,7 @@ import SocialProofBar from "@/components/SocialProofBar";
 import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import PWAInstallBanner from "@/components/PWAInstallBanner";
 import LiveSocialProof from "@/components/LiveSocialProof";
 import TrustBadges from "@/components/TrustBadges";
 import AnnouncementBar from "@/components/AnnouncementBar";
