@@ -96,10 +96,16 @@ const HomepageCaseStudies = () => (
                   <h3 className="font-heading text-lg font-bold text-foreground mb-2 leading-snug">{cs.headline}</h3>
                   <p className="text-sm text-muted-foreground font-body leading-relaxed mb-6 flex-1">{cs.description}</p>
 
-                  <div className="flex items-end justify-between mt-auto">
-                    <div>
-                      <p className="font-heading text-3xl font-bold text-foreground">{cs.stat}</p>
-                      <p className="text-xs text-muted-foreground font-body">{cs.statLabel}</p>
+                  <div className="flex items-end justify-between mt-auto pt-4 border-t border-border/30">
+                    <div className="flex gap-6">
+                      <div>
+                        <p className="font-heading text-3xl font-bold text-foreground">{cs.stat}</p>
+                        <p className="text-xs text-muted-foreground font-body">{cs.statLabel}</p>
+                      </div>
+                      <div>
+                        <p className="font-heading text-xl font-bold text-foreground/80">{cs.secondaryStat}</p>
+                        <p className="text-xs text-muted-foreground font-body">{cs.secondaryLabel}</p>
+                      </div>
                     </div>
                     <Link to={cs.link}>
                       <Button variant="ghost" size="sm" className="group-hover:text-primary transition-colors">
