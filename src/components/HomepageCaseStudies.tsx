@@ -120,6 +120,17 @@ const HomepageCaseStudies = () => (
           );
         })}
       </motion.div>
+
+      {/* Inline ROI Calculator */}
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="max-w-4xl mx-auto mt-12"
+      >
+        <InlineROICalculator variant="coaching" />
+      </motion.div>
     </div>
   </section>
 );
