@@ -440,7 +440,15 @@ export default function GiftShop() {
                   <motion.div key={gift.id} variants={fadeUp}>
                     <Card
                       className="h-full border-2 border-transparent hover:border-accent/30 hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden"
-                      onClick={() => setSelectedGift(gift)}
+                      onClick={() => {
+                        if (gift.interactive && gift.id === "focus_reset_system") {
+                          setShowFocusReset(true);
+                        } else if (gift.sacredSegmented && !sacredSegmentDone) {
+                          setSacredSegmentGift(gift);
+                        } else {
+                          setSelectedGift(gift);
+                        }
+                      }}
                     >
                       {gift.tag && (
                         <div className="absolute top-3 right-3">
