@@ -356,7 +356,7 @@ const WorkflowOfficeSystem = () => {
         {/* 10-Minute Desk Reset Checklist */}
         <section className="py-16 px-4 print:break-before-page">
           <div className="container mx-auto max-w-3xl">
-            <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+            <motion.div variants={staggerContainer()} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <motion.h2 variants={fadeUp} className="font-heading text-3xl font-bold text-foreground text-center mb-2">
                 The 10-Minute Desk Reset™
               </motion.h2>
