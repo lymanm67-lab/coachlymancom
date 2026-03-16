@@ -54,11 +54,11 @@ const VideoTestimonialCards = () => {
               ))}
             </div>
             <div className="ml-3 text-left">
-              <div className="flex gap-0.5">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
+            <div className="flex gap-0.5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star key={i} className="w-3.5 h-3.5 fill-primary text-primary" />
+              ))}
+            </div>
               <p className="text-xs text-muted-foreground font-body">
                 <span className="font-semibold text-foreground">500+</span> leaders coached worldwide
               </p>
