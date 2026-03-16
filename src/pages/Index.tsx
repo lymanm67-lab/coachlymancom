@@ -157,6 +157,8 @@ const Index = () => {
       <main id="main-content" role="main">
         {/* 1. Hero */}
         <Hero />
+        {/* 1b. Rotating testimonial strip */}
+        <HeroTestimonialStrip />
         {/* 2. Bold social proof bar */}
         <SocialProofBar />
         {/* Decorative gradient divider */}
