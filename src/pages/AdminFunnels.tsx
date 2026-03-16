@@ -322,7 +322,7 @@ const AdminFunnels = () => {
                             <div className="flex items-center gap-2">
                               <h3 className="font-heading font-bold truncate">{f.name}</h3>
                               <Badge variant="outline" className="text-xs">{f.pillar}</Badge>
-                              {f.vsl_video_url && <Badge className="text-[9px] bg-green-600">VSL ✓</Badge>}
+                              {f.vsl_video_url && <Badge className="text-[9px] bg-accent text-accent-foreground">VSL ✓</Badge>}
                             </div>
                             <p className="text-xs text-muted-foreground font-body truncate">
                               /funnel/{f.slug} • {f.main_product_name} — {formatCents(f.main_price_cents)}
