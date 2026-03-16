@@ -3397,6 +3397,7 @@ export type Database = {
       }
       funnels: {
         Row: {
+          bump_audio_url: string | null
           bump_description: string | null
           bump_enabled: boolean
           bump_price_cents: number | null
@@ -3408,6 +3409,7 @@ export type Database = {
           created_at: string
           delivery_url: string | null
           description: string
+          downsell_audio_url: string | null
           downsell_description: string | null
           downsell_enabled: boolean
           downsell_image_url: string | null
@@ -3429,6 +3431,7 @@ export type Database = {
           main_price_id: string
           main_product_name: string
           name: string
+          otm_audio_url: string | null
           otm_countdown_minutes: number
           otm_description: string | null
           otm_image_url: string | null
@@ -3445,11 +3448,13 @@ export type Database = {
           target_keyword: string | null
           thank_you_headline: string
           thank_you_message: string | null
+          thankyou_audio_url: string | null
           updated_at: string
           vsl_audio_url: string | null
           vsl_video_url: string | null
         }
         Insert: {
+          bump_audio_url?: string | null
           bump_description?: string | null
           bump_enabled?: boolean
           bump_price_cents?: number | null
@@ -3461,6 +3466,7 @@ export type Database = {
           created_at?: string
           delivery_url?: string | null
           description?: string
+          downsell_audio_url?: string | null
           downsell_description?: string | null
           downsell_enabled?: boolean
           downsell_image_url?: string | null
@@ -3482,6 +3488,7 @@ export type Database = {
           main_price_id: string
           main_product_name: string
           name: string
+          otm_audio_url?: string | null
           otm_countdown_minutes?: number
           otm_description?: string | null
           otm_image_url?: string | null
@@ -3498,11 +3505,13 @@ export type Database = {
           target_keyword?: string | null
           thank_you_headline?: string
           thank_you_message?: string | null
+          thankyou_audio_url?: string | null
           updated_at?: string
           vsl_audio_url?: string | null
           vsl_video_url?: string | null
         }
         Update: {
+          bump_audio_url?: string | null
           bump_description?: string | null
           bump_enabled?: boolean
           bump_price_cents?: number | null
@@ -3514,6 +3523,7 @@ export type Database = {
           created_at?: string
           delivery_url?: string | null
           description?: string
+          downsell_audio_url?: string | null
           downsell_description?: string | null
           downsell_enabled?: boolean
           downsell_image_url?: string | null
@@ -3535,6 +3545,7 @@ export type Database = {
           main_price_id?: string
           main_product_name?: string
           name?: string
+          otm_audio_url?: string | null
           otm_countdown_minutes?: number
           otm_description?: string | null
           otm_image_url?: string | null
@@ -3551,6 +3562,7 @@ export type Database = {
           target_keyword?: string | null
           thank_you_headline?: string
           thank_you_message?: string | null
+          thankyou_audio_url?: string | null
           updated_at?: string
           vsl_audio_url?: string | null
           vsl_video_url?: string | null
