@@ -134,6 +134,11 @@ export default function CourageValueScore() {
   const [showBarriers, setShowBarriers] = useState(false);
   const [savedScenarios, setSavedScenarios] = useState<{ label: string; score: number; d: number; l: number; t: number; e: number }[]>([]);
 
+  // Email gate state
+  const [gateEmail, setGateEmail] = useState("");
+  const [gateUnlocked, setGateUnlocked] = useState(() => localStorage.getItem("cvs_unlocked") === "true");
+  const [gateSubmitting, setGateSubmitting] = useState(false);
+
   const score = useMemo(() => {
     const denom = timeCost * effort;
     if (denom === 0) return 0;
