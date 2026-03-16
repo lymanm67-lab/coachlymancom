@@ -334,7 +334,7 @@ export default function GiftShop() {
                         <Star key={i} className="w-3.5 h-3.5 fill-accent text-accent" />
                       ))}
                     </div>
-                    <span className="text-sm font-medium text-dark-section-foreground/80">{totalGifts}+ Curated & Free</span>
+                    <span className="text-sm font-medium text-dark-section-foreground/80">{displayCount}+ Curated & Free</span>
                   </div>
                   <button
                     onClick={tts.playing ? tts.stop : tts.play}
