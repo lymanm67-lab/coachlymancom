@@ -1,0 +1,23 @@
+
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/7-minute-video-series.jpg' WHERE slug = '7-minute-success-journal';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/systems-implementation.jpg' WHERE slug IN ('focused-driven-agency', 'webinar-funnel');
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/balance-blueprint.jpg' WHERE slug IN ('harmony-in-the-hustle', 'join-funnel');
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/focused-driven-lifestyles.jpg' WHERE slug = 'focused-driven-lifestyles';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/shattered-masks-workbook.jpg' WHERE slug = 'shattered-masks';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/sacred-not-sinful.jpg' WHERE slug = 'sacred-not-sinful';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/business-accelerator.jpg' WHERE slug IN ('start-grow', 'free-guide');
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/ad-template-vault.jpg' WHERE slug = 'focused-driven-ad-blueprint';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/dispute-letter-vault.jpg' WHERE slug = 'focusos-capital-credit-funding';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/six-sigma-starter.jpg' WHERE slug = 'focus-six-sigma';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/pro-upgrade-bundle.jpg' WHERE slug = 'ad-campaign-simulator';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/story-casting-course.jpg' WHERE slug = 'story-casting-cheat-sheet';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/5s-growth-accelerator.jpg' WHERE slug = '5s-diagnostic-starter';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/compliance-power-day.jpg' WHERE slug = 'mock-audit-survival-kit';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/speaker-launch.jpg' WHERE slug = 'speaker-launch-playbook';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/business-transformation.jpg' WHERE slug = 'business-audit-blueprint';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/clarity-intensive.jpg' WHERE slug = 'clarity-roadmap-workbook';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/5-persona-blueprint.jpg' WHERE slug = '5-persona-quick-type-quiz';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/sacred-greeks-deep-dive.jpg' WHERE slug = 'faith-fraternity-field-guide';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/engage-me-course.jpg' WHERE slug = 'engagement-pulse-scorecard';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/fast-sales-training.jpg' WHERE slug = 'fast-sales-accelerator';
+UPDATE funnels SET otm_image_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/products/otm/monetize-me-course.jpg' WHERE slug = 'monetize-me-starter-map';
