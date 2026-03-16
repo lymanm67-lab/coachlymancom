@@ -387,20 +387,6 @@ export default function GiftShop() {
                     </Button>
                   )}
 
-                  <button
-                    onClick={tts.playing ? tts.stop : tts.play}
-                    disabled={tts.loading}
-                    className="flex items-center gap-2 px-5 py-3 rounded-xl border border-dark-section-foreground/20 text-dark-section-foreground/70 hover:text-accent hover:border-accent/40 transition-all text-sm font-medium group"
-                  >
-                    {tts.loading ? (
-                      <div className="w-4 h-4 border-2 border-accent/40 border-t-accent rounded-full animate-spin" />
-                    ) : tts.playing ? (
-                      <VolumeX className="w-4 h-4 text-accent" />
-                    ) : (
-                      <Volume2 className="w-4 h-4 group-hover:text-accent transition-colors" />
-                    )}
-                    {tts.loading ? "Loading..." : tts.playing ? "Stop Overview" : "Listen to Overview"}
-                  </button>
                 </div>
 
                 {/* Quick stats */}
