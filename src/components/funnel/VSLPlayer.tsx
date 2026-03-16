@@ -120,7 +120,7 @@ const VSLPlayer = ({ videoUrl, audioUrl, poster, className }: VSLPlayerProps) =>
   return (
     <div
       ref={containerRef}
-      className={cn("relative rounded-xl overflow-hidden bg-black group cursor-pointer", className)}
+      className={cn("relative rounded-xl overflow-hidden bg-black group cursor-pointer aspect-video", className)}
       onMouseMove={() => setShowControls(true)}
       onClick={togglePlay}
     >
@@ -128,7 +128,7 @@ const VSLPlayer = ({ videoUrl, audioUrl, poster, className }: VSLPlayerProps) =>
         ref={videoRef}
         src={videoUrl}
         poster={poster}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain"
         muted={!audioUrl} // Mute video if separate audio track
         preload="metadata"
         playsInline
