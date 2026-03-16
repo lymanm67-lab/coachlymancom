@@ -105,11 +105,42 @@ export default function CourageDashboard() {
   const streakMilestones = [3, 7, 14, 30, 100];
   const nextMilestone = streakMilestones.find(m => m > streakDays) ?? 100;
 
+  const isNewUser = courageIndex === 0 && totalRejections === 0 && entries.length === 0;
+
   return (
     <RRALayout>
       <Helmet><title>Courage Dashboard — The Rejection Advantage™</title></Helmet>
 
       <motion.div initial="hidden" animate="visible" variants={stagger}>
+        {/* New User Onboarding */}
+        {isNewUser && (
+          <motion.div variants={fadeUp} className="mb-8 p-8 rounded-3xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent relative overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(26,80%,50%/0.06),transparent_70%)]" />
+            <div className="relative text-center">
+              <Shield className="w-12 h-12 text-amber-400 mx-auto mb-4" />
+              <h2 className="text-2xl font-bold mb-2">Welcome to Your Courage Training Gym</h2>
+              <p className="text-white/50 text-sm max-w-lg mx-auto mb-6">Start building unshakeable resilience. Here's your path from I CAN'T to I WILL:</p>
+              <div className="grid md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+                <Link to="/rejection-advantage/assessment" className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 transition-all text-center">
+                  <span className="text-2xl font-black text-amber-400 block mb-1">1</span>
+                  <p className="font-bold text-sm mb-0.5">Take Assessment</p>
+                  <p className="text-[10px] text-white/30">3 min · Find your score</p>
+                </Link>
+                <Link to="/rejection-advantage/journal" className="p-4 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] transition-all text-center">
+                  <span className="text-2xl font-black text-white/20 block mb-1">2</span>
+                  <p className="font-bold text-sm mb-0.5">Log First Rejection</p>
+                  <p className="text-[10px] text-white/30">Get AI reframe</p>
+                </Link>
+                <Link to="/rejection-advantage/daily" className="p-4 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] transition-all text-center">
+                  <span className="text-2xl font-black text-white/20 block mb-1">3</span>
+                  <p className="font-bold text-sm mb-0.5">Daily Mission</p>
+                  <p className="text-[10px] text-white/30">Build your streak</p>
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
         <motion.div variants={fadeUp} className="mb-8">
           <h1 className="text-3xl font-bold mb-1">Courage Dashboard</h1>
           <p className="text-white/40">Your rejection resilience at a glance</p>

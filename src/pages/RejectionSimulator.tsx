@@ -5,7 +5,7 @@ import { useRRAUser } from "@/hooks/useRejectionAdvantage";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { Swords, ArrowRight, RotateCcw, Loader2, Phone, MessageCircle, UserX, Briefcase, Heart, Users, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
+import { Swords, ArrowRight, RotateCcw, Loader2, Phone, MessageCircle, UserX, Briefcase, Heart, Users, CheckCircle2, XCircle, AlertTriangle, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface Scenario {
@@ -106,6 +106,8 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
+const POINTS: Record<string, number> = { reframe: 15, fight: 3, flight: 3 };
+
 export default function RejectionSimulator() {
   const { userId } = useRRAUser();
   const [activeScenario, setActiveScenario] = useState<Scenario | null>(null);
@@ -114,6 +116,7 @@ export default function RejectionSimulator() {
   const [aiScore, setAiScore] = useState<any>(null);
   const [freeResponse, setFreeResponse] = useState("");
   const [showFreeResponse, setShowFreeResponse] = useState(false);
+  const [completedScenarios, setCompletedScenarios] = useState<Set<string>>(new Set());
 
   const startScenario = (scenario: Scenario) => {
     setActiveScenario(scenario);
@@ -124,23 +127,51 @@ export default function RejectionSimulator() {
     setShowFreeResponse(false);
   };
 
+  const persistResult = useCallback(async (scenario: Scenario, choiceIndex: number | null, choiceType: string, freeResp: string | null, analysis: any) => {
+    if (!userId) return;
+    const points = POINTS[choiceType] ?? 3;
+    try {
+      await supabase.from("simulator_results").insert({
+        user_id: userId,
+        scenario_id: scenario.id,
+        domain: scenario.domain,
+        choice_index: choiceIndex,
+        choice_type: choiceType,
+        free_response: freeResp,
+        ai_analysis: analysis,
+        courage_points: points,
+      });
+      // Update courage profile
+      await supabase.from("courage_profiles").update({
+        courage_index: (await supabase.from("courage_profiles").select("courage_index").eq("user_id", userId).single()).data?.courage_index + points,
+        updated_at: new Date().toISOString(),
+      }).eq("user_id", userId);
+    } catch (e) {
+      console.error("Failed to persist simulator result:", e);
+    }
+  }, [userId]);
+
   const handleChoice = async (index: number) => {
     if (!activeScenario) return;
     setSelectedChoice(index);
     const choice = activeScenario.choices[index];
+    setPhase("result");
+    setCompletedScenarios(prev => new Set(prev).add(activeScenario.id));
 
+    const pts = POINTS[choice.type] ?? 3;
     if (choice.type === "reframe") {
-      setPhase("result");
-      toast.success("+10 Courage Points! You chose the reframe.");
+      toast.success(`+${pts} Courage Points! You chose the reframe.`);
     } else {
-      setPhase("result");
+      toast(`+${pts} points — now see the I WILL reframe below.`);
     }
+    persistResult(activeScenario, index, choice.type, null, null);
   };
 
   const handleFreeResponse = async () => {
     if (!freeResponse.trim() || !activeScenario) return;
     setPhase("ai-scoring");
 
+    let analysis = null;
     try {
       const { data, error } = await supabase.functions.invoke("rejection-reframe", {
         body: {
@@ -154,11 +185,15 @@ export default function RejectionSimulator() {
       });
       if (!error && data && !data.error) {
         setAiScore(data);
+        analysis = data;
       }
     } catch (e) {
       console.error(e);
     }
     setPhase("result");
+    setCompletedScenarios(prev => new Set(prev).add(activeScenario.id));
+    persistResult(activeScenario, null, "free_response", freeResponse, analysis);
+    toast.success("+10 Courage Points for writing your own response!");
   };
 
   const reset = () => {
@@ -189,18 +224,22 @@ export default function RejectionSimulator() {
             <div className="mb-8">
               <h1 className="text-3xl font-bold mb-2">Rejection Simulator</h1>
               <p className="text-white/40 text-sm">Practice real-world rejection scenarios. Choose how you'd respond, then learn the <span className="text-amber-400">I WILL</span> reframe.</p>
+              {completedScenarios.size > 0 && (
+                <p className="text-xs text-emerald-400 mt-2">{completedScenarios.size}/{SCENARIOS.length} scenarios completed this session</p>
+              )}
             </div>
 
             <div className="grid gap-4">
               {SCENARIOS.map(scenario => {
                 const Icon = scenario.icon;
+                const done = completedScenarios.has(scenario.id);
                 return (
                   <motion.button
                     key={scenario.id}
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.99 }}
                     onClick={() => startScenario(scenario)}
-                    className="w-full text-left p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-amber-500/20 hover:bg-amber-500/[0.03] transition-all group"
+                    className={`w-full text-left p-5 rounded-2xl border bg-white/[0.02] hover:border-amber-500/20 hover:bg-amber-500/[0.03] transition-all group ${done ? "border-emerald-500/20" : "border-white/10"}`}
                   >
                     <div className="flex items-start gap-4">
                       <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${DOMAIN_COLORS[scenario.domain]}`}>
@@ -212,6 +251,7 @@ export default function RejectionSimulator() {
                           <span className={`text-[10px] px-2 py-0.5 rounded-full border ${DOMAIN_COLORS[scenario.domain]} font-semibold uppercase tracking-wider`}>
                             {scenario.domain}
                           </span>
+                          {done && <span className="text-[10px] text-emerald-400">✓</span>}
                         </div>
                         <p className="text-white/40 text-sm line-clamp-2">{scenario.setup}</p>
                       </div>
@@ -235,12 +275,10 @@ export default function RejectionSimulator() {
 
             <h2 className="text-2xl font-bold mb-4">{activeScenario.title}</h2>
 
-            {/* Setup */}
             <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02] mb-4">
               <p className="text-white/70 leading-relaxed">{activeScenario.setup}</p>
             </div>
 
-            {/* Context */}
             <div className="p-4 rounded-xl border border-amber-500/15 bg-amber-500/5 mb-8">
               <p className="text-sm text-white/50 italic">{activeScenario.context}</p>
             </div>
@@ -248,25 +286,20 @@ export default function RejectionSimulator() {
             <h3 className="font-bold text-lg mb-4">What do you do?</h3>
 
             <div className="space-y-3 mb-6">
-              {activeScenario.choices.map((choice, i) => {
-                const typeIcon = choice.type === "fight" ? XCircle : choice.type === "flight" ? AlertTriangle : CheckCircle2;
-                const TypeIcon = typeIcon;
-                return (
-                  <button
-                    key={i}
-                    onClick={() => handleChoice(i)}
-                    className="w-full text-left p-4 rounded-xl border border-white/10 bg-white/[0.02] hover:border-amber-500/20 hover:bg-amber-500/[0.03] transition-all text-sm group"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="text-white/20 font-bold mt-0.5">{String.fromCharCode(65 + i)}.</span>
-                      <p className="text-white/70 group-hover:text-white/90 flex-1">{choice.text}</p>
-                    </div>
-                  </button>
-                );
-              })}
+              {activeScenario.choices.map((choice, i) => (
+                <button
+                  key={i}
+                  onClick={() => handleChoice(i)}
+                  className="w-full text-left p-4 rounded-xl border border-white/10 bg-white/[0.02] hover:border-amber-500/20 hover:bg-amber-500/[0.03] transition-all text-sm group"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="text-white/20 font-bold mt-0.5">{String.fromCharCode(65 + i)}.</span>
+                    <p className="text-white/70 group-hover:text-white/90 flex-1">{choice.text}</p>
+                  </div>
+                </button>
+              ))}
             </div>
 
-            {/* Free response option */}
             {!showFreeResponse ? (
               <button onClick={() => setShowFreeResponse(true)} className="text-xs text-amber-400/60 hover:text-amber-400 transition-colors">
                 Or write your own response →
@@ -300,7 +333,6 @@ export default function RejectionSimulator() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <h2 className="text-2xl font-bold mb-6">{activeScenario.title} — Debrief</h2>
 
-            {/* Choice result */}
             {selectedChoice !== null && (
               <div className="mb-6">
                 <div className={`p-4 rounded-xl border ${
@@ -312,11 +344,11 @@ export default function RejectionSimulator() {
                 }`}>
                   <div className="flex items-center gap-2 mb-2">
                     {activeScenario.choices[selectedChoice].type === "reframe" ? (
-                      <><CheckCircle2 className="w-4 h-4 text-emerald-400" /><span className="text-xs font-bold text-emerald-400 uppercase">I WILL Response</span></>
+                      <><CheckCircle2 className="w-4 h-4 text-emerald-400" /><span className="text-xs font-bold text-emerald-400 uppercase">I WILL Response (+15 pts)</span></>
                     ) : activeScenario.choices[selectedChoice].type === "fight" ? (
-                      <><XCircle className="w-4 h-4 text-red-400" /><span className="text-xs font-bold text-red-400 uppercase">Fight Response (CAN'T: Cost)</span></>
+                      <><XCircle className="w-4 h-4 text-red-400" /><span className="text-xs font-bold text-red-400 uppercase">Fight Response (+3 pts)</span></>
                     ) : (
-                      <><AlertTriangle className="w-4 h-4 text-amber-400" /><span className="text-xs font-bold text-amber-400 uppercase">Flight Response (CAN'T: Trust)</span></>
+                      <><AlertTriangle className="w-4 h-4 text-amber-400" /><span className="text-xs font-bold text-amber-400 uppercase">Flight Response (+3 pts)</span></>
                     )}
                   </div>
                   <p className="text-sm text-white/60">{activeScenario.choices[selectedChoice].text}</p>
@@ -324,13 +356,11 @@ export default function RejectionSimulator() {
               </div>
             )}
 
-            {/* Ideal response */}
             <div className="p-6 rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-orange-500/5 mb-6">
               <p className="text-xs text-amber-400 font-semibold uppercase tracking-wider mb-2">From I CAN'T → I WILL</p>
               <p className="text-white/70 leading-relaxed">{activeScenario.idealResponse}</p>
             </div>
 
-            {/* AI analysis of free response */}
             {aiScore && (
               <div className="p-6 rounded-2xl border border-violet-500/20 bg-violet-500/5 mb-6">
                 <p className="text-xs text-violet-400 font-semibold uppercase tracking-wider mb-3">AI Analysis of Your Response</p>
@@ -345,13 +375,22 @@ export default function RejectionSimulator() {
                     <span className="text-[10px] px-2 py-1 rounded border border-violet-500/20 bg-violet-500/10 text-violet-400 font-semibold">Mask: {aiScore.mask_type}</span>
                   )}
                 </div>
-                <p className="text-sm text-white/60 leading-relaxed">{aiScore.reframe}</p>
+                {aiScore.reframe && (
+                  <p className="text-sm text-white/60 leading-relaxed">{aiScore.reframe}</p>
+                )}
               </div>
             )}
 
             <div className="flex gap-3">
-              <Button onClick={reset} className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0">
-                <RotateCcw className="w-4 h-4 mr-1" /> Try Another Scenario
+              <Button onClick={reset} variant="outline" className="border-white/10 text-white/60 bg-transparent hover:bg-white/5">
+                <RotateCcw className="w-4 h-4 mr-1" /> More Scenarios
+              </Button>
+              <Button onClick={() => {
+                const text = `I just practiced "${activeScenario.title}" in The Rejection Advantage™ Simulator. ${selectedChoice !== null && activeScenario.choices[selectedChoice].type === "reframe" ? "Chose the I WILL reframe! 💪" : "Learning to reframe rejection into fuel. 🔥"}`;
+                navigator.clipboard.writeText(text);
+                toast.success("Copied to clipboard — share your courage!");
+              }} variant="outline" className="border-white/10 text-white/60 bg-transparent hover:bg-white/5">
+                <Share2 className="w-4 h-4 mr-1" /> Share Result
               </Button>
             </div>
           </motion.div>

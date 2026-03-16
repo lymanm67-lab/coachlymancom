@@ -5147,6 +5147,72 @@ export type Database = {
         }
         Relationships: []
       }
+      shield_coach_sessions: {
+        Row: {
+          created_at: string
+          id: string
+          messages: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          messages?: Json
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          messages?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      simulator_results: {
+        Row: {
+          ai_analysis: Json | null
+          choice_index: number | null
+          choice_type: string
+          courage_points: number
+          created_at: string
+          domain: string
+          free_response: string | null
+          id: string
+          scenario_id: string
+          user_id: string
+        }
+        Insert: {
+          ai_analysis?: Json | null
+          choice_index?: number | null
+          choice_type?: string
+          courage_points?: number
+          created_at?: string
+          domain?: string
+          free_response?: string | null
+          id?: string
+          scenario_id: string
+          user_id: string
+        }
+        Update: {
+          ai_analysis?: Json | null
+          choice_index?: number | null
+          choice_type?: string
+          courage_points?: number
+          created_at?: string
+          domain?: string
+          free_response?: string | null
+          id?: string
+          scenario_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       social_scheduled_posts: {
         Row: {
           blog_post_id: string | null
@@ -5455,7 +5521,17 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      courage_leaderboard: {
+        Row: {
+          challenge_rejections: number | null
+          courage_index: number | null
+          current_streak: number | null
+          display_name: string | null
+          total_missions_completed: number | null
+          total_rejections_logged: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       compute_lead_score: { Args: { p_email: string }; Returns: number }

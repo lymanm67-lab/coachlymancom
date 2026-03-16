@@ -3,12 +3,15 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
 import { useRRAUser } from "@/hooks/useRejectionAdvantage";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Shield, Send, LogIn, Loader2, User, Bot } from "lucide-react";
+import { Shield, Send, LogIn, Loader2, User, Bot, Plus, MessageSquare, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
+import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
+type Session = { id: string; title: string; messages: Msg[]; created_at: string };
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/shield-coach`;
 
@@ -17,12 +20,58 @@ export default function ShieldCoach() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [showSessions, setShowSessions] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Load sessions
+  useEffect(() => {
+    if (!userId) return;
+    supabase.from("shield_coach_sessions").select("*").eq("user_id", userId).order("updated_at", { ascending: false }).then(({ data }) => {
+      if (data) setSessions(data.map(s => ({ ...s, messages: (s.messages as any) || [] })));
+    });
+  }, [userId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const saveSession = useCallback(async (msgs: Msg[], sessionId: string | null) => {
+    if (!userId || msgs.length === 0) return;
+    const title = msgs[0]?.content?.slice(0, 60) || "New Session";
+    if (sessionId) {
+      await supabase.from("shield_coach_sessions").update({ messages: msgs as any, title, updated_at: new Date().toISOString() }).eq("id", sessionId);
+    } else {
+      const { data } = await supabase.from("shield_coach_sessions").insert({ user_id: userId, messages: msgs as any, title }).select("id").single();
+      if (data) {
+        setActiveSessionId(data.id);
+        setSessions(prev => [{ id: data.id, title, messages: msgs, created_at: new Date().toISOString() }, ...prev]);
+        return data.id;
+      }
+    }
+    return sessionId;
+  }, [userId]);
+
+  const loadSession = (session: Session) => {
+    setMessages(session.messages);
+    setActiveSessionId(session.id);
+    setShowSessions(false);
+  };
+
+  const startNewSession = () => {
+    setMessages([]);
+    setActiveSessionId(null);
+    setShowSessions(false);
+  };
+
+  const deleteSession = async (id: string) => {
+    await supabase.from("shield_coach_sessions").delete().eq("id", id);
+    setSessions(prev => prev.filter(s => s.id !== id));
+    if (activeSessionId === id) startNewSession();
+    toast.success("Session deleted");
+  };
 
   const sendMessage = useCallback(async () => {
     const text = input.trim();
@@ -35,6 +84,7 @@ export default function ShieldCoach() {
     setIsLoading(true);
 
     let assistantSoFar = "";
+    let currentSessionId = activeSessionId;
 
     try {
       const resp = await fetch(CHAT_URL, {
@@ -118,6 +168,10 @@ export default function ShieldCoach() {
           } catch { /* ignore */ }
         }
       }
+
+      // Save session after response
+      const finalMessages = [...allMessages, { role: "assistant" as const, content: assistantSoFar }];
+      currentSessionId = await saveSession(finalMessages, currentSessionId) ?? currentSessionId;
     } catch (e: any) {
       console.error(e);
       setMessages(prev => [...prev, { role: "assistant", content: `⚠️ ${e.message || "Something went wrong. Please try again."}` }]);
@@ -125,7 +179,7 @@ export default function ShieldCoach() {
       setIsLoading(false);
       inputRef.current?.focus();
     }
-  }, [input, messages, isLoading]);
+  }, [input, messages, isLoading, activeSessionId, saveSession]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -159,15 +213,38 @@ export default function ShieldCoach() {
 
       <div className="max-w-2xl mx-auto flex flex-col" style={{ height: "calc(100vh - 8rem)" }}>
         {/* Header */}
-        <div className="flex items-center gap-3 mb-4 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-white" />
+        <div className="flex items-center justify-between mb-4 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="font-bold text-lg">Shield — Rejection Coach</h1>
+              <p className="text-xs text-white/30">Desensitization · Reframing · Accountability</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-bold text-lg">Shield — Rejection Coach</h1>
-            <p className="text-xs text-white/30">Desensitization · Reframing · Accountability</p>
+          <div className="flex items-center gap-2">
+            <Button onClick={() => setShowSessions(!showSessions)} variant="ghost" size="sm" className="text-white/40 hover:text-white/70">
+              <MessageSquare className="w-4 h-4" />
+              {sessions.length > 0 && <span className="ml-1 text-xs">{sessions.length}</span>}
+            </Button>
+            <Button onClick={startNewSession} variant="ghost" size="sm" className="text-white/40 hover:text-white/70">
+              <Plus className="w-4 h-4" />
+            </Button>
           </div>
         </div>
+
+        {/* Sessions Panel */}
+        {showSessions && sessions.length > 0 && (
+          <div className="mb-4 p-3 rounded-xl border border-white/10 bg-white/[0.02] max-h-48 overflow-y-auto space-y-1">
+            {sessions.map(s => (
+              <div key={s.id} className={`flex items-center gap-2 p-2 rounded-lg text-xs cursor-pointer transition-all ${activeSessionId === s.id ? "bg-amber-500/10 text-amber-400" : "text-white/40 hover:bg-white/5"}`}>
+                <button onClick={() => loadSession(s)} className="flex-1 text-left truncate">{s.title}</button>
+                <button onClick={() => deleteSession(s.id)} className="text-white/20 hover:text-red-400 shrink-0"><Trash2 className="w-3 h-3" /></button>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto space-y-4 pr-1 mb-4 scrollbar-hide">
