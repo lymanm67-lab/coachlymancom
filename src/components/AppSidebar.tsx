@@ -40,7 +40,6 @@ const navigateNav = [
 /* ── SERVICES: Core offerings ── */
 const servicesNav = [
   { title: "Coaching", url: "/focus-driven-coaching", icon: Target, color: "text-amber-400" },
-  { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
   { title: "Faith-based Leadership", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
   { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
 ];
@@ -72,6 +71,7 @@ const appsNav = [
 
 /* ── RESOURCES: Tools & freebies ── */
 const resourcesNav = [
+  { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
   { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
   { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
   { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
