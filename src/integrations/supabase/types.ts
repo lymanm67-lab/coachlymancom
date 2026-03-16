@@ -3445,6 +3445,7 @@ export type Database = {
           thank_you_headline: string
           thank_you_message: string | null
           updated_at: string
+          vsl_audio_url: string | null
           vsl_video_url: string | null
         }
         Insert: {
@@ -3496,6 +3497,7 @@ export type Database = {
           thank_you_headline?: string
           thank_you_message?: string | null
           updated_at?: string
+          vsl_audio_url?: string | null
           vsl_video_url?: string | null
         }
         Update: {
@@ -3547,6 +3549,7 @@ export type Database = {
           thank_you_headline?: string
           thank_you_message?: string | null
           updated_at?: string
+          vsl_audio_url?: string | null
           vsl_video_url?: string | null
         }
         Relationships: []

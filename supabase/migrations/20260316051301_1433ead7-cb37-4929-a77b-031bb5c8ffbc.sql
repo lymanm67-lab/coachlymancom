@@ -1,0 +1,1 @@
+ALTER TABLE public.funnels ADD COLUMN IF NOT EXISTS vsl_audio_url text;
