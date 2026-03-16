@@ -24,7 +24,7 @@ Key facts:
 - Blog: /blog
 - Results: /results
 
-Keep responses concise (2-4 sentences). Always recommend a specific next step. If someone seems unsure, recommend the pathway quiz.`;
+Keep responses concise (2-4 sentences). Always recommend a specific next step. If someone seems unsure, recommend the Courage Value Score.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
