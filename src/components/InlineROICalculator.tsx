@@ -14,17 +14,17 @@ interface InlineROICalculatorProps {
 
 const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
   const isCompliance = variant === "compliance";
+  const isFaith = variant === "faith";
 
-  const [revenue, setRevenue] = useState(isCompliance ? 500000 : 150000);
-  const [riskHours, setRiskHours] = useState(isCompliance ? 15 : 10);
-  const [teamSize, setTeamSize] = useState(isCompliance ? 12 : 5);
+  const [revenue, setRevenue] = useState(isCompliance ? 500000 : isFaith ? 200000 : 150000);
+  const [riskHours, setRiskHours] = useState(isCompliance ? 15 : isFaith ? 12 : 10);
+  const [teamSize, setTeamSize] = useState(isCompliance ? 12 : isFaith ? 8 : 5);
 
   const results = useMemo(() => {
     if (isCompliance) {
-      // Compliance-specific: citation avoidance + audit prep savings
-      const citationSavings = 45000; // avg corrective action cost avoided
-      const auditPrepSaved = riskHours * 0.7 * 52 * 35; // $35/hr staff time
-      const revenueProtected = revenue * 0.05; // 5% revenue at risk from non-compliance
+      const citationSavings = 45000;
+      const auditPrepSaved = riskHours * 0.7 * 52 * 35;
+      const revenueProtected = revenue * 0.05;
       const total = citationSavings + auditPrepSaved + revenueProtected;
       return {
         line1: { label: "Citation Costs Avoided", value: citationSavings },
@@ -33,8 +33,20 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         total,
         roi: Math.round(((total - 8000) / 8000) * 100),
       };
+    } else if (isFaith) {
+      // Ministry/Church ROI: volunteer retention, giving growth, burnout prevention
+      const givingGrowth = revenue * 0.15;
+      const volunteerRetention = teamSize * 0.12 * 8000; // avg cost to replace a volunteer leader
+      const burnoutPrevention = riskHours * 0.5 * 52 * 40; // pastor time reclaimed
+      const total = givingGrowth + volunteerRetention + burnoutPrevention;
+      return {
+        line1: { label: "Giving Growth (15%)", value: givingGrowth },
+        line2: { label: "Volunteer Leader Retention", value: volunteerRetention },
+        line3: { label: `Burnout Prevention (${Math.round(riskHours * 0.5 * 52)} hrs/yr)`, value: burnoutPrevention },
+        total,
+        roi: Math.round(((total - 5000) / 5000) * 100),
+      };
     } else {
-      // Coaching ROI
       const revenueGrowth = revenue * 0.20;
       const timeSaved = riskHours * 0.6 * 52 * 75;
       const turnoverSavings = teamSize * 0.08 * 45000;
@@ -47,7 +59,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         roi: Math.round(((total - 12000) / 12000) * 100),
       };
     }
-  }, [revenue, riskHours, teamSize, isCompliance]);
+  }, [revenue, riskHours, teamSize, isCompliance, isFaith]);
 
   const fmt = (v: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
