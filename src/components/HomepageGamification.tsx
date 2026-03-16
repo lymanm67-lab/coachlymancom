@@ -21,14 +21,14 @@ const HomepageGamification = () => {
 
       const { data } = await supabase
         .from("courage_profiles")
-        .select("current_streak, total_rejections, courage_index")
+        .select("current_streak, total_rejections_logged, courage_index")
         .eq("user_id", session.user.id)
         .maybeSingle();
 
       if (data) {
         setProfile({
           streak: data.current_streak || 0,
-          total_rejections: data.total_rejections || 0,
+          total_rejections: data.total_rejections_logged || 0,
           courage_index: data.courage_index || 0,
         });
       }
