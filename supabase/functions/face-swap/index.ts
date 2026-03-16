@@ -9,7 +9,7 @@ const corsHeaders = {
 
 const FAL_API = "https://queue.fal.run/fal-ai/face-swap";
 const SOURCE_FACE_URL =
-  "https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/face-swap/source-headshot-3.png";
+  "https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/face-swap/source-headshot-office.png";
 
 interface FaceSwapRequest {
   video_url: string; // URL of the AI-generated video clip
