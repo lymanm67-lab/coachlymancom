@@ -36,6 +36,7 @@ import {
   Mic,
   CheckCircle,
   AlertCircle,
+  User,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
