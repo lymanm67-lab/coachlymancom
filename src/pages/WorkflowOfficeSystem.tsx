@@ -543,7 +543,7 @@ const WorkflowOfficeSystem = () => {
               </Card>
               <Card className="bg-card border-border">
                 <CardContent className="p-6 text-center">
-                  <Badge className="mb-3 bg-amber-500/10 text-amber-400 border-amber-500/30">Complete</Badge>
+                  <Badge className="mb-3 bg-primary/10 text-primary border-primary/30">Complete</Badge>
                   <h4 className="font-heading text-lg font-bold text-foreground mb-2">Full Organization Guide</h4>
                   <p className="font-body text-xs text-muted-foreground mb-4">All 5 systems + diagrams + printable toolkit</p>
                   <Link to="/funnel/workflow-office-system">
