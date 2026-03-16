@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   Brain, Zap, Monitor, Target, ArrowRight, ArrowLeft, Check,
   Clock, Play, Pause, RotateCcw, Trash2, Plus, ChevronDown,
-  Wind, Eye, ListChecks, Sparkles, Coffee, X
+  Wind, Eye, ListChecks, Sparkles, Coffee, X, Sun
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
