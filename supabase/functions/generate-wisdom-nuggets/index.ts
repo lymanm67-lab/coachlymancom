@@ -57,6 +57,10 @@ serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminClient = createClient(supabaseUrl, serviceKey);
 
+    const { index = 0 } = await req.json().catch(() => ({ index: 0 }));
+    const nugget = WISDOM_NUGGETS[index];
+    if (!nugget) throw new Error(`No nugget at index ${index}. Valid: 0-${WISDOM_NUGGETS.length - 1}`);
+
     // Get the leadership category
     const { data: category } = await adminClient
       .from("audio_categories")
@@ -64,9 +68,7 @@ serve(async (req) => {
       .eq("slug", "leadership")
       .maybeSingle();
 
-    const results: Array<{ title: string; success: boolean; error?: string; track_id?: string }> = [];
-
-    for (const nugget of WISDOM_NUGGETS) {
+    {
       try {
         const slug = nugget.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
