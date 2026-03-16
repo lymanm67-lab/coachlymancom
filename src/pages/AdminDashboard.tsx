@@ -181,27 +181,39 @@ const AdminDashboard = () => {
           <>
             {/* Quick Access — consolidated admin hub */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-              <Card>
+              <Card className="border-primary/30 bg-primary/5">
                 <CardContent className="pt-6 text-center">
-                  <p className="text-3xl font-bold">{stats.totalRuns}</p>
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
+                    <Layers className="w-5 h-5 text-primary" />
+                  </div>
+                  <p className="text-3xl font-bold text-primary">{stats.totalRuns}</p>
                   <p className="text-sm text-muted-foreground">Total Runs</p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="border-accent/30 bg-accent/5">
                 <CardContent className="pt-6 text-center">
-                  <p className="text-3xl font-bold">{stats.completedRuns}</p>
+                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-2">
+                    <CheckCircle className="w-5 h-5 text-accent" />
+                  </div>
+                  <p className="text-3xl font-bold text-accent">{stats.completedRuns}</p>
                   <p className="text-sm text-muted-foreground">Completed</p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="border-destructive/30 bg-destructive/5">
                 <CardContent className="pt-6 text-center">
+                  <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
+                    <AlertTriangle className="w-5 h-5 text-destructive" />
+                  </div>
                   <p className="text-3xl font-bold text-destructive">{stats.escalationCount}</p>
                   <p className="text-sm text-muted-foreground">Open Escalations</p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="border-secondary/30 bg-secondary/5">
                 <CardContent className="pt-6 text-center">
-                  <p className="text-3xl font-bold">{contentItems.length}</p>
+                  <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center mx-auto mb-2">
+                    <FileText className="w-5 h-5 text-secondary-foreground" />
+                  </div>
+                  <p className="text-3xl font-bold text-secondary-foreground">{contentItems.length}</p>
                   <p className="text-sm text-muted-foreground">Content Items</p>
                 </CardContent>
               </Card>
