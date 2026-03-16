@@ -40,6 +40,9 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 declare const puter: any;
 
 type Engine = "replicate" | "shotstack" | "puter";
