@@ -901,7 +901,24 @@ export default function GiftShop() {
                           <Icon className="w-7 h-7" />
                         </div>
                         <h3 className="font-heading text-lg font-bold text-foreground mb-2 group-hover:text-accent transition-colors duration-300">{gift.title}</h3>
-                        <p className="text-sm text-muted-foreground mb-5 flex-1 leading-relaxed">{gift.description}</p>
+                        <p className="text-sm text-muted-foreground mb-4 flex-1 leading-relaxed">{gift.description}</p>
+
+                        {/* Per-gift TTS listen button */}
+                        <button
+                          onClick={(e) => { e.stopPropagation(); giftTts.play(gift); }}
+                          disabled={giftTts.loadingId === gift.id}
+                          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-accent transition-colors mb-4 py-1.5 px-3 rounded-lg bg-muted/50 hover:bg-accent/10 w-fit"
+                        >
+                          {giftTts.loadingId === gift.id ? (
+                            <div className="w-3.5 h-3.5 border-2 border-accent/40 border-t-accent rounded-full animate-spin" />
+                          ) : giftTts.playingId === gift.id ? (
+                            <VolumeX className="w-3.5 h-3.5 text-accent" />
+                          ) : (
+                            <Volume2 className="w-3.5 h-3.5" />
+                          )}
+                          {giftTts.loadingId === gift.id ? "Loading…" : giftTts.playingId === gift.id ? "Stop" : "Listen to Overview"}
+                        </button>
+
                         <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/30">
                           <span className="text-xs text-muted-foreground flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {gift.estimatedTime}</span>
                           <span className="text-sm font-semibold text-accent flex items-center gap-1 group-hover:gap-2 transition-all duration-300">
