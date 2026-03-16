@@ -96,6 +96,11 @@ const ComplianceTrainingPillar = () => (
           ))}
         </div>
 
+        <div className="mt-16">
+          <h3 className="font-heading text-xl font-bold text-foreground mb-4">Explore More Guides</h3>
+          <PillarPageLinks exclude="/compliance-training" />
+        </div>
+
         <div className="mt-12 text-center">
           <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
             <Link to="/pricing">View Plans & Pricing <ArrowRight className="w-4 h-4 ml-1" /></Link>
