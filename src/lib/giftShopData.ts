@@ -40,6 +40,12 @@ export const CATEGORY_META: Record<GiftCategory, { label: string; tagline: strin
     icon: Briefcase,
     color: "hsl(220, 15%, 30%)",
   },
+  sacred: {
+    label: "Sacred Living",
+    tagline: "Faith, purpose, and spiritual grounding",
+    icon: Church,
+    color: "hsl(270, 45%, 45%)",
+  },
 };
 
 export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
