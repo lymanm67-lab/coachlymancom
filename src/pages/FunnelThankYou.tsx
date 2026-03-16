@@ -51,6 +51,9 @@ const FunnelThankYou = () => {
 
       <section className="min-h-screen py-16 bg-background">
         <div className="container mx-auto px-4">
+          {/* Step Indicator */}
+          <FunnelStepIndicator currentStep="thank-you" />
+
           <motion.div
             variants={staggerContainer(0.12)}
             initial="hidden"
