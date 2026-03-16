@@ -83,7 +83,26 @@ const FocusedDrivenCompliance = () => {
       {/* Dark hero with visible background */}
       <ComplianceHero />
 
-      {/* Dark navy — vibrant service cards */}
+      {/* VSL Video Section */}
+      <section className="py-12 bg-[hsl(225,30%,10%)]">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <h2 className="font-heading text-2xl md:text-3xl font-bold text-dark-section-foreground text-center mb-6">
+              Watch: The 5 Systems Every DODD Provider Needs
+            </h2>
+            <VSLPlayer
+              videoUrl="https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-composed/dodd-5-systems-v5-vsl-final.mp4"
+              audioUrl="https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-narrations/dodd-5-systems-v5-narration.mp3"
+              className="max-w-3xl mx-auto shadow-2xl"
+            />
+          </motion.div>
+        </div>
+      </section>
       <ComplianceServices />
 
       {/* Light — benefits + who is this for (combined) */}
