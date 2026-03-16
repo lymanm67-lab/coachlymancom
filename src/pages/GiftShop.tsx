@@ -485,12 +485,9 @@ export default function GiftShop() {
         {/* ═══════════════════════════════════════════════
             CATEGORY SHOWCASE — Premium Cards
         ═══════════════════════════════════════════════ */}
-        <section className="container mx-auto px-4 py-20 max-w-6xl">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
-            <Badge className="mb-4 bg-accent/10 text-accent border-accent/20">
-              <Package className="w-3.5 h-3.5 mr-1.5" /> Curated Collections
-            </Badge>
-            <h2 className="font-heading text-display md:text-display-lg font-bold text-foreground mb-4">
+        <section className="container mx-auto px-4 py-16 max-w-5xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
+            <h2 className="font-heading text-display md:text-display-lg font-bold text-foreground mb-3">
               {displayCount}+ Interactive Tools & Resources
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
@@ -498,44 +495,34 @@ export default function GiftShop() {
             </p>
           </motion.div>
 
-          <motion.div variants={staggerContainer(0.12)} initial="hidden" whileInView="visible" viewport={{ once: true }}
-            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+            className="flex flex-wrap items-center justify-center gap-6 md:gap-10">
             {(["personal", "family", "business", "sacred"] as GiftCategory[]).map((cat) => {
               const meta = CATEGORY_META[cat];
               const Icon = meta.icon;
               const catCount = GIFT_SHOP_ITEMS.filter((g) => g.category === cat).length;
               return (
-                <motion.div key={cat} variants={fadeUp}>
-                  <Card
-                    className="h-full border-0 shadow-lg hover:shadow-xl transition-all duration-500 cursor-pointer group relative overflow-hidden"
-                    onClick={() => {
-                      if (unlocked) {
-                        setActiveCategory(cat);
-                        document.getElementById("browse-section")?.scrollIntoView({ behavior: "smooth" });
-                      } else {
-                        document.getElementById("unlock-section")?.scrollIntoView({ behavior: "smooth" });
-                      }
-                    }}
-                  >
-                    {/* Gradient stripe at top */}
-                    <div className="h-1.5 w-full" style={{ background: `linear-gradient(90deg, ${meta.color}, ${meta.color}88)` }} />
-                    <CardContent className="p-7 text-center">
-                      <div
-                        className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 transition-all duration-500 group-hover:scale-110 group-hover:shadow-lg"
-                        style={{ backgroundColor: `${meta.color}12`, color: meta.color }}
-                      >
-                        <Icon className="w-8 h-8" />
-                      </div>
-                      <h3 className="font-heading text-xl font-bold text-foreground mb-2">{meta.label}</h3>
-                      <p className="text-sm text-muted-foreground mb-4">{meta.tagline}</p>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
-                        style={{ backgroundColor: `${meta.color}10`, color: meta.color }}>
-                        {catCount} gifts
-                        <ChevronRight className="w-3 h-3" />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+                <button
+                  key={cat}
+                  className="flex items-center gap-2.5 group cursor-pointer transition-all hover:scale-105"
+                  onClick={() => {
+                    if (unlocked) {
+                      setActiveCategory(cat);
+                      document.getElementById("browse-section")?.scrollIntoView({ behavior: "smooth" });
+                    } else {
+                      document.getElementById("unlock-section")?.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                >
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group-hover:shadow-md"
+                    style={{ backgroundColor: `${meta.color}15`, color: meta.color }}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="text-left">
+                    <span className="text-sm font-semibold text-foreground block leading-tight">{meta.label}</span>
+                    <span className="text-xs text-muted-foreground">{catCount} gifts</span>
+                  </div>
+                </button>
               );
             })}
           </motion.div>
