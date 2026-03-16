@@ -33,13 +33,16 @@ const questions = [
   },
 ];
 
-const pathways: Record<string, { title: string; description: string; icon: React.ReactNode; link: string; color: string }> = {
+const pathways: Record<string, { title: string; description: string; icon: React.ReactNode; link: string; color: string; nextSteps: string[]; resourceLink: string; resourceLabel: string }> = {
   coaching: {
     title: "Focused Driven™ Coaching",
     description: "1-on-1 executive coaching to scale your leadership and build high-performance teams.",
     icon: <Sparkles className="w-6 h-6" />,
     link: "/focus-driven-coaching",
     color: "bg-primary text-primary-foreground",
+    nextSteps: ["Book a free Clarity Call", "Take the Leadership Assessment", "Read the Coaching Pillar Guide"],
+    resourceLink: "/leadership-coaching",
+    resourceLabel: "Read the Complete Leadership Coaching Guide →",
   },
   compliance: {
     title: "FocusOS™ Compliance",
@@ -47,6 +50,9 @@ const pathways: Record<string, { title: string; description: string; icon: React
     icon: <Shield className="w-6 h-6" />,
     link: "/focused-driven-compliance",
     color: "bg-accent text-accent-foreground",
+    nextSteps: ["Take the Compliance Scorecard", "Explore FocusOS™ Platform", "Schedule a Compliance Consultation"],
+    resourceLink: "/compliance-training",
+    resourceLabel: "Read the Complete Compliance Training Guide →",
   },
   faith: {
     title: "Sacred Greeks™ Leadership",
@@ -54,6 +60,9 @@ const pathways: Record<string, { title: string; description: string; icon: React
     icon: <Heart className="w-6 h-6" />,
     link: "/sacred-greeks",
     color: "bg-secondary text-secondary-foreground",
+    nextSteps: ["Explore the PROOF™ Framework", "Join the Sacred Greeks™ Community", "Listen to the Podcast"],
+    resourceLink: "/leadership-coaching",
+    resourceLabel: "Read the Leadership Coaching Guide →",
   },
   rejection: {
     title: "Rejection Advantage™",
@@ -61,6 +70,9 @@ const pathways: Record<string, { title: string; description: string; icon: React
     icon: <Compass className="w-6 h-6" />,
     link: "/rejection-advantage",
     color: "bg-accent text-accent-foreground",
+    nextSteps: ["Start the 100 Rejections Challenge™", "Take the Rejection Assessment", "Try the AI Shield Coach"],
+    resourceLink: "/rejection-resilience",
+    resourceLabel: "Read the Complete Rejection Resilience Guide →",
   },
 };
 
