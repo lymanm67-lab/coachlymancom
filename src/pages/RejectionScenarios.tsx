@@ -570,10 +570,38 @@ export default function RejectionScenarios() {
                     </div>
                   </div>
 
-                  {/* Discovery Questions */}
+                  {/* Diagnosis Areas */}
                   <div className="space-y-3">
                     <h3 className="text-sm font-bold text-white/50 uppercase tracking-wider flex items-center gap-2">
-                      <Search className="w-4 h-4 text-amber-400" /> Discovery Questions
+                      <Lightbulb className="w-4 h-4 text-amber-400" /> Diagnose the Gap
+                    </h3>
+                    <div className="grid gap-3">
+                      {ft.diagnosisAreas.map((area, ai) => (
+                        <div key={ai} className="rounded-xl bg-white/[0.02] border border-white/5 overflow-hidden">
+                          <div className="p-4 border-b border-white/5">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-lg">{area.icon}</span>
+                              <span className="text-sm font-bold text-white/80">{area.label}</span>
+                            </div>
+                            <p className="text-xs text-white/40 italic">{area.description}</p>
+                          </div>
+                          <div className="p-3 space-y-2">
+                            {area.questions.map((q, qi) => (
+                              <div key={qi} className="flex items-start gap-2 p-2.5 rounded-lg bg-white/[0.03] border border-white/5">
+                                <Target className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+                                <span className="text-sm text-white/70 italic">"{q}"</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Additional Discovery Questions */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-white/50 uppercase tracking-wider flex items-center gap-2">
+                      <Search className="w-4 h-4 text-amber-400" /> Additional Discovery Questions
                     </h3>
                     <div className="grid sm:grid-cols-2 gap-2">
                       {ft.discoveryQuestions.map((q, i) => (
