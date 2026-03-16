@@ -5,24 +5,24 @@ import { Play, Star } from "lucide-react";
 const heroTestimonials = [
   {
     videoId: "yZwVIMR7AI8",
-    name: "Tameka J.",
-    title: "HR Director, Ohio DODD Agency",
-    quote: "Coach Lyman helped us go from 14 audit findings to zero in 6 months.",
-    stat: "14→0 Findings",
-  },
-  {
-    videoId: "lDBaJCenvnU",
-    name: "Marcus T.",
-    title: "Executive Coach & Entrepreneur",
-    quote: "The I WILL™ framework completely rewired how I handle rejection.",
+    name: "Shawn Mitchell",
+    title: "Executive Coach",
+    quote: "Dr. Lyman helped me refine my own coaching methodology. His systems thinking approach is second to none.",
     stat: "3× Revenue",
   },
   {
+    videoId: "lDBaJCenvnU",
+    name: "Darius Coleman",
+    title: "DODD Agency Founder",
+    quote: "Within 90 days we had policies in place, staff trained, and passed our compliance review with zero citations.",
+    stat: "0 Citations",
+  },
+  {
     videoId: "6jPG8bFetCE",
-    name: "Pastor David R.",
-    title: "Campus Ministry Director",
-    quote: "Sacred Greeks™ bridged a gap I didn't know how to close on my own.",
-    stat: "200+ Students",
+    name: "Jeff T.",
+    title: "Senior Operations Manager",
+    quote: "The coaching experience completely transformed how I approach my career and leadership. I now operate with conviction.",
+    stat: "Promoted in 6 Mo",
   },
 ];
 
