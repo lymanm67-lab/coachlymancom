@@ -563,7 +563,7 @@ export default function GiftShop() {
                       >
                         <Gift className="w-9 h-9 text-accent" />
                       </motion.div>
-                      <h2 className="font-heading text-heading-lg font-bold text-foreground mb-3">Unlock {totalGifts}+ Premium Gifts</h2>
+                      <h2 className="font-heading text-heading-lg font-bold text-foreground mb-3">Unlock {displayCount}+ Premium Gifts</h2>
                       <p className="text-muted-foreground leading-relaxed">
                         Enter your name and email to unlock all interactive tools, AI generators, and curated resources — completely free.
                       </p>
