@@ -252,6 +252,8 @@ const AnimatedRoutes = () => {
           <Route path="/audio-library" element={<PageTransition><AudioLibrary /></PageTransition>} />
           <Route path="/audio-library/subscribe" element={<PageTransition><AudioLibrarySubscribe /></PageTransition>} />
           <Route path="/admin/audio-library" element={<PageTransition><AudioLibraryAdmin /></PageTransition>} />
+          <Route path="/rejection-advantage" element={<RejectionAdvantage />} />
+          <Route path="/rejection-advantage/assessment" element={<RejectionAssessment />} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
