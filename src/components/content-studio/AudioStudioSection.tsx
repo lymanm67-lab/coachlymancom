@@ -297,7 +297,7 @@ export const AudioStudioSection = () => {
           </TabsContent>
 
           <TabsContent value="audiobooks">
-            <AudiobookCreator />
+            <AudiobookCreator categories={categories || []} onComplete={() => refetchTracks()} />
           </TabsContent>
         </Tabs>
       </div>
