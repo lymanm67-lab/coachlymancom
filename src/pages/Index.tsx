@@ -213,10 +213,6 @@ const Index = () => {
         <LazySection minHeight="400px">
           <About />
         </LazySection>
-        {/* 5b. Case Studies */}
-        <LazySection minHeight="300px">
-          <HomepageCaseStudies />
-        </LazySection>
         {/* 5c. Video Testimonial Cards with photos */}
         <LazySection minHeight="400px">
           <VideoTestimonialCards />
