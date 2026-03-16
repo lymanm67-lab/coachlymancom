@@ -14,8 +14,6 @@ import { useAllFunnels } from "@/hooks/useFunnel";
 import { formatCents } from "@/lib/funnelConfig";
 
 
-  const { data: funnels = [] } = useAllFunnels();
-
 
 type TimePeriod = "7d" | "30d" | "90d" | "all";
 
