@@ -281,70 +281,94 @@ const AdminFunnels = () => {
             )}
           </Card>
 
-          {/* All Funnels Accordion */}
-          <Card>
-            <div
-              className="flex items-center gap-2 p-4 cursor-pointer select-none"
-              onClick={() => setSectionsOpen(prev => ({ ...prev, funnelList: !prev.funnelList }))}
-            >
-              {sectionsOpen.funnelList ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
-              <h3 className="font-heading font-bold text-lg">All Funnels</h3>
-              <Badge variant="outline" className="text-[9px]">{funnels?.length || 0}</Badge>
-            </div>
-            {sectionsOpen.funnelList && (
-              <CardContent className="pt-0 space-y-3">
-                {funnels?.map((f) => (
-                  <Card key={f.id} className={`transition-all ${!f.is_active ? "opacity-50" : ""}`}>
-                    <CardContent className="p-4 flex items-center gap-4">
-                      <Switch checked={f.is_active} onCheckedChange={() => toggleActive(f)} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-heading font-bold truncate">{f.name}</h3>
-                          <Badge variant="outline" className="text-xs">{f.pillar}</Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground font-body truncate">
-                          /funnel/{f.slug} • {f.main_product_name} — {formatCents(f.main_price_cents)}
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title="Produce VSL"
-                          onClick={() => setVslProducerSlug(vslProducerSlug === f.slug ? null : f.slug)}
-                          className={vslProducerSlug === f.slug ? "text-accent" : ""}
-                        >
-                          <Film className="w-4 h-4" />
-                        </Button>
-                        <a href={`/funnel/${f.slug}?test=1`}>
-                          <Button variant="ghost" size="icon" title="Test funnel">
-                            <FlaskConical className="w-4 h-4 text-amber-500" />
-                          </Button>
-                        </a>
-                        <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
-                          <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
-                        </a>
-                        <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => deleteFunnel(f.id)}>
-                          <Trash2 className="w-4 h-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                    {vslProducerSlug === f.slug && (
-                      <div className="px-4 pb-4">
-                        <VSLProducer
-                          funnel={f}
-                          onComplete={() => queryClient.invalidateQueries({ queryKey: ["funnels-admin"] })}
-                        />
-                      </div>
-                    )}
-                  </Card>
-                ))}
-              </CardContent>
-            )}
-          </Card>
+          {/* Grouped Funnels */}
+          {(() => {
+            const groups: Record<string, typeof funnels> = {};
+            const getGroup = (f: Funnel) => {
+              const p = (f.pillar || "general").toLowerCase();
+              const n = f.name.toLowerCase();
+              if (n.includes("book") || n.includes("journal")) return "📚 Book Funnels";
+              if (n.includes("quiz") || n.includes("diagnostic") || n.includes("scorecard") || n.includes("audit") || n.includes("blueprint")) return "🧪 Tools & Assessments";
+              if (n.includes("checklist") || n.includes("guide") || n.includes("cheat sheet") || n.includes("roadmap") || n.includes("starter") || n.includes("playbook") || n.includes("field guide")) return "🎁 Lead Magnets";
+              if (n.includes("webinar") || n.includes("community") || n.includes("join")) return "📅 Events & Community";
+              if (n.includes("simulator") || n.includes("accelerator") || n.includes("monetize") || n.includes("ad blueprint") || n.includes("six sigma")) return "🚀 Growth & Revenue Tools";
+              if (p === "compliance" || p === "agency") return "🛡️ Compliance & Agency";
+              if (p === "sacred greeks") return "✝️ Faith & Identity";
+              return "💼 Coaching & Lifestyle";
+            };
+            funnels?.forEach(f => {
+              const g = getGroup(f);
+              if (!groups[g]) groups[g] = [];
+              groups[g]!.push(f);
+            });
+            const groupOrder = ["📚 Book Funnels", "🎁 Lead Magnets", "🧪 Tools & Assessments", "🚀 Growth & Revenue Tools", "📅 Events & Community", "🛡️ Compliance & Agency", "✝️ Faith & Identity", "💼 Coaching & Lifestyle"];
+            return groupOrder.filter(g => groups[g]?.length).map(groupName => (
+              <Card key={groupName}>
+                <div
+                  className="flex items-center gap-2 p-4 cursor-pointer select-none"
+                  onClick={() => setSectionsOpen(prev => ({ ...prev, [groupName]: !prev[groupName as keyof typeof prev] }))}
+                >
+                  {(sectionsOpen as any)[groupName] !== false ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                  <h3 className="font-heading font-bold text-lg">{groupName}</h3>
+                  <Badge variant="outline" className="text-[9px]">{groups[groupName]!.length}</Badge>
+                </div>
+                {(sectionsOpen as any)[groupName] !== false && (
+                  <CardContent className="pt-0 space-y-3">
+                    {groups[groupName]!.map((f) => (
+                      <Card key={f.id} className={`transition-all ${!f.is_active ? "opacity-50" : ""}`}>
+                        <CardContent className="p-4 flex items-center gap-4">
+                          <Switch checked={f.is_active} onCheckedChange={() => toggleActive(f)} />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-heading font-bold truncate">{f.name}</h3>
+                              <Badge variant="outline" className="text-xs">{f.pillar}</Badge>
+                              {f.vsl_video_url && <Badge className="text-[9px] bg-green-600">VSL ✓</Badge>}
+                            </div>
+                            <p className="text-xs text-muted-foreground font-body truncate">
+                              /funnel/{f.slug} • {f.main_product_name} — {formatCents(f.main_price_cents)}
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Produce VSL"
+                              onClick={() => setVslProducerSlug(vslProducerSlug === f.slug ? null : f.slug)}
+                              className={vslProducerSlug === f.slug ? "text-accent" : ""}
+                            >
+                              <Film className="w-4 h-4" />
+                            </Button>
+                            <a href={`/funnel/${f.slug}?test=1`}>
+                              <Button variant="ghost" size="icon" title="Test funnel">
+                                <FlaskConical className="w-4 h-4 text-amber-500" />
+                              </Button>
+                            </a>
+                            <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
+                              <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
+                            </a>
+                            <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => deleteFunnel(f.id)}>
+                              <Trash2 className="w-4 h-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </CardContent>
+                        {vslProducerSlug === f.slug && (
+                          <div className="px-4 pb-4">
+                            <VSLProducer
+                              funnel={f}
+                              onComplete={() => queryClient.invalidateQueries({ queryKey: ["funnels-admin"] })}
+                            />
+                          </div>
+                        )}
+                      </Card>
+                    ))}
+                  </CardContent>
+                )}
+              </Card>
+            ));
+          })()}
         </div>
       </div>
 
