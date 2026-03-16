@@ -31,10 +31,10 @@ const AnnouncementBar = () => {
           <div className="bg-accent text-accent-foreground relative py-2 px-4 flex items-center justify-center text-center min-h-[40px]">
             <Gift className="w-4 h-4 mr-2 shrink-0" />
             <p className="text-sm font-semibold font-body">
-              <span className="hidden sm:inline">🎉 New: </span>
-              Free Clarity Checklist for Mission-Driven Leaders —{" "}
-              <Link to="/free-guide" className="underline underline-offset-2 hover:no-underline font-bold">
-                Download Free →
+              <span className="hidden sm:inline">⚡ New: </span>
+              What's Your Courage Score? Free 2-Min Assessment —{" "}
+              <Link to="/rejection-advantage/value-score" className="underline underline-offset-2 hover:no-underline font-bold">
+                Take It Free →
               </Link>
             </p>
             <button
