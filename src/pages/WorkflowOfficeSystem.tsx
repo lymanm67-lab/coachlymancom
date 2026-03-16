@@ -521,7 +521,7 @@ const WorkflowOfficeSystem = () => {
             <motion.div variants={fadeUp} className="grid md:grid-cols-3 gap-4">
               <Card className="bg-card border-border">
                 <CardContent className="p-6 text-center">
-                  <Badge className="mb-3 bg-emerald-500/10 text-emerald-400 border-emerald-500/30">Free</Badge>
+                  <Badge className="mb-3 bg-accent/10 text-accent border-accent/30">Free</Badge>
                   <h4 className="font-heading text-lg font-bold text-foreground mb-2">10-Minute Desk Reset</h4>
                   <p className="font-body text-xs text-muted-foreground mb-4">Daily checklist to keep your workspace organized</p>
                   <Button variant="outline" size="sm" onClick={handlePrint} className="border-accent/30 text-accent">
