@@ -414,7 +414,7 @@ const VideoGeneratorPage = () => {
 
   const startOver = () => {
     setStep("prompt");
-    setPrompt("");
+    setPrompt(DEFAULT_VIDEO_PROMPT);
     setSourceImageUrl("");
     setSourcePreview(null);
     setVideoUrl(null);
