@@ -484,12 +484,13 @@ const VideoGeneratorPage = () => {
     // Step 2: Generate AI video clips
     setComposeStep("clips");
     const clipUrls: string[] = [];
+    const basePrompt = prompt.trim().includes("photorealistic") ? prompt.trim() : `${prompt.trim()}, photorealistic`;
     const variations = [
-      prompt.trim(),
-      `${prompt.trim()}, different angle, smooth camera pan`,
-      `${prompt.trim()}, close-up detail shot, shallow depth of field`,
-      `${prompt.trim()}, wide establishing shot, cinematic movement`,
-      `${prompt.trim()}, dramatic lighting change, slow dolly`,
+      basePrompt,
+      `${basePrompt}, different angle, smooth camera pan`,
+      `${basePrompt}, close-up detail shot, shallow depth of field`,
+      `${basePrompt}, wide establishing shot, cinematic movement`,
+      `${basePrompt}, dramatic lighting change, slow dolly`,
     ];
 
     try {
