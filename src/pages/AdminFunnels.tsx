@@ -340,7 +340,7 @@ const AdminFunnels = () => {
                             </Button>
                             <a href={`/funnel/${f.slug}?test=1`}>
                               <Button variant="ghost" size="icon" title="Test funnel">
-                                <FlaskConical className="w-4 h-4 text-amber-500" />
+                                <FlaskConical className="w-4 h-4 text-accent" />
                               </Button>
                             </a>
                             <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
