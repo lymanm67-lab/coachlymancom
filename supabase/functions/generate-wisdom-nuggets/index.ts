@@ -152,7 +152,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, results }),
+      JSON.stringify({ success: true, index, total: WISDOM_NUGGETS.length, title: nugget.title, track_id: "created" }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
