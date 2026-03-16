@@ -511,7 +511,7 @@ const WorkflowOfficeSystem = () => {
       {/* Funnel Tier CTA */}
       <section className="py-16 px-4 bg-accent/5 border-y border-accent/20">
         <div className="container mx-auto max-w-4xl">
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center">
+          <motion.div variants={staggerContainer()} initial="hidden" whileInView="visible" viewport={{ once: true }} className="text-center">
             <motion.h2 variants={fadeUp} className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-4">
               Ready to Implement?
             </motion.h2>
