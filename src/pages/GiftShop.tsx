@@ -300,7 +300,7 @@ export default function GiftShop() {
         {/* ═══════════════════════════════════════════════
             HERO — Premium Gift Shop Experience
         ═══════════════════════════════════════════════ */}
-        <section className="relative overflow-hidden min-h-[85vh] flex items-center" style={{ background: "var(--gradient-dark)" }}>
+        <section className="relative overflow-hidden min-h-[75vh] flex items-start" style={{ background: "var(--gradient-dark)" }}>
           {/* Animated background effects */}
           <div className="absolute inset-0">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,hsl(26_65%_46%/0.12),transparent_60%)]" />
@@ -319,7 +319,7 @@ export default function GiftShop() {
           {/* Decorative grid lines */}
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "linear-gradient(hsl(0 0% 100%) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100%) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
 
-          <div className="container mx-auto px-4 py-20 md:py-28 relative z-10">
+          <div className="container mx-auto px-4 pt-4 pb-12 md:pt-6 md:pb-16 relative z-10">
             <div className="grid lg:grid-cols-2 gap-16 items-center max-w-7xl mx-auto">
               {/* Left — Content */}
               <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}>
