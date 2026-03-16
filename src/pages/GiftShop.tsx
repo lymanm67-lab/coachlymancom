@@ -285,6 +285,7 @@ export default function GiftShop() {
   const recommendedGifts = useMemo(() => getRecommendedGifts(claimedGifts, 3), [claimedGifts]);
   const completionPct = Math.round((claimedGifts.size / GIFT_SHOP_ITEMS.length) * 100);
   const totalGifts = GIFT_SHOP_ITEMS.length;
+  const displayCount = unlocked ? totalGifts : 10;
   const claimedCount = claimedGifts.size;
 
   const filteredBundles =
@@ -333,7 +334,7 @@ export default function GiftShop() {
                         <Star key={i} className="w-3.5 h-3.5 fill-accent text-accent" />
                       ))}
                     </div>
-                    <span className="text-sm font-medium text-dark-section-foreground/80">{totalGifts}+ Curated & Free</span>
+                    <span className="text-sm font-medium text-dark-section-foreground/80">{displayCount}+ Curated & Free</span>
                   </div>
                   <button
                     onClick={tts.playing ? tts.stop : tts.play}
@@ -465,7 +466,7 @@ export default function GiftShop() {
                   animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5, repeat: Infinity, delay: 1 }}>
                   <div className="bg-card/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-lg border border-border/50 flex items-center gap-2">
                     <Gift className="w-4 h-4 text-accent" />
-                    <span className="text-xs font-semibold text-foreground">{totalGifts}+ Gifts</span>
+                    <span className="text-xs font-semibold text-foreground">{displayCount}+ Gifts</span>
                   </div>
                 </motion.div>
               </div>
@@ -489,7 +490,7 @@ export default function GiftShop() {
               <Package className="w-3.5 h-3.5 mr-1.5" /> Curated Collections
             </Badge>
             <h2 className="font-heading text-display md:text-display-lg font-bold text-foreground mb-4">
-              {totalGifts}+ Interactive Tools & Resources
+              {displayCount}+ Interactive Tools & Resources
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               From AI caption generators to faith assessments — grab what you need, right when you need it.
@@ -562,7 +563,7 @@ export default function GiftShop() {
                       >
                         <Gift className="w-9 h-9 text-accent" />
                       </motion.div>
-                      <h2 className="font-heading text-heading-lg font-bold text-foreground mb-3">Unlock {totalGifts}+ Premium Gifts</h2>
+                      <h2 className="font-heading text-heading-lg font-bold text-foreground mb-3">Unlock {displayCount}+ Premium Gifts</h2>
                       <p className="text-muted-foreground leading-relaxed">
                         Enter your name and email to unlock all interactive tools, AI generators, and curated resources — completely free.
                       </p>
