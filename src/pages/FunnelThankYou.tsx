@@ -7,6 +7,8 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal } from "@/lib/motion";
 import { useFunnel } from "@/hooks/useFunnel";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
+import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
+import PostPurchaseChecklist from "@/components/funnel/PostPurchaseChecklist";
 
 const SITE_URL = "https://coachlyman.com";
 
@@ -49,6 +51,9 @@ const FunnelThankYou = () => {
 
       <section className="min-h-screen py-16 bg-background">
         <div className="container mx-auto px-4">
+          {/* Step Indicator */}
+          <FunnelStepIndicator currentStep="thank-you" />
+
           <motion.div
             variants={staggerContainer(0.12)}
             initial="hidden"
@@ -76,32 +81,9 @@ const FunnelThankYou = () => {
               {funnel.thank_you_message || "Your purchase was successful. Check your email for access instructions and next steps."}
             </motion.p>
 
-            {/* Action Cards */}
-            <motion.div variants={staggerContainer(0.1)} className="grid sm:grid-cols-2 gap-4 mb-10">
-              {funnel.delivery_url && (
-                <motion.div variants={fadeUp}>
-                  <a href={funnel.delivery_url} target="_blank" rel="noopener noreferrer">
-                    <Card className="h-full hover:border-accent/50 transition-colors cursor-pointer">
-                      <CardContent className="p-6 flex flex-col items-center">
-                        <Download className="w-8 h-8 text-accent mb-3" />
-                        <h3 className="font-heading font-bold mb-1">Access Your Purchase</h3>
-                        <p className="text-xs text-muted-foreground font-body">Download or access your content now</p>
-                      </CardContent>
-                    </Card>
-                  </a>
-                </motion.div>
-              )}
-              <motion.div variants={fadeUp}>
-                <Link to="/join">
-                  <Card className="h-full hover:border-accent/50 transition-colors cursor-pointer">
-                    <CardContent className="p-6 flex flex-col items-center">
-                      <Users className="w-8 h-8 text-accent mb-3" />
-                      <h3 className="font-heading font-bold mb-1">Join the Community</h3>
-                      <p className="text-xs text-muted-foreground font-body">Connect with other leaders</p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </motion.div>
+            {/* Post-Purchase Checklist */}
+            <motion.div variants={fadeUp} className="mb-10 text-left">
+              <PostPurchaseChecklist funnel={funnel} slug={slug || ""} />
             </motion.div>
 
             {/* Free App Trial CTA */}

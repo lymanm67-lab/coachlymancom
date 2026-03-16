@@ -8,23 +8,23 @@ import { ArrowRight, DollarSign, Clock, TrendingUp, Calculator, Calendar } from 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
 interface InlineROICalculatorProps {
-  /** "coaching" or "compliance" — adjusts default values and copy */
-  variant: "coaching" | "compliance";
+  /** "coaching", "compliance", or "faith" — adjusts default values and copy */
+  variant: "coaching" | "compliance" | "faith";
 }
 
 const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
   const isCompliance = variant === "compliance";
+  const isFaith = variant === "faith";
 
-  const [revenue, setRevenue] = useState(isCompliance ? 500000 : 150000);
-  const [riskHours, setRiskHours] = useState(isCompliance ? 15 : 10);
-  const [teamSize, setTeamSize] = useState(isCompliance ? 12 : 5);
+  const [revenue, setRevenue] = useState(isCompliance ? 500000 : isFaith ? 200000 : 150000);
+  const [riskHours, setRiskHours] = useState(isCompliance ? 15 : isFaith ? 12 : 10);
+  const [teamSize, setTeamSize] = useState(isCompliance ? 12 : isFaith ? 8 : 5);
 
   const results = useMemo(() => {
     if (isCompliance) {
-      // Compliance-specific: citation avoidance + audit prep savings
-      const citationSavings = 45000; // avg corrective action cost avoided
-      const auditPrepSaved = riskHours * 0.7 * 52 * 35; // $35/hr staff time
-      const revenueProtected = revenue * 0.05; // 5% revenue at risk from non-compliance
+      const citationSavings = 45000;
+      const auditPrepSaved = riskHours * 0.7 * 52 * 35;
+      const revenueProtected = revenue * 0.05;
       const total = citationSavings + auditPrepSaved + revenueProtected;
       return {
         line1: { label: "Citation Costs Avoided", value: citationSavings },
@@ -33,8 +33,20 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         total,
         roi: Math.round(((total - 8000) / 8000) * 100),
       };
+    } else if (isFaith) {
+      // Ministry/Church ROI: volunteer retention, giving growth, burnout prevention
+      const givingGrowth = revenue * 0.15;
+      const volunteerRetention = teamSize * 0.12 * 8000; // avg cost to replace a volunteer leader
+      const burnoutPrevention = riskHours * 0.5 * 52 * 40; // pastor time reclaimed
+      const total = givingGrowth + volunteerRetention + burnoutPrevention;
+      return {
+        line1: { label: "Giving Growth (15%)", value: givingGrowth },
+        line2: { label: "Volunteer Leader Retention", value: volunteerRetention },
+        line3: { label: `Burnout Prevention (${Math.round(riskHours * 0.5 * 52)} hrs/yr)`, value: burnoutPrevention },
+        total,
+        roi: Math.round(((total - 5000) / 5000) * 100),
+      };
     } else {
-      // Coaching ROI
       const revenueGrowth = revenue * 0.20;
       const timeSaved = riskHours * 0.6 * 52 * 75;
       const turnoverSavings = teamSize * 0.08 * 45000;
@@ -47,7 +59,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         roi: Math.round(((total - 12000) / 12000) * 100),
       };
     }
-  }, [revenue, riskHours, teamSize, isCompliance]);
+  }, [revenue, riskHours, teamSize, isCompliance, isFaith]);
 
   const fmt = (v: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
@@ -58,12 +70,14 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         <div className="flex items-center gap-2 mb-4">
           <Calculator className="w-5 h-5 text-accent" />
           <h3 className="font-heading text-lg font-bold">
-            {isCompliance ? "Compliance Savings Calculator" : "Coaching ROI Calculator"}
+            {isCompliance ? "Compliance Savings Calculator" : isFaith ? "Ministry Impact Calculator" : "Coaching ROI Calculator"}
           </h3>
         </div>
         <p className="text-sm text-muted-foreground mb-6 font-body">
           {isCompliance
             ? "See how much you could save by eliminating compliance gaps."
+            : isFaith
+            ? "Estimate the impact of investing in your ministry leadership."
             : "Estimate your projected return from focused coaching."
           }
         </p>
@@ -72,17 +86,17 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
           {/* Sliders */}
           <div className="space-y-5">
             <SliderRow
-              label={isCompliance ? "Annual Agency Revenue" : "Annual Revenue"}
+              label={isCompliance ? "Annual Agency Revenue" : isFaith ? "Annual Church Budget" : "Annual Revenue"}
               value={revenue}
               onChange={setRevenue}
-              min={isCompliance ? 100000 : 50000}
-              max={isCompliance ? 3000000 : 2000000}
+              min={isCompliance ? 100000 : isFaith ? 50000 : 50000}
+              max={isCompliance ? 3000000 : isFaith ? 2000000 : 2000000}
               step={25000}
               format={fmt}
               icon={<DollarSign className="w-3.5 h-3.5 text-accent/60" />}
             />
             <SliderRow
-              label={isCompliance ? "Hrs/Week on Compliance Issues" : "Hrs/Week Lost to Inefficiency"}
+              label={isCompliance ? "Hrs/Week on Compliance Issues" : isFaith ? "Hrs/Week on Admin vs. Ministry" : "Hrs/Week Lost to Inefficiency"}
               value={riskHours}
               onChange={setRiskHours}
               min={2}
@@ -92,7 +106,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
               icon={<Clock className="w-3.5 h-3.5 text-accent/60" />}
             />
             <SliderRow
-              label="Team Size"
+              label={isFaith ? "Volunteer Leaders" : "Team Size"}
               value={teamSize}
               onChange={setTeamSize}
               min={1}

@@ -20,6 +20,8 @@ import InlineROICalculator from "@/components/InlineROICalculator";
 import LiveSocialProof from "@/components/LiveSocialProof";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
+import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
+import FunnelQuizLeadMagnet from "@/components/funnel/FunnelQuizLeadMagnet";
 import FunnelAuthoritySection from "@/components/funnel/FunnelAuthoritySection";
 import FunnelValueStack from "@/components/funnel/FunnelValueStack";
 import FunnelEducationalSection from "@/components/funnel/FunnelEducationalSection";
@@ -62,6 +64,11 @@ const FunnelLanding = () => {
   const [email, setEmail] = useState("");
   const [includeBump, setIncludeBump] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(() => {
+    // Show quiz if no segment stored yet and not coming from a direct link with utm params
+    return !sessionStorage.getItem("audience_segment") && !searchParams.get("utm_source");
+  });
+  const [quizCompleted, setQuizCompleted] = useState(false);
 
   useEffect(() => { captureAffiliateRef(); }, []);
 
@@ -204,7 +211,31 @@ const FunnelLanding = () => {
         />
       )}
 
+      {/* Quiz Lead Magnet — shown before hero for first-time visitors */}
+      {showQuiz && !quizCompleted && (
+        <section className="relative py-16" style={{ background: "var(--gradient-dark)" }}>
+          <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-40" />
+          <div className="container mx-auto px-4 relative z-10">
+            <FunnelQuizLeadMagnet
+              onComplete={() => {
+                setQuizCompleted(true);
+                setShowQuiz(false);
+              }}
+              onSkip={() => setShowQuiz(false)}
+            />
+          </div>
+        </section>
+      )}
+
+      {/* Step Indicator */}
+      {!showQuiz && (
+        <div style={{ background: "var(--gradient-dark)" }}>
+          <FunnelStepIndicator currentStep="landing" />
+        </div>
+      )}
+
       {/* Hero Section */}
+      {!showQuiz && (
       <section className="relative min-h-[80vh] flex items-center" style={{ background: "var(--gradient-dark)" }}>
         <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-60" />
         <div className="container mx-auto px-4 pt-6 pb-16 relative z-10">
@@ -372,6 +403,7 @@ const FunnelLanding = () => {
           </motion.div>
         </div>
       </section>
+      )}
 
       {/* Sticky Mobile CTA */}
       <FunnelMobileCTA
@@ -414,13 +446,12 @@ const FunnelLanding = () => {
       <FunnelFAQ pillar={funnel.pillar} />
 
       {/* Inline ROI Calculator — before final CTA */}
-      {(normalizedPillar === "compliance" || normalizedPillar === "coaching") && (
-        <section className="py-12 px-4 bg-muted/20 border-y border-border">
-          <div className="container mx-auto max-w-4xl">
-            <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : "coaching"} />
-          </div>
-        </section>
-      )}
+      {/* Inline ROI Calculator — now for all pillars */}
+      <section className="py-12 px-4 bg-muted/20 border-y border-border">
+        <div className="container mx-auto max-w-4xl">
+          <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : normalizedPillar === "faith" ? "faith" : "coaching"} />
+        </div>
+      </section>
 
       {/* Assessment CTA — Alternative Entry */}
       <FunnelAssessmentCTA pillar={funnel.pillar} />
