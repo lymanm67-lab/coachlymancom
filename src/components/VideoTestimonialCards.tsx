@@ -4,21 +4,21 @@ import { Play, Star } from "lucide-react";
 
 const heroTestimonials = [
   {
-    videoId: "dQw4w9WgXcQ",
+    videoId: "yZwVIMR7AI8",
     name: "Tameka J.",
     title: "HR Director, Ohio DODD Agency",
     quote: "Coach Lyman helped us go from 14 audit findings to zero in 6 months.",
     stat: "14→0 Findings",
   },
   {
-    videoId: "dQw4w9WgXcQ",
+    videoId: "lDBaJCenvnU",
     name: "Marcus T.",
     title: "Executive Coach & Entrepreneur",
     quote: "The I WILL™ framework completely rewired how I handle rejection.",
     stat: "3× Revenue",
   },
   {
-    videoId: "dQw4w9WgXcQ",
+    videoId: "6jPG8bFetCE",
     name: "Pastor David R.",
     title: "Campus Ministry Director",
     quote: "Sacred Greeks™ bridged a gap I didn't know how to close on my own.",
