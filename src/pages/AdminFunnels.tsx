@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { Plus, Edit, Trash2, ExternalLink, Eye, EyeOff, Video, Loader2, FlaskConical, ChevronDown, ChevronRight, ChevronsUpDown } from "lucide-react";
+import { Plus, Edit, Trash2, ExternalLink, Eye, EyeOff, Video, Loader2, FlaskConical, ChevronDown, ChevronRight, ChevronsUpDown, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import { toast } from "@/hooks/use-toast";
 import { formatCents } from "@/lib/funnelConfig";
 import { useQueryClient } from "@tanstack/react-query";
 import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
+import VSLProducer from "@/components/funnel/VSLProducer";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
@@ -61,10 +62,11 @@ const AdminFunnels = () => {
   const queryClient = useQueryClient();
   const [editingFunnel, setEditingFunnel] = useState<Partial<Funnel> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [pickerTarget, setPickerTarget] = useState<string | null>(null); // field name for video picker
+  const [pickerTarget, setPickerTarget] = useState<string | null>(null);
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
   const [sectionsOpen, setSectionsOpen] = useState({ analytics: true, funnelList: true });
+  const [vslProducerSlug, setVslProducerSlug] = useState<string | null>(null);
 
   const loadCloudRecordings = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -305,6 +307,15 @@ const AdminFunnels = () => {
                         </p>
                       </div>
                       <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Produce VSL"
+                          onClick={() => setVslProducerSlug(vslProducerSlug === f.slug ? null : f.slug)}
+                          className={vslProducerSlug === f.slug ? "text-accent" : ""}
+                        >
+                          <Film className="w-4 h-4" />
+                        </Button>
                         <a href={`/funnel/${f.slug}?test=1`}>
                           <Button variant="ghost" size="icon" title="Test funnel">
                             <FlaskConical className="w-4 h-4 text-amber-500" />
@@ -321,6 +332,14 @@ const AdminFunnels = () => {
                         </Button>
                       </div>
                     </CardContent>
+                    {vslProducerSlug === f.slug && (
+                      <div className="px-4 pb-4">
+                        <VSLProducer
+                          funnel={f}
+                          onComplete={() => queryClient.invalidateQueries({ queryKey: ["funnels-admin"] })}
+                        />
+                      </div>
+                    )}
                   </Card>
                 ))}
               </CardContent>
