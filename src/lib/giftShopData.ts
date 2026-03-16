@@ -1,7 +1,7 @@
 import {
   User, Heart, Briefcase, Compass, Sun, BookOpen,
   Users, MessageCircle, CalendarDays, BarChart3,
-  FileSearch, PenTool
+  FileSearch, PenTool, Church, Flame, ScrollText
 } from "lucide-react";
 
 export type GiftCategory = "personal" | "family" | "business";
