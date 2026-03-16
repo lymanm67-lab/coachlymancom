@@ -357,37 +357,132 @@ export default function GiftShop() {
                 </div>
               </motion.div>
 
-              {/* Right — Gift visual */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8, rotateY: -15 }}
-                animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-                transition={{ duration: 1, delay: 0.3 }}
-                className="hidden lg:flex justify-center items-center relative"
-              >
+              {/* Right — Animated Gift Box Opening */}
+              <div className="hidden lg:flex justify-center items-center relative h-[420px]">
                 {/* Glowing backdrop */}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-80 h-80 rounded-full bg-accent/10 blur-[80px]" />
+                  <motion.div
+                    className="w-80 h-80 rounded-full bg-accent/10 blur-[80px]"
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  />
                 </div>
-                {/* Orbiting ring */}
-                <motion.div
-                  className="absolute w-[380px] h-[380px] rounded-full border border-accent/10"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                />
-                <motion.div
-                  className="absolute w-[320px] h-[320px] rounded-full border border-accent/5"
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                />
-                {/* Gift image */}
-                <motion.img
-                  src={giftHeroImg}
-                  alt="Gift Shop"
-                  className="w-72 lg:w-80 drop-shadow-2xl relative z-10"
-                  loading="eager"
-                  animate={{ y: [0, -12, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                />
+
+                {/* Orbiting rings */}
+                <motion.div className="absolute w-[380px] h-[380px] rounded-full border border-accent/10"
+                  animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: "linear" }} />
+                <motion.div className="absolute w-[320px] h-[320px] rounded-full border border-accent/5"
+                  animate={{ rotate: -360 }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} />
+
+                {/* Gift Box Assembly */}
+                <div className="relative z-10 w-64 h-64 flex items-end justify-center">
+
+                  {/* Burst sparkles — appear when lid opens */}
+                  {[...Array(8)].map((_, i) => {
+                    const angle = (i / 8) * 360;
+                    const rad = (angle * Math.PI) / 180;
+                    return (
+                      <motion.div
+                        key={`spark-${i}`}
+                        className="absolute w-2 h-2 rounded-full bg-accent"
+                        style={{ left: "50%", bottom: "60%" }}
+                        initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
+                        animate={{
+                          x: [0, Math.cos(rad) * 80, Math.cos(rad) * 120],
+                          y: [0, Math.sin(rad) * -80, Math.sin(rad) * -120],
+                          opacity: [0, 1, 0],
+                          scale: [0, 1.5, 0],
+                        }}
+                        transition={{
+                          duration: 2,
+                          delay: 1.2 + i * 0.08,
+                          repeat: Infinity,
+                          repeatDelay: 4,
+                          ease: "easeOut",
+                        }}
+                      />
+                    );
+                  })}
+
+                  {/* Glow reveal from inside the box */}
+                  <motion.div
+                    className="absolute left-1/2 -translate-x-1/2 bottom-[45%] w-32 h-40 rounded-full"
+                    style={{ background: "radial-gradient(ellipse, hsl(26 65% 46% / 0.5), transparent 70%)" }}
+                    initial={{ opacity: 0, scaleY: 0 }}
+                    animate={{ opacity: [0, 0.8, 0.4], scaleY: [0, 1.2, 0.9] }}
+                    transition={{ duration: 1.5, delay: 1, repeat: Infinity, repeatDelay: 4.5, ease: "easeOut" }}
+                  />
+
+                  {/* Box Body */}
+                  <motion.div
+                    className="relative w-48 h-36 rounded-xl overflow-hidden shadow-2xl"
+                    initial={{ y: 40, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.8, delay: 0.3, type: "spring", stiffness: 100 }}
+                  >
+                    {/* Box face */}
+                    <div className="absolute inset-0" style={{ background: "linear-gradient(145deg, hsl(26 65% 46%), hsl(16 80% 45%))" }} />
+                    {/* Vertical ribbon */}
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-full" style={{ background: "linear-gradient(180deg, hsl(40 80% 60%), hsl(35 75% 50%))" }} />
+                    {/* Horizontal ribbon */}
+                    <div className="absolute top-1/2 -translate-y-1/2 left-0 w-full h-6" style={{ background: "linear-gradient(90deg, hsl(40 80% 60%), hsl(35 75% 50%))" }} />
+                    {/* Shadow overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 to-transparent" />
+                  </motion.div>
+
+                  {/* Box Lid — lifts up and tilts */}
+                  <motion.div
+                    className="absolute bottom-[136px] left-1/2 w-52 h-10 rounded-t-xl overflow-hidden shadow-xl"
+                    style={{ originX: 0.5, originY: 1, x: "-50%" }}
+                    initial={{ y: 40, opacity: 0, rotateX: 0 }}
+                    animate={{
+                      y: [0, -50, -40],
+                      opacity: 1,
+                      rotateX: [0, -35, -25],
+                      rotateZ: [0, -8, -5],
+                    }}
+                    transition={{
+                      y: { duration: 1.5, delay: 0.8, repeat: Infinity, repeatDelay: 4.5, ease: "easeOut" },
+                      rotateX: { duration: 1.5, delay: 0.8, repeat: Infinity, repeatDelay: 4.5, ease: "easeOut" },
+                      rotateZ: { duration: 1.5, delay: 0.8, repeat: Infinity, repeatDelay: 4.5, ease: "easeOut" },
+                      opacity: { duration: 0.5, delay: 0.3 },
+                    }}
+                  >
+                    {/* Lid face */}
+                    <div className="absolute inset-0" style={{ background: "linear-gradient(145deg, hsl(26 65% 50%), hsl(16 80% 48%))" }} />
+                    {/* Lid ribbon */}
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-full" style={{ background: "linear-gradient(180deg, hsl(40 80% 60%), hsl(35 75% 50%))" }} />
+                    {/* Lid bottom edge */}
+                    <div className="absolute bottom-0 left-0 w-full h-1.5 bg-foreground/15" />
+                  </motion.div>
+
+                  {/* Bow on top */}
+                  <motion.div
+                    className="absolute bottom-[166px] left-1/2 z-20"
+                    style={{ x: "-50%" }}
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{
+                      y: [0, -50, -40],
+                      scale: 1,
+                      opacity: 1,
+                      rotateZ: [0, -8, -5],
+                    }}
+                    transition={{
+                      y: { duration: 1.5, delay: 0.8, repeat: Infinity, repeatDelay: 4.5, ease: "easeOut" },
+                      rotateZ: { duration: 1.5, delay: 0.8, repeat: Infinity, repeatDelay: 4.5, ease: "easeOut" },
+                      scale: { duration: 0.5, delay: 0.5, type: "spring" },
+                      opacity: { duration: 0.3, delay: 0.5 },
+                    }}
+                  >
+                    {/* Bow loops */}
+                    <div className="relative flex items-center justify-center">
+                      <div className="w-8 h-6 rounded-full rotate-[-30deg]" style={{ background: "linear-gradient(135deg, hsl(40 85% 60%), hsl(35 80% 50%))" }} />
+                      <div className="w-4 h-4 rounded-full absolute z-10" style={{ background: "linear-gradient(135deg, hsl(40 90% 65%), hsl(35 85% 55%))" }} />
+                      <div className="w-8 h-6 rounded-full rotate-[30deg]" style={{ background: "linear-gradient(135deg, hsl(40 85% 60%), hsl(35 80% 50%))" }} />
+                    </div>
+                  </motion.div>
+                </div>
+
                 {/* Floating badges around gift */}
                 <motion.div className="absolute top-8 right-8 z-20"
                   animate={{ y: [0, -8, 0] }} transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}>
@@ -403,7 +498,7 @@ export default function GiftShop() {
                     <span className="text-xs font-semibold text-foreground">{totalGifts}+ Gifts</span>
                   </div>
                 </motion.div>
-              </motion.div>
+              </div>
             </div>
           </div>
 
