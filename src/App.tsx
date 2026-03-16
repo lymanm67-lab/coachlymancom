@@ -17,6 +17,7 @@ const AppLayout = lazy(() => import("./components/AppLayout"));
 // Lazy-load TawkToChat (deferred anyway, no visual on load)
 const TawkToChat = lazy(() => import("./components/TawkToChat"));
 const AIChatbot = lazy(() => import("./components/AIChatbot"));
+const WelcomeWizardWrapper = lazy(() => import("./components/onboarding/WelcomeWizardWrapper"));
 
 // Lazy-load all other routes
 const SacredNotSinful = lazy(() => import("./pages/SacredNotSinful"));
