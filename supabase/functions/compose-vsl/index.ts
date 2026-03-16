@@ -101,7 +101,7 @@ serve(async (req) => {
   }
 
   try {
-    const { audio_url, video_clips, funnel_slug, audio_duration_seconds }: ComposeRequest = await req.json();
+    const { audio_url, video_clips, funnel_slug, audio_duration_seconds, async: asyncMode }: ComposeRequest & { async?: boolean } = await req.json();
 
     if (!audio_url || !video_clips?.length || !funnel_slug) {
       return new Response(
@@ -140,7 +140,17 @@ serve(async (req) => {
     const renderId = renderData?.response?.id;
     if (!renderId) throw new Error("No render ID returned from Shotstack");
 
-    console.log(`Shotstack render queued: ${renderId}, polling...`);
+    console.log(`Shotstack render queued: ${renderId}`);
+
+    // If async mode, return immediately with render ID
+    if (asyncMode) {
+      return new Response(
+        JSON.stringify({ render_id: renderId, status: "queued", message: "Use GET /render/{id} to check status" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    console.log(`Polling for completion...`);
 
     // Poll for completion
     const result = await pollRender(renderId, SHOTSTACK_API_KEY);
