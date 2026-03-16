@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import giftHeroImg from "@/assets/gift-shop-hero.png";
+import FocusResetSystem from "@/components/gift-shop/FocusResetSystem";
+import SacredLivingSegment from "@/components/gift-shop/SacredLivingSegment";
 import {
   GIFT_SHOP_ITEMS,
   CATEGORY_META,
