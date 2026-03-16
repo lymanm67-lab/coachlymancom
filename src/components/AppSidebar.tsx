@@ -49,13 +49,13 @@ const servicesNav = [
 const learnNav = [
   { title: "Learning Academy", url: "/training", icon: GraduationCap, color: "text-violet-400" },
   { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
-  { title: "Audio Library", url: "/audio-library", icon: AudioLines, color: "text-amber-400" },
-  { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
-  { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
 ];
 
 /* ── MEDIA & EVENTS ── */
 const mediaNav = [
+  { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
+  { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
+  { title: "Audio Library", url: "/audio-library", icon: AudioLines, color: "text-amber-400" },
   { title: "Press & Media", url: "/press", icon: Newspaper, color: iconColors.media },
   { title: "Events", url: "/webinar", icon: Presentation, color: iconColors.media },
 ];
