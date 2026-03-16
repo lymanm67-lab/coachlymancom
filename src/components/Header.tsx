@@ -156,17 +156,33 @@ const Header = () => {
                 align="end"
                 className="w-56 max-h-[80vh] overflow-y-auto"
               >
-                {/* Explore */}
+                {/* Navigate */}
                 <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                  Explore
+                  Navigate
                 </DropdownMenuLabel>
-                {renderLinks(exploreLinks)}
+                {renderLinks(navigateLinks)}
 
                 <DropdownMenuSeparator />
 
-                {/* Media Hub */}
+                {/* Services */}
                 <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                  Media Hub
+                  Services
+                </DropdownMenuLabel>
+                {renderLinks(servicesLinks)}
+
+                <DropdownMenuSeparator />
+
+                {/* Learn */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Learn
+                </DropdownMenuLabel>
+                {renderLinks(learnLinks)}
+
+                <DropdownMenuSeparator />
+
+                {/* Media & Events */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Media & Events
                 </DropdownMenuLabel>
                 {renderLinks(mediaLinks)}
 
