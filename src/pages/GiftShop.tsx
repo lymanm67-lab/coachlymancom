@@ -485,7 +485,7 @@ export default function GiftShop() {
         {/* ═══════════════════════════════════════════════
             CATEGORY SHOWCASE — Premium Cards
         ═══════════════════════════════════════════════ */}
-        <section className="container mx-auto px-4 py-16 max-w-5xl">
+        <section className="container mx-auto px-4 py-12 max-w-5xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
             <h2 className="font-heading text-display md:text-display-lg font-bold text-foreground mb-3">
               {displayCount}+ Interactive Tools & Resources
@@ -532,7 +532,7 @@ export default function GiftShop() {
             EMAIL UNLOCK — Luxe Gate
         ═══════════════════════════════════════════════ */}
         {!unlocked && (
-          <section id="unlock-section" className="relative py-24 overflow-hidden">
+          <section id="unlock-section" className="relative py-12 overflow-hidden">
             {/* Background */}
             <div className="absolute inset-0" style={{ background: "var(--gradient-dark)" }} />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,hsl(26_65%_46%/0.08),transparent_60%)]" />
@@ -583,7 +583,7 @@ export default function GiftShop() {
             LOCKED PREVIEW — Enticing Sneak Peek
         ═══════════════════════════════════════════════ */}
         {!unlocked && (
-          <section className="container mx-auto px-4 py-20 max-w-6xl">
+          <section className="container mx-auto px-4 py-12 max-w-6xl">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
               <h2 className="font-heading text-heading-lg md:text-display font-bold text-foreground mb-3">A Sneak Peek Inside</h2>
               <p className="text-muted-foreground">Here's a taste of what's waiting for you…</p>
@@ -627,7 +627,7 @@ export default function GiftShop() {
             BROWSE SECTION — Unlocked Premium Gallery
         ═══════════════════════════════════════════════ */}
         {unlocked && (
-          <section id="browse-section" className="container mx-auto px-4 py-16 max-w-7xl">
+          <section id="browse-section" className="container mx-auto px-4 py-12 max-w-7xl">
             {/* ── Progress Tracker ── */}
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
               <Card className="border-0 shadow-lg overflow-hidden">
@@ -873,7 +873,7 @@ export default function GiftShop() {
         {/* ═══════════════════════════════════════════════
             NEXT STEPS — Dark Premium CTA
         ═══════════════════════════════════════════════ */}
-        <section className="relative py-24 overflow-hidden" style={{ background: "var(--gradient-dark)" }}>
+        <section className="relative py-12 overflow-hidden" style={{ background: "var(--gradient-dark)" }}>
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,hsl(26_65%_46%/0.06),transparent_60%)]" />
           <div className="container mx-auto px-4 max-w-4xl text-center relative z-10">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
