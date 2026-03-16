@@ -135,7 +135,7 @@ const WorkflowOfficeSystem = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/40" />
         </div>
         <motion.div
-          variants={staggerContainer}
+          variants={staggerContainer()}
           initial="hidden"
           animate="visible"
           className="container mx-auto px-4 py-20 relative z-10 max-w-4xl"
