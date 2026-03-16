@@ -4,9 +4,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
-import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
+import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 /* ── Score interpretation bands ── */
 const BANDS = [
@@ -131,6 +134,11 @@ export default function CourageValueScore() {
   const [showBarriers, setShowBarriers] = useState(false);
   const [savedScenarios, setSavedScenarios] = useState<{ label: string; score: number; d: number; l: number; t: number; e: number }[]>([]);
 
+  // Email gate state
+  const [gateEmail, setGateEmail] = useState("");
+  const [gateUnlocked, setGateUnlocked] = useState(() => localStorage.getItem("cvs_unlocked") === "true");
+  const [gateSubmitting, setGateSubmitting] = useState(false);
+
   const score = useMemo(() => {
     const denom = timeCost * effort;
     if (denom === 0) return 0;
@@ -160,6 +168,26 @@ export default function CourageValueScore() {
   };
 
   const reset = () => { setDesired(5); setLikelihood(5); setTimeCost(5); setEffort(5); };
+
+  const handleGateSubmit = async () => {
+    if (!gateEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail)) {
+      toast({ title: "Enter a valid email", variant: "destructive" });
+      return;
+    }
+    setGateSubmitting(true);
+    try {
+      await supabase.from("email_subscribers" as any).upsert(
+        { email: gateEmail.trim().toLowerCase(), source: "courage-value-score" },
+        { onConflict: "email" }
+      );
+      localStorage.setItem("cvs_unlocked", "true");
+      setGateUnlocked(true);
+      toast({ title: "Unlocked! 🔓", description: "Your full CAN'T barrier analysis is now available." });
+    } catch {
+      toast({ title: "Something went wrong", variant: "destructive" });
+    }
+    setGateSubmitting(false);
+  };
 
   return (
     <RRALayout>
@@ -240,7 +268,7 @@ export default function CourageValueScore() {
               </CardContent>
             </Card>
 
-            {/* Dominant barrier */}
+            {/* Dominant barrier - teaser or full */}
             <AnimatePresence mode="wait">
               {dominantBarrier && (
                 <motion.div
@@ -256,7 +284,11 @@ export default function CourageValueScore() {
                     </div>
                     <div>
                       <div className="text-sm font-bold text-white/80">Primary Barrier: {dominantBarrier.word}</div>
-                      <div className="text-xs text-white/40">{dominantBarrier.trigger}</div>
+                      {gateUnlocked ? (
+                        <div className="text-xs text-white/40">{dominantBarrier.trigger}</div>
+                      ) : (
+                        <div className="text-xs text-white/30 italic flex items-center gap-1"><Lock className="w-3 h-3" /> Unlock full analysis below</div>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -270,74 +302,124 @@ export default function CourageValueScore() {
           </div>
         </div>
 
-        {/* Saved comparisons */}
-        {savedScenarios.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="text-sm font-bold text-white/60">Scenario Comparison</h3>
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {savedScenarios.map((s, i) => {
-                const b = BANDS.find(b => s.score >= b.min && s.score < b.max) || BANDS[BANDS.length - 1];
-                return (
-                  <div key={i} className={`p-3 rounded-xl ${b.bg} ring-1 ${b.ring} space-y-1`}>
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs font-semibold text-white/70">{s.label}</span>
-                      <span className={`text-lg font-black ${b.color}`}>{s.score.toFixed(1)}</span>
+        {/* ═══ EMAIL GATE ═══ */}
+        {!gateUnlocked ? (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+            <div className="relative">
+              <div className="blur-sm pointer-events-none select-none opacity-40 space-y-4">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {CANT_BARRIERS.map(b => (
+                    <div key={b.letter} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 h-24" />
+                  ))}
+                </div>
+                <div className="h-32 rounded-xl bg-white/[0.03] border border-white/5" />
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Card className="bg-[hsl(225,30%,8%)]/95 backdrop-blur-xl border-amber-500/20 max-w-md w-full mx-4">
+                  <CardContent className="py-8 space-y-5 text-center">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center mx-auto">
+                      <Lock className="w-7 h-7 text-white" />
                     </div>
-                    <div className="text-[10px] text-white/30">D:{s.d} L:{s.l} T:{s.t} E:{s.e}</div>
-                  </div>
-                );
-              })}
+                    <div>
+                      <h3 className="text-lg font-bold text-white/90">Unlock Your Full CAN'T Analysis</h3>
+                      <p className="text-sm text-white/50 mt-2">Get your personalized barrier breakdown, recovery playbook, and leadership insights — free.</p>
+                    </div>
+                    <div className="flex gap-2 max-w-sm mx-auto">
+                      <Input
+                        type="email"
+                        placeholder="your@email.com"
+                        value={gateEmail}
+                        onChange={e => setGateEmail(e.target.value)}
+                        onKeyDown={e => e.key === "Enter" && handleGateSubmit()}
+                        className="bg-white/[0.05] border-white/10 text-white placeholder:text-white/25"
+                      />
+                      <Button
+                        onClick={handleGateSubmit}
+                        disabled={gateSubmitting}
+                        className="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold shrink-0"
+                      >
+                        {gateSubmitting ? "…" : <><Mail className="w-4 h-4 mr-1" /> Unlock</>}
+                      </Button>
+                    </div>
+                    <p className="text-[10px] text-white/20">No spam. Unsubscribe anytime.</p>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
-          </div>
+          </motion.div>
+        ) : (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+            <div className="flex items-center justify-center gap-2 text-xs text-emerald-400">
+              <CheckCircle className="w-4 h-4" /> Full analysis unlocked
+            </div>
+
+            {savedScenarios.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-white/60">Scenario Comparison</h3>
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  {savedScenarios.map((s, i) => {
+                    const b = BANDS.find(bn => s.score >= bn.min && s.score < bn.max) || BANDS[BANDS.length - 1];
+                    return (
+                      <div key={i} className={`p-3 rounded-xl ${b.bg} ring-1 ${b.ring} space-y-1`}>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs font-semibold text-white/70">{s.label}</span>
+                          <span className={`text-lg font-black ${b.color}`}>{s.score.toFixed(1)}</span>
+                        </div>
+                        <div className="text-[10px] text-white/30">D:{s.d} L:{s.l} T:{s.t} E:{s.e}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-4">
+              <button onClick={() => setShowBarriers(!showBarriers)} className="flex items-center gap-2 text-sm font-bold text-white/60 hover:text-white/80 transition-colors">
+                {showBarriers ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                Understanding Rejection Through CAN'T
+              </button>
+              <AnimatePresence>
+                {showBarriers && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden grid sm:grid-cols-2 gap-3">
+                    {CANT_BARRIERS.map(b => (
+                      <div key={b.letter} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${b.color} flex items-center justify-center text-white font-black text-sm`}>{b.letter}</div>
+                          <span className="font-bold text-white/80 text-sm">{b.word}</span>
+                        </div>
+                        <p className="text-xs text-white/40">{b.trigger}</p>
+                      </div>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <Card className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border-amber-500/10">
+              <CardContent className="py-6 space-y-4">
+                <h3 className="text-lg font-bold text-white/90 text-center">The Leadership Principle</h3>
+                <p className="text-sm text-white/60 text-center max-w-lg mx-auto">
+                  <strong className="text-amber-400">People act when the perceived value is higher than the perceived cost.</strong>{" "}
+                  When leaders increase value, rejection decreases.
+                </p>
+                <div className="grid sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+                  <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 text-center">
+                    <div className="text-xs text-white/40 mb-1">Great leaders increase</div>
+                    <div className="text-sm font-bold text-emerald-400">✦ Desired Results</div>
+                    <div className="text-sm font-bold text-emerald-400">✦ Likelihood of Success</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 text-center">
+                    <div className="text-xs text-white/40 mb-1">Great leaders reduce</div>
+                    <div className="text-sm font-bold text-rose-400">✦ Time Cost</div>
+                    <div className="text-sm font-bold text-rose-400">✦ Effort & Friction</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         )}
 
-        {/* CAN'T Model Breakdown */}
-        <div className="space-y-4">
-          <button onClick={() => setShowBarriers(!showBarriers)} className="flex items-center gap-2 text-sm font-bold text-white/60 hover:text-white/80 transition-colors">
-            {showBarriers ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            Understanding Rejection Through CAN'T
-          </button>
-          <AnimatePresence>
-            {showBarriers && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden grid sm:grid-cols-2 gap-3">
-                {CANT_BARRIERS.map(b => (
-                  <div key={b.letter} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${b.color} flex items-center justify-center text-white font-black text-sm`}>{b.letter}</div>
-                      <span className="font-bold text-white/80 text-sm">{b.word}</span>
-                    </div>
-                    <p className="text-xs text-white/40">{b.trigger}</p>
-                  </div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Leadership Teaching */}
-        <Card className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border-amber-500/10">
-          <CardContent className="py-6 space-y-4">
-            <h3 className="text-lg font-bold text-white/90 text-center">The Leadership Principle</h3>
-            <p className="text-sm text-white/60 text-center max-w-lg mx-auto">
-              <strong className="text-amber-400">People act when the perceived value is higher than the perceived cost.</strong>{" "}
-              When leaders increase value, rejection decreases.
-            </p>
-            <div className="grid sm:grid-cols-2 gap-3 max-w-lg mx-auto">
-              <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 text-center">
-                <div className="text-xs text-white/40 mb-1">Great leaders increase</div>
-                <div className="text-sm font-bold text-emerald-400">✦ Desired Results</div>
-                <div className="text-sm font-bold text-emerald-400">✦ Likelihood of Success</div>
-              </div>
-              <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 text-center">
-                <div className="text-xs text-white/40 mb-1">Great leaders reduce</div>
-                <div className="text-sm font-bold text-rose-400">✦ Time Cost</div>
-                <div className="text-sm font-bold text-rose-400">✦ Effort & Friction</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* CTA to transformation */}
+        {/* CTA */}
         <div className="text-center space-y-3">
           <p className="text-xs text-white/30">From <span className="text-red-400 font-bold">I CAN'T</span> → To <span className="text-amber-400 font-bold">I WILL</span></p>
           <div className="flex flex-wrap justify-center gap-3">
