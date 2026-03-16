@@ -162,6 +162,19 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TBi4nKM3bFtsNWNxM0kUiJC", cents: 1700 },
     bump: { priceId: "price_1TBi4lKM3bFtsNWNlcApTvcf", cents: 900 },
   },
+  // Shattered Masks Transformation Program
+  "shattered-masks-transformation": {
+    book: { priceId: "price_1TBiAtKM3bFtsNWN3eeCMUyX", cents: 29700 },
+    otm: { priceId: "price_1TBiAwKM3bFtsNWNkJPO8U2A", cents: 99700, originalCents: 199700 },
+    bump: { priceId: "price_1TBi4lKM3bFtsNWNlcApTvcf", cents: 900 },
+  },
+  // Entrepreneur Courage Accelerator
+  "entrepreneur-courage-accelerator": {
+    book: { priceId: "price_1TBiAvKM3bFtsNWNRSBQ3Aq9", cents: 49700 },
+    otm: { priceId: "price_1TBiAwKM3bFtsNWNkJPO8U2A", cents: 99700, originalCents: 199700 },
+    downsell: { priceId: "price_1TBi4nKM3bFtsNWNxM0kUiJC", cents: 1700 },
+    bump: { priceId: "price_1TBi4lKM3bFtsNWNlcApTvcf", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>

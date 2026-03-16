@@ -281,6 +281,21 @@ export default function RejectionAssessment() {
                 </div>
               )}
 
+              {/* Funnel Bridge CTA */}
+              <div className="p-8 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-orange-600/5 text-center mt-8">
+                <Flame className="w-10 h-10 text-amber-400 mx-auto mb-3" />
+                <h3 className="font-bold text-xl mb-2">Ready to Transform Your Score?</h3>
+                <p className="text-white/50 text-sm mb-1 max-w-md mx-auto">
+                  The <strong className="text-white/80">Rejection Advantage™ Starter Kit</strong> gives you the exact tools Dr. Lyman Montgomery uses to turn fear into fuel.
+                </p>
+                <p className="text-white/30 text-xs mb-6">Rejection Journal • 100 Rejections Challenge • CAN'T Framework Guide • Audio Lessons</p>
+                <Link to="/funnel/rejection-advantage-starter-kit">
+                  <Button className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0 px-8 py-3 text-base font-semibold shadow-[0_0_30px_hsl(26,80%,50%/0.3)]">
+                    Get the Starter Kit — $37 <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              </div>
+
               {/* Retake / Back */}
               <div className="flex justify-center gap-4 mt-8">
                 <button onClick={() => { setShowResults(false); setCurrentQ(0); setAnswers({}); }} className="text-white/30 hover:text-white/60 text-sm">

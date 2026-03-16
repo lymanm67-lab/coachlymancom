@@ -293,6 +293,16 @@ const FunnelLanding = () => {
                 </motion.div>
               )}
 
+              {/* Audio-only intro (when no video but audio exists) */}
+              {!funnel.vsl_video_url && funnel.vsl_audio_url && (
+                <motion.div variants={fadeUp} className="rounded-xl border border-accent/20 bg-accent/5 p-4 mb-6">
+                  <p className="text-xs text-accent font-semibold uppercase tracking-wider mb-2">🎧 Hear from Dr. Lyman Montgomery</p>
+                  <audio controls className="w-full" preload="metadata">
+                    <source src={funnel.vsl_audio_url} type="audio/mpeg" />
+                  </audio>
+                </motion.div>
+              )}
+
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
               <motion.p variants={fadeUp} className="text-accent font-semibold font-body text-sm uppercase tracking-wider mb-3">
                 {normalizedPillar === "compliance" ? "For DODD Agency Owners" : normalizedPillar === "faith" ? "For Pastors & Church Leaders" : "For Entrepreneurs & Coaches"} • Dr. Lyman Montgomery
