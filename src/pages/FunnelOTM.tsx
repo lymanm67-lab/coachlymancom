@@ -14,6 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import FunnelCountdown from "@/components/funnel/FunnelCountdown";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
+import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
 
 const SITE_URL = "https://coachlyman.com";
 
