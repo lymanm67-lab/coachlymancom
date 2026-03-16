@@ -210,6 +210,7 @@ const CoachFirst90DaysEbook = () => {
       </Helmet>
       <Header />
       <Breadcrumbs items={[{ label: "The Coach's First 90 Days™" }]} />
+      <EbookProgressBar guideSlug="coachs-first-90-days" totalChapters={chapters.length} />
 
       <section className="py-16 md:py-24 bg-gradient-to-b from-[hsl(225,35%,8%)] to-background">
         <div className="container mx-auto px-4">
