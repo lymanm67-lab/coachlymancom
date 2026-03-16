@@ -1,0 +1,1 @@
+UPDATE funnels SET otm_audio_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-narrations/universal-otm-narration.mp3' WHERE otm_audio_url IS NULL OR otm_audio_url = '';
