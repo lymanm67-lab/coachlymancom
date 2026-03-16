@@ -485,12 +485,13 @@ const VideoGeneratorPage = () => {
     setComposeStep("clips");
     const clipUrls: string[] = [];
     const basePrompt = prompt.trim().includes("photorealistic") ? prompt.trim() : `${prompt.trim()}, photorealistic`;
+    const noTextPrompt = basePrompt.includes("no text") ? basePrompt : `${basePrompt}, no text, no titles, no words, no captions, no watermarks`;
     const variations = [
-      basePrompt,
-      `${basePrompt}, different angle, smooth camera pan`,
-      `${basePrompt}, close-up detail shot, shallow depth of field`,
-      `${basePrompt}, wide establishing shot, cinematic movement`,
-      `${basePrompt}, dramatic lighting change, slow dolly`,
+      noTextPrompt,
+      `${noTextPrompt}, different angle, smooth camera pan`,
+      `${noTextPrompt}, close-up detail shot, shallow depth of field`,
+      `${noTextPrompt}, wide establishing shot, cinematic movement`,
+      `${noTextPrompt}, dramatic lighting change, slow dolly`,
     ];
 
     try {
