@@ -309,7 +309,7 @@ const WorkflowOfficeSystem = () => {
         {/* Productivity Map */}
         <section className="py-16 px-4">
           <div className="container mx-auto max-w-5xl">
-            <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+            <motion.div variants={staggerContainer()} initial="hidden" whileInView="visible" viewport={{ once: true }}>
               <motion.h2 variants={fadeUp} className="font-heading text-3xl font-bold text-foreground text-center mb-4">
                 The Workflow Productivity Map™
               </motion.h2>
