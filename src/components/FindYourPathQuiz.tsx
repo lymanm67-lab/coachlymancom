@@ -33,13 +33,16 @@ const questions = [
   },
 ];
 
-const pathways: Record<string, { title: string; description: string; icon: React.ReactNode; link: string; color: string }> = {
+const pathways: Record<string, { title: string; description: string; icon: React.ReactNode; link: string; color: string; nextSteps: string[]; resourceLink: string; resourceLabel: string }> = {
   coaching: {
     title: "Focused Driven™ Coaching",
     description: "1-on-1 executive coaching to scale your leadership and build high-performance teams.",
     icon: <Sparkles className="w-6 h-6" />,
     link: "/focus-driven-coaching",
     color: "bg-primary text-primary-foreground",
+    nextSteps: ["Book a free Clarity Call", "Take the Leadership Assessment", "Read the Coaching Pillar Guide"],
+    resourceLink: "/leadership-coaching",
+    resourceLabel: "Read the Complete Leadership Coaching Guide →",
   },
   compliance: {
     title: "FocusOS™ Compliance",
@@ -47,6 +50,9 @@ const pathways: Record<string, { title: string; description: string; icon: React
     icon: <Shield className="w-6 h-6" />,
     link: "/focused-driven-compliance",
     color: "bg-accent text-accent-foreground",
+    nextSteps: ["Take the Compliance Scorecard", "Explore FocusOS™ Platform", "Schedule a Compliance Consultation"],
+    resourceLink: "/compliance-training",
+    resourceLabel: "Read the Complete Compliance Training Guide →",
   },
   faith: {
     title: "Sacred Greeks™ Leadership",
@@ -54,6 +60,9 @@ const pathways: Record<string, { title: string; description: string; icon: React
     icon: <Heart className="w-6 h-6" />,
     link: "/sacred-greeks",
     color: "bg-secondary text-secondary-foreground",
+    nextSteps: ["Explore the PROOF™ Framework", "Join the Sacred Greeks™ Community", "Listen to the Podcast"],
+    resourceLink: "/leadership-coaching",
+    resourceLabel: "Read the Leadership Coaching Guide →",
   },
   rejection: {
     title: "Rejection Advantage™",
@@ -61,6 +70,9 @@ const pathways: Record<string, { title: string; description: string; icon: React
     icon: <Compass className="w-6 h-6" />,
     link: "/rejection-advantage",
     color: "bg-accent text-accent-foreground",
+    nextSteps: ["Start the 100 Rejections Challenge™", "Take the Rejection Assessment", "Try the AI Shield Coach"],
+    resourceLink: "/rejection-resilience",
+    resourceLabel: "Read the Complete Rejection Resilience Guide →",
   },
 };
 
@@ -146,7 +158,7 @@ const FindYourPathQuiz = () => {
             </div>
           ) : result ? (
             <div className="animate-fade-in text-center">
-              <div className="inline-flex items-center gap-2 mb-4 text-green-600">
+              <div className="inline-flex items-center gap-2 mb-4 text-accent">
                 <CheckCircle className="w-5 h-5" />
                 <span className="font-body font-semibold text-sm">Your Recommended Path</span>
               </div>
@@ -155,14 +167,31 @@ const FindYourPathQuiz = () => {
                   {result.icon}
                 </div>
                 <h3 className="font-heading text-2xl font-bold text-foreground mb-2">{result.title}</h3>
-                <p className="text-muted-foreground font-body mb-6">{result.description}</p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <p className="text-muted-foreground font-body mb-4">{result.description}</p>
+
+                {/* Personalized next steps */}
+                <div className="text-left mb-6 bg-muted/30 rounded-xl p-4">
+                  <p className="text-xs font-bold uppercase tracking-widest text-accent mb-2">Your Next Steps</p>
+                  <ol className="space-y-2">
+                    {result.nextSteps.map((step, i) => (
+                      <li key={i} className="flex items-center gap-2 text-sm text-foreground font-body">
+                        <span className="w-5 h-5 rounded-full bg-accent/10 text-accent text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="flex flex-col gap-3">
                   <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
                     <Link to={result.link}>
                       Explore This Path <ArrowRight className="w-4 h-4 ml-1" />
                     </Link>
                   </Button>
-                  <Button variant="outline" onClick={reset}>
+                  <Link to={result.resourceLink} className="text-sm text-accent hover:underline font-body font-medium">
+                    {result.resourceLabel}
+                  </Link>
+                  <Button variant="ghost" size="sm" onClick={reset} className="text-muted-foreground">
                     Retake Quiz
                   </Button>
                 </div>

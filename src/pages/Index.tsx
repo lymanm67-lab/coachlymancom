@@ -8,6 +8,7 @@ import SocialProofBar from "@/components/SocialProofBar";
 import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import ExitIntentPopup from "@/components/ExitIntentPopup";
+import PWAInstallBanner from "@/components/PWAInstallBanner";
 import LiveSocialProof from "@/components/LiveSocialProof";
 import TrustBadges from "@/components/TrustBadges";
 import AnnouncementBar from "@/components/AnnouncementBar";
@@ -25,6 +26,7 @@ const HomepagePodcastStrip = lazy(() => import("@/components/HomepagePodcastStri
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
 const FindYourPathQuiz = lazy(() => import("@/components/FindYourPathQuiz"));
+const VideoTestimonialCards = lazy(() => import("@/components/VideoTestimonialCards"));
 const AsSeenIn = lazy(() => import("@/components/AsSeenIn"));
 const CommunitySignals = lazy(() => import("@/components/CommunitySignals"));
 const About = lazy(() => import("@/components/About"));
@@ -210,7 +212,11 @@ const Index = () => {
         <LazySection minHeight="300px">
           <HomepageCaseStudies />
         </LazySection>
-        {/* 5b. Light bridge before testimonials */}
+        {/* 5c. Video Testimonial Cards with photos */}
+        <LazySection minHeight="400px">
+          <VideoTestimonialCards />
+        </LazySection>
+        {/* 5d. Light bridge before full testimonials */}
         <section className="py-12 bg-gradient-to-b from-background to-warm-50 relative">
           <div className="container mx-auto px-4 text-center">
             <div className="w-20 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto mb-4" />
@@ -256,6 +262,7 @@ const Index = () => {
       </main>
       <StickyMobileCTA />
       <ExitIntentPopup />
+      <PWAInstallBanner />
       <LiveSocialProof />
       <CookieConsent />
       <LazySection minHeight="200px">
