@@ -65,7 +65,7 @@ const AdminFunnels = () => {
   const [pickerTarget, setPickerTarget] = useState<string | null>(null);
   const [cloudRecordings, setCloudRecordings] = useState<{ name: string; signedUrl: string; created: string }[]>([]);
   const [loadingRecordings, setLoadingRecordings] = useState(false);
-  const [sectionsOpen, setSectionsOpen] = useState({ analytics: true, funnelList: true });
+  const [sectionsOpen, setSectionsOpen] = useState<Record<string, boolean>>({ analytics: true, funnelList: true });
   const [vslProducerSlug, setVslProducerSlug] = useState<string | null>(null);
 
   const loadCloudRecordings = async () => {
