@@ -612,6 +612,9 @@ const ContentAdmin = () => {
         </>
       )}
 
+      {/* ═══════════════ AUDIO MODE ═══════════════ */}
+      {studioMode === "audio" && <Suspense fallback={<LazyFallback />}><AudioStudioSection /></Suspense>}
+
       {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
       {studioMode === "distribute" && <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>}
 
