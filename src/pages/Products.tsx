@@ -34,6 +34,16 @@ interface Product {
 
 const DIGITAL_PRODUCTS: Product[] = [
   {
+    name: "Workflow Office Organization System™",
+    price: "$27",
+    description: "The practical 5-system method to declutter your workspace and keep work moving — implementable in under one hour.",
+    features: ["5-system framework", "Desk workflow zones", "Printable labels & checklists", "Productivity Map™ included"],
+    cta: "Explore the System",
+    link: "/workflow-office-system",
+    pillar: "coaching",
+    badge: "New",
+  },
+  {
     name: "Ad Launch Playbook™",
     price: "$17",
     originalPrice: "$47",
@@ -42,7 +52,6 @@ const DIGITAL_PRODUCTS: Product[] = [
     cta: "Get Instant Access",
     link: "/ad-launch-playbook",
     pillar: "coaching",
-    badge: "New",
   },
   {
     name: "Focused Driven Ad Blueprint™",

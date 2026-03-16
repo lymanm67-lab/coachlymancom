@@ -124,6 +124,7 @@ const FunnelAnalytics = lazy(() => import("./pages/FunnelAnalytics"));
 const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
 const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
 const CampaignPlaybook = lazy(() => import("./pages/CampaignPlaybook"));
+const WorkflowOfficeSystem = lazy(() => import("./pages/WorkflowOfficeSystem"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
@@ -242,6 +243,7 @@ const AnimatedRoutes = () => {
           <Route path="/admin/social-proof" element={<PageTransition><SocialProofWidgets /></PageTransition>} />
           <Route path="/admin/email-templates" element={<PageTransition><EmailTemplateLibrary /></PageTransition>} />
           <Route path="/admin/campaign-playbook" element={<PageTransition><CampaignPlaybook /></PageTransition>} />
+          <Route path="/workflow-office-system" element={<PageTransition><WorkflowOfficeSystem /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
