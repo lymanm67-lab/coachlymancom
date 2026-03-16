@@ -25,6 +25,7 @@ function getDateCutoff(period: TimePeriod): string | null {
 }
 
 export function TrackSection({ posts }: { posts: any[] }) {
+  const { data: funnels = [] } = useAllFunnels();
   const [exporting, setExporting] = useState(false);
   const [period, setPeriod] = useState<TimePeriod>("30d");
   const [comparePeriod, setComparePeriod] = useState(false);
