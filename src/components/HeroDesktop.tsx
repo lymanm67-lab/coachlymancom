@@ -85,7 +85,7 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
             Focus. Systems. Legacy.
           </h1>
           <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
-            Clarity for your calling. Systems for your mission. Results that compound.
+            Most leaders lose $100K+ to one invisible fear. <span className="text-accent font-semibold">Here's how to find yours.</span>
           </p>
 
           {/* Social proof stats */}
