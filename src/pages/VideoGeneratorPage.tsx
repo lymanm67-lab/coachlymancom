@@ -147,7 +147,7 @@ const VideoGeneratorPage = () => {
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("public");
 
   // Multi-clip compose mode state
-  const [composeMode, setComposeMode] = useState(false);
+  const [composeMode, setComposeMode] = useState(true);
   const [composeNarration, setComposeNarration] = useState("");
   const [composeClipCount, setComposeClipCount] = useState(3);
   const [composeRunning, setComposeRunning] = useState(false);
