@@ -196,6 +196,9 @@ const AnimatedRoutes = () => {
           <Route path="/prism-budget" element={<PageTransition><PrismBudgetEmbed /></PageTransition>} />
           <Route path="/price-sheet" element={<PageTransition><PriceSheet /></PageTransition>} />
           <Route path="/pricing" element={<PageTransition><Pricing /></PageTransition>} />
+          <Route path="/leadership-coaching" element={<PageTransition><LeadershipCoachingPillar /></PageTransition>} />
+          <Route path="/compliance-training" element={<PageTransition><ComplianceTrainingPillar /></PageTransition>} />
+          <Route path="/rejection-resilience" element={<PageTransition><RejectionResiliencePillar /></PageTransition>} />
           <Route path="/clarity-app" element={<PageTransition><ClarityAppEmbed /></PageTransition>} />
           <Route path="/example-articles" element={<PageTransition><ExampleArticles /></PageTransition>} />
           <Route path="/seo-dashboard" element={<PageTransition><SEODashboard /></PageTransition>} />
