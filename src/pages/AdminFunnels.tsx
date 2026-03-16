@@ -307,6 +307,15 @@ const AdminFunnels = () => {
                         </p>
                       </div>
                       <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Produce VSL"
+                          onClick={() => setVslProducerSlug(vslProducerSlug === f.slug ? null : f.slug)}
+                          className={vslProducerSlug === f.slug ? "text-accent" : ""}
+                        >
+                          <Film className="w-4 h-4" />
+                        </Button>
                         <a href={`/funnel/${f.slug}?test=1`}>
                           <Button variant="ghost" size="icon" title="Test funnel">
                             <FlaskConical className="w-4 h-4 text-amber-500" />
@@ -323,6 +332,14 @@ const AdminFunnels = () => {
                         </Button>
                       </div>
                     </CardContent>
+                    {vslProducerSlug === f.slug && (
+                      <div className="px-4 pb-4">
+                        <VSLProducer
+                          funnel={f}
+                          onComplete={() => queryClient.invalidateQueries({ queryKey: ["funnels-admin"] })}
+                        />
+                      </div>
+                    )}
                   </Card>
                 ))}
               </CardContent>
