@@ -61,98 +61,90 @@ serve(async (req) => {
     const nugget = WISDOM_NUGGETS[index];
     if (!nugget) throw new Error(`No nugget at index ${index}. Valid: 0-${WISDOM_NUGGETS.length - 1}`);
 
-    // Get the leadership category
     const { data: category } = await adminClient
       .from("audio_categories")
       .select("id")
       .eq("slug", "leadership")
       .maybeSingle();
 
-    {
-      try {
-        const slug = nugget.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    const slug = nugget.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-        // Check if already exists
-        const { data: existing } = await adminClient
-          .from("audio_tracks")
-          .select("id")
-          .eq("slug", slug)
-          .maybeSingle();
+    // Check if already exists
+    const { data: existing } = await adminClient
+      .from("audio_tracks")
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
 
-        if (existing) {
-          results.push({ title: nugget.title, success: true, track_id: existing.id });
-          console.log(`Skipping "${nugget.title}" - already exists`);
-          continue;
-        }
-
-        console.log(`Generating audio for: ${nugget.title}`);
-
-        const ttsRes = await fetch(
-          `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`,
-          {
-            method: "POST",
-            headers: {
-              "xi-api-key": ELEVENLABS_API_KEY,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              text: nugget.text,
-              model_id: "eleven_multilingual_v2",
-              voice_settings: {
-                stability: 0.78,
-                similarity_boost: 0.65,
-                style: 0.10,
-                use_speaker_boost: false,
-              },
-            }),
-          }
-        );
-
-        if (!ttsRes.ok) {
-          const err = await ttsRes.text();
-          throw new Error(`ElevenLabs: ${err}`);
-        }
-
-        const audioBytes = new Uint8Array(await ttsRes.arrayBuffer());
-        const fileName = `audio-library/wisdom-nuggets/${slug}.mp3`;
-
-        await adminClient.storage.from("ai-images").upload(fileName, audioBytes, {
-          contentType: "audio/mpeg",
-          upsert: true,
-        });
-
-        const { data: publicUrl } = adminClient.storage.from("ai-images").getPublicUrl(fileName);
-        const estimatedDuration = Math.round((nugget.text.length / 5 / 150) * 60);
-
-        const { data: track, error: trackError } = await adminClient
-          .from("audio_tracks")
-          .insert({
-            title: nugget.title,
-            slug,
-            description: `A one-minute wisdom nugget from Dr. Lyman Montgomery.`,
-            audio_url: publicUrl.publicUrl,
-            duration_seconds: estimatedDuration,
-            content_type: "lesson",
-            access_tier: "free",
-            is_published: true,
-            category_id: category?.id || null,
-            transcript: nugget.text,
-          })
-          .select("id")
-          .single();
-
-        if (trackError) throw new Error(trackError.message);
-
-        results.push({ title: nugget.title, success: true, track_id: track.id });
-        console.log(`Created: ${nugget.title}`);
-      } catch (e) {
-        console.error(`Failed: ${nugget.title}`, e);
-        results.push({ title: nugget.title, success: false, error: e instanceof Error ? e.message : "Unknown" });
-      }
+    if (existing) {
+      return new Response(
+        JSON.stringify({ success: true, skipped: true, title: nugget.title, track_id: existing.id, index, total: WISDOM_NUGGETS.length }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
+    console.log(`Generating audio for: ${nugget.title} (index ${index})`);
+
+    const ttsRes = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`,
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": ELEVENLABS_API_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text: nugget.text,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: {
+            stability: 0.78,
+            similarity_boost: 0.65,
+            style: 0.10,
+            use_speaker_boost: false,
+          },
+        }),
+      }
+    );
+
+    if (!ttsRes.ok) {
+      const err = await ttsRes.text();
+      throw new Error(`ElevenLabs: ${err}`);
+    }
+
+    const audioBytes = new Uint8Array(await ttsRes.arrayBuffer());
+    const fileName = `audio-library/wisdom-nuggets/${slug}.mp3`;
+
+    await adminClient.storage.from("ai-images").upload(fileName, audioBytes, {
+      contentType: "audio/mpeg",
+      upsert: true,
+    });
+
+    const { data: publicUrl } = adminClient.storage.from("ai-images").getPublicUrl(fileName);
+    const estimatedDuration = Math.round((nugget.text.length / 5 / 150) * 60);
+
+    const { data: track, error: trackError } = await adminClient
+      .from("audio_tracks")
+      .insert({
+        title: nugget.title,
+        slug,
+        description: `A one-minute wisdom nugget from Dr. Lyman Montgomery.`,
+        audio_url: publicUrl.publicUrl,
+        duration_seconds: estimatedDuration,
+        content_type: "lesson",
+        access_tier: "free",
+        is_published: true,
+        category_id: category?.id || null,
+        transcript: nugget.text,
+      })
+      .select("id")
+      .single();
+
+    if (trackError) throw new Error(trackError.message);
+
+    console.log(`Created: ${nugget.title} -> ${track.id}`);
+
     return new Response(
-      JSON.stringify({ success: true, index, total: WISDOM_NUGGETS.length, title: nugget.title, track_id: "created" }),
+      JSON.stringify({ success: true, title: nugget.title, track_id: track.id, index, total: WISDOM_NUGGETS.length }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
