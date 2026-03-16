@@ -18,6 +18,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 import VSLProducer from "@/components/funnel/VSLProducer";
 import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
+import FunnelBuilderVisual from "@/components/admin/FunnelBuilderVisual";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
@@ -267,6 +268,23 @@ const AdminFunnels = () => {
               {Object.values(sectionsOpen).every(v => v) ? "Collapse All" : "Expand All"}
             </Button>
           </div>
+
+          {/* Visual Funnel Builder */}
+          <Card className="mb-4">
+            <div
+              className="flex items-center gap-2 p-4 cursor-pointer select-none"
+              onClick={() => setSectionsOpen(prev => ({ ...prev, builder: !prev.builder }))}
+            >
+              {sectionsOpen.builder ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+              <h3 className="font-heading font-bold text-lg">Visual Funnel Builder</h3>
+              <Badge variant="outline" className="text-[9px]">NEW</Badge>
+            </div>
+            {sectionsOpen.builder && (
+              <CardContent className="pt-0">
+                <FunnelBuilderVisual onSave={(steps, name) => toast({ title: `Flow "${name}" saved with ${steps.length} steps` })} />
+              </CardContent>
+            )}
+          </Card>
 
           {/* Analytics Dashboard Accordion */}
           <Card className="mb-4">
