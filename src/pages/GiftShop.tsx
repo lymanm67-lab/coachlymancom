@@ -157,6 +157,7 @@ function FloatingParticle({ delay, x, size }: { delay: number; x: string; size: 
 export default function GiftShop() {
   const { toast } = useToast();
   const tts = useGiftShopTTS();
+  const giftTts = useGiftTTS();
   const [unlocked, setUnlocked] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
