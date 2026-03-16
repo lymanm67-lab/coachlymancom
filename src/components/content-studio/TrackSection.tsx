@@ -14,8 +14,6 @@ import { useAllFunnels } from "@/hooks/useFunnel";
 import { formatCents } from "@/lib/funnelConfig";
 
 
-  const { data: funnels = [] } = useAllFunnels();
-
 
 type TimePeriod = "7d" | "30d" | "90d" | "all";
 
@@ -27,6 +25,7 @@ function getDateCutoff(period: TimePeriod): string | null {
 }
 
 export function TrackSection({ posts }: { posts: any[] }) {
+  const { data: funnels = [] } = useAllFunnels();
   const [exporting, setExporting] = useState(false);
   const [period, setPeriod] = useState<TimePeriod>("30d");
   const [comparePeriod, setComparePeriod] = useState(false);
