@@ -140,7 +140,7 @@ const ChapterNav = ({ current, total, onPrev, onNext }: { current: number; total
   </div>
 );
 
-const ChapterContent = ({ chapter }: { chapter: Chapter }) => (
+const ChapterContent = ({ chapter, chapterIndex, totalChapters }: { chapter: Chapter; chapterIndex: number; totalChapters: number }) => (
   <motion.article
     key={chapter.number}
     initial={{ opacity: 0, y: 20 }}
