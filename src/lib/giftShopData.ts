@@ -1,7 +1,8 @@
 import {
   User, Heart, Briefcase, Compass, Sun, BookOpen,
   Users, MessageCircle, CalendarDays, BarChart3,
-  FileSearch, PenTool, Church, Flame, ScrollText
+  FileSearch, PenTool, Church, Flame, ScrollText,
+  Focus, Zap
 } from "lucide-react";
 
 export type GiftCategory = "personal" | "family" | "business" | "sacred";
@@ -19,6 +20,9 @@ export interface GiftShopItem {
   estimatedTime: string;
   featured?: boolean;
   tag?: string;
+  interactive?: boolean;        // opens full-page interactive experience
+  crossCategory?: GiftCategory; // secondary category for recommendations
+  sacredSegmented?: boolean;    // requires Greek Life segmentation
 }
 
 export const CATEGORY_META: Record<GiftCategory, { label: string; tagline: string; icon: any; color: string }> = {
@@ -50,6 +54,32 @@ export const CATEGORY_META: Record<GiftCategory, { label: string; tagline: strin
 
 export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
   // ─── Personal ───
+  {
+    id: "focus_reset_system",
+    title: "Focus Reset System",
+    description: "A focused-driven assessment and action tool to help you clear distractions, regain your focus, and move forward with purpose.",
+    category: "personal",
+    type: "Interactive Tool",
+    icon: Focus,
+    includes: [
+      "12-question Focus Assessment",
+      "Personalized Focus Score & Profile",
+      "One Thing Selector",
+      "Distraction Waiting Room",
+      "Focus Reset Ritual",
+      "Sprint Builder (10–60 min)",
+      "Disconnect Checklist",
+      "Focus List Builder",
+      "Reflection Journal",
+    ],
+    bestFor: "Anyone feeling scattered, overwhelmed, or stuck in distraction",
+    resultHelps: "Identify why you're distracted, reset your mind, and start a focused work session in minutes",
+    estimatedTime: "10–15 min",
+    featured: true,
+    tag: "Premium",
+    interactive: true,
+    crossCategory: "business",
+  },
   {
     id: "personal_clarity_assessment",
     title: "Personal Clarity Assessment",
@@ -183,6 +213,7 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     estimatedTime: "10 min daily",
     featured: true,
     tag: "Soul Fuel",
+    sacredSegmented: true,
   },
   {
     id: "sacred_greeks_field_guide",
@@ -195,6 +226,7 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     bestFor: "Pastors, youth leaders, and faith-based educators",
     resultHelps: "Integrate timeless wisdom into your leadership and teaching",
     estimatedTime: "30 min",
+    sacredSegmented: true,
   },
   {
     id: "sacred_community_conversation_kit",
@@ -207,6 +239,7 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     bestFor: "Small group leaders, ministry teams, and community organizers",
     resultHelps: "Create deeper connection and spiritual growth in your community",
     estimatedTime: "Use per gathering",
+    sacredSegmented: true,
   },
 ];
 

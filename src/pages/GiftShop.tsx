@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import giftHeroImg from "@/assets/gift-shop-hero.png";
+import FocusResetSystem from "@/components/gift-shop/FocusResetSystem";
+import SacredLivingSegment from "@/components/gift-shop/SacredLivingSegment";
 import {
   GIFT_SHOP_ITEMS,
   CATEGORY_META,
@@ -35,6 +37,9 @@ export default function GiftShop() {
   const [selectedGift, setSelectedGift] = useState<GiftShopItem | null>(null);
   const [claimedGifts, setClaimedGifts] = useState<Set<string>>(new Set());
   const [subscriberId, setSubscriberId] = useState<string | null>(null);
+  const [showFocusReset, setShowFocusReset] = useState(false);
+  const [sacredSegmentGift, setSacredSegmentGift] = useState<GiftShopItem | null>(null);
+  const [sacredSegmentDone, setSacredSegmentDone] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem(UNLOCK_KEY);
@@ -435,7 +440,15 @@ export default function GiftShop() {
                   <motion.div key={gift.id} variants={fadeUp}>
                     <Card
                       className="h-full border-2 border-transparent hover:border-accent/30 hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden"
-                      onClick={() => setSelectedGift(gift)}
+                      onClick={() => {
+                        if (gift.interactive && gift.id === "focus_reset_system") {
+                          setShowFocusReset(true);
+                        } else if (gift.sacredSegmented && !sacredSegmentDone) {
+                          setSacredSegmentGift(gift);
+                        } else {
+                          setSelectedGift(gift);
+                        }
+                      }}
                     >
                       {gift.tag && (
                         <div className="absolute top-3 right-3">
@@ -551,6 +564,49 @@ export default function GiftShop() {
                 claimed={claimedGifts.has(selectedGift.id)}
                 onClaim={() => handleClaim(selectedGift)}
                 onClose={() => setSelectedGift(null)}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Focus Reset System ── */}
+      {showFocusReset && (
+        <FocusResetSystem
+          subscriberId={subscriberId}
+          onClose={() => setShowFocusReset(false)}
+          onClaim={() => {
+            handleClaim(GIFT_SHOP_ITEMS.find((g) => g.id === "focus_reset_system")!);
+            setClaimedGifts((prev) => new Set([...prev, "focus_reset_system"]));
+          }}
+        />
+      )}
+
+      {/* ── Sacred Living Segmentation ── */}
+      <AnimatePresence>
+        {sacredSegmentGift && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setSacredSegmentGift(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="bg-card rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <SacredLivingSegment
+                subscriberId={subscriberId}
+                onComplete={() => {
+                  setSacredSegmentDone(true);
+                  const gift = sacredSegmentGift;
+                  setSacredSegmentGift(null);
+                  setSelectedGift(gift);
+                }}
               />
             </motion.div>
           </motion.div>
