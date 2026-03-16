@@ -3,11 +3,22 @@ import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
 import { useCourageProfile, useRejectionJournal, useCourageMissions, useRRAUser } from "@/hooks/useRejectionAdvantage";
 import { Progress } from "@/components/ui/progress";
-import { Shield, BookOpen, Target, Flame, Zap, TrendingUp, Award, Heart, Users, Briefcase, ArrowRight } from "lucide-react";
+import { Shield, BookOpen, Target, Flame, Zap, TrendingUp, Award, Heart, Users, Briefcase, ArrowRight, Theater } from "lucide-react";
 import { motion } from "framer-motion";
 
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.08 } } };
+
+const MASK_LABELS: Record<string, { emoji: string; title: string }> = {
+  performer: { emoji: "🎭", title: "Performer" },
+  pleaser: { emoji: "🤝", title: "Pleaser" },
+  controller: { emoji: "🎯", title: "Controller" },
+  avoider: { emoji: "🚪", title: "Avoider" },
+  joker: { emoji: "😂", title: "Joker" },
+  perfectionist: { emoji: "✨", title: "Perfectionist" },
+};
+
+const CANT_LABELS: Record<string, string> = { C: "Cost", A: "Authority", N: "Need", T: "Trust" };
 
 function StatCard({ icon: Icon, label, value, sub, color }: { icon: any; label: string; value: string | number; sub?: string; color: string }) {
   return (
@@ -70,6 +81,16 @@ export default function CourageDashboard() {
   const totalMissions = profile?.total_missions_completed ?? 0;
   const courageIndex = profile?.courage_index ?? 0;
   const challengeProgress = profile?.challenge_rejections ?? 0;
+  const masksRemoved = (profile as any)?.masks_removed ?? 0;
+  const masksIdentified: string[] = Array.isArray((profile as any)?.masks_identified) ? (profile as any).masks_identified : [];
+
+  // CAN'T breakdown from journal entries
+  const cantBreakdown: Record<string, number> = {};
+  const maskBreakdown: Record<string, number> = {};
+  entries.forEach((e: any) => {
+    if (e.cant_letter) cantBreakdown[e.cant_letter] = (cantBreakdown[e.cant_letter] || 0) + 1;
+    if (e.mask_type) maskBreakdown[e.mask_type] = (maskBreakdown[e.mask_type] || 0) + 1;
+  });
 
   // Momentum = weighted combo of recent activity
   const recentEntries = entries.filter(e => {
@@ -81,7 +102,6 @@ export default function CourageDashboard() {
     return d > new Date(Date.now() - 7 * 86400000);
   }).length * 10));
 
-  // Streak milestones
   const streakMilestones = [3, 7, 14, 30, 100];
   const nextMilestone = streakMilestones.find(m => m > streakDays) ?? 100;
 
@@ -90,7 +110,6 @@ export default function CourageDashboard() {
       <Helmet><title>Courage Dashboard — The Rejection Advantage™</title></Helmet>
 
       <motion.div initial="hidden" animate="visible" variants={stagger}>
-        {/* Header */}
         <motion.div variants={fadeUp} className="mb-8">
           <h1 className="text-3xl font-bold mb-1">Courage Dashboard</h1>
           <p className="text-white/40">Your rejection resilience at a glance</p>
@@ -112,12 +131,81 @@ export default function CourageDashboard() {
         </motion.div>
 
         {/* Stats Grid */}
-        <motion.div variants={stagger} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <motion.div variants={stagger} className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           <StatCard icon={Target} label="Rejections Logged" value={totalRejections} color="text-rose-400" />
-          <StatCard icon={Flame} label="Day Streak" value={`${streakDays}🔥`} sub={`Next milestone: ${nextMilestone} days`} color="text-orange-400" />
+          <StatCard icon={Flame} label="Day Streak" value={`${streakDays}🔥`} sub={`Next: ${nextMilestone} days`} color="text-orange-400" />
           <StatCard icon={Zap} label="Missions Done" value={totalMissions} color="text-blue-400" />
           <StatCard icon={BookOpen} label="Journal Entries" value={entries.length} color="text-emerald-400" />
+          <StatCard icon={Theater} label="Masks Removed" value={masksRemoved} color="text-violet-400" />
         </motion.div>
+
+        {/* Framework Insights */}
+        {(Object.keys(cantBreakdown).length > 0 || Object.keys(maskBreakdown).length > 0) && (
+          <motion.div variants={fadeUp} className="grid md:grid-cols-2 gap-4 mb-8">
+            {/* CAN'T Pattern Distribution */}
+            {Object.keys(cantBreakdown).length > 0 && (
+              <div className="p-5 rounded-2xl border border-white/10 bg-white/[0.02]">
+                <h3 className="font-bold text-sm mb-3 text-white/60">CAN'T Pattern Distribution</h3>
+                <div className="space-y-2">
+                  {Object.entries(cantBreakdown).sort((a, b) => b[1] - a[1]).map(([letter, count]) => {
+                    const total = Object.values(cantBreakdown).reduce((s, v) => s + v, 0);
+                    const pct = Math.round((count / total) * 100);
+                    return (
+                      <div key={letter} className="flex items-center gap-3">
+                        <span className="text-xs font-bold w-20 text-white/50">{letter} — {CANT_LABELS[letter]}</span>
+                        <div className="flex-1 h-2 rounded-full bg-white/5 overflow-hidden">
+                          <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500" style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="text-xs text-white/30 w-8 text-right">{pct}%</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Mask Distribution */}
+            {Object.keys(maskBreakdown).length > 0 && (
+              <div className="p-5 rounded-2xl border border-white/10 bg-white/[0.02]">
+                <h3 className="font-bold text-sm mb-3 text-white/60">Masks Detected</h3>
+                <div className="space-y-2">
+                  {Object.entries(maskBreakdown).sort((a, b) => b[1] - a[1]).map(([mask, count]) => {
+                    const info = MASK_LABELS[mask];
+                    if (!info) return null;
+                    return (
+                      <div key={mask} className="flex items-center gap-3">
+                        <span className="text-sm">{info.emoji}</span>
+                        <span className="text-xs text-white/50 flex-1">{info.title}</span>
+                        <span className="text-xs text-white/30">{count}×</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {/* Masks Identified */}
+        {masksIdentified.length > 0 && (
+          <motion.div variants={fadeUp} className="p-5 rounded-2xl border border-violet-500/20 bg-violet-500/5 mb-8">
+            <div className="flex items-center gap-2 mb-3">
+              <Theater className="w-5 h-5 text-violet-400" />
+              <h3 className="font-bold text-sm">Masks You've Identified</h3>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {masksIdentified.map((mask: string) => {
+                const info = MASK_LABELS[mask];
+                if (!info) return null;
+                return (
+                  <span key={mask} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-300 text-xs font-semibold">
+                    {info.emoji} {info.title}
+                  </span>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
 
         {/* 100 Rejections Progress */}
         <motion.div variants={fadeUp} className="p-6 rounded-2xl border border-white/10 bg-white/[0.02] mb-8">
@@ -139,23 +227,29 @@ export default function CourageDashboard() {
         </motion.div>
 
         {/* Quick Actions */}
-        <motion.div variants={fadeUp} className="grid md:grid-cols-3 gap-4">
+        <motion.div variants={fadeUp} className="grid md:grid-cols-4 gap-4">
           <Link to="/rejection-advantage/journal" className="group p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-amber-500/20 transition-all">
             <BookOpen className="w-6 h-6 text-amber-400 mb-3" />
             <h3 className="font-bold mb-1">Log a Rejection</h3>
-            <p className="text-white/30 text-sm">Record what happened and reframe it</p>
+            <p className="text-white/30 text-sm">Record & get AI reframe</p>
             <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-amber-400 mt-3 transition-colors" />
           </Link>
           <Link to="/rejection-advantage/daily" className="group p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-amber-500/20 transition-all">
             <Zap className="w-6 h-6 text-blue-400 mb-3" />
             <h3 className="font-bold mb-1">Today's Mission</h3>
-            <p className="text-white/30 text-sm">Complete your daily courage challenge</p>
+            <p className="text-white/30 text-sm">Daily courage challenge</p>
             <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-amber-400 mt-3 transition-colors" />
+          </Link>
+          <Link to="/rejection-advantage/masks" className="group p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-violet-500/20 transition-all">
+            <Theater className="w-6 h-6 text-violet-400 mb-3" />
+            <h3 className="font-bold mb-1">Which Mask?</h3>
+            <p className="text-white/30 text-sm">Discover your pattern</p>
+            <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-violet-400 mt-3 transition-colors" />
           </Link>
           <Link to="/rejection-advantage/challenge" className="group p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-amber-500/20 transition-all">
             <Target className="w-6 h-6 text-rose-400 mb-3" />
             <h3 className="font-bold mb-1">100 Rejections</h3>
-            <p className="text-white/30 text-sm">Track your progress to bulletproof</p>
+            <p className="text-white/30 text-sm">Track to bulletproof</p>
             <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-amber-400 mt-3 transition-colors" />
           </Link>
         </motion.div>

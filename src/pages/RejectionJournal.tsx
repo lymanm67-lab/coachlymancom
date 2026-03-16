@@ -3,8 +3,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
 import { useRejectionJournal, useRRAUser } from "@/hooks/useRejectionAdvantage";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Plus, Heart, Users, Briefcase, ChevronDown, LogIn } from "lucide-react";
+import { BookOpen, Plus, Heart, Users, Briefcase, ChevronDown, LogIn, Sparkles, Brain, Theater, AlertTriangle, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 
@@ -22,6 +23,22 @@ const FIST_LABELS = [
   { key: "action_taken", label: "Action", placeholder: "What will you do next?", prompt: "What courageous step follows?" },
 ];
 
+const CANT_LABELS: Record<string, { letter: string; label: string; color: string }> = {
+  C: { letter: "C", label: "Cost", color: "text-red-400 bg-red-500/10 border-red-500/20" },
+  A: { letter: "A", label: "Authority", color: "text-purple-400 bg-purple-500/10 border-purple-500/20" },
+  N: { letter: "N", label: "Need", color: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20" },
+  T: { letter: "T", label: "Trust", color: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
+};
+
+const MASK_LABELS: Record<string, { emoji: string; title: string }> = {
+  performer: { emoji: "🎭", title: "Performer" },
+  pleaser: { emoji: "🤝", title: "Pleaser" },
+  controller: { emoji: "🎯", title: "Controller" },
+  avoider: { emoji: "🚪", title: "Avoider" },
+  joker: { emoji: "😂", title: "Joker" },
+  perfectionist: { emoji: "✨", title: "Perfectionist" },
+};
+
 export default function RejectionJournal() {
   const { userId } = useRRAUser();
   const { entries, addEntry } = useRejectionJournal();
@@ -29,11 +46,50 @@ export default function RejectionJournal() {
   const [domain, setDomain] = useState("personal");
   const [form, setForm] = useState<Record<string, string>>({ situation: "", interpretation: "", emotion: "", truth: "", action_taken: "" });
   const [expandedEntry, setExpandedEntry] = useState<string | null>(null);
+  const [aiInsight, setAiInsight] = useState<any>(null);
+  const [aiLoading, setAiLoading] = useState(false);
 
   const handleSubmit = async () => {
     if (!form.situation.trim()) { toast.error("Describe the situation first"); return; }
-    await addEntry.mutateAsync({ situation: form.situation, interpretation: form.interpretation, emotion: form.emotion, truth: form.truth, action_taken: form.action_taken, domain, rejection_type: "" });
+    
+    // Save the entry first
+    await addEntry.mutateAsync({ 
+      situation: form.situation, interpretation: form.interpretation, emotion: form.emotion, 
+      truth: form.truth, action_taken: form.action_taken, domain, rejection_type: "" 
+    });
     toast.success("+5 Courage Points! Rejection logged.");
+
+    // Then get AI reframe
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("rejection-reframe", {
+        body: { situation: form.situation, interpretation: form.interpretation, emotion: form.emotion, truth: form.truth, action_taken: form.action_taken, domain },
+      });
+      if (!error && data && !data.error) {
+        setAiInsight(data);
+        // Update the latest entry with framework tags (best effort)
+        const { data: latest } = await supabase
+          .from("rejection_journal")
+          .select("id")
+          .eq("user_id", userId!)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .single();
+        if (latest) {
+          await supabase.from("rejection_journal").update({
+            cant_letter: data.cant_letter,
+            fist_stage: data.fist_stage,
+            mask_type: data.mask_type,
+            ai_reframe: data.reframe,
+          }).eq("id", latest.id);
+        }
+      }
+    } catch (e) {
+      console.error("AI reframe error:", e);
+    } finally {
+      setAiLoading(false);
+    }
+
     setForm({ situation: "", interpretation: "", emotion: "", truth: "", action_taken: "" });
     setShowForm(false);
   };
@@ -45,10 +101,10 @@ export default function RejectionJournal() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold mb-1">Rejection Journal</h1>
-          <p className="text-white/40 text-sm">Log rejections, reframe them, and watch your growth patterns emerge.</p>
+          <p className="text-white/40 text-sm">Log rejections, get AI-powered reframes using CAN'T · F.I.S.T. · Masks frameworks.</p>
         </div>
         {userId && (
-          <Button onClick={() => setShowForm(!showForm)} className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0">
+          <Button onClick={() => { setShowForm(!showForm); setAiInsight(null); }} className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0">
             <Plus className="w-4 h-4 mr-1" /> Log Rejection
           </Button>
         )}
@@ -62,6 +118,83 @@ export default function RejectionJournal() {
           <Link to="/login"><button className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold text-sm"><LogIn className="w-4 h-4 inline mr-1" /> Sign In</button></Link>
         </div>
       )}
+
+      {/* AI Insight Panel */}
+      <AnimatePresence>
+        {(aiLoading || aiInsight) && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden mb-8">
+            <div className="p-6 rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-orange-500/5">
+              {aiLoading ? (
+                <div className="flex items-center gap-3 text-amber-400">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span className="text-sm font-medium">Analyzing your rejection through CAN'T · F.I.S.T. · Masks frameworks...</span>
+                </div>
+              ) : aiInsight && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Sparkles className="w-5 h-5 text-amber-400" />
+                    <h3 className="font-bold text-amber-400">AI Framework Analysis</h3>
+                  </div>
+
+                  {/* Framework Tags */}
+                  <div className="flex flex-wrap gap-2">
+                    {aiInsight.cant_letter && CANT_LABELS[aiInsight.cant_letter] && (
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold ${CANT_LABELS[aiInsight.cant_letter].color}`}>
+                        <Brain className="w-3 h-3" />
+                        CAN'T: {CANT_LABELS[aiInsight.cant_letter].letter} — {CANT_LABELS[aiInsight.cant_letter].label}
+                      </span>
+                    )}
+                    {aiInsight.fist_stage && (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-orange-500/20 bg-orange-500/10 text-orange-400 text-xs font-semibold">
+                        <AlertTriangle className="w-3 h-3" />
+                        F.I.S.T: {aiInsight.fist_stage.charAt(0).toUpperCase() + aiInsight.fist_stage.slice(1)}
+                      </span>
+                    )}
+                    {aiInsight.mask_type && MASK_LABELS[aiInsight.mask_type] && (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-400 text-xs font-semibold">
+                        <Theater className="w-3 h-3" />
+                        Mask: {MASK_LABELS[aiInsight.mask_type].emoji} {MASK_LABELS[aiInsight.mask_type].title}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Explanations */}
+                  <div className="grid md:grid-cols-3 gap-3 text-xs">
+                    {aiInsight.cant_explanation && (
+                      <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5">
+                        <p className="text-white/30 uppercase tracking-wider mb-1">CAN'T Pattern</p>
+                        <p className="text-white/60">{aiInsight.cant_explanation}</p>
+                      </div>
+                    )}
+                    {aiInsight.fist_explanation && (
+                      <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5">
+                        <p className="text-white/30 uppercase tracking-wider mb-1">F.I.S.T. Stage</p>
+                        <p className="text-white/60">{aiInsight.fist_explanation}</p>
+                      </div>
+                    )}
+                    {aiInsight.mask_explanation && (
+                      <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5">
+                        <p className="text-white/30 uppercase tracking-wider mb-1">Mask Identified</p>
+                        <p className="text-white/60">{aiInsight.mask_explanation}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Reframe */}
+                  {aiInsight.reframe && (
+                    <div className="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20">
+                      <p className="text-xs text-amber-400 font-semibold uppercase tracking-wider mb-1">From I CAN'T → I WILL</p>
+                      <p className="text-white/80 text-sm leading-relaxed">{aiInsight.reframe}</p>
+                    </div>
+                  )}
+
+                  <button onClick={() => setAiInsight(null)} className="text-xs text-white/20 hover:text-white/40 transition-colors">Dismiss</button>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* New Entry Form */}
       <AnimatePresence>
@@ -100,8 +233,8 @@ export default function RejectionJournal() {
               </div>
 
               <div className="flex gap-3 mt-6">
-                <Button onClick={handleSubmit} disabled={addEntry.isPending} className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0">
-                  {addEntry.isPending ? "Saving..." : "Log Rejection (+5 pts)"}
+                <Button onClick={handleSubmit} disabled={addEntry.isPending || aiLoading} className="bg-gradient-to-r from-amber-500 to-orange-600 text-white border-0">
+                  {addEntry.isPending ? "Saving..." : aiLoading ? "Analyzing..." : "Log & Analyze (+5 pts)"}
                 </Button>
                 <Button variant="ghost" onClick={() => setShowForm(false)} className="text-white/40">Cancel</Button>
               </div>
@@ -116,6 +249,7 @@ export default function RejectionJournal() {
           {entries.map(entry => {
             const d = DOMAINS.find(dm => dm.value === entry.domain) || DOMAINS[0];
             const expanded = expandedEntry === entry.id;
+            const entryAny = entry as any;
             return (
               <motion.div key={entry.id} layout className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
                 <button onClick={() => setExpandedEntry(expanded ? null : entry.id)} className="w-full text-left p-4 flex items-center gap-4">
@@ -124,7 +258,16 @@ export default function RejectionJournal() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm truncate">{entry.situation}</p>
-                    <p className="text-xs text-white/30 mt-0.5">{new Date(entry.created_at).toLocaleDateString()} · {d.label}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <p className="text-xs text-white/30">{new Date(entry.created_at).toLocaleDateString()} · {d.label}</p>
+                      {/* Framework tags inline */}
+                      {entryAny.cant_letter && CANT_LABELS[entryAny.cant_letter] && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded border ${CANT_LABELS[entryAny.cant_letter].color}`}>{entryAny.cant_letter}</span>
+                      )}
+                      {entryAny.mask_type && MASK_LABELS[entryAny.mask_type] && (
+                        <span className="text-[10px]">{MASK_LABELS[entryAny.mask_type].emoji}</span>
+                      )}
+                    </div>
                   </div>
                   <span className="text-xs text-amber-400/60">+{entry.courage_points} pts</span>
                   <ChevronDown className={`w-4 h-4 text-white/20 transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -135,6 +278,26 @@ export default function RejectionJournal() {
                     {entry.emotion && <div><p className="text-xs text-white/30 uppercase tracking-wider mb-0.5">Emotion</p><p className="text-sm text-white/60">{entry.emotion}</p></div>}
                     {entry.truth && <div><p className="text-xs text-white/30 uppercase tracking-wider mb-0.5">Truth</p><p className="text-sm text-white/60">{entry.truth}</p></div>}
                     {entry.action_taken && <div><p className="text-xs text-white/30 uppercase tracking-wider mb-0.5">Action</p><p className="text-sm text-white/60">{entry.action_taken}</p></div>}
+                    
+                    {/* AI Reframe if present */}
+                    {entryAny.ai_reframe && (
+                      <div className="mt-3 p-3 rounded-xl bg-gradient-to-r from-amber-500/5 to-orange-500/5 border border-amber-500/15">
+                        <div className="flex items-center gap-2 mb-1">
+                          {entryAny.cant_letter && CANT_LABELS[entryAny.cant_letter] && (
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold ${CANT_LABELS[entryAny.cant_letter].color}`}>CAN'T: {entryAny.cant_letter}</span>
+                          )}
+                          {entryAny.fist_stage && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border border-orange-500/20 bg-orange-500/10 text-orange-400 font-semibold">F.I.S.T: {entryAny.fist_stage}</span>
+                          )}
+                          {entryAny.mask_type && MASK_LABELS[entryAny.mask_type] && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border border-violet-500/20 bg-violet-500/10 text-violet-400 font-semibold">
+                              {MASK_LABELS[entryAny.mask_type].emoji} {MASK_LABELS[entryAny.mask_type].title}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-white/60 leading-relaxed mt-1">{entryAny.ai_reframe}</p>
+                      </div>
+                    )}
                   </div>
                 )}
               </motion.div>

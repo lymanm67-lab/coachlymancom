@@ -2937,6 +2937,8 @@ export type Database = {
           id: string
           last_activity_date: string | null
           longest_streak: number
+          masks_identified: Json | null
+          masks_removed: number | null
           total_journal_entries: number
           total_missions_completed: number
           total_rejections_logged: number
@@ -2953,6 +2955,8 @@ export type Database = {
           id?: string
           last_activity_date?: string | null
           longest_streak?: number
+          masks_identified?: Json | null
+          masks_removed?: number | null
           total_journal_entries?: number
           total_missions_completed?: number
           total_rejections_logged?: number
@@ -2969,6 +2973,8 @@ export type Database = {
           id?: string
           last_activity_date?: string | null
           longest_streak?: number
+          masks_identified?: Json | null
+          masks_removed?: number | null
           total_journal_entries?: number
           total_missions_completed?: number
           total_rejections_logged?: number
@@ -4872,12 +4878,16 @@ export type Database = {
       rejection_journal: {
         Row: {
           action_taken: string | null
+          ai_reframe: string | null
+          cant_letter: string | null
           courage_points: number
           created_at: string
           domain: string
           emotion: string | null
+          fist_stage: string | null
           id: string
           interpretation: string | null
+          mask_type: string | null
           rejection_type: string | null
           situation: string
           truth: string | null
@@ -4885,12 +4895,16 @@ export type Database = {
         }
         Insert: {
           action_taken?: string | null
+          ai_reframe?: string | null
+          cant_letter?: string | null
           courage_points?: number
           created_at?: string
           domain?: string
           emotion?: string | null
+          fist_stage?: string | null
           id?: string
           interpretation?: string | null
+          mask_type?: string | null
           rejection_type?: string | null
           situation: string
           truth?: string | null
@@ -4898,12 +4912,16 @@ export type Database = {
         }
         Update: {
           action_taken?: string | null
+          ai_reframe?: string | null
+          cant_letter?: string | null
           courage_points?: number
           created_at?: string
           domain?: string
           emotion?: string | null
+          fist_stage?: string | null
           id?: string
           interpretation?: string | null
+          mask_type?: string | null
           rejection_type?: string | null
           situation?: string
           truth?: string | null
