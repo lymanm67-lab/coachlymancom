@@ -3,11 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Shield, BookOpen, Target, Flame, Zap, LayoutDashboard, ArrowLeft, LogIn } from "lucide-react";
 import { useRRAUser } from "@/hooks/useRejectionAdvantage";
 
+import { Theater } from "lucide-react";
+
 const NAV_ITEMS = [
   { path: "/rejection-advantage/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { path: "/rejection-advantage/journal", label: "Journal", icon: BookOpen },
   { path: "/rejection-advantage/challenge", label: "100 Rejections", icon: Target },
   { path: "/rejection-advantage/daily", label: "Daily Mission", icon: Zap },
+  { path: "/rejection-advantage/masks", label: "Masks", icon: Theater },
   { path: "/rejection-advantage/assessment", label: "Assessment", icon: Shield },
 ];
 
