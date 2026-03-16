@@ -1382,17 +1382,106 @@ const VideoGeneratorPage = () => {
                 </div>
               )}
 
+              {/* Multi-Clip Compose Mode */}
+              <div className="rounded-xl border bg-card p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Layers className="w-4 h-4 text-primary" />
+                    <div>
+                      <p className="text-sm font-medium">Multi-Clip Compose</p>
+                      <p className="text-xs text-muted-foreground">Generate multiple clips & stitch with narration audio</p>
+                    </div>
+                  </div>
+                  <Switch checked={composeMode} onCheckedChange={setComposeMode} />
+                </div>
+
+                {composeMode && (
+                  <div className="space-y-4 pt-2 border-t">
+                    {/* Clip count */}
+                    <div className="space-y-2">
+                      <Label className="text-xs">Number of AI clips</Label>
+                      <div className="flex gap-2">
+                        {[2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            onClick={() => setComposeClipCount(n)}
+                            className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-all ${
+                              composeClipCount === n
+                                ? "bg-primary text-primary-foreground border-primary"
+                                : "bg-card hover:bg-muted border-border"
+                            }`}
+                          >
+                            {n} clips
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Narration text */}
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Mic className="w-4 h-4 text-primary" />
+                        <Label className="text-xs">Narration Script (optional)</Label>
+                      </div>
+                      <Textarea
+                        value={composeNarration}
+                        onChange={(e) => setComposeNarration(e.target.value)}
+                        placeholder="Paste your narration script here. ElevenLabs will generate the voiceover and clips will be stitched to match audio length..."
+                        className="text-sm min-h-[100px]"
+                        rows={4}
+                      />
+                      <p className="text-[10px] text-muted-foreground">
+                        Leave empty for video-only compose (no narration). The prompt above will be used with variations for each clip.
+                      </p>
+                    </div>
+
+                    {/* Compose pipeline status */}
+                    {composeRunning && (
+                      <div className="space-y-2 p-3 rounded-lg bg-muted/50">
+                        <Progress value={
+                          composeStep === "narration" ? 15 :
+                          composeStep === "clips" ? 20 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 50 :
+                          composeStep === "composing" ? 80 :
+                          composeStep === "done" ? 100 : 0
+                        } className="h-2" />
+                        <div className="flex items-center gap-2 text-xs">
+                          {composeStep === "narration" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating narration…</>}
+                          {composeStep === "clips" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating clips ({composeProgress.clipsGenerated}/{composeProgress.totalClips})…</>}
+                          {composeStep === "composing" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Composing final video via Shotstack…</>}
+                          {composeStep === "done" && <><CheckCircle className="w-3 h-3 text-green-500" /> Complete!</>}
+                          {composeStep === "error" && <><AlertCircle className="w-3 h-3 text-destructive" /> {composeProgress.error}</>}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {/* Action buttons */}
               <div className="flex justify-between pt-2">
                 <Button variant="outline" onClick={() => setStep("source")} className="gap-2">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </Button>
-                <Button
-                  onClick={generate}
-                  size="lg"
-                  className="gap-2 px-8"
-                >
-                  <Play className="w-4 h-4" /> Create Video
+                {composeMode ? (
+                  <Button
+                    onClick={generateComposedVideo}
+                    disabled={composeRunning || !prompt.trim()}
+                    size="lg"
+                    className="gap-2 px-8"
+                  >
+                    {composeRunning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />}
+                    {composeRunning ? "Composing…" : `Compose ${composeClipCount}-Clip Video`}
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={generate}
+                    size="lg"
+                    className="gap-2 px-8"
+                  >
+                    <Play className="w-4 h-4" /> Create Video
+                  </Button>
+                )}
+              </div>
                 </Button>
               </div>
             </div>
