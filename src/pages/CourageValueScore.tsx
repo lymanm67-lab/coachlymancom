@@ -169,6 +169,26 @@ export default function CourageValueScore() {
 
   const reset = () => { setDesired(5); setLikelihood(5); setTimeCost(5); setEffort(5); };
 
+  const handleGateSubmit = async () => {
+    if (!gateEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail)) {
+      toast({ title: "Enter a valid email", variant: "destructive" });
+      return;
+    }
+    setGateSubmitting(true);
+    try {
+      await supabase.from("email_subscribers" as any).upsert(
+        { email: gateEmail.trim().toLowerCase(), source: "courage-value-score" },
+        { onConflict: "email" }
+      );
+      localStorage.setItem("cvs_unlocked", "true");
+      setGateUnlocked(true);
+      toast({ title: "Unlocked! 🔓", description: "Your full CAN'T barrier analysis is now available." });
+    } catch {
+      toast({ title: "Something went wrong", variant: "destructive" });
+    }
+    setGateSubmitting(false);
+  };
+
   return (
     <RRALayout>
       <Helmet>
