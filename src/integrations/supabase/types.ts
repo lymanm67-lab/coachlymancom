@@ -3649,6 +3649,42 @@ export type Database = {
         }
         Relationships: []
       }
+      guide_responses: {
+        Row: {
+          checked_items: boolean[] | null
+          created_at: string
+          guide_slug: string
+          id: string
+          notes: string | null
+          self_score: number | null
+          step_index: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          checked_items?: boolean[] | null
+          created_at?: string
+          guide_slug: string
+          id?: string
+          notes?: string | null
+          self_score?: number | null
+          step_index: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          checked_items?: boolean[] | null
+          created_at?: string
+          guide_slug?: string
+          id?: string
+          notes?: string | null
+          self_score?: number | null
+          step_index?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       lead_quality_feedback: {
         Row: {
           application_submitted: boolean
