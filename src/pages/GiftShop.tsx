@@ -532,7 +532,7 @@ export default function GiftShop() {
             EMAIL UNLOCK — Luxe Gate
         ═══════════════════════════════════════════════ */}
         {!unlocked && (
-          <section id="unlock-section" className="relative py-24 overflow-hidden">
+          <section id="unlock-section" className="relative py-12 overflow-hidden">
             {/* Background */}
             <div className="absolute inset-0" style={{ background: "var(--gradient-dark)" }} />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,hsl(26_65%_46%/0.08),transparent_60%)]" />
