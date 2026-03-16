@@ -32,6 +32,7 @@ const Footer = lazy(() => import("@/components/Footer"));
 
 const Index = () => {
   const location = useLocation();
+  useRoutePrefetch();
 
   useEffect(() => {
     if (location.hash) {
