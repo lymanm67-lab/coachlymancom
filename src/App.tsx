@@ -145,6 +145,8 @@ const ShieldCoach = lazy(() => import("./pages/ShieldCoach"));
 const RejectionWisdom = lazy(() => import("./pages/RejectionWisdom"));
 const CourageLeaderboard = lazy(() => import("./pages/CourageLeaderboard"));
 const CourageCertificate = lazy(() => import("./pages/CourageCertificate"));
+const CourageValueScore = lazy(() => import("./pages/CourageValueScore"));
+const RejectionScenarios = lazy(() => import("./pages/RejectionScenarios"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
@@ -283,6 +285,8 @@ const AnimatedRoutes = () => {
           <Route path="/rejection-advantage/wisdom" element={<RejectionWisdom />} />
           <Route path="/rejection-advantage/leaderboard" element={<CourageLeaderboard />} />
           <Route path="/rejection-advantage/certificate" element={<CourageCertificate />} />
+          <Route path="/rejection-advantage/value-score" element={<CourageValueScore />} />
+          <Route path="/rejection-advantage/scenarios" element={<RejectionScenarios />} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />

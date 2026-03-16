@@ -1,0 +1,359 @@
+import { Helmet } from "react-helmet-async";
+import { useState, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Slider } from "@/components/ui/slider";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import RRALayout from "@/components/rejection-advantage/RRALayout";
+import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
+
+/* ── Score interpretation bands ── */
+const BANDS = [
+  { min: 0, max: 1.5, label: "Low Value Score", color: "text-red-400", bg: "bg-red-500/15", ring: "ring-red-500/30", emoji: "🔴", desc: "Cost or effort far outweighs perceived benefit. This person is very unlikely to act.", insight: "At this level, the perceived sacrifice crushes any desire. The internal voice says: 'This isn't worth it.'" },
+  { min: 1.5, max: 3.5, label: "Moderate Value Score", color: "text-amber-400", bg: "bg-amber-500/15", ring: "ring-amber-500/30", emoji: "🟡", desc: "Uncertainty dominates. The person needs more clarity, confidence, or proof.", insight: "They're on the fence. A small increase in trust or a reduction in friction could tip the scale." },
+  { min: 3.5, max: 6, label: "High Value Score", color: "text-emerald-400", bg: "bg-emerald-500/15", ring: "ring-emerald-500/30", emoji: "🟢", desc: "Strong motivation. This person is likely to take action when presented with the opportunity.", insight: "Desire and confidence are winning. Remove one more barrier and they'll move forward." },
+  { min: 6, max: 100, label: "Extreme Value Score", color: "text-cyan-400", bg: "bg-cyan-500/15", ring: "ring-cyan-500/30", emoji: "🔵", desc: "Extremely motivated. Almost nothing will stop this person from acting.", insight: "They see massive upside with minimal friction. This is a 'shut up and take my money' moment." },
+];
+
+/* ── CAN'T barrier mapping ── */
+const CANT_BARRIERS = [
+  { letter: "C", word: "Cost", trigger: "High time cost or effort scores", color: "from-red-500 to-orange-500", icon: Clock },
+  { letter: "A", word: "Authority", trigger: "Low confidence + external decision limits", color: "from-amber-500 to-yellow-500", icon: Shield },
+  { letter: "N", word: "Need", trigger: "Low desired results score", color: "from-emerald-500 to-teal-500", icon: Lightbulb },
+  { letter: "T", word: "Trust", trigger: "Low likelihood of success score", color: "from-blue-500 to-indigo-500", icon: Target },
+];
+
+/* ── Scenario presets ── */
+const PRESETS = [
+  { label: "Pitching a Client", desired: 8, likelihood: 6, time: 5, effort: 6 },
+  { label: "Starting a Business", desired: 9, likelihood: 5, time: 8, effort: 8 },
+  { label: "Difficult Conversation", desired: 7, likelihood: 5, time: 3, effort: 8 },
+  { label: "Proposing a Change", desired: 7, likelihood: 6, time: 4, effort: 5 },
+  { label: "Launching an Idea", desired: 9, likelihood: 5, time: 7, effort: 7 },
+  { label: "Asking for a Promotion", desired: 8, likelihood: 5, time: 2, effort: 7 },
+];
+
+function ScoreGauge({ score }: { score: number }) {
+  const capped = Math.min(score, 10);
+  const pct = (capped / 10) * 100;
+  const band = BANDS.find(b => score >= b.min && score < b.max) || BANDS[BANDS.length - 1];
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="relative w-48 h-48">
+        {/* Background ring */}
+        <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(225,20%,15%)" strokeWidth="8" />
+          <motion.circle
+            cx="50" cy="50" r="42" fill="none"
+            strokeWidth="8" strokeLinecap="round"
+            className={band.color.replace("text-", "stroke-")}
+            style={{ filter: "drop-shadow(0 0 8px currentColor)" }}
+            strokeDasharray={`${pct * 2.64} 264`}
+            initial={{ strokeDasharray: "0 264" }}
+            animate={{ strokeDasharray: `${pct * 2.64} 264` }}
+            transition={{ duration: 1, ease: "easeOut" }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <motion.span
+            key={score.toFixed(1)}
+            className={`text-4xl font-black ${band.color}`}
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 200 }}
+          >
+            {score.toFixed(1)}
+          </motion.span>
+          <span className="text-white/40 text-xs mt-1">out of 10</span>
+        </div>
+      </div>
+      <motion.div
+        key={band.label}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className={`px-4 py-2 rounded-xl ${band.bg} ring-1 ${band.ring}`}
+      >
+        <span className={`font-bold text-sm ${band.color}`}>{band.emoji} {band.label}</span>
+      </motion.div>
+    </div>
+  );
+}
+
+function SliderInput({ label, prompt, value, onChange, icon: Icon, examples }: {
+  label: string; prompt: string; value: number; onChange: (v: number) => void; icon: any; examples?: string[];
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="space-y-3 p-4 rounded-xl bg-white/[0.03] border border-white/5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Icon className="w-4 h-4 text-amber-400 flex-shrink-0" />
+          <div>
+            <div className="text-sm font-semibold text-white/90">{label}</div>
+            <div className="text-xs text-white/40">{prompt}</div>
+          </div>
+        </div>
+        <span className="text-2xl font-black text-amber-400 min-w-[2ch] text-right">{value}</span>
+      </div>
+      <Slider
+        min={1} max={10} step={1}
+        value={[value]}
+        onValueChange={([v]) => onChange(v)}
+        className="[&_[data-slot=track]]:bg-white/10 [&_[data-slot=range]]:bg-gradient-to-r [&_[data-slot=range]]:from-amber-500 [&_[data-slot=range]]:to-orange-500 [&_[data-slot=thumb]]:border-amber-500 [&_[data-slot=thumb]]:bg-[hsl(225,30%,10%)]"
+      />
+      <div className="flex justify-between text-[10px] text-white/25">
+        <span>1 = Very Low</span><span>10 = Very High</span>
+      </div>
+      {examples && (
+        <button onClick={() => setOpen(!open)} className="flex items-center gap-1 text-xs text-white/30 hover:text-white/50 transition-colors">
+          {open ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+          Examples
+        </button>
+      )}
+      <AnimatePresence>
+        {open && examples && (
+          <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden space-y-1 pl-4">
+            {examples.map((e, i) => <li key={i} className="text-xs text-white/30 list-disc">{e}</li>)}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function CourageValueScore() {
+  const [desired, setDesired] = useState(5);
+  const [likelihood, setLikelihood] = useState(5);
+  const [timeCost, setTimeCost] = useState(5);
+  const [effort, setEffort] = useState(5);
+  const [showBarriers, setShowBarriers] = useState(false);
+  const [savedScenarios, setSavedScenarios] = useState<{ label: string; score: number; d: number; l: number; t: number; e: number }[]>([]);
+
+  const score = useMemo(() => {
+    const denom = timeCost * effort;
+    if (denom === 0) return 0;
+    return (desired * likelihood) / denom;
+  }, [desired, likelihood, timeCost, effort]);
+
+  const band = BANDS.find(b => score >= b.min && score < b.max) || BANDS[BANDS.length - 1];
+
+  const dominantBarrier = useMemo(() => {
+    if (desired <= 3) return CANT_BARRIERS[2]; // Need
+    if (likelihood <= 3) return CANT_BARRIERS[3]; // Trust
+    if (timeCost >= 8 || effort >= 8) return CANT_BARRIERS[0]; // Cost
+    if (likelihood <= 5 && desired <= 5) return CANT_BARRIERS[1]; // Authority
+    return null;
+  }, [desired, likelihood, timeCost, effort]);
+
+  const saveScenario = () => {
+    const label = `Scenario ${savedScenarios.length + 1}`;
+    setSavedScenarios(prev => [...prev, { label, score, d: desired, l: likelihood, t: timeCost, e: effort }]);
+  };
+
+  const loadPreset = (p: typeof PRESETS[0]) => {
+    setDesired(p.desired);
+    setLikelihood(p.likelihood);
+    setTimeCost(p.time);
+    setEffort(p.effort);
+  };
+
+  const reset = () => { setDesired(5); setLikelihood(5); setTimeCost(5); setEffort(5); };
+
+  return (
+    <RRALayout>
+      <Helmet>
+        <title>Courage Value Score Calculator — Rejection Advantage™</title>
+        <meta name="description" content="Calculate your Courage Value Score. Understand why people say yes or no using decision psychology and the CAN'T rejection model." />
+      </Helmet>
+
+      <div className="space-y-10">
+        {/* Hero */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-medium">
+            <Flame className="w-3 h-3" /> Decision Psychology Tool
+          </div>
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight">
+            Courage Value Score <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">Calculator</span>
+          </h1>
+          <p className="text-white/50 max-w-xl mx-auto text-sm">
+            People rarely say no because they dislike you. They say no because the <strong className="text-white/70">Value Score in their mind is too low</strong>. Diagnose any decision in real time.
+          </p>
+          <div className="text-xs text-white/30 font-mono bg-white/[0.03] inline-block px-4 py-2 rounded-lg border border-white/5">
+            Value = (Desired Results × Likelihood of Success) ÷ (Time Cost × Effort)
+          </div>
+        </motion.div>
+
+        {/* Preset scenarios */}
+        <div className="space-y-2">
+          <h3 className="text-xs font-semibold text-white/30 uppercase tracking-wider">Quick Scenarios</h3>
+          <div className="flex flex-wrap gap-2">
+            {PRESETS.map(p => (
+              <button
+                key={p.label}
+                onClick={() => loadPreset(p)}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/50 hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/20 transition-all"
+              >
+                {p.label}
+              </button>
+            ))}
+            <button onClick={reset} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/30 hover:text-white/60 transition-all flex items-center gap-1">
+              <RotateCcw className="w-3 h-3" /> Reset
+            </button>
+          </div>
+        </div>
+
+        {/* Calculator grid */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Left: Sliders */}
+          <div className="space-y-4">
+            <SliderInput
+              label="Desired Results" prompt="How strongly do you want the outcome?"
+              value={desired} onChange={setDesired} icon={Star}
+              examples={["Increase income", "Grow a business", "Improve leadership confidence", "Improve family relationships", "Reduce stress"]}
+            />
+            <SliderInput
+              label="Likelihood of Success" prompt="How confident are you that this will work?"
+              value={likelihood} onChange={setLikelihood} icon={Target}
+              examples={["Trust in the solution", "Evidence or case studies", "Confidence in the leader", "Clear implementation steps"]}
+            />
+            <SliderInput
+              label="Time Cost" prompt="How much time will this require?"
+              value={timeCost} onChange={setTimeCost} icon={Clock}
+              examples={["Learning time", "Implementation time", "Opportunity cost of other activities"]}
+            />
+            <SliderInput
+              label="Effort & Sacrifice" prompt="How difficult will this be emotionally, mentally, or physically?"
+              value={effort} onChange={setEffort} icon={Dumbbell}
+              examples={["Learning new skills", "Facing rejection", "Changing habits", "Taking risks"]}
+            />
+          </div>
+
+          {/* Right: Score display */}
+          <div className="flex flex-col items-center gap-6">
+            <Card className="w-full bg-white/[0.02] border-white/5">
+              <CardContent className="pt-8 pb-6 flex flex-col items-center">
+                <ScoreGauge score={score} />
+                <p className="text-center text-sm text-white/50 mt-4 max-w-xs">{band.desc}</p>
+                <p className="text-center text-xs text-white/30 mt-2 italic max-w-xs">{band.insight}</p>
+              </CardContent>
+            </Card>
+
+            {/* Dominant barrier */}
+            <AnimatePresence mode="wait">
+              {dominantBarrier && (
+                <motion.div
+                  key={dominantBarrier.letter}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="w-full p-4 rounded-xl bg-white/[0.03] border border-white/5 space-y-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${dominantBarrier.color} flex items-center justify-center text-white font-black text-sm`}>
+                      {dominantBarrier.letter}
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-white/80">Primary Barrier: {dominantBarrier.word}</div>
+                      <div className="text-xs text-white/40">{dominantBarrier.trigger}</div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Save & Compare */}
+            <Button onClick={saveScenario} variant="outline" size="sm" className="border-white/10 text-white/60 bg-transparent hover:bg-white/5">
+              Save & Compare Scenario
+            </Button>
+          </div>
+        </div>
+
+        {/* Saved comparisons */}
+        {savedScenarios.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold text-white/60">Scenario Comparison</h3>
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {savedScenarios.map((s, i) => {
+                const b = BANDS.find(b => s.score >= b.min && s.score < b.max) || BANDS[BANDS.length - 1];
+                return (
+                  <div key={i} className={`p-3 rounded-xl ${b.bg} ring-1 ${b.ring} space-y-1`}>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-semibold text-white/70">{s.label}</span>
+                      <span className={`text-lg font-black ${b.color}`}>{s.score.toFixed(1)}</span>
+                    </div>
+                    <div className="text-[10px] text-white/30">D:{s.d} L:{s.l} T:{s.t} E:{s.e}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* CAN'T Model Breakdown */}
+        <div className="space-y-4">
+          <button onClick={() => setShowBarriers(!showBarriers)} className="flex items-center gap-2 text-sm font-bold text-white/60 hover:text-white/80 transition-colors">
+            {showBarriers ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            Understanding Rejection Through CAN'T
+          </button>
+          <AnimatePresence>
+            {showBarriers && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden grid sm:grid-cols-2 gap-3">
+                {CANT_BARRIERS.map(b => (
+                  <div key={b.letter} className="p-4 rounded-xl bg-white/[0.03] border border-white/5 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${b.color} flex items-center justify-center text-white font-black text-sm`}>{b.letter}</div>
+                      <span className="font-bold text-white/80 text-sm">{b.word}</span>
+                    </div>
+                    <p className="text-xs text-white/40">{b.trigger}</p>
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Leadership Teaching */}
+        <Card className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border-amber-500/10">
+          <CardContent className="py-6 space-y-4">
+            <h3 className="text-lg font-bold text-white/90 text-center">The Leadership Principle</h3>
+            <p className="text-sm text-white/60 text-center max-w-lg mx-auto">
+              <strong className="text-amber-400">People act when the perceived value is higher than the perceived cost.</strong>{" "}
+              When leaders increase value, rejection decreases.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+              <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 text-center">
+                <div className="text-xs text-white/40 mb-1">Great leaders increase</div>
+                <div className="text-sm font-bold text-emerald-400">✦ Desired Results</div>
+                <div className="text-sm font-bold text-emerald-400">✦ Likelihood of Success</div>
+              </div>
+              <div className="p-3 rounded-lg bg-white/[0.03] border border-white/5 text-center">
+                <div className="text-xs text-white/40 mb-1">Great leaders reduce</div>
+                <div className="text-sm font-bold text-rose-400">✦ Time Cost</div>
+                <div className="text-sm font-bold text-rose-400">✦ Effort & Friction</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* CTA to transformation */}
+        <div className="text-center space-y-3">
+          <p className="text-xs text-white/30">From <span className="text-red-400 font-bold">I CAN'T</span> → To <span className="text-amber-400 font-bold">I WILL</span></p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to="/rejection-advantage/assessment">
+              <Button className="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30">
+                Take the Rejection Assessment <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </Link>
+            <Link to="/rejection-advantage/scenarios">
+              <Button variant="outline" className="border-white/10 text-white/60 bg-transparent hover:bg-white/5">
+                Explore CANT Scenarios
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    </RRALayout>
+  );
+}
