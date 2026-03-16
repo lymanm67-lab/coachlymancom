@@ -142,7 +142,7 @@ const FreeGuide = () => {
       <section className="py-16">
         <div className="container mx-auto px-4 max-w-3xl">
           <div className="prose prose-lg max-w-none">
-            <h2 className="font-heading text-3xl font-bold mb-6">Why This Guide Exists</h2>
+            <h2 className="font-heading text-3xl font-bold mb-6 text-foreground">Why This Guide Exists</h2>
             <p className="text-lg text-muted-foreground leading-relaxed mb-4">
               For over two decades, I've worked with leaders — agency owners, Greek Life members, pastors, executives, and mission-driven professionals — who share a common struggle: they know they were made for more, but they can't seem to get the pieces to align.
             </p>
