@@ -12,6 +12,7 @@ import ComplianceCTA from "@/components/compliance/ComplianceCTA";
 import ComplianceReadinessQuiz from "@/components/compliance/ComplianceReadinessQuiz";
 import ComplianceTestimonials from "@/components/compliance/ComplianceTestimonials";
 import IWillFramework, { type Scenario } from "@/components/coaching/IWillFramework";
+import VSLPlayer from "@/components/funnel/VSLPlayer";
 
 const complianceScenarios: Scenario[] = [
   {
