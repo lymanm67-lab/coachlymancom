@@ -241,7 +241,7 @@ const AdminDashboard = () => {
                     ))}
                   </div>
 
-                  {/* Step 1: Overview — Quick Links */}
+                   {/* Step 1: Overview — Quick Links */}
                   {activeTab === "overview" && (
                     <div className="space-y-4">
                       {/* Quick launch to Content Studio */}
@@ -284,6 +284,59 @@ const AdminDashboard = () => {
                                   <ArrowRight className="w-3 h-3" />
                                 </Link>
                               </Button>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Free Gifts Inventory */}
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <CardTitle className="text-base flex items-center gap-2">
+                                <Gift className="w-5 h-5 text-accent" />
+                                Free Gifts
+                              </CardTitle>
+                              <CardDescription>All free resources in the Welcome Gift Box</CardDescription>
+                            </div>
+                            <Button size="sm" variant="outline" asChild>
+                              <Link to="/gifts"><Eye className="w-4 h-4 mr-1" /> View Public Page</Link>
+                            </Button>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-2">
+                            {[
+                              { name: "Clarity Checklist", pillar: "Coaching", link: "/free-guide", badge: "Fan Favorite" },
+                              { name: "Client Onboarding Swipe Kit", pillar: "Coaching", link: "/free-guide", badge: "Swipe File" },
+                              { name: "Compliance Scorecard", pillar: "Compliance", link: "/compliance-scorecard", badge: "DODD Owners" },
+                              { name: "From I CAN'T to I WILL™ Ebook", pillar: "Coaching", link: "/ebook/i-cant-to-i-will", badge: "New" },
+                              { name: "Sacred Greeks™ Field Guide", pillar: "Faith", link: "/ebook/sacred-greeks-field-guide", badge: "New" },
+                              { name: "The Coach's First 90 Days™", pillar: "Coaching", link: "/ebook/coachs-first-90-days", badge: "New" },
+                              { name: "The Mask You Wear at Work™", pillar: "Coaching", link: "/ebook/mask-you-wear-at-work", badge: "New" },
+                              { name: "P.R.O.O.F.™ Pastoral Guide", pillar: "Faith", link: "/ebook/proof-pastoral-guide", badge: "New" },
+                              { name: "ROI Calculator", pillar: "All", link: "/roi-calculator", badge: "Interactive" },
+                              { name: "Ad Launch Toolkit", pillar: "Coaching", link: "/ad-launch-toolkit", badge: "New" },
+                              { name: "Credit to Capital Toolkit", pillar: "Coaching", link: "/financial-command-center", badge: "Capital" },
+                              { name: "Coaching Pricing Cheat Sheet", pillar: "Coaching", link: "/free-guide", badge: "Cheat Sheet" },
+                              { name: "30-Day Social Caption Vault", pillar: "Coaching", link: "/free-guide", badge: "Swipe File" },
+                            ].map((gift) => (
+                              <div key={gift.name} className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors">
+                                <div className="flex items-center gap-3">
+                                  <Gift className="w-4 h-4 text-muted-foreground shrink-0" />
+                                  <div>
+                                    <p className="text-sm font-medium">{gift.name}</p>
+                                    <p className="text-xs text-muted-foreground">{gift.pillar} · {gift.link}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Badge variant="outline" className="text-xs">{gift.badge}</Badge>
+                                  <Button size="sm" variant="ghost" className="h-7 w-7 p-0" asChild>
+                                    <Link to={gift.link}><ArrowRight className="w-3 h-3" /></Link>
+                                  </Button>
+                                </div>
+                              </div>
                             ))}
                           </div>
                         </CardContent>
