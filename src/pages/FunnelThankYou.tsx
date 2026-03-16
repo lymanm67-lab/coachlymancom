@@ -1,6 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { CheckCircle, Download, Users, ArrowRight, ExternalLink } from "lucide-react";
+import { CheckCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
@@ -9,6 +9,8 @@ import { useFunnel } from "@/hooks/useFunnel";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
 import PostPurchaseChecklist from "@/components/funnel/PostPurchaseChecklist";
+import PersonalizedRecommendations from "@/components/funnel/PersonalizedRecommendations";
+import PrintableReceipt from "@/components/funnel/PrintableReceipt";
 
 const SITE_URL = "https://coachlyman.com";
 
@@ -17,6 +19,7 @@ const FunnelThankYou = () => {
   const { data: funnel, isLoading } = useFunnel(slug);
 
   const name = sessionStorage.getItem("funnel_name") || "";
+  const email = sessionStorage.getItem("funnel_email") || "";
 
   if (isLoading) {
     return (
@@ -77,14 +80,24 @@ const FunnelThankYou = () => {
               </motion.p>
             )}
 
-            <motion.p variants={fadeUp} className="text-muted-foreground font-body mb-10 max-w-lg mx-auto">
+            <motion.p variants={fadeUp} className="text-muted-foreground font-body mb-6 max-w-lg mx-auto">
               {funnel.thank_you_message || "Your purchase was successful. Check your email for access instructions and next steps."}
             </motion.p>
 
+            {/* Printable Receipt */}
+            <motion.div variants={fadeUp} className="mb-8">
+              <PrintableReceipt funnel={funnel} name={name} email={email} />
+            </motion.div>
+
             {/* Post-Purchase Checklist */}
-            <motion.div variants={fadeUp} className="mb-10 text-left">
+            <motion.div variants={fadeUp} className="mb-8 text-left">
               <PostPurchaseChecklist funnel={funnel} slug={slug || ""} />
             </motion.div>
+
+            {/* Personalized Recommendations based on quiz segment */}
+            <div className="mb-8 text-left">
+              <PersonalizedRecommendations />
+            </div>
 
             {/* Free App Trial CTA */}
             <motion.div variants={fadeUp}>
