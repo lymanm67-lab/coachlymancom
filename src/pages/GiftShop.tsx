@@ -291,10 +291,10 @@ export default function GiftShop() {
                   <span className="text-sm font-medium text-dark-section-foreground/80">{totalGifts}+ Curated & Free</span>
                 </motion.div>
 
-                <h1 className="font-heading text-display-lg md:text-display-xl font-bold text-dark-section-foreground leading-[1.05] mb-6">
-                  Unwrap Your{" "}
+                <h1 className="font-heading text-display md:text-display-lg lg:text-display-xl font-bold text-dark-section-foreground leading-[1.05] mb-6">
+                  The Premium{" "}
                   <span className="relative inline-block">
-                    <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">Free Vault</span>
+                    <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">Gift Shop</span>
                     <motion.div className="absolute -bottom-1 left-0 right-0 h-1 rounded-full bg-[var(--gradient-accent)]"
                       initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.8, duration: 0.6 }} style={{ transformOrigin: "left" }} />
                   </span>
