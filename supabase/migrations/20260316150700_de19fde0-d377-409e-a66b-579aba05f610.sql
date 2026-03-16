@@ -1,0 +1,1 @@
+ALTER TABLE funnels ADD COLUMN IF NOT EXISTS bump_video_url text;
