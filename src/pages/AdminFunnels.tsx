@@ -245,44 +245,86 @@ const AdminFunnels = () => {
             </Dialog>
           </div>
 
-          {/* Analytics Dashboard */}
-          <FunnelAnalytics funnels={funnels} />
-
-          <div className="space-y-3 mt-8">
-            <h3 className="font-heading font-bold text-lg">All Funnels</h3>
-            {funnels?.map((f) => (
-              <Card key={f.id} className={`transition-all ${!f.is_active ? "opacity-50" : ""}`}>
-                <CardContent className="p-4 flex items-center gap-4">
-                  <Switch checked={f.is_active} onCheckedChange={() => toggleActive(f)} />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-heading font-bold truncate">{f.name}</h3>
-                      <Badge variant="outline" className="text-xs">{f.pillar}</Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground font-body truncate">
-                      /funnel/{f.slug} • {f.main_product_name} — {formatCents(f.main_price_cents)}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <a href={`/funnel/${f.slug}?test=1`}>
-                      <Button variant="ghost" size="icon" title="Test funnel">
-                        <FlaskConical className="w-4 h-4 text-amber-500" />
-                      </Button>
-                    </a>
-                    <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
-                      <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
-                    </a>
-                    <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => deleteFunnel(f.id)}>
-                      <Trash2 className="w-4 h-4 text-destructive" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+          {/* Expand / Collapse All */}
+          <div className="flex justify-end mb-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs h-7 gap-1"
+              onClick={() => {
+                const allOpen = sectionsOpen.analytics && sectionsOpen.funnelList;
+                setSectionsOpen({ analytics: !allOpen, funnelList: !allOpen });
+              }}
+            >
+              <ChevronsUpDown className="w-3.5 h-3.5" />
+              {sectionsOpen.analytics && sectionsOpen.funnelList ? "Collapse All" : "Expand All"}
+            </Button>
           </div>
+
+          {/* Analytics Dashboard Accordion */}
+          <Card className="mb-4">
+            <div
+              className="flex items-center gap-2 p-4 cursor-pointer select-none"
+              onClick={() => setSectionsOpen(prev => ({ ...prev, analytics: !prev.analytics }))}
+            >
+              {sectionsOpen.analytics ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+              <h3 className="font-heading font-bold text-lg">Funnel Performance</h3>
+              <Badge variant="outline" className="text-[9px]">{funnels?.length || 0}</Badge>
+            </div>
+            {sectionsOpen.analytics && (
+              <CardContent className="pt-0">
+                <FunnelAnalytics funnels={funnels} />
+              </CardContent>
+            )}
+          </Card>
+
+          {/* All Funnels Accordion */}
+          <Card>
+            <div
+              className="flex items-center gap-2 p-4 cursor-pointer select-none"
+              onClick={() => setSectionsOpen(prev => ({ ...prev, funnelList: !prev.funnelList }))}
+            >
+              {sectionsOpen.funnelList ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+              <h3 className="font-heading font-bold text-lg">All Funnels</h3>
+              <Badge variant="outline" className="text-[9px]">{funnels?.length || 0}</Badge>
+            </div>
+            {sectionsOpen.funnelList && (
+              <CardContent className="pt-0 space-y-3">
+                {funnels?.map((f) => (
+                  <Card key={f.id} className={`transition-all ${!f.is_active ? "opacity-50" : ""}`}>
+                    <CardContent className="p-4 flex items-center gap-4">
+                      <Switch checked={f.is_active} onCheckedChange={() => toggleActive(f)} />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-heading font-bold truncate">{f.name}</h3>
+                          <Badge variant="outline" className="text-xs">{f.pillar}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground font-body truncate">
+                          /funnel/{f.slug} • {f.main_product_name} — {formatCents(f.main_price_cents)}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <a href={`/funnel/${f.slug}?test=1`}>
+                          <Button variant="ghost" size="icon" title="Test funnel">
+                            <FlaskConical className="w-4 h-4 text-amber-500" />
+                          </Button>
+                        </a>
+                        <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
+                          <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
+                        </a>
+                        <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => deleteFunnel(f.id)}>
+                          <Trash2 className="w-4 h-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </CardContent>
+            )}
+          </Card>
         </div>
       </div>
 
