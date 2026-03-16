@@ -33,10 +33,16 @@ import {
   Trash2,
   Cpu,
   Type,
+  Mic,
+  CheckCircle,
+  AlertCircle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 declare const puter: any;
 
 type Engine = "replicate" | "shotstack" | "puter";
@@ -136,6 +142,14 @@ const VideoGeneratorPage = () => {
   const [ytTitle, setYtTitle] = useState("");
   const [ytDescription, setYtDescription] = useState("");
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("public");
+
+  // Multi-clip compose mode state
+  const [composeMode, setComposeMode] = useState(false);
+  const [composeNarration, setComposeNarration] = useState("");
+  const [composeClipCount, setComposeClipCount] = useState(3);
+  const [composeRunning, setComposeRunning] = useState(false);
+  const [composeStep, setComposeStep] = useState<"idle" | "narration" | "clips" | "composing" | "done" | "error">("idle");
+  const [composeProgress, setComposeProgress] = useState({ clipsGenerated: 0, totalClips: 3, audioUrl: "", clipUrls: [] as string[], finalUrl: "", error: "" });
 
   // Gallery state
   const [galleryVideos, setGalleryVideos] = useState<VideoFile[]>([]);
@@ -421,6 +435,120 @@ const VideoGeneratorPage = () => {
     } finally {
       setScriptLoading(false);
     }
+  };
+
+  const generateComposedVideo = async () => {
+    if (!prompt.trim()) return;
+    setComposeRunning(true);
+    setComposeStep("narration");
+    setComposeProgress({ clipsGenerated: 0, totalClips: composeClipCount, audioUrl: "", clipUrls: [], finalUrl: "", error: "" });
+    setStep("generating");
+
+    let audioUrl = "";
+    let audioDuration = 60;
+
+    // Step 1: Generate narration if text provided
+    if (composeNarration.trim()) {
+      try {
+        const slug = `compose-${Date.now()}`;
+        const { data, error } = await supabase.functions.invoke("generate-vsl-narration", {
+          body: { scriptText: composeNarration.trim(), funnelSlug: slug, voiceId: "JBFqnCBsd6RMkjVDRZzb" },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        audioUrl = data.audioUrl;
+
+        // Get duration
+        const tempAudio = new Audio(audioUrl);
+        await new Promise<void>((resolve) => {
+          tempAudio.addEventListener("loadedmetadata", () => { audioDuration = Math.ceil(tempAudio.duration); resolve(); });
+          tempAudio.addEventListener("error", () => resolve());
+          setTimeout(() => resolve(), 8000);
+        });
+
+        setComposeProgress((p) => ({ ...p, audioUrl }));
+      } catch (err: any) {
+        setComposeStep("error");
+        setComposeProgress((p) => ({ ...p, error: `Narration: ${err.message}` }));
+        setComposeRunning(false);
+        setStep("settings");
+        toast({ title: "Narration failed", description: err.message, variant: "destructive" });
+        return;
+      }
+    }
+
+    // Step 2: Generate AI video clips
+    setComposeStep("clips");
+    const clipUrls: string[] = [];
+    const variations = [
+      prompt.trim(),
+      `${prompt.trim()}, different angle, smooth camera pan`,
+      `${prompt.trim()}, close-up detail shot, shallow depth of field`,
+      `${prompt.trim()}, wide establishing shot, cinematic movement`,
+      `${prompt.trim()}, dramatic lighting change, slow dolly`,
+    ];
+
+    try {
+      const clipPromises = Array.from({ length: composeClipCount }, (_, i) =>
+        (async () => {
+          const clipPrompt = variations[i % variations.length];
+          const { data, error } = await supabase.functions.invoke("generate-video", {
+            body: {
+              prompt: clipPrompt,
+              source_image_url: sourceImageUrl.trim() || "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1280",
+              model: replicateModel,
+              aspect_ratio: aspectRatio,
+              duration: parseInt(duration),
+              loop: true,
+            },
+          });
+          if (error) throw error;
+          if (data?.error) throw new Error(data.error);
+          clipUrls.push(data.video_url);
+          setComposeProgress((p) => ({ ...p, clipsGenerated: clipUrls.length, clipUrls: [...clipUrls] }));
+          return data.video_url;
+        })()
+      );
+
+      await Promise.all(clipPromises);
+    } catch (err: any) {
+      setComposeStep("error");
+      setComposeProgress((p) => ({ ...p, error: `Clips: ${err.message}` }));
+      setComposeRunning(false);
+      setStep("settings");
+      toast({ title: "Clip generation failed", description: err.message, variant: "destructive" });
+      return;
+    }
+
+    // Step 3: Compose via Shotstack
+    setComposeStep("composing");
+    try {
+      const { data, error } = await supabase.functions.invoke("compose-vsl", {
+        body: {
+          audio_url: audioUrl || undefined,
+          video_clips: clipUrls,
+          funnel_slug: `composed-${Date.now()}`,
+          audio_duration_seconds: audioUrl ? audioDuration : clipUrls.length * parseInt(duration),
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setComposeStep("done");
+      setComposeProgress((p) => ({ ...p, finalUrl: data.video_url }));
+      setVideoUrl(data.video_url);
+      setProgress(100);
+      setTimeout(() => setStep("result"), 600);
+      toast({ title: "Composed video ready!", description: `${clipUrls.length} clips stitched together.` });
+      fetchGalleryVideos();
+    } catch (err: any) {
+      setComposeStep("error");
+      setComposeProgress((p) => ({ ...p, error: `Compose: ${err.message}` }));
+      setStep("settings");
+      toast({ title: "Composition failed", description: err.message, variant: "destructive" });
+    }
+
+    setComposeRunning(false);
   };
 
   const currentStepIndex = STEPS.indexOf(step);
@@ -1254,18 +1382,105 @@ const VideoGeneratorPage = () => {
                 </div>
               )}
 
+              {/* Multi-Clip Compose Mode */}
+              <div className="rounded-xl border bg-card p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Layers className="w-4 h-4 text-primary" />
+                    <div>
+                      <p className="text-sm font-medium">Multi-Clip Compose</p>
+                      <p className="text-xs text-muted-foreground">Generate multiple clips & stitch with narration audio</p>
+                    </div>
+                  </div>
+                  <Switch checked={composeMode} onCheckedChange={setComposeMode} />
+                </div>
+
+                {composeMode && (
+                  <div className="space-y-4 pt-2 border-t">
+                    {/* Clip count */}
+                    <div className="space-y-2">
+                      <Label className="text-xs">Number of AI clips</Label>
+                      <div className="flex gap-2">
+                        {[2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            onClick={() => setComposeClipCount(n)}
+                            className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-all ${
+                              composeClipCount === n
+                                ? "bg-primary text-primary-foreground border-primary"
+                                : "bg-card hover:bg-muted border-border"
+                            }`}
+                          >
+                            {n} clips
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Narration text */}
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Mic className="w-4 h-4 text-primary" />
+                        <Label className="text-xs">Narration Script (optional)</Label>
+                      </div>
+                      <Textarea
+                        value={composeNarration}
+                        onChange={(e) => setComposeNarration(e.target.value)}
+                        placeholder="Paste your narration script here. ElevenLabs will generate the voiceover and clips will be stitched to match audio length..."
+                        className="text-sm min-h-[100px]"
+                        rows={4}
+                      />
+                      <p className="text-[10px] text-muted-foreground">
+                        Leave empty for video-only compose (no narration). The prompt above will be used with variations for each clip.
+                      </p>
+                    </div>
+
+                    {/* Compose pipeline status */}
+                    {composeRunning && (
+                      <div className="space-y-2 p-3 rounded-lg bg-muted/50">
+                        <Progress value={
+                          composeStep === "narration" ? 15 :
+                          composeStep === "clips" ? 20 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 50 :
+                          composeStep === "composing" ? 80 :
+                          composeStep === "done" ? 100 : 0
+                        } className="h-2" />
+                        <div className="flex items-center gap-2 text-xs">
+                          {composeStep === "narration" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating narration…</>}
+                          {composeStep === "clips" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating clips ({composeProgress.clipsGenerated}/{composeProgress.totalClips})…</>}
+                          {composeStep === "composing" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Composing final video via Shotstack…</>}
+                          {composeStep === "done" && <><CheckCircle className="w-3 h-3 text-green-500" /> Complete</>}
+                          {composeStep === "error" && <><AlertCircle className="w-3 h-3 text-destructive" /> {composeProgress.error}</>}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {/* Action buttons */}
               <div className="flex justify-between pt-2">
                 <Button variant="outline" onClick={() => setStep("source")} className="gap-2">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </Button>
-                <Button
-                  onClick={generate}
-                  size="lg"
-                  className="gap-2 px-8"
-                >
-                  <Play className="w-4 h-4" /> Create Video
-                </Button>
+                {composeMode ? (
+                  <Button
+                    onClick={generateComposedVideo}
+                    disabled={composeRunning || !prompt.trim()}
+                    size="lg"
+                    className="gap-2 px-8"
+                  >
+                    {composeRunning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />}
+                    {composeRunning ? "Composing…" : `Compose ${composeClipCount}-Clip Video`}
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={generate}
+                    size="lg"
+                    className="gap-2 px-8"
+                  >
+                    <Play className="w-4 h-4" /> Create Video
+                  </Button>
+                )}
               </div>
             </div>
           </div>
