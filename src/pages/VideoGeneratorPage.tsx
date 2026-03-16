@@ -33,6 +33,9 @@ import {
   Trash2,
   Cpu,
   Type,
+  Mic,
+  CheckCircle,
+  AlertCircle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
