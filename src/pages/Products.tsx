@@ -60,7 +60,7 @@ const DIGITAL_PRODUCTS: Product[] = [
     features: ["3 platform simulators", "Practice, Build & Audit modes", "Campaign scorecard", "Export build sheets"],
     cta: "Start Simulating",
     link: "/funnel/ad-campaign-simulator",
-    pillar: "coaching",
+    pillar: "compliance",
     popular: true,
   },
   {
