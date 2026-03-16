@@ -32,9 +32,9 @@ const AnnouncementBar = () => {
             <Gift className="w-4 h-4 mr-2 shrink-0" />
             <p className="text-sm font-semibold font-body">
               <span className="hidden sm:inline">🔥 </span>
-              The #1 fear killing your next big move isn't what you think —{" "}
+              Next Cohort starts April 7 — only 3 spots left.{" "}
               <Link to="/rejection-advantage/value-score" className="underline underline-offset-2 hover:no-underline font-bold">
-                See What's Costing You →
+                Claim Your Seat →
               </Link>
             </p>
             <button

@@ -209,13 +209,13 @@ const Index = () => {
         <LazySection minHeight="400px">
           <IWillFramework compact />
         </LazySection>
+        {/* 5a. Case Studies + ROI Calculator (moved up) */}
+        <LazySection minHeight="300px">
+          <HomepageCaseStudies />
+        </LazySection>
         {/* 5. About / Authority */}
         <LazySection minHeight="400px">
           <About />
-        </LazySection>
-        {/* 5b. Case Studies */}
-        <LazySection minHeight="300px">
-          <HomepageCaseStudies />
         </LazySection>
         {/* 5c. Video Testimonial Cards with photos */}
         <LazySection minHeight="400px">
