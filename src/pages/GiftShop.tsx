@@ -285,6 +285,7 @@ export default function GiftShop() {
   const recommendedGifts = useMemo(() => getRecommendedGifts(claimedGifts, 3), [claimedGifts]);
   const completionPct = Math.round((claimedGifts.size / GIFT_SHOP_ITEMS.length) * 100);
   const totalGifts = GIFT_SHOP_ITEMS.length;
+  const displayCount = unlocked ? totalGifts : 10;
   const claimedCount = claimedGifts.size;
 
   const filteredBundles =
