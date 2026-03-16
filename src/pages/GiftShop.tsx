@@ -386,19 +386,18 @@ export default function GiftShop() {
                 </div>
 
                 {/* Quick stats */}
-                <div className="flex items-center gap-6 text-sm text-dark-section-foreground/50">
-                  <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-accent" />
-                    <span>AI-Powered Tools</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Crown className="w-4 h-4 text-accent" />
-                    <span>Premium Quality</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-accent" />
-                    <span>100% Free</span>
-                  </div>
+                <div className="flex flex-wrap items-center gap-4 text-sm text-dark-section-foreground/50">
+                  <div className="flex items-center gap-1.5"><Zap className="w-4 h-4 text-accent" /><span>AI-Powered Tools</span></div>
+                  <span className="text-dark-section-foreground/20">·</span>
+                  <div className="flex items-center gap-1.5"><Crown className="w-4 h-4 text-accent" /><span>Premium Quality</span></div>
+                  <span className="text-dark-section-foreground/20">·</span>
+                  <div className="flex items-center gap-1.5"><Gift className="w-4 h-4 text-accent" /><span>100% Free</span></div>
+                  <span className="text-dark-section-foreground/20">·</span>
+                  <div className="flex items-center gap-1.5"><Check className="w-4 h-4 text-accent" /><span>No Credit Card</span></div>
+                  <span className="text-dark-section-foreground/20">·</span>
+                  <div className="flex items-center gap-1.5"><TrendingUp className="w-4 h-4 text-accent" /><span>Instant Results</span></div>
+                  <span className="text-dark-section-foreground/20">·</span>
+                  <div className="flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-accent" /><span>Personalized</span></div>
                 </div>
               </motion.div>
 
