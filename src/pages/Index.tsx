@@ -162,35 +162,30 @@ const Index = () => {
       </Helmet>
       <Header />
       <main id="main-content" role="main">
-        {/* 1. Hero */}
+        {/* ── ACT 1: HOOK ── */}
         <Hero />
-        {/* 1b. Rotating testimonial strip */}
         <HeroTestimonialStrip />
-        {/* 2. Bold social proof bar */}
         <SocialProofBar />
-        {/* Decorative gradient divider */}
-        <div className="h-1 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-        {/* 2b. Gamification widget (logged-in users only) */}
-        <LazySection minHeight="0px">
-          <HomepageGamification />
-        </LazySection>
-        {/* 3. Three Pathways / Ecosystem */}
+
+        {/* ── ACT 2: WHO IS THIS FOR? ── */}
         <LazySection minHeight="300px">
           <Ecosystem />
         </LazySection>
-        {/* 3b. Client Logos Marquee */}
+
+        {/* ── ACT 3: CREDIBILITY ── */}
         <LazySection minHeight="120px">
           <ClientLogos />
         </LazySection>
-        {/* 3b2. As Seen In media badges */}
         <LazySection minHeight="100px">
           <AsSeenIn />
         </LazySection>
-        {/* 3c. Find Your Path Quiz */}
+
+        {/* ── ACT 4: WHO AM I? ── */}
         <LazySection minHeight="400px">
-          <FindYourPathQuiz />
+          <About />
         </LazySection>
-        {/* 3d. Light bridge break */}
+
+        {/* ── ACT 5: HOW I HELP ── */}
         <section className="py-16 bg-gradient-to-b from-background via-warm-50 to-background relative overflow-hidden">
           <div className="absolute inset-0 opacity-30" style={{
             backgroundImage: `radial-gradient(circle at 20% 50%, hsl(var(--accent) / 0.08), transparent 50%), radial-gradient(circle at 80% 50%, hsl(var(--secondary) / 0.08), transparent 50%)`,
@@ -205,49 +200,51 @@ const Index = () => {
             </p>
           </div>
         </section>
-        {/* 4. From I CAN'T to I WILL™ Framework */}
         <LazySection minHeight="400px">
           <IWillFramework compact />
         </LazySection>
-        {/* 5a. Case Studies + ROI Calculator (moved up) */}
+
+        {/* ── ACT 6: PROOF IT WORKS ── */}
         <LazySection minHeight="300px">
           <HomepageCaseStudies />
         </LazySection>
-        {/* 5. About / Authority */}
-        <LazySection minHeight="400px">
-          <About />
-        </LazySection>
-        {/* 5c. Video Testimonial Cards with photos */}
         <LazySection minHeight="400px">
           <VideoTestimonialCards />
         </LazySection>
-        {/* 6b. Published Works */}
+
+        {/* ── ACT 7: ENGAGE & DISCOVER ── */}
+        <LazySection minHeight="400px">
+          <FindYourPathQuiz />
+        </LazySection>
+        <LazySection minHeight="0px">
+          <HomepageGamification />
+        </LazySection>
+
+        {/* ── ACT 8: GO DEEPER ── */}
         <LazySection minHeight="400px">
           <HomepageBooks />
         </LazySection>
-        {/* 6c. Podcast Strip */}
         <LazySection minHeight="120px">
           <HomepagePodcastStrip />
         </LazySection>
-        {/* 6d. Latest Insights / Blog */}
         <LazySection minHeight="400px">
           <HomepageBlog />
         </LazySection>
-        {/* 6e. Community Signals */}
+
+        {/* ── ACT 9: JOIN THE MOVEMENT ── */}
         <LazySection minHeight="300px">
           <CommunitySignals />
         </LazySection>
-        {/* Trust badges before CTA */}
         <div className="py-8 bg-muted/20">
           <div className="container mx-auto px-4">
             <TrustBadges />
           </div>
         </div>
-        {/* 7. Choose Your Path CTA */}
+
+        {/* ── ACT 10: TAKE ACTION ── */}
         <LazySection minHeight="300px">
           <CTA />
         </LazySection>
-        {/* 8. Contact */}
         <LazySection minHeight="400px">
           <ContactForm />
         </LazySection>
