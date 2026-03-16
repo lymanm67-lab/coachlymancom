@@ -235,6 +235,10 @@ const Index = () => {
         <LazySection minHeight="400px">
           <HomepageBlog />
         </LazySection>
+        {/* 6e. Community Signals */}
+        <LazySection minHeight="300px">
+          <CommunitySignals />
+        </LazySection>
         {/* Trust badges before CTA */}
         <div className="py-8 bg-muted/20">
           <div className="container mx-auto px-4">
