@@ -82,6 +82,12 @@ export default function RejectionAdvantage() {
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
               </Link>
+              <Link to="/rejection-advantage/dashboard">
+                <Button size="lg" variant="outline" className="border-white/20 text-white bg-transparent hover:bg-white/5 text-lg px-10 py-6">
+                  Enter the Platform
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
             </motion.div>
             <motion.p variants={fadeUp} className="text-white/30 text-sm mt-4">Free • 3 minutes • No login required</motion.p>
           </motion.div>
