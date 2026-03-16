@@ -46,6 +46,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 declare const puter: any;
 
+const DEFAULT_VIDEO_PROMPT = "Professional middle-aged bald African American male with glasses, business consultant, presenting in a modern corporate office, warm golden lighting, cinematic 4K, photorealistic";
+
 type Engine = "replicate" | "shotstack" | "puter";
 type Step = "prompt" | "source" | "settings" | "generating" | "result";
 type ReplicateModel = "luma/ray-2-720p" | "minimax/video-01";
