@@ -171,6 +171,9 @@ const Index = () => {
         <LazySection minHeight="300px">
           <Ecosystem />
         </LazySection>
+        <LazySection minHeight="400px">
+          <FindYourPathQuiz />
+        </LazySection>
 
         {/* ── ACT 3: CREDIBILITY ── */}
         <LazySection minHeight="120px">
@@ -210,11 +213,6 @@ const Index = () => {
         </LazySection>
         <LazySection minHeight="400px">
           <VideoTestimonialCards />
-        </LazySection>
-
-        {/* ── ACT 7: ENGAGE & DISCOVER ── */}
-        <LazySection minHeight="400px">
-          <FindYourPathQuiz />
         </LazySection>
         <LazySection minHeight="0px">
           <HomepageGamification />
