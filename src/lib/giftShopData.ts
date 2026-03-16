@@ -229,4 +229,10 @@ export const FOLLOW_UP_RECOMMENDATIONS: Record<GiftCategory, { label: string; de
     link: "/products",
     cta: "Explore Business Tools",
   },
+  sacred: {
+    label: "Deepen Your Faith & Purpose",
+    description: "Explore devotionals, leadership guides, and community resources rooted in faith and ancient wisdom.",
+    link: "/sacred-greeks",
+    cta: "Explore Sacred Living",
+  },
 };
