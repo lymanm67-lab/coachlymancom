@@ -307,7 +307,7 @@ const JoinCommunity = () => {
                   Choose Your <span className="bg-gradient-to-r from-accent to-secondary bg-clip-text text-transparent">Pathway</span>
                 </h2>
                 <p className="text-muted-foreground font-body text-lg max-w-xl mx-auto">
-                  When you join, we'll personalize your dashboard based on your focus area. Not sure? Take the quiz.
+                  When you join, we'll personalize your dashboard based on your focus area. Not sure where to start? Try the Courage Score.
                 </p>
               </motion.div>
 
@@ -331,7 +331,7 @@ const JoinCommunity = () => {
                 <Link to="/quizzes">
                   <Button variant="outline" size="lg" className="border-accent/30 text-accent hover:bg-accent/10 font-semibold gap-2">
                     <Zap className="w-4 h-4" />
-                    Not Sure? Take the 2-Minute Quiz
+                    Not Sure? Get Your Courage Score
                   </Button>
                 </Link>
               </motion.div>

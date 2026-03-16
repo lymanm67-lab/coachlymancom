@@ -54,7 +54,7 @@ const Hero = () => {
             Focus. Systems. Legacy.
           </h1>
           <p className="font-body text-lg leading-relaxed text-dark-section-foreground/80">
-            Coaching, compliance & faith for mission-driven leaders who refuse to settle.
+            Most leaders lose $100K+ to one invisible fear. Here's how to find yours.
           </p>
           {/* Social proof stats - mobile */}
           <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/90">

@@ -85,7 +85,7 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
             Focus. Systems. Legacy.
           </h1>
           <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
-            Coaching, compliance & faith for mission-driven leaders who refuse to settle.
+            Most leaders lose $100K+ to one invisible fear. Here's how to find yours.
           </p>
 
           {/* Social proof stats */}

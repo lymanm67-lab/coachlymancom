@@ -68,7 +68,7 @@ const STAGES: { title: string; description: string; color: string; nodes: MapNod
         { label: "Sacred Greeks", link: "/sacred-greeks-assessment" },
       ]},
       { id: "leadmagnets", label: "Lead Magnets", icon: BookOpen, color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20", items: [
-        { label: "Free Clarity Checklist", link: "/free-guide" },
+        { label: "Courage Value Score", link: "/rejection-advantage/value-score" },
         { label: "DODD Ebook", link: "/dodd-ebook" },
       ]},
       { id: "webinar", label: "Webinar", icon: Video, color: "bg-blue-500/10 text-blue-500 border-blue-500/20", items: [
