@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, CalendarDays, Link2, BarChart3, Target, Users, Eye, ShoppingCart, ExternalLink, Zap, Edit } from "lucide-react";
+import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, CalendarDays, Link2, BarChart3, Target, Users, Eye, ShoppingCart, ExternalLink, Zap, Edit, ChevronDown, ChevronRight, ChevronsUpDown } from "lucide-react";
 import { PerformanceDashboard } from "./PerformanceDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
