@@ -65,9 +65,9 @@ const Hero = () => {
             <span className="text-sm font-bold">7 Books</span>
           </div>
           <div className="grid grid-cols-1 gap-3 pt-2 max-w-sm mx-auto">
-            <Link to="/free-guide">
+            <Link to="/rejection-advantage/value-score">
               <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-5 w-full shadow-lg">
-                🎁 Get Free Clarity Checklist
+                ⚡ What's Your Courage Score?
                 <ArrowRight className="ml-2 w-4 h-4 shrink-0" />
               </Button>
             </Link>

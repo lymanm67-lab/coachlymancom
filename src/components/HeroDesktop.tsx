@@ -100,9 +100,9 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
           </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 max-w-lg mx-auto">
-            <Link to="/free-guide">
+            <Link to="/rejection-advantage/value-score">
               <MotionButton size="lg" {...buttonSpring} className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-5 w-full shadow-lg group">
-                🎁 Get Free Clarity Checklist
+                ⚡ What's Your Courage Score?
                 <ArrowRight className="ml-2 w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </MotionButton>
             </Link>
