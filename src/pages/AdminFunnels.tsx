@@ -18,6 +18,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 import VSLProducer from "@/components/funnel/VSLProducer";
 import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
+import FunnelBuilderVisual from "@/components/admin/FunnelBuilderVisual";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
