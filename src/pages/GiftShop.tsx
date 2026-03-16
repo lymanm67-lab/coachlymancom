@@ -13,6 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { fadeUp, staggerContainer, scaleIn } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
+import giftBoxUnwrapImg from "@/assets/gift-box-unwrap.png";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
