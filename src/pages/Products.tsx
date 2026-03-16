@@ -158,7 +158,7 @@ const DIGITAL_PRODUCTS: Product[] = [
     features: ["Revenue stream mapping", "Operational bottleneck finder", "Client experience audit", "30-day implementation plan"],
     cta: "Get Clarity",
     link: "/funnel/clarity-roadmap-workbook",
-    pillar: "compliance",
+    pillar: "coaching",
     badge: "New",
   },
   {
