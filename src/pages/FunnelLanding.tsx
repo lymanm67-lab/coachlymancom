@@ -284,11 +284,10 @@ const FunnelLanding = () => {
                       title="Product video"
                     />
                   ) : (
-                    <video
-                      src={funnel.vsl_video_url}
-                      controls
-                      className="w-full h-full object-cover"
-                      preload="metadata"
+                    <VSLPlayer
+                      videoUrl={funnel.vsl_video_url}
+                      audioUrl={funnel.vsl_audio_url || undefined}
+                      className="aspect-video"
                     />
                   )}
                 </motion.div>
