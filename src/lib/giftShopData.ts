@@ -239,6 +239,7 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     bestFor: "Small group leaders, ministry teams, and community organizers",
     resultHelps: "Create deeper connection and spiritual growth in your community",
     estimatedTime: "Use per gathering",
+    sacredSegmented: true,
   },
 ];
 
