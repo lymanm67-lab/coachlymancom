@@ -4,11 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, CalendarDays, Link2, BarChart3, Target, Users, Eye, ShoppingCart } from "lucide-react";
+import { Download, FileText, TrendingUp, ArrowUpRight, ArrowDownRight, Minus, CalendarDays, Link2, BarChart3, Target, Users, Eye, ShoppingCart, ExternalLink, Zap, Edit } from "lucide-react";
 import { PerformanceDashboard } from "./PerformanceDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
+import { useAllFunnels } from "@/hooks/useFunnel";
+import { formatCents } from "@/lib/funnelConfig";
+
+
+  const { data: funnels = [] } = useAllFunnels();
+
 
 type TimePeriod = "7d" | "30d" | "90d" | "all";
 
@@ -366,6 +373,60 @@ export function TrackSection({ posts }: { posts: any[] }) {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Funnel Quick Reference */}
+          {funnels && funnels.length > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-accent" /> Sales Funnels
+                    </CardTitle>
+                    <CardDescription className="text-xs">Quick reference — content drives traffic here</CardDescription>
+                  </div>
+                  <Link to="/admin/funnels">
+                    <Button variant="outline" size="sm" className="text-xs h-7">
+                      <Edit className="w-3 h-3 mr-1" /> Manage
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {funnels.map((f: any) => (
+                    <div key={f.id} className={`p-3 rounded-lg border transition-all hover:shadow-sm ${f.is_active ? 'bg-muted/30 border-border' : 'bg-muted/10 border-border/50 opacity-60'}`}>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <h4 className="text-xs font-bold truncate flex-1">{f.name}</h4>
+                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                          <Badge variant="outline" className="text-[9px] px-1.5 py-0">{f.pillar}</Badge>
+                          {f.is_active ? (
+                            <Badge className="text-[9px] px-1.5 py-0 bg-green-600/20 text-green-700 border-green-500/30">Live</Badge>
+                          ) : (
+                            <Badge variant="secondary" className="text-[9px] px-1.5 py-0">Off</Badge>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground mb-2 truncate">{f.main_product_name} — {formatCents(f.main_price_cents)}</p>
+                      <div className="flex items-center gap-1.5">
+                        <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
+                          <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2">
+                            <ExternalLink className="w-3 h-3 mr-1" /> View
+                          </Button>
+                        </a>
+                        {f.otm_product_name && (
+                          <span className="text-[9px] text-muted-foreground">+OTM {formatCents(f.otm_price_cents)}</span>
+                        )}
+                        {f.downsell_enabled && f.downsell_product_name && (
+                          <span className="text-[9px] text-muted-foreground">+DS {formatCents(f.downsell_price_cents)}</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
