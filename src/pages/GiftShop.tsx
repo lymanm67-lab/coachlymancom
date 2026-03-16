@@ -151,7 +151,7 @@ export default function GiftShop() {
       ? GIFT_SHOP_ITEMS
       : GIFT_SHOP_ITEMS.filter((g) => g.category === activeCategory);
 
-  const categories: (GiftCategory | "all")[] = ["all", "personal", "family", "business"];
+  const categories: (GiftCategory | "all")[] = ["all", "personal", "family", "business", "sacred"];
 
   return (
     <>
@@ -247,9 +247,9 @@ export default function GiftShop() {
              initial="hidden"
              whileInView="visible"
             viewport={{ once: true }}
-            className="grid sm:grid-cols-3 gap-6 mt-12"
+            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12"
           >
-            {(["personal", "family", "business"] as GiftCategory[]).map((cat) => {
+            {(["personal", "family", "business", "sacred"] as GiftCategory[]).map((cat) => {
               const meta = CATEGORY_META[cat];
               const Icon = meta.icon;
               return (

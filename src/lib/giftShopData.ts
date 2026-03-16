@@ -1,10 +1,10 @@
 import {
   User, Heart, Briefcase, Compass, Sun, BookOpen,
   Users, MessageCircle, CalendarDays, BarChart3,
-  FileSearch, PenTool
+  FileSearch, PenTool, Church, Flame, ScrollText
 } from "lucide-react";
 
-export type GiftCategory = "personal" | "family" | "business";
+export type GiftCategory = "personal" | "family" | "business" | "sacred";
 
 export interface GiftShopItem {
   id: string;
@@ -39,6 +39,12 @@ export const CATEGORY_META: Record<GiftCategory, { label: string; tagline: strin
     tagline: "Growth, strategy, and confident action",
     icon: Briefcase,
     color: "hsl(220, 15%, 30%)",
+  },
+  sacred: {
+    label: "Sacred Living",
+    tagline: "Faith, purpose, and spiritual grounding",
+    icon: Church,
+    color: "hsl(270, 45%, 45%)",
   },
 };
 
@@ -162,6 +168,46 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     resultHelps: "Create marketing content faster with proven frameworks",
     estimatedTime: "Use anytime",
   },
+
+  // ─── Sacred Living ───
+  {
+    id: "sacred_living_devotional",
+    title: "7-Day Purpose Devotional",
+    description: "A week of short, grounding devotionals to reconnect with your purpose and walk in greater clarity.",
+    category: "sacred",
+    type: "Devotional Guide",
+    icon: Flame,
+    includes: ["7 daily readings", "Reflection prompts", "Prayer starters", "Scripture anchors"],
+    bestFor: "Faith-driven leaders, pastors, and anyone seeking spiritual grounding",
+    resultHelps: "Start each day rooted in purpose and spiritual clarity",
+    estimatedTime: "10 min daily",
+    featured: true,
+    tag: "Soul Fuel",
+  },
+  {
+    id: "sacred_greeks_field_guide",
+    title: "Sacred Greeks Field Guide",
+    description: "Explore the intersection of ancient wisdom and modern faith with this curated leadership guide.",
+    category: "sacred",
+    type: "Field Guide",
+    icon: ScrollText,
+    includes: ["Key Greek concepts explained", "Leadership application notes", "Discussion questions", "Personal reflection exercises"],
+    bestFor: "Pastors, youth leaders, and faith-based educators",
+    resultHelps: "Integrate timeless wisdom into your leadership and teaching",
+    estimatedTime: "30 min",
+  },
+  {
+    id: "sacred_community_conversation_kit",
+    title: "Community Conversation Kit",
+    description: "Spark meaningful conversations in your small group, ministry team, or faith community.",
+    category: "sacred",
+    type: "Conversation Toolkit",
+    icon: Church,
+    includes: ["20 discussion prompts", "Icebreaker questions", "Group prayer guide", "Follow-up action steps"],
+    bestFor: "Small group leaders, ministry teams, and community organizers",
+    resultHelps: "Create deeper connection and spiritual growth in your community",
+    estimatedTime: "Use per gathering",
+  },
 ];
 
 export const FOLLOW_UP_RECOMMENDATIONS: Record<GiftCategory, { label: string; description: string; link: string; cta: string }> = {
@@ -182,5 +228,11 @@ export const FOLLOW_UP_RECOMMENDATIONS: Record<GiftCategory, { label: string; de
     description: "Access webinars, consulting, courses, and tools built for entrepreneurs and founders.",
     link: "/products",
     cta: "Explore Business Tools",
+  },
+  sacred: {
+    label: "Deepen Your Faith & Purpose",
+    description: "Explore devotionals, leadership guides, and community resources rooted in faith and ancient wisdom.",
+    link: "/sacred-greeks",
+    cta: "Explore Sacred Living",
   },
 };
