@@ -40,7 +40,6 @@ const navigateNav = [
 /* ── SERVICES: Core offerings ── */
 const servicesNav = [
   { title: "Coaching", url: "/focus-driven-coaching", icon: Target, color: "text-amber-400" },
-  { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
   { title: "Faith-based Leadership", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
   { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
 ];
