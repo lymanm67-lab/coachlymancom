@@ -143,6 +143,14 @@ const VideoGeneratorPage = () => {
   const [ytDescription, setYtDescription] = useState("");
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("public");
 
+  // Multi-clip compose mode state
+  const [composeMode, setComposeMode] = useState(false);
+  const [composeNarration, setComposeNarration] = useState("");
+  const [composeClipCount, setComposeClipCount] = useState(3);
+  const [composeRunning, setComposeRunning] = useState(false);
+  const [composeStep, setComposeStep] = useState<"idle" | "narration" | "clips" | "composing" | "done" | "error">("idle");
+  const [composeProgress, setComposeProgress] = useState({ clipsGenerated: 0, totalClips: 3, audioUrl: "", clipUrls: [] as string[], finalUrl: "", error: "" });
+
   // Gallery state
   const [galleryVideos, setGalleryVideos] = useState<VideoFile[]>([]);
   const [galleryLoading, setGalleryLoading] = useState(true);
