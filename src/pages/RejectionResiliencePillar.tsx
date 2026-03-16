@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Compass, Brain, Zap, Trophy, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
+import PillarPageLinks from "@/components/PillarPageLinks";
 
 const sections = [
   {
