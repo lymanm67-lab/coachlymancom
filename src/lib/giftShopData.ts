@@ -1,7 +1,8 @@
 import {
   User, Heart, Briefcase, Compass, Sun, BookOpen,
   Users, MessageCircle, CalendarDays, BarChart3,
-  FileSearch, PenTool, Church, Flame, ScrollText
+  FileSearch, PenTool, Church, Flame, ScrollText,
+  Focus, Zap
 } from "lucide-react";
 
 export type GiftCategory = "personal" | "family" | "business" | "sacred";
@@ -19,6 +20,9 @@ export interface GiftShopItem {
   estimatedTime: string;
   featured?: boolean;
   tag?: string;
+  interactive?: boolean;        // opens full-page interactive experience
+  crossCategory?: GiftCategory; // secondary category for recommendations
+  sacredSegmented?: boolean;    // requires Greek Life segmentation
 }
 
 export const CATEGORY_META: Record<GiftCategory, { label: string; tagline: string; icon: any; color: string }> = {
