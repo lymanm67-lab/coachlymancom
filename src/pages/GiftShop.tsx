@@ -873,7 +873,7 @@ export default function GiftShop() {
         {/* ═══════════════════════════════════════════════
             NEXT STEPS — Dark Premium CTA
         ═══════════════════════════════════════════════ */}
-        <section className="relative py-24 overflow-hidden" style={{ background: "var(--gradient-dark)" }}>
+        <section className="relative py-12 overflow-hidden" style={{ background: "var(--gradient-dark)" }}>
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,hsl(26_65%_46%/0.06),transparent_60%)]" />
           <div className="container mx-auto px-4 max-w-4xl text-center relative z-10">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
