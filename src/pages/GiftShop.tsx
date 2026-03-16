@@ -491,7 +491,7 @@ export default function GiftShop() {
               {displayCount}+ Interactive Tools & Resources
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              From AI caption generators to faith assessments — grab what you need, right when you need it.
+              ROI calculators, leadership quizzes, business growth planners & more — tools you'll actually use to get results.
             </p>
           </motion.div>
 
