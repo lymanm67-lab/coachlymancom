@@ -421,9 +421,9 @@ export default function GiftShop() {
 
             {/* Gift grid */}
             <motion.div
-              variants={staggerContainer}
-              initial="hidden"
-              animate="show"
+               variants={staggerContainer()}
+               initial="hidden"
+               animate="visible"
               key={activeCategory}
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
