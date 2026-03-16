@@ -44,11 +44,15 @@ function buildTimeline(videoClips: string[], audioUrl: string, totalDuration: nu
       },
       start: currentTime,
       length: clipLength,
-      transition: {
-        in: currentTime > 0 ? "fade" : undefined,
-        out: currentTime + clipLength < totalDuration ? "fade" : undefined,
-      },
-      fit: "cover",
+      ...(currentTime > 0 || currentTime + clipLength < totalDuration
+        ? {
+            transition: {
+              ...(currentTime > 0 ? { in: "fade" } : {}),
+              ...(currentTime + clipLength < totalDuration ? { out: "fade" } : {}),
+            },
+          }
+        : {}),
+      fit: "contain", // Preserve aspect ratio — no stretching
     });
 
     currentTime += clipLength;
