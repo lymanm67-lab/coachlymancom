@@ -28,6 +28,7 @@ export interface Funnel {
   otm_description: string | null;
   otm_image_url: string | null;
   otm_video_url: string | null;
+  otm_audio_url: string | null;
   otm_countdown_minutes: number;
   downsell_enabled: boolean;
   downsell_product_name: string | null;
@@ -36,6 +37,7 @@ export interface Funnel {
   downsell_description: string | null;
   downsell_image_url: string | null;
   downsell_video_url: string | null;
+  downsell_audio_url: string | null;
   calendly_url: string;
   calendly_cta_text: string;
   high_ticket_pitch: string | null;
