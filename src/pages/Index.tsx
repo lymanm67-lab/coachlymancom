@@ -171,7 +171,11 @@ const Index = () => {
         <LazySection minHeight="120px">
           <ClientLogos />
         </LazySection>
-        {/* 3c. Light bridge break */}
+        {/* 3c. Find Your Path Quiz */}
+        <LazySection minHeight="400px">
+          <FindYourPathQuiz />
+        </LazySection>
+        {/* 3d. Light bridge break */}
         <section className="py-16 bg-gradient-to-b from-background via-warm-50 to-background relative overflow-hidden">
           <div className="absolute inset-0 opacity-30" style={{
             backgroundImage: `radial-gradient(circle at 20% 50%, hsl(var(--accent) / 0.08), transparent 50%), radial-gradient(circle at 80% 50%, hsl(var(--secondary) / 0.08), transparent 50%)`,
