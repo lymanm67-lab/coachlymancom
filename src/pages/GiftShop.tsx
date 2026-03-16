@@ -126,25 +126,19 @@ export default function GiftShop() {
       // Update subscriber tags
       const tag = `gift_${gift.id}`;
       const catTag = `interest_${gift.category}`;
-      await supabase.rpc("update_gift_shop_tags" as any, {}).catch(() => {
-        // fallback: direct update
-        supabase
+      const { data: subData } = await supabase
+        .from("gift_shop_subscribers")
+        .select("tags, category_interests")
+        .eq("id", subscriberId)
+        .single();
+      if (subData) {
+        const tags = Array.from(new Set([...(subData.tags || []), tag, catTag]));
+        const cats = Array.from(new Set([...(subData.category_interests || []), gift.category]));
+        await supabase
           .from("gift_shop_subscribers")
-          .select("tags, category_interests")
-          .eq("id", subscriberId)
-          .single()
-          .then(({ data }) => {
-            if (data) {
-              const tags = Array.from(new Set([...(data.tags || []), tag, catTag]));
-              const cats = Array.from(new Set([...(data.category_interests || []), gift.category]));
-              supabase
-                .from("gift_shop_subscribers")
-                .update({ tags, category_interests: cats })
-                .eq("id", subscriberId)
-                .then(() => {});
-            }
-          });
-      });
+          .update({ tags, category_interests: cats })
+          .eq("id", subscriberId);
+      }
       setClaimedGifts((prev) => new Set([...prev, gift.id]));
       toast({ title: `🎁 "${gift.title}" claimed!`, description: "Enjoy this resource." });
       setSelectedGift(null);
