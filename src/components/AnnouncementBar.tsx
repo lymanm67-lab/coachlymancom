@@ -3,7 +3,7 @@ import { X, Gift } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
-const DISMISS_KEY = "cl_announcement_v1";
+const DISMISS_KEY = "cl_announcement_v2";
 
 const AnnouncementBar = () => {
   const [visible, setVisible] = useState(false);
