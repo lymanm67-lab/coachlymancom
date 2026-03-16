@@ -1201,6 +1201,285 @@ export type Database = {
           },
         ]
       }
+      audio_bookmarks: {
+        Row: {
+          created_at: string | null
+          id: string
+          note: string | null
+          position_seconds: number | null
+          track_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          note?: string | null
+          position_seconds?: number | null
+          track_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          note?: string | null
+          position_seconds?: number | null
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_bookmarks_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "audio_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audio_categories: {
+        Row: {
+          color: string | null
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      audio_listen_history: {
+        Row: {
+          completed: boolean | null
+          id: string
+          last_played_at: string | null
+          progress_seconds: number | null
+          track_id: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean | null
+          id?: string
+          last_played_at?: string | null
+          progress_seconds?: number | null
+          track_id: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean | null
+          id?: string
+          last_played_at?: string | null
+          progress_seconds?: number | null
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_listen_history_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "audio_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audio_series: {
+        Row: {
+          access_tier: string | null
+          category_id: string | null
+          cover_image_url: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          is_published: boolean | null
+          slug: string
+          sort_order: number | null
+          title: string
+          total_duration_seconds: number | null
+          track_count: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          access_tier?: string | null
+          category_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_published?: boolean | null
+          slug: string
+          sort_order?: number | null
+          title: string
+          total_duration_seconds?: number | null
+          track_count?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          access_tier?: string | null
+          category_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_published?: boolean | null
+          slug?: string
+          sort_order?: number | null
+          title?: string
+          total_duration_seconds?: number | null
+          track_count?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_series_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "audio_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audio_subscriptions: {
+        Row: {
+          created_at: string | null
+          current_period_end: string | null
+          id: string
+          status: string | null
+          stripe_subscription_id: string | null
+          tier: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          current_period_end?: string | null
+          id?: string
+          status?: string | null
+          stripe_subscription_id?: string | null
+          tier?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          current_period_end?: string | null
+          id?: string
+          status?: string | null
+          stripe_subscription_id?: string | null
+          tier?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      audio_tracks: {
+        Row: {
+          access_tier: string | null
+          audio_url: string | null
+          category_id: string | null
+          content_type: string | null
+          cover_image_url: string | null
+          created_at: string | null
+          daily_wisdom_date: string | null
+          description: string | null
+          duration_seconds: number | null
+          id: string
+          is_daily_wisdom: boolean | null
+          is_published: boolean | null
+          play_count: number | null
+          series_id: string | null
+          slug: string
+          source_content_id: string | null
+          source_content_type: string | null
+          title: string
+          track_number: number | null
+          transcript: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          access_tier?: string | null
+          audio_url?: string | null
+          category_id?: string | null
+          content_type?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          daily_wisdom_date?: string | null
+          description?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_daily_wisdom?: boolean | null
+          is_published?: boolean | null
+          play_count?: number | null
+          series_id?: string | null
+          slug: string
+          source_content_id?: string | null
+          source_content_type?: string | null
+          title: string
+          track_number?: number | null
+          transcript?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          access_tier?: string | null
+          audio_url?: string | null
+          category_id?: string | null
+          content_type?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          daily_wisdom_date?: string | null
+          description?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_daily_wisdom?: boolean | null
+          is_published?: boolean | null
+          play_count?: number | null
+          series_id?: string | null
+          slug?: string
+          source_content_id?: string | null
+          source_content_type?: string | null
+          title?: string
+          track_number?: number | null
+          transcript?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_tracks_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "audio_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audio_tracks_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "audio_series"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           actor_id: string | null
