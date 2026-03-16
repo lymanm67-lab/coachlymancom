@@ -19,22 +19,29 @@ import logo from "@/assets/coachlyman-logo-new.png";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
-const exploreLinks = [
+const navigateLinks = [
   { to: "/", label: "Home" },
   { to: "/start-here", label: "Start Here" },
-  { to: "/gift-shop", label: "🎁 Gift Shop" },
   { to: "/products", label: "Products & Services" },
+];
+
+const servicesLinks = [
   { to: "/focus-driven-coaching", label: "Coaching" },
+  { to: "/rejection-advantage", label: "Rejection Advantage™" },
   { to: "/sacred-greeks", label: "Faith-based Leadership" },
   { to: "/focused-driven-compliance", label: "Compliance & HR" },
+];
+
+const learnLinks = [
   { to: "/training", label: "Learning Academy" },
+  { to: "/books", label: "Books" },
+  { to: "/audio-library", label: "Audio Library" },
+  { to: "/blog", label: "Blog" },
+  { to: "/podcast", label: "Podcast" },
 ];
 
 const mediaLinks = [
   { to: "/press", label: "Press & Media" },
-  { to: "/blog", label: "Blog" },
-  { to: "/podcast", label: "Podcast" },
-  { to: "/books", label: "Books" },
   { to: "/webinar", label: "Events" },
 ];
 
@@ -149,17 +156,33 @@ const Header = () => {
                 align="end"
                 className="w-56 max-h-[80vh] overflow-y-auto"
               >
-                {/* Explore */}
+                {/* Navigate */}
                 <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                  Explore
+                  Navigate
                 </DropdownMenuLabel>
-                {renderLinks(exploreLinks)}
+                {renderLinks(navigateLinks)}
 
                 <DropdownMenuSeparator />
 
-                {/* Media Hub */}
+                {/* Services */}
                 <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                  Media Hub
+                  Services
+                </DropdownMenuLabel>
+                {renderLinks(servicesLinks)}
+
+                <DropdownMenuSeparator />
+
+                {/* Learn */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Learn
+                </DropdownMenuLabel>
+                {renderLinks(learnLinks)}
+
+                <DropdownMenuSeparator />
+
+                {/* Media & Events */}
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Media & Events
                 </DropdownMenuLabel>
                 {renderLinks(mediaLinks)}
 

@@ -30,26 +30,33 @@ const iconColors = {
   admin: "text-rose-400",
 };
 
-/* ── EXPLORE: Core offerings ── */
-const exploreNav = [
+/* ── NAVIGATE: Entry points ── */
+const navigateNav = [
   { title: "Home", url: "/", icon: Home, color: iconColors.explore },
   { title: "Start Here", url: "/start-here", icon: Compass, color: iconColors.explore },
-  { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
   { title: "Products & Services", url: "/products", icon: ShoppingBag, color: "text-accent" },
-  { title: "Coaching", url: "/focus-driven-coaching", icon: Target, color: "text-amber-400" },
-  { title: "Faith-based Leadership", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
-  { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
-  { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
-  { title: "Learning Academy", url: "/training", icon: GraduationCap, color: "text-violet-400" },
 ];
 
-/* ── MEDIA HUB: Content ── */
+/* ── SERVICES: Core offerings ── */
+const servicesNav = [
+  { title: "Coaching", url: "/focus-driven-coaching", icon: Target, color: "text-amber-400" },
+  { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
+  { title: "Faith-based Leadership", url: "/sacred-greeks", icon: Heart, color: "text-rose-400" },
+  { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
+];
+
+/* ── LEARN: Educational content ── */
+const learnNav = [
+  { title: "Learning Academy", url: "/training", icon: GraduationCap, color: "text-violet-400" },
+  { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
+  { title: "Audio Library", url: "/audio-library", icon: AudioLines, color: "text-amber-400" },
+  { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
+  { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
+];
+
+/* ── MEDIA & EVENTS ── */
 const mediaNav = [
   { title: "Press & Media", url: "/press", icon: Newspaper, color: iconColors.media },
-  { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
-  { title: "Audio Library", url: "/audio-library", icon: AudioLines, color: "text-amber-400" },
-  { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
-  { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
   { title: "Events", url: "/webinar", icon: Presentation, color: iconColors.media },
 ];
 
@@ -63,8 +70,9 @@ const appsNav = [
   { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: iconColors.apps },
 ];
 
-/* ── RESOURCES: Tools ── */
+/* ── RESOURCES: Tools & freebies ── */
 const resourcesNav = [
+  { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
   { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
   { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
   { title: "Price Sheet", url: "/price-sheet", icon: Layers, color: iconColors.resources },
@@ -165,19 +173,39 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-1 bg-dark-section text-dark-section-foreground">
-        {/* Explore */}
+        {/* Navigate */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sky-400/70 font-body font-semibold">Explore</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-sky-400/70 font-body font-semibold">Navigate</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{exploreNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{navigateNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Media Hub */}
+        {/* Services */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media Hub</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-amber-400/70 font-body font-semibold">Services</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{servicesNav.map(renderNavItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="opacity-30" />
+
+        {/* Learn */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-violet-400/70 font-body font-semibold">Learn</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{learnNav.map(renderNavItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarSeparator className="opacity-30" />
+
+        {/* Media & Events */}
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media & Events</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{mediaNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
@@ -185,7 +213,7 @@ export function AppSidebar() {
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Community Hub — single link */}
+        {/* Community Hub */}
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-emerald-400/70 font-body font-semibold">Community</SidebarGroupLabel>
           <SidebarGroupContent>
