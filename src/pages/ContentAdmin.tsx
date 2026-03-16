@@ -35,6 +35,7 @@ const ScannerTab = lazy(() => import("@/components/content-studio/ScannerTab").t
 const ContentPlanTab = lazy(() => import("@/components/content-studio/ContentPlanTab").then(m => ({ default: m.ContentPlanTab })));
 const RecordSection = lazy(() => import("@/components/content-studio/RecordSection").then(m => ({ default: m.RecordSection })));
 const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
+const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
