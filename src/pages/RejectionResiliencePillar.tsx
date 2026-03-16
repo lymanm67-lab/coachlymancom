@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Compass, Brain, Zap, Trophy, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
+import PillarPageLinks from "@/components/PillarPageLinks";
 
 const sections = [
   {
@@ -105,6 +106,11 @@ const RejectionResiliencePillar = () => (
               <p className="text-sm text-muted-foreground font-body">{card.desc}</p>
             </Link>
           ))}
+        </div>
+
+        <div className="mt-16">
+          <h3 className="font-heading text-xl font-bold text-foreground mb-4">Explore More Guides</h3>
+          <PillarPageLinks exclude="/rejection-resilience" />
         </div>
 
         <div className="mt-12 text-center">

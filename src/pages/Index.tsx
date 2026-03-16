@@ -25,6 +25,8 @@ const HomepagePodcastStrip = lazy(() => import("@/components/HomepagePodcastStri
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
 const FindYourPathQuiz = lazy(() => import("@/components/FindYourPathQuiz"));
+const AsSeenIn = lazy(() => import("@/components/AsSeenIn"));
+const CommunitySignals = lazy(() => import("@/components/CommunitySignals"));
 const About = lazy(() => import("@/components/About"));
 const CTA = lazy(() => import("@/components/CTA"));
 const ContactForm = lazy(() => import("@/components/ContactForm"));
@@ -173,6 +175,10 @@ const Index = () => {
         <LazySection minHeight="120px">
           <ClientLogos />
         </LazySection>
+        {/* 3b2. As Seen In media badges */}
+        <LazySection minHeight="100px">
+          <AsSeenIn />
+        </LazySection>
         {/* 3c. Find Your Path Quiz */}
         <LazySection minHeight="400px">
           <FindYourPathQuiz />
@@ -228,6 +234,10 @@ const Index = () => {
         {/* 6d. Latest Insights / Blog */}
         <LazySection minHeight="400px">
           <HomepageBlog />
+        </LazySection>
+        {/* 6e. Community Signals */}
+        <LazySection minHeight="300px">
+          <CommunitySignals />
         </LazySection>
         {/* Trust badges before CTA */}
         <div className="py-8 bg-muted/20">
