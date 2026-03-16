@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Check, X } from "lucide-react";
+import VSLPlayer from "@/components/funnel/VSLPlayer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -131,23 +132,21 @@ const FunnelOTM = () => {
                   </span>
                 </div>
                 <CardContent className="p-6 md:p-8">
-                  {(funnel as any).otm_video_url && (
-                    <div className="rounded-xl overflow-hidden border border-border shadow-lg aspect-video bg-black mb-6">
-                      <video
-                        src={(funnel as any).otm_video_url}
-                        controls
-                        className="w-full h-full object-cover"
-                        preload="metadata"
+                  {(funnel as any).otm_video_url ? (
+                    <div className="mb-6">
+                      <VSLPlayer
+                        videoUrl={(funnel as any).otm_video_url}
+                        audioUrl={(funnel as any).otm_audio_url || undefined}
+                        poster={funnel.otm_image_url || undefined}
                       />
                     </div>
-                  )}
-                  {funnel.otm_image_url && (
+                  ) : funnel.otm_image_url ? (
                     <img
                       src={funnel.otm_image_url}
-                      alt={funnel.otm_product_name}
-                      className="w-full h-48 object-cover rounded-lg mb-6"
+                      alt={funnel.otm_product_name || ""}
+                      className="w-full rounded-lg mb-6 object-contain max-h-64"
                     />
-                  )}
+                  ) : null}
 
                   <h2 className="font-heading text-2xl font-bold mb-2">{funnel.otm_product_name}</h2>
                   <p className="text-muted-foreground font-body mb-6">
