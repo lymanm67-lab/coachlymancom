@@ -130,6 +130,10 @@ const AudioLibrarySubscribe = lazy(() => import("./pages/AudioLibrarySubscribe")
 const AudioLibraryAdmin = lazy(() => import("./pages/AudioLibraryAdmin"));
 const RejectionAdvantage = lazy(() => import("./pages/RejectionAdvantage"));
 const RejectionAssessment = lazy(() => import("./pages/RejectionAssessment"));
+const CourageDashboard = lazy(() => import("./pages/CourageDashboard"));
+const RejectionJournal = lazy(() => import("./pages/RejectionJournal"));
+const RejectionsChallenge = lazy(() => import("./pages/RejectionsChallenge"));
+const DailyCourageLoop = lazy(() => import("./pages/DailyCourageLoop"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
