@@ -168,7 +168,7 @@ const DIGITAL_PRODUCTS: Product[] = [
     features: ["5-dimension assessment", "Scoring rubrics", "Benchmark data", "Action recommendations"],
     cta: "Measure Engagement",
     link: "/funnel/engagement-pulse-scorecard",
-    pillar: "compliance",
+    pillar: "faith",
     badge: "New",
   },
   {
