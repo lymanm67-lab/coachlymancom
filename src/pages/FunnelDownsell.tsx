@@ -84,6 +84,7 @@ const FunnelDownsell = () => {
 
       <section className="min-h-screen py-16" style={{ background: "var(--gradient-dark)" }}>
         <div className="container mx-auto px-4">
+          <FunnelStepIndicator currentStep="vip" />
           <motion.div
             variants={staggerContainer(0.12)}
             initial="hidden"

@@ -95,6 +95,7 @@ const FunnelOTM = () => {
 
       <section className="min-h-screen py-16" style={{ background: "var(--gradient-dark)" }}>
         <div className="container mx-auto px-4">
+          <FunnelStepIndicator currentStep="offer" />
           <motion.div
             variants={staggerContainer(0.1)}
             initial="hidden"
