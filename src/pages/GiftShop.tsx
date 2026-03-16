@@ -490,7 +490,7 @@ export default function GiftShop() {
               <Package className="w-3.5 h-3.5 mr-1.5" /> Curated Collections
             </Badge>
             <h2 className="font-heading text-display md:text-display-lg font-bold text-foreground mb-4">
-              {totalGifts}+ Interactive Tools & Resources
+              {displayCount}+ Interactive Tools & Resources
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               From AI caption generators to faith assessments — grab what you need, right when you need it.
