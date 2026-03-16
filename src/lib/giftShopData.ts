@@ -55,6 +55,32 @@ export const CATEGORY_META: Record<GiftCategory, { label: string; tagline: strin
 export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
   // ─── Personal ───
   {
+    id: "focus_reset_system",
+    title: "Focus Reset System",
+    description: "A focused-driven assessment and action tool to help you clear distractions, regain your focus, and move forward with purpose.",
+    category: "personal",
+    type: "Interactive Tool",
+    icon: Focus,
+    includes: [
+      "12-question Focus Assessment",
+      "Personalized Focus Score & Profile",
+      "One Thing Selector",
+      "Distraction Waiting Room",
+      "Focus Reset Ritual",
+      "Sprint Builder (10–60 min)",
+      "Disconnect Checklist",
+      "Focus List Builder",
+      "Reflection Journal",
+    ],
+    bestFor: "Anyone feeling scattered, overwhelmed, or stuck in distraction",
+    resultHelps: "Identify why you're distracted, reset your mind, and start a focused work session in minutes",
+    estimatedTime: "10–15 min",
+    featured: true,
+    tag: "Premium",
+    interactive: true,
+    crossCategory: "business",
+  },
+  {
     id: "personal_clarity_assessment",
     title: "Personal Clarity Assessment",
     description: "Discover what may be slowing your progress and uncover your next best step.",
