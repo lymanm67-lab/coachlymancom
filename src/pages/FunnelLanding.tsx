@@ -403,6 +403,7 @@ const FunnelLanding = () => {
           </motion.div>
         </div>
       </section>
+      )}
 
       {/* Sticky Mobile CTA */}
       <FunnelMobileCTA
