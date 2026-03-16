@@ -404,208 +404,57 @@ export default function GiftShop() {
                 </div>
               </motion.div>
 
-              {/* Right — Premium Animated Gift Box */}
-              <div className="hidden lg:flex justify-center items-center relative h-[480px]">
-                {/* Luxurious ambient glow */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <motion.div
-                    className="w-96 h-96 rounded-full blur-[100px]"
-                    style={{ background: "radial-gradient(circle, hsl(40 80% 55% / 0.25), hsl(26 65% 46% / 0.15), transparent 70%)" }}
-                    animate={{ scale: [1, 1.15, 1], opacity: [0.4, 0.7, 0.4] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  />
-                </div>
+              {/* Right — Premium Unwrapped Gift Box */}
+              <div className="hidden lg:flex justify-center items-center relative h-[420px]">
+                {/* Ambient glow */}
+                <motion.div
+                  className="absolute w-80 h-80 rounded-full blur-[90px]"
+                  style={{ background: "radial-gradient(circle, hsl(40 80% 55% / 0.25), hsl(26 65% 46% / 0.15), transparent 70%)" }}
+                  animate={{ scale: [1, 1.15, 1], opacity: [0.4, 0.65, 0.4] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                />
 
-                {/* Elegant orbiting rings */}
-                <motion.div className="absolute w-[400px] h-[400px] rounded-full border border-accent/8"
+                {/* Orbiting rings */}
+                <motion.div className="absolute w-[380px] h-[380px] rounded-full border border-accent/8"
                   style={{ borderStyle: "dashed" }}
                   animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: "linear" }} />
-                <motion.div className="absolute w-[340px] h-[340px] rounded-full border border-accent/5"
-                  animate={{ rotate: -360 }} transition={{ duration: 25, repeat: Infinity, ease: "linear" }} />
 
-                {/* Floating gold dots on orbit */}
-                {[0, 90, 180, 270].map((deg, i) => (
-                  <motion.div key={`orb-${i}`} className="absolute w-2 h-2 rounded-full"
-                    style={{ background: "linear-gradient(135deg, hsl(40 85% 65%), hsl(35 80% 50%))", boxShadow: "0 0 8px hsl(40 80% 55% / 0.6)" }}
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-                  >
-                    <motion.div className="absolute" style={{ transform: `rotate(${deg}deg) translateX(200px)` }}>
-                      <div className="w-2 h-2 rounded-full bg-accent/60" />
-                    </motion.div>
-                  </motion.div>
-                ))}
+                {/* The gift image with hover float */}
+                <motion.div
+                  className="relative z-10"
+                  initial={{ opacity: 0, y: 30, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 1, delay: 0.4, type: "spring", stiffness: 60 }}
+                >
+                  <motion.img
+                    src={giftBoxUnwrapImg}
+                    alt="Premium gift box being unwrapped with golden sparkles"
+                    className="w-[340px] h-[340px] object-contain drop-shadow-2xl"
+                    animate={{ y: [0, -12, 0] }}
+                    transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                  />
 
-                {/* Gift Box Assembly — perspective wrapper */}
-                <div className="relative z-10" style={{ perspective: "800px" }}>
-                  <div className="relative w-56 h-56 flex items-end justify-center">
-
-                    {/* Sparkle burst on open */}
-                    {[...Array(12)].map((_, i) => {
-                      const angle = (i / 12) * 360;
-                      const rad = (angle * Math.PI) / 180;
-                      const isGold = i % 3 === 0;
-                      return (
-                        <motion.div
-                          key={`spark-${i}`}
-                          className="absolute rounded-full"
-                          style={{
-                            left: "50%", bottom: "55%",
-                            width: isGold ? 6 : 4, height: isGold ? 6 : 4,
-                            background: isGold
-                              ? "linear-gradient(135deg, hsl(40 90% 65%), hsl(35 85% 50%))"
-                              : "hsl(0 0% 100% / 0.8)",
-                            boxShadow: isGold ? "0 0 10px hsl(40 80% 55% / 0.8)" : "0 0 6px hsl(0 0% 100% / 0.4)",
-                          }}
-                          initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
-                          animate={{
-                            x: [0, Math.cos(rad) * 90, Math.cos(rad) * 140],
-                            y: [0, Math.sin(rad) * -90, Math.sin(rad) * -140],
-                            opacity: [0, 1, 0],
-                            scale: [0, 1.2, 0],
-                          }}
-                          transition={{ duration: 2.5, delay: 1.3 + i * 0.06, repeat: Infinity, repeatDelay: 4.5, ease: "easeOut" }}
-                        />
-                      );
-                    })}
-
-                    {/* Inner glow reveal */}
-                    <motion.div
-                      className="absolute left-1/2 -translate-x-1/2 bottom-[40%] w-36 h-44 rounded-full"
-                      style={{ background: "radial-gradient(ellipse, hsl(40 80% 60% / 0.6), hsl(26 65% 46% / 0.3), transparent 70%)" }}
-                      initial={{ opacity: 0, scaleY: 0 }}
-                      animate={{ opacity: [0, 0.9, 0.5], scaleY: [0, 1.3, 1] }}
-                      transition={{ duration: 1.8, delay: 1, repeat: Infinity, repeatDelay: 4.2, ease: "easeOut" }}
-                    />
-
-                    {/* ═══ BOX BODY — Rich velvet with gold trim ═══ */}
-                    <motion.div
-                      className="relative w-52 h-40 rounded-xl overflow-hidden"
-                      style={{
-                        boxShadow: "0 20px 60px hsl(225 30% 5% / 0.5), 0 8px 20px hsl(26 65% 46% / 0.2), inset 0 1px 0 hsl(0 0% 100% / 0.1)",
-                      }}
-                      initial={{ y: 50, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ duration: 0.9, delay: 0.3, type: "spring", stiffness: 80 }}
-                    >
-                      {/* Deep rich base gradient */}
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(160deg, hsl(345 60% 30%), hsl(340 55% 22%), hsl(335 50% 18%))" }} />
-                      {/* Velvet sheen */}
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, hsl(0 0% 100% / 0.08) 0%, transparent 40%, hsl(0 0% 100% / 0.03) 100%)" }} />
-                      {/* Subtle pattern texture */}
-                      <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "repeating-linear-gradient(45deg, hsl(0 0% 100%) 0px, transparent 1px, transparent 12px, hsl(0 0% 100%) 13px)", backgroundSize: "18px 18px" }} />
-
-                      {/* Gold vertical ribbon */}
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-full" style={{ background: "linear-gradient(180deg, hsl(42 85% 68%), hsl(38 80% 55%), hsl(35 75% 48%))", boxShadow: "2px 0 8px hsl(35 80% 50% / 0.3), -2px 0 8px hsl(35 80% 50% / 0.3)" }}>
-                        {/* Ribbon highlight */}
-                        <div className="absolute inset-y-0 left-0 w-[2px] bg-gradient-to-b from-white/30 via-white/10 to-white/20" />
-                        <div className="absolute inset-y-0 right-0 w-[1px] bg-black/10" />
-                      </div>
-
-                      {/* Gold horizontal ribbon */}
-                      <div className="absolute top-[45%] -translate-y-1/2 left-0 w-full h-7" style={{ background: "linear-gradient(90deg, hsl(42 85% 68%), hsl(38 80% 55%), hsl(42 85% 68%))", boxShadow: "0 2px 8px hsl(35 80% 50% / 0.3), 0 -2px 8px hsl(35 80% 50% / 0.3)" }}>
-                        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-white/20 via-white/30 to-white/20" />
-                        <div className="absolute inset-x-0 bottom-0 h-[1px] bg-black/10" />
-                      </div>
-
-                      {/* Gold corner accents */}
-                      <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 rounded-tl-md" style={{ borderColor: "hsl(40 80% 60% / 0.5)" }} />
-                      <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 rounded-tr-md" style={{ borderColor: "hsl(40 80% 60% / 0.5)" }} />
-                      <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 rounded-bl-md" style={{ borderColor: "hsl(40 80% 60% / 0.5)" }} />
-                      <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 rounded-br-md" style={{ borderColor: "hsl(40 80% 60% / 0.5)" }} />
-
-                      {/* Bottom shadow */}
-                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/25 to-transparent" />
-                    </motion.div>
-
-                    {/* ═══ BOX LID — lifts elegantly ═══ */}
-                    <motion.div
-                      className="absolute bottom-[160px] left-1/2 w-56 h-11 rounded-t-xl overflow-hidden"
-                      style={{
-                        originX: 0.5, originY: 1, x: "-50%",
-                        boxShadow: "0 -4px 20px hsl(225 30% 5% / 0.3), 0 2px 10px hsl(26 65% 46% / 0.15), inset 0 1px 0 hsl(0 0% 100% / 0.12)",
-                      }}
-                      initial={{ y: 40, opacity: 0, rotateX: 0 }}
-                      animate={{
-                        y: [0, -55, -45],
-                        opacity: 1,
-                        rotateX: [0, -30, -20],
-                        rotateZ: [0, -6, -4],
-                      }}
-                      transition={{
-                        y: { duration: 1.8, delay: 0.8, repeat: Infinity, repeatDelay: 4.2, ease: "easeOut" },
-                        rotateX: { duration: 1.8, delay: 0.8, repeat: Infinity, repeatDelay: 4.2, ease: "easeOut" },
-                        rotateZ: { duration: 1.8, delay: 0.8, repeat: Infinity, repeatDelay: 4.2, ease: "easeOut" },
-                        opacity: { duration: 0.5, delay: 0.3 },
-                      }}
-                    >
-                      {/* Lid gradient — matching box */}
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(160deg, hsl(345 60% 32%), hsl(340 55% 25%), hsl(335 50% 20%))" }} />
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, hsl(0 0% 100% / 0.1) 0%, transparent 50%)" }} />
-                      {/* Lid gold ribbon stripe */}
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-full" style={{ background: "linear-gradient(180deg, hsl(42 85% 68%), hsl(38 80% 55%))" }}>
-                        <div className="absolute inset-y-0 left-0 w-[2px] bg-white/20" />
-                      </div>
-                      {/* Lid rim — gold edge */}
-                      <div className="absolute bottom-0 left-0 w-full h-[3px]" style={{ background: "linear-gradient(90deg, hsl(42 85% 68%), hsl(38 80% 55%), hsl(42 85% 68%))" }} />
-                      {/* Top bevel */}
-                      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-white/10 via-white/20 to-white/10" />
-                    </motion.div>
-
-                    {/* ═══ LUXE BOW — elegant satin ═══ */}
-                    <motion.div
-                      className="absolute bottom-[192px] left-1/2 z-20"
-                      style={{ x: "-50%" }}
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{
-                        y: [0, -55, -45],
-                        scale: 1,
-                        opacity: 1,
-                        rotateZ: [0, -6, -4],
-                      }}
-                      transition={{
-                        y: { duration: 1.8, delay: 0.8, repeat: Infinity, repeatDelay: 4.2, ease: "easeOut" },
-                        rotateZ: { duration: 1.8, delay: 0.8, repeat: Infinity, repeatDelay: 4.2, ease: "easeOut" },
-                        scale: { duration: 0.6, delay: 0.5, type: "spring" },
-                        opacity: { duration: 0.3, delay: 0.5 },
-                      }}
-                    >
-                      <div className="relative flex items-center justify-center">
-                        {/* Left loop */}
-                        <div className="w-10 h-7 rounded-full rotate-[-25deg] shadow-sm" style={{ background: "linear-gradient(150deg, hsl(42 90% 72%), hsl(38 85% 58%), hsl(35 80% 48%))", boxShadow: "inset 0 1px 3px hsl(0 0% 100% / 0.3), 0 2px 6px hsl(35 80% 50% / 0.4)" }} />
-                        {/* Center knot */}
-                        <div className="w-5 h-5 rounded-full absolute z-10 shadow-md" style={{ background: "radial-gradient(circle at 35% 35%, hsl(42 95% 75%), hsl(38 90% 60%), hsl(35 85% 50%))", boxShadow: "0 2px 8px hsl(35 80% 50% / 0.5), inset 0 1px 2px hsl(0 0% 100% / 0.4)" }} />
-                        {/* Right loop */}
-                        <div className="w-10 h-7 rounded-full rotate-[25deg] shadow-sm" style={{ background: "linear-gradient(30deg, hsl(42 90% 72%), hsl(38 85% 58%), hsl(35 80% 48%))", boxShadow: "inset 0 1px 3px hsl(0 0% 100% / 0.3), 0 2px 6px hsl(35 80% 50% / 0.4)" }} />
-                        {/* Tail ribbons */}
-                        <div className="absolute -bottom-3 left-1/2 -translate-x-[60%] w-3 h-8 rounded-b-full rotate-[-15deg]" style={{ background: "linear-gradient(180deg, hsl(42 85% 65%), hsl(38 80% 52%))" }} />
-                        <div className="absolute -bottom-3 left-1/2 -translate-x-[40%] w-3 h-7 rounded-b-full rotate-[12deg]" style={{ background: "linear-gradient(180deg, hsl(42 85% 65%), hsl(38 80% 52%))" }} />
-                      </div>
-                    </motion.div>
-
-                    {/* Floating gift icons emerging from box */}
-                    {[
-                      { icon: "✦", delay: 1.5, x: -40, y: -100 },
-                      { icon: "◆", delay: 1.8, x: 35, y: -120 },
-                      { icon: "★", delay: 2.1, x: -15, y: -140 },
-                    ].map((item, i) => (
+                  {/* Sparkle particles around the image */}
+                  {[...Array(8)].map((_, i) => {
+                    const angle = (i / 8) * 360;
+                    const rad = (angle * Math.PI) / 180;
+                    const dist = 140 + (i % 3) * 30;
+                    return (
                       <motion.div
-                        key={`float-${i}`}
-                        className="absolute left-1/2 bottom-[50%] text-accent/70 text-lg font-bold"
-                        initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
-                        animate={{
-                          x: [0, item.x],
-                          y: [0, item.y],
-                          opacity: [0, 1, 0],
-                          scale: [0, 1, 0.5],
+                        key={`sp-${i}`}
+                        className="absolute left-1/2 top-1/2 w-1.5 h-1.5 rounded-full"
+                        style={{
+                          background: i % 2 === 0 ? "hsl(40 85% 65%)" : "hsl(0 0% 100% / 0.7)",
+                          boxShadow: i % 2 === 0 ? "0 0 6px hsl(40 80% 55% / 0.8)" : "0 0 4px hsl(0 0% 100% / 0.4)",
+                          x: Math.cos(rad) * dist,
+                          y: Math.sin(rad) * dist,
                         }}
-                        transition={{ duration: 3, delay: item.delay, repeat: Infinity, repeatDelay: 3.5, ease: "easeOut" }}
-                      >
-                        {item.icon}
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
+                        animate={{ opacity: [0, 1, 0], scale: [0.5, 1.5, 0.5] }}
+                        transition={{ duration: 2.5, delay: i * 0.3, repeat: Infinity, ease: "easeInOut" }}
+                      />
+                    );
+                  })}
+                </motion.div>
 
                 {/* Floating badges around gift */}
                 <motion.div className="absolute top-8 right-8 z-20"
