@@ -70,8 +70,9 @@ const appsNav = [
   { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: iconColors.apps },
 ];
 
-/* ── RESOURCES: Tools ── */
+/* ── RESOURCES: Tools & freebies ── */
 const resourcesNav = [
+  { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
   { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
   { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
   { title: "Price Sheet", url: "/price-sheet", icon: Layers, color: iconColors.resources },
