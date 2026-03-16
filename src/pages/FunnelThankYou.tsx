@@ -7,6 +7,8 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal } from "@/lib/motion";
 import { useFunnel } from "@/hooks/useFunnel";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
+import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
+import PostPurchaseChecklist from "@/components/funnel/PostPurchaseChecklist";
 
 const SITE_URL = "https://coachlyman.com";
 
