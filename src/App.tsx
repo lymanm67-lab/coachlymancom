@@ -128,6 +128,8 @@ const WorkflowOfficeSystem = lazy(() => import("./pages/WorkflowOfficeSystem"));
 const AudioLibrary = lazy(() => import("./pages/AudioLibrary"));
 const AudioLibrarySubscribe = lazy(() => import("./pages/AudioLibrarySubscribe"));
 const AudioLibraryAdmin = lazy(() => import("./pages/AudioLibraryAdmin"));
+const RejectionAdvantage = lazy(() => import("./pages/RejectionAdvantage"));
+const RejectionAssessment = lazy(() => import("./pages/RejectionAssessment"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
