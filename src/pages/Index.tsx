@@ -10,6 +10,7 @@ import ExitIntentPopup from "@/components/ExitIntentPopup";
 import LiveSocialProof from "@/components/LiveSocialProof";
 import TrustBadges from "@/components/TrustBadges";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import HeroTestimonialStrip from "@/components/HeroTestimonialStrip";
 
 import CookieConsent from "@/components/CookieConsent";
 
