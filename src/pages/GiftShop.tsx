@@ -460,17 +460,17 @@ export default function GiftShop() {
 
             {/* Full-width stats bar */}
             <div className="flex items-center justify-center gap-3 md:gap-5 flex-nowrap text-xs md:text-sm text-dark-section-foreground/50 mt-6 whitespace-nowrap overflow-x-auto max-w-7xl mx-auto">
-              <div className="flex items-center gap-1.5 shrink-0"><Zap className="w-3.5 h-3.5 text-accent" /><span>AI-Powered Tools</span></div>
+              <div className="flex items-center gap-1.5 shrink-0"><Zap className="w-3.5 h-3.5" style={{ color: "hsl(45 95% 55%)" }} /><span>AI-Powered Tools</span></div>
               <span className="text-dark-section-foreground/20 shrink-0">·</span>
-              <div className="flex items-center gap-1.5 shrink-0"><Crown className="w-3.5 h-3.5 text-accent" /><span>Premium Quality</span></div>
+              <div className="flex items-center gap-1.5 shrink-0"><Crown className="w-3.5 h-3.5" style={{ color: "hsl(280 70% 60%)" }} /><span>Premium Quality</span></div>
               <span className="text-dark-section-foreground/20 shrink-0">·</span>
-              <div className="flex items-center gap-1.5 shrink-0"><Gift className="w-3.5 h-3.5 text-accent" /><span>100% Free</span></div>
+              <div className="flex items-center gap-1.5 shrink-0"><Gift className="w-3.5 h-3.5" style={{ color: "hsl(340 75% 55%)" }} /><span>100% Free</span></div>
               <span className="text-dark-section-foreground/20 shrink-0">·</span>
-              <div className="flex items-center gap-1.5 shrink-0"><Check className="w-3.5 h-3.5 text-accent" /><span>No Credit Card</span></div>
+              <div className="flex items-center gap-1.5 shrink-0"><Check className="w-3.5 h-3.5" style={{ color: "hsl(145 65% 45%)" }} /><span>No Credit Card</span></div>
               <span className="text-dark-section-foreground/20 shrink-0">·</span>
-              <div className="flex items-center gap-1.5 shrink-0"><TrendingUp className="w-3.5 h-3.5 text-accent" /><span>Instant Results</span></div>
+              <div className="flex items-center gap-1.5 shrink-0"><TrendingUp className="w-3.5 h-3.5" style={{ color: "hsl(200 80% 55%)" }} /><span>Instant Results</span></div>
               <span className="text-dark-section-foreground/20 shrink-0">·</span>
-              <div className="flex items-center gap-1.5 shrink-0"><Sparkles className="w-3.5 h-3.5 text-accent" /><span>Personalized</span></div>
+              <div className="flex items-center gap-1.5 shrink-0"><Sparkles className="w-3.5 h-3.5" style={{ color: "hsl(26 65% 50%)" }} /><span>Personalized</span></div>
             </div>
           </div>
 
