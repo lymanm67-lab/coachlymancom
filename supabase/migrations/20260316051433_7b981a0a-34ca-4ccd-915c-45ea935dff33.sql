@@ -1,0 +1,1 @@
+UPDATE public.funnels SET vsl_audio_url = 'https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-narrations/focused-driven-agency-narration.mp3' WHERE slug = 'focused-driven-agency';

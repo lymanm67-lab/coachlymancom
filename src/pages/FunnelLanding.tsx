@@ -19,6 +19,7 @@ import FunnelExitIntentQuiz from "@/components/funnel/FunnelExitIntentQuiz";
 import FunnelScarcityTimer from "@/components/funnel/FunnelScarcityTimer";
 import InlineROICalculator from "@/components/InlineROICalculator";
 import LiveSocialProof from "@/components/LiveSocialProof";
+import VSLPlayer from "@/components/funnel/VSLPlayer";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
@@ -283,11 +284,10 @@ const FunnelLanding = () => {
                       title="Product video"
                     />
                   ) : (
-                    <video
-                      src={funnel.vsl_video_url}
-                      controls
-                      className="w-full h-full object-cover"
-                      preload="metadata"
+                    <VSLPlayer
+                      videoUrl={funnel.vsl_video_url}
+                      audioUrl={funnel.vsl_audio_url || undefined}
+                      className="aspect-video"
                     />
                   )}
                 </motion.div>

@@ -42,6 +42,7 @@ export interface Funnel {
   thank_you_headline: string;
   thank_you_message: string | null;
   delivery_url: string | null;
+  vsl_audio_url: string | null;
   exit_intent_enabled: boolean;
   exit_intent_headline: string | null;
   exit_intent_offer: string | null;
