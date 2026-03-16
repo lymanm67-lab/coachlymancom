@@ -255,12 +255,15 @@ const AdminFunnels = () => {
               size="sm"
               className="text-xs h-7 gap-1"
               onClick={() => {
-                const allOpen = sectionsOpen.analytics && sectionsOpen.funnelList;
-                setSectionsOpen({ analytics: !allOpen, funnelList: !allOpen });
+                const allOpen = Object.values(sectionsOpen).every(v => v);
+                const newState: Record<string, boolean> = {};
+                Object.keys(sectionsOpen).forEach(k => { newState[k] = !allOpen; });
+                newState.analytics = !allOpen;
+                setSectionsOpen(newState);
               }}
             >
               <ChevronsUpDown className="w-3.5 h-3.5" />
-              {sectionsOpen.analytics && sectionsOpen.funnelList ? "Collapse All" : "Expand All"}
+              {Object.values(sectionsOpen).every(v => v) ? "Collapse All" : "Expand All"}
             </Button>
           </div>
 
