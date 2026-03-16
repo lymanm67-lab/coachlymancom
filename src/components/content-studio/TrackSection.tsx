@@ -27,6 +27,10 @@ export function TrackSection({ posts }: { posts: any[] }) {
   const [exporting, setExporting] = useState(false);
   const [period, setPeriod] = useState<TimePeriod>("30d");
   const [comparePeriod, setComparePeriod] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    funnels: true, utm: true, topConverting: true, performance: false, postScorecard: false,
+  });
+  const toggleSection = (key: string) => setOpenSections(prev => ({ ...prev, [key]: !prev[key] }));
 
   const cutoff = getDateCutoff(period);
 
