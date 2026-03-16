@@ -241,7 +241,7 @@ const AdminDashboard = () => {
                       <div key={tab.value} className="flex items-center shrink-0">
                         <button
                           onClick={() => setActiveTab(tab.value)}
-                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab.value ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab.value ? `${tab.color} shadow-md` : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}
                         >
                           <span className="flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold border-2 ${activeTab === tab.value ? 'border-primary-foreground' : 'border-muted-foreground/30'}">
                             {tab.step}
