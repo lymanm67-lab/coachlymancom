@@ -4,7 +4,7 @@ import {
   FileSearch, PenTool, Church, Flame, ScrollText
 } from "lucide-react";
 
-export type GiftCategory = "personal" | "family" | "business";
+export type GiftCategory = "personal" | "family" | "business" | "sacred";
 
 export interface GiftShopItem {
   id: string;
