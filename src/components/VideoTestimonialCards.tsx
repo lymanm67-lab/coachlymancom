@@ -5,24 +5,24 @@ import { Play, Star } from "lucide-react";
 const heroTestimonials = [
   {
     videoId: "yZwVIMR7AI8",
-    name: "Shawn Mitchell",
-    title: "Executive Coach",
-    quote: "Dr. Lyman helped me refine my own coaching methodology. His systems thinking approach is second to none.",
-    stat: "3× Revenue",
+    name: "Soulingna Stone",
+    title: "Marketing Executive",
+    quote: "Lyman helped me to take control of my life and get out of my head.",
+    stat: "Life-Changing",
   },
   {
     videoId: "lDBaJCenvnU",
-    name: "Darius Coleman",
-    title: "DODD Agency Founder",
-    quote: "Within 90 days we had policies in place, staff trained, and passed our compliance review with zero citations.",
-    stat: "0 Citations",
+    name: "Winter Baserva",
+    title: "Celebrity Real Estate Broker",
+    quote: "Lyman helped our agency transform our messaging and take our business to another level.",
+    stat: "Next Level",
   },
   {
     videoId: "6jPG8bFetCE",
-    name: "Jeff T.",
-    title: "Senior Operations Manager",
-    quote: "The coaching experience completely transformed how I approach my career and leadership. I now operate with conviction.",
-    stat: "Promoted in 6 Mo",
+    name: "Cary Hakama",
+    title: "Transformational Speaker & Author",
+    quote: "Lyman allowed me to unravel and unlearn so much of what I had been taught and to see my own pain points and fix them.",
+    stat: "Breakthrough",
   },
 ];
 
