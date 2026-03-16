@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import InlineROICalculator from "@/components/InlineROICalculator";
 import { Button } from "@/components/ui/button";
 import { Check, Star, ArrowRight, Zap, Crown, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -176,6 +177,20 @@ const Pricing = () => (
           ))}
         </div>
 
+        {/* ROI Calculator */}
+        <div className="max-w-4xl mx-auto mt-16 mb-16">
+          <div className="text-center mb-8">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-accent font-body mb-2">See the Numbers</p>
+            <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground">
+              What's Your Coaching <span className="text-gradient">ROI?</span>
+            </h2>
+            <p className="text-muted-foreground font-body mt-2 max-w-lg mx-auto text-sm">
+              Adjust the sliders to see your projected return. Most leaders see 5-10× ROI within 12 months.
+            </p>
+          </div>
+          <InlineROICalculator variant="coaching" />
+        </div>
+
         {/* FAQ */}
         <div className="max-w-3xl mx-auto mt-16">
           <h2 className="font-heading text-2xl font-bold text-foreground text-center mb-8">Frequently Asked Questions</h2>
@@ -185,6 +200,7 @@ const Pricing = () => (
               { q: "Is there a free trial for Pro Leader?", a: "Yes — you get 14 days of full Pro access when you sign up. No credit card required to start." },
               { q: "What's included in Enterprise?", a: "Enterprise includes everything in Pro plus dedicated coaching, team dashboards, compliance training, and custom integrations. Book a strategy call for a custom quote." },
               { q: "Do you offer refunds?", a: "We offer a 30-day money-back guarantee on all paid plans. If you're not satisfied, contact us for a full refund." },
+              { q: "What ROI can I expect from coaching?", a: "The ICF reports a median ROI of 7× for coaching investments. Our clients typically see 3-10× returns through revenue growth, time savings, and reduced turnover within the first year." },
             ].map((faq) => (
               <details key={faq.q} className="bg-card border border-border rounded-xl p-4 group">
                 <summary className="font-body font-semibold text-foreground cursor-pointer list-none flex items-center justify-between">

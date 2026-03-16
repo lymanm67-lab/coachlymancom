@@ -1,9 +1,10 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, TrendingUp, Shield, Heart } from "lucide-react";
+import { ArrowRight, TrendingUp, Shield, Heart, Calculator } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp } from "@/lib/motion";
+import InlineROICalculator from "@/components/InlineROICalculator";
 
 const caseStudies = [
   {
@@ -118,6 +119,17 @@ const HomepageCaseStudies = () => (
             </motion.div>
           );
         })}
+      </motion.div>
+
+      {/* Inline ROI Calculator */}
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="max-w-4xl mx-auto mt-12"
+      >
+        <InlineROICalculator variant="coaching" />
       </motion.div>
     </div>
   </section>

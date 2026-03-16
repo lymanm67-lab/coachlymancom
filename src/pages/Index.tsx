@@ -29,6 +29,7 @@ const FindYourPathQuiz = lazy(() => import("@/components/FindYourPathQuiz"));
 const VideoTestimonialCards = lazy(() => import("@/components/VideoTestimonialCards"));
 const AsSeenIn = lazy(() => import("@/components/AsSeenIn"));
 const CommunitySignals = lazy(() => import("@/components/CommunitySignals"));
+const HomepageGamification = lazy(() => import("@/components/HomepageGamification"));
 const About = lazy(() => import("@/components/About"));
 const CTA = lazy(() => import("@/components/CTA"));
 const ContactForm = lazy(() => import("@/components/ContactForm"));
@@ -169,6 +170,10 @@ const Index = () => {
         <SocialProofBar />
         {/* Decorative gradient divider */}
         <div className="h-1 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+        {/* 2b. Gamification widget (logged-in users only) */}
+        <LazySection minHeight="0px">
+          <HomepageGamification />
+        </LazySection>
         {/* 3. Three Pathways / Ecosystem */}
         <LazySection minHeight="300px">
           <Ecosystem />
