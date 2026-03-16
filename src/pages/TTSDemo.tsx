@@ -16,7 +16,7 @@ import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const VOICES = [
-  { id: "JBFqnCBsd6RMkjVDRZzb", name: "George", desc: "Warm & authoritative" },
+  { id: "gyXGf6WExgNvq2dyemv3", name: "My Clone", desc: "Cloned voice" },
   { id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", desc: "Clear & professional" },
   { id: "onwK4e9ZLuTAKqWW03F9", name: "Daniel", desc: "Calm & steady" },
 ];

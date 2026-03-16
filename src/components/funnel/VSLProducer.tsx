@@ -54,7 +54,7 @@ const VSLProducer = ({ funnel, onComplete }: VSLProducerProps) => {
       const scriptText = await scriptRes.text();
 
       const { data, error } = await supabase.functions.invoke("generate-vsl-narration", {
-        body: { scriptText, funnelSlug: funnel.slug, voiceId: "JBFqnCBsd6RMkjVDRZzb" },
+        body: { scriptText, funnelSlug: funnel.slug, voiceId: "gyXGf6WExgNvq2dyemv3" },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
