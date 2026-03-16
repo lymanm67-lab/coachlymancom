@@ -25,6 +25,8 @@ const HomepagePodcastStrip = lazy(() => import("@/components/HomepagePodcastStri
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
 const FindYourPathQuiz = lazy(() => import("@/components/FindYourPathQuiz"));
+const AsSeenIn = lazy(() => import("@/components/AsSeenIn"));
+const CommunitySignals = lazy(() => import("@/components/CommunitySignals"));
 const About = lazy(() => import("@/components/About"));
 const CTA = lazy(() => import("@/components/CTA"));
 const ContactForm = lazy(() => import("@/components/ContactForm"));
