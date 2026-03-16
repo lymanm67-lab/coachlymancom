@@ -13,6 +13,7 @@ import { formatCents } from "@/lib/funnelConfig";
 import { toast } from "@/hooks/use-toast";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
+import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
 
 const SITE_URL = "https://coachlyman.com";
 
