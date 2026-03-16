@@ -8,8 +8,8 @@ import { ArrowRight, DollarSign, Clock, TrendingUp, Calculator, Calendar } from 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
 interface InlineROICalculatorProps {
-  /** "coaching" or "compliance" — adjusts default values and copy */
-  variant: "coaching" | "compliance";
+  /** "coaching", "compliance", or "faith" — adjusts default values and copy */
+  variant: "coaching" | "compliance" | "faith";
 }
 
 const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
