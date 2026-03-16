@@ -348,9 +348,12 @@ export default function GiftShop() {
                   </span>
                 </h1>
 
-                <p className="text-lg md:text-xl text-dark-section-foreground/70 mb-8 max-w-xl leading-relaxed font-body">
+                <p className="text-lg md:text-xl text-dark-section-foreground/70 mb-4 max-w-xl leading-relaxed font-body">
                   Interactive tools, AI-powered generators, leadership quizzes, swipe files & planners — curated for your
                   personal growth, family, business, and faith journey.
+                </p>
+                <p className="text-sm md:text-base text-dark-section-foreground/50 mb-8 max-w-xl leading-relaxed font-body italic">
+                  Unlike the generic PDFs and recycled checklists you find elsewhere, every gift here is a premium, interactive tool — built with AI, personalized to your goals, and designed to deliver real results the moment you use it.
                 </p>
 
                 {/* TTS Walkthrough Button */}
