@@ -324,15 +324,31 @@ export default function GiftShop() {
             <div className="grid lg:grid-cols-2 gap-16 items-center max-w-7xl mx-auto">
               {/* Left — Content */}
               <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}>
-                {/* Trust badge */}
+                {/* Trust badge + Listen button */}
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 mb-6">
-                  <div className="flex -space-x-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-accent text-accent" />
-                    ))}
+                  className="flex flex-wrap items-center gap-3 mb-6">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20">
+                    <div className="flex -space-x-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-accent text-accent" />
+                      ))}
+                    </div>
+                    <span className="text-sm font-medium text-dark-section-foreground/80">{totalGifts}+ Curated & Free</span>
                   </div>
-                  <span className="text-sm font-medium text-dark-section-foreground/80">{totalGifts}+ Curated & Free</span>
+                  <button
+                    onClick={tts.playing ? tts.stop : tts.play}
+                    disabled={tts.loading}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-dark-section-foreground/20 text-dark-section-foreground/70 hover:text-accent hover:border-accent/40 transition-all text-sm font-medium group"
+                  >
+                    {tts.loading ? (
+                      <div className="w-3.5 h-3.5 border-2 border-accent/40 border-t-accent rounded-full animate-spin" />
+                    ) : tts.playing ? (
+                      <VolumeX className="w-3.5 h-3.5 text-accent" />
+                    ) : (
+                      <Volume2 className="w-3.5 h-3.5 group-hover:text-accent transition-colors" />
+                    )}
+                    {tts.loading ? "Loading..." : tts.playing ? "Stop" : "Listen"}
+                  </button>
                 </motion.div>
 
                 <h1 className="font-heading text-display md:text-display-lg lg:text-display-xl font-bold text-dark-section-foreground leading-[1.05] mb-6">
