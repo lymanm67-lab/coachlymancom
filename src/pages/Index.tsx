@@ -29,6 +29,7 @@ const FindYourPathQuiz = lazy(() => import("@/components/FindYourPathQuiz"));
 const VideoTestimonialCards = lazy(() => import("@/components/VideoTestimonialCards"));
 const AsSeenIn = lazy(() => import("@/components/AsSeenIn"));
 const CommunitySignals = lazy(() => import("@/components/CommunitySignals"));
+const HomepageGamification = lazy(() => import("@/components/HomepageGamification"));
 const About = lazy(() => import("@/components/About"));
 const CTA = lazy(() => import("@/components/CTA"));
 const ContactForm = lazy(() => import("@/components/ContactForm"));
