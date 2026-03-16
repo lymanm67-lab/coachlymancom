@@ -23,11 +23,12 @@ const DOMAINS = [
 
 const FEATURES = [
   { icon: Target, title: "Rejection Score Assessment", desc: "Discover your rejection resilience level — from Avoidance Mode to Bulletproof Leader" },
-  { icon: BookOpen, title: "Rejection Journal", desc: "Log situations, reframe emotions, track growth patterns across all three life domains" },
-  { icon: Flame, title: "100 Rejections Challenge", desc: "Gamified courage training — collect rejection experiences and earn resilience milestones" },
-  { icon: Zap, title: "Daily Courage Loop", desc: "AI-generated daily missions rotating across Personal, Family, and Work domains" },
-  { icon: Brain, title: "AI Coaching (Mirror & Forge)", desc: "Identity reflection coach + Discipline architect push you toward courageous action" },
-  { icon: Award, title: "Courage Index & Leaderboard", desc: "Gamified scoring — earn points for missions, journal entries, focus sessions, and streaks" },
+  { icon: BookOpen, title: "Rejection Journal + AI Reframes", desc: "Log situations, get AI-powered analysis using CAN'T · F.I.S.T. · Masks frameworks" },
+  { icon: Flame, title: "100 Rejections Challenge", desc: "Gamified courage training — collect rejection experiences and earn resilience certificates" },
+  { icon: Zap, title: "Rejection Simulator", desc: "Practice real-world scenarios — ignored calls, public takedowns, family dismissals — with guided reframing" },
+  { icon: Shield, title: "Shield AI Coach", desc: "Dedicated rejection resilience coach for live desensitization drills, debriefs, and mask removal" },
+  { icon: Brain, title: "Audio Wisdom Series", desc: "Narrated lessons on CAN'T Model, F.I.S.T., and Shattered Masks in Dr. Lyman's voice" },
+  { icon: Award, title: "Courage Leaderboard & Certificates", desc: "Community rankings, downloadable certificates at milestones, and shareable achievements" },
 ];
 
 export default function RejectionAdvantage() {
