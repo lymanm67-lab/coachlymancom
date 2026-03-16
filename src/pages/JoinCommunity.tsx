@@ -331,7 +331,7 @@ const JoinCommunity = () => {
                 <Link to="/quizzes">
                   <Button variant="outline" size="lg" className="border-accent/30 text-accent hover:bg-accent/10 font-semibold gap-2">
                     <Zap className="w-4 h-4" />
-                    Not Sure? Take the 2-Minute Quiz
+                    Not Sure? Get Your Courage Score
                   </Button>
                 </Link>
               </motion.div>

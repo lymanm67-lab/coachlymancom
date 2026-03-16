@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { X, ArrowRight, Gift } from "lucide-react";
+import { X, ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -21,7 +21,6 @@ const ExitIntentPopup = () => {
   }, []);
 
   useEffect(() => {
-    // Also show after 45 seconds if user hasn't seen it
     const timer = setTimeout(() => {
       if (!sessionStorage.getItem("exit_popup_shown")) {
         setShow(true);
@@ -41,13 +40,13 @@ const ExitIntentPopup = () => {
     if (!email) return;
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.from("email_subscribers").insert({
-        email,
-        source: "exit_intent_popup",
-      });
+      const { error } = await supabase.from("email_subscribers").upsert(
+        { email: email.trim().toLowerCase(), source: "exit_intent_courage_score" },
+        { onConflict: "email" }
+      );
       if (error && error.code !== "23505") throw error;
       setSubmitted(true);
-      toast({ title: "You're in!", description: "Check your inbox for the free guide." });
+      toast({ title: "You're in!", description: "Your Courage Score is ready." });
     } catch {
       toast({ title: "Error", description: "Please try again.", variant: "destructive" });
     } finally {
@@ -72,13 +71,13 @@ const ExitIntentPopup = () => {
         {submitted ? (
           <div className="text-center space-y-4">
             <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto">
-              <Gift className="w-8 h-8 text-accent" />
+              <Zap className="w-8 h-8 text-accent" />
             </div>
             <h3 className="font-heading text-2xl font-bold">You're All Set!</h3>
-            <p className="text-muted-foreground font-body">Download your free leadership guide now.</p>
-            <Link to="/free-guide" onClick={() => setShow(false)}>
+            <p className="text-muted-foreground font-body">Your personalized Courage Score is ready.</p>
+            <Link to="/rejection-advantage/value-score" onClick={() => setShow(false)}>
               <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
-                Download Free Guide
+                See My Courage Score
                 <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </Link>
@@ -87,11 +86,11 @@ const ExitIntentPopup = () => {
           <div className="space-y-5">
             <div className="text-center">
               <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4">
-                <Gift className="w-8 h-8 text-accent" />
+                <Zap className="w-8 h-8 text-accent" />
               </div>
-              <h3 className="font-heading text-2xl font-bold mb-2">Wait — Before You Go!</h3>
+              <h3 className="font-heading text-2xl font-bold mb-2">One Question Before You Go</h3>
               <p className="text-muted-foreground font-body">
-                Get Dr. Lyman's <strong>free leadership guide</strong> — clarity frameworks used by 500+ leaders.
+                What if <strong>one invisible fear</strong> is costing you six figures? Find out in 2 minutes — free.
               </p>
             </div>
             <form onSubmit={handleSubmit} className="space-y-3">
@@ -108,17 +107,17 @@ const ExitIntentPopup = () => {
                 className="w-full h-12 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Sending..." : "Get My Free Guide"}
+                {isSubmitting ? "Sending..." : "Reveal What's Costing Me"}
                 <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </form>
             <div className="flex items-center gap-4 justify-center pt-2">
               <Link
-                to="/quizzes"
+                to="/rejection-advantage/value-score"
                 onClick={() => setShow(false)}
                 className="text-sm text-accent hover:underline font-semibold font-body"
               >
-                Or take the free pathway quiz →
+                Or jump straight to the Courage Score →
               </Link>
             </div>
           </div>

@@ -151,7 +151,7 @@ const Index = () => {
                     "name": "How do I get started with coaching?",
                     "acceptedAnswer": {
                       "@type": "Answer",
-                      "text": "The best first step is to book a free Clarity Call. During this call, Dr. Lyman will help you identify which pathway or combination of services fits your needs. You can also take the pathway quiz on the website."
+                      "text": "The best first step is to book a free Clarity Call. During this call, Dr. Lyman will help you identify which pathway or combination of services fits your needs. You can also take the Courage Value Score on the website to discover your hidden barriers."
                     }
                   }
                 ]

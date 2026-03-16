@@ -130,9 +130,9 @@ const SocialProofBar = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Get the free clarity checklist →"
+                placeholder="Get your free Courage Score →"
                 className="flex-1 h-9 px-3 rounded-lg bg-white/15 border border-white/25 text-white placeholder:text-white/60 text-sm font-body focus:outline-none focus:ring-2 focus:ring-white/40 backdrop-blur-sm"
-                aria-label="Email for free clarity checklist"
+                aria-label="Email for Courage Score"
                 autoComplete="email"
               />
               <button
