@@ -1058,7 +1058,7 @@ export default function GiftShop() {
 }
 
 /* ── Gift Detail Modal Component ── */
-function GiftDetailModal({ gift, claimed, onClaim, onClose }: { gift: GiftShopItem; claimed: boolean; onClaim: () => void; onClose: () => void }) {
+function GiftDetailModal({ gift, claimed, onClaim, onClose, giftTts }: { gift: GiftShopItem; claimed: boolean; onClaim: () => void; onClose: () => void; giftTts: ReturnType<typeof useGiftTTS> }) {
   const catMeta = CATEGORY_META[gift.category];
   const Icon = gift.icon;
   return (
@@ -1070,9 +1070,26 @@ function GiftDetailModal({ gift, claimed, onClaim, onClose }: { gift: GiftShopIt
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm" style={{ backgroundColor: `${catMeta.color}12`, color: catMeta.color }}>
             <Icon className="w-8 h-8" />
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {/* TTS button in modal */}
+            <button
+              onClick={() => giftTts.play(gift)}
+              disabled={giftTts.loadingId === gift.id}
+              className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent hover:bg-accent/20 transition-colors"
+              title="Listen to overview"
+            >
+              {giftTts.loadingId === gift.id ? (
+                <div className="w-4 h-4 border-2 border-accent/40 border-t-accent rounded-full animate-spin" />
+              ) : giftTts.playingId === gift.id ? (
+                <VolumeX className="w-4 h-4" />
+              ) : (
+                <Volume2 className="w-4 h-4" />
+              )}
+            </button>
+            <button onClick={onClose} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 mb-3">
