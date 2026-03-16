@@ -334,70 +334,92 @@ const AudioLibraryAdmin = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <AudioLines className="w-8 h-8 text-accent" />
-              <div>
-                <p className="text-2xl font-bold">{allTracks?.length || 0}</p>
-                <p className="text-sm text-muted-foreground">Total Tracks</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <BookOpen className="w-8 h-8 text-indigo-400" />
-              <div>
-                <p className="text-2xl font-bold">{allSeries?.length || 0}</p>
-                <p className="text-sm text-muted-foreground">Series</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <Headphones className="w-8 h-8 text-violet-400" />
-              <div>
-                <p className="text-2xl font-bold">{categories?.length || 0}</p>
-                <p className="text-sm text-muted-foreground">Categories</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <Tabs defaultValue="tracks" className="space-y-6">
+          <TabsList>
+            <TabsTrigger value="tracks">Tracks</TabsTrigger>
+            <TabsTrigger value="audiobooks">
+              <Library className="w-3.5 h-3.5 mr-1.5" />
+              Create Audiobook
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Tracks list */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Audio Tracks</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {(!allTracks || allTracks.length === 0) ? (
-              <p className="text-muted-foreground text-center py-8">No tracks yet. Click "Add Track" to create your first audio.</p>
-            ) : (
-              <div className="space-y-2">
-                {allTracks.map((track) => (
-                  <div key={track.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/30">
-                    <div className="w-8 h-8 rounded bg-accent/10 flex items-center justify-center shrink-0">
-                      <Headphones className="w-4 h-4 text-accent" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-sm truncate">{track.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {track.content_type.replace("_", " ")} · {track.access_tier} · {track.play_count} plays
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="text-xs capitalize">{track.access_tier}</Badge>
-                    <Badge variant={track.is_published ? "default" : "secondary"} className="text-xs">
-                      {track.is_published ? "Published" : "Draft"}
-                    </Badge>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDeleteTrack(track.id)}>
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+          <TabsContent value="tracks">
+            <div className="grid grid-cols-3 gap-4 mb-8">
+              <Card>
+                <CardContent className="p-4 flex items-center gap-3">
+                  <AudioLines className="w-8 h-8 text-accent" />
+                  <div>
+                    <p className="text-2xl font-bold">{allTracks?.length || 0}</p>
+                    <p className="text-sm text-muted-foreground">Total Tracks</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 flex items-center gap-3">
+                  <BookOpen className="w-8 h-8 text-accent" />
+                  <div>
+                    <p className="text-2xl font-bold">{allSeries?.length || 0}</p>
+                    <p className="text-sm text-muted-foreground">Series</p>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 flex items-center gap-3">
+                  <Headphones className="w-8 h-8 text-accent" />
+                  <div>
+                    <p className="text-2xl font-bold">{categories?.length || 0}</p>
+                    <p className="text-sm text-muted-foreground">Categories</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Tracks list */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Audio Tracks</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {(!allTracks || allTracks.length === 0) ? (
+                  <p className="text-muted-foreground text-center py-8">No tracks yet. Click "Add Track" to create your first audio.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {allTracks.map((track) => (
+                      <div key={track.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/30">
+                        <div className="w-8 h-8 rounded bg-accent/10 flex items-center justify-center shrink-0">
+                          <Headphones className="w-4 h-4 text-accent" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-sm truncate">{track.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {track.content_type.replace("_", " ")} · {track.access_tier} · {track.play_count} plays
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="text-xs capitalize">{track.access_tier}</Badge>
+                        <Badge variant={track.is_published ? "default" : "secondary"} className="text-xs">
+                          {track.is_published ? "Published" : "Draft"}
+                        </Badge>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDeleteTrack(track.id)}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="audiobooks">
+            <AudiobookCreator
+              categories={categories || []}
+              onComplete={() => {
+                refetchTracks();
+                refetchSeries();
+              }}
+            />
+          </TabsContent>
+        </Tabs>
       </div>
     </>
   );
