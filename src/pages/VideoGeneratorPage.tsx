@@ -36,6 +36,7 @@ import {
   Mic,
   CheckCircle,
   AlertCircle,
+  User,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
@@ -148,7 +149,8 @@ const VideoGeneratorPage = () => {
   const [composeNarration, setComposeNarration] = useState("");
   const [composeClipCount, setComposeClipCount] = useState(3);
   const [composeRunning, setComposeRunning] = useState(false);
-  const [composeStep, setComposeStep] = useState<"idle" | "narration" | "clips" | "composing" | "done" | "error">("idle");
+  const [composeFaceSwap, setComposeFaceSwap] = useState(true);
+  const [composeStep, setComposeStep] = useState<"idle" | "narration" | "clips" | "faceswap" | "composing" | "done" | "error">("idle");
   const [composeProgress, setComposeProgress] = useState({ clipsGenerated: 0, totalClips: 3, audioUrl: "", clipUrls: [] as string[], finalUrl: "", error: "" });
 
   // Gallery state
@@ -518,6 +520,30 @@ const VideoGeneratorPage = () => {
       setStep("settings");
       toast({ title: "Clip generation failed", description: err.message, variant: "destructive" });
       return;
+    }
+
+    // Step 2.5: Face-swap if enabled
+    if (composeFaceSwap && clipUrls.length > 0) {
+      setComposeStep("faceswap");
+      const swappedUrls: string[] = [];
+      for (let i = 0; i < clipUrls.length; i++) {
+        try {
+          const { data, error } = await supabase.functions.invoke("face-swap", {
+            body: { video_url: clipUrls[i], funnel_slug: `compose-${Date.now()}` },
+          });
+          if (error) throw error;
+          if (data?.error) throw new Error(data.error);
+          swappedUrls.push(data.swapped_url || clipUrls[i]);
+        } catch (err: any) {
+          console.warn(`Face-swap failed for clip ${i}, using original:`, err.message);
+          swappedUrls.push(clipUrls[i]); // fallback to original
+        }
+        setComposeProgress((p) => ({ ...p, clipsGenerated: i + 1 }));
+      }
+      // Replace clip URLs with face-swapped versions
+      clipUrls.length = 0;
+      clipUrls.push(...swappedUrls);
+      setComposeProgress((p) => ({ ...p, clipUrls: [...clipUrls] }));
     }
 
     // Step 3: Compose via Shotstack
@@ -1435,18 +1461,32 @@ const VideoGeneratorPage = () => {
                       </p>
                     </div>
 
+                    {/* Face-swap toggle */}
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                      <div className="flex items-center gap-2">
+                        <User className="w-4 h-4 text-primary" />
+                        <div>
+                          <p className="text-xs font-medium">Face-Swap My Likeness</p>
+                          <p className="text-[10px] text-muted-foreground">Overlay your face onto AI clips via fal.ai</p>
+                        </div>
+                      </div>
+                      <Switch checked={composeFaceSwap} onCheckedChange={setComposeFaceSwap} />
+                    </div>
+
                     {/* Compose pipeline status */}
                     {composeRunning && (
                       <div className="space-y-2 p-3 rounded-lg bg-muted/50">
                         <Progress value={
-                          composeStep === "narration" ? 15 :
-                          composeStep === "clips" ? 20 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 50 :
+                          composeStep === "narration" ? 10 :
+                          composeStep === "clips" ? 15 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 35 :
+                          composeStep === "faceswap" ? 55 + (composeProgress.clipsGenerated / composeProgress.totalClips) * 20 :
                           composeStep === "composing" ? 80 :
                           composeStep === "done" ? 100 : 0
                         } className="h-2" />
                         <div className="flex items-center gap-2 text-xs">
                           {composeStep === "narration" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating narration…</>}
                           {composeStep === "clips" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Generating clips ({composeProgress.clipsGenerated}/{composeProgress.totalClips})…</>}
+                          {composeStep === "faceswap" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Face-swapping clips ({composeProgress.clipsGenerated}/{composeProgress.totalClips})…</>}
                           {composeStep === "composing" && <><Loader2 className="w-3 h-3 animate-spin text-primary" /> Composing final video via Shotstack…</>}
                           {composeStep === "done" && <><CheckCircle className="w-3 h-3 text-green-500" /> Complete</>}
                           {composeStep === "error" && <><AlertCircle className="w-3 h-3 text-destructive" /> {composeProgress.error}</>}

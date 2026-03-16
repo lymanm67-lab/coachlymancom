@@ -117,6 +117,26 @@ const VSLProducer = ({ funnel, onComplete }: VSLProducerProps) => {
       return;
     }
 
+    // Step 2.5: Face-swap onto clips
+    try {
+      const swappedUrls: string[] = [];
+      for (const url of clipUrls) {
+        const { data, error } = await supabase.functions.invoke("face-swap", {
+          body: { video_url: url, funnel_slug: funnel.slug },
+        });
+        if (error || data?.error) {
+          console.warn("Face-swap failed, using original clip");
+          swappedUrls.push(url);
+        } else {
+          swappedUrls.push(data.swapped_url || url);
+        }
+      }
+      clipUrls.length = 0;
+      clipUrls.push(...swappedUrls);
+    } catch (err: any) {
+      console.warn("Face-swap step failed, continuing with original clips:", err.message);
+    }
+
     // Step 3: Compose final video via Shotstack
     try {
       updateStep("compose", { status: "running" });
