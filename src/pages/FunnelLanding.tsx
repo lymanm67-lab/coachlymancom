@@ -201,6 +201,13 @@ const FunnelLanding = () => {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
+      {/* Exit Intent: Quiz version for unsegmented visitors, standard for others */}
+      <FunnelExitIntentQuiz
+        onClaim={() => {
+          const el = document.getElementById("funnel-form");
+          el?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
       {funnel.exit_intent_enabled && funnel.exit_intent_headline && (
         <FunnelExitIntent
           headline={funnel.exit_intent_headline}
