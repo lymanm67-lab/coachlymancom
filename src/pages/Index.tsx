@@ -211,7 +211,11 @@ const Index = () => {
         <LazySection minHeight="300px">
           <HomepageCaseStudies />
         </LazySection>
-        {/* 5b. Light bridge before testimonials */}
+        {/* 5c. Video Testimonial Cards with photos */}
+        <LazySection minHeight="400px">
+          <VideoTestimonialCards />
+        </LazySection>
+        {/* 5d. Light bridge before full testimonials */}
         <section className="py-12 bg-gradient-to-b from-background to-warm-50 relative">
           <div className="container mx-auto px-4 text-center">
             <div className="w-20 h-1 bg-gradient-to-r from-accent to-secondary rounded-full mx-auto mb-4" />
