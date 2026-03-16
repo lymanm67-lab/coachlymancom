@@ -437,6 +437,120 @@ const VideoGeneratorPage = () => {
     }
   };
 
+  const generateComposedVideo = async () => {
+    if (!prompt.trim()) return;
+    setComposeRunning(true);
+    setComposeStep("narration");
+    setComposeProgress({ clipsGenerated: 0, totalClips: composeClipCount, audioUrl: "", clipUrls: [], finalUrl: "", error: "" });
+    setStep("generating");
+
+    let audioUrl = "";
+    let audioDuration = 60;
+
+    // Step 1: Generate narration if text provided
+    if (composeNarration.trim()) {
+      try {
+        const slug = `compose-${Date.now()}`;
+        const { data, error } = await supabase.functions.invoke("generate-vsl-narration", {
+          body: { scriptText: composeNarration.trim(), funnelSlug: slug, voiceId: "JBFqnCBsd6RMkjVDRZzb" },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        audioUrl = data.audioUrl;
+
+        // Get duration
+        const tempAudio = new Audio(audioUrl);
+        await new Promise<void>((resolve) => {
+          tempAudio.addEventListener("loadedmetadata", () => { audioDuration = Math.ceil(tempAudio.duration); resolve(); });
+          tempAudio.addEventListener("error", () => resolve());
+          setTimeout(() => resolve(), 8000);
+        });
+
+        setComposeProgress((p) => ({ ...p, audioUrl }));
+      } catch (err: any) {
+        setComposeStep("error");
+        setComposeProgress((p) => ({ ...p, error: `Narration: ${err.message}` }));
+        setComposeRunning(false);
+        setStep("settings");
+        toast({ title: "Narration failed", description: err.message, variant: "destructive" });
+        return;
+      }
+    }
+
+    // Step 2: Generate AI video clips
+    setComposeStep("clips");
+    const clipUrls: string[] = [];
+    const variations = [
+      prompt.trim(),
+      `${prompt.trim()}, different angle, smooth camera pan`,
+      `${prompt.trim()}, close-up detail shot, shallow depth of field`,
+      `${prompt.trim()}, wide establishing shot, cinematic movement`,
+      `${prompt.trim()}, dramatic lighting change, slow dolly`,
+    ];
+
+    try {
+      const clipPromises = Array.from({ length: composeClipCount }, (_, i) =>
+        (async () => {
+          const clipPrompt = variations[i % variations.length];
+          const { data, error } = await supabase.functions.invoke("generate-video", {
+            body: {
+              prompt: clipPrompt,
+              source_image_url: sourceImageUrl.trim() || "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1280",
+              model: replicateModel,
+              aspect_ratio: aspectRatio,
+              duration: parseInt(duration),
+              loop: true,
+            },
+          });
+          if (error) throw error;
+          if (data?.error) throw new Error(data.error);
+          clipUrls.push(data.video_url);
+          setComposeProgress((p) => ({ ...p, clipsGenerated: clipUrls.length, clipUrls: [...clipUrls] }));
+          return data.video_url;
+        })()
+      );
+
+      await Promise.all(clipPromises);
+    } catch (err: any) {
+      setComposeStep("error");
+      setComposeProgress((p) => ({ ...p, error: `Clips: ${err.message}` }));
+      setComposeRunning(false);
+      setStep("settings");
+      toast({ title: "Clip generation failed", description: err.message, variant: "destructive" });
+      return;
+    }
+
+    // Step 3: Compose via Shotstack
+    setComposeStep("composing");
+    try {
+      const { data, error } = await supabase.functions.invoke("compose-vsl", {
+        body: {
+          audio_url: audioUrl || undefined,
+          video_clips: clipUrls,
+          funnel_slug: `composed-${Date.now()}`,
+          audio_duration_seconds: audioUrl ? audioDuration : clipUrls.length * parseInt(duration),
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setComposeStep("done");
+      setComposeProgress((p) => ({ ...p, finalUrl: data.video_url }));
+      setVideoUrl(data.video_url);
+      setProgress(100);
+      setTimeout(() => setStep("result"), 600);
+      toast({ title: "Composed video ready!", description: `${clipUrls.length} clips stitched together.` });
+      fetchGalleryVideos();
+    } catch (err: any) {
+      setComposeStep("error");
+      setComposeProgress((p) => ({ ...p, error: `Compose: ${err.message}` }));
+      setStep("settings");
+      toast({ title: "Composition failed", description: err.message, variant: "destructive" });
+    }
+
+    setComposeRunning(false);
+  };
+
   const currentStepIndex = STEPS.indexOf(step);
 
   return (
