@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/funnelConfig";
 import { toast } from "@/hooks/use-toast";
 import FunnelExitIntent from "@/components/funnel/FunnelExitIntent";
+import FunnelExitIntentQuiz from "@/components/funnel/FunnelExitIntentQuiz";
 import FunnelScarcityTimer from "@/components/funnel/FunnelScarcityTimer";
 import InlineROICalculator from "@/components/InlineROICalculator";
 import LiveSocialProof from "@/components/LiveSocialProof";
