@@ -20,7 +20,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   const location = useLocation();
 
   // Render without any layout chrome for fullscreen routes
-  if (FULLSCREEN_ROUTES.includes(location.pathname)) {
+  if (FULLSCREEN_ROUTES.includes(location.pathname) || FULLSCREEN_PREFIX.some(p => location.pathname.startsWith(p))) {
     return <>{children}</>;
   }
 
