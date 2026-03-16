@@ -1482,7 +1482,6 @@ const VideoGeneratorPage = () => {
                   </Button>
                 )}
               </div>
-                </Button>
               </div>
             </div>
           </div>
