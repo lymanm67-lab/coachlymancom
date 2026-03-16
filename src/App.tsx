@@ -124,6 +124,7 @@ const FunnelAnalytics = lazy(() => import("./pages/FunnelAnalytics"));
 const SocialProofWidgets = lazy(() => import("./pages/SocialProofWidgets"));
 const EmailTemplateLibrary = lazy(() => import("./pages/EmailTemplateLibrary"));
 const CampaignPlaybook = lazy(() => import("./pages/CampaignPlaybook"));
+const WorkflowOfficeSystem = lazy(() => import("./pages/WorkflowOfficeSystem"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
