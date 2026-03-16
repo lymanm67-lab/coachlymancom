@@ -211,7 +211,31 @@ const FunnelLanding = () => {
         />
       )}
 
+      {/* Quiz Lead Magnet — shown before hero for first-time visitors */}
+      {showQuiz && !quizCompleted && (
+        <section className="relative py-16" style={{ background: "var(--gradient-dark)" }}>
+          <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-40" />
+          <div className="container mx-auto px-4 relative z-10">
+            <FunnelQuizLeadMagnet
+              onComplete={() => {
+                setQuizCompleted(true);
+                setShowQuiz(false);
+              }}
+              onSkip={() => setShowQuiz(false)}
+            />
+          </div>
+        </section>
+      )}
+
+      {/* Step Indicator */}
+      {!showQuiz && (
+        <div style={{ background: "var(--gradient-dark)" }}>
+          <FunnelStepIndicator currentStep="landing" />
+        </div>
+      )}
+
       {/* Hero Section */}
+      {!showQuiz && (
       <section className="relative min-h-[80vh] flex items-center" style={{ background: "var(--gradient-dark)" }}>
         <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-60" />
         <div className="container mx-auto px-4 pt-6 pb-16 relative z-10">
