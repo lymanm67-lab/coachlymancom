@@ -148,7 +148,7 @@ const DIGITAL_PRODUCTS: Product[] = [
     features: ["6-pillar scoring rubric", "Benchmark comparisons", "Revenue leak identifier", "Prioritized action plan"],
     cta: "Audit Your Business",
     link: "/funnel/business-audit-blueprint",
-    pillar: "coaching",
+    pillar: "compliance",
     badge: "New",
   },
   {
