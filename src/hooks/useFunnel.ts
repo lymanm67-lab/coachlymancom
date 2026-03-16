@@ -16,6 +16,7 @@ export interface Funnel {
   main_price_cents: number;
   main_image_url: string | null;
   bump_enabled: boolean;
+  bump_video_url: string | null;
   bump_product_name: string | null;
   bump_price_id: string | null;
   bump_price_cents: number;
