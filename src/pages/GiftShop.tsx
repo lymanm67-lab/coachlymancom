@@ -466,7 +466,7 @@ export default function GiftShop() {
                   animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5, repeat: Infinity, delay: 1 }}>
                   <div className="bg-card/90 backdrop-blur-sm rounded-xl px-3 py-2 shadow-lg border border-border/50 flex items-center gap-2">
                     <Gift className="w-4 h-4 text-accent" />
-                    <span className="text-xs font-semibold text-foreground">{totalGifts}+ Gifts</span>
+                    <span className="text-xs font-semibold text-foreground">{displayCount}+ Gifts</span>
                   </div>
                 </motion.div>
               </div>
