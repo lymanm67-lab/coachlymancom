@@ -175,6 +175,10 @@ const Index = () => {
         <LazySection minHeight="120px">
           <ClientLogos />
         </LazySection>
+        {/* 3b2. As Seen In media badges */}
+        <LazySection minHeight="100px">
+          <AsSeenIn />
+        </LazySection>
         {/* 3c. Find Your Path Quiz */}
         <LazySection minHeight="400px">
           <FindYourPathQuiz />
