@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { InteractiveReflection, EbookProgressBar } from "@/components/InteractiveReflection";
 import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
@@ -139,7 +140,7 @@ const ChapterNav = ({ current, total, onPrev, onNext }: { current: number; total
   </div>
 );
 
-const ChapterContent = ({ chapter }: { chapter: Chapter }) => (
+const ChapterContent = ({ chapter, chapterIndex, totalChapters }: { chapter: Chapter; chapterIndex: number; totalChapters: number }) => (
   <motion.article
     key={chapter.number}
     initial={{ opacity: 0, y: 20 }}
@@ -170,14 +171,12 @@ const ChapterContent = ({ chapter }: { chapter: Chapter }) => (
       <p className="text-foreground/80 font-body leading-relaxed italic">{chapter.storyTransformation}</p>
     </div>
 
-    <div className="my-10 rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8">
-      <h3 className="font-heading text-lg font-bold text-primary mb-4 m-0">🪞 Reflection Questions</h3>
-      <ol className="space-y-3 list-decimal list-inside">
-        {chapter.reflection.map((q, i) => (
-          <li key={i} className="text-foreground/80 font-body leading-relaxed">{q}</li>
-        ))}
-      </ol>
-    </div>
+    <InteractiveReflection
+      guideSlug="mask-you-wear-at-work"
+      chapterIndex={chapterIndex}
+      questions={chapter.reflection}
+      totalChapters={totalChapters}
+    />
 
     <div className="my-10 text-center border-t border-border/50 pt-8">
       <p className="text-lg font-body text-foreground/90 italic max-w-2xl mx-auto leading-relaxed">{chapter.closing}</p>
@@ -213,6 +212,7 @@ const MaskAtWorkEbook = () => {
       </Helmet>
       <Header />
       <Breadcrumbs items={[{ label: "The Mask You Wear at Work™" }]} />
+      <EbookProgressBar guideSlug="mask-you-wear-at-work" totalChapters={chapters.length} />
 
       <section className="py-16 md:py-24 bg-gradient-to-b from-[hsl(225,35%,8%)] to-background">
         <div className="container mx-auto px-4">
@@ -250,7 +250,7 @@ const MaskAtWorkEbook = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <AnimatePresence mode="wait">
-              <ChapterContent chapter={chapters[currentChapter]} />
+              <ChapterContent chapter={chapters[currentChapter]} chapterIndex={currentChapter} totalChapters={chapters.length} />
             </AnimatePresence>
             <ChapterNav current={currentChapter} total={chapters.length} onPrev={() => setCurrentChapter(c => Math.max(0, c - 1))} onNext={() => setCurrentChapter(c => Math.min(chapters.length - 1, c + 1))} />
           </div>
