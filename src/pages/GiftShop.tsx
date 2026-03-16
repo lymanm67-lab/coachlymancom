@@ -367,7 +367,7 @@ export default function GiftShop() {
                 </h1>
 
                 <p className="text-lg md:text-xl text-dark-section-foreground/70 mb-8 max-w-xl leading-relaxed font-body">
-                  Not generic PDFs — these are premium, AI-powered interactive tools, quizzes, generators & planners built to deliver real results for your personal growth, family, business, and faith journey.
+                  Forget boring PDFs. These are hands-on tools that actually work — AI-powered generators, ready-to-use business toolkits, and step-by-step planners designed to move the needle in your life, family, and bottom line.
                 </p>
 
                 {/* TTS Walkthrough Button */}
