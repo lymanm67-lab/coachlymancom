@@ -35,12 +35,12 @@ const servicesLinks = [
 const learnLinks = [
   { to: "/training", label: "Learning Academy" },
   { to: "/books", label: "Books" },
-  { to: "/audio-library", label: "Audio Library" },
-  { to: "/blog", label: "Blog" },
-  { to: "/podcast", label: "Podcast" },
 ];
 
 const mediaLinks = [
+  { to: "/blog", label: "Blog" },
+  { to: "/podcast", label: "Podcast" },
+  { to: "/audio-library", label: "Audio Library" },
   { to: "/press", label: "Press & Media" },
   { to: "/webinar", label: "Events" },
 ];
