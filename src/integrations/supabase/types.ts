@@ -3581,6 +3581,74 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_shop_claims: {
+        Row: {
+          category: string | null
+          claimed_at: string
+          gift_id: string
+          gift_title: string | null
+          id: string
+          subscriber_id: string
+        }
+        Insert: {
+          category?: string | null
+          claimed_at?: string
+          gift_id: string
+          gift_title?: string | null
+          id?: string
+          subscriber_id: string
+        }
+        Update: {
+          category?: string | null
+          claimed_at?: string
+          gift_id?: string
+          gift_title?: string | null
+          id?: string
+          subscriber_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_shop_claims_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "gift_shop_subscribers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_shop_subscribers: {
+        Row: {
+          category_interests: string[] | null
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          source: string | null
+          tags: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          category_interests?: string[] | null
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          source?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          category_interests?: string[] | null
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          source?: string | null
+          tags?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lead_quality_feedback: {
         Row: {
           application_submitted: boolean
