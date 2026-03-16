@@ -1,5 +1,6 @@
 import { useEffect, lazy } from "react";
 import { useLocation } from "react-router-dom";
+import useRoutePrefetch from "@/hooks/useRoutePrefetch";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -10,6 +11,7 @@ import ExitIntentPopup from "@/components/ExitIntentPopup";
 import LiveSocialProof from "@/components/LiveSocialProof";
 import TrustBadges from "@/components/TrustBadges";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import HeroTestimonialStrip from "@/components/HeroTestimonialStrip";
 
 import CookieConsent from "@/components/CookieConsent";
 
@@ -22,6 +24,7 @@ const HomepageBlog = lazy(() => import("@/components/HomepageBlog"));
 const HomepagePodcastStrip = lazy(() => import("@/components/HomepagePodcastStrip"));
 const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
 const Testimonials = lazy(() => import("@/components/Testimonials"));
+const FindYourPathQuiz = lazy(() => import("@/components/FindYourPathQuiz"));
 const About = lazy(() => import("@/components/About"));
 const CTA = lazy(() => import("@/components/CTA"));
 const ContactForm = lazy(() => import("@/components/ContactForm"));
@@ -29,6 +32,7 @@ const Footer = lazy(() => import("@/components/Footer"));
 
 const Index = () => {
   const location = useLocation();
+  useRoutePrefetch();
 
   useEffect(() => {
     if (location.hash) {
@@ -155,6 +159,8 @@ const Index = () => {
       <main id="main-content" role="main">
         {/* 1. Hero */}
         <Hero />
+        {/* 1b. Rotating testimonial strip */}
+        <HeroTestimonialStrip />
         {/* 2. Bold social proof bar */}
         <SocialProofBar />
         {/* Decorative gradient divider */}
@@ -167,7 +173,11 @@ const Index = () => {
         <LazySection minHeight="120px">
           <ClientLogos />
         </LazySection>
-        {/* 3c. Light bridge break */}
+        {/* 3c. Find Your Path Quiz */}
+        <LazySection minHeight="400px">
+          <FindYourPathQuiz />
+        </LazySection>
+        {/* 3d. Light bridge break */}
         <section className="py-16 bg-gradient-to-b from-background via-warm-50 to-background relative overflow-hidden">
           <div className="absolute inset-0 opacity-30" style={{
             backgroundImage: `radial-gradient(circle at 20% 50%, hsl(var(--accent) / 0.08), transparent 50%), radial-gradient(circle at 80% 50%, hsl(var(--secondary) / 0.08), transparent 50%)`,

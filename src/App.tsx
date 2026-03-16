@@ -56,7 +56,11 @@ const FocusOSEmbed = lazy(() => import("./pages/FocusOSEmbed"));
 const FocusOSHREmbed = lazy(() => import("./pages/FocusOSHREmbed"));
 const PrismBudgetEmbed = lazy(() => import("./pages/PrismBudgetEmbed"));
 const PriceSheet = lazy(() => import("./pages/PriceSheet"));
+const Pricing = lazy(() => import("./pages/Pricing"));
 const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
+const LeadershipCoachingPillar = lazy(() => import("./pages/LeadershipCoachingPillar"));
+const ComplianceTrainingPillar = lazy(() => import("./pages/ComplianceTrainingPillar"));
+const RejectionResiliencePillar = lazy(() => import("./pages/RejectionResiliencePillar"));
 const ExampleArticles = lazy(() => import("./pages/ExampleArticles"));
 const SEODashboard = lazy(() => import("./pages/SEODashboard"));
 const PodcastPromo = lazy(() => import("./pages/PodcastPromo"));
@@ -191,6 +195,10 @@ const AnimatedRoutes = () => {
           <Route path="/focusos-hr" element={<PageTransition><FocusOSHREmbed /></PageTransition>} />
           <Route path="/prism-budget" element={<PageTransition><PrismBudgetEmbed /></PageTransition>} />
           <Route path="/price-sheet" element={<PageTransition><PriceSheet /></PageTransition>} />
+          <Route path="/pricing" element={<PageTransition><Pricing /></PageTransition>} />
+          <Route path="/leadership-coaching" element={<PageTransition><LeadershipCoachingPillar /></PageTransition>} />
+          <Route path="/compliance-training" element={<PageTransition><ComplianceTrainingPillar /></PageTransition>} />
+          <Route path="/rejection-resilience" element={<PageTransition><RejectionResiliencePillar /></PageTransition>} />
           <Route path="/clarity-app" element={<PageTransition><ClarityAppEmbed /></PageTransition>} />
           <Route path="/example-articles" element={<PageTransition><ExampleArticles /></PageTransition>} />
           <Route path="/seo-dashboard" element={<PageTransition><SEODashboard /></PageTransition>} />
