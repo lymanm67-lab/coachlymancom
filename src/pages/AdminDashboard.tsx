@@ -181,27 +181,39 @@ const AdminDashboard = () => {
           <>
             {/* Quick Access — consolidated admin hub */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-              <Card>
+              <Card className="border-primary/30 bg-primary/5">
                 <CardContent className="pt-6 text-center">
-                  <p className="text-3xl font-bold">{stats.totalRuns}</p>
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-2">
+                    <Layers className="w-5 h-5 text-primary" />
+                  </div>
+                  <p className="text-3xl font-bold text-primary">{stats.totalRuns}</p>
                   <p className="text-sm text-muted-foreground">Total Runs</p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="border-accent/30 bg-accent/5">
                 <CardContent className="pt-6 text-center">
-                  <p className="text-3xl font-bold">{stats.completedRuns}</p>
+                  <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-2">
+                    <CheckCircle className="w-5 h-5 text-accent" />
+                  </div>
+                  <p className="text-3xl font-bold text-accent">{stats.completedRuns}</p>
                   <p className="text-sm text-muted-foreground">Completed</p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="border-destructive/30 bg-destructive/5">
                 <CardContent className="pt-6 text-center">
+                  <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-2">
+                    <AlertTriangle className="w-5 h-5 text-destructive" />
+                  </div>
                   <p className="text-3xl font-bold text-destructive">{stats.escalationCount}</p>
                   <p className="text-sm text-muted-foreground">Open Escalations</p>
                 </CardContent>
               </Card>
-              <Card>
+              <Card className="border-secondary/30 bg-secondary/5">
                 <CardContent className="pt-6 text-center">
-                  <p className="text-3xl font-bold">{contentItems.length}</p>
+                  <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center mx-auto mb-2">
+                    <FileText className="w-5 h-5 text-secondary-foreground" />
+                  </div>
+                  <p className="text-3xl font-bold text-secondary-foreground">{contentItems.length}</p>
                   <p className="text-sm text-muted-foreground">Content Items</p>
                 </CardContent>
               </Card>
@@ -210,11 +222,11 @@ const AdminDashboard = () => {
             {/* Admin Tools — Sequential Workflow Tabs */}
             {(() => {
               const TABS = [
-                { value: "overview", label: "Overview", emoji: "📊", step: 1 },
-                { value: "funnels", label: "Funnels & Offers", emoji: "🔧", step: 2 },
-                { value: "launch", label: "Launch", emoji: "🚀", step: 3 },
-                { value: "monitor", label: "Monitor", emoji: "📈", step: 4 },
-                { value: "optimize", label: "Optimize", emoji: "⚡", step: 5 },
+                { value: "overview", label: "Overview", emoji: "📊", step: 1, color: "bg-primary text-primary-foreground" },
+                { value: "funnels", label: "Funnels & Offers", emoji: "🔧", step: 2, color: "bg-accent text-accent-foreground" },
+                { value: "launch", label: "Launch", emoji: "🚀", step: 3, color: "bg-secondary text-secondary-foreground" },
+                { value: "monitor", label: "Monitor", emoji: "📈", step: 4, color: "bg-primary text-primary-foreground" },
+                { value: "optimize", label: "Optimize", emoji: "⚡", step: 5, color: "bg-accent text-accent-foreground" },
               ];
 
               const currentIndex = TABS.findIndex(t => t.value === activeTab);
@@ -229,7 +241,7 @@ const AdminDashboard = () => {
                       <div key={tab.value} className="flex items-center shrink-0">
                         <button
                           onClick={() => setActiveTab(tab.value)}
-                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab.value ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab.value ? `${tab.color} shadow-md` : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}
                         >
                           <span className="flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold border-2 ${activeTab === tab.value ? 'border-primary-foreground' : 'border-muted-foreground/30'}">
                             {tab.step}
@@ -308,30 +320,32 @@ const AdminDashboard = () => {
                         <CardContent>
                           <div className="space-y-2">
                             {[
-                              { name: "Clarity Checklist", pillar: "Coaching", link: "/free-guide", badge: "Fan Favorite" },
-                              { name: "Client Onboarding Swipe Kit", pillar: "Coaching", link: "/free-guide", badge: "Swipe File" },
-                              { name: "Compliance Scorecard", pillar: "Compliance", link: "/compliance-scorecard", badge: "DODD Owners" },
-                              { name: "From I CAN'T to I WILL™ Ebook", pillar: "Coaching", link: "/ebook/i-cant-to-i-will", badge: "New" },
-                              { name: "Sacred Greeks™ Field Guide", pillar: "Faith", link: "/ebook/sacred-greeks-field-guide", badge: "New" },
-                              { name: "The Coach's First 90 Days™", pillar: "Coaching", link: "/ebook/coachs-first-90-days", badge: "New" },
-                              { name: "The Mask You Wear at Work™", pillar: "Coaching", link: "/ebook/mask-you-wear-at-work", badge: "New" },
-                              { name: "P.R.O.O.F.™ Pastoral Guide", pillar: "Faith", link: "/ebook/proof-pastoral-guide", badge: "New" },
-                              { name: "ROI Calculator", pillar: "All", link: "/roi-calculator", badge: "Interactive" },
-                              { name: "Ad Launch Toolkit", pillar: "Coaching", link: "/ad-launch-toolkit", badge: "New" },
-                              { name: "Credit to Capital Toolkit", pillar: "Coaching", link: "/financial-command-center", badge: "Capital" },
-                              { name: "Coaching Pricing Cheat Sheet", pillar: "Coaching", link: "/free-guide", badge: "Cheat Sheet" },
-                              { name: "30-Day Social Caption Vault", pillar: "Coaching", link: "/free-guide", badge: "Swipe File" },
+                              { name: "Clarity Checklist", pillar: "Coaching", link: "/free-guide", badge: "Fan Favorite", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "Client Onboarding Swipe Kit", pillar: "Coaching", link: "/free-guide", badge: "Swipe File", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "Compliance Scorecard", pillar: "Compliance", link: "/compliance-scorecard", badge: "DODD Owners", badgeColor: "border-secondary text-secondary-foreground bg-secondary/10" },
+                              { name: "From I CAN'T to I WILL™ Ebook", pillar: "Coaching", link: "/ebook/i-cant-to-i-will", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "Sacred Greeks™ Field Guide", pillar: "Faith", link: "/ebook/sacred-greeks-field-guide", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "The Coach's First 90 Days™", pillar: "Coaching", link: "/ebook/coachs-first-90-days", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "The Mask You Wear at Work™", pillar: "Coaching", link: "/ebook/mask-you-wear-at-work", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "P.R.O.O.F.™ Pastoral Guide", pillar: "Faith", link: "/ebook/proof-pastoral-guide", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "ROI Calculator", pillar: "All", link: "/roi-calculator", badge: "Interactive", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "Ad Launch Toolkit", pillar: "Coaching", link: "/ad-launch-toolkit", badge: "New", badgeColor: "border-primary text-primary bg-primary/10" },
+                              { name: "Credit to Capital Toolkit", pillar: "Coaching", link: "/financial-command-center", badge: "Capital", badgeColor: "border-secondary text-secondary-foreground bg-secondary/10" },
+                              { name: "Coaching Pricing Cheat Sheet", pillar: "Coaching", link: "/free-guide", badge: "Cheat Sheet", badgeColor: "border-accent text-accent bg-accent/10" },
+                              { name: "30-Day Social Caption Vault", pillar: "Coaching", link: "/free-guide", badge: "Swipe File", badgeColor: "border-accent text-accent bg-accent/10" },
                             ].map((gift) => (
                               <div key={gift.name} className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors">
                                 <div className="flex items-center gap-3">
-                                  <Gift className="w-4 h-4 text-muted-foreground shrink-0" />
+                                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${gift.pillar === "Coaching" ? "bg-accent/10" : gift.pillar === "Compliance" ? "bg-secondary/10" : gift.pillar === "Faith" ? "bg-primary/10" : "bg-muted"}`}>
+                                    <Gift className={`w-4 h-4 ${gift.pillar === "Coaching" ? "text-accent" : gift.pillar === "Compliance" ? "text-secondary-foreground" : gift.pillar === "Faith" ? "text-primary" : "text-muted-foreground"}`} />
+                                  </div>
                                   <div>
                                     <p className="text-sm font-medium">{gift.name}</p>
                                     <p className="text-xs text-muted-foreground">{gift.pillar} · {gift.link}</p>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <Badge variant="outline" className="text-xs">{gift.badge}</Badge>
+                                  <Badge variant="outline" className={`text-xs ${gift.badgeColor}`}>{gift.badge}</Badge>
                                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" asChild>
                                     <Link to={gift.link}><ArrowRight className="w-3 h-3" /></Link>
                                   </Button>
