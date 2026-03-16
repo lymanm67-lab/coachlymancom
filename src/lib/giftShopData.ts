@@ -213,6 +213,7 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     estimatedTime: "10 min daily",
     featured: true,
     tag: "Soul Fuel",
+    sacredSegmented: true,
   },
   {
     id: "sacred_greeks_field_guide",
@@ -225,6 +226,7 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     bestFor: "Pastors, youth leaders, and faith-based educators",
     resultHelps: "Integrate timeless wisdom into your leadership and teaching",
     estimatedTime: "30 min",
+    sacredSegmented: true,
   },
   {
     id: "sacred_community_conversation_kit",
