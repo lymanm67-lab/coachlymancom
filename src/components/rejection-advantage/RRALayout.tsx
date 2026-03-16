@@ -1,17 +1,17 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Shield, BookOpen, Target, Flame, Zap, LayoutDashboard, ArrowLeft, LogIn } from "lucide-react";
+import { Shield, BookOpen, Target, Zap, LayoutDashboard, ArrowLeft, LogIn, Theater, Swords, Headphones } from "lucide-react";
 import { useRRAUser } from "@/hooks/useRejectionAdvantage";
-
-import { Theater } from "lucide-react";
 
 const NAV_ITEMS = [
   { path: "/rejection-advantage/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { path: "/rejection-advantage/journal", label: "Journal", icon: BookOpen },
+  { path: "/rejection-advantage/simulator", label: "Simulator", icon: Swords },
+  { path: "/rejection-advantage/shield", label: "Shield Coach", icon: Shield },
+  { path: "/rejection-advantage/wisdom", label: "Audio", icon: Headphones },
   { path: "/rejection-advantage/challenge", label: "100 Rejections", icon: Target },
-  { path: "/rejection-advantage/daily", label: "Daily Mission", icon: Zap },
+  { path: "/rejection-advantage/daily", label: "Daily", icon: Zap },
   { path: "/rejection-advantage/masks", label: "Masks", icon: Theater },
-  { path: "/rejection-advantage/assessment", label: "Assessment", icon: Shield },
 ];
 
 export default function RRALayout({ children }: { children: React.ReactNode }) {
