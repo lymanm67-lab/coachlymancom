@@ -627,7 +627,7 @@ export default function GiftShop() {
             BROWSE SECTION — Unlocked Premium Gallery
         ═══════════════════════════════════════════════ */}
         {unlocked && (
-          <section id="browse-section" className="container mx-auto px-4 py-16 max-w-7xl">
+          <section id="browse-section" className="container mx-auto px-4 py-12 max-w-7xl">
             {/* ── Progress Tracker ── */}
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
               <Card className="border-0 shadow-lg overflow-hidden">
