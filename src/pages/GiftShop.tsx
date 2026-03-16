@@ -46,18 +46,68 @@ const INTERACTIVE_GIFTS: Record<string, string> = {
   ai_caption_generator: "caption_generator",
 };
 
-/* ── TTS Overview Hook ── */
+/* ── Per-Gift TTS Hook ── */
+function useGiftTTS() {
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const cacheRef = useRef<Map<string, string>>(new Map());
+
+  const stop = useCallback(() => {
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
+    setPlayingId(null);
+  }, []);
+
+  const play = useCallback(async (gift: GiftShopItem) => {
+    if (playingId === gift.id) { stop(); return; }
+    stop();
+    const cached = cacheRef.current.get(gift.id);
+    if (cached) {
+      const audio = new Audio(cached);
+      audio.onended = () => setPlayingId(null);
+      audioRef.current = audio;
+      audio.play();
+      setPlayingId(gift.id);
+      return;
+    }
+    setLoadingId(gift.id);
+    try {
+      const text = `${gift.title}. ${gift.description}. This ${gift.type.toLowerCase()} is best for ${gift.bestFor}. It takes about ${gift.estimatedTime}. Here's what it helps you do: ${gift.resultHelps}. What's included: ${gift.includes.slice(0, 5).join(", ")}.`;
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ text, voiceId: "JBFqnCBsd6RMkjVDRZzb" }),
+        }
+      );
+      if (!res.ok) throw new Error("TTS failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      cacheRef.current.set(gift.id, url);
+      const audio = new Audio(url);
+      audio.onended = () => setPlayingId(null);
+      audioRef.current = audio;
+      audio.play();
+      setPlayingId(gift.id);
+    } catch { /* silent */ } finally { setLoadingId(null); }
+  }, [playingId, stop]);
+
+  return { playingId, loadingId, play, stop };
+}
+
+/* ── Hero TTS Hook ── */
 function useGiftShopTTS() {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const play = useCallback(async () => {
-    if (audioRef.current) {
-      audioRef.current.play();
-      setPlaying(true);
-      return;
-    }
+    if (audioRef.current) { audioRef.current.play(); setPlaying(true); return; }
     setLoading(true);
     try {
       const text = `Welcome to the Coach Lyman Gift Shop — your personal vault of free, premium tools. Inside, you'll find interactive quizzes that reveal your leadership style, AI-powered caption generators for your social media, ROI calculators for your business, faith assessments for spiritual clarity, and so much more. Every tool is designed to help you grow — personally, in your family, in your business, and in your faith. Just enter your name and email to unlock all 24 plus gifts. Let's get started.`;
@@ -81,19 +131,11 @@ function useGiftShopTTS() {
       audioRef.current = audio;
       audio.play();
       setPlaying(true);
-    } catch {
-      // silently fail — TTS is enhancement only
-    } finally {
-      setLoading(false);
-    }
+    } catch { /* silent */ } finally { setLoading(false); }
   }, []);
 
   const stop = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      setPlaying(false);
-    }
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; setPlaying(false); }
   }, []);
 
   return { playing, loading, play, stop };
