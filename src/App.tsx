@@ -319,6 +319,7 @@ const AppShell = () => {
           <MobileBottomNav />
           <ExitIntentPopup />
           <TrackingPixels />
+          <WelcomeWizardWrapper />
         </>
       )}
     </Suspense>
