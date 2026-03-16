@@ -105,7 +105,7 @@ const VideoGeneratorPage = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<Step>("prompt");
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(DEFAULT_VIDEO_PROMPT);
   const [sourceImageUrl, setSourceImageUrl] = useState("");
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
   const [sourceMethod, setSourceMethod] = useState<"upload" | "url" | "generate">("upload");
