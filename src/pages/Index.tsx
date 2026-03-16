@@ -170,6 +170,10 @@ const Index = () => {
         <SocialProofBar />
         {/* Decorative gradient divider */}
         <div className="h-1 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+        {/* 2b. Gamification widget (logged-in users only) */}
+        <LazySection minHeight="0px">
+          <HomepageGamification />
+        </LazySection>
         {/* 3. Three Pathways / Ecosystem */}
         <LazySection minHeight="300px">
           <Ecosystem />
