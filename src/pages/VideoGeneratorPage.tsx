@@ -1460,6 +1460,18 @@ const VideoGeneratorPage = () => {
                       </p>
                     </div>
 
+                    {/* Face-swap toggle */}
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                      <div className="flex items-center gap-2">
+                        <User className="w-4 h-4 text-primary" />
+                        <div>
+                          <p className="text-xs font-medium">Face-Swap My Likeness</p>
+                          <p className="text-[10px] text-muted-foreground">Overlay your face onto AI clips via fal.ai</p>
+                        </div>
+                      </div>
+                      <Switch checked={composeFaceSwap} onCheckedChange={setComposeFaceSwap} />
+                    </div>
+
                     {/* Compose pipeline status */}
                     {composeRunning && (
                       <div className="space-y-2 p-3 rounded-lg bg-muted/50">
