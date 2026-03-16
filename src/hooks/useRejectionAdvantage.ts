@@ -97,26 +97,19 @@ export function useRejectionJournal() {
         .from("rejection_journal")
         .insert({ ...entry, user_id: userId! });
       if (error) throw error;
-      // Update profile counters
-      await supabase.rpc("increment_courage_stats" as any, {
-        p_user_id: userId!,
-        p_journal: 1,
-        p_rejections: 1,
-        p_points: 5,
-      }).then(() => {}).catch(() => {
-        // Fallback: manual update
-        supabase
-          .from("courage_profiles")
-          .update({
-            total_journal_entries: (query.data?.length ?? 0) + 1,
-            total_rejections_logged: ((query.data?.length ?? 0) + 1),
-            courage_index: ((query.data?.length ?? 0) + 1) * 5,
-            last_activity_date: new Date().toISOString().split("T")[0],
-            updated_at: new Date().toISOString(),
-          })
-          .eq("user_id", userId!)
-          .then(() => {});
-      });
+      // Update profile counters (best-effort)
+      const currentLen = query.data?.length ?? 0;
+      await supabase
+        .from("courage_profiles")
+        .update({
+          total_journal_entries: currentLen + 1,
+          total_rejections_logged: currentLen + 1,
+          courage_index: (currentLen + 1) * 5,
+          challenge_rejections: currentLen + 1,
+          last_activity_date: new Date().toISOString().split("T")[0],
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", userId!);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["rejection-journal", userId] });

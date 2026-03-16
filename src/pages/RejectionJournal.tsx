@@ -32,7 +32,7 @@ export default function RejectionJournal() {
 
   const handleSubmit = async () => {
     if (!form.situation.trim()) { toast.error("Describe the situation first"); return; }
-    await addEntry.mutateAsync({ ...form, domain, rejection_type: "" });
+    await addEntry.mutateAsync({ situation: form.situation, interpretation: form.interpretation, emotion: form.emotion, truth: form.truth, action_taken: form.action_taken, domain, rejection_type: "" });
     toast.success("+5 Courage Points! Rejection logged.");
     setForm({ situation: "", interpretation: "", emotion: "", truth: "", action_taken: "" });
     setShowForm(false);
