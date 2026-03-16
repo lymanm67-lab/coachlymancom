@@ -29,6 +29,7 @@ const ContentRepurposer = lazy(() => import("@/components/content-studio/Content
 const OptimizeSection = lazy(() => import("@/components/content-studio/OptimizeSection").then(m => ({ default: m.OptimizeSection })));
 const DistributeSectionEnhanced = lazy(() => import("@/components/content-studio/DistributeSectionEnhanced").then(m => ({ default: m.DistributeSectionEnhanced })));
 const SyndicationQueue = lazy(() => import("@/components/content-studio/SyndicationQueue").then(m => ({ default: m.SyndicationQueue })));
+const SyndicationStatusDashboard = lazy(() => import("@/components/content-studio/SyndicationStatusDashboard").then(m => ({ default: m.SyndicationStatusDashboard })));
 const VideoScriptsTab = lazy(() => import("@/components/content-studio/VideoScriptsTab").then(m => ({ default: m.VideoScriptsTab })));
 const TrendsTab = lazy(() => import("@/components/content-studio/TrendsTab").then(m => ({ default: m.TrendsTab })));
 const ScannerTab = lazy(() => import("@/components/content-studio/ScannerTab").then(m => ({ default: m.ScannerTab })));
