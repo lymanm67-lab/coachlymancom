@@ -101,7 +101,7 @@ serve(async (req) => {
   }
 
   try {
-    const { audio_url, video_clips, funnel_slug, audio_duration_seconds }: ComposeRequest = await req.json();
+    const { audio_url, video_clips, funnel_slug, audio_duration_seconds, async: asyncMode }: ComposeRequest & { async?: boolean } = await req.json();
 
     if (!audio_url || !video_clips?.length || !funnel_slug) {
       return new Response(
