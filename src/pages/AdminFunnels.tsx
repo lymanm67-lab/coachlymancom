@@ -285,6 +285,23 @@ const AdminFunnels = () => {
             )}
           </Card>
 
+          {/* Universal Video Producer */}
+          <Card className="mb-4">
+            <div
+              className="flex items-center gap-2 p-4 cursor-pointer select-none"
+              onClick={() => setSectionsOpen(prev => ({ ...prev, universalVideos: !prev.universalVideos }))}
+            >
+              {sectionsOpen.universalVideos ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+              <h3 className="font-heading font-bold text-lg">Universal Funnel Videos</h3>
+              <Badge variant="outline" className="text-[9px]">Bump · OTM · Downsell · Thank You</Badge>
+            </div>
+            {sectionsOpen.universalVideos && (
+              <CardContent className="pt-0">
+                <UniversalVideoProducer />
+              </CardContent>
+            )}
+          </Card>
+
           {/* Grouped Funnels */}
           {(() => {
             const groups: Record<string, typeof funnels> = {};
