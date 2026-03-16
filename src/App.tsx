@@ -94,6 +94,7 @@ const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
 const AdLaunchPlaybook = lazy(() => import("./pages/AdLaunchPlaybook"));
 const Products = lazy(() => import("./pages/Products"));
 const Gifts = lazy(() => import("./pages/Gifts"));
+const GiftShop = lazy(() => import("./pages/GiftShop"));
 const ClaritySuite = lazy(() => import("./pages/ClaritySuite"));
 const DODDEbook = lazy(() => import("./pages/DODDEbook"));
 const IWillEbook = lazy(() => import("./pages/IWillEbook"));
@@ -211,6 +212,7 @@ const AnimatedRoutes = () => {
           <Route path="/ad-launch-playbook" element={<PageTransition><AdLaunchPlaybook /></PageTransition>} />
           <Route path="/products" element={<PageTransition><Products /></PageTransition>} />
           <Route path="/gifts" element={<PageTransition><Gifts /></PageTransition>} />
+          <Route path="/gift-shop" element={<PageTransition><GiftShop /></PageTransition>} />
           <Route path="/clarity-suite" element={<PageTransition><ClaritySuite /></PageTransition>} />
           <Route path="/dodd-ebook" element={<PageTransition><DODDEbook /></PageTransition>} />
           <Route path="/ebook/i-cant-to-i-will" element={<PageTransition><IWillEbook /></PageTransition>} />

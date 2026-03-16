@@ -22,7 +22,7 @@ const CALENDLY_URL = "https://calendly.com/coachlyman";
 const exploreLinks = [
   { to: "/", label: "Home" },
   { to: "/start-here", label: "Start Here" },
-  { to: "/gifts", label: "🎁 Welcome Gifts" },
+  { to: "/gift-shop", label: "🎁 Gift Shop" },
   { to: "/products", label: "Products & Services" },
   { to: "/focus-driven-coaching", label: "Coaching" },
   { to: "/sacred-greeks", label: "Faith-based Leadership" },
