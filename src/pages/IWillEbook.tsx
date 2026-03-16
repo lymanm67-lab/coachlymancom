@@ -357,6 +357,7 @@ const IWillEbook = () => {
       </Helmet>
       <Header />
       <Breadcrumbs items={[{ label: "Ebook: From I CAN'T to I WILL™" }]} />
+      <EbookProgressBar guideSlug="i-cant-to-i-will" totalChapters={chapters.length} />
 
       {/* Hero */}
       <section className="py-16 md:py-24 bg-gradient-to-b from-[hsl(225,35%,8%)] to-background">
