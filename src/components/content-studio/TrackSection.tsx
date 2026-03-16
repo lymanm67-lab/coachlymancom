@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useAllFunnels } from "@/hooks/useFunnel";
 import { formatCents } from "@/lib/funnelConfig";
+type TimePeriod = "7d" | "30d" | "90d" | "all";
 
 
 function getDateCutoff(period: TimePeriod): string | null {
