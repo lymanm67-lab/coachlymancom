@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Shield, BookOpen, Target, Zap, LayoutDashboard, ArrowLeft, LogIn, Theater, Swords, Headphones, Trophy, Award } from "lucide-react";
+import { Shield, BookOpen, Target, Zap, LayoutDashboard, ArrowLeft, LogIn, Theater, Swords, Headphones, Trophy, Award, Calculator, MessageSquare } from "lucide-react";
 import { useRRAUser } from "@/hooks/useRejectionAdvantage";
 
 const NAV_ITEMS = [
