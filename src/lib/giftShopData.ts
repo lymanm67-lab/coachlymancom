@@ -2,7 +2,9 @@ import {
   User, Heart, Briefcase, Compass, Sun, BookOpen,
   Users, MessageCircle, CalendarDays, BarChart3,
   FileSearch, PenTool, Church, Flame, ScrollText,
-  Focus, Zap
+  Focus, Zap, Trophy, Crown, DollarSign, Lightbulb,
+  Mail, Sparkles, Calculator, Grid3X3, Baby,
+  BookHeart, Target, Package
 } from "lucide-react";
 
 export type GiftCategory = "personal" | "family" | "business" | "sacred";
@@ -20,9 +22,20 @@ export interface GiftShopItem {
   estimatedTime: string;
   featured?: boolean;
   tag?: string;
-  interactive?: boolean;        // opens full-page interactive experience
-  crossCategory?: GiftCategory; // secondary category for recommendations
-  sacredSegmented?: boolean;    // requires Greek Life segmentation
+  interactive?: boolean;
+  crossCategory?: GiftCategory;
+  sacredSegmented?: boolean;
+  bundleIds?: string[]; // for bundle grouping
+}
+
+export interface GiftBundle {
+  id: string;
+  title: string;
+  description: string;
+  giftIds: string[];
+  category: GiftCategory | "all";
+  icon: any;
+  tag?: string;
 }
 
 export const CATEGORY_META: Record<GiftCategory, { label: string; tagline: string; icon: any; color: string }> = {
@@ -118,6 +131,73 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     resultHelps: "Reset your mindset and move forward with clarity and confidence",
     estimatedTime: "5–15 min per session",
   },
+  // NEW: Leadership Style Quiz
+  {
+    id: "leadership_style_quiz",
+    title: "Leadership Style Quiz",
+    description: "Discover your unique leadership archetype and learn how to leverage your natural strengths to lead with greater impact.",
+    category: "personal",
+    type: "Interactive Quiz",
+    icon: Crown,
+    includes: [
+      "15-question leadership assessment",
+      "5 leadership archetypes explained",
+      "Personalized strengths report",
+      "Growth areas & blind spots",
+      "Shareable results card",
+      "Recommended next steps",
+    ],
+    bestFor: "Emerging leaders, managers, coaches, and entrepreneurs",
+    resultHelps: "Understand your leadership DNA and unlock your full leadership potential",
+    estimatedTime: "5–7 min",
+    featured: true,
+    tag: "New",
+    interactive: true,
+    crossCategory: "business",
+  },
+  // NEW: 90-Day Goal Sprint Planner
+  {
+    id: "goal_sprint_planner",
+    title: "90-Day Goal Sprint Planner",
+    description: "Map your next 90 days with precision — set goals, break them into sprints, and track your momentum week by week.",
+    category: "personal",
+    type: "Interactive Planner",
+    icon: Target,
+    includes: [
+      "Vision-to-action mapping tool",
+      "12-week sprint breakdown",
+      "Weekly milestone tracker",
+      "Priority matrix builder",
+      "Accountability checkpoints",
+      "Printable planner export",
+    ],
+    bestFor: "Goal-setters, high-achievers, and anyone starting a new season",
+    resultHelps: "Turn big dreams into a practical 90-day action plan with built-in accountability",
+    estimatedTime: "15–20 min setup",
+    interactive: true,
+    tag: "High Impact",
+  },
+  // NEW: Decision Matrix Tool
+  {
+    id: "decision_matrix_tool",
+    title: "Decision Matrix Tool",
+    description: "Stop overthinking and make confident decisions using a weighted scoring framework trusted by top leaders.",
+    category: "personal",
+    type: "Interactive Tool",
+    icon: Grid3X3,
+    includes: [
+      "Weighted criteria builder",
+      "Side-by-side option comparison",
+      "Visual score breakdown",
+      "Confidence rating",
+      "Decision summary export",
+      "Re-usable for any decision",
+    ],
+    bestFor: "Anyone facing a tough choice — career, business, or personal",
+    resultHelps: "Make clear, confident decisions by removing emotion and adding structure",
+    estimatedTime: "10 min",
+    interactive: true,
+  },
 
   // ─── Family ───
   {
@@ -158,6 +238,71 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     resultHelps: "Reduce overwhelm and bring order to your household week",
     estimatedTime: "15 min weekly",
   },
+  // NEW: Family Budget Reset Kit
+  {
+    id: "family_budget_reset_kit",
+    title: "Family Budget Reset Kit",
+    description: "Take control of your family finances with this interactive calculator and budgeting toolkit — no spreadsheet skills needed.",
+    category: "family",
+    type: "Calculator + Toolkit",
+    icon: Calculator,
+    includes: [
+      "Monthly income & expense calculator",
+      "Budget category breakdown",
+      "Savings goal tracker",
+      "Debt payoff priority ranker",
+      "Emergency fund roadmap",
+      "Printable budget template",
+    ],
+    bestFor: "Families wanting financial clarity and a fresh start",
+    resultHelps: "See exactly where your money goes and build a realistic family budget in one sitting",
+    estimatedTime: "15–20 min",
+    featured: true,
+    tag: "High Impact",
+    interactive: true,
+  },
+  // NEW: Couple's Connection Challenge
+  {
+    id: "couples_connection_challenge",
+    title: "7-Day Couple's Connection Challenge",
+    description: "Reconnect with your partner through 7 days of intentional conversations, activities, and shared reflections.",
+    category: "family",
+    type: "7-Day Challenge",
+    icon: Heart,
+    includes: [
+      "7 daily connection activities",
+      "Conversation prompt cards",
+      "Shared reflection journal",
+      "Gratitude exercises",
+      "Date night ideas",
+      "Relationship pulse check",
+    ],
+    bestFor: "Couples wanting to deepen connection and create new rhythms",
+    resultHelps: "Build stronger communication and emotional intimacy in just one week",
+    estimatedTime: "15–30 min daily",
+    interactive: true,
+    tag: "New",
+  },
+  // NEW: Kids Character Builder Activity Pack
+  {
+    id: "kids_character_builder",
+    title: "Kids Character Builder Activity Pack",
+    description: "Fun, printable activities that help kids ages 5–12 build character traits like kindness, courage, and responsibility.",
+    category: "family",
+    type: "Printable Activities",
+    icon: Baby,
+    includes: [
+      "12 character trait activity sheets",
+      "Story-based scenarios",
+      "Coloring & reflection pages",
+      "Family discussion guides",
+      "Achievement badges to color",
+      "Weekly character challenges",
+    ],
+    bestFor: "Parents, teachers, and youth leaders who want to build character in kids",
+    resultHelps: "Give kids a fun, engaging way to learn values and build strong character habits",
+    estimatedTime: "15 min per activity",
+  },
 
   // ─── Business ───
   {
@@ -197,6 +342,75 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     bestFor: "Anyone who struggles with marketing copy",
     resultHelps: "Create marketing content faster with proven frameworks",
     estimatedTime: "Use anytime",
+  },
+  // NEW: ROI & Pricing Calculator
+  {
+    id: "roi_pricing_calculator",
+    title: "ROI & Pricing Calculator",
+    description: "Calculate the real ROI of your offers, services, or coaching packages — and find the perfect price point for maximum profit.",
+    category: "business",
+    type: "Interactive Calculator",
+    icon: DollarSign,
+    includes: [
+      "Revenue projection calculator",
+      "Cost-per-acquisition estimator",
+      "Profit margin analyzer",
+      "Pricing sweet spot finder",
+      "Break-even calculator",
+      "Visual ROI dashboard",
+    ],
+    bestFor: "Coaches, consultants, and service-based business owners",
+    resultHelps: "Price your offers confidently and see exactly how much revenue you're leaving on the table",
+    estimatedTime: "10 min",
+    featured: true,
+    tag: "Premium",
+    interactive: true,
+  },
+  // NEW: Email Sequence Swipe File
+  {
+    id: "email_sequence_swipe_file",
+    title: "Email Sequence Swipe File",
+    description: "7 proven email sequences you can copy, customize, and deploy today — welcome, launch, nurture, re-engagement, and more.",
+    category: "business",
+    type: "Swipe File Pack",
+    icon: Mail,
+    includes: [
+      "7-day welcome sequence",
+      "5-email launch sequence",
+      "Nurture & value sequence",
+      "Re-engagement win-back series",
+      "Cart abandonment flow",
+      "Testimonial request sequence",
+      "Subject line swipe file (50+)",
+    ],
+    bestFor: "Business owners, marketers, and coaches who use email",
+    resultHelps: "Launch professional email campaigns without hiring a copywriter",
+    estimatedTime: "Use anytime",
+    tag: "Swipe File",
+  },
+  // NEW: AI Caption Generator
+  {
+    id: "ai_caption_generator",
+    title: "AI Caption Generator",
+    description: "Generate scroll-stopping social media captions, hooks, and CTAs in seconds — powered by AI trained on high-converting frameworks.",
+    category: "business",
+    type: "AI-Powered Tool",
+    icon: Sparkles,
+    includes: [
+      "Caption generator for 5 platforms",
+      "Hook formula selector",
+      "CTA builder",
+      "Hashtag suggestions",
+      "Tone & voice customizer",
+      "Save & export favorites",
+    ],
+    bestFor: "Creators, coaches, and business owners who post on social media",
+    resultHelps: "Create a week's worth of engaging social media content in under 10 minutes",
+    estimatedTime: "2–5 min per caption",
+    featured: true,
+    tag: "AI-Powered",
+    interactive: true,
+    crossCategory: "personal",
   },
 
   // ─── Sacred Living ───
@@ -241,6 +455,91 @@ export const GIFT_SHOP_ITEMS: GiftShopItem[] = [
     estimatedTime: "Use per gathering",
     sacredSegmented: true,
   },
+  // NEW: Faith & Purpose Assessment
+  {
+    id: "faith_purpose_assessment",
+    title: "Faith & Purpose Assessment",
+    description: "A reflective assessment to measure your spiritual alignment, purpose clarity, and faith-driven leadership readiness.",
+    category: "sacred",
+    type: "Interactive Quiz",
+    icon: Lightbulb,
+    includes: [
+      "12-question spiritual assessment",
+      "Purpose clarity score",
+      "Faith alignment profile",
+      "Leadership readiness indicator",
+      "Personalized growth path",
+      "Shareable results",
+    ],
+    bestFor: "Faith-driven leaders, pastors, and anyone seeking deeper purpose",
+    resultHelps: "Understand where you are spiritually and get a clear path to deeper alignment and impact",
+    estimatedTime: "5–7 min",
+    featured: true,
+    tag: "New",
+    interactive: true,
+    sacredSegmented: true,
+  },
+  // NEW: Scripture Study Companion
+  {
+    id: "scripture_study_companion",
+    title: "Scripture Study Companion",
+    description: "A guided, interactive scripture study tool with daily passages, reflection questions, and journaling space.",
+    category: "sacred",
+    type: "Interactive Guide",
+    icon: BookHeart,
+    includes: [
+      "21-day scripture plan",
+      "Daily reflection questions",
+      "Journaling prompts per passage",
+      "Context & application notes",
+      "Prayer response starters",
+      "Community discussion guides",
+    ],
+    bestFor: "Anyone seeking deeper scripture engagement — individuals or groups",
+    resultHelps: "Build a consistent, meaningful scripture study habit with depth and personal application",
+    estimatedTime: "15–20 min daily",
+    interactive: true,
+    sacredSegmented: true,
+  },
+];
+
+// ─── Gift Bundles ───
+export const GIFT_BUNDLES: GiftBundle[] = [
+  {
+    id: "entrepreneur_starter",
+    title: "The Entrepreneur Starter Pack",
+    description: "Everything you need to launch, price, and market your business — 4 gifts bundled together.",
+    giftIds: ["business_clarity_scorecard", "roi_pricing_calculator", "email_sequence_swipe_file", "content_sales_swipe_file"],
+    category: "business",
+    icon: Briefcase,
+    tag: "Best Value",
+  },
+  {
+    id: "focus_momentum",
+    title: "The Focus & Momentum Pack",
+    description: "Reset your focus, plan your goals, and build daily momentum — 4 personal growth gifts in one.",
+    giftIds: ["focus_reset_system", "leadership_style_quiz", "goal_sprint_planner", "morning_reset_toolkit"],
+    category: "personal",
+    icon: Zap,
+    tag: "Most Popular",
+  },
+  {
+    id: "family_foundation",
+    title: "The Family Foundation Pack",
+    description: "Build stronger communication, finances, and connection at home — 4 family gifts bundled together.",
+    giftIds: ["family_meeting_toolkit", "family_budget_reset_kit", "couples_connection_challenge", "family_communication_pack"],
+    category: "family",
+    icon: Heart,
+  },
+  {
+    id: "faith_leader",
+    title: "The Faith Leader Pack",
+    description: "Deepen your faith, discover your purpose, and equip your community — 4 sacred living gifts in one.",
+    giftIds: ["faith_purpose_assessment", "sacred_living_devotional", "scripture_study_companion", "sacred_community_conversation_kit"],
+    category: "sacred",
+    icon: Church,
+    tag: "New",
+  },
 ];
 
 export const FOLLOW_UP_RECOMMENDATIONS: Record<GiftCategory, { label: string; description: string; link: string; cta: string }> = {
@@ -269,3 +568,53 @@ export const FOLLOW_UP_RECOMMENDATIONS: Record<GiftCategory, { label: string; de
     cta: "Explore Sacred Living",
   },
 };
+
+/** Get recommended gifts based on claimed gifts */
+export function getRecommendedGifts(claimedIds: Set<string>, limit = 3): GiftShopItem[] {
+  if (claimedIds.size === 0) {
+    // Return featured gifts they haven't claimed
+    return GIFT_SHOP_ITEMS.filter(g => g.featured).slice(0, limit);
+  }
+
+  // Find categories the user is interested in
+  const claimedGifts = GIFT_SHOP_ITEMS.filter(g => claimedIds.has(g.id));
+  const categoryCounts: Record<string, number> = {};
+  claimedGifts.forEach(g => {
+    categoryCounts[g.category] = (categoryCounts[g.category] || 0) + 1;
+    if (g.crossCategory) {
+      categoryCounts[g.crossCategory] = (categoryCounts[g.crossCategory] || 0) + 0.5;
+    }
+  });
+
+  // Sort categories by interest
+  const sortedCategories = Object.entries(categoryCounts)
+    .sort(([, a], [, b]) => b - a)
+    .map(([cat]) => cat);
+
+  // Get unclaimed gifts from preferred categories
+  const unclaimed = GIFT_SHOP_ITEMS.filter(g => !claimedIds.has(g.id));
+  const recommended: GiftShopItem[] = [];
+
+  for (const cat of sortedCategories) {
+    const catGifts = unclaimed.filter(g => g.category === cat);
+    // Prefer featured, then interactive, then others
+    catGifts.sort((a, b) => {
+      if (a.featured && !b.featured) return -1;
+      if (!a.featured && b.featured) return 1;
+      if (a.interactive && !b.interactive) return -1;
+      if (!a.interactive && b.interactive) return 1;
+      return 0;
+    });
+    recommended.push(...catGifts);
+    if (recommended.length >= limit) break;
+  }
+
+  // Fill remaining from other categories
+  if (recommended.length < limit) {
+    const remaining = unclaimed.filter(g => !recommended.includes(g));
+    remaining.sort((a, b) => (a.featured ? -1 : 1) - (b.featured ? -1 : 1));
+    recommended.push(...remaining.slice(0, limit - recommended.length));
+  }
+
+  return recommended.slice(0, limit);
+}

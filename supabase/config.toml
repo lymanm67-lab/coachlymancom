@@ -71,3 +71,6 @@ verify_jwt = false
 
 [functions.funnel-follow-up]
 verify_jwt = false
+
+[functions.generate-captions]
+verify_jwt = false
