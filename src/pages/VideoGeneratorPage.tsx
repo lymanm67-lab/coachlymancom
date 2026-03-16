@@ -46,6 +46,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 declare const puter: any;
 
+const DEFAULT_VIDEO_PROMPT = "Professional middle-aged bald African American male with glasses, business consultant, presenting in a modern corporate office, warm golden lighting, cinematic 4K, photorealistic";
+
 type Engine = "replicate" | "shotstack" | "puter";
 type Step = "prompt" | "source" | "settings" | "generating" | "result";
 type ReplicateModel = "luma/ray-2-720p" | "minimax/video-01";
@@ -103,7 +105,7 @@ const VideoGeneratorPage = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<Step>("prompt");
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(DEFAULT_VIDEO_PROMPT);
   const [sourceImageUrl, setSourceImageUrl] = useState("");
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
   const [sourceMethod, setSourceMethod] = useState<"upload" | "url" | "generate">("upload");
@@ -145,7 +147,7 @@ const VideoGeneratorPage = () => {
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">("public");
 
   // Multi-clip compose mode state
-  const [composeMode, setComposeMode] = useState(false);
+  const [composeMode, setComposeMode] = useState(true);
   const [composeNarration, setComposeNarration] = useState("");
   const [composeClipCount, setComposeClipCount] = useState(3);
   const [composeRunning, setComposeRunning] = useState(false);
@@ -412,7 +414,7 @@ const VideoGeneratorPage = () => {
 
   const startOver = () => {
     setStep("prompt");
-    setPrompt("");
+    setPrompt(DEFAULT_VIDEO_PROMPT);
     setSourceImageUrl("");
     setSourcePreview(null);
     setVideoUrl(null);
@@ -482,12 +484,13 @@ const VideoGeneratorPage = () => {
     // Step 2: Generate AI video clips
     setComposeStep("clips");
     const clipUrls: string[] = [];
+    const basePrompt = prompt.trim().includes("photorealistic") ? prompt.trim() : `${prompt.trim()}, photorealistic`;
     const variations = [
-      prompt.trim(),
-      `${prompt.trim()}, different angle, smooth camera pan`,
-      `${prompt.trim()}, close-up detail shot, shallow depth of field`,
-      `${prompt.trim()}, wide establishing shot, cinematic movement`,
-      `${prompt.trim()}, dramatic lighting change, slow dolly`,
+      basePrompt,
+      `${basePrompt}, different angle, smooth camera pan`,
+      `${basePrompt}, close-up detail shot, shallow depth of field`,
+      `${basePrompt}, wide establishing shot, cinematic movement`,
+      `${basePrompt}, dramatic lighting change, slow dolly`,
     ];
 
     try {
