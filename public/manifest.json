@@ -7,12 +7,28 @@
   "background_color": "#1a1a2e",
   "theme_color": "#1a1a2e",
   "orientation": "portrait-primary",
+  "categories": ["education", "business", "lifestyle"],
+  "screenshots": [],
   "icons": [
     {
       "src": "/favicon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Book a Clarity Call",
+      "short_name": "Clarity Call",
+      "url": "/strategy-call",
+      "icons": [{ "src": "/favicon.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Rejection Advantage™",
+      "short_name": "Rejection",
+      "url": "/rejection-advantage",
+      "icons": [{ "src": "/favicon.png", "sizes": "512x512" }]
     }
   ]
 }
