@@ -372,22 +372,42 @@ export default function CourageValueScore() {
             <SliderInput
               label="Desired Results" prompt="How strongly do you want the outcome?"
               value={desired} onChange={setDesired} icon={Star}
-              examples={["Increase income", "Grow a business", "Improve leadership confidence", "Improve family relationships", "Reduce stress"]}
+              examples={
+                activeCategory === "Family" ? ["Restore a broken relationship", "Create peace at home", "Model courage for your children", "Strengthen your marriage"]
+                : activeCategory === "Personal" ? ["Gain confidence", "Overcome a fear", "Set healthy boundaries", "Pursue a lifelong dream"]
+                : activeCategory === "Business" ? ["Increase revenue", "Close a major deal", "Build a team", "Launch a new offer"]
+                : ["Increase income", "Strengthen relationships", "Grow confidence", "Build something meaningful"]
+              }
             />
             <SliderInput
               label="Likelihood of Success" prompt="How confident are you that this will work?"
               value={likelihood} onChange={setLikelihood} icon={Target}
-              examples={["Trust in the solution", "Evidence or case studies", "Confidence in the leader", "Clear implementation steps"]}
+              examples={
+                activeCategory === "Family" ? ["Past attempts at reconciliation", "Willingness of both parties", "Emotional readiness", "Support from a counselor"]
+                : activeCategory === "Personal" ? ["Self-belief level", "Support system in place", "Past wins in similar areas", "Access to mentorship"]
+                : activeCategory === "Business" ? ["Market validation", "Client trust or case studies", "Clear implementation plan", "Industry experience"]
+                : ["Trust in the process", "Evidence it works", "Confidence in yourself", "Clarity on next steps"]
+              }
             />
             <SliderInput
               label="Time Cost" prompt="How much time will this require?"
               value={timeCost} onChange={setTimeCost} icon={Clock}
-              examples={["Learning time", "Implementation time", "Opportunity cost of other activities"]}
+              examples={
+                activeCategory === "Family" ? ["Emotional processing time", "Time away from routine", "Therapy or counseling sessions", "Rebuilding trust over months"]
+                : activeCategory === "Personal" ? ["Daily practice commitment", "Learning curve duration", "Time away from comfort zone", "Journaling and reflection"]
+                : activeCategory === "Business" ? ["Research and preparation", "Implementation timeline", "Opportunity cost of focus", "Sales cycle length"]
+                : ["Learning time", "Implementation time", "Opportunity cost", "Recovery time"]
+              }
             />
             <SliderInput
               label="Effort & Sacrifice" prompt="How difficult will this be emotionally, mentally, or physically?"
               value={effort} onChange={setEffort} icon={Dumbbell}
-              examples={["Learning new skills", "Facing rejection", "Changing habits", "Taking risks"]}
+              examples={
+                activeCategory === "Family" ? ["Swallowing pride", "Vulnerability with loved ones", "Changing deeply rooted patterns", "Emotional exhaustion"]
+                : activeCategory === "Personal" ? ["Facing rejection", "Breaking old habits", "Sitting with discomfort", "Asking for help"]
+                : activeCategory === "Business" ? ["Cold outreach anxiety", "Financial risk", "Public failure possibility", "Managing team resistance"]
+                : ["Emotional discomfort", "Changing habits", "Facing rejection", "Taking risks"]
+              }
             />
           </div>
 
