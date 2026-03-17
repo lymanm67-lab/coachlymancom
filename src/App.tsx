@@ -151,6 +151,7 @@ const CourageLeaderboard = lazy(() => import("./pages/CourageLeaderboard"));
 const CourageCertificate = lazy(() => import("./pages/CourageCertificate"));
 const CourageValueScore = lazy(() => import("./pages/CourageValueScore"));
 const RejectionScenarios = lazy(() => import("./pages/RejectionScenarios"));
+const ColdLeadConversionEngine = lazy(() => import("./pages/ColdLeadConversionEngine"));
 const EngageMeSuite = lazy(() => import("./pages/EngageMeSuite"));
 const ForumPage = lazy(() => import("./pages/ForumPage"));
 const AnimatedRoutes = () => {
@@ -294,6 +295,7 @@ const AnimatedRoutes = () => {
           <Route path="/rejection-advantage/certificate" element={<CourageCertificate />} />
           <Route path="/rejection-advantage/value-score" element={<CourageValueScore />} />
           <Route path="/rejection-advantage/scenarios" element={<RejectionScenarios />} />
+          <Route path="/rejection-advantage/cold-leads" element={<ColdLeadConversionEngine />} />
           <Route path="/engage-me-suite" element={<PageTransition><EngageMeSuite /></PageTransition>} />
           <Route path="/network/communities/:slug/forum" element={<PageTransition><ForumPage /></PageTransition>} />
           {/* Redirects for SEO / old links */}

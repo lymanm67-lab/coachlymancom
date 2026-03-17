@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Shield, BookOpen, Target, Zap, LayoutDashboard, ArrowLeft, LogIn, Theater, Swords, Headphones, Trophy, Award, Calculator, MessageSquare } from "lucide-react";
+import { Shield, BookOpen, Target, Zap, LayoutDashboard, ArrowLeft, LogIn, Theater, Swords, Headphones, Trophy, Award, Calculator, MessageSquare, Send } from "lucide-react";
 import { useRRAUser } from "@/hooks/useRejectionAdvantage";
 
 const NAV_ITEMS = [
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { path: "/rejection-advantage/daily", label: "Daily", icon: Zap },
   { path: "/rejection-advantage/value-score", label: "Value Score", icon: Calculator },
   { path: "/rejection-advantage/scenarios", label: "Scenarios", icon: MessageSquare },
+  { path: "/rejection-advantage/cold-leads", label: "Cold Leads", icon: Send },
   { path: "/rejection-advantage/masks", label: "Masks", icon: Theater },
 ];
 
