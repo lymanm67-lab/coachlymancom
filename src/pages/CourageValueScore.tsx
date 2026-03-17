@@ -27,14 +27,20 @@ const CANT_BARRIERS = [
   { letter: "T", word: "Trust", trigger: "Low likelihood of success score", color: "from-blue-500 to-indigo-500", icon: Target },
 ];
 
-/* ── Scenario presets ── */
+/* ── Scenario presets with real-life examples ── */
 const PRESETS = [
-  { label: "Pitching a Client", desired: 8, likelihood: 6, time: 5, effort: 6 },
-  { label: "Starting a Business", desired: 9, likelihood: 5, time: 8, effort: 8 },
-  { label: "Difficult Conversation", desired: 7, likelihood: 5, time: 3, effort: 8 },
-  { label: "Proposing a Change", desired: 7, likelihood: 6, time: 4, effort: 5 },
-  { label: "Launching an Idea", desired: 9, likelihood: 5, time: 7, effort: 7 },
-  { label: "Asking for a Promotion", desired: 8, likelihood: 5, time: 2, effort: 7 },
+  { label: "Pitching a Client", desired: 8, likelihood: 6, time: 5, effort: 6,
+    scenario: "You're presenting a $25K coaching package to a corporate VP. You've done your research but have no prior relationship. The meeting is in 48 hours and you need to nail the value proposition." },
+  { label: "Starting a Business", desired: 9, likelihood: 5, time: 8, effort: 8,
+    scenario: "You're leaving a stable six-figure job to launch your own consulting firm. Your savings cover 6 months of runway. Your spouse is supportive but nervous about the transition." },
+  { label: "Difficult Conversation", desired: 7, likelihood: 5, time: 3, effort: 8,
+    scenario: "Your top-performing team member has been consistently late and it's affecting morale. You've avoided the conversation for weeks but other team members are starting to notice and resent it." },
+  { label: "Proposing a Change", desired: 7, likelihood: 6, time: 4, effort: 5,
+    scenario: "You want to restructure your department's workflow to eliminate redundant reporting. It'll save 10 hours per week, but your director has used this process for 15 years and sees it as 'their system.'" },
+  { label: "Launching an Idea", desired: 9, likelihood: 5, time: 7, effort: 7,
+    scenario: "You've developed a digital course based on your expertise. You have an audience of 2,000 email subscribers but have never sold anything online. The launch window is 3 weeks away." },
+  { label: "Asking for a Promotion", desired: 8, likelihood: 5, time: 2, effort: 7,
+    scenario: "You've exceeded your targets for 3 consecutive quarters, but a colleague with more seniority is also being considered. Your annual review is next week and you need to make a compelling case." },
 ];
 
 function ScoreGauge({ score }: { score: number }) {
