@@ -907,6 +907,14 @@ Keep it under 200 words. Be direct, warm, and coaching-oriented. No bullet symbo
               </AnimatePresence>
             </div>
 
+            {/* AI Follow-up Coaching */}
+            <CourageAIFollowup
+              scores={{ desired, likelihood, time: timeCost, effort }}
+              overallScore={score}
+              bandLabel={band.label}
+              barriers={CANT_BARRIERS.map(b => ({ letter: b.letter, triggered: dominantBarrier?.letter === b.letter }))}
+            />
+
             <Card className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border-amber-500/10">
               <CardContent className="py-6 space-y-4">
                 <h3 className="text-lg font-bold text-white/90 text-center">The Leadership Principle</h3>
