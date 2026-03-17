@@ -20,14 +20,21 @@ const FunnelScarcityTimer = ({
   totalSpots = 20,
   message = "Special pricing expires soon",
 }: FunnelScarcityTimerProps) => {
+  const storageKey = `funnel_scarcity_expiry_${window.location.pathname}`;
   const [secondsLeft, setSecondsLeft] = useState(() => {
-    const stored = sessionStorage.getItem("funnel_scarcity_expiry");
+    const stored = sessionStorage.getItem(storageKey);
     if (stored) {
       const remaining = Math.max(0, Math.floor((parseInt(stored) - Date.now()) / 1000));
+      // If expired, reset with fresh timer
+      if (remaining <= 0) {
+        const expiry = Date.now() + minutes * 60 * 1000;
+        sessionStorage.setItem(storageKey, String(expiry));
+        return minutes * 60;
+      }
       return remaining;
     }
     const expiry = Date.now() + minutes * 60 * 1000;
-    sessionStorage.setItem("funnel_scarcity_expiry", String(expiry));
+    sessionStorage.setItem(storageKey, String(expiry));
     return minutes * 60;
   });
 
