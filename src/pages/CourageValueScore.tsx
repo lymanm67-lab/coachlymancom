@@ -146,6 +146,17 @@ function SliderInput({ label, prompt, value, onChange, icon: Icon, examples }: {
   );
 }
 
+const OVERVIEW_SCRIPT = `Welcome to the Courage Value Score Calculator, a decision psychology tool from the Rejection Advantage framework. Here's how it works. Every decision you face, whether it's pitching a client, having a tough conversation, or launching a business, has four forces at play. First, Desired Results. How badly do you want the outcome? Second, Likelihood of Success. How confident are you it will work? Third, Time Cost. How much time will this require? And fourth, Effort and Sacrifice. How hard will it be emotionally, mentally, or financially? The formula is simple. Multiply Desired Results by Likelihood of Success, then divide by Time Cost times Effort. A high score means you're likely to act. A low score reveals hidden barriers. Let me walk you through a demo. Imagine you're pitching a 25 thousand dollar coaching package to a corporate VP. Your Desired Results are high, an 8 out of 10. Your Likelihood of Success is a 6, you've done your research. Time Cost is moderate at 5, and Effort is a 6. That gives you a Courage Value Score of 1.6, a moderate score. The tool then identifies your dominant barrier using the CAN'T model, Cost, Authority, Need, and Trust, and gives you a personalized playbook to break through. Try it now. Select a category, choose a scenario, and adjust the sliders to match your real situation.`;
+
+const DEMO_WALKTHROUGH_STEPS = [
+  { label: "Step 1: Choose a Category", desc: "Select Personal, Family, or Business to filter scenarios relevant to your situation.", highlight: "categories" },
+  { label: "Step 2: Pick a Scenario", desc: "Click a preset like 'Pitching a Client' to auto-load realistic slider values, or create your own.", highlight: "presets" },
+  { label: "Step 3: Adjust the Sliders", desc: "Fine-tune each of the four forces to match your specific situation. Watch the score update in real time.", highlight: "sliders" },
+  { label: "Step 4: Read Your Score", desc: "Your Courage Value Score appears instantly with a color-coded band: Red (low), Yellow (moderate), Green (high), Blue (extreme).", highlight: "score" },
+  { label: "Step 5: Identify Your Barrier", desc: "The CAN'T model reveals your dominant barrier — Cost, Authority, Need, or Trust — so you know exactly what to address.", highlight: "barrier" },
+  { label: "Step 6: Save & Compare", desc: "Save multiple scenarios and compare scores side-by-side to prioritize which courageous action to take first.", highlight: "compare" },
+];
+
 export default function CourageValueScore() {
   const [desired, setDesired] = useState(5);
   const [likelihood, setLikelihood] = useState(5);
@@ -165,7 +176,68 @@ export default function CourageValueScore() {
   const [gateUnlocked, setGateUnlocked] = useState(() => localStorage.getItem("cvs_unlocked") === "true");
   const [gateSubmitting, setGateSubmitting] = useState(false);
 
-  const score = useMemo(() => {
+  // Overview / TTS state
+  const [showOverview, setShowOverview] = useState(false);
+  const [ttsLoading, setTtsLoading] = useState(false);
+  const [ttsPlaying, setTtsPlaying] = useState(false);
+  const [activeDemoStep, setActiveDemoStep] = useState<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playOverviewTTS = useCallback(async () => {
+    if (ttsPlaying && audioRef.current) {
+      audioRef.current.pause();
+      setTtsPlaying(false);
+      return;
+    }
+    if (audioRef.current && audioRef.current.paused && audioRef.current.currentTime > 0) {
+      audioRef.current.play();
+      setTtsPlaying(true);
+      return;
+    }
+    setTtsLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      };
+      if (session?.access_token) {
+        headers["Authorization"] = `Bearer ${session.access_token}`;
+      } else {
+        headers["Authorization"] = `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`;
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        { method: "POST", headers, body: JSON.stringify({ text: OVERVIEW_SCRIPT }) }
+      );
+      if (!response.ok) throw new Error("TTS failed");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => setTtsPlaying(false);
+      audio.play();
+      setTtsPlaying(true);
+    } catch (err) {
+      console.error("TTS error:", err);
+      toast({ title: "Audio unavailable", description: "Could not generate the walkthrough audio.", variant: "destructive" });
+    }
+    setTtsLoading(false);
+  }, [ttsPlaying]);
+
+  const runDemo = useCallback(() => {
+    // Load the "Pitching a Client" demo preset
+    const demo = PRESETS[0];
+    setActiveCategory("Business");
+    setActivePreset(demo.label);
+    setDesired(demo.desired);
+    setLikelihood(demo.likelihood);
+    setTimeCost(demo.time);
+    setEffort(demo.effort);
+    setCustomMode(false);
+    setActiveDemoStep(0);
+  }, []);
     const denom = timeCost * effort;
     if (denom === 0) return 0;
     return (desired * likelihood) / denom;
