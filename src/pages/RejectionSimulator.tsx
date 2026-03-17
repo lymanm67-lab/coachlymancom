@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { Swords, ArrowRight, RotateCcw, Loader2, Phone, MessageCircle, UserX, Briefcase, Heart, Users, CheckCircle2, XCircle, AlertTriangle, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import RejectionScenarioBuilder from "@/components/rejection/RejectionScenarioBuilder";
 
 interface Scenario {
   id: string;
