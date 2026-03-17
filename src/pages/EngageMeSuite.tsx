@@ -737,6 +737,16 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
               </CardContent>
             </Card>
 
+            {/* Visual Break — Team Image */}
+            <div className="relative rounded-2xl overflow-hidden">
+              <img src={engageTeamLeadership} alt="Leadership team engaged in productive discussion" className="w-full h-48 md:h-64 object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+              <div className="absolute bottom-4 left-6 right-6">
+                <p className="text-white font-display font-bold text-lg">Develop Talent. Don't Replace It.</p>
+                <p className="text-white/60 text-sm">The diagnostic reveals where the real gaps are — and they're usually in leadership, not the team.</p>
+              </div>
+            </div>
+
             {/* Key Concepts */}
             <div className="grid sm:grid-cols-3 gap-4">
               {[
@@ -753,6 +763,31 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
                 </Card>
               ))}
             </div>
+
+            {/* Research Foundation */}
+            <Card className="border-accent/20 overflow-hidden">
+              <div className="grid md:grid-cols-5 gap-0">
+                <div className="md:col-span-2">
+                  <img src={engageResearchFoundation} alt="PhD research on employee engagement" className="w-full h-full object-cover min-h-[200px]" />
+                </div>
+                <CardContent className="md:col-span-3 p-6 flex flex-col justify-center">
+                  <div className="flex items-center gap-2 mb-3">
+                    <GraduationCap className="w-5 h-5 text-accent" />
+                    <span className="text-xs font-semibold text-accent uppercase tracking-wider">Research Foundation</span>
+                  </div>
+                  <h3 className="font-display font-bold text-lg mb-2">Built on Peer-Reviewed PhD Research</h3>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    This diagnostic system is grounded in Dr. Lyman Montgomery's doctoral dissertation:
+                  </p>
+                  <blockquote className="border-l-2 border-accent/40 pl-4 text-sm italic text-muted-foreground">
+                    "An Examination of the Relationship Between HRM Bundles and Employee Engagement Among Hospitality Workers" <span className="not-italic font-semibold text-foreground">(2020)</span>
+                  </blockquote>
+                  <p className="text-xs text-muted-foreground mt-3">
+                    The AMO framework and dual-tier approach are validated through quantitative research across multiple organizations.
+                  </p>
+                </CardContent>
+              </div>
+            </Card>
           </motion.div>
         )}
 
