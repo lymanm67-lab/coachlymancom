@@ -50,15 +50,11 @@ export function SocialContentCreator() {
     if (!topic.trim()) { toast.error("Enter a topic or idea first"); return; }
     setGenerating(true);
     try {
-      const { data, error } = await supabase.functions.invoke("engagement-ai", {
-        body: {
-          type: "social_content",
-          topic,
-          tone,
-        },
+      const { data, error } = await supabase.functions.invoke("social-content-gen", {
+        body: { topic, tone },
       });
       if (error) throw error;
-      const result = data?.result || data;
+      const result = data?.result;
       if (result?.facebook && result?.instagram && result?.linkedin) {
         setContent({
           facebook: { caption: result.facebook.caption || "", hashtags: result.facebook.hashtags || [] },
