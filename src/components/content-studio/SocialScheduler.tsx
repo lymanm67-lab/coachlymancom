@@ -261,6 +261,18 @@ export function SocialScheduler({ blogPost }: { blogPost?: any }) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
+                    {post.status !== "posted" && ["mastodon", "facebook"].includes(post.platform) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 px-1.5 text-[9px] gap-0.5 text-primary hover:text-primary"
+                        onClick={() => publishPost.mutate(post.id)}
+                        disabled={publishPost.isPending}
+                      >
+                        {publishPost.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                        Post
+                      </Button>
+                    )}
                     <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => copyContent(post.id, post.content)}>
                       {copiedId === post.id ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                     </Button>
