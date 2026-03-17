@@ -19,7 +19,7 @@ const CTA = () => {
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img src={heroBackground} alt="" className="w-full h-full object-cover scale-110" loading="lazy" aria-hidden="true" width={1920} height={1080} />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-b from-dark-section/94 via-dark-section/90 to-dark-section/94" />
+      <div className="absolute inset-0 bg-dark-section/[0.97]" />
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/8 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
