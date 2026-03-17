@@ -142,7 +142,7 @@ const FunnelLanding = () => {
             : funnel.main_product_name,
           customer_email: email,
           mode: "payment",
-          success_url: `${origin}/funnel/${funnel.slug}/offer${testSuffix}`,
+          success_url: `${origin}/funnel/${funnel.slug}${funnel.slug === "engagement-pulse-scorecard" ? "/suite" : "/offer"}${testSuffix}`,
           cancel_url: `${origin}/funnel/${funnel.slug}${testSuffix}`,
           ...((!includeBump || !funnel.bump_price_id) && { priceId }),
         },
