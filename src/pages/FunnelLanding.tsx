@@ -28,6 +28,7 @@ import FunnelAuthoritySection from "@/components/funnel/FunnelAuthoritySection";
 import FunnelValueStack from "@/components/funnel/FunnelValueStack";
 import FunnelEducationalSection from "@/components/funnel/FunnelEducationalSection";
 import FunnelAssessmentCTA from "@/components/funnel/FunnelAssessmentCTA";
+import FunnelObjectionHandler from "@/components/funnel/FunnelObjectionHandler";
 import FunnelRiskReversal from "@/components/funnel/FunnelRiskReversal";
 import FunnelStrategyCallCTA from "@/components/funnel/FunnelStrategyCallCTA";
 import FunnelSocialProofBar from "@/components/funnel/FunnelSocialProofBar";
