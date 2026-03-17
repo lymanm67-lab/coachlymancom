@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { path: "/rejection-advantage/daily", label: "Daily", icon: Zap },
   { path: "/rejection-advantage/value-score", label: "Value Score", icon: Calculator },
   { path: "/rejection-advantage/scenarios", label: "Scenarios", icon: MessageSquare },
+  { path: "/rejection-advantage/cold-leads", label: "Cold Leads", icon: Send },
   { path: "/rejection-advantage/masks", label: "Masks", icon: Theater },
 ];
 
