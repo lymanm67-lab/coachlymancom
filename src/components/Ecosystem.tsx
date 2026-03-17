@@ -87,11 +87,11 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
         {/* CTA Link */}
         <Link
           to={pillar.link}
-          className={`mt-8 inline-flex items-center gap-2 text-sm font-semibold font-body group/link bg-gradient-to-r ${pillar.gradient} bg-clip-text text-transparent`}
+          className={`mt-8 inline-flex items-center gap-2 text-sm font-semibold font-body group/link bg-gradient-to-r ${pillar.gradient} bg-clip-text text-transparent break-words`}
           aria-label={`Explore ${pillar.title}`}
         >
-          Explore {pillar.title}
-          <ArrowRight className={`w-4 h-4 ${pillar.iconColor} group-hover/link:translate-x-1 transition-transform duration-300`} />
+          <span className="break-words">Explore {pillar.title}</span>
+          <ArrowRight className={`w-4 h-4 ${pillar.iconColor} group-hover/link:translate-x-1 transition-transform duration-300 shrink-0`} />
         </Link>
 
         {/* Bottom accent line on hover */}

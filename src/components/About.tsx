@@ -164,7 +164,7 @@ const About = () => {
                   <Newspaper className="w-4 h-4 text-accent flex-shrink-0" />
                   <span className="text-xs font-semibold uppercase tracking-wider text-accent">Featured In</span>
                 </div>
-                <p className="font-body text-sm font-bold leading-snug text-dark-section-foreground group-hover:text-accent transition-colors">
+                <p className="font-body text-sm font-bold leading-snug text-dark-section-foreground group-hover:text-accent transition-colors break-words">
                   "Greek Life and Christian Faith Can Coexist."
                 </p>
                 <span className="text-xs text-dark-section-foreground/60 flex items-center gap-1 mt-auto">
