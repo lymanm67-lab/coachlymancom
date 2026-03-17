@@ -210,7 +210,7 @@ const Header = () => {
                 {/* Account */}
                 {!isLoggedIn ? (
                   <DropdownMenuItem asChild>
-                    <Link to="/login" className="font-semibold text-accent gap-2">
+                    <Link to="/login" className="font-semibold text-foreground gap-2">
                       <LogIn className="w-4 h-4" />
                       Sign In / Join
                     </Link>
