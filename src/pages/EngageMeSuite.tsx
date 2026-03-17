@@ -907,7 +907,7 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
                           <Icon className="w-5 h-5 text-accent" />
                         </div>
                         <div className="text-left flex-1">
-                          <CardTitle className="text-base">{sc.title}</CardTitle>
+                          <p className="text-base font-semibold text-foreground">{sc.title}</p>
                         </div>
                         {isOpen ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
                       </CardHeader>
