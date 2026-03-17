@@ -318,10 +318,11 @@ const AppShell = () => {
 
   return (
     <Suspense fallback={null}>
+      <SkipToContent />
       <AppLayout>
-        <div id="main-content">
+        <main id="main-content" role="main" aria-label="Page content">
           <AnimatedRoutes />
-        </div>
+        </main>
       </AppLayout>
       {!isFullscreenRoute && (
         <>
