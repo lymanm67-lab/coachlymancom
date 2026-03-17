@@ -36,7 +36,7 @@ const FunnelSuite = () => {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <FunnelStepIndicator currentStep="suite" />
+      <FunnelStepIndicator currentStep="suite" includeSuite />
 
       <EngageMeSuite
         unlocked
