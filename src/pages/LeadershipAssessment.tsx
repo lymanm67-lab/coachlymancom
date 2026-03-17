@@ -199,6 +199,12 @@ const LeadershipAssessment = () => {
                       </div>
 
                       <div className="flex flex-col gap-3">
+                        <LeadershipAIProfile
+                          categoryScores={categoryScores}
+                          totalScore={totalScore}
+                          maxScore={maxScore}
+                          level={result.level}
+                        />
                         <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold" onClick={() => navigate("/webinar")}>
                           Attend Free Training <ArrowRight className="w-4 h-4 ml-2" />
                         </Button>
