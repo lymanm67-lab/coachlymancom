@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
 import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle, Volume2, Pause, Play, Loader2, Sparkles } from "lucide-react";
+import CourageAIFollowup from "@/components/courage/CourageAIFollowup";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
