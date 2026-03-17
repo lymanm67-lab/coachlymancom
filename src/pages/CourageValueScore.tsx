@@ -155,6 +155,7 @@ export default function CourageValueScore() {
   const [savedScenarios, setSavedScenarios] = useState<{ label: string; score: number; d: number; l: number; t: number; e: number }[]>([]);
   const [expandedPreset, setExpandedPreset] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<Category>("All");
   const [customMode, setCustomMode] = useState(false);
   const [customLabel, setCustomLabel] = useState("");
   const [customScenario, setCustomScenario] = useState("");
