@@ -145,7 +145,7 @@ const Header = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="relative overflow-hidden hover:bg-accent/10"
+                  className="relative overflow-hidden hover:bg-muted"
                   aria-label="Open navigation menu"
                 >
                   <Menu className="w-6 h-6" />
