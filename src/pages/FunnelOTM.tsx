@@ -193,13 +193,20 @@ const FunnelOTM = () => {
 
                   {/* Benefits */}
                   <div className="space-y-2 mb-8">
-                    {[
+                    {(slug === "rejection-advantage-starter-kit" ? [
+                      "Cold Lead Conversion Engine™ — master the 5-7 touch point rejection cycle",
+                      "Communication Rhythm Trainer — Nature, Value, Sales rotation strategy",
+                      "Interactive scenario simulations with CAN'T barrier analysis",
+                      "Outreach tracker + dashboard to turn rejection into data",
+                      `You save ${formatCents(savings)} — but only if you act now`,
+                      "30-day money-back guarantee — zero risk",
+                    ] : [
                       "Instant digital access — start in 2 minutes",
                       "The exact shortcut top performers use (not in the main program)",
                       `You save ${formatCents(savings)} — but only if you act now`,
                       "30-day money-back guarantee — zero risk",
                       "This page disappears when you leave",
-                    ].map((b) => (
+                    ]).map((b) => (
                       <div key={b} className="flex items-center gap-2 text-sm font-body">
                         <Check className="w-4 h-4 text-accent flex-shrink-0" />
                         {b}
