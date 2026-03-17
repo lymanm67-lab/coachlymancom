@@ -107,7 +107,7 @@ const Header = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                className="hover:bg-accent/10"
+                className="hover:bg-muted"
                 onClick={() => navigate(-1)}
                 aria-label="Go back"
               >
