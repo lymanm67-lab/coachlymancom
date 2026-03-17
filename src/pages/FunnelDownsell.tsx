@@ -95,10 +95,13 @@ const FunnelDownsell = () => {
             {/* Header */}
             <motion.div variants={fadeUp} className="text-center mb-10">
               <h1 className="font-heading text-3xl md:text-4xl font-bold text-white mb-3">
-                Before You Go... This Is For Serious Leaders Only
+                We Get It — That Last Offer Wasn't Right. But Don't Leave Empty-Handed.
               </h1>
               <p className="text-white/70 font-body text-lg">
-                {funnel.high_ticket_pitch || "You've already taken the first step. Here's how to accelerate your transformation."}
+                {funnel.high_ticket_pitch || "You've already proven you're serious by getting this far. Here's a lighter option that still gives you the unfair advantage — at a fraction of the cost."}
+              </p>
+              <p className="text-white/50 font-body text-sm mt-3 italic">
+                This is the #1 thing our buyers wish they'd grabbed sooner. ↓
               </p>
             </motion.div>
 
