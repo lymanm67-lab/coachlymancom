@@ -34,7 +34,7 @@ const CTA = () => {
             <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold text-dark-section-foreground leading-tight mb-6">
               Your next step toward clarity starts here
             </motion.h2>
-            <motion.p variants={fadeUp} className="text-lg sm:text-xl text-dark-section-foreground/90 leading-relaxed font-body">
+            <motion.p variants={fadeUp} className="text-lg sm:text-xl text-dark-section-foreground font-semibold leading-relaxed font-body drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
               Whether you need to align your identity or strengthen your operations, Dr. Lyman's ecosystem has a pathway designed for you.
             </motion.p>
           </motion.div>
