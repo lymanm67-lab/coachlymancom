@@ -230,22 +230,107 @@ export default function CourageValueScore() {
           </div>
         </motion.div>
 
-        {/* Preset scenarios */}
-        <div className="space-y-2">
+        {/* Preset scenarios with expandable real-life examples */}
+        <div className="space-y-3">
           <h3 className="text-xs font-semibold text-white/30 uppercase tracking-wider">Quick Scenarios</h3>
-          <div className="flex flex-wrap gap-2">
-            {PRESETS.map(p => (
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+              {PRESETS.map(p => (
+                <button
+                  key={p.label}
+                  onClick={() => loadPreset(p)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                    activePreset === p.label
+                      ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                      : "bg-white/[0.04] border-white/5 text-white/50 hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/20"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
               <button
-                key={p.label}
-                onClick={() => loadPreset(p)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/50 hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/20 transition-all"
+                onClick={() => { setCustomMode(true); setActivePreset(null); }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1 ${
+                  customMode
+                    ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                    : "bg-white/[0.04] border-white/5 text-white/40 hover:text-amber-400 hover:border-amber-500/20"
+                }`}
               >
-                {p.label}
+                + Custom
               </button>
-            ))}
-            <button onClick={reset} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/30 hover:text-white/60 transition-all flex items-center gap-1">
-              <RotateCcw className="w-3 h-3" /> Reset
-            </button>
+              <button onClick={reset} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/30 hover:text-white/60 transition-all flex items-center gap-1">
+                <RotateCcw className="w-3 h-3" /> Reset
+              </button>
+            </div>
+
+            {/* Expanded real-life scenario for active preset */}
+            <AnimatePresence mode="wait">
+              {activePreset && !customMode && (
+                <motion.div
+                  key={activePreset}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Real-Life Scenario</span>
+                      <button onClick={() => togglePresetExpand(activePreset)} className="text-white/30 hover:text-white/50">
+                        {expandedPreset === activePreset ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <AnimatePresence>
+                      {expandedPreset === activePreset ? (
+                        <motion.p
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="text-sm text-white/50 leading-relaxed overflow-hidden"
+                        >
+                          {PRESETS.find(p => p.label === activePreset)?.scenario}
+                        </motion.p>
+                      ) : (
+                        <p className="text-sm text-white/50 line-clamp-1">
+                          {PRESETS.find(p => p.label === activePreset)?.scenario}
+                        </p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Custom scenario input */}
+            <AnimatePresence>
+              {customMode && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Your Custom Scenario</span>
+                    <Input
+                      placeholder="Name your scenario (e.g., 'Hiring a new VP')"
+                      value={customLabel}
+                      onChange={e => setCustomLabel(e.target.value)}
+                      className="bg-white/[0.05] border-white/10 text-white placeholder:text-white/25 text-sm h-9"
+                    />
+                    <textarea
+                      placeholder="Describe the real-life situation — what's at stake, who's involved, what's holding you back…"
+                      value={customScenario}
+                      onChange={e => setCustomScenario(e.target.value)}
+                      rows={3}
+                      className="w-full rounded-lg bg-white/[0.05] border border-white/10 text-white placeholder:text-white/25 text-sm p-3 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                    />
+                    <p className="text-[10px] text-white/25">Adjust the sliders below to match this scenario's dynamics.</p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
