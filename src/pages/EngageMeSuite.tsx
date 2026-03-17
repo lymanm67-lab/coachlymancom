@@ -1,5 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import { useState, useMemo, useCallback, useRef } from "react";
+import engageHeroDashboard from "@/assets/engage-hero-dashboard.jpg";
+import engageTeamLeadership from "@/assets/engage-team-leadership.jpg";
+import engageResearchFoundation from "@/assets/engage-research-foundation.jpg";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
