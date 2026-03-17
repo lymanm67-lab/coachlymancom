@@ -6,11 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface FunnelTestModeProps {
   slug: string;
-  currentStep: "landing" | "offer" | "vip" | "thank-you";
+  currentStep: "landing" | "suite" | "offer" | "vip" | "thank-you";
 }
 
 const steps = [
   { key: "landing", label: "Landing", path: "" },
+  { key: "suite", label: "Suite", path: "/suite" },
   { key: "offer", label: "OTM Offer", path: "/offer" },
   { key: "vip", label: "Downsell/VIP", path: "/vip" },
   { key: "thank-you", label: "Thank You", path: "/thank-you" },

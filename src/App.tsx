@@ -93,6 +93,7 @@ const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
 const FunnelLanding = lazy(() => import("./pages/FunnelLanding"));
 const FunnelOTM = lazy(() => import("./pages/FunnelOTM"));
+const FunnelSuite = lazy(() => import("./pages/FunnelSuite"));
 const FunnelDownsell = lazy(() => import("./pages/FunnelDownsell"));
 const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
@@ -233,6 +234,7 @@ const AnimatedRoutes = () => {
           <Route path="/admin/affiliates" element={<PageTransition><AdminAffiliatesPage /></PageTransition>} />
           <Route path="/proposal/:token" element={<PageTransition><ProposalView /></PageTransition>} />
           <Route path="/funnel/:slug" element={<PageTransition><FunnelLanding /></PageTransition>} />
+          <Route path="/funnel/:slug/suite" element={<PageTransition><FunnelSuite /></PageTransition>} />
           <Route path="/funnel/:slug/offer" element={<PageTransition><FunnelOTM /></PageTransition>} />
           <Route path="/funnel/:slug/vip" element={<PageTransition><FunnelDownsell /></PageTransition>} />
           <Route path="/funnel/:slug/thank-you" element={<PageTransition><FunnelThankYou /></PageTransition>} />

@@ -332,10 +332,12 @@ function Recommendations({ leaderDims, empDims }: { leaderDims: Record<string, n
    MAIN COMPONENT
    ═══════════════════════════════════════════════ */
 
-export default function EngageMeSuite() {
+export default function EngageMeSuite({ unlocked = false, onContinue }: { unlocked?: boolean; onContinue?: () => void } = {}) {
   // ── Mode ──
+  const isStandalone = !onContinue;
+  const demoOnly = isStandalone && !unlocked;
   const [activeTab, setActiveTab] = useState("overview");
-  const [demoMode, setDemoMode] = useState(false);
+  const [demoMode, setDemoMode] = useState(demoOnly);
   const [selectedDemo, setSelectedDemo] = useState(0);
   const [narrationEnabled, setNarrationEnabled] = useState(true);
 
@@ -589,13 +591,31 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
               </p>
             </div>
             <div className="flex items-center justify-center gap-3 flex-wrap">
-              <Button variant="hero" size="lg" onClick={() => { setActiveTab("diagnostic"); setDemoMode(false); resetDiagnostic(); }}>
-                <BarChart3 className="w-5 h-5 mr-2" /> Start Diagnostic
-              </Button>
-              <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
-                <Eye className="w-5 h-5 mr-2" /> Demo Mode
-              </Button>
+              {demoOnly ? (
+                <>
+                  <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
+                    <Eye className="w-5 h-5 mr-2" /> Try Demo Mode
+                  </Button>
+                  <p className="text-sm text-white/50 mt-2">Full diagnostic available with the <a href="/funnel/engagement-pulse-scorecard" className="text-accent underline underline-offset-2 hover:text-accent/80">Engagement Pulse Scorecard™</a></p>
+                </>
+              ) : (
+                <>
+                  <Button variant="hero" size="lg" onClick={() => { setActiveTab("diagnostic"); setDemoMode(false); resetDiagnostic(); }}>
+                    <BarChart3 className="w-5 h-5 mr-2" /> Start Diagnostic
+                  </Button>
+                  <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
+                    <Eye className="w-5 h-5 mr-2" /> Demo Mode
+                  </Button>
+                </>
+              )}
             </div>
+            {onContinue && (
+              <div className="mt-6">
+                <Button variant="outline" size="lg" className="border-accent/40 text-accent hover:bg-accent/10" onClick={onContinue}>
+                  Continue to Special Offer <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            )}
           </motion.div>
         </div>
       </section>

@@ -142,7 +142,7 @@ const FunnelLanding = () => {
             : funnel.main_product_name,
           customer_email: email,
           mode: "payment",
-          success_url: `${origin}/funnel/${funnel.slug}/offer${testSuffix}`,
+          success_url: `${origin}/funnel/${funnel.slug}${funnel.slug === "engagement-pulse-scorecard" ? "/suite" : "/offer"}${testSuffix}`,
           cancel_url: `${origin}/funnel/${funnel.slug}${testSuffix}`,
           ...((!includeBump || !funnel.bump_price_id) && { priceId }),
         },
@@ -555,14 +555,14 @@ const FunnelLanding = () => {
               </div>
               <div className="mt-6 flex flex-col sm:flex-row gap-3 items-center">
                 <Button
-                  onClick={() => navigate("/engage-me-suite")}
+                  onClick={() => navigate(`/funnel/${funnel.slug}/suite${testSuffix}`)}
                   className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8"
                   size="lg"
                 >
                   <BarChart3 className="w-4 h-4 mr-2" />
-                  Try the Engagement Diagnostic
+                  Try the Free Demo
                 </Button>
-                <span className="text-xs text-muted-foreground font-body">Free demo mode available — no data required</span>
+                <span className="text-xs text-muted-foreground font-body">Full diagnostic unlocked after purchase</span>
               </div>
             </motion.div>
           </div>
