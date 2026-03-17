@@ -69,7 +69,7 @@ const TrustpilotWidget = () => {
             <span>Rated 4.9/5 on G2</span>
           </a>
           <div className="flex items-center gap-2 rounded-xl border border-border/40 bg-card px-5 py-3 text-sm font-medium text-foreground shadow-sm">
-            <span className="text-amber-500">★★★★★</span>
+            <span className="text-accent">★★★★★</span>
             <span>4.9 Avg. from 200+ Reviews</span>
           </div>
         </div>
