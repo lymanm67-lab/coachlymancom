@@ -413,9 +413,18 @@ const CommunityDetail = () => {
             <h1 className="text-2xl md:text-3xl font-heading font-bold" style={{ color: community.color }}>
               {community.name}
             </h1>
-            <p className="text-muted-foreground mt-1">{community.description}</p>
-          </div>
-        </section>
+             <p className="text-muted-foreground mt-1">{community.description}</p>
+             {isMember && (
+               <Link
+                 to={`/network/communities/${slug}/forum`}
+                 className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium hover:underline"
+                 style={{ color: community.color }}
+               >
+                 <MessageCircle className="w-4 h-4" /> Discussion Forum
+               </Link>
+             )}
+           </div>
+         </section>
 
         <div className="container mx-auto px-4 py-6">
           <div className="flex gap-6">

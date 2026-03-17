@@ -2,6 +2,8 @@ import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { lazy, Suspense } from "react";
+const TrustpilotWidget = lazy(() => import("@/components/TrustpilotWidget"));
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -318,6 +320,10 @@ const Results = () => {
           </div>
         </section>
       </main>
+
+      <Suspense fallback={null}>
+        <TrustpilotWidget />
+      </Suspense>
 
       <Footer />
     </>
