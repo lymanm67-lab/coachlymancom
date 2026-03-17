@@ -139,6 +139,11 @@ export default function CourageValueScore() {
   const [effort, setEffort] = useState(5);
   const [showBarriers, setShowBarriers] = useState(false);
   const [savedScenarios, setSavedScenarios] = useState<{ label: string; score: number; d: number; l: number; t: number; e: number }[]>([]);
+  const [expandedPreset, setExpandedPreset] = useState<string | null>(null);
+  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [customMode, setCustomMode] = useState(false);
+  const [customLabel, setCustomLabel] = useState("");
+  const [customScenario, setCustomScenario] = useState("");
 
   // Email gate state
   const [gateEmail, setGateEmail] = useState("");
@@ -162,7 +167,7 @@ export default function CourageValueScore() {
   }, [desired, likelihood, timeCost, effort]);
 
   const saveScenario = () => {
-    const label = `Scenario ${savedScenarios.length + 1}`;
+    const label = activePreset || customLabel || `Scenario ${savedScenarios.length + 1}`;
     setSavedScenarios(prev => [...prev, { label, score, d: desired, l: likelihood, t: timeCost, e: effort }]);
   };
 
@@ -171,9 +176,15 @@ export default function CourageValueScore() {
     setLikelihood(p.likelihood);
     setTimeCost(p.time);
     setEffort(p.effort);
+    setActivePreset(p.label);
+    setCustomMode(false);
   };
 
-  const reset = () => { setDesired(5); setLikelihood(5); setTimeCost(5); setEffort(5); };
+  const togglePresetExpand = (label: string) => {
+    setExpandedPreset(prev => prev === label ? null : label);
+  };
+
+  const reset = () => { setDesired(5); setLikelihood(5); setTimeCost(5); setEffort(5); setActivePreset(null); setCustomMode(false); };
 
   const handleGateSubmit = async () => {
     if (!gateEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail)) {
