@@ -24,7 +24,7 @@ const HeroTestimonialStrip = () => {
 
   return (
     <div className="w-full bg-background/60 backdrop-blur-md border-y border-border/50">
-      <div className="container mx-auto px-4 py-3">
+      <div className="container mx-auto px-4 py-2">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-3 min-h-[48px]">
           <Quote className="w-4 h-4 text-accent shrink-0 opacity-60 hidden sm:block" />
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 overflow-hidden w-full">
