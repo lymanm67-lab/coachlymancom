@@ -33,7 +33,7 @@ const Hero = () => {
   }
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20" aria-label="Hero – Focus. Systems. Impact.">
+    <section className="relative min-h-[calc(100svh-56px)] flex items-center justify-center overflow-hidden pt-16" aria-label="Hero – Focus. Systems. Impact.">
       <div className="absolute inset-0">
         <img
           src={heroBackground}
