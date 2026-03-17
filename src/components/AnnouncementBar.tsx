@@ -28,13 +28,13 @@ const AnnouncementBar = () => {
           transition={{ duration: 0.3 }}
           className="overflow-hidden"
         >
-          <div className="bg-accent text-accent-foreground relative py-2 px-4 flex items-center justify-center text-center min-h-[40px]">
-            <Gift className="w-4 h-4 mr-2 shrink-0" />
-            <p className="text-sm font-semibold font-body">
+          <div className="bg-accent text-accent-foreground relative py-2 px-4 pr-10 flex items-center justify-center text-center min-h-[40px]">
+            <Gift className="w-4 h-4 mr-2 shrink-0 hidden sm:block" />
+            <p className="text-xs sm:text-sm font-semibold font-body leading-tight">
               <span className="hidden sm:inline">🔥 </span>
-              Next Courage Cohort starts April 7 — only 3 spots left.{" "}
+              Courage Cohort starts April 7 — 3 spots left.{" "}
               <Link to="/rejection-advantage/value-score" className="underline underline-offset-2 hover:no-underline font-bold">
-                Find your invisible fear before it's too late →
+                Find your fear →
               </Link>
             </p>
             <button

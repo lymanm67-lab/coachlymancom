@@ -107,13 +107,13 @@ const SocialProofBar = () => {
         </div>
 
         {/* Star rating row */}
-        <div className="flex items-center justify-center gap-2 pb-2 pt-1">
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2 pb-2 pt-1 flex-wrap">
           <div className="flex gap-0.5">
             {[1, 2, 3, 4, 5].map((i) => (
-              <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+              <Star key={i} className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-yellow-400 text-yellow-400" />
             ))}
           </div>
-          <span className="text-white/80 text-sm font-body font-medium">4.9/5 · Rated by 500+ leaders worldwide</span>
+          <span className="text-white/80 text-xs sm:text-sm font-body font-medium">4.9/5 · Rated by 500+ leaders</span>
         </div>
 
         {/* Inline email capture */}
