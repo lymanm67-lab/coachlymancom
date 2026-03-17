@@ -319,6 +319,124 @@ export default function CourageValueScore() {
           </div>
         </motion.div>
 
+        {/* ═══ OVERVIEW & TTS WALKTHROUGH ═══ */}
+        <Card className="bg-white/[0.02] border-white/5 overflow-hidden">
+          <CardContent className="p-0">
+            <button
+              onClick={() => setShowOverview(!showOverview)}
+              className="w-full flex items-center justify-between p-5 hover:bg-white/[0.02] transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                  <Volume2 className="w-5 h-5 text-white" />
+                </div>
+                <div className="text-left">
+                  <div className="text-sm font-bold text-white/90">How to Use This Calculator</div>
+                  <div className="text-xs text-white/40">Overview, demo walkthrough & audio guide</div>
+                </div>
+              </div>
+              {showOverview ? <ChevronUp className="w-5 h-5 text-white/30" /> : <ChevronDown className="w-5 h-5 text-white/30" />}
+            </button>
+
+            <AnimatePresence>
+              {showOverview && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-5 pb-6 space-y-6 border-t border-white/5 pt-5">
+                    {/* TTS Audio Player */}
+                    <div className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-amber-500/5 to-orange-500/5 border border-amber-500/10">
+                      <Button
+                        size="sm"
+                        onClick={playOverviewTTS}
+                        disabled={ttsLoading}
+                        className="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold shrink-0 h-10 w-10 p-0 rounded-full"
+                      >
+                        {ttsLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : ttsPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                      </Button>
+                      <div>
+                        <div className="text-sm font-semibold text-white/80">
+                          {ttsLoading ? "Generating audio walkthrough…" : ttsPlaying ? "Playing audio walkthrough…" : "Listen to the Audio Walkthrough"}
+                        </div>
+                        <div className="text-xs text-white/35">Dr. Lyman Montgomery guides you through the calculator step by step</div>
+                      </div>
+                    </div>
+
+                    {/* Demo Steps */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-white/50 uppercase tracking-wider">Step-by-Step Guide</h4>
+                        <Button size="sm" variant="outline" onClick={runDemo} className="border-amber-500/20 text-amber-400 bg-transparent hover:bg-amber-500/10 text-xs h-7 px-3">
+                          <Play className="w-3 h-3 mr-1" /> Run Demo
+                        </Button>
+                      </div>
+                      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {DEMO_WALKTHROUGH_STEPS.map((step, i) => (
+                          <motion.div
+                            key={i}
+                            className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                              activeDemoStep === i
+                                ? "bg-amber-500/10 border-amber-500/20 ring-1 ring-amber-500/20"
+                                : "bg-white/[0.02] border-white/5 hover:border-white/10"
+                            }`}
+                            onClick={() => setActiveDemoStep(activeDemoStep === i ? null : i)}
+                            whileHover={{ scale: 1.01 }}
+                          >
+                            <div className="flex items-start gap-2">
+                              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5 ${
+                                activeDemoStep === i
+                                  ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white"
+                                  : "bg-white/[0.06] text-white/40"
+                              }`}>
+                                {i + 1}
+                              </div>
+                              <div>
+                                <div className="text-xs font-semibold text-white/80">{step.label.replace(/^Step \d+: /, "")}</div>
+                                <div className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{step.desc}</div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Demo Data Preview */}
+                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
+                      <h4 className="text-xs font-bold text-white/50 uppercase tracking-wider">Demo: "Pitching a Client" Results</h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Desired Results</div>
+                          <div className="text-lg font-black text-amber-400">8</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Likelihood</div>
+                          <div className="text-lg font-black text-amber-400">6</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Time Cost</div>
+                          <div className="text-lg font-black text-amber-400">5</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Effort</div>
+                          <div className="text-lg font-black text-amber-400">6</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-center gap-3 pt-2">
+                        <div className="text-xs text-white/30 font-mono">(8 × 6) ÷ (5 × 6) = 1.6</div>
+                        <div className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-xs font-bold">🟡 Moderate</div>
+                      </div>
+                      <p className="text-xs text-white/35 text-center">Uncertainty dominates. A small increase in trust or reduction in friction could tip the scale.</p>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </CardContent>
+        </Card>
+
         {/* Preset scenarios with expandable real-life examples */}
         <div className="space-y-3">
           <h3 className="text-xs font-semibold text-white/30 uppercase tracking-wider">Quick Scenarios</h3>
