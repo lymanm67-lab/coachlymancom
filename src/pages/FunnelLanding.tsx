@@ -305,7 +305,7 @@ const FunnelLanding = () => {
 
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
               <motion.p variants={fadeUp} className="text-accent font-semibold font-body text-sm uppercase tracking-wider mb-3">
-                {normalizedPillar === "compliance" ? "For DODD Agency Owners" : normalizedPillar === "faith" ? "For Pastors & Church Leaders" : "For Entrepreneurs & Coaches"} • Dr. Lyman Montgomery
+                {funnel.slug === "engagement-pulse-scorecard" ? "For Every Business & Organization" : normalizedPillar === "compliance" ? "For DODD Agency Owners" : normalizedPillar === "faith" ? "For Pastors & Church Leaders" : "For Entrepreneurs & Coaches"} • Dr. Lyman Montgomery
               </motion.p>
               <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
                 {funnel.headline}
