@@ -18,7 +18,10 @@ const BASE_STEPS: { key: FunnelStep; label: string }[] = [
 
 const SUITE_STEP = { key: "suite" as FunnelStep, label: "Diagnostic" };
 
-const FunnelStepIndicator = ({ currentStep }: FunnelStepIndicatorProps) => {
+const FunnelStepIndicator = ({ currentStep, includeSuite = false }: FunnelStepIndicatorProps) => {
+  const STEPS = includeSuite
+    ? [BASE_STEPS[0], SUITE_STEP, ...BASE_STEPS.slice(1)]
+    : BASE_STEPS;
   const currentIndex = STEPS.findIndex((s) => s.key === currentStep);
 
   return (
