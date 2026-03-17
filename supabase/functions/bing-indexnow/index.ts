@@ -1,37 +1,29 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// IndexNow API key — must match the key file at https://www.coachlyman.com/{key}.txt
 const INDEXNOW_KEY = "coachlyman2026indexnow";
 const INDEXNOW_API = "https://api.indexnow.org/indexnow";
 const HOST = "www.coachlyman.com";
 const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 
-const SITE_URLS = [
-  `https://${HOST}`,
-  `https://${HOST}/sacred-greeks`,
-  `https://${HOST}/books`,
-  `https://${HOST}/training`,
-  `https://${HOST}/press`,
-  `https://${HOST}/blog`,
-  `https://${HOST}/sacred-not-sinful`,
-  `https://${HOST}/faqs`,
-  `https://${HOST}/focus-driven-coaching`,
-  `https://${HOST}/focused-driven-compliance`,
-  `https://${HOST}/podcast`,
-  `https://${HOST}/quizzes`,
-  `https://${HOST}/privacy-policy`,
-  `https://${HOST}/terms-of-service`,
-  `https://${HOST}/roi-calculator`,
-  `https://${HOST}/free-guide`,
-  `https://${HOST}/example-articles`,
-  `https://${HOST}/pay`,
-  `https://${HOST}/prism-budget`,
-];
+const STATIC_URLS = [
+  "", "/sacred-greeks", "/books", "/training", "/press", "/blog",
+  "/sacred-not-sinful", "/faqs", "/focus-driven-coaching",
+  "/focused-driven-compliance", "/podcast", "/quizzes",
+  "/privacy-policy", "/terms-of-service", "/roi-calculator",
+  "/free-guide", "/example-articles", "/pay", "/prism-budget",
+  "/products", "/gifts", "/membership", "/clarity-suite",
+  "/strategy-call", "/leadership-assessment", "/results",
+  "/compliance-scorecard", "/compliance-accelerator",
+  "/ebook/i-cant-to-i-will", "/ebook/sacred-greeks-field-guide",
+  "/ebook/coachs-first-90-days", "/ebook/mask-you-wear-at-work",
+  "/ebook/proof-pastoral-guide", "/faq",
+].map(p => `https://${HOST}${p}`);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -39,18 +31,22 @@ serve(async (req) => {
   }
 
   try {
-    // Fetch published blog post slugs from database
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceKey);
 
-    const { data: posts } = await supabase
-      .from("blog_posts")
-      .select("slug")
-      .eq("status", "published");
+    // Fetch published blog posts and active funnels in parallel
+    const [postsResult, funnelsResult] = await Promise.all([
+      supabase.from("blog_posts").select("slug").eq("status", "published"),
+      supabase.from("funnels").select("slug").eq("is_active", true),
+    ]);
 
-    const blogUrls = (posts || []).map(
+    const blogUrls = (postsResult.data || []).map(
       (p: { slug: string }) => `https://${HOST}/blog/${p.slug}`
+    );
+
+    const funnelUrls = (funnelsResult.data || []).map(
+      (f: { slug: string }) => `https://${HOST}/funnel/${f.slug}`
     );
 
     // Optionally accept extra URLs from request body
@@ -64,11 +60,10 @@ serve(async (req) => {
       // No body or invalid JSON — use defaults only
     }
 
-    const allUrls = [...SITE_URLS, ...blogUrls, ...extraUrls];
+    const allUrls = [...STATIC_URLS, ...blogUrls, ...funnelUrls, ...extraUrls];
 
-    console.log(`Submitting ${allUrls.length} URLs to IndexNow (Bing/Yandex)`);
+    console.log(`Submitting ${allUrls.length} URLs to IndexNow (${blogUrls.length} blogs, ${funnelUrls.length} funnels)`);
 
-    // IndexNow batch API — submit up to 10,000 URLs at once
     const response = await fetch(INDEXNOW_API, {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -82,19 +77,8 @@ serve(async (req) => {
 
     const statusCode = response.status;
     let responseText = "";
-    try {
-      responseText = await response.text();
-    } catch {
-      // empty response is normal for 200/202
-    }
+    try { responseText = await response.text(); } catch { /* empty ok */ }
 
-    // IndexNow returns:
-    // 200 = OK, URLs submitted
-    // 202 = Accepted, key validation pending
-    // 400 = Bad request
-    // 403 = Key not valid
-    // 422 = URLs don't belong to host
-    // 429 = Too many requests
     const success = statusCode === 200 || statusCode === 202;
 
     const statusMessages: Record<number, string> = {
@@ -107,15 +91,14 @@ serve(async (req) => {
     };
 
     const message = statusMessages[statusCode] || `Unexpected status: ${statusCode}`;
-
     console.log(`IndexNow response: ${statusCode} — ${message}`);
 
     return new Response(
       JSON.stringify({
-        success,
-        statusCode,
-        message,
+        success, statusCode, message,
         urlCount: allUrls.length,
+        blogCount: blogUrls.length,
+        funnelCount: funnelUrls.length,
         urls: allUrls,
         responseBody: responseText || undefined,
       }),
@@ -131,10 +114,7 @@ serve(async (req) => {
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",
       }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });
