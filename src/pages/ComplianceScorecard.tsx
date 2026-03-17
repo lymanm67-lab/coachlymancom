@@ -529,6 +529,16 @@ const ComplianceScorecard = () => {
                 </Card>
               </motion.div>
 
+              {/* AI Action Plan */}
+              <motion.div variants={fadeUp}>
+                <ComplianceAIDebrief
+                  categoryScores={categoryScores}
+                  totalScore={totalScore}
+                  maxScore={maxScore}
+                  riskLevel={risk.level}
+                />
+              </motion.div>
+
               {/* CTA Cards */}
               <motion.div variants={fadeUp} className="grid md:grid-cols-2 gap-4 mb-8">
                 <Card className="border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-amber-600/5 hover:border-amber-500/50 transition-colors cursor-pointer"
