@@ -34,6 +34,11 @@ const STATIC_PAGES = [
   { loc: "/ebook/mask-you-wear-at-work", priority: "0.8", changefreq: "monthly" },
   { loc: "/ebook/proof-pastoral-guide", priority: "0.8", changefreq: "monthly" },
   { loc: "/faq", priority: "0.6", changefreq: "monthly" },
+  { loc: "/rejection-advantage", priority: "0.8", changefreq: "monthly" },
+  { loc: "/rejection-advantage/assessment", priority: "0.7", changefreq: "monthly" },
+  { loc: "/rejection-advantage/value-score", priority: "0.7", changefreq: "monthly" },
+  { loc: "/rejection-advantage/scenarios", priority: "0.7", changefreq: "monthly" },
+  { loc: "/rejection-advantage/cold-leads", priority: "0.7", changefreq: "monthly" },
   { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
   { loc: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
 ];
