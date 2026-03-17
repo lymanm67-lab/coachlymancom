@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type FunnelStep = "landing" | "suite" | "offer" | "vip" | "thank-you";
+export type FunnelStep = "landing" | "suite" | "offer" | "vip" | "thank-you";
 
 interface FunnelStepIndicatorProps {
   currentStep: FunnelStep;
