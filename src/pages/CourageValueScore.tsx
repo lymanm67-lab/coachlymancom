@@ -170,6 +170,59 @@ export default function CourageValueScore() {
   const [customMode, setCustomMode] = useState(false);
   const [customLabel, setCustomLabel] = useState("");
   const [customScenario, setCustomScenario] = useState("");
+  const [aiGenerating, setAiGenerating] = useState(false);
+
+  const generateCustomDescription = useCallback(async () => {
+    if (!customLabel.trim()) {
+      toast({ title: "Name your scenario first", description: "Enter a scenario name so the AI knows what to describe.", variant: "destructive" });
+      return;
+    }
+    setAiGenerating(true);
+    try {
+      const categoryCtx = activeCategory !== "All" ? ` in the ${activeCategory} category` : "";
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/coach-chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [{
+            role: "user",
+            content: `Generate a vivid, 2-3 sentence scenario description for the Courage Value Score Calculator. The scenario is called "${customLabel}"${categoryCtx}. Describe what's at stake, who's involved, and what's holding the person back. Be specific and emotionally resonant. Return ONLY the description text, no labels or prefixes.`
+          }],
+        }),
+      });
+      if (!resp.ok || !resp.body) throw new Error("Failed");
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let result = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buf.indexOf("\n")) !== -1) {
+          let line = buf.slice(0, idx);
+          buf = buf.slice(idx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const json = line.slice(6).trim();
+          if (json === "[DONE]") break;
+          try {
+            const c = JSON.parse(json).choices?.[0]?.delta?.content;
+            if (c) result += c;
+          } catch { break; }
+        }
+      }
+      setCustomScenario(result.trim());
+    } catch {
+      toast({ title: "AI generation failed", description: "Try again or write your own description.", variant: "destructive" });
+    } finally {
+      setAiGenerating(false);
+    }
+  }, [customLabel, activeCategory]);
 
   // Email gate state
   const [gateEmail, setGateEmail] = useState("");
