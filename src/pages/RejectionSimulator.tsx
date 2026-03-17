@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { Swords, ArrowRight, RotateCcw, Loader2, Phone, MessageCircle, UserX, Briefcase, Heart, Users, CheckCircle2, XCircle, AlertTriangle, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import RejectionScenarioBuilder from "@/components/rejection/RejectionScenarioBuilder";
 
 interface Scenario {
   id: string;
@@ -260,6 +261,25 @@ export default function RejectionSimulator() {
                   </motion.button>
                 );
               })}
+            </div>
+
+            {/* AI Custom Scenario Builder */}
+            <div className="mt-6">
+              <RejectionScenarioBuilder
+                onScenarioGenerated={(sc) => {
+                  const custom: Scenario = {
+                    id: "custom-" + Date.now(),
+                    title: sc.title,
+                    domain: "personal",
+                    icon: Swords,
+                    setup: sc.setup,
+                    context: sc.context,
+                    choices: sc.choices,
+                    idealResponse: sc.idealResponse,
+                  };
+                  startScenario(custom);
+                }}
+              />
             </div>
           </>
         )}

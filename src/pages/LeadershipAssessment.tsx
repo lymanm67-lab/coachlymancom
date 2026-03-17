@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft, Compass, Target, Brain, Lightbulb, Star } from "lucide-react";
+import LeadershipAIProfile from "@/components/leadership/LeadershipAIProfile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -198,6 +199,12 @@ const LeadershipAssessment = () => {
                       </div>
 
                       <div className="flex flex-col gap-3">
+                        <LeadershipAIProfile
+                          categoryScores={categoryScores}
+                          totalScore={totalScore}
+                          maxScore={maxScore}
+                          level={result.level}
+                        />
                         <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold" onClick={() => navigate("/webinar")}>
                           Attend Free Training <ArrowRight className="w-4 h-4 ml-2" />
                         </Button>

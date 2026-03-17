@@ -28,6 +28,7 @@ import FunnelAuthoritySection from "@/components/funnel/FunnelAuthoritySection";
 import FunnelValueStack from "@/components/funnel/FunnelValueStack";
 import FunnelEducationalSection from "@/components/funnel/FunnelEducationalSection";
 import FunnelAssessmentCTA from "@/components/funnel/FunnelAssessmentCTA";
+import FunnelObjectionHandler from "@/components/funnel/FunnelObjectionHandler";
 import FunnelRiskReversal from "@/components/funnel/FunnelRiskReversal";
 import FunnelStrategyCallCTA from "@/components/funnel/FunnelStrategyCallCTA";
 import FunnelSocialProofBar from "@/components/funnel/FunnelSocialProofBar";
@@ -591,6 +592,11 @@ const FunnelLanding = () => {
           <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : normalizedPillar === "faith" ? "faith" : "coaching"} />
         </div>
       </section>
+
+      {/* AI Objection Handler */}
+      <div className="container mx-auto px-4 py-8 max-w-xl">
+        <FunnelObjectionHandler funnelName={funnel.slug} productName={funnel.main_product_name} />
+      </div>
 
       {/* Assessment CTA — Alternative Entry */}
       <FunnelAssessmentCTA pillar={funnel.pillar} />

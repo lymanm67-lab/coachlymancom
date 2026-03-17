@@ -18,6 +18,7 @@ import {
   GraduationCap
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import CustomScenarioAccordion from "@/components/engage-suite/CustomScenarioAccordion";
 
 /* ═══════════════════════════════════════════════
    CONSTANTS & DATA
@@ -938,6 +939,9 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
                 </Card>
               );
             })}
+
+            {/* Custom AI Scenario */}
+            <CustomScenarioAccordion />
           </motion.div>
         )}
 

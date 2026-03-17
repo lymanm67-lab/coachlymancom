@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
 import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle, Volume2, Pause, Play, Loader2, Sparkles } from "lucide-react";
+import CourageAIFollowup from "@/components/courage/CourageAIFollowup";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -905,6 +906,14 @@ Keep it under 200 words. Be direct, warm, and coaching-oriented. No bullet symbo
                 )}
               </AnimatePresence>
             </div>
+
+            {/* AI Follow-up Coaching */}
+            <CourageAIFollowup
+              scores={{ desired, likelihood, time: timeCost, effort }}
+              overallScore={score}
+              bandLabel={band.label}
+              barriers={CANT_BARRIERS.map(b => ({ letter: b.letter, triggered: dominantBarrier?.letter === b.letter }))}
+            />
 
             <Card className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border-amber-500/10">
               <CardContent className="py-6 space-y-4">

@@ -3,6 +3,7 @@ import { trackContent } from "@/lib/contentTracker";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft, Shield, AlertTriangle, CheckCircle, XCircle, ClipboardCheck } from "lucide-react";
+import ComplianceAIDebrief from "@/components/compliance/ComplianceAIDebrief";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -526,6 +527,16 @@ const ComplianceScorecard = () => {
                     </div>
                   </CardContent>
                 </Card>
+              </motion.div>
+
+              {/* AI Action Plan */}
+              <motion.div variants={fadeUp}>
+                <ComplianceAIDebrief
+                  categoryScores={categoryScores}
+                  totalScore={totalScore}
+                  maxScore={maxScore}
+                  riskLevel={risk.level}
+                />
               </motion.div>
 
               {/* CTA Cards */}
