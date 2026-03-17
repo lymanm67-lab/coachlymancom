@@ -314,6 +314,18 @@ const FocusDrivenCoaching = () => {
         </div>
       </section>
 
+      {/* AI Coaching Fit Assessment */}
+      <section className="relative py-16 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,12%)] to-[hsl(225,25%,16%)]" />
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-xl mx-auto">
+            <ScrollReveal>
+              <CoachingFitAssessment />
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="relative py-20 overflow-hidden section-glow">
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(225,25%,16%)] to-[hsl(26,65%,20%)]" />
