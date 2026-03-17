@@ -295,6 +295,7 @@ const AnimatedRoutes = () => {
           <Route path="/rejection-advantage/value-score" element={<CourageValueScore />} />
           <Route path="/rejection-advantage/scenarios" element={<RejectionScenarios />} />
           <Route path="/engage-me-suite" element={<PageTransition><EngageMeSuite /></PageTransition>} />
+          <Route path="/network/communities/:slug/forum" element={<PageTransition><ForumPage /></PageTransition>} />
           {/* Redirects for SEO / old links */}
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />

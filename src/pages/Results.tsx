@@ -321,6 +321,10 @@ const Results = () => {
         </section>
       </main>
 
+      <Suspense fallback={null}>
+        <TrustpilotWidget />
+      </Suspense>
+
       <Footer />
     </>
   );
