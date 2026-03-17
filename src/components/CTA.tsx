@@ -19,11 +19,11 @@ const CTA = () => {
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img src={heroBackground} alt="" className="w-full h-full object-cover scale-110" loading="lazy" aria-hidden="true" width={1920} height={1080} />
       </motion.div>
-      <div className="absolute inset-0 bg-foreground/85" />
+      <div className="absolute inset-0 bg-gradient-to-b from-dark-section/94 via-dark-section/90 to-dark-section/94" />
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/8 rounded-full blur-3xl" />
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <motion.div
             variants={staggerContainer(0.1)}
             initial="hidden"
@@ -34,12 +34,9 @@ const CTA = () => {
             <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold text-dark-section-foreground leading-tight mb-6">
               Your next step toward clarity starts here
             </motion.h2>
-            <motion.p variants={fadeUp} className="text-xl text-dark-section-foreground/80 leading-relaxed font-body">
+            <motion.p variants={fadeUp} className="text-lg sm:text-xl text-dark-section-foreground/90 leading-relaxed font-body">
               Whether you need to align your identity or strengthen your operations, Dr. Lyman's ecosystem has a pathway designed for you.
             </motion.p>
-            <motion.div variants={fadeUp} className="mt-6">
-              <UrgencyBanner spotsLeft={7} totalSpots={25} />
-            </motion.div>
           </motion.div>
 
           <motion.div
@@ -68,7 +65,10 @@ const CTA = () => {
                 </Link>
               </motion.div>
             ))}
-            <motion.p variants={fadeUp} className="text-sm text-center text-dark-section-foreground/70 font-body pt-4">
+            <motion.div variants={fadeUp} className="pt-1">
+              <UrgencyBanner spotsLeft={7} totalSpots={25} />
+            </motion.div>
+            <motion.p variants={fadeUp} className="text-sm text-center text-dark-section-foreground/75 font-body pt-2">
               One leader. One philosophy. Three clear pathways to lasting impact.
             </motion.p>
           </motion.div>
