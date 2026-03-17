@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Share2, Clock, Send, Sparkles, Loader2, Copy, Check, Trash2, CalendarDays } from "lucide-react";
+import { Share2, Clock, Send, Sparkles, Loader2, Copy, Check, Trash2, CalendarDays, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -104,6 +104,22 @@ export function SocialScheduler({ blogPost }: { blogPost?: any }) {
       queryClient.invalidateQueries({ queryKey: ["social-media-posts"] });
       toast.success("Post deleted");
     },
+  });
+
+  const publishPost = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.functions.invoke("auto-post-social", {
+        body: { post_id: id, mode: "single" },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Failed to publish");
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["social-media-posts"] });
+      toast.success(`Posted! ${data?.url ? "View: " + data.url : ""}`);
+    },
+    onError: (e) => toast.error(e.message),
   });
 
   const generateFromPost = async () => {
@@ -245,6 +261,18 @@ export function SocialScheduler({ blogPost }: { blogPost?: any }) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
+                    {post.status !== "posted" && ["mastodon", "facebook"].includes(post.platform) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 px-1.5 text-[9px] gap-0.5 text-primary hover:text-primary"
+                        onClick={() => publishPost.mutate(post.id)}
+                        disabled={publishPost.isPending}
+                      >
+                        {publishPost.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                        Post
+                      </Button>
+                    )}
                     <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => copyContent(post.id, post.content)}>
                       {copiedId === post.id ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                     </Button>
