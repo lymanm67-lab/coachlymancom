@@ -63,8 +63,8 @@ const TrustpilotWidget = () => {
             className="flex items-center gap-2 rounded-xl border border-border/40 bg-card px-5 py-3 text-sm font-medium text-foreground shadow-sm transition hover:shadow-md"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="shrink-0">
-              <circle cx="12" cy="12" r="12" fill="hsl(var(--accent))" fillOpacity="0.15"/>
-              <text x="5" y="17" fontSize="14" fontWeight="700" fill="hsl(var(--accent))">G2</text>
+              <circle cx="12" cy="12" r="12" className="fill-accent/15"/>
+              <text x="5" y="17" fontSize="14" fontWeight="700" className="fill-accent">G2</text>
             </svg>
             <span>Rated 4.9/5 on G2</span>
           </a>
