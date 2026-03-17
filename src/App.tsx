@@ -152,6 +152,7 @@ const CourageCertificate = lazy(() => import("./pages/CourageCertificate"));
 const CourageValueScore = lazy(() => import("./pages/CourageValueScore"));
 const RejectionScenarios = lazy(() => import("./pages/RejectionScenarios"));
 const EngageMeSuite = lazy(() => import("./pages/EngageMeSuite"));
+const ForumPage = lazy(() => import("./pages/ForumPage"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
