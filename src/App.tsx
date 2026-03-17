@@ -329,9 +329,11 @@ const AppShell = () => {
           <TawkToChat />
           <AIChatbot />
           <MobileBottomNav />
-          <ExitIntentPopup />
+           <ExitIntentPopup />
           <TrackingPixels />
           <WelcomeWizardWrapper />
+          <ReturningVisitorCTA />
+          <FloatingReviewBadge />
         </>
       )}
     </Suspense>
