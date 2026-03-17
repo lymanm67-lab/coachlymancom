@@ -27,14 +27,20 @@ const CANT_BARRIERS = [
   { letter: "T", word: "Trust", trigger: "Low likelihood of success score", color: "from-blue-500 to-indigo-500", icon: Target },
 ];
 
-/* ── Scenario presets ── */
+/* ── Scenario presets with real-life examples ── */
 const PRESETS = [
-  { label: "Pitching a Client", desired: 8, likelihood: 6, time: 5, effort: 6 },
-  { label: "Starting a Business", desired: 9, likelihood: 5, time: 8, effort: 8 },
-  { label: "Difficult Conversation", desired: 7, likelihood: 5, time: 3, effort: 8 },
-  { label: "Proposing a Change", desired: 7, likelihood: 6, time: 4, effort: 5 },
-  { label: "Launching an Idea", desired: 9, likelihood: 5, time: 7, effort: 7 },
-  { label: "Asking for a Promotion", desired: 8, likelihood: 5, time: 2, effort: 7 },
+  { label: "Pitching a Client", desired: 8, likelihood: 6, time: 5, effort: 6,
+    scenario: "You're presenting a $25K coaching package to a corporate VP. You've done your research but have no prior relationship. The meeting is in 48 hours and you need to nail the value proposition." },
+  { label: "Starting a Business", desired: 9, likelihood: 5, time: 8, effort: 8,
+    scenario: "You're leaving a stable six-figure job to launch your own consulting firm. Your savings cover 6 months of runway. Your spouse is supportive but nervous about the transition." },
+  { label: "Difficult Conversation", desired: 7, likelihood: 5, time: 3, effort: 8,
+    scenario: "Your top-performing team member has been consistently late and it's affecting morale. You've avoided the conversation for weeks but other team members are starting to notice and resent it." },
+  { label: "Proposing a Change", desired: 7, likelihood: 6, time: 4, effort: 5,
+    scenario: "You want to restructure your department's workflow to eliminate redundant reporting. It'll save 10 hours per week, but your director has used this process for 15 years and sees it as 'their system.'" },
+  { label: "Launching an Idea", desired: 9, likelihood: 5, time: 7, effort: 7,
+    scenario: "You've developed a digital course based on your expertise. You have an audience of 2,000 email subscribers but have never sold anything online. The launch window is 3 weeks away." },
+  { label: "Asking for a Promotion", desired: 8, likelihood: 5, time: 2, effort: 7,
+    scenario: "You've exceeded your targets for 3 consecutive quarters, but a colleague with more seniority is also being considered. Your annual review is next week and you need to make a compelling case." },
 ];
 
 function ScoreGauge({ score }: { score: number }) {
@@ -133,6 +139,11 @@ export default function CourageValueScore() {
   const [effort, setEffort] = useState(5);
   const [showBarriers, setShowBarriers] = useState(false);
   const [savedScenarios, setSavedScenarios] = useState<{ label: string; score: number; d: number; l: number; t: number; e: number }[]>([]);
+  const [expandedPreset, setExpandedPreset] = useState<string | null>(null);
+  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [customMode, setCustomMode] = useState(false);
+  const [customLabel, setCustomLabel] = useState("");
+  const [customScenario, setCustomScenario] = useState("");
 
   // Email gate state
   const [gateEmail, setGateEmail] = useState("");
@@ -156,7 +167,7 @@ export default function CourageValueScore() {
   }, [desired, likelihood, timeCost, effort]);
 
   const saveScenario = () => {
-    const label = `Scenario ${savedScenarios.length + 1}`;
+    const label = activePreset || customLabel || `Scenario ${savedScenarios.length + 1}`;
     setSavedScenarios(prev => [...prev, { label, score, d: desired, l: likelihood, t: timeCost, e: effort }]);
   };
 
@@ -165,9 +176,15 @@ export default function CourageValueScore() {
     setLikelihood(p.likelihood);
     setTimeCost(p.time);
     setEffort(p.effort);
+    setActivePreset(p.label);
+    setCustomMode(false);
   };
 
-  const reset = () => { setDesired(5); setLikelihood(5); setTimeCost(5); setEffort(5); };
+  const togglePresetExpand = (label: string) => {
+    setExpandedPreset(prev => prev === label ? null : label);
+  };
+
+  const reset = () => { setDesired(5); setLikelihood(5); setTimeCost(5); setEffort(5); setActivePreset(null); setCustomMode(false); };
 
   const handleGateSubmit = async () => {
     if (!gateEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail)) {
@@ -213,22 +230,107 @@ export default function CourageValueScore() {
           </div>
         </motion.div>
 
-        {/* Preset scenarios */}
-        <div className="space-y-2">
+        {/* Preset scenarios with expandable real-life examples */}
+        <div className="space-y-3">
           <h3 className="text-xs font-semibold text-white/30 uppercase tracking-wider">Quick Scenarios</h3>
-          <div className="flex flex-wrap gap-2">
-            {PRESETS.map(p => (
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+              {PRESETS.map(p => (
+                <button
+                  key={p.label}
+                  onClick={() => loadPreset(p)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                    activePreset === p.label
+                      ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                      : "bg-white/[0.04] border-white/5 text-white/50 hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/20"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
               <button
-                key={p.label}
-                onClick={() => loadPreset(p)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/50 hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/20 transition-all"
+                onClick={() => { setCustomMode(true); setActivePreset(null); }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1 ${
+                  customMode
+                    ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                    : "bg-white/[0.04] border-white/5 text-white/40 hover:text-amber-400 hover:border-amber-500/20"
+                }`}
               >
-                {p.label}
+                + Custom
               </button>
-            ))}
-            <button onClick={reset} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/30 hover:text-white/60 transition-all flex items-center gap-1">
-              <RotateCcw className="w-3 h-3" /> Reset
-            </button>
+              <button onClick={reset} className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/5 text-white/30 hover:text-white/60 transition-all flex items-center gap-1">
+                <RotateCcw className="w-3 h-3" /> Reset
+              </button>
+            </div>
+
+            {/* Expanded real-life scenario for active preset */}
+            <AnimatePresence mode="wait">
+              {activePreset && !customMode && (
+                <motion.div
+                  key={activePreset}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Real-Life Scenario</span>
+                      <button onClick={() => togglePresetExpand(activePreset)} className="text-white/30 hover:text-white/50">
+                        {expandedPreset === activePreset ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <AnimatePresence>
+                      {expandedPreset === activePreset ? (
+                        <motion.p
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="text-sm text-white/50 leading-relaxed overflow-hidden"
+                        >
+                          {PRESETS.find(p => p.label === activePreset)?.scenario}
+                        </motion.p>
+                      ) : (
+                        <p className="text-sm text-white/50 line-clamp-1">
+                          {PRESETS.find(p => p.label === activePreset)?.scenario}
+                        </p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Custom scenario input */}
+            <AnimatePresence>
+              {customMode && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Your Custom Scenario</span>
+                    <Input
+                      placeholder="Name your scenario (e.g., 'Hiring a new VP')"
+                      value={customLabel}
+                      onChange={e => setCustomLabel(e.target.value)}
+                      className="bg-white/[0.05] border-white/10 text-white placeholder:text-white/25 text-sm h-9"
+                    />
+                    <textarea
+                      placeholder="Describe the real-life situation — what's at stake, who's involved, what's holding you back…"
+                      value={customScenario}
+                      onChange={e => setCustomScenario(e.target.value)}
+                      rows={3}
+                      className="w-full rounded-lg bg-white/[0.05] border border-white/10 text-white placeholder:text-white/25 text-sm p-3 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                    />
+                    <p className="text-[10px] text-white/25">Adjust the sliders below to match this scenario's dynamics.</p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
