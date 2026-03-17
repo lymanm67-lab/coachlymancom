@@ -109,10 +109,14 @@ const FunnelOTM = () => {
                 ⚡ ONE-TIME OFFER — Do Not Close This Page
               </Badge>
               <h1 className="font-heading text-3xl md:text-4xl font-bold text-white mb-3">
-                Wait! Your Order is Almost Complete...
+                Wait — There's Something Most Buyers Never See...
               </h1>
               <p className="text-white/70 font-body text-lg">
-                Add this to your order for a massive discount — <span className="text-accent font-semibold">only available right now</span>.
+                The people who get the <span className="text-accent font-semibold">fastest results</span> all add this one thing.
+                We're offering it at a price we'll never repeat — <span className="text-accent font-semibold">but only on this page</span>.
+              </p>
+              <p className="text-white/50 font-body text-sm mt-2 italic">
+                94% of our top performers added this upgrade. Here's why ↓
               </p>
             </motion.div>
 
@@ -164,9 +168,15 @@ const FunnelOTM = () => {
                   ) : null}
 
                   <h2 className="font-heading text-2xl font-bold mb-2">{funnel.otm_product_name}</h2>
-                  <p className="text-muted-foreground font-body mb-6">
-                    {funnel.otm_description || "Take your transformation to the next level with this companion resource."}
+                  <p className="text-muted-foreground font-body mb-4">
+                    {funnel.otm_description || "This is the missing piece most people wish they'd grabbed. It bridges the gap between learning and doing — and it's only available right now."}
                   </p>
+                  <div className="bg-accent/5 border border-accent/20 rounded-lg p-3 mb-4">
+                    <p className="text-xs font-body text-accent font-semibold">💡 Why this matters:</p>
+                    <p className="text-xs font-body text-muted-foreground mt-1">
+                      Without this, most people complete the main program but miss the one shortcut that accelerates results by 3-5x. This fills that gap.
+                    </p>
+                  </div>
 
                   {/* Pricing */}
                   <div className="flex items-center gap-3 mb-6">
@@ -184,10 +194,11 @@ const FunnelOTM = () => {
                   {/* Benefits */}
                   <div className="space-y-2 mb-8">
                     {[
-                      "Instant digital access",
-                      "Companion to your book purchase",
-                      `You save ${formatCents(savings)} today only`,
-                      "30-day money-back guarantee",
+                      "Instant digital access — start in 2 minutes",
+                      "The exact shortcut top performers use (not in the main program)",
+                      `You save ${formatCents(savings)} — but only if you act now`,
+                      "30-day money-back guarantee — zero risk",
+                      "This page disappears when you leave",
                     ].map((b) => (
                       <div key={b} className="flex items-center gap-2 text-sm font-body">
                         <Check className="w-4 h-4 text-accent flex-shrink-0" />

@@ -33,6 +33,8 @@ import FunnelRiskReversal from "@/components/funnel/FunnelRiskReversal";
 import FunnelStrategyCallCTA from "@/components/funnel/FunnelStrategyCallCTA";
 import FunnelSocialProofBar from "@/components/funnel/FunnelSocialProofBar";
 import FunnelFAQ from "@/components/funnel/FunnelFAQ";
+import FunnelCuriosityHook from "@/components/funnel/FunnelCuriosityHook";
+import FunnelMysteryTestimonial from "@/components/funnel/FunnelMysteryTestimonial";
 import { FunnelBonusPlaybook } from "@/components/funnel/FunnelBonusPlaybook";
 import AsSeenIn from "@/components/AsSeenIn";
 
@@ -440,6 +442,9 @@ const FunnelLanding = () => {
       {/* Social Proof — As Seen In */}
       <AsSeenIn />
 
+      {/* 🔥 Curiosity Gap — Open Loops & Mystery Stats */}
+      <FunnelCuriosityHook pillar={funnel.pillar} productName={funnel.main_product_name} />
+
       {/* Educational Context — Why This Matters */}
       <FunnelEducationalSection pillar={funnel.pillar} />
 
@@ -581,6 +586,9 @@ const FunnelLanding = () => {
 
       {/* Risk Reversal — Remove Hesitation */}
       <FunnelRiskReversal pillar={funnel.pillar} />
+
+      {/* 🔥 Mystery Testimonials — "They Almost Didn't Sign Up Either" */}
+      <FunnelMysteryTestimonial pillar={funnel.pillar} />
 
       {/* NEW: FAQ Section */}
       <FunnelFAQ pillar={funnel.pillar} />
