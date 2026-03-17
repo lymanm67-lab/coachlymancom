@@ -132,13 +132,28 @@ const FunnelOTM = () => {
                   </span>
                 </div>
                 <CardContent className="p-6 md:p-8">
+                  {/* Hybrid OTM media: Video with product image overlay */}
                   {funnel.otm_video_url ? (
-                    <div className="mb-6">
+                    <div className="mb-6 space-y-4">
                       <VSLPlayer
                         videoUrl={funnel.otm_video_url}
                         audioUrl={funnel.otm_audio_url || undefined}
                         poster={funnel.otm_image_url || undefined}
                       />
+                      {funnel.otm_image_url && (
+                        <div className="flex items-center gap-4 p-3 rounded-lg border border-accent/20 bg-accent/5">
+                          <img
+                            src={funnel.otm_image_url}
+                            alt={funnel.otm_product_name || ""}
+                            className="w-20 h-20 rounded-lg object-cover flex-shrink-0"
+                          />
+                          <div>
+                            <p className="text-xs text-accent font-semibold uppercase tracking-wider">What You're Getting</p>
+                            <p className="text-sm font-body font-semibold">{funnel.otm_product_name}</p>
+                            <p className="text-xs text-muted-foreground font-body">Digital access • Instant delivery</p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ) : funnel.otm_image_url ? (
                     <img
