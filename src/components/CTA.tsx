@@ -60,7 +60,7 @@ const CTA = () => {
                     size="lg"
                     {...buttonSpring}
                     aria-label={btn.ariaLabel}
-                    className={`w-full ${btn.cls} shadow-xl font-semibold px-8 py-7 text-lg group justify-between`}
+                    className={`w-full ${btn.cls} shadow-xl font-semibold px-6 py-7 text-base sm:text-lg group justify-between`}
                   >
                     {btn.label}
                     <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
