@@ -448,6 +448,127 @@ const FunnelLanding = () => {
       {/* Value Stack — What You're Getting */}
       <FunnelValueStack funnel={funnel} />
 
+      {/* Engagement Intelligence System — only on engagement-pulse-scorecard */}
+      {funnel.slug === "engagement-pulse-scorecard" && (
+        <section className="py-16 px-4 bg-gradient-to-b from-muted/30 to-background border-y border-border">
+          <div className="container mx-auto max-w-5xl">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="text-center mb-10"
+            >
+              <Badge className="bg-accent/10 text-accent border-accent/30 mb-4">Included Add-On Module</Badge>
+              <h2 className="font-heading text-3xl md:text-4xl font-bold mb-3">
+                Dual Tier Engagement Intelligence System
+              </h2>
+              <p className="text-muted-foreground font-body max-w-2xl mx-auto">
+                Measure engagement at <strong>two levels</strong> — Leadership & Employee — to identify drivers, barriers, and development opportunities without relying on termination or replacement.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 gap-6 mb-10">
+              {[
+                {
+                  icon: Brain,
+                  title: "Tier 1: Leadership Engagement",
+                  desc: "Diagnose leadership across Ability, Motivation, Opportunity & Courage — 16 targeted questions revealing how leaders energize or suppress team performance.",
+                  items: ["Leadership Ability Assessment", "Motivation & Commitment Index", "Opportunity & Authority Gauge", "Leadership Courage Diagnostic"],
+                },
+                {
+                  icon: Users,
+                  title: "Tier 2: Employee Engagement (AMO)",
+                  desc: "Measure employee engagement through the proven AMO framework — Ability, Motivation, Opportunity — with 12 questions pinpointing what's working and what's breaking.",
+                  items: ["Skills & Clarity Assessment", "Intrinsic Motivation Index", "Voice & Opportunity Gauge", "Engagement Driver Map"],
+                },
+              ].map((tier) => (
+                <motion.div
+                  key={tier.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <Card className="h-full border-accent/20 hover:border-accent/40 transition-colors">
+                    <CardContent className="p-6">
+                      <tier.icon className="w-8 h-8 text-accent mb-3" />
+                      <h3 className="font-heading text-xl font-bold mb-2">{tier.title}</h3>
+                      <p className="text-muted-foreground font-body text-sm mb-4">{tier.desc}</p>
+                      <ul className="space-y-2">
+                        {tier.items.map((item) => (
+                          <li key={item} className="flex items-center gap-2 text-sm font-body">
+                            <Check className="w-4 h-4 text-accent shrink-0" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-4 mb-10">
+              {[
+                { icon: BarChart3, label: "Leadership Impact Score", desc: "Combined score reflecting overall leadership effectiveness" },
+                { icon: TrendingUp, label: "Trend Tracking (30/60/90 day)", desc: "Repeat diagnostics and watch engagement improve over time" },
+                { icon: Zap, label: "AI Recommendation Engine", desc: "Auto-generated leadership actions based on lowest-scoring drivers" },
+              ].map((feat) => (
+                <motion.div
+                  key={feat.label}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  className="text-center p-5 rounded-xl border border-border bg-card"
+                >
+                  <feat.icon className="w-6 h-6 text-accent mx-auto mb-2" />
+                  <p className="font-heading font-bold text-sm mb-1">{feat.label}</p>
+                  <p className="text-xs text-muted-foreground font-body">{feat.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-accent/5 border border-accent/20 rounded-xl p-6 md:p-8"
+            >
+              <h3 className="font-heading text-lg font-bold mb-3">What's Inside the Module</h3>
+              <div className="grid sm:grid-cols-2 gap-x-8 gap-y-2 text-sm font-body text-muted-foreground">
+                {[
+                  "Interactive Leadership & Employee Diagnostics",
+                  "Color-coded Engagement Dashboard & Heat Maps",
+                  "Risk Alerts: Burnout, Retention & Disengagement",
+                  "TTS-Narrated Onboarding & Guided Walkthrough",
+                  "5 Scenario-Based Learning Challenges",
+                  "Common Leadership Pitfalls Library",
+                  "Demo Mode with 3 Simulated Organizations",
+                  "Downloadable Engagement Intelligence Report",
+                ].map((item) => (
+                  <div key={item} className="flex items-start gap-2 py-1">
+                    <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6 flex flex-col sm:flex-row gap-3 items-center">
+                <Button
+                  onClick={() => navigate("/engage-me-suite")}
+                  className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8"
+                  size="lg"
+                >
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  Try the Engagement Diagnostic
+                </Button>
+                <span className="text-xs text-muted-foreground font-body">Free demo mode available — no data required</span>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      )}
+
       {/* Bonus: Ad Launch Playbook™ — show on ad/marketing funnels */}
       {(funnel.slug === "ad-campaign-simulator" || funnel.slug === "focused-driven-ad-blueprint") && (
         <section className="py-12 px-4">
