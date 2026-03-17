@@ -22,6 +22,7 @@ import CoachingJourney from "@/components/coaching/CoachingJourney";
 import InteractiveChecklist from "@/components/coaching/InteractiveChecklist";
 import CoachingFAQ from "@/components/coaching/CoachingFAQ";
 import CoachingModelsLibrary from "@/components/coaching/CoachingModelsLibrary";
+import CoachingFitAssessment from "@/components/coaching/CoachingFitAssessment";
 import ScrollProgressBar from "@/components/coaching/ScrollProgressBar";
 
 const MotionButton = motion.create(Button);
