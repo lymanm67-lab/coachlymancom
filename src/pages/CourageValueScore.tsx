@@ -224,6 +224,12 @@ export default function CourageValueScore() {
     }
   }, [customLabel, activeCategory]);
 
+  // AI score analysis state
+  const [aiAnalysis, setAiAnalysis] = useState("");
+  const [aiAnalysisLoading, setAiAnalysisLoading] = useState(false);
+
+
+
   // Email gate state
   const [gateEmail, setGateEmail] = useState("");
   const [gateUnlocked, setGateUnlocked] = useState(() => localStorage.getItem("cvs_unlocked") === "true");
@@ -299,6 +305,71 @@ export default function CourageValueScore() {
   }, [desired, likelihood, timeCost, effort]);
 
   const band = BANDS.find(b => score >= b.min && score < b.max) || BANDS[BANDS.length - 1];
+
+  const generateAiAnalysis = useCallback(async () => {
+    setAiAnalysisLoading(true);
+    setAiAnalysis("");
+    try {
+      const scenarioCtx = activePreset || customLabel || "a general courage scenario";
+      const categoryCtx = activeCategory !== "All" ? ` (${activeCategory} category)` : "";
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/coach-chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [{
+            role: "user",
+            content: `Analyze this Courage Value Score result and give real-life action steps to improve it.
+
+Scenario: "${scenarioCtx}"${categoryCtx}
+Slider values: Desired Results=${desired}/10, Likelihood of Success=${likelihood}/10, Time Cost=${timeCost}/10, Effort & Sacrifice=${effort}/10
+Formula: (Desired × Likelihood) ÷ (Time × Effort) = ${score.toFixed(2)}
+Score band: ${band.label}
+
+Provide:
+1. A 1-2 sentence plain-English interpretation of what this score means for this specific scenario
+2. Which slider is hurting the score the most and why
+3. Three specific, actionable real-life steps to improve the score (be concrete, not generic)
+4. A one-line motivational closing tied to Coach Lyman's framework
+
+Keep it under 200 words. Be direct, warm, and coaching-oriented. No bullet symbols, use numbered lists.`
+          }],
+        }),
+      });
+      if (!resp.ok || !resp.body) throw new Error("Failed");
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let result = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buf.indexOf("\n")) !== -1) {
+          let line = buf.slice(0, idx);
+          buf = buf.slice(idx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const json = line.slice(6).trim();
+          if (json === "[DONE]") break;
+          try {
+            const c = JSON.parse(json).choices?.[0]?.delta?.content;
+            if (c) {
+              result += c;
+              setAiAnalysis(result);
+            }
+          } catch { break; }
+        }
+      }
+    } catch {
+      toast({ title: "Analysis failed", description: "Try again in a moment.", variant: "destructive" });
+    } finally {
+      setAiAnalysisLoading(false);
+    }
+  }, [activePreset, customLabel, activeCategory, desired, likelihood, timeCost, effort, score, band.label]);
 
   const dominantBarrier = useMemo(() => {
     if (desired <= 3) return CANT_BARRIERS[2]; // Need
@@ -676,6 +747,37 @@ export default function CourageValueScore() {
                 <p className="text-center text-xs text-white/30 mt-2 italic max-w-xs">{band.insight}</p>
               </CardContent>
             </Card>
+
+            {/* AI Results Analysis */}
+            <div className="w-full space-y-2">
+              <button
+                type="button"
+                onClick={generateAiAnalysis}
+                disabled={aiAnalysisLoading}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/20 text-amber-300 text-sm font-semibold hover:from-amber-500/25 hover:to-orange-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {aiAnalysisLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {aiAnalysisLoading ? "Analyzing…" : "AI Score Analysis & Action Steps"}
+              </button>
+              <AnimatePresence>
+                {aiAnalysis && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5 space-y-2">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                        <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">AI Coach Insight</span>
+                      </div>
+                      <p className="text-sm text-white/70 leading-relaxed whitespace-pre-line">{aiAnalysis}</p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Dominant barrier - teaser or full */}
             <AnimatePresence mode="wait">
