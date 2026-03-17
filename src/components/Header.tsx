@@ -132,7 +132,7 @@ const Header = () => {
               rel="noopener noreferrer"
               className="sm:inline-flex hidden"
             >
-              <Button size="sm" className="btn-premium font-semibold text-xs h-8 px-3 gap-1.5">
+              <Button size="sm" className="bg-dark-section text-dark-section-foreground hover:bg-dark-section/90 font-semibold text-xs h-8 px-3 gap-1.5 shadow-sm">
                 <Phone className="w-3.5 h-3.5" />
                 Book a Call
               </Button>
