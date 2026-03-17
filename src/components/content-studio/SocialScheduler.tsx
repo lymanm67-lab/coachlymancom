@@ -106,6 +106,22 @@ export function SocialScheduler({ blogPost }: { blogPost?: any }) {
     },
   });
 
+  const publishPost = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.functions.invoke("auto-post-social", {
+        body: { post_id: id, mode: "single" },
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Failed to publish");
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["social-media-posts"] });
+      toast.success(`Posted! ${data?.url ? "View: " + data.url : ""}`);
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
   const generateFromPost = async () => {
     if (!blogPost) { toast.error("Select a blog post first"); return; }
     setGenerating(true);
