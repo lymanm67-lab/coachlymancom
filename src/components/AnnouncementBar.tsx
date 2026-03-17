@@ -28,7 +28,7 @@ const AnnouncementBar = () => {
           transition={{ duration: 0.3 }}
           className="overflow-hidden"
         >
-          <div className="bg-accent text-accent-foreground relative py-2 px-4 pr-10 flex items-center justify-center text-center min-h-[40px]">
+          <div className="bg-dark-section text-dark-section-foreground relative py-2 px-4 pr-10 flex items-center justify-center text-center min-h-[40px]">
             <Gift className="w-4 h-4 mr-2 shrink-0 hidden sm:block" />
             <p className="text-xs sm:text-sm font-semibold font-body leading-tight">
               <span className="hidden sm:inline">🔥 </span>
