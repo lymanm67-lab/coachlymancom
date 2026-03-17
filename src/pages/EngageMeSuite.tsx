@@ -11,7 +11,8 @@ import {
   Volume2, VolumeX, Play, Pause, Loader2, ChevronDown, ChevronUp,
   BarChart3, Users, Shield, Target, Lightbulb, Flame, Brain, Heart,
   AlertTriangle, TrendingUp, Award, BookOpen, Sparkles, RotateCcw,
-  CheckCircle, ArrowRight, ArrowLeft, Download, Zap, Eye, MessageCircle
+  CheckCircle, ArrowRight, ArrowLeft, Download, Zap, Eye, MessageCircle,
+  GraduationCap
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
