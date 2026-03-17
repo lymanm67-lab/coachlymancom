@@ -300,7 +300,8 @@ const AnimatedRoutes = () => {
           <Route path="/rejection-advantage/cold-leads" element={<ColdLeadConversionEngine />} />
           <Route path="/engage-me-suite" element={<PageTransition><EngageMeSuite /></PageTransition>} />
           <Route path="/network/communities/:slug/forum" element={<PageTransition><ForumPage /></PageTransition>} />
-          {/* Redirects for SEO / old links */}
+          <Route path="/admin/reputation" element={<PageTransition><ReputationManagement /></PageTransition>} />
+          <Route path="/reviews/submit" element={<PageTransition><SubmitTestimonial /></PageTransition>} />
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
           <Route path="/faq" element={<Navigate to="/faqs" replace />} />
