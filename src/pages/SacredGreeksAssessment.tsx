@@ -181,6 +181,12 @@ const SacredGreeksAssessment = () => {
                           </div>
                         ))}
                       </div>
+                      <SacredGreeksAIArchetype
+                        categoryScores={categoryScores}
+                        totalScore={totalScore}
+                        maxScore={maxScore}
+                        level={result.level}
+                      />
                       <div className="flex flex-col gap-3">
                         <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold" onClick={() => navigate("/sacred-greeks")}>Explore Sacred Greeks <ArrowRight className="w-4 h-4 ml-2" /></Button>
                         <Button size="lg" variant="outline" onClick={() => navigate("/strategy-call")}>Book a Coaching Call</Button>
