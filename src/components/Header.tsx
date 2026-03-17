@@ -237,7 +237,7 @@ const Header = () => {
                 {/* CTA */}
                 <div className="p-2">
                   <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="block">
-                    <Button className="w-full btn-premium font-semibold h-9 text-xs">
+                    <Button className="w-full bg-dark-section text-dark-section-foreground hover:bg-dark-section/90 font-semibold h-9 text-xs shadow-sm">
                       <Calendar className="w-3.5 h-3.5 mr-1.5" />
                       Book a Clarity Call
                     </Button>
