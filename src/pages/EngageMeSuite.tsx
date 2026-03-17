@@ -589,27 +589,6 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
               <p className="text-lg text-white/70 max-w-lg mb-8">
                 Measure engagement at two levels — Leadership & Employee — to identify barriers and transform performance.
               </p>
-              <div className="flex items-center gap-3 flex-wrap">
-                {demoOnly ? (
-                  <>
-                    <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
-                      <Eye className="w-5 h-5 mr-2" /> Try Demo Mode
-                    </Button>
-                    <Button asChild variant="outline" className="mt-3 border-accent/40 text-accent hover:bg-accent/10">
-                      <a href="/funnel/engagement-pulse-scorecard">Unlock Full Diagnostic with Engagement Pulse Scorecard™</a>
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button variant="hero" size="lg" onClick={() => { setActiveTab("diagnostic"); setDemoMode(false); resetDiagnostic(); }}>
-                      <BarChart3 className="w-5 h-5 mr-2" /> Start Diagnostic
-                    </Button>
-                    <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
-                      <Eye className="w-5 h-5 mr-2" /> Demo Mode
-                    </Button>
-                  </>
-                )}
-              </div>
               {onContinue && (
                 <div className="mt-6">
                   <Button variant="outline" size="lg" className="border-accent/40 text-accent hover:bg-accent/10" onClick={onContinue}>
@@ -633,6 +612,27 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
                   alt="Engagement Intelligence Dashboard Preview"
                   className="relative rounded-xl border border-white/10 shadow-2xl w-full"
                 />
+              </div>
+              <div className="flex items-center justify-center gap-3 mt-6">
+                {demoOnly ? (
+                  <>
+                    <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
+                      <Eye className="w-5 h-5 mr-2" /> Try Demo
+                    </Button>
+                    <Button asChild variant="hero" size="lg">
+                      <a href="/funnel/engagement-pulse-scorecard">Unlock Full Access</a>
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="hero" size="lg" onClick={() => { setActiveTab("diagnostic"); setDemoMode(false); resetDiagnostic(); }}>
+                      <BarChart3 className="w-5 h-5 mr-2" /> Start Diagnostic
+                    </Button>
+                    <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
+                      <Eye className="w-5 h-5 mr-2" /> Demo Mode
+                    </Button>
+                  </>
+                )}
               </div>
             </motion.div>
           </div>
