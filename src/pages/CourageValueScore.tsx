@@ -238,6 +238,8 @@ export default function CourageValueScore() {
     setCustomMode(false);
     setActiveDemoStep(0);
   }, []);
+
+  const score = useMemo(() => {
     const denom = timeCost * effort;
     if (denom === 0) return 0;
     return (desired * likelihood) / denom;
