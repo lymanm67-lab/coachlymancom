@@ -84,7 +84,7 @@ const Header = () => {
       const active = isActive(link.to);
       return (
         <DropdownMenuItem key={link.to} asChild>
-          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
+          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-foreground" : ""}>
             {link.label}
           </Link>
         </DropdownMenuItem>
