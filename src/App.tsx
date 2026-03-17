@@ -7,6 +7,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import SkipToContent from "./components/SkipToContent";
+const ReturningVisitorCTA = lazy(() => import("./components/ReturningVisitorCTA"));
 const FloatingReviewBadge = lazy(() => import("./components/FloatingReviewBadge"));
 const MobileBottomNav = lazy(() => import("./components/MobileBottomNav"));
 const ExitIntentPopup = lazy(() => import("./components/ExitIntentReviewPopup").then(m => ({ default: m.ExitIntentReviewPopup })));
