@@ -15,7 +15,7 @@ const CTA = () => {
   const bgY = useTransform(scrollYProgress, [0, 1], [0, 100]);
 
   return (
-    <section ref={ref} className="py-32 relative overflow-hidden" aria-label="Choose your pathway – call to action">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-32 relative overflow-hidden" aria-label="Choose your pathway – call to action">
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <img src={heroBackground} alt="" className="w-full h-full object-cover scale-110" loading="lazy" aria-hidden="true" width={1920} height={1080} />
       </motion.div>

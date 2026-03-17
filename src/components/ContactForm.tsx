@@ -43,9 +43,9 @@ const ContactForm = () => {
 
   return (
     <section id="contact" className="py-0 overflow-hidden" aria-label="Contact form">
-      <div className="grid lg:grid-cols-2 min-h-[600px]">
+      <div className="grid lg:grid-cols-2 min-h-[420px] lg:min-h-[600px]">
         {/* Left panel */}
-        <div className="bg-gradient-to-br from-accent/10 via-accent/5 to-background flex items-center px-8 lg:px-16 xl:px-24 py-16 relative">
+        <div className="bg-gradient-to-br from-accent/10 via-accent/5 to-background flex items-start lg:items-center px-8 lg:px-16 xl:px-24 py-10 lg:py-16 relative">
           <div className="absolute top-0 left-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl" />
           <motion.div
             variants={staggerContainer(0.1)}
@@ -97,7 +97,7 @@ const ContactForm = () => {
         </div>
 
         {/* Right — form */}
-        <div className="flex items-center bg-card px-8 lg:px-16 xl:px-24 py-16">
+        <div className="flex items-start lg:items-center bg-card px-8 lg:px-16 xl:px-24 py-10 lg:py-16">
           <motion.div
             variants={staggerContainer(0.08)}
             initial="hidden"
