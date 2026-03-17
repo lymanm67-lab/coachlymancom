@@ -262,6 +262,25 @@ export default function RejectionSimulator() {
                 );
               })}
             </div>
+
+            {/* AI Custom Scenario Builder */}
+            <div className="mt-6">
+              <RejectionScenarioBuilder
+                onScenarioGenerated={(sc) => {
+                  const custom: Scenario = {
+                    id: "custom-" + Date.now(),
+                    title: sc.title,
+                    domain: "personal",
+                    icon: Swords,
+                    setup: sc.setup,
+                    context: sc.context,
+                    choices: sc.choices,
+                    idealResponse: sc.idealResponse,
+                  };
+                  startScenario(custom);
+                }}
+              />
+            </div>
           </>
         )}
 
