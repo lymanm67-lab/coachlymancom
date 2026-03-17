@@ -139,7 +139,7 @@ const Header = () => {
             </a>
             <GlobalSearch />
             <NotificationBell />
-            <ThemeToggle className="hover:bg-accent/10" />
+            <ThemeToggle className="hover:bg-muted" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
