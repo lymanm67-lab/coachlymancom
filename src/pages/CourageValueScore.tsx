@@ -248,9 +248,25 @@ export default function CourageValueScore() {
         {/* Preset scenarios with expandable real-life examples */}
         <div className="space-y-3">
           <h3 className="text-xs font-semibold text-white/30 uppercase tracking-wider">Quick Scenarios</h3>
+          {/* Category tabs */}
+          <div className="flex gap-1.5">
+            {CATEGORIES.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
+                  activeCategory === cat
+                    ? "bg-white/10 border-white/20 text-white/80"
+                    : "bg-transparent border-white/5 text-white/30 hover:text-white/50 hover:border-white/10"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
           <div className="space-y-2">
             <div className="flex flex-wrap gap-2">
-              {PRESETS.map(p => (
+              {PRESETS.filter(p => activeCategory === "All" || p.category === activeCategory).map(p => (
                 <button
                   key={p.label}
                   onClick={() => loadPreset(p)}
