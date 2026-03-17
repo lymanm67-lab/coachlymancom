@@ -54,7 +54,7 @@ const Hero = () => {
             Focus. Systems. Legacy.
           </h1>
           <p className="font-body text-lg leading-relaxed text-dark-section-foreground/80">
-            Most leaders lose $100K+ to one invisible fear. <span className="text-accent font-semibold">Here's how to find yours.</span>
+            Most leaders lose $100K+ to one invisible fear. <span className="text-dark-section-foreground font-semibold">Here's how to find yours.</span>
           </p>
           {/* Social proof stats - mobile */}
           <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/90">
