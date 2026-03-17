@@ -127,11 +127,14 @@ const FunnelDownsell = () => {
                       />
                     )}
                     <Badge className="bg-secondary/10 text-secondary border-secondary/30 mb-3">
-                      Special Offer
+                      🔓 Unlocked Just For You
                     </Badge>
                     <h2 className="font-heading text-xl font-bold mb-2">{funnel.downsell_product_name}</h2>
-                    <p className="text-muted-foreground font-body text-sm mb-4">
-                      {funnel.downsell_description || "A quick-reference resource to get you started immediately."}
+                    <p className="text-muted-foreground font-body text-sm mb-2">
+                      {funnel.downsell_description || "The quick-start version that gets you results in 48 hours — without the full commitment."}
+                    </p>
+                    <p className="text-xs text-accent font-semibold font-body mb-4">
+                      ⚡ Most people who grab this see their first win within a week
                     </p>
 
                     {/* Enhanced content for Ad Launch Playbook™ downsell */}
