@@ -27,20 +27,34 @@ const CANT_BARRIERS = [
   { letter: "T", word: "Trust", trigger: "Low likelihood of success score", color: "from-blue-500 to-indigo-500", icon: Target },
 ];
 
+/* ── Scenario categories ── */
+const CATEGORIES = ["All", "Personal", "Family", "Business"] as const;
+type Category = typeof CATEGORIES[number];
+
 /* ── Scenario presets with real-life examples ── */
 const PRESETS = [
-  { label: "Pitching a Client", desired: 8, likelihood: 6, time: 5, effort: 6,
+  { label: "Pitching a Client", category: "Business" as Category, desired: 8, likelihood: 6, time: 5, effort: 6,
     scenario: "You're presenting a $25K coaching package to a corporate VP. You've done your research but have no prior relationship. The meeting is in 48 hours and you need to nail the value proposition." },
-  { label: "Starting a Business", desired: 9, likelihood: 5, time: 8, effort: 8,
+  { label: "Starting a Business", category: "Business" as Category, desired: 9, likelihood: 5, time: 8, effort: 8,
     scenario: "You're leaving a stable six-figure job to launch your own consulting firm. Your savings cover 6 months of runway. Your spouse is supportive but nervous about the transition." },
-  { label: "Difficult Conversation", desired: 7, likelihood: 5, time: 3, effort: 8,
-    scenario: "Your top-performing team member has been consistently late and it's affecting morale. You've avoided the conversation for weeks but other team members are starting to notice and resent it." },
-  { label: "Proposing a Change", desired: 7, likelihood: 6, time: 4, effort: 5,
+  { label: "Proposing a Change", category: "Business" as Category, desired: 7, likelihood: 6, time: 4, effort: 5,
     scenario: "You want to restructure your department's workflow to eliminate redundant reporting. It'll save 10 hours per week, but your director has used this process for 15 years and sees it as 'their system.'" },
-  { label: "Launching an Idea", desired: 9, likelihood: 5, time: 7, effort: 7,
+  { label: "Launching an Idea", category: "Business" as Category, desired: 9, likelihood: 5, time: 7, effort: 7,
     scenario: "You've developed a digital course based on your expertise. You have an audience of 2,000 email subscribers but have never sold anything online. The launch window is 3 weeks away." },
-  { label: "Asking for a Promotion", desired: 8, likelihood: 5, time: 2, effort: 7,
+  { label: "Asking for a Promotion", category: "Business" as Category, desired: 8, likelihood: 5, time: 2, effort: 7,
     scenario: "You've exceeded your targets for 3 consecutive quarters, but a colleague with more seniority is also being considered. Your annual review is next week and you need to make a compelling case." },
+  { label: "Difficult Conversation", category: "Personal" as Category, desired: 7, likelihood: 5, time: 3, effort: 8,
+    scenario: "Your top-performing team member has been consistently late and it's affecting morale. You've avoided the conversation for weeks but other team members are starting to notice and resent it." },
+  { label: "Setting Boundaries", category: "Personal" as Category, desired: 8, likelihood: 6, time: 2, effort: 9,
+    scenario: "A close friend keeps asking you for favors that drain your time. You care about the friendship but feel resentful. You need to set a clear boundary without damaging the relationship." },
+  { label: "Pursuing a Dream", category: "Personal" as Category, desired: 9, likelihood: 4, time: 8, effort: 7,
+    scenario: "You've always wanted to write a book about your life experiences. You have the stories and the passion but zero publishing experience. Every week you say 'I'll start Monday' — and don't." },
+  { label: "Confronting a Spouse", category: "Family" as Category, desired: 8, likelihood: 5, time: 3, effort: 9,
+    scenario: "Your partner's spending habits are creating financial stress. You've hinted at it but never addressed it directly. The tension is growing and affecting your connection." },
+  { label: "Parenting Decision", category: "Family" as Category, desired: 8, likelihood: 6, time: 6, effort: 7,
+    scenario: "Your teenager wants to quit their extracurriculars to pursue a passion project you don't fully understand. You want to be supportive but fear they're making a short-sighted decision." },
+  { label: "Family Reconciliation", category: "Family" as Category, desired: 9, likelihood: 3, time: 4, effort: 9,
+    scenario: "You haven't spoken to a sibling in over 2 years after a heated disagreement. A family event is coming up and you're considering reaching out — but the pain is still fresh." },
 ];
 
 function ScoreGauge({ score }: { score: number }) {
