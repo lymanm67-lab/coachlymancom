@@ -84,7 +84,7 @@ const Header = () => {
       const active = isActive(link.to);
       return (
         <DropdownMenuItem key={link.to} asChild>
-          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-accent" : ""}>
+          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-foreground" : ""}>
             {link.label}
           </Link>
         </DropdownMenuItem>
@@ -107,7 +107,7 @@ const Header = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                className="hover:bg-accent/10"
+                className="hover:bg-muted"
                 onClick={() => navigate(-1)}
                 aria-label="Go back"
               >
@@ -132,20 +132,20 @@ const Header = () => {
               rel="noopener noreferrer"
               className="sm:inline-flex hidden"
             >
-              <Button size="sm" className="btn-premium font-semibold text-xs h-8 px-3 gap-1.5">
+              <Button size="sm" className="bg-dark-section text-dark-section-foreground hover:bg-dark-section/90 font-semibold text-xs h-8 px-3 gap-1.5 shadow-sm">
                 <Phone className="w-3.5 h-3.5" />
                 Book a Call
               </Button>
             </a>
             <GlobalSearch />
             <NotificationBell />
-            <ThemeToggle className="hover:bg-accent/10" />
+            <ThemeToggle className="hover:bg-muted" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="relative overflow-hidden hover:bg-accent/10"
+                  className="relative overflow-hidden hover:bg-muted"
                   aria-label="Open navigation menu"
                 >
                   <Menu className="w-6 h-6" />
@@ -210,7 +210,7 @@ const Header = () => {
                 {/* Account */}
                 {!isLoggedIn ? (
                   <DropdownMenuItem asChild>
-                    <Link to="/login" className="font-semibold text-accent gap-2">
+                    <Link to="/login" className="font-semibold text-foreground gap-2">
                       <LogIn className="w-4 h-4" />
                       Sign In / Join
                     </Link>
@@ -237,7 +237,7 @@ const Header = () => {
                 {/* CTA */}
                 <div className="p-2">
                   <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="block">
-                    <Button className="w-full btn-premium font-semibold h-9 text-xs">
+                    <Button className="w-full bg-dark-section text-dark-section-foreground hover:bg-dark-section/90 font-semibold h-9 text-xs shadow-sm">
                       <Calendar className="w-3.5 h-3.5 mr-1.5" />
                       Book a Clarity Call
                     </Button>
@@ -252,7 +252,7 @@ const Header = () => {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-accent transition-colors"
+                      className="text-muted-foreground hover:text-foreground transition-colors"
                       aria-label={link.label}
                     >
                       {link.customIcon ? (

@@ -45,7 +45,7 @@ const MobileBottomNav = () => {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 flex-1 py-1 min-h-[44px] min-w-[44px] transition-colors",
-                active ? "text-accent" : "text-muted-foreground"
+                active ? "text-foreground" : "text-muted-foreground"
               )}
             >
               <tab.icon className="w-5 h-5" />

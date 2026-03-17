@@ -49,7 +49,7 @@ const Hero = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-3xl text-center space-y-4 mx-auto">
-          <div className="w-16 h-1 bg-accent rounded-full mx-auto" />
+          <div className="w-16 h-1 bg-dark-section-foreground/30 rounded-full mx-auto" />
           <h1 className="font-heading text-4xl font-bold leading-tight text-dark-section-foreground">
             Focus. Systems. Legacy.
           </h1>
@@ -59,9 +59,9 @@ const Hero = () => {
           {/* Social proof stats - mobile */}
           <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/90">
             <span className="text-sm font-bold">50,000+ Coached Worldwide</span>
-            <span className="w-1 h-1 rounded-full bg-accent" />
+            <span className="w-1 h-1 rounded-full bg-dark-section-foreground/40" />
             <span className="text-sm font-bold">42+ Orgs Transformed</span>
-            <span className="w-1 h-1 rounded-full bg-accent" />
+            <span className="w-1 h-1 rounded-full bg-dark-section-foreground/40" />
             <span className="text-sm font-bold">7 Books</span>
           </div>
           <div className="grid grid-cols-1 gap-3 pt-2 max-w-sm mx-auto">
