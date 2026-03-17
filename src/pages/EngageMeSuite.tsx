@@ -18,6 +18,7 @@ import {
   GraduationCap
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import CustomScenarioAccordion from "@/components/engage-suite/CustomScenarioAccordion";
 
 /* ═══════════════════════════════════════════════
    CONSTANTS & DATA
