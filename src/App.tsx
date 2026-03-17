@@ -154,6 +154,8 @@ const RejectionScenarios = lazy(() => import("./pages/RejectionScenarios"));
 const ColdLeadConversionEngine = lazy(() => import("./pages/ColdLeadConversionEngine"));
 const EngageMeSuite = lazy(() => import("./pages/EngageMeSuite"));
 const ForumPage = lazy(() => import("./pages/ForumPage"));
+const ReputationManagement = lazy(() => import("./pages/ReputationManagement"));
+const SubmitTestimonial = lazy(() => import("./pages/SubmitTestimonial"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
