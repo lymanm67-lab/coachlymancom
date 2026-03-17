@@ -93,6 +93,7 @@ const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
 const FunnelLanding = lazy(() => import("./pages/FunnelLanding"));
 const FunnelOTM = lazy(() => import("./pages/FunnelOTM"));
+const FunnelSuite = lazy(() => import("./pages/FunnelSuite"));
 const FunnelDownsell = lazy(() => import("./pages/FunnelDownsell"));
 const FunnelThankYou = lazy(() => import("./pages/FunnelThankYou"));
 const AdminFunnels = lazy(() => import("./pages/AdminFunnels"));
