@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
-import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle, Volume2, Pause, Play, Loader2 } from "lucide-react";
+import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle, Volume2, Pause, Play, Loader2, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -170,6 +170,59 @@ export default function CourageValueScore() {
   const [customMode, setCustomMode] = useState(false);
   const [customLabel, setCustomLabel] = useState("");
   const [customScenario, setCustomScenario] = useState("");
+  const [aiGenerating, setAiGenerating] = useState(false);
+
+  const generateCustomDescription = useCallback(async () => {
+    if (!customLabel.trim()) {
+      toast({ title: "Name your scenario first", description: "Enter a scenario name so the AI knows what to describe.", variant: "destructive" });
+      return;
+    }
+    setAiGenerating(true);
+    try {
+      const categoryCtx = activeCategory !== "All" ? ` in the ${activeCategory} category` : "";
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/coach-chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [{
+            role: "user",
+            content: `Generate a vivid, 2-3 sentence scenario description for the Courage Value Score Calculator. The scenario is called "${customLabel}"${categoryCtx}. Describe what's at stake, who's involved, and what's holding the person back. Be specific and emotionally resonant. Return ONLY the description text, no labels or prefixes.`
+          }],
+        }),
+      });
+      if (!resp.ok || !resp.body) throw new Error("Failed");
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let result = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buf.indexOf("\n")) !== -1) {
+          let line = buf.slice(0, idx);
+          buf = buf.slice(idx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const json = line.slice(6).trim();
+          if (json === "[DONE]") break;
+          try {
+            const c = JSON.parse(json).choices?.[0]?.delta?.content;
+            if (c) result += c;
+          } catch { break; }
+        }
+      }
+      setCustomScenario(result.trim());
+    } catch {
+      toast({ title: "AI generation failed", description: "Try again or write your own description.", variant: "destructive" });
+    } finally {
+      setAiGenerating(false);
+    }
+  }, [customLabel, activeCategory]);
 
   // Email gate state
   const [gateEmail, setGateEmail] = useState("");
@@ -542,14 +595,25 @@ export default function CourageValueScore() {
                       onChange={e => setCustomLabel(e.target.value)}
                       className="bg-white/[0.05] border-white/10 text-white placeholder:text-white/25 text-sm h-9"
                     />
-                    <textarea
-                      placeholder="Describe the real-life situation — what's at stake, who's involved, what's holding you back…"
-                      value={customScenario}
-                      onChange={e => setCustomScenario(e.target.value)}
-                      rows={3}
-                      className="w-full rounded-lg bg-white/[0.05] border border-white/10 text-white placeholder:text-white/25 text-sm p-3 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-                    />
-                    <p className="text-[10px] text-white/25">Adjust the sliders below to match this scenario's dynamics.</p>
+                    <div className="relative">
+                      <textarea
+                        placeholder="Describe the real-life situation — what's at stake, who's involved, what's holding you back…"
+                        value={customScenario}
+                        onChange={e => setCustomScenario(e.target.value)}
+                        rows={3}
+                        className="w-full rounded-lg bg-white/[0.05] border border-white/10 text-white placeholder:text-white/25 text-sm p-3 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={generateCustomDescription}
+                      disabled={aiGenerating || !customLabel.trim()}
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold hover:from-amber-500/30 hover:to-orange-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      {aiGenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                      {aiGenerating ? "Generating…" : "AI Generate Description"}
+                    </button>
+                    <p className="text-[10px] text-white/25">Name your scenario, then click AI Generate or write your own. Adjust the sliders below to match.</p>
                   </div>
                 </motion.div>
               )}
