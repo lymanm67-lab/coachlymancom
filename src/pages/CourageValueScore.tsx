@@ -595,14 +595,25 @@ export default function CourageValueScore() {
                       onChange={e => setCustomLabel(e.target.value)}
                       className="bg-white/[0.05] border-white/10 text-white placeholder:text-white/25 text-sm h-9"
                     />
-                    <textarea
-                      placeholder="Describe the real-life situation — what's at stake, who's involved, what's holding you back…"
-                      value={customScenario}
-                      onChange={e => setCustomScenario(e.target.value)}
-                      rows={3}
-                      className="w-full rounded-lg bg-white/[0.05] border border-white/10 text-white placeholder:text-white/25 text-sm p-3 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-                    />
-                    <p className="text-[10px] text-white/25">Adjust the sliders below to match this scenario's dynamics.</p>
+                    <div className="relative">
+                      <textarea
+                        placeholder="Describe the real-life situation — what's at stake, who's involved, what's holding you back…"
+                        value={customScenario}
+                        onChange={e => setCustomScenario(e.target.value)}
+                        rows={3}
+                        className="w-full rounded-lg bg-white/[0.05] border border-white/10 text-white placeholder:text-white/25 text-sm p-3 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={generateCustomDescription}
+                      disabled={aiGenerating || !customLabel.trim()}
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold hover:from-amber-500/30 hover:to-orange-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      {aiGenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                      {aiGenerating ? "Generating…" : "AI Generate Description"}
+                    </button>
+                    <p className="text-[10px] text-white/25">Name your scenario, then click AI Generate or write your own. Adjust the sliders below to match.</p>
                   </div>
                 </motion.div>
               )}
