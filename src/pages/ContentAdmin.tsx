@@ -543,7 +543,12 @@ const ContentAdmin = () => {
                     <Suspense fallback={<LazyFallback />}><BrandVoiceControls /></Suspense>
                   </TabsContent>
 
-                  {/* NEW: Social Scheduler */}
+                  {/* Social Content Creator */}
+                  <TabsContent value="social-creator">
+                    <Suspense fallback={<LazyFallback />}><SocialContentCreator /></Suspense>
+                  </TabsContent>
+
+                  {/* Social Scheduler */}
                   <TabsContent value="social">
                     <Suspense fallback={<LazyFallback />}><SocialScheduler /></Suspense>
                   </TabsContent>
