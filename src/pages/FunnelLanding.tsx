@@ -442,6 +442,9 @@ const FunnelLanding = () => {
       {/* Social Proof — As Seen In */}
       <AsSeenIn />
 
+      {/* 🔥 Curiosity Gap — Open Loops & Mystery Stats */}
+      <FunnelCuriosityHook pillar={funnel.pillar} productName={funnel.main_product_name} />
+
       {/* Educational Context — Why This Matters */}
       <FunnelEducationalSection pillar={funnel.pillar} />
 
