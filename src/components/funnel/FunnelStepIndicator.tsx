@@ -1,18 +1,22 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type FunnelStep = "landing" | "offer" | "vip" | "thank-you";
+type FunnelStep = "landing" | "suite" | "offer" | "vip" | "thank-you";
 
 interface FunnelStepIndicatorProps {
   currentStep: FunnelStep;
+  /** Include the suite step in the indicator (only for engagement funnels) */
+  includeSuite?: boolean;
 }
 
-const STEPS: { key: FunnelStep; label: string }[] = [
+const BASE_STEPS: { key: FunnelStep; label: string }[] = [
   { key: "landing", label: "Order" },
   { key: "offer", label: "Upgrade" },
   { key: "vip", label: "VIP" },
   { key: "thank-you", label: "Complete" },
 ];
+
+const SUITE_STEP = { key: "suite" as FunnelStep, label: "Diagnostic" };
 
 const FunnelStepIndicator = ({ currentStep }: FunnelStepIndicatorProps) => {
   const currentIndex = STEPS.findIndex((s) => s.key === currentStep);
