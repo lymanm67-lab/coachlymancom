@@ -65,7 +65,10 @@ const CTA = () => {
                 </Link>
               </motion.div>
             ))}
-            <motion.p variants={fadeUp} className="text-sm text-center text-dark-section-foreground/70 font-body pt-4">
+            <motion.div variants={fadeUp} className="pt-1">
+              <UrgencyBanner spotsLeft={7} totalSpots={25} />
+            </motion.div>
+            <motion.p variants={fadeUp} className="text-sm text-center text-dark-section-foreground/75 font-body pt-2">
               One leader. One philosophy. Three clear pathways to lasting impact.
             </motion.p>
           </motion.div>

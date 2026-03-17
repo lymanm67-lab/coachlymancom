@@ -82,7 +82,7 @@ const UrgencyBanner = ({
         </div>
         <div className="h-2 rounded-full bg-muted overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-destructive to-destructive/70 transition-all duration-500"
+            className="h-full rounded-full bg-destructive transition-all duration-500"
             style={{ width: `${spotsPercent}%` }}
           />
         </div>
