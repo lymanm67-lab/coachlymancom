@@ -5159,6 +5159,84 @@ export type Database = {
         }
         Relationships: []
       }
+      review_metrics: {
+        Row: {
+          average_rating: number | null
+          created_at: string
+          id: string
+          new_reviews_this_month: number | null
+          platform: string
+          snapshot_date: string
+          total_reviews: number | null
+        }
+        Insert: {
+          average_rating?: number | null
+          created_at?: string
+          id?: string
+          new_reviews_this_month?: number | null
+          platform: string
+          snapshot_date?: string
+          total_reviews?: number | null
+        }
+        Update: {
+          average_rating?: number | null
+          created_at?: string
+          id?: string
+          new_reviews_this_month?: number | null
+          platform?: string
+          snapshot_date?: string
+          total_reviews?: number | null
+        }
+        Relationships: []
+      }
+      review_requests: {
+        Row: {
+          client_email: string
+          client_name: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          platform: string | null
+          rating: number | null
+          reminder_sent_at: string | null
+          review_url: string | null
+          sent_at: string | null
+          service_type: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          client_email: string
+          client_name?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          platform?: string | null
+          rating?: number | null
+          reminder_sent_at?: string | null
+          review_url?: string | null
+          sent_at?: string | null
+          service_type?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          client_email?: string
+          client_name?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          platform?: string | null
+          rating?: number | null
+          reminder_sent_at?: string | null
+          review_url?: string | null
+          sent_at?: string | null
+          service_type?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       scripture_references: {
         Row: {
           book: string
@@ -5353,6 +5431,62 @@ export type Database = {
         }
         Relationships: []
       }
+      social_media_posts: {
+        Row: {
+          blog_post_id: string | null
+          content: string
+          created_at: string
+          engagement_data: Json | null
+          hashtags: string[] | null
+          id: string
+          media_urls: string[] | null
+          platform: string
+          posted_at: string | null
+          scheduled_for: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          blog_post_id?: string | null
+          content: string
+          created_at?: string
+          engagement_data?: Json | null
+          hashtags?: string[] | null
+          id?: string
+          media_urls?: string[] | null
+          platform?: string
+          posted_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          blog_post_id?: string | null
+          content?: string
+          created_at?: string
+          engagement_data?: Json | null
+          hashtags?: string[] | null
+          id?: string
+          media_urls?: string[] | null
+          platform?: string
+          posted_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_media_posts_blog_post_id_fkey"
+            columns: ["blog_post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_scheduled_posts: {
         Row: {
           blog_post_id: string | null
@@ -5427,6 +5561,57 @@ export type Database = {
           id?: string
           last_checkin?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      testimonial_submissions: {
+        Row: {
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          is_approved: boolean | null
+          is_featured: boolean | null
+          name: string
+          photo_url: string | null
+          rating: number
+          role: string | null
+          service_type: string | null
+          source: string | null
+          testimonial: string
+          video_url: string | null
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          name: string
+          photo_url?: string | null
+          rating?: number
+          role?: string | null
+          service_type?: string | null
+          source?: string | null
+          testimonial: string
+          video_url?: string | null
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          name?: string
+          photo_url?: string | null
+          rating?: number
+          role?: string | null
+          service_type?: string | null
+          source?: string | null
+          testimonial?: string
+          video_url?: string | null
         }
         Relationships: []
       }
