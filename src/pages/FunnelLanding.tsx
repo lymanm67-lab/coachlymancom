@@ -593,6 +593,11 @@ const FunnelLanding = () => {
         </div>
       </section>
 
+      {/* AI Objection Handler */}
+      <div className="container mx-auto px-4 py-8 max-w-xl">
+        <FunnelObjectionHandler funnelName={funnel.slug} productName={funnel.main_product_name} />
+      </div>
+
       {/* Assessment CTA — Alternative Entry */}
       <FunnelAssessmentCTA pillar={funnel.pillar} />
 
