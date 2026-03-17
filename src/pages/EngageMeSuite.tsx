@@ -332,10 +332,12 @@ function Recommendations({ leaderDims, empDims }: { leaderDims: Record<string, n
    MAIN COMPONENT
    ═══════════════════════════════════════════════ */
 
-export default function EngageMeSuite() {
+export default function EngageMeSuite({ unlocked = false, onContinue }: { unlocked?: boolean; onContinue?: () => void } = {}) {
   // ── Mode ──
+  const isStandalone = !onContinue;
+  const demoOnly = isStandalone && !unlocked;
   const [activeTab, setActiveTab] = useState("overview");
-  const [demoMode, setDemoMode] = useState(false);
+  const [demoMode, setDemoMode] = useState(demoOnly);
   const [selectedDemo, setSelectedDemo] = useState(0);
   const [narrationEnabled, setNarrationEnabled] = useState(true);
 
