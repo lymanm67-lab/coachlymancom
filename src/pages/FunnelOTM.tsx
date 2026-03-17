@@ -109,10 +109,14 @@ const FunnelOTM = () => {
                 ⚡ ONE-TIME OFFER — Do Not Close This Page
               </Badge>
               <h1 className="font-heading text-3xl md:text-4xl font-bold text-white mb-3">
-                Wait! Your Order is Almost Complete...
+                Wait — There's Something Most Buyers Never See...
               </h1>
               <p className="text-white/70 font-body text-lg">
-                Add this to your order for a massive discount — <span className="text-accent font-semibold">only available right now</span>.
+                The people who get the <span className="text-accent font-semibold">fastest results</span> all add this one thing.
+                We're offering it at a price we'll never repeat — <span className="text-accent font-semibold">but only on this page</span>.
+              </p>
+              <p className="text-white/50 font-body text-sm mt-2 italic">
+                94% of our top performers added this upgrade. Here's why ↓
               </p>
             </motion.div>
 
