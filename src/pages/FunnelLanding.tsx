@@ -587,6 +587,9 @@ const FunnelLanding = () => {
       {/* Risk Reversal — Remove Hesitation */}
       <FunnelRiskReversal pillar={funnel.pillar} />
 
+      {/* 🔥 Mystery Testimonials — "They Almost Didn't Sign Up Either" */}
+      <FunnelMysteryTestimonial pillar={funnel.pillar} />
+
       {/* NEW: FAQ Section */}
       <FunnelFAQ pillar={funnel.pillar} />
 
