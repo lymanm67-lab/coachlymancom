@@ -168,9 +168,15 @@ const FunnelOTM = () => {
                   ) : null}
 
                   <h2 className="font-heading text-2xl font-bold mb-2">{funnel.otm_product_name}</h2>
-                  <p className="text-muted-foreground font-body mb-6">
-                    {funnel.otm_description || "Take your transformation to the next level with this companion resource."}
+                  <p className="text-muted-foreground font-body mb-4">
+                    {funnel.otm_description || "This is the missing piece most people wish they'd grabbed. It bridges the gap between learning and doing — and it's only available right now."}
                   </p>
+                  <div className="bg-accent/5 border border-accent/20 rounded-lg p-3 mb-4">
+                    <p className="text-xs font-body text-accent font-semibold">💡 Why this matters:</p>
+                    <p className="text-xs font-body text-muted-foreground mt-1">
+                      Without this, most people complete the main program but miss the one shortcut that accelerates results by 3-5x. This fills that gap.
+                    </p>
+                  </div>
 
                   {/* Pricing */}
                   <div className="flex items-center gap-3 mb-6">
