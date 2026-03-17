@@ -22,6 +22,7 @@ const VSLPlayer = ({ videoUrl, audioUrl, poster, className }: VSLPlayerProps) =>
   const [isMuted, setIsMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showControls, setShowControls] = useState(true);
+  const [videoError, setVideoError] = useState(false);
 
   // Sync video and audio playback
   const togglePlay = useCallback(async () => {
