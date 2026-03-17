@@ -322,8 +322,25 @@ export default function ColdLeadConversionEngine() {
   return (
     <RRALayout>
       <Helmet>
-        <title>Cold Lead Conversion Engine — Rejection Advantage™</title>
-        <meta name="description" content="Master the 5-7 touch point rejection cycle. Train your communication strategy to convert cold leads into clients through the CAN'T framework." />
+        <title>Cold Lead Conversion Engine™ — Master the Rejection Cycle | Dr. Lyman Montgomery</title>
+        <meta name="description" content="Master the 5-7 touch point rejection cycle to convert cold leads into clients. Learn Nature, Value, and Sales communication strategies using the CAN'T framework by Dr. Lyman Montgomery." />
+        <link rel="canonical" href="https://coachlyman.com/rejection-advantage/cold-leads" />
+        <meta property="og:title" content="Cold Lead Conversion Engine™ — Rejection Advantage" />
+        <meta property="og:description" content="It takes 5–7 meaningful interactions to convert a cold lead. Learn to think during rejection, not just what to say." />
+        <meta property="og:url" content="https://coachlyman.com/rejection-advantage/cold-leads" />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Cold Lead Conversion Engine™ — Rejection Advantage" />
+        <meta name="twitter:description" content="Master the 5-7 touch point rejection cycle. Train your communication strategy with the CAN'T framework." />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Course",
+          "name": "Cold Lead Conversion Engine™",
+          "description": "Master the 5-7 touch point rejection cycle to convert cold leads into clients through strategic Nature, Value, and Sales communication.",
+          "provider": { "@type": "Organization", "name": "Dr. Lyman Montgomery", "url": "https://coachlyman.com" },
+          "educationalLevel": "Professional",
+          "about": ["Leadership", "Sales Communication", "Rejection Resilience", "Cold Lead Conversion"]
+        })}</script>
       </Helmet>
 
       <motion.div initial="hidden" animate="visible" variants={stagger} className="space-y-12">
