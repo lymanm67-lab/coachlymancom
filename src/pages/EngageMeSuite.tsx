@@ -938,6 +938,9 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
                 </Card>
               );
             })}
+
+            {/* Custom AI Scenario */}
+            <CustomScenarioAccordion />
           </motion.div>
         )}
 
