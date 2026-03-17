@@ -464,6 +464,7 @@ const ContentAdmin = () => {
                         Distribute & Repurpose
                       </p>
                       <TabsList className="w-full justify-start">
+                        <TabsTrigger value="social-creator"><Sparkles className="w-3.5 h-3.5 mr-1" /> Social Creator</TabsTrigger>
                         <TabsTrigger value="repurpose"><RefreshCw className="w-3.5 h-3.5 mr-1" /> Repurpose</TabsTrigger>
                         <TabsTrigger value="social"><Globe2 className="w-3.5 h-3.5 mr-1" /> Social</TabsTrigger>
                         <TabsTrigger value="syndication-queue"><Share2 className="w-3.5 h-3.5 mr-1" /> Syndicate ({unsyndicated.length})</TabsTrigger>
