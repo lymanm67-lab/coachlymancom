@@ -7,14 +7,21 @@ interface FunnelCountdownProps {
 }
 
 const FunnelCountdown = ({ minutes, onExpire }: FunnelCountdownProps) => {
+  const storageKey = `funnel_otm_expiry_${window.location.pathname}`;
   const [secondsLeft, setSecondsLeft] = useState(() => {
-    const stored = sessionStorage.getItem("funnel_otm_expiry");
+    const stored = sessionStorage.getItem(storageKey);
     if (stored) {
       const diff = Math.floor((parseInt(stored) - Date.now()) / 1000);
-      return diff > 0 ? diff : 0;
+      // If expired, reset with fresh timer
+      if (diff <= 0) {
+        const expiry = Date.now() + minutes * 60 * 1000;
+        sessionStorage.setItem(storageKey, expiry.toString());
+        return minutes * 60;
+      }
+      return diff;
     }
     const expiry = Date.now() + minutes * 60 * 1000;
-    sessionStorage.setItem("funnel_otm_expiry", expiry.toString());
+    sessionStorage.setItem(storageKey, expiry.toString());
     return minutes * 60;
   });
 
