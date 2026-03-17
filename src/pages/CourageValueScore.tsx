@@ -224,6 +224,75 @@ export default function CourageValueScore() {
     }
   }, [customLabel, activeCategory]);
 
+  // AI score analysis state
+  const [aiAnalysis, setAiAnalysis] = useState("");
+  const [aiAnalysisLoading, setAiAnalysisLoading] = useState(false);
+
+  const generateAiAnalysis = useCallback(async () => {
+    setAiAnalysisLoading(true);
+    setAiAnalysis("");
+    try {
+      const scenarioCtx = activePreset || customLabel || "a general courage scenario";
+      const categoryCtx = activeCategory !== "All" ? ` (${activeCategory} category)` : "";
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/coach-chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: [{
+            role: "user",
+            content: `Analyze this Courage Value Score result and give real-life action steps to improve it.
+
+Scenario: "${scenarioCtx}"${categoryCtx}
+Slider values: Desired Results=${desired}/10, Likelihood of Success=${likelihood}/10, Time Cost=${timeCost}/10, Effort & Sacrifice=${effort}/10
+Formula: (Desired × Likelihood) ÷ (Time × Effort) = ${score.toFixed(2)}
+Score band: ${band.label}
+
+Provide:
+1. A 1-2 sentence plain-English interpretation of what this score means for this specific scenario
+2. Which slider is hurting the score the most and why
+3. Three specific, actionable real-life steps to improve the score (be concrete, not generic)
+4. A one-line motivational closing tied to Coach Lyman's framework
+
+Keep it under 200 words. Be direct, warm, and coaching-oriented. No bullet symbols, use numbered lists.`
+          }],
+        }),
+      });
+      if (!resp.ok || !resp.body) throw new Error("Failed");
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let result = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buf.indexOf("\n")) !== -1) {
+          let line = buf.slice(0, idx);
+          buf = buf.slice(idx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const json = line.slice(6).trim();
+          if (json === "[DONE]") break;
+          try {
+            const c = JSON.parse(json).choices?.[0]?.delta?.content;
+            if (c) {
+              result += c;
+              setAiAnalysis(result);
+            }
+          } catch { break; }
+        }
+      }
+    } catch {
+      toast({ title: "Analysis failed", description: "Try again in a moment.", variant: "destructive" });
+    } finally {
+      setAiAnalysisLoading(false);
+    }
+  }, [activePreset, customLabel, activeCategory, desired, likelihood, timeCost, effort, score, band.label]);
+
   // Email gate state
   const [gateEmail, setGateEmail] = useState("");
   const [gateUnlocked, setGateUnlocked] = useState(() => localStorage.getItem("cvs_unlocked") === "true");
