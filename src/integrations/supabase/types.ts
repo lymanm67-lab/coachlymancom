@@ -5024,6 +5024,51 @@ export type Database = {
         }
         Relationships: []
       }
+      rejection_outreach_logs: {
+        Row: {
+          cant_barrier: string | null
+          communication_type: string
+          created_at: string
+          id: string
+          lesson_learned: string | null
+          message_sent: string | null
+          outcome: string | null
+          prospect_name: string
+          prospect_response: string | null
+          touch_point_number: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cant_barrier?: string | null
+          communication_type?: string
+          created_at?: string
+          id?: string
+          lesson_learned?: string | null
+          message_sent?: string | null
+          outcome?: string | null
+          prospect_name: string
+          prospect_response?: string | null
+          touch_point_number?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cant_barrier?: string | null
+          communication_type?: string
+          created_at?: string
+          id?: string
+          lesson_learned?: string | null
+          message_sent?: string | null
+          outcome?: string | null
+          prospect_name?: string
+          prospect_response?: string | null
+          touch_point_number?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       retargeting_journeys: {
         Row: {
           audience_size_estimate: string | null
