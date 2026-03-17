@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import RRALayout from "@/components/rejection-advantage/RRALayout";
-import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle } from "lucide-react";
+import { ArrowRight, Target, Shield, Lightbulb, Flame, Clock, Dumbbell, Star, ChevronDown, ChevronUp, RotateCcw, Lock, Mail, CheckCircle, Volume2, Pause, Play, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -146,6 +146,17 @@ function SliderInput({ label, prompt, value, onChange, icon: Icon, examples }: {
   );
 }
 
+const OVERVIEW_SCRIPT = `Welcome to the Courage Value Score Calculator, a decision psychology tool from the Rejection Advantage framework. Here's how it works. Every decision you face, whether it's pitching a client, having a tough conversation, or launching a business, has four forces at play. First, Desired Results. How badly do you want the outcome? Second, Likelihood of Success. How confident are you it will work? Third, Time Cost. How much time will this require? And fourth, Effort and Sacrifice. How hard will it be emotionally, mentally, or financially? The formula is simple. Multiply Desired Results by Likelihood of Success, then divide by Time Cost times Effort. A high score means you're likely to act. A low score reveals hidden barriers. Let me walk you through a demo. Imagine you're pitching a 25 thousand dollar coaching package to a corporate VP. Your Desired Results are high, an 8 out of 10. Your Likelihood of Success is a 6, you've done your research. Time Cost is moderate at 5, and Effort is a 6. That gives you a Courage Value Score of 1.6, a moderate score. The tool then identifies your dominant barrier using the CAN'T model, Cost, Authority, Need, and Trust, and gives you a personalized playbook to break through. Try it now. Select a category, choose a scenario, and adjust the sliders to match your real situation.`;
+
+const DEMO_WALKTHROUGH_STEPS = [
+  { label: "Step 1: Choose a Category", desc: "Select Personal, Family, or Business to filter scenarios relevant to your situation.", highlight: "categories" },
+  { label: "Step 2: Pick a Scenario", desc: "Click a preset like 'Pitching a Client' to auto-load realistic slider values, or create your own.", highlight: "presets" },
+  { label: "Step 3: Adjust the Sliders", desc: "Fine-tune each of the four forces to match your specific situation. Watch the score update in real time.", highlight: "sliders" },
+  { label: "Step 4: Read Your Score", desc: "Your Courage Value Score appears instantly with a color-coded band: Red (low), Yellow (moderate), Green (high), Blue (extreme).", highlight: "score" },
+  { label: "Step 5: Identify Your Barrier", desc: "The CAN'T model reveals your dominant barrier — Cost, Authority, Need, or Trust — so you know exactly what to address.", highlight: "barrier" },
+  { label: "Step 6: Save & Compare", desc: "Save multiple scenarios and compare scores side-by-side to prioritize which courageous action to take first.", highlight: "compare" },
+];
+
 export default function CourageValueScore() {
   const [desired, setDesired] = useState(5);
   const [likelihood, setLikelihood] = useState(5);
@@ -164,6 +175,69 @@ export default function CourageValueScore() {
   const [gateEmail, setGateEmail] = useState("");
   const [gateUnlocked, setGateUnlocked] = useState(() => localStorage.getItem("cvs_unlocked") === "true");
   const [gateSubmitting, setGateSubmitting] = useState(false);
+
+  // Overview / TTS state
+  const [showOverview, setShowOverview] = useState(false);
+  const [ttsLoading, setTtsLoading] = useState(false);
+  const [ttsPlaying, setTtsPlaying] = useState(false);
+  const [activeDemoStep, setActiveDemoStep] = useState<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playOverviewTTS = useCallback(async () => {
+    if (ttsPlaying && audioRef.current) {
+      audioRef.current.pause();
+      setTtsPlaying(false);
+      return;
+    }
+    if (audioRef.current && audioRef.current.paused && audioRef.current.currentTime > 0) {
+      audioRef.current.play();
+      setTtsPlaying(true);
+      return;
+    }
+    setTtsLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      };
+      if (session?.access_token) {
+        headers["Authorization"] = `Bearer ${session.access_token}`;
+      } else {
+        headers["Authorization"] = `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`;
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        { method: "POST", headers, body: JSON.stringify({ text: OVERVIEW_SCRIPT }) }
+      );
+      if (!response.ok) throw new Error("TTS failed");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => setTtsPlaying(false);
+      audio.play();
+      setTtsPlaying(true);
+    } catch (err) {
+      console.error("TTS error:", err);
+      toast({ title: "Audio unavailable", description: "Could not generate the walkthrough audio.", variant: "destructive" });
+    }
+    setTtsLoading(false);
+  }, [ttsPlaying]);
+
+  const runDemo = useCallback(() => {
+    // Load the "Pitching a Client" demo preset
+    const demo = PRESETS[0];
+    setActiveCategory("Business");
+    setActivePreset(demo.label);
+    setDesired(demo.desired);
+    setLikelihood(demo.likelihood);
+    setTimeCost(demo.time);
+    setEffort(demo.effort);
+    setCustomMode(false);
+    setActiveDemoStep(0);
+  }, []);
 
   const score = useMemo(() => {
     const denom = timeCost * effort;
@@ -244,6 +318,124 @@ export default function CourageValueScore() {
             Value = (Desired Results × Likelihood of Success) ÷ (Time Cost × Effort)
           </div>
         </motion.div>
+
+        {/* ═══ OVERVIEW & TTS WALKTHROUGH ═══ */}
+        <Card className="bg-white/[0.02] border-white/5 overflow-hidden">
+          <CardContent className="p-0">
+            <button
+              onClick={() => setShowOverview(!showOverview)}
+              className="w-full flex items-center justify-between p-5 hover:bg-white/[0.02] transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                  <Volume2 className="w-5 h-5 text-white" />
+                </div>
+                <div className="text-left">
+                  <div className="text-sm font-bold text-white/90">How to Use This Calculator</div>
+                  <div className="text-xs text-white/40">Overview, demo walkthrough & audio guide</div>
+                </div>
+              </div>
+              {showOverview ? <ChevronUp className="w-5 h-5 text-white/30" /> : <ChevronDown className="w-5 h-5 text-white/30" />}
+            </button>
+
+            <AnimatePresence>
+              {showOverview && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-5 pb-6 space-y-6 border-t border-white/5 pt-5">
+                    {/* TTS Audio Player */}
+                    <div className="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-amber-500/5 to-orange-500/5 border border-amber-500/10">
+                      <Button
+                        size="sm"
+                        onClick={playOverviewTTS}
+                        disabled={ttsLoading}
+                        className="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold shrink-0 h-10 w-10 p-0 rounded-full"
+                      >
+                        {ttsLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : ttsPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                      </Button>
+                      <div>
+                        <div className="text-sm font-semibold text-white/80">
+                          {ttsLoading ? "Generating audio walkthrough…" : ttsPlaying ? "Playing audio walkthrough…" : "Listen to the Audio Walkthrough"}
+                        </div>
+                        <div className="text-xs text-white/35">Dr. Lyman Montgomery guides you through the calculator step by step</div>
+                      </div>
+                    </div>
+
+                    {/* Demo Steps */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-white/50 uppercase tracking-wider">Step-by-Step Guide</h4>
+                        <Button size="sm" variant="outline" onClick={runDemo} className="border-amber-500/20 text-amber-400 bg-transparent hover:bg-amber-500/10 text-xs h-7 px-3">
+                          <Play className="w-3 h-3 mr-1" /> Run Demo
+                        </Button>
+                      </div>
+                      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {DEMO_WALKTHROUGH_STEPS.map((step, i) => (
+                          <motion.div
+                            key={i}
+                            className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                              activeDemoStep === i
+                                ? "bg-amber-500/10 border-amber-500/20 ring-1 ring-amber-500/20"
+                                : "bg-white/[0.02] border-white/5 hover:border-white/10"
+                            }`}
+                            onClick={() => setActiveDemoStep(activeDemoStep === i ? null : i)}
+                            whileHover={{ scale: 1.01 }}
+                          >
+                            <div className="flex items-start gap-2">
+                              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5 ${
+                                activeDemoStep === i
+                                  ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white"
+                                  : "bg-white/[0.06] text-white/40"
+                              }`}>
+                                {i + 1}
+                              </div>
+                              <div>
+                                <div className="text-xs font-semibold text-white/80">{step.label.replace(/^Step \d+: /, "")}</div>
+                                <div className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{step.desc}</div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Demo Data Preview */}
+                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
+                      <h4 className="text-xs font-bold text-white/50 uppercase tracking-wider">Demo: "Pitching a Client" Results</h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Desired Results</div>
+                          <div className="text-lg font-black text-amber-400">8</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Likelihood</div>
+                          <div className="text-lg font-black text-amber-400">6</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Time Cost</div>
+                          <div className="text-lg font-black text-amber-400">5</div>
+                        </div>
+                        <div className="text-center p-2 rounded-lg bg-white/[0.03]">
+                          <div className="text-[10px] text-white/30 mb-0.5">Effort</div>
+                          <div className="text-lg font-black text-amber-400">6</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-center gap-3 pt-2">
+                        <div className="text-xs text-white/30 font-mono">(8 × 6) ÷ (5 × 6) = 1.6</div>
+                        <div className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-xs font-bold">🟡 Moderate</div>
+                      </div>
+                      <p className="text-xs text-white/35 text-center">Uncertainty dominates. A small increase in trust or reduction in friction could tip the scale.</p>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </CardContent>
+        </Card>
 
         {/* Preset scenarios with expandable real-life examples */}
         <div className="space-y-3">
