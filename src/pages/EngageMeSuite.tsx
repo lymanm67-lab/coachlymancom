@@ -11,7 +11,8 @@ import {
   Volume2, VolumeX, Play, Pause, Loader2, ChevronDown, ChevronUp,
   BarChart3, Users, Shield, Target, Lightbulb, Flame, Brain, Heart,
   AlertTriangle, TrendingUp, Award, BookOpen, Sparkles, RotateCcw,
-  CheckCircle, ArrowRight, ArrowLeft, Download, Zap, Eye, MessageCircle
+  CheckCircle, ArrowRight, ArrowLeft, Download, Zap, Eye, MessageCircle,
+  GraduationCap
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -578,9 +579,15 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
             <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4">
               Dual Tier Engagement<br />Intelligence System
             </h1>
-            <p className="text-lg text-white/70 max-w-2xl mx-auto mb-6">
+            <p className="text-lg text-white/70 max-w-2xl mx-auto mb-4">
               Measure engagement at two levels — Leadership & Employee — to identify barriers, develop talent, and transform performance without replacing people.
             </p>
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <GraduationCap className="w-4 h-4 text-accent shrink-0" />
+              <p className="text-sm text-white/50 italic max-w-xl">
+                Based on Dr. Lyman Montgomery's PhD research: <span className="text-white/70 font-medium not-italic">"An Examination of the Relationship Between HRM Bundles and Employee Engagement Among Hospitality Workers"</span> (2020)
+              </p>
+            </div>
             <div className="flex items-center justify-center gap-3 flex-wrap">
               <Button variant="hero" size="lg" onClick={() => { setActiveTab("diagnostic"); setDemoMode(false); resetDiagnostic(); }}>
                 <BarChart3 className="w-5 h-5 mr-2" /> Start Diagnostic
