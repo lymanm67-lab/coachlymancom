@@ -97,7 +97,7 @@ const ContactForm = () => {
         </div>
 
         {/* Right — form */}
-        <div className="flex items-center bg-card px-8 lg:px-16 xl:px-24 py-16">
+        <div className="flex items-start lg:items-center bg-card px-8 lg:px-16 xl:px-24 py-10 lg:py-16">
           <motion.div
             variants={staggerContainer(0.08)}
             initial="hidden"
