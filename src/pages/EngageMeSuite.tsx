@@ -1,5 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import { useState, useMemo, useCallback, useRef } from "react";
+import engageHeroDashboard from "@/assets/engage-hero-dashboard.jpg";
+import engageTeamLeadership from "@/assets/engage-team-leadership.jpg";
+import engageResearchFoundation from "@/assets/engage-research-foundation.jpg";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -573,50 +576,64 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
       </Helmet>
 
       {/* ── Hero ── */}
-      <section className="relative py-16 px-4 overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
+      <section className="relative py-20 px-4 overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, hsl(26 65% 46% / 0.3) 0%, transparent 50%), radial-gradient(circle at 80% 50%, hsl(16 80% 50% / 0.2) 0%, transparent 50%)" }} />
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="text-accent font-semibold text-sm tracking-widest uppercase mb-3">EnGAGE Me Business Suite</p>
-            <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4">
-              Dual Tier Engagement<br />Intelligence System
-            </h1>
-            <p className="text-lg text-white/70 max-w-2xl mx-auto mb-4">
-              Measure engagement at two levels — Leadership & Employee — to identify barriers, develop talent, and transform performance without replacing people.
-            </p>
-            <div className="flex items-center justify-center gap-2 mb-6">
-              <GraduationCap className="w-4 h-4 text-accent shrink-0" />
-              <p className="text-sm text-white/50 italic max-w-xl">
-                Based on Dr. Lyman Montgomery's PhD research: <span className="text-white/70 font-medium not-italic">"An Examination of the Relationship Between HRM Bundles and Employee Engagement Among Hospitality Workers"</span> (2020)
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="grid md:grid-cols-2 gap-10 items-center">
+            {/* Left: Copy */}
+            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
+              <p className="text-accent font-semibold text-sm tracking-widest uppercase mb-3">EnGAGE Me Business Suite</p>
+              <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4 leading-tight">
+                Dual Tier Engagement<br />Intelligence System
+              </h1>
+              <p className="text-lg text-white/70 max-w-lg mb-8">
+                Measure engagement at two levels — Leadership & Employee — to identify barriers and transform performance.
               </p>
-            </div>
-            <div className="flex items-center justify-center gap-3 flex-wrap">
-              {demoOnly ? (
-                <>
-                  <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
-                    <Eye className="w-5 h-5 mr-2" /> Try Demo Mode
-                  </Button>
-                  <p className="text-sm text-white/50 mt-2">Full diagnostic available with the <a href="/funnel/engagement-pulse-scorecard" className="text-accent underline underline-offset-2 hover:text-accent/80">Engagement Pulse Scorecard™</a></p>
-                </>
-              ) : (
-                <>
-                  <Button variant="hero" size="lg" onClick={() => { setActiveTab("diagnostic"); setDemoMode(false); resetDiagnostic(); }}>
-                    <BarChart3 className="w-5 h-5 mr-2" /> Start Diagnostic
-                  </Button>
-                  <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
-                    <Eye className="w-5 h-5 mr-2" /> Demo Mode
-                  </Button>
-                </>
-              )}
-            </div>
-            {onContinue && (
-              <div className="mt-6">
-                <Button variant="outline" size="lg" className="border-accent/40 text-accent hover:bg-accent/10" onClick={onContinue}>
-                  Continue to Special Offer <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
+              <div className="flex items-center gap-3 flex-wrap">
+                {demoOnly ? (
+                  <>
+                    <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
+                      <Eye className="w-5 h-5 mr-2" /> Try Demo Mode
+                    </Button>
+                    <p className="text-sm text-white/50 mt-2">Full diagnostic available with the <a href="/funnel/engagement-pulse-scorecard" className="text-accent underline underline-offset-2 hover:text-accent/80">Engagement Pulse Scorecard™</a></p>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="hero" size="lg" onClick={() => { setActiveTab("diagnostic"); setDemoMode(false); resetDiagnostic(); }}>
+                      <BarChart3 className="w-5 h-5 mr-2" /> Start Diagnostic
+                    </Button>
+                    <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
+                      <Eye className="w-5 h-5 mr-2" /> Demo Mode
+                    </Button>
+                  </>
+                )}
               </div>
-            )}
-          </motion.div>
+              {onContinue && (
+                <div className="mt-6">
+                  <Button variant="outline" size="lg" className="border-accent/40 text-accent hover:bg-accent/10" onClick={onContinue}>
+                    Continue to Special Offer <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
+              )}
+            </motion.div>
+
+            {/* Right: Dashboard Preview Image */}
+            <motion.div
+              initial={{ opacity: 0, x: 30, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="hidden md:block"
+            >
+              <div className="relative">
+                <div className="absolute -inset-4 bg-accent/10 rounded-2xl blur-2xl" />
+                <img
+                  src={engageHeroDashboard}
+                  alt="Engagement Intelligence Dashboard Preview"
+                  className="relative rounded-xl border border-white/10 shadow-2xl w-full"
+                />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -720,6 +737,16 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
               </CardContent>
             </Card>
 
+            {/* Visual Break — Team Image */}
+            <div className="relative rounded-2xl overflow-hidden">
+              <img src={engageTeamLeadership} alt="Leadership team engaged in productive discussion" className="w-full h-48 md:h-64 object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+              <div className="absolute bottom-4 left-6 right-6">
+                <p className="text-white font-display font-bold text-lg">Develop Talent. Don't Replace It.</p>
+                <p className="text-white/60 text-sm">The diagnostic reveals where the real gaps are — and they're usually in leadership, not the team.</p>
+              </div>
+            </div>
+
             {/* Key Concepts */}
             <div className="grid sm:grid-cols-3 gap-4">
               {[
@@ -736,6 +763,31 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
                 </Card>
               ))}
             </div>
+
+            {/* Research Foundation */}
+            <Card className="border-accent/20 overflow-hidden">
+              <div className="grid md:grid-cols-5 gap-0">
+                <div className="md:col-span-2">
+                  <img src={engageResearchFoundation} alt="PhD research on employee engagement" className="w-full h-full object-cover min-h-[200px]" />
+                </div>
+                <CardContent className="md:col-span-3 p-6 flex flex-col justify-center">
+                  <div className="flex items-center gap-2 mb-3">
+                    <GraduationCap className="w-5 h-5 text-accent" />
+                    <span className="text-xs font-semibold text-accent uppercase tracking-wider">Research Foundation</span>
+                  </div>
+                  <h3 className="font-display font-bold text-lg mb-2">Built on Peer-Reviewed PhD Research</h3>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    This diagnostic system is grounded in Dr. Lyman Montgomery's doctoral dissertation:
+                  </p>
+                  <blockquote className="border-l-2 border-accent/40 pl-4 text-sm italic text-muted-foreground">
+                    "An Examination of the Relationship Between HRM Bundles and Employee Engagement Among Hospitality Workers" <span className="not-italic font-semibold text-foreground">(2020)</span>
+                  </blockquote>
+                  <p className="text-xs text-muted-foreground mt-3">
+                    The AMO framework and dual-tier approach are validated through quantitative research across multiple organizations.
+                  </p>
+                </CardContent>
+              </div>
+            </Card>
           </motion.div>
         )}
 
