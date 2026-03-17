@@ -118,6 +118,23 @@ const VSLPlayer = ({ videoUrl, audioUrl, poster, className }: VSLPlayerProps) =>
     }
   };
 
+  // Audio-only fallback when video fails to load
+  if (videoError && audioUrl) {
+    return (
+      <div className={cn("relative rounded-xl overflow-hidden bg-gradient-to-br from-black to-gray-900 flex flex-col items-center justify-center aspect-video", className)}>
+        <div className="text-center p-6">
+          <div className="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-4">
+            <Volume2 className="w-7 h-7 text-accent" />
+          </div>
+          <p className="text-white/80 text-sm font-body mb-4">🎧 Listen to the narration</p>
+          <audio controls className="w-full max-w-xs" preload="metadata">
+            <source src={audioUrl} type="audio/mpeg" />
+          </audio>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
@@ -130,10 +147,11 @@ const VSLPlayer = ({ videoUrl, audioUrl, poster, className }: VSLPlayerProps) =>
         src={videoUrl}
         poster={poster}
         className="w-full h-full object-contain"
-        muted={!audioUrl} // Mute video if separate audio track
+        muted={!audioUrl}
         preload="metadata"
         playsInline
-        loop={!!audioUrl} // Loop video to match narration length
+        loop={!!audioUrl}
+        onError={() => setVideoError(true)}
       />
       {audioUrl && <audio ref={audioRef} src={audioUrl} preload="metadata" />}
 
