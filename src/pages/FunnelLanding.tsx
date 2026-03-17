@@ -33,6 +33,8 @@ import FunnelRiskReversal from "@/components/funnel/FunnelRiskReversal";
 import FunnelStrategyCallCTA from "@/components/funnel/FunnelStrategyCallCTA";
 import FunnelSocialProofBar from "@/components/funnel/FunnelSocialProofBar";
 import FunnelFAQ from "@/components/funnel/FunnelFAQ";
+import FunnelCuriosityHook from "@/components/funnel/FunnelCuriosityHook";
+import FunnelMysteryTestimonial from "@/components/funnel/FunnelMysteryTestimonial";
 import { FunnelBonusPlaybook } from "@/components/funnel/FunnelBonusPlaybook";
 import AsSeenIn from "@/components/AsSeenIn";
 
