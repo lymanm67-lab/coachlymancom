@@ -31,7 +31,7 @@ const CTA = () => {
             viewport={{ once: true }}
           >
             <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-8 rounded-full" />
-            <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold text-dark-section-foreground leading-tight mb-6">
+            <motion.h2 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold text-dark-section-foreground leading-tight mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
               Your next step toward clarity starts here
             </motion.h2>
             <motion.p variants={fadeUp} className="text-lg sm:text-xl text-dark-section-foreground font-semibold leading-relaxed font-body drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
