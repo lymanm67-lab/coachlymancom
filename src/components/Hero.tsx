@@ -59,9 +59,9 @@ const Hero = () => {
           {/* Social proof stats - mobile */}
           <div className="flex flex-wrap items-center justify-center gap-4 text-dark-section-foreground/90">
             <span className="text-sm font-bold">50,000+ Coached Worldwide</span>
-            <span className="w-1 h-1 rounded-full bg-accent" />
+            <span className="w-1 h-1 rounded-full bg-dark-section-foreground/40" />
             <span className="text-sm font-bold">42+ Orgs Transformed</span>
-            <span className="w-1 h-1 rounded-full bg-accent" />
+            <span className="w-1 h-1 rounded-full bg-dark-section-foreground/40" />
             <span className="text-sm font-bold">7 Books</span>
           </div>
           <div className="grid grid-cols-1 gap-3 pt-2 max-w-sm mx-auto">
