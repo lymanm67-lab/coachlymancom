@@ -677,6 +677,37 @@ export default function CourageValueScore() {
               </CardContent>
             </Card>
 
+            {/* AI Results Analysis */}
+            <div className="w-full space-y-2">
+              <button
+                type="button"
+                onClick={generateAiAnalysis}
+                disabled={aiAnalysisLoading}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/20 text-amber-300 text-sm font-semibold hover:from-amber-500/25 hover:to-orange-500/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {aiAnalysisLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {aiAnalysisLoading ? "Analyzing…" : "AI Score Analysis & Action Steps"}
+              </button>
+              <AnimatePresence>
+                {aiAnalysis && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5 space-y-2">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                        <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">AI Coach Insight</span>
+                      </div>
+                      <p className="text-sm text-white/70 leading-relaxed whitespace-pre-line">{aiAnalysis}</p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {/* Dominant barrier - teaser or full */}
             <AnimatePresence mode="wait">
               {dominantBarrier && (
