@@ -65,7 +65,7 @@ const CTA = () => {
                 </Link>
               </motion.div>
             ))}
-            <motion.div variants={fadeUp} className="pt-1">
+            <motion.div variants={fadeUp} className="pt-1 hidden lg:block">
               <UrgencyBanner spotsLeft={7} totalSpots={25} />
             </motion.div>
             <motion.p variants={fadeUp} className="text-sm text-center text-dark-section-foreground/75 font-body pt-2">
