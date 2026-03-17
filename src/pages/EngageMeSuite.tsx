@@ -595,7 +595,9 @@ Use a confident, direct coaching tone. Be specific — reference the actual scor
                     <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" onClick={() => { setActiveTab("diagnostic"); setDemoMode(true); }}>
                       <Eye className="w-5 h-5 mr-2" /> Try Demo Mode
                     </Button>
-                    <p className="text-sm text-white/50 mt-2">Full diagnostic available with the <a href="/funnel/engagement-pulse-scorecard" className="text-accent underline underline-offset-2 hover:text-accent/80">Engagement Pulse Scorecard™</a></p>
+                    <Button asChild variant="outline" className="mt-3 border-accent/40 text-accent hover:bg-accent/10">
+                      <a href="/funnel/engagement-pulse-scorecard">Unlock Full Diagnostic with Engagement Pulse Scorecard™</a>
+                    </Button>
                   </>
                 ) : (
                   <>
