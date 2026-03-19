@@ -1,6 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { CheckCircle, ArrowRight } from "lucide-react";
+import { CheckCircle, ArrowRight, Download, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
@@ -11,6 +11,8 @@ import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
 import PostPurchaseChecklist from "@/components/funnel/PostPurchaseChecklist";
 import PersonalizedRecommendations from "@/components/funnel/PersonalizedRecommendations";
 import PrintableReceipt from "@/components/funnel/PrintableReceipt";
+
+const STARTER_KIT_SLUGS = ["prism-budget"];
 
 const SITE_URL = "https://coachlyman.com";
 
