@@ -91,6 +91,32 @@ const FunnelThankYou = () => {
               <PrintableReceipt funnel={funnel} name={name} email={email} />
             </motion.div>
 
+            {/* Starter Kit Download for Prism Budget */}
+            {STARTER_KIT_SLUGS.includes(slug || "") && (
+              <motion.div variants={fadeUp} className="mb-8">
+                <Card className="border-accent/30 bg-gradient-to-br from-teal-950/30 to-accent/5">
+                  <CardContent className="p-6 text-center">
+                    <FileText className="w-10 h-10 text-accent mx-auto mb-3" />
+                    <h3 className="font-heading text-xl font-bold mb-2">
+                      📋 Your Financial Clarity Starter Kit
+                    </h3>
+                    <p className="text-muted-foreground font-body text-sm mb-4">
+                      Fillable budget templates, subscription audit checklist, and quick-start guide — all in one interactive PDF workbook.
+                    </p>
+                    <a href="/downloads/Financial-Clarity-Starter-Kit.pdf" download>
+                      <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2">
+                        <Download className="w-4 h-4" />
+                        Download Starter Kit (PDF)
+                      </Button>
+                    </a>
+                    <p className="text-xs text-muted-foreground mt-3 font-body">
+                      Fill it in, save it, and revisit monthly. Works in Adobe Reader, Preview, or any PDF viewer.
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
             {/* Post-Purchase Checklist */}
             <motion.div variants={fadeUp} className="mb-8 text-left">
               <PostPurchaseChecklist funnel={funnel} slug={slug || ""} />
