@@ -94,7 +94,7 @@ const FunnelThankYou = () => {
             {/* Starter Kit Download for Prism Budget */}
             {STARTER_KIT_SLUGS.includes(slug || "") && (
               <motion.div variants={fadeUp} className="mb-8">
-                <Card className="border-accent/30 bg-gradient-to-br from-teal-950/30 to-accent/5">
+                <Card className="border-accent/30 bg-gradient-to-br from-card to-accent/5">
                   <CardContent className="p-6 text-center">
                     <FileText className="w-10 h-10 text-accent mx-auto mb-3" />
                     <h3 className="font-heading text-xl font-bold mb-2">
