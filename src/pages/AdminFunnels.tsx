@@ -343,7 +343,7 @@ const AdminFunnels = () => {
               if (!groups[g]) groups[g] = [];
               groups[g]!.push(f);
             });
-            const groupOrder = ["📚 Book Funnels", "🎁 Lead Magnets", "🧪 Tools & Assessments", "🚀 Growth & Revenue Tools", "📅 Events & Community", "🛡️ Compliance & Agency", "✝️ Faith & Identity", "💼 Coaching & Lifestyle"];
+            const groupOrder = ["💻 SaaS & Apps", "📚 Book Funnels", "🎁 Lead Magnets", "🧪 Tools & Assessments", "🚀 Growth & Revenue Tools", "📅 Events & Community", "🛡️ Compliance & Agency", "✝️ Faith & Identity", "💼 Coaching & Lifestyle"];
             return groupOrder.filter(g => groups[g]?.length).map(groupName => (
               <Card key={groupName}>
                 <div
