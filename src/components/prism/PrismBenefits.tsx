@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
 import { LayoutDashboard, Lightbulb, Target, Globe, CalendarCheck, BadgeDollarSign } from "lucide-react";
+import prismCreditScan from "@/assets/prism/prism-credit-scan.png";
+import prismSubsBills from "@/assets/prism/prism-subscriptions-bills.png";
 
 const benefits = [
   {
@@ -48,6 +50,35 @@ const PrismBenefits = () => {
             Why Prism Is Worth More Than a Basic Budget App
           </h2>
         </motion.div>
+
+        {/* Feature showcase with screenshots */}
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 mb-14">
+          <motion.div
+            className="rounded-2xl overflow-hidden shadow-xl border border-border"
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <img
+              src={prismSubsBills}
+              alt="Prism helps cancel subscriptions, lower bills, and make smarter financial decisions"
+              className="w-full h-auto"
+            />
+          </motion.div>
+          <motion.div
+            className="rounded-2xl overflow-hidden shadow-xl border border-border"
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+          >
+            <img
+              src={prismCreditScan}
+              alt="Prism credit report scan — fix credit issues faster, find errors, dispute smarter, build your score"
+              className="w-full h-auto"
+            />
+          </motion.div>
+        </div>
 
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {benefits.map(({ icon: Icon, title, desc }, i) => (

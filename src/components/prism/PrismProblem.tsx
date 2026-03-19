@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { AlertTriangle, Eye, CreditCard, Calculator, Shuffle, TrendingDown } from "lucide-react";
+import prismOverview from "@/assets/prism/prism-screenshots-overview.png";
 
 const painPoints = [
   { icon: Shuffle, text: "Too many apps for one financial life" },
@@ -38,6 +39,21 @@ const PrismProblem = () => {
             and start making smarter decisions.
           </motion.p>
         </div>
+
+        {/* App screenshots showcase */}
+        <motion.div
+          className="max-w-4xl mx-auto mb-14 rounded-2xl overflow-hidden shadow-xl"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.15 }}
+        >
+          <img
+            src={prismOverview}
+            alt="Prism Budget App — Take control of your financial life, personal and business finances together, full picture visibility"
+            className="w-full h-auto"
+          />
+        </motion.div>
 
         <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {painPoints.map(({ icon: Icon, text }, i) => (

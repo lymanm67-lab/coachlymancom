@@ -1,11 +1,16 @@
 import { motion } from "framer-motion";
 import { Wallet, Shield, Briefcase } from "lucide-react";
+import prismCancelSubs from "@/assets/prism/prism-cancel-subscriptions.png";
+import prismLowerBills from "@/assets/prism/prism-lower-bills.png";
+import prismBusinessInsights from "@/assets/prism/prism-business-insights.png";
 
 const featureGroups = [
   {
     icon: Wallet,
     title: "Personal Finance Features",
     color: "hsl(170 50% 45%)",
+    image: prismCancelSubs,
+    imageAlt: "Prism subscription management — find and cancel subscriptions you don't need",
     features: [
       "Zero-sum budgeting",
       "Savings goals",
@@ -20,6 +25,8 @@ const featureGroups = [
     icon: Shield,
     title: "Financial Control Features",
     color: "hsl(200 60% 55%)",
+    image: prismLowerBills,
+    imageAlt: "Prism bill negotiation — lower your monthly bills automatically",
     features: [
       "Cash flow forecasting",
       "Net worth tracking",
@@ -33,6 +40,8 @@ const featureGroups = [
     icon: Briefcase,
     title: "Business Pro Features",
     color: "hsl(45 80% 55%)",
+    image: prismBusinessInsights,
+    imageAlt: "Prism business insights — advanced tax estimates and smart tax strategy",
     features: [
       "Personal & business dashboards",
       "Owner pay planning",
@@ -62,20 +71,27 @@ const PrismFeatures = () => {
         </motion.div>
 
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          {featureGroups.map(({ icon: Icon, title, color, features }, i) => (
+          {featureGroups.map(({ icon: Icon, title, color, image, imageAlt, features }, i) => (
             <motion.div
               key={title}
-              className="p-6 rounded-2xl bg-card border border-border"
+              className="p-6 rounded-2xl bg-card border border-border flex flex-col"
               initial={{ opacity: 0, y: 25 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
             >
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4" style={{ background: `${color} / 0.12)`.replace(")", "") }}>
-                <Icon className="w-5 h-5" style={{ color }} />
+              {/* Feature screenshot */}
+              <div className="rounded-xl overflow-hidden mb-5 bg-[hsl(220_25%_8%)]">
+                <img src={image} alt={imageAlt} className="w-full h-48 object-cover object-top" />
               </div>
-              <h3 className="font-semibold text-foreground text-lg mb-4">{title}</h3>
-              <ul className="space-y-2.5">
+
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${color.replace(")", " / 0.12)")}` }}>
+                  <Icon className="w-5 h-5" style={{ color }} />
+                </div>
+                <h3 className="font-semibold text-foreground text-lg">{title}</h3>
+              </div>
+              <ul className="space-y-2.5 flex-1">
                 {features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 text-sm text-muted-foreground">
                     <div className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0" style={{ background: color }} />

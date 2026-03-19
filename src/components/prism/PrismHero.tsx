@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BarChart3, Shield, TrendingUp, Briefcase } from "lucide-react";
+import prismLogo from "@/assets/prism/prism-logo.png";
+import prismHeroBanner from "@/assets/prism/prism-hero-banner.png";
 
 const benefits = [
   { icon: BarChart3, text: "Budget smarter" },
@@ -12,7 +14,6 @@ const benefits = [
 const PrismHero = () => {
   return (
     <section id="prism-hero" className="relative overflow-hidden bg-[hsl(220_25%_8%)] text-white">
-      {/* Subtle gradient orbs */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-[hsl(200_60%_40%/0.08)] blur-[120px]" />
       <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-[hsl(170_50%_45%/0.06)] blur-[100px]" />
 
@@ -22,8 +23,10 @@ const PrismHero = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
+            className="flex items-center justify-center gap-3 mb-6"
           >
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-[hsl(170_50%_45%/0.15)] text-[hsl(170_50%_65%)] border border-[hsl(170_50%_45%/0.2)] mb-6">
+            <img src={prismLogo} alt="Prism Budget" className="w-10 h-10" />
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-[hsl(170_50%_45%/0.15)] text-[hsl(170_50%_65%)] border border-[hsl(170_50%_45%/0.2)]">
               Your Financial Control Center
             </span>
           </motion.div>
@@ -71,49 +74,19 @@ const PrismHero = () => {
             </a>
           </motion.div>
 
-          {/* Dashboard Mockup */}
+          {/* Hero Banner Image */}
           <motion.div
             className="relative max-w-4xl mx-auto mb-16"
             initial={{ opacity: 0, y: 40, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.5 }}
           >
-            <div className="rounded-2xl border border-[hsl(220_20%_20%)] bg-[hsl(220_25%_12%)] p-6 shadow-2xl">
-              <div className="flex items-center gap-2 mb-5">
-                <div className="w-3 h-3 rounded-full bg-[hsl(0_70%_55%)]" />
-                <div className="w-3 h-3 rounded-full bg-[hsl(45_80%_55%)]" />
-                <div className="w-3 h-3 rounded-full bg-[hsl(140_50%_50%)]" />
-                <span className="text-xs text-[hsl(220_15%_50%)] ml-2 font-medium">Prism Dashboard</span>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {[
-                  { label: "Monthly Budget", value: "$4,250", color: "hsl(170_50%_45%)" },
-                  { label: "Subscriptions", value: "12 Active", color: "hsl(200_60%_55%)" },
-                  { label: "Net Worth", value: "$127,340", color: "hsl(140_50%_50%)" },
-                  { label: "Savings Goal", value: "78%", color: "hsl(45_80%_55%)" },
-                ].map((item) => (
-                  <div key={item.label} className="rounded-xl bg-[hsl(220_25%_16%)] border border-[hsl(220_20%_22%)] p-4">
-                    <p className="text-[10px] uppercase tracking-wider text-[hsl(220_15%_50%)] mb-1">{item.label}</p>
-                    <p className="text-lg font-bold" style={{ color: item.color }}>{item.value}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="md:col-span-2 rounded-xl bg-[hsl(220_25%_16%)] border border-[hsl(220_20%_22%)] p-4 h-32 flex items-end gap-1">
-                  {[40, 65, 50, 80, 55, 90, 70, 85, 60, 75, 95, 68].map((h, i) => (
-                    <div key={i} className="flex-1 rounded-t" style={{ height: `${h}%`, background: `hsl(170 50% ${45 + i}%)` }} />
-                  ))}
-                </div>
-                <div className="rounded-xl bg-[hsl(220_25%_16%)] border border-[hsl(220_20%_22%)] p-4">
-                  <p className="text-[10px] uppercase tracking-wider text-[hsl(220_15%_50%)] mb-3">Alerts</p>
-                  {["Subscription spike detected", "Bill due in 3 days", "Savings goal on track"].map((a, i) => (
-                    <div key={i} className="flex items-center gap-2 mb-2 last:mb-0">
-                      <div className={`w-1.5 h-1.5 rounded-full ${i === 0 ? "bg-[hsl(0_70%_55%)]" : i === 1 ? "bg-[hsl(45_80%_55%)]" : "bg-[hsl(140_50%_50%)]"}`} />
-                      <span className="text-[11px] text-[hsl(220_15%_65%)]">{a}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <div className="rounded-2xl overflow-hidden border border-[hsl(220_20%_20%)] shadow-2xl">
+              <img
+                src={prismHeroBanner}
+                alt="Prism Budget App — Take control of your money and credit with budgeting, credit monitoring, and bill negotiation"
+                className="w-full h-auto"
+              />
             </div>
           </motion.div>
         </div>
