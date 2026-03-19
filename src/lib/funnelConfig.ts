@@ -175,6 +175,13 @@ export const FUNNEL_STRIPE_IDS: Record<string, FunnelStripeConfig> = {
     downsell: { priceId: "price_1TBi4nKM3bFtsNWNxM0kUiJC", cents: 1700 },
     bump: { priceId: "price_1TBi4lKM3bFtsNWNlcApTvcf", cents: 900 },
   },
+  // Prism Budget App
+  "prism-budget": {
+    book: { priceId: "price_1TCYv5KM3bFtsNWNINqPTZlg", cents: 1299 },
+    otm: { priceId: "price_1TCYv4KM3bFtsNWNJlC6Ttrc", cents: 4700, originalCents: 14700 },
+    // No downsell — Book a Demo Call only
+    bump: { priceId: "price_1TCYv3KM3bFtsNWNyOoF6vVW", cents: 900 },
+  },
 };
 
 export const formatCents = (cents: number) =>
