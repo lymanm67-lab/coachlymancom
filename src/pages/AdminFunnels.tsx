@@ -326,6 +326,9 @@ const AdminFunnels = () => {
             const getGroup = (f: Funnel) => {
               const p = (f.pillar || "general").toLowerCase();
               const n = f.name.toLowerCase();
+              const s = (f.slug || "").toLowerCase();
+              // SaaS & Apps — platform products first
+              if (s === "prism-budget" || n.includes("prism") || n.includes("focusos") || n.includes("clarity app")) return "💻 SaaS & Apps";
               if (n.includes("book") || n.includes("journal")) return "📚 Book Funnels";
               if (n.includes("quiz") || n.includes("diagnostic") || n.includes("scorecard") || n.includes("audit") || n.includes("blueprint")) return "🧪 Tools & Assessments";
               if (n.includes("checklist") || n.includes("guide") || n.includes("cheat sheet") || n.includes("roadmap") || n.includes("starter") || n.includes("playbook") || n.includes("field guide")) return "🎁 Lead Magnets";
@@ -340,7 +343,7 @@ const AdminFunnels = () => {
               if (!groups[g]) groups[g] = [];
               groups[g]!.push(f);
             });
-            const groupOrder = ["📚 Book Funnels", "🎁 Lead Magnets", "🧪 Tools & Assessments", "🚀 Growth & Revenue Tools", "📅 Events & Community", "🛡️ Compliance & Agency", "✝️ Faith & Identity", "💼 Coaching & Lifestyle"];
+            const groupOrder = ["💻 SaaS & Apps", "📚 Book Funnels", "🎁 Lead Magnets", "🧪 Tools & Assessments", "🚀 Growth & Revenue Tools", "📅 Events & Community", "🛡️ Compliance & Agency", "✝️ Faith & Identity", "💼 Coaching & Lifestyle"];
             return groupOrder.filter(g => groups[g]?.length).map(groupName => (
               <Card key={groupName}>
                 <div
