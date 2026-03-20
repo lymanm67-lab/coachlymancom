@@ -21,17 +21,9 @@ const ExitIntentPopup = () => {
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!sessionStorage.getItem("exit_popup_shown")) {
-        setShow(true);
-        sessionStorage.setItem("exit_popup_shown", "true");
-      }
-    }, 45000);
-
     document.addEventListener("mouseleave", handleMouseLeave);
     return () => {
       document.removeEventListener("mouseleave", handleMouseLeave);
-      clearTimeout(timer);
     };
   }, [handleMouseLeave]);
 
