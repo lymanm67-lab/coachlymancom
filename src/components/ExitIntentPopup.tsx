@@ -14,7 +14,7 @@ const ExitIntentPopup = () => {
   const { toast } = useToast();
 
   const handleMouseLeave = useCallback((e: MouseEvent) => {
-    if (e.clientY <= 0 && !sessionStorage.getItem("exit_popup_shown")) {
+    if (e.clientY <= 0 && !sessionStorage.getItem("exit_popup_shown") && !sessionStorage.getItem("exit_popup_dismissed")) {
       setShow(true);
       sessionStorage.setItem("exit_popup_shown", "true");
     }
