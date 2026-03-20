@@ -78,6 +78,11 @@ const Hero = () => {
               </Button>
             </Link>
           </div>
+          <div className="pt-6 max-w-sm mx-auto">
+            <p className="font-body text-xs text-dark-section-foreground/60 leading-relaxed text-center">
+              Most people don't fail because they lack effort — they fail because they're on the <strong className="text-dark-section-foreground/90">wrong path</strong>. Take 2 minutes to find yours.
+            </p>
+          </div>
         </div>
       </div>
     </section>
