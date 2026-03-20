@@ -12,7 +12,7 @@ const FunnelExitIntent = ({ headline, offer, onClaim }: FunnelExitIntentProps) =
   const [show, setShow] = useState(false);
 
   const handleMouseLeave = useCallback((e: MouseEvent) => {
-    if (e.clientY <= 5 && !sessionStorage.getItem("funnel_exit_shown")) {
+    if (e.clientY <= 5 && !sessionStorage.getItem("funnel_exit_shown") && !sessionStorage.getItem("funnel_exit_dismissed")) {
       setShow(true);
       sessionStorage.setItem("funnel_exit_shown", "true");
     }
