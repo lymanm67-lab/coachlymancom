@@ -79,27 +79,27 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
       />
 
       <div className="container mx-auto px-4 relative z-10 flex items-center justify-center min-h-screen">
-        <motion.div variants={staggerContainer(0.12)} initial="hidden" animate="visible" className="max-w-3xl text-center space-y-6 mx-auto">
+        <motion.div variants={staggerContainer(0.12)} initial="hidden" animate="visible" className="max-w-3xl text-center space-y-5 mx-auto">
           <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
-          <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-tight text-dark-section-foreground">
+          <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-[1.05] text-dark-section-foreground">
             Focus. Systems. Legacy.
           </h1>
-          <p className="font-body text-lg md:text-xl leading-relaxed text-dark-section-foreground/70">
-            Most leaders lose $100K+ to one invisible fear. <span className="text-accent font-semibold">Here's how to find yours.</span>
+          <p className="font-body text-base md:text-lg leading-relaxed text-dark-section-foreground/60 max-w-xl mx-auto" style={{ textWrap: "pretty" as any }}>
+            Most people don't fail because they lack effort — they fail because they're on the <strong className="text-dark-section-foreground/90">wrong path</strong>. This 2-minute assessment shows you exactly what's holding you back.
           </p>
 
           {/* Social proof stats */}
-          <motion.div variants={fadeUp} className="flex items-center justify-center gap-8 pt-2">
+          <motion.div variants={fadeUp} className="flex items-center justify-center gap-6">
             {heroStats.map((stat) => (
-              <div key={stat.label} className="flex items-center gap-2">
-                <stat.icon className="w-4 h-4 text-accent" />
-                <span className="font-heading text-lg font-bold text-dark-section-foreground">{stat.value}</span>
-                <span className="text-xs text-dark-section-foreground/50 font-body">{stat.label}</span>
+              <div key={stat.label} className="flex items-center gap-1.5">
+                <stat.icon className="w-3.5 h-3.5 text-accent" />
+                <span className="font-heading text-base font-bold text-dark-section-foreground">{stat.value}</span>
+                <span className="text-[11px] text-dark-section-foreground/40 font-body">{stat.label}</span>
               </div>
             ))}
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 max-w-lg mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto">
             <Link to="/rejection-advantage/value-score">
               <MotionButton size="lg" {...buttonSpring} className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-sm px-4 py-5 w-full shadow-lg group">
                 ⚡ What's Your Courage Score?
@@ -113,12 +113,6 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
               </MotionButton>
             </Link>
           </div>
-
-          <motion.div variants={fadeUp} className="pt-8 max-w-xl mx-auto">
-            <p className="font-body text-sm md:text-base text-dark-section-foreground/60 leading-relaxed text-center" style={{ textWrap: "pretty" as any }}>
-              Most people don't fail because they lack effort — they fail because they're on the <strong className="text-dark-section-foreground/90">wrong path</strong>. This 2-minute assessment identifies exactly where you are, what's holding you back, and your next step.
-            </p>
-          </motion.div>
         </motion.div>
       </div>
     </section>
