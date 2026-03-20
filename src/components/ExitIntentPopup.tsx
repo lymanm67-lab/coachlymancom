@@ -14,24 +14,16 @@ const ExitIntentPopup = () => {
   const { toast } = useToast();
 
   const handleMouseLeave = useCallback((e: MouseEvent) => {
-    if (e.clientY <= 0 && !sessionStorage.getItem("exit_popup_shown")) {
+    if (e.clientY <= 0 && !sessionStorage.getItem("exit_popup_shown") && !sessionStorage.getItem("exit_popup_dismissed")) {
       setShow(true);
       sessionStorage.setItem("exit_popup_shown", "true");
     }
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!sessionStorage.getItem("exit_popup_shown")) {
-        setShow(true);
-        sessionStorage.setItem("exit_popup_shown", "true");
-      }
-    }, 45000);
-
     document.addEventListener("mouseleave", handleMouseLeave);
     return () => {
       document.removeEventListener("mouseleave", handleMouseLeave);
-      clearTimeout(timer);
     };
   }, [handleMouseLeave]);
 
@@ -61,7 +53,7 @@ const ExitIntentPopup = () => {
       <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={() => setShow(false)} />
       <div className="relative bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full p-8 animate-in fade-in zoom-in-95 duration-300">
         <button
-          onClick={() => setShow(false)}
+          onClick={() => { sessionStorage.setItem("exit_popup_dismissed", "true"); setShow(false); }}
           className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Close popup"
         >

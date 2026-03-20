@@ -204,6 +204,30 @@ const Index = () => {
           <IWillFramework compact />
         </LazySection>
 
+        {/* ── QUIZ MOTIVATION + QUIZ ── */}
+        <section className="py-20 md:py-28 bg-gradient-to-b from-background to-muted/30 relative overflow-hidden">
+          <div className="absolute inset-0 opacity-20" style={{
+            backgroundImage: `radial-gradient(circle at 30% 40%, hsl(var(--accent) / 0.1), transparent 60%)`,
+          }} />
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="max-w-2xl mx-auto text-center mb-12">
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-accent font-body mb-4">Find Your Path</p>
+              <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground leading-tight mb-6" style={{ textWrap: "balance" as any }}>
+                Most people don't fail because they lack effort.
+              </h2>
+              <p className="text-lg md:text-xl text-muted-foreground font-body leading-relaxed mb-4" style={{ textWrap: "pretty" as any }}>
+                They fail because they're on the <strong className="text-foreground">wrong path</strong>.
+              </p>
+              <p className="text-base text-muted-foreground font-body leading-relaxed max-w-xl mx-auto" style={{ textWrap: "pretty" as any }}>
+                This 2-minute assessment will identify exactly where you are, what's holding you back, and the precise next step you should take.
+              </p>
+            </div>
+          </div>
+        </section>
+        <LazySection minHeight="400px">
+          <FindYourPathQuiz />
+        </LazySection>
+
         {/* ── ACT 6: PROOF IT WORKS ── */}
         <LazySection minHeight="300px">
           <HomepageCaseStudies />
