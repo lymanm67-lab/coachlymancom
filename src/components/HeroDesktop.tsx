@@ -113,6 +113,12 @@ const HeroDesktop = ({ isFirstVisit, ctaButtons, heroBackground }: Props) => {
               </MotionButton>
             </Link>
           </div>
+
+          <motion.div variants={fadeUp} className="pt-8 max-w-xl mx-auto">
+            <p className="font-body text-sm md:text-base text-dark-section-foreground/60 leading-relaxed text-center" style={{ textWrap: "pretty" as any }}>
+              Most people don't fail because they lack effort — they fail because they're on the <strong className="text-dark-section-foreground/90">wrong path</strong>. This 2-minute assessment identifies exactly where you are, what's holding you back, and your next step.
+            </p>
+          </motion.div>
         </motion.div>
       </div>
     </section>
