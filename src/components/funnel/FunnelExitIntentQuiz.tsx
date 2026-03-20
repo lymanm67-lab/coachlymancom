@@ -13,9 +13,7 @@ const FunnelExitIntentQuiz = ({ fallbackHeadline, fallbackOffer, onClaim }: Funn
   const [show, setShow] = useState(false);
 
   const handleMouseLeave = useCallback((e: MouseEvent) => {
-    // Only trigger if mouse leaves top of viewport and hasn't been shown
-    if (e.clientY <= 5 && !sessionStorage.getItem("funnel_exit_quiz_shown")) {
-      // Only show quiz version if no segment exists yet
+    if (e.clientY <= 5 && !sessionStorage.getItem("funnel_exit_quiz_shown") && !sessionStorage.getItem("funnel_exit_quiz_dismissed")) {
       if (!sessionStorage.getItem("audience_segment")) {
         setShow(true);
         sessionStorage.setItem("funnel_exit_quiz_shown", "true");
