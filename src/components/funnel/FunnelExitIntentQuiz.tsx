@@ -32,7 +32,7 @@ const FunnelExitIntentQuiz = ({ fallbackHeadline, fallbackOffer, onClaim }: Funn
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/60 backdrop-blur-sm animate-in fade-in duration-300">
       <div className="relative max-w-lg mx-4 w-full">
         <button
-          onClick={() => setShow(false)}
+          onClick={() => { sessionStorage.setItem("funnel_exit_quiz_dismissed", "true"); setShow(false); }}
           className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground shadow-lg"
         >
           <X className="w-4 h-4" />

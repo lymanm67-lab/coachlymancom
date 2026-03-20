@@ -29,7 +29,7 @@ const FunnelExitIntent = ({ headline, offer, onClaim }: FunnelExitIntentProps) =
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/60 backdrop-blur-sm animate-in fade-in duration-300">
       <div className="relative bg-card border border-border rounded-2xl shadow-xl max-w-md mx-4 p-8 text-center">
         <button
-          onClick={() => setShow(false)}
+          onClick={() => { sessionStorage.setItem("funnel_exit_dismissed", "true"); setShow(false); }}
           className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"
         >
           <X className="w-5 h-5" />
