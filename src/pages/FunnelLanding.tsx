@@ -207,7 +207,7 @@ const FunnelLanding = () => {
 
       {/* Exit Intent: Quiz version for unsegmented visitors, standard for others */}
       {(() => {
-        const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial") || funnel?.pillar_tag === "finance";
+        const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
         const financialScoreCalc = (answers: string[]) => {
           const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
           answers.forEach((a) => {
