@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, X, Sparkles, BookOpen, Shield, Target } from "lucide-react";
+import { ArrowRight, X, Sparkles, BookOpen, Shield, Target, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface VisitorProfile {
@@ -26,18 +26,20 @@ function saveVisitorProfile(profile: VisitorProfile) {
 }
 
 const PILLAR_CTA: Record<string, { label: string; path: string; icon: typeof Sparkles; color: string }> = {
+  finance: { label: "Take Control of Your Finances", path: "/prism-budget", icon: DollarSign, color: "bg-accent" },
   coaching: { label: "Continue Your Coaching Journey", path: "/focus-driven-coaching", icon: Target, color: "bg-accent" },
   compliance: { label: "Continue Your Compliance Path", path: "/focused-driven-compliance", icon: Shield, color: "bg-emerald-600" },
   faith: { label: "Explore Sacred Greeks™", path: "/sacred-greeks", icon: BookOpen, color: "bg-violet-600" },
 };
 
 function detectPillar(pages: string[]): string | null {
-  const scores: Record<string, number> = { coaching: 0, compliance: 0, faith: 0 };
+  const scores: Record<string, number> = { finance: 0, coaching: 0, compliance: 0, faith: 0 };
   for (const p of pages) {
-    if (p.includes("compliance") || p.includes("dodd") || p.includes("scorecard") || p.includes("accelerator")) scores.compliance += 2;
+    if (p.includes("prism") || p.includes("budget") || p.includes("financial")) scores.finance += 3;
+    else if (p.includes("compliance") || p.includes("dodd") || p.includes("scorecard") || p.includes("accelerator")) scores.compliance += 2;
     else if (p.includes("sacred") || p.includes("faith") || p.includes("pastoral")) scores.faith += 2;
     else if (p.includes("coaching") || p.includes("leadership") || p.includes("rejection") || p.includes("engage")) scores.coaching += 2;
-    else scores.coaching += 0.5; // default slight lean
+    else scores.coaching += 0.5;
   }
   const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
   return top[1] > 0 ? top[0] : null;

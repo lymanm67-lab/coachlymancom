@@ -17,11 +17,17 @@ const DEFAULT_REVIEWS = [
   { name: "Patricia W.", role: "Home Care Director", text: "Went from surviving to thriving in 90 days. The coaching is unmatched.", rating: 5 },
 ];
 
+const FINANCIAL_REVIEWS = [
+  { name: "David R.", role: "Business Owner", text: "Prism helped me find $1,200/year in subscriptions I forgot about. I finally know where my money goes.", rating: 5 },
+  { name: "Angela T.", role: "Entrepreneur", text: "I separated my personal and business finances in minutes. The clarity was instant.", rating: 5 },
+  { name: "James K.", role: "Freelance Consultant", text: "The safe-to-spend feature eliminated my financial anxiety. I make confident spending decisions now.", rating: 5 },
+];
+
 const STORAGE_KEY = "cl_exit_intent_dismissed";
 
 export const ExitIntentReviewPopup = ({
-  reviews = DEFAULT_REVIEWS,
-  ctaText = "Book a Free Clarity Call",
+  reviews,
+  ctaText,
   ctaUrl = "https://calendly.com/coachlyman",
   delay = 0,
 }: ExitIntentReviewPopupProps) => {
@@ -29,8 +35,15 @@ export const ExitIntentReviewPopup = ({
   const [show, setShow] = useState(false);
   const [currentReview, setCurrentReview] = useState(0);
 
-  // Don't show on homepage (has its own exit intent) or admin routes
+  const isFinancialPage = location.pathname.includes("prism") || location.pathname.includes("budget") || location.pathname.includes("financial");
   const isExcluded = location.pathname === "/" || location.pathname.startsWith("/admin");
+
+  const activeReviews = reviews || (isFinancialPage ? FINANCIAL_REVIEWS : DEFAULT_REVIEWS);
+  const activeCtaText = ctaText || (isFinancialPage ? "Book a Free Financial Review" : "Book a Free Clarity Call");
+  const activeHeadline = isFinancialPage ? "See what entrepreneurs are saving" : "See what leaders are saying";
+  const activeSubtext = isFinancialPage
+    ? "Join 600+ entrepreneurs who've taken control of their finances."
+    : "Join 50,000+ leaders who've transformed their organizations.";
 
   const handleDismiss = useCallback(() => {
     setShow(false);
@@ -91,16 +104,16 @@ export const ExitIntentReviewPopup = ({
 
   // Cycle reviews
   useEffect(() => {
-    if (!show || reviews.length <= 1) return;
+    if (!show || activeReviews.length <= 1) return;
     const interval = setInterval(() => {
-      setCurrentReview(prev => (prev + 1) % reviews.length);
+      setCurrentReview(prev => (prev + 1) % activeReviews.length);
     }, 4000);
     return () => clearInterval(interval);
-  }, [show, reviews.length]);
+  }, [show, activeReviews.length]);
 
   if (!show) return null;
 
-  const review = reviews[currentReview];
+  const review = activeReviews[currentReview];
 
   return (
     <>
@@ -121,8 +134,8 @@ export const ExitIntentReviewPopup = ({
           <div className="p-6 space-y-5">
             <div>
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-primary mb-1">Before You Go</p>
-              <h3 className="text-xl font-bold font-display">See what leaders are saying</h3>
-              <p className="text-sm text-muted-foreground mt-1">Join 50,000+ leaders who've transformed their organizations.</p>
+              <h3 className="text-xl font-bold font-display">{activeHeadline}</h3>
+              <p className="text-sm text-muted-foreground mt-1">{activeSubtext}</p>
             </div>
 
             {/* Review card */}
@@ -145,9 +158,9 @@ export const ExitIntentReviewPopup = ({
             </div>
 
             {/* Dots */}
-            {reviews.length > 1 && (
+            {activeReviews.length > 1 && (
               <div className="flex justify-center gap-1.5">
-                {reviews.map((_, i) => (
+                {activeReviews.map((_, i) => (
                   <button key={i} onClick={() => setCurrentReview(i)}
                     className={cn("w-2 h-2 rounded-full transition-all", i === currentReview ? "bg-primary w-5" : "bg-muted-foreground/30")} />
                 ))}
@@ -156,7 +169,7 @@ export const ExitIntentReviewPopup = ({
 
             {/* CTA */}
             <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className="block">
-              <Button className="w-full btn-premium font-semibold h-11">{ctaText}</Button>
+              <Button className="w-full btn-premium font-semibold h-11">{activeCtaText}</Button>
             </a>
             <button onClick={handleDismiss} className="block w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors">
               Not now
