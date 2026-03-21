@@ -1,6 +1,8 @@
 import { useEffect, lazy } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useRoutePrefetch from "@/hooks/useRoutePrefetch";
+import { useAudienceSegment } from "@/hooks/useAudienceSegment";
+import { pageTitles } from "@/lib/segmentContent";
 import FunnelExitIntentQuiz from "@/components/funnel/FunnelExitIntentQuiz";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
@@ -22,14 +24,17 @@ const Footer = lazy(() => import("@/components/Footer"));
 const Index = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { segment } = useAudienceSegment();
   useRoutePrefetch();
 
   // Redirect first-time visitors to the gateway quiz
   useEffect(() => {
-    if (!sessionStorage.getItem("audience_segment")) {
+    if (!segment) {
       navigate("/gateway", { replace: true });
     }
-  }, [navigate]);
+  }, [segment, navigate]);
+
+  const title = pageTitles[segment ?? "agency"];
 
   useEffect(() => {
     if (location.hash) {
@@ -43,10 +48,10 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Coach Lyman Montgomery | Clarity. Compliance. Calling.</title>
+        <title>{title}</title>
         <meta name="description" content="We help agency owners and driven professionals build structured, compliant organizations that grow with confidence and stay aligned with their purpose." />
         <link rel="canonical" href="https://www.coachlyman.com/" />
-        <meta property="og:title" content="Coach Lyman Montgomery | Clarity. Compliance. Calling." />
+        <meta property="og:title" content={title} />
         <meta property="og:description" content="Coaching, compliance, and faith-based leadership for agency owners and driven professionals." />
         <meta property="og:url" content="https://coachlyman.com/" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />

@@ -2,15 +2,16 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { useRef } from "react";
 import { staggerContainer, fadeUp, lineGrow, buttonSpring } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useAudienceSegment } from "@/hooks/useAudienceSegment";
+import { heroContent } from "@/lib/segmentContent";
 
 const MotionButton = motion.create(Button);
 
 const HeroBrand = () => {
-  const isMobile = useIsMobile();
+  const { segment } = useAudienceSegment();
+  const c = heroContent[segment ?? "agency"];
 
   return (
     <section className="relative min-h-[90vh] md:min-h-screen flex items-center overflow-hidden" aria-label="Hero">
@@ -37,16 +38,15 @@ const HeroBrand = () => {
           <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
 
           <motion.p variants={fadeUp} className="text-accent font-bold uppercase tracking-[0.2em] text-xs md:text-sm font-body">
-            Clarity &middot; Compliance &middot; Calling
+            {c.tagline}
           </motion.p>
 
           <motion.h1
             variants={fadeUp}
             className="font-heading text-3xl md:text-5xl lg:text-display-lg font-bold leading-[1.08] text-dark-section-foreground drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
           >
-            We Help Agency Owners Build{" "}
-            <span className="text-accent">Structured, Compliant Organizations</span>{" "}
-            That Grow with Confidence
+            {c.headline}
+            <span className="text-accent">{c.highlight}</span>
           </motion.h1>
 
           <motion.p
@@ -54,28 +54,28 @@ const HeroBrand = () => {
             className="font-body text-sm md:text-lg leading-relaxed text-dark-section-foreground/75 max-w-xl mx-auto"
             style={{ textWrap: "pretty" as any }}
           >
-            If you feel overwhelmed by regulations, uncertain about your next move, or stuck trying to grow without clear systems, you are not alone.
+            {c.subtext}
           </motion.p>
 
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 justify-center pt-2 max-w-md mx-auto">
-            <Link to="/booking" className="flex-1">
+            <Link to={c.primaryLink} className="flex-1">
               <MotionButton
                 size="lg"
                 {...buttonSpring}
                 className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-base px-6 py-6 w-full shadow-xl group"
               >
                 <Calendar className="mr-2 w-5 h-5" />
-                Book a Consultation
+                {c.primaryCta}
                 <ArrowRight className="ml-2 w-5 h-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </MotionButton>
             </Link>
-            <Link to="/services" className="flex-1">
+            <Link to={c.secondaryLink} className="flex-1">
               <Button
                 size="lg"
                 variant="outline"
                 className="border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10 font-semibold text-base px-6 py-6 w-full"
               >
-                Explore Services
+                {c.secondaryCta}
               </Button>
             </Link>
           </motion.div>

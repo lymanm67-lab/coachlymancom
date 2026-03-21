@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
 import { ArrowRight, Building2, GraduationCap, Compass } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAudienceSegment, type AudienceSegment } from "@/hooks/useAudienceSegment";
 
 const segments = [
   {
@@ -32,6 +33,7 @@ const segments = [
 
 const EcosystemGateway = () => {
   const navigate = useNavigate();
+  const { setSegment } = useAudienceSegment();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   return (
@@ -76,7 +78,7 @@ const EcosystemGateway = () => {
                   onMouseEnter={() => setHoveredId(seg.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   onClick={() => {
-                    sessionStorage.setItem("audience_segment", seg.id);
+                    setSegment(seg.id as AudienceSegment);
                     navigate("/");
                   }}
                 >
