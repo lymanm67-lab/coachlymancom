@@ -20,6 +20,11 @@ const PILLAR_ASSESSMENTS: Record<string, { title: string; description: string; r
     description: "Discover which 'mask' you wear and begin the journey toward authentic leadership.",
     route: "/shattered-masks-assessment",
   },
+  finance: {
+    title: "Financial Blind Spot Assessment",
+    description: "Discover where money is leaking from your personal and business finances. Get a personalized action plan in 2 minutes.",
+    route: "/prism-budget",
+  },
   general: {
     title: "Find Your Path Assessment",
     description: "Answer a few questions to discover which programs and resources fit your leadership journey.",

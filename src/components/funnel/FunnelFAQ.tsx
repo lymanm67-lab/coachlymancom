@@ -29,6 +29,13 @@ const PILLAR_FAQS: Record<string, { q: string; a: string }[]> = {
     { q: "Is this theologically sound?", a: "Yes. Dr. Montgomery is an ordained minister and the framework has been reviewed by seminary-trained leaders. All claims are backed by Scripture references." },
     { q: "What denomination is this for?", a: "The framework is non-denominational. It's been used across Baptist, Methodist, AME, non-denominational, and Pentecostal churches." },
   ],
+  finance: [
+    { q: "Is Prism just a budgeting app?", a: "No. Prism is a financial control system. It combines budgeting, subscription detection, cash flow forecasting, net worth tracking, and tax prep so you can stop juggling multiple apps and start making confident decisions." },
+    { q: "Can I use Prism for both personal and business finances?", a: "Yes. The Business Pro plan includes dedicated personal and business dashboards, expense tracking, profit planning, and tax readiness tools for entrepreneurs and consultants." },
+    { q: "How quickly will I see results?", a: "Most users see their full financial picture within 10 minutes of getting started. You will immediately understand where your money is going and where you can take action." },
+    { q: "Why should I choose annual billing?", a: "Annual plans save you between $56 and $130 per year depending on the plan. It is the best value and ensures uninterrupted access to all features." },
+    { q: "Is there a guarantee?", a: "Yes. See your full financial picture within 10 minutes or your money back. No complicated setup, no risk." },
+  ],
 };
 
 interface Props {

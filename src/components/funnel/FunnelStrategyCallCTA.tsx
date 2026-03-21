@@ -20,6 +20,11 @@ const PILLAR_CTA: Record<string, { headline: string; subtext: string; applyLabel
     subtext: "Schedule a free strategy session to explore how Dr. Montgomery can support your ministry, chapter, or university program with a customized engagement plan.",
     applyLabel: "Apply for Ministry Consulting",
   },
+  finance: {
+    headline: "Ready to Take Full Control of Your Finances?",
+    subtext: "Book a free 15-minute financial review call. We'll identify hidden leaks in your personal and business finances and build a plan to plug them fast.",
+    applyLabel: "Book My Free Financial Review",
+  },
 };
 
 interface Props {

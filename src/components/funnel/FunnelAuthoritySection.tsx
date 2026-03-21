@@ -28,6 +28,14 @@ const PILLAR_CREDENTIALS: Record<string, { icon: any; label: string }[]> = {
     { icon: GraduationCap, label: "Greek-Letter Organization Leader" },
     { icon: Star, label: "Spiritual Growth Coach" },
   ],
+  finance: [
+    { icon: Award, label: "Master Six Sigma Black Belt" },
+    { icon: Star, label: "Creator of the Prism Financial System" },
+    { icon: Users, label: "600+ Entrepreneurs Served" },
+    { icon: BookOpen, label: "Financial Clarity Strategist" },
+    { icon: GraduationCap, label: "20+ Years Business & Finance Consulting" },
+    { icon: Building2, label: "Personal & Business Finance Expert" },
+  ],
 };
 
 /* ── Pillar-specific testimonials with METRICS ── */
@@ -83,6 +91,23 @@ const PILLAR_TESTIMONIALS: Record<string, { quote: string; name: string; role: s
       role: "Non-Denominational Church, Houston",
     },
   ],
+  finance: [
+    {
+      quote: "I found $217/month in subscriptions I forgot I had. Prism paid for itself in the first 10 minutes. I finally know exactly where every dollar goes.",
+      name: "Online Coach",
+      role: "Coaching Business Owner",
+    },
+    {
+      quote: "I was using three apps and still guessing. Prism gave me one dashboard for personal and business finances. The clarity is worth everything.",
+      name: "Entrepreneur",
+      role: "E-commerce Founder",
+    },
+    {
+      quote: "My accountant was shocked at how organized my finances were at tax time. Prism turned my financial chaos into a system I actually trust.",
+      name: "Consultant",
+      role: "B2B Services, Solo Practice",
+    },
+  ],
 };
 
 const DEFAULT_CREDENTIALS = PILLAR_CREDENTIALS.coaching;
@@ -96,6 +121,8 @@ const PILLAR_BIOS: Record<string, string> = {
     "With decades of experience coaching entrepreneurs, founders, and service-based business owners, Dr. Montgomery has helped hundreds of leaders build profitable, sustainable businesses using proven frameworks that turn hustle into systems.",
   faith:
     "As an ordained minister, published author, and active Greek-letter organization member, Dr. Montgomery bridges the gap between faith and fraternity — equipping pastors, youth leaders, and chapter advisors with biblically-grounded frameworks for cultural transformation.",
+  finance:
+    "Dr. Montgomery created Prism to solve the visibility problem he saw in hundreds of entrepreneurs — people making money but unable to see where it goes. With decades of Six Sigma and business consulting experience, he built a financial control system that gives entrepreneurs complete clarity over personal and business finances.",
 };
 
 interface Props {
@@ -178,6 +205,21 @@ const FunnelAuthoritySection = ({ variant = "full", showTestimonials = true, pil
                 <div className="text-center p-4 rounded-xl bg-background border border-border">
                   <p className="font-heading text-3xl font-bold text-accent">2</p>
                   <p className="text-xs text-muted-foreground font-body mt-1">Published Books on Faith & Greek Life</p>
+                </div>
+              </>
+            ) : normalizedPillar === "finance" ? (
+              <>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">600+</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Entrepreneurs Gaining Clarity</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">$2,600</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Avg. Annual Waste Eliminated</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">10 min</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">To Full Financial Picture</p>
                 </div>
               </>
             ) : (

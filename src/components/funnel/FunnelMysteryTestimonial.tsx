@@ -29,7 +29,9 @@ const TESTIMONIALS: Record<string, { quote: string; name: string; role: string; 
   ],
   finance: [
     { quote: "I found $217/month in subscriptions I forgot I had. Prism paid for itself in the first 10 minutes.", name: "Online Coach", role: "Coaching business", result: "Eliminated $2,600/yr in waste" },
-    { quote: "I finally know what I can safely spend without checking three apps and guessing. The clarity is worth everything.", name: "Entrepreneur", role: "E-commerce founder", result: "Complete financial visibility in one place" },
+    { quote: "I finally know what I can safely spend without checking three apps and guessing. The clarity is worth everything.", name: "Entrepreneur", role: "E-commerce founder", result: "Complete financial visibility" },
+    { quote: "My business and personal finances were a mess. Prism separated everything and showed me exactly where I was bleeding money.", name: "Consultant", role: "B2B services", result: "Saved $4,100 in 90 days" },
+    { quote: "Tax time used to be a nightmare. Now everything is organized and my accountant actually complimented me.", name: "Freelancer", role: "Creative agency owner", result: "Tax-ready in minutes" },
   ],
 };
 

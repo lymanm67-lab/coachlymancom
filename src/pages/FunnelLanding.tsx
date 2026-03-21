@@ -57,6 +57,11 @@ const PILLAR_BADGES: Record<string, { icon: any; text: string }[]> = {
     { icon: Star, text: "4.9/5 Reader Rating" },
     { icon: Zap, text: "Instant Access" },
   ],
+  finance: [
+    { icon: ShieldCheck, text: "Secure Checkout" },
+    { icon: Star, text: "Trusted by 600+ Entrepreneurs" },
+    { icon: Zap, text: "Instant Access" },
+  ],
 };
 
 const FunnelLanding = () => {
@@ -340,7 +345,7 @@ const FunnelLanding = () => {
 
               <motion.div variants={lineGrow} className="w-12 h-1 bg-accent mb-6 rounded-full" />
               <motion.p variants={fadeUp} className="text-accent font-semibold font-body text-sm uppercase tracking-wider mb-3">
-                {funnel.slug === "engagement-pulse-scorecard" ? "For Every Business & Organization" : normalizedPillar === "compliance" ? "For DODD Agency Owners" : normalizedPillar === "faith" ? "For Pastors & Church Leaders" : "For Entrepreneurs & Coaches"} • Dr. Lyman Montgomery
+                {funnel.slug === "engagement-pulse-scorecard" ? "For Every Business & Organization" : normalizedPillar === "compliance" ? "For DODD Agency Owners" : normalizedPillar === "faith" ? "For Pastors & Church Leaders" : normalizedPillar === "finance" ? "For Entrepreneurs & Business Owners" : "For Entrepreneurs & Coaches"} • Dr. Lyman Montgomery
               </motion.p>
               <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
                 {funnel.headline}
@@ -380,7 +385,7 @@ const FunnelLanding = () => {
                       minutes={30}
                       spotsLeft={Math.max(2, 7 - Math.floor(Math.random() * 3))}
                       totalSpots={20}
-                      message={normalizedPillar === "compliance" ? "Audit-ready pricing ends soon" : "Special pricing expires soon"}
+                      message={normalizedPillar === "compliance" ? "Audit-ready pricing ends soon" : normalizedPillar === "finance" ? "Launch pricing ends soon — lock in your rate" : "Special pricing expires soon"}
                     />
                   </div>
                   <Badge className="bg-accent/10 text-accent border-accent/30 mb-3">
@@ -440,7 +445,7 @@ const FunnelLanding = () => {
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       ) : (
                         <>
-                          {normalizedPillar === "compliance" ? "Get Audit-Ready Now" : normalizedPillar === "faith" ? "Get the Book Now" : "Yes, I Want This!"}
+                          {normalizedPillar === "compliance" ? "Get Audit-Ready Now" : normalizedPillar === "faith" ? "Get the Book Now" : normalizedPillar === "finance" ? "Start My Financial Control System" : "Yes, I Want This!"}
                           <ArrowRight className="w-5 h-5 ml-2" />
                         </>
                       )}
@@ -460,7 +465,7 @@ const FunnelLanding = () => {
 
       {/* Sticky Mobile CTA */}
       <FunnelMobileCTA
-        label={normalizedPillar === "compliance" ? "Get Audit-Ready" : "Get It Now"}
+        label={normalizedPillar === "compliance" ? "Get Audit-Ready" : normalizedPillar === "finance" ? "Start My Financial Control System" : "Get It Now"}
         price={formatCents(funnel.main_price_cents)}
         onClick={() => {
           const el = document.getElementById("funnel-form");
@@ -629,7 +634,7 @@ const FunnelLanding = () => {
       {/* Inline ROI Calculator — now for all pillars */}
       <section className="py-12 px-4 bg-muted/20 border-y border-border">
         <div className="container mx-auto max-w-4xl">
-          <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : normalizedPillar === "faith" ? "faith" : "coaching"} />
+          <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : normalizedPillar === "faith" ? "faith" : normalizedPillar === "finance" ? "finance" : "coaching"} />
         </div>
       </section>
 
