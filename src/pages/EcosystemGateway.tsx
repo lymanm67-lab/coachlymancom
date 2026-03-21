@@ -63,6 +63,12 @@ const EcosystemGateway = () => {
             <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-8">
               When nothing feels clear, it's hard to move forward. We bring structure, control, and confidence — start by choosing your path.
             </motion.p>
+            <motion.div
+              variants={fadeUp}
+              className="flex justify-center"
+            >
+              <ChevronDown className="w-6 h-6 text-accent animate-bounce" />
+            </motion.div>
           </motion.div>
 
           <motion.div
