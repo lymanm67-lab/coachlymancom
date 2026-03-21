@@ -1,15 +1,20 @@
 import { useState, useEffect, useCallback } from "react";
 import { X } from "lucide-react";
 import FunnelQuizLeadMagnet from "@/components/funnel/FunnelQuizLeadMagnet";
+import type { QuizResult } from "@/components/funnel/FunnelQuizLeadMagnet";
 
 interface FunnelExitIntentQuizProps {
-  /** Fallback to standard exit intent if quiz already completed */
   fallbackHeadline?: string;
   fallbackOffer?: string;
   onClaim?: () => void;
+  quizTitle?: string;
+  quizSubtitle?: string;
+  quizQuestions?: { question: string; options: { label: string; value: string }[] }[];
+  quizResults?: Record<string, QuizResult>;
+  quizScoreCalculator?: (answers: string[]) => string;
 }
 
-const FunnelExitIntentQuiz = ({ fallbackHeadline, fallbackOffer, onClaim }: FunnelExitIntentQuizProps) => {
+const FunnelExitIntentQuiz = ({ fallbackHeadline, fallbackOffer, onClaim, quizTitle, quizSubtitle, quizQuestions, quizResults, quizScoreCalculator }: FunnelExitIntentQuizProps) => {
   const [show, setShow] = useState(false);
 
   const handleMouseLeave = useCallback((e: MouseEvent) => {
@@ -47,6 +52,11 @@ const FunnelExitIntentQuiz = ({ fallbackHeadline, fallbackOffer, onClaim }: Funn
               onClaim?.();
             }}
             onSkip={() => setShow(false)}
+            title={quizTitle}
+            subtitle={quizSubtitle}
+            questions={quizQuestions}
+            results={quizResults}
+            scoreCalculator={quizScoreCalculator}
           />
         </div>
       </div>

@@ -23,7 +23,7 @@ import VSLPlayer from "@/components/funnel/VSLPlayer";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
-import FunnelQuizLeadMagnet from "@/components/funnel/FunnelQuizLeadMagnet";
+import FunnelQuizLeadMagnet, { FINANCIAL_QUESTIONS, FINANCIAL_RESULTS } from "@/components/funnel/FunnelQuizLeadMagnet";
 import FunnelAuthoritySection from "@/components/funnel/FunnelAuthoritySection";
 import FunnelValueStack from "@/components/funnel/FunnelValueStack";
 import FunnelEducationalSection from "@/components/funnel/FunnelEducationalSection";
@@ -206,12 +206,33 @@ const FunnelLanding = () => {
       </Helmet>
 
       {/* Exit Intent: Quiz version for unsegmented visitors, standard for others */}
-      <FunnelExitIntentQuiz
-        onClaim={() => {
-          const el = document.getElementById("funnel-form");
-          el?.scrollIntoView({ behavior: "smooth" });
-        }}
-      />
+      {(() => {
+        const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
+        const financialScoreCalc = (answers: string[]) => {
+          const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
+          answers.forEach((a) => {
+            if (["visibility", "separation", "fragmented", "guessing", "unified", "cash_flow"].includes(a)) scores.visibility += 1;
+            if (["waste", "incomplete", "eliminate_waste", "cut_waste"].includes(a)) scores.control += 1;
+            if (["confidence", "manual", "safe_spend", "forecasting", "daily_confidence", "tax_ready"].includes(a)) scores.confidence += 1;
+          });
+          return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+        };
+        return (
+          <FunnelExitIntentQuiz
+            onClaim={() => {
+              const el = document.getElementById("funnel-form");
+              el?.scrollIntoView({ behavior: "smooth" });
+            }}
+            {...(isFinancialFunnel ? {
+              quizTitle: "💰 Discover Your Financial Blind Spot",
+              quizSubtitle: "Answer 4 quick questions to see where you're losing money",
+              quizQuestions: FINANCIAL_QUESTIONS,
+              quizResults: FINANCIAL_RESULTS,
+              quizScoreCalculator: financialScoreCalc,
+            } : {})}
+          />
+        );
+      })()}
       {funnel.exit_intent_enabled && funnel.exit_intent_headline && (
         <FunnelExitIntent
           headline={funnel.exit_intent_headline}
@@ -228,13 +249,34 @@ const FunnelLanding = () => {
         <section className="relative py-16" style={{ background: "var(--gradient-dark)" }}>
           <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-40" />
           <div className="container mx-auto px-4 relative z-10">
-            <FunnelQuizLeadMagnet
-              onComplete={() => {
-                setQuizCompleted(true);
-                setShowQuiz(false);
-              }}
-              onSkip={() => setShowQuiz(false)}
-            />
+            {(() => {
+              const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
+              const financialScoreCalc = (answers: string[]) => {
+                const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
+                answers.forEach((a) => {
+                  if (["visibility", "separation", "fragmented", "guessing", "unified", "cash_flow"].includes(a)) scores.visibility += 1;
+                  if (["waste", "incomplete", "eliminate_waste", "cut_waste"].includes(a)) scores.control += 1;
+                  if (["confidence", "manual", "safe_spend", "forecasting", "daily_confidence", "tax_ready"].includes(a)) scores.confidence += 1;
+                });
+                return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+              };
+              return (
+                <FunnelQuizLeadMagnet
+                  onComplete={() => {
+                    setQuizCompleted(true);
+                    setShowQuiz(false);
+                  }}
+                  onSkip={() => setShowQuiz(false)}
+                  {...(isFinancialFunnel ? {
+                    title: "💰 Discover Your Financial Blind Spot",
+                    subtitle: "Answer 4 quick questions to see where you're losing money",
+                    questions: FINANCIAL_QUESTIONS,
+                    results: FINANCIAL_RESULTS,
+                    scoreCalculator: financialScoreCalc,
+                  } : {})}
+                />
+              );
+            })()}
           </div>
         </section>
       )}
