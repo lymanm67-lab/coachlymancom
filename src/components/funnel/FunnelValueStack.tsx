@@ -10,6 +10,13 @@ interface Props {
 
 /* ── Pillar-specific value stacks ── */
 const PILLAR_BONUSES: Record<string, { name: string; value: number }[]> = {
+  finance: [
+    { name: "Complete Personal & Business Financial Dashboard", value: 49700 },
+    { name: "Subscription audit & cancellation letter generator", value: 29700 },
+    { name: "Dynamic safe-to-spend calculator", value: 19700 },
+    { name: "Cash flow forecasting & tax-ready reports", value: 14700 },
+    { name: "Access to the Prism Financial Control Community", value: 9700 },
+  ],
   compliance: [
     { name: "The Complete 5 Systems Compliance Framework", value: 49700 },
     { name: "Audit-ready documentation templates & checklists", value: 29700 },
