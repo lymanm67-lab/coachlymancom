@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
-import { ArrowRight, Building2, GraduationCap, Compass, Shield, Award, Star, ChevronDown } from "lucide-react";
+import { Building2, GraduationCap, Compass, ChevronDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAudienceSegment, type AudienceSegment } from "@/hooks/useAudienceSegment";
 
