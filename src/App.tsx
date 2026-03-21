@@ -278,6 +278,17 @@ const AnimatedRoutes = () => {
           <Route path="/shattered-masks-assessment" element={<PageTransition><ShatteredMasksAssessment /></PageTransition>} />
           <Route path="/sacred-greeks-assessment" element={<PageTransition><SacredGreeksAssessment /></PageTransition>} />
           <Route path="/admin/marketing-map" element={<PageTransition><MarketingMap /></PageTransition>} />
+          <Route path="/admin/marketing" element={<MarketingLayout />}>
+            <Route index element={<MarketingDashboard />} />
+            <Route path="campaigns" element={<CampaignsList />} />
+            <Route path="campaigns/new" element={<NewCampaign />} />
+            <Route path="campaigns/:id" element={<CampaignDetail />} />
+            <Route path="automation" element={<MarketingAutomation />} />
+            <Route path="feedback" element={<MarketingFeedback />} />
+            <Route path="weekly" element={<MarketingWeekly />} />
+            <Route path="team" element={<MarketingTeam />} />
+            <Route path="settings" element={<MarketingSettings />} />
+          </Route>
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
           <Route path="/admin/lifecycle-campaigns" element={<PageTransition><LifecycleCampaigns /></PageTransition>} />
