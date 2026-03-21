@@ -3,22 +3,22 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
-import { ArrowRight, Building2, Briefcase, GraduationCap } from "lucide-react";
+import { ArrowRight, Building2, GraduationCap, Compass } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const segments = [
   {
     id: "agency",
     icon: Building2,
-    title: "Agency Owner or Healthcare Leader",
-    description: "DODD provider agencies, healthcare organizations, and human services leaders seeking compliance and operational excellence.",
+    title: "Agency Owner, Healthcare Leader, or Entrepreneur",
+    description: "DODD providers, healthcare organizations, and business owners seeking compliance, operational systems, and strategic growth.",
     color: "hsl(var(--primary))",
   },
   {
-    id: "business",
-    icon: Briefcase,
-    title: "Business Owner or Entrepreneur",
-    description: "Entrepreneurs and business leaders looking for operational systems, leadership coaching, and strategic growth.",
+    id: "coaching",
+    icon: Compass,
+    title: "Leadership Development Seeker",
+    description: "Individuals seeking personal growth, coaching certification, and transformative leadership skills.",
     color: "hsl(var(--accent))",
   },
   {
