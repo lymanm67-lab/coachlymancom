@@ -19,7 +19,7 @@ const segments = [
     id: "coaching",
     icon: Compass,
     title: "Leadership Development Seeker",
-    description: "Individuals seeking personal growth, coaching certification, and transformative leadership skills.",
+    description: "Gain clarity, confidence, and direction through coaching that helps you grow personally and lead effectively.",
     color: "hsl(var(--accent))",
   },
   {
