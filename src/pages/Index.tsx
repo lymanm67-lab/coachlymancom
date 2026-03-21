@@ -24,14 +24,17 @@ const Footer = lazy(() => import("@/components/Footer"));
 const Index = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { segment } = useAudienceSegment();
   useRoutePrefetch();
 
   // Redirect first-time visitors to the gateway quiz
   useEffect(() => {
-    if (!sessionStorage.getItem("audience_segment")) {
+    if (!segment) {
       navigate("/gateway", { replace: true });
     }
-  }, [navigate]);
+  }, [segment, navigate]);
+
+  const title = pageTitles[segment ?? "agency"];
 
   useEffect(() => {
     if (location.hash) {
