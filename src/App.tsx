@@ -113,6 +113,16 @@ const MaskAtWorkEbook = lazy(() => import("./pages/MaskAtWorkEbook"));
 const ProofPastoralGuide = lazy(() => import("./pages/ProofPastoralGuide"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
+const MarketingLayout = lazy(() => import("./components/marketing/MarketingLayout"));
+const MarketingDashboard = lazy(() => import("./components/marketing/MarketingDashboard"));
+const CampaignsList = lazy(() => import("./components/marketing/CampaignsList"));
+const NewCampaign = lazy(() => import("./components/marketing/NewCampaign"));
+const CampaignDetail = lazy(() => import("./components/marketing/CampaignDetail"));
+const MarketingAutomation = lazy(() => import("./components/marketing/MarketingAutomation"));
+const MarketingFeedback = lazy(() => import("./components/marketing/MarketingFeedback"));
+const MarketingWeekly = lazy(() => import("./components/marketing/MarketingWeekly"));
+const MarketingTeam = lazy(() => import("./components/marketing/MarketingTeam"));
+const MarketingSettings = lazy(() => import("./components/marketing/MarketingSettings"));
 const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
 const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication"));
 const StrategyCall = lazy(() => import("./pages/StrategyCall"));
@@ -268,6 +278,17 @@ const AnimatedRoutes = () => {
           <Route path="/shattered-masks-assessment" element={<PageTransition><ShatteredMasksAssessment /></PageTransition>} />
           <Route path="/sacred-greeks-assessment" element={<PageTransition><SacredGreeksAssessment /></PageTransition>} />
           <Route path="/admin/marketing-map" element={<PageTransition><MarketingMap /></PageTransition>} />
+          <Route path="/admin/marketing" element={<MarketingLayout />}>
+            <Route index element={<MarketingDashboard />} />
+            <Route path="campaigns" element={<CampaignsList />} />
+            <Route path="campaigns/new" element={<NewCampaign />} />
+            <Route path="campaigns/:id" element={<CampaignDetail />} />
+            <Route path="automation" element={<MarketingAutomation />} />
+            <Route path="feedback" element={<MarketingFeedback />} />
+            <Route path="weekly" element={<MarketingWeekly />} />
+            <Route path="team" element={<MarketingTeam />} />
+            <Route path="settings" element={<MarketingSettings />} />
+          </Route>
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
           <Route path="/admin/lifecycle-campaigns" element={<PageTransition><LifecycleCampaigns /></PageTransition>} />

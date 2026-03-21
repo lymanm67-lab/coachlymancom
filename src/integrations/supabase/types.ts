@@ -4375,6 +4375,187 @@ export type Database = {
           },
         ]
       }
+      marketing_campaign_steps: {
+        Row: {
+          agent_name: string
+          agent_role: string
+          campaign_id: string
+          created_at: string
+          id: string
+          input_data: Json | null
+          output_data: Json | null
+          skipped: boolean
+          status: string
+          step_number: number
+          updated_at: string
+        }
+        Insert: {
+          agent_name: string
+          agent_role: string
+          campaign_id: string
+          created_at?: string
+          id?: string
+          input_data?: Json | null
+          output_data?: Json | null
+          skipped?: boolean
+          status?: string
+          step_number: number
+          updated_at?: string
+        }
+        Update: {
+          agent_name?: string
+          agent_role?: string
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          input_data?: Json | null
+          output_data?: Json | null
+          skipped?: boolean
+          status?: string
+          step_number?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_campaign_steps_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_campaigns: {
+        Row: {
+          audience: string | null
+          brand: string
+          campaign_name: string
+          created_at: string
+          cta: string | null
+          current_step: number
+          goal: string | null
+          id: string
+          notes: string | null
+          offer_type: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          audience?: string | null
+          brand?: string
+          campaign_name: string
+          created_at?: string
+          cta?: string | null
+          current_step?: number
+          goal?: string | null
+          id?: string
+          notes?: string | null
+          offer_type?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          audience?: string | null
+          brand?: string
+          campaign_name?: string
+          created_at?: string
+          cta?: string | null
+          current_step?: number
+          goal?: string | null
+          id?: string
+          notes?: string | null
+          offer_type?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      marketing_feedback: {
+        Row: {
+          analysis: Json | null
+          campaign_id: string | null
+          content: string
+          created_at: string
+          feedback_type: string
+          id: string
+          recommendations: Json | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          analysis?: Json | null
+          campaign_id?: string | null
+          content: string
+          created_at?: string
+          feedback_type?: string
+          id?: string
+          recommendations?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          analysis?: Json | null
+          campaign_id?: string | null
+          content?: string
+          created_at?: string
+          feedback_type?: string
+          id?: string
+          recommendations?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_feedback_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_weekly_plans: {
+        Row: {
+          content_ideas: Json | null
+          created_at: string
+          email_concept: Json | null
+          id: string
+          priorities: Json | null
+          status: string
+          updated_at: string
+          user_id: string
+          visual_direction: Json | null
+          week_start: string
+        }
+        Insert: {
+          content_ideas?: Json | null
+          created_at?: string
+          email_concept?: Json | null
+          id?: string
+          priorities?: Json | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          visual_direction?: Json | null
+          week_start: string
+        }
+        Update: {
+          content_ideas?: Json | null
+          created_at?: string
+          email_concept?: Json | null
+          id?: string
+          priorities?: Json | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          visual_direction?: Json | null
+          week_start?: string
+        }
+        Relationships: []
+      }
       medicaid_claims: {
         Row: {
           amount_cents: number
