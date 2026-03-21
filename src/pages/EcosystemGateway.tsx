@@ -61,7 +61,7 @@ const EcosystemGateway = () => {
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-8">
-              When nothing feels clear, it's hard to move forward. We bring structure, control, and confidence — start by choosing your path.
+              The longer you stay unclear, the harder it is to grow, lead, and stay in control — start by choosing your path.
             </motion.p>
             <motion.div
               variants={fadeUp}
