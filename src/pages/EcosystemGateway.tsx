@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
 import { ArrowRight, Building2, GraduationCap, Compass } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAudienceSegment, type AudienceSegment } from "@/hooks/useAudienceSegment";
 
 const segments = [
   {
