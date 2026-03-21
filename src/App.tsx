@@ -294,6 +294,12 @@ const AnimatedRoutes = () => {
             <Route path="weekly" element={<MarketingWeekly />} />
             <Route path="team" element={<MarketingTeam />} />
             <Route path="settings" element={<MarketingSettings />} />
+            <Route path="agent/:agentId" element={<AgentWorkspace />} />
+            <Route path="content-studio" element={<ContentStudio />} />
+            <Route path="launch-center" element={<LaunchCenter />} />
+            <Route path="translation" element={<TranslationHub />} />
+            <Route path="assets" element={<AssetBriefBuilder />} />
+            <Route path="prompts" element={<PromptVault />} />
           </Route>
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
