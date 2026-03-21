@@ -13,6 +13,7 @@ const segments = [
     icon: Building2,
     title: "Agency Owner or Entrepreneur",
     description: "Build a compliant, structured business that protects your revenue, passes audits, and scales with confidence.",
+    cta: "Start Building My Agency →",
     color: "hsl(var(--primary))",
   },
   {
@@ -20,6 +21,7 @@ const segments = [
     icon: Compass,
     title: "Leadership Development Seeker",
     description: "Gain clarity, confidence, and direction through coaching that helps you grow personally and lead effectively.",
+    cta: "Start My Growth Journey →",
     color: "hsl(var(--accent))",
   },
   {
@@ -27,6 +29,7 @@ const segments = [
     icon: GraduationCap,
     title: "Pastor, Ministry Leader, or Greek Life Member",
     description: "Explore faith, leadership, and identity with clarity, and learn how to align your beliefs, influence, and calling.",
+    cta: "Explore My Faith Path →",
     color: "hsl(var(--primary))",
   },
 ];
@@ -61,7 +64,7 @@ const EcosystemGateway = () => {
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-8">
-              When nothing feels clear, it's hard to move forward. We bring structure, control, and confidence — start by choosing your path.
+              The longer you stay unclear, the harder it is to grow, lead, and stay in control — start by choosing your path.
             </motion.p>
             <motion.div
               variants={fadeUp}
@@ -95,6 +98,7 @@ const EcosystemGateway = () => {
                     <div className="flex-1">
                       <h3 className="font-heading text-lg font-bold mb-1">{seg.title}</h3>
                       <p className="text-sm text-muted-foreground font-body">{seg.description}</p>
+                      <p className="text-xs font-semibold text-accent mt-2 uppercase tracking-wide">{seg.cta}</p>
                     </div>
                     <ArrowRight className={`w-5 h-5 transition-transform duration-300 text-accent ${hoveredId === seg.id ? "translate-x-1" : ""}`} />
                   </CardContent>
