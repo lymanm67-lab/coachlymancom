@@ -10,6 +10,13 @@ interface Props {
 
 /* ── Pillar-specific value stacks ── */
 const PILLAR_BONUSES: Record<string, { name: string; value: number }[]> = {
+  finance: [
+    { name: "Complete Personal & Business Financial Dashboard", value: 49700 },
+    { name: "Subscription audit & cancellation letter generator", value: 29700 },
+    { name: "Dynamic safe-to-spend calculator", value: 19700 },
+    { name: "Cash flow forecasting & tax-ready reports", value: 14700 },
+    { name: "Access to the Prism Financial Control Community", value: 9700 },
+  ],
   compliance: [
     { name: "The Complete 5 Systems Compliance Framework", value: 49700 },
     { name: "Audit-ready documentation templates & checklists", value: 29700 },
@@ -36,7 +43,8 @@ const PILLAR_BONUSES: Record<string, { name: string; value: number }[]> = {
 const DEFAULT_BONUSES = PILLAR_BONUSES.coaching;
 
 const FunnelValueStack = ({ funnel }: Props) => {
-  const normalizedPillar = funnel.pillar?.toLowerCase() === "sacred greeks" ? "faith" : (funnel.pillar?.toLowerCase() ?? "coaching");
+  const isFinancial = funnel.slug?.includes("prism") || funnel.slug?.includes("budget") || funnel.slug?.includes("financial");
+  const normalizedPillar = isFinancial ? "finance" : (funnel.pillar?.toLowerCase() === "sacred greeks" ? "faith" : (funnel.pillar?.toLowerCase() ?? "coaching"));
   const bonuses = PILLAR_BONUSES[normalizedPillar] || DEFAULT_BONUSES;
   const totalValue = bonuses.reduce((sum, b) => sum + b.value, 0);
 
@@ -58,7 +66,9 @@ const FunnelValueStack = ({ funnel }: Props) => {
               Here's What You're Getting Today
             </h2>
             <p className="text-sm text-muted-foreground font-body">
-              {normalizedPillar === "compliance"
+              {normalizedPillar === "finance"
+                ? "Everything you need to see, control, and grow your personal and business finances."
+                : normalizedPillar === "compliance"
                 ? "Everything you need to pass audits, protect your license, and scale your DODD agency with confidence."
                 : normalizedPillar === "faith"
                 ? "Everything you need to lead the conversation at the intersection of faith and fraternity."

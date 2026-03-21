@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 interface FunnelExitIntentProps {
   headline: string;
   offer: string;
+  ctaLabel?: string;
+  dismissLabel?: string;
   onClaim?: () => void;
 }
 
-const FunnelExitIntent = ({ headline, offer, onClaim }: FunnelExitIntentProps) => {
+const FunnelExitIntent = ({ headline, offer, ctaLabel = "Show Me What I'm Missing", dismissLabel = "No thanks, I'll figure it out on my own", onClaim }: FunnelExitIntentProps) => {
   const [show, setShow] = useState(false);
 
   const handleMouseLeave = useCallback((e: MouseEvent) => {
@@ -39,22 +41,19 @@ const FunnelExitIntent = ({ headline, offer, onClaim }: FunnelExitIntentProps) =
         </div>
         <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2">Wait — before you go</p>
         <h3 className="font-heading text-2xl font-bold mb-2">{headline}</h3>
-        <p className="text-muted-foreground font-body mb-2">{offer}</p>
-        <p className="text-xs text-muted-foreground font-body mb-6 italic">
-          Most visitors who leave this page never come back. The ones who stay discover something unexpected. ↓
-        </p>
+        <p className="text-muted-foreground font-body mb-6">{offer}</p>
         <Button
           onClick={() => { onClaim?.(); setShow(false); }}
           className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
           size="lg"
         >
-          Show Me What I'm Missing
+          {ctaLabel}
         </Button>
         <button
           onClick={() => setShow(false)}
           className="mt-3 text-sm text-muted-foreground hover:underline font-body"
         >
-          No thanks, I'll figure it out on my own
+          {dismissLabel}
         </button>
       </div>
     </div>

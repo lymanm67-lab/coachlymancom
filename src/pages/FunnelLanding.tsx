@@ -216,29 +216,36 @@ const FunnelLanding = () => {
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
 
-      {/* Exit Intent: Quiz version for unsegmented visitors, standard for others */}
-      <FunnelExitIntentQuiz
-        onClaim={() => {
-          const el = document.getElementById("funnel-form");
-          el?.scrollIntoView({ behavior: "smooth" });
-        }}
-        {...(isFinancialFunnel ? {
-          quizTitle: "💰 Discover Your Financial Blind Spot",
-          quizSubtitle: "Answer 4 quick questions to see where you're losing money",
-          quizQuestions: FINANCIAL_QUESTIONS,
-          quizResults: FINANCIAL_RESULTS,
-          quizScoreCalculator: financialScoreCalc,
-        } : {})}
-      />
-      {funnel.exit_intent_enabled && funnel.exit_intent_headline && (
+      {/* Exit Intent: Financial funnels get book-a-call CTA, others get quiz */}
+      {isFinancialFunnel ? (
         <FunnelExitIntent
-          headline={funnel.exit_intent_headline}
-          offer={funnel.exit_intent_offer || "Get a free resource before you go!"}
+          headline="Let's Find & Stop the Leaks in Your Finances"
+          offer="Book a free 15-minute call with our team to uncover hidden money leaks in your personal and business finances — and build a plan to plug them fast."
+          ctaLabel="Book My Free Financial Review Call"
           onClaim={() => {
-            const el = document.getElementById("funnel-form");
-            el?.scrollIntoView({ behavior: "smooth" });
+            window.open("/strategy-call", "_blank");
           }}
+          dismissLabel="No thanks, I'll figure it out on my own"
         />
+      ) : (
+        <>
+          <FunnelExitIntentQuiz
+            onClaim={() => {
+              const el = document.getElementById("funnel-form");
+              el?.scrollIntoView({ behavior: "smooth" });
+            }}
+          />
+          {funnel.exit_intent_enabled && funnel.exit_intent_headline && (
+            <FunnelExitIntent
+              headline={funnel.exit_intent_headline}
+              offer={funnel.exit_intent_offer || "Get a free resource before you go!"}
+              onClaim={() => {
+                const el = document.getElementById("funnel-form");
+                el?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
+          )}
+        </>
       )}
 
       {/* Quiz Lead Magnet — shown before hero for first-time visitors */}
