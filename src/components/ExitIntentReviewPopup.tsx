@@ -104,12 +104,12 @@ export const ExitIntentReviewPopup = ({
 
   // Cycle reviews
   useEffect(() => {
-    if (!show || reviews.length <= 1) return;
+    if (!show || activeReviews.length <= 1) return;
     const interval = setInterval(() => {
-      setCurrentReview(prev => (prev + 1) % reviews.length);
+      setCurrentReview(prev => (prev + 1) % activeReviews.length);
     }, 4000);
     return () => clearInterval(interval);
-  }, [show, reviews.length]);
+  }, [show, activeReviews.length]);
 
   if (!show) return null;
 
