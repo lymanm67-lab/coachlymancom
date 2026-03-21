@@ -60,11 +60,8 @@ const EcosystemGateway = () => {
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
-            <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-6">
-              No more guessing what to fix, what to build, or what comes next. We help you build structure, gain control, and move forward with confidence. Start by choosing the path that best fits where you are right now.
-            </motion.p>
-            <motion.p variants={fadeUp} className="text-white/60 font-body text-base italic max-w-2xl mx-auto mb-8">
-              When everything feels important, but nothing feels clear, it becomes hard to lead, grow, or make the right next move.
+            <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-8">
+              When nothing feels clear, it's hard to lead, grow, or make the right next move. We help you build structure, gain control, and move forward with confidence. Start by choosing your path.
             </motion.p>
             <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-6">
               <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
