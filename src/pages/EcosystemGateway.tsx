@@ -63,17 +63,6 @@ const EcosystemGateway = () => {
             <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-8">
               When nothing feels clear, it's hard to lead, grow, or make the right next move. We help you build structure, gain control, and move forward with confidence. Start by choosing your path.
             </motion.p>
-            <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-6">
-              <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
-                <Shield className="w-4 h-4 text-accent" /> Trusted by Agency Owners
-              </span>
-              <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
-                <Award className="w-4 h-4 text-accent" /> Trusted by Leaders
-              </span>
-              <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
-                <Star className="w-4 h-4 text-accent" /> Trusted by Professionals Nationwide
-              </span>
-            </motion.div>
           </motion.div>
 
           <motion.div
@@ -106,6 +95,23 @@ const EcosystemGateway = () => {
                 </Card>
               </motion.div>
             ))}
+          </motion.div>
+
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-wrap items-center justify-center gap-6 mt-8"
+          >
+            <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
+              <Shield className="w-4 h-4 text-accent" /> Trusted by Agency Owners
+            </span>
+            <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
+              <Award className="w-4 h-4 text-accent" /> Trusted by Leaders
+            </span>
+            <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
+              <Star className="w-4 h-4 text-accent" /> Trusted by Professionals Nationwide
+            </span>
           </motion.div>
 
 
