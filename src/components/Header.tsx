@@ -7,10 +7,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, CreditCard, User, Users } from "lucide-react";
+import { Menu, Calendar, Linkedin, Youtube, Instagram, Podcast, ArrowLeft, Phone, LogIn, CreditCard, User, Users, RotateCcw } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAudienceSegment } from "@/hooks/useAudienceSegment";
+import { segmentNav } from "@/lib/segmentContent";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { GlobalSearch } from "@/components/GlobalSearch";
@@ -19,29 +21,28 @@ import logo from "@/assets/coachlyman-logo-new.png";
 
 const CALENDLY_URL = "https://calendly.com/coachlyman";
 
-const navigateLinks = [
+// Fallback nav for when no segment is set
+const defaultNavigateLinks = [
   { to: "/", label: "Home" },
   { to: "/start-here", label: "Start Here" },
   { to: "/products", label: "Products & Services" },
 ];
-
-const servicesLinks = [
+const defaultServicesLinks = [
   { to: "/focus-driven-coaching", label: "Coaching" },
   { to: "/sacred-greeks", label: "Faith-based Leadership" },
   { to: "/focused-driven-compliance", label: "Compliance & HR" },
 ];
-
-const learnLinks = [
-  { to: "/training", label: "Learning Academy" },
-  { to: "/books", label: "Books" },
-];
-
-const mediaLinks = [
+const defaultMediaLinks = [
   { to: "/blog", label: "Blog" },
   { to: "/podcast", label: "Podcast" },
   { to: "/audio-library", label: "Audio Library" },
   { to: "/press", label: "Press & Media" },
   { to: "/webinar", label: "Events" },
+];
+
+const learnLinks = [
+  { to: "/training", label: "Learning Academy" },
+  { to: "/books", label: "Books" },
 ];
 
 const appsLinks = [
@@ -67,6 +68,13 @@ const Header = () => {
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { segment, reset } = useAudienceSegment();
+
+  // Get segment-specific nav or fallback
+  const nav = segment ? segmentNav[segment] : null;
+  const navigateLinks = nav?.navigate ?? defaultNavigateLinks;
+  const servicesLinks = nav?.services ?? defaultServicesLinks;
+  const mediaLinks = nav?.media ?? defaultMediaLinks;
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setIsLoggedIn(!!data.session));
@@ -90,6 +98,11 @@ const Header = () => {
         </DropdownMenuItem>
       );
     });
+
+  const handleChangePath = () => {
+    reset();
+    navigate("/gateway");
+  };
 
   return (
     <>
@@ -171,14 +184,6 @@ const Header = () => {
 
                 <DropdownMenuSeparator />
 
-                {/* Learn */}
-                <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
-                  Learn
-                </DropdownMenuLabel>
-                {renderLinks(learnLinks)}
-
-                <DropdownMenuSeparator />
-
                 {/* Media & Events */}
                 <DropdownMenuLabel className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">
                   Media & Events
@@ -233,6 +238,16 @@ const Header = () => {
                 )}
 
                 <DropdownMenuSeparator />
+
+                {/* Change My Path */}
+                {segment && (
+                  <DropdownMenuItem onClick={handleChangePath} className="gap-2 text-accent cursor-pointer">
+                    <RotateCcw className="w-4 h-4" />
+                    Change My Path
+                  </DropdownMenuItem>
+                )}
+
+                {segment && <DropdownMenuSeparator />}
 
                 {/* CTA */}
                 <div className="p-2">
