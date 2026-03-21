@@ -10,6 +10,7 @@ import CookieConsent from "@/components/CookieConsent";
 
 // Lazy-load below-the-fold sections
 const ProblemSection = lazy(() => import("@/components/homepage/ProblemSection"));
+const IdentitySegment = lazy(() => import("@/components/IdentitySegment"));
 const SolutionSection = lazy(() => import("@/components/homepage/SolutionSection"));
 const ServicesSection = lazy(() => import("@/components/homepage/ServicesSection"));
 const AuthoritySection = lazy(() => import("@/components/homepage/AuthoritySection"));
