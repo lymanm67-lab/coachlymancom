@@ -69,6 +69,28 @@ const PILLAR_GUARANTEES: Record<string, { icon: any; title: string; description:
       description: "Connect with pastors, youth leaders, and chapter advisors who share your commitment to bridging faith and fraternity.",
     },
   ],
+  finance: [
+    {
+      icon: Shield,
+      title: "Clarity in 10 Minutes or Your Money Back",
+      description: "See your full financial picture within 10 minutes of getting started. If Prism doesn't deliver instant clarity, we'll refund every penny.",
+    },
+    {
+      icon: HeartHandshake,
+      title: "Dedicated Financial Setup Support",
+      description: "Need help connecting accounts or reading your dashboard? Our team will walk you through it at no extra cost.",
+    },
+    {
+      icon: BookOpen,
+      title: "Complete Financial Toolkit Included",
+      description: "Get budgets, subscription audits, cash flow forecasts, and tax-ready reports — everything to control your money in one place.",
+    },
+    {
+      icon: Users,
+      title: "Prism Financial Control Community",
+      description: "Join a private community of entrepreneurs sharing strategies for eliminating waste, growing savings, and making confident financial decisions.",
+    },
+  ],
 };
 
 interface Props {
