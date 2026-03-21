@@ -124,19 +124,6 @@ const EcosystemGateway = () => {
               <Star className="w-4 h-4 text-accent" /> Trusted by Professionals Nationwide
             </span>
           </motion.div>
-
-
-          {/* Authority footer */}
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            className="max-w-2xl mx-auto text-center mt-16"
-          >
-            <p className="text-white/50 font-body text-sm">
-              Led by <span className="text-white/80 font-semibold">Dr. Lyman A. Montgomery III</span> — Master Six Sigma Black Belt, Executive Coach, Compliance Advisor, Published Author & International Speaker
-            </p>
-          </motion.div>
         </div>
       </section>
     </>
