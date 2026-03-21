@@ -10,8 +10,8 @@ const segments = [
   {
     id: "agency",
     icon: Building2,
-    title: "Agency Owner, Healthcare Leader, or Entrepreneur",
-    description: "DODD providers, healthcare organizations, and business owners seeking compliance, operational systems, and strategic growth.",
+    title: "Agency Owner or Entrepreneur",
+    description: "DODD providers, business owners, and service-based leaders seeking compliance, operational systems, and strategic growth.",
     color: "hsl(var(--primary))",
   },
   {
