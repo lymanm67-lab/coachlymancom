@@ -75,13 +75,13 @@ const HeroDesktop = ({ heroBackground }: Props) => {
           <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
           
           <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-[1.05] text-dark-section-foreground">
-            You don't need more information.
+            Helping Leaders Build Compliant,
             <br />
-            <span className="text-accent">You need the right path.</span>
+            <span className="text-accent">Purpose-Driven Organizations.</span>
           </h1>
 
           <motion.p variants={fadeUp} className="font-body text-base md:text-lg leading-relaxed text-dark-section-foreground/70 max-w-xl mx-auto" style={{ textWrap: "pretty" as any }}>
-            In less than 2 minutes, discover exactly where you are, what's holding you back, and the next step to move forward with clarity, compliance, and purpose.
+            Business coaching, compliance consulting, and faith-based leadership for agency owners, Greek-letter organizations, and driven professionals ready for their next level.
           </motion.p>
 
           {/* Primary CTA */}
