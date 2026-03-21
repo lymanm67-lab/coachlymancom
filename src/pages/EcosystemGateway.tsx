@@ -61,7 +61,7 @@ const EcosystemGateway = () => {
               Which Best Describes You?
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto">
-              Select the path that fits your leadership journey. We'll guide you to the right programs, assessments, and resources.
+              Select the path that fits your leadership journey. We will guide you to the right programs, strategies, and resources.
             </motion.p>
           </motion.div>
 
