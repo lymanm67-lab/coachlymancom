@@ -111,15 +111,6 @@ const EcosystemGateway = () => {
             ))}
           </motion.div>
 
-          {/* Empathy statement */}
-          <motion.p
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            className="max-w-3xl mx-auto text-center mt-8 text-white/60 font-body text-base italic"
-          >
-            When everything feels important, but nothing feels clear, it becomes hard to lead, grow, or make the right next move.
-          </motion.p>
 
           {/* Authority footer */}
           <motion.div
