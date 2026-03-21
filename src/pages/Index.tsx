@@ -1,6 +1,7 @@
 import { useEffect, lazy } from "react";
 import { useLocation } from "react-router-dom";
 import useRoutePrefetch from "@/hooks/useRoutePrefetch";
+import FunnelExitIntentQuiz from "@/components/funnel/FunnelExitIntentQuiz";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import HeroBrand from "@/components/homepage/HeroBrand";
@@ -10,6 +11,7 @@ import CookieConsent from "@/components/CookieConsent";
 
 // Lazy-load below-the-fold sections
 const ProblemSection = lazy(() => import("@/components/homepage/ProblemSection"));
+const IdentitySegment = lazy(() => import("@/components/IdentitySegment"));
 const SolutionSection = lazy(() => import("@/components/homepage/SolutionSection"));
 const ServicesSection = lazy(() => import("@/components/homepage/ServicesSection"));
 const AuthoritySection = lazy(() => import("@/components/homepage/AuthoritySection"));
@@ -91,6 +93,10 @@ const Index = () => {
           <ProblemSection />
         </LazySection>
 
+        <LazySection minHeight="300px">
+          <IdentitySegment />
+        </LazySection>
+
         <LazySection minHeight="400px">
           <SolutionSection />
         </LazySection>
@@ -113,6 +119,7 @@ const Index = () => {
       </main>
 
       <StickyMobileCTA />
+      <FunnelExitIntentQuiz />
       <CookieConsent />
 
       <LazySection minHeight="200px">
