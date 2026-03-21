@@ -113,7 +113,7 @@ export const ExitIntentReviewPopup = ({
 
   if (!show) return null;
 
-  const review = reviews[currentReview];
+  const review = activeReviews[currentReview];
 
   return (
     <>
