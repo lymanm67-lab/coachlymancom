@@ -33,6 +33,7 @@ const segments = [
 
 const EcosystemGateway = () => {
   const navigate = useNavigate();
+  const { setSegment } = useAudienceSegment();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   return (
