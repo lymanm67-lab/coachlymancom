@@ -141,7 +141,7 @@ When you respond, structure your output clearly with headers and actionable sect
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemContent },
-          ...messages,
+          ...chatMessages,
         ],
         stream: true,
       }),
