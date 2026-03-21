@@ -158,9 +158,9 @@ export const ExitIntentReviewPopup = ({
             </div>
 
             {/* Dots */}
-            {reviews.length > 1 && (
+            {activeReviews.length > 1 && (
               <div className="flex justify-center gap-1.5">
-                {reviews.map((_, i) => (
+                {activeReviews.map((_, i) => (
                   <button key={i} onClick={() => setCurrentReview(i)}
                     className={cn("w-2 h-2 rounded-full transition-all", i === currentReview ? "bg-primary w-5" : "bg-muted-foreground/30")} />
                 ))}
