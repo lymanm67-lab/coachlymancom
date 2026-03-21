@@ -48,10 +48,10 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Coach Lyman Montgomery | Clarity. Compliance. Calling.</title>
+        <title>{title}</title>
         <meta name="description" content="We help agency owners and driven professionals build structured, compliant organizations that grow with confidence and stay aligned with their purpose." />
         <link rel="canonical" href="https://www.coachlyman.com/" />
-        <meta property="og:title" content="Coach Lyman Montgomery | Clarity. Compliance. Calling." />
+        <meta property="og:title" content={title} />
         <meta property="og:description" content="Coaching, compliance, and faith-based leadership for agency owners and driven professionals." />
         <meta property="og:url" content="https://coachlyman.com/" />
         <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
