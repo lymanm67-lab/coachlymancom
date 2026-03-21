@@ -91,6 +91,23 @@ const PILLAR_TESTIMONIALS: Record<string, { quote: string; name: string; role: s
       role: "Non-Denominational Church, Houston",
     },
   ],
+  finance: [
+    {
+      quote: "I found $217/month in subscriptions I forgot I had. Prism paid for itself in the first 10 minutes. I finally know exactly where every dollar goes.",
+      name: "Online Coach",
+      role: "Coaching Business Owner",
+    },
+    {
+      quote: "I was using three apps and still guessing. Prism gave me one dashboard for personal and business finances. The clarity is worth everything.",
+      name: "Entrepreneur",
+      role: "E-commerce Founder",
+    },
+    {
+      quote: "My accountant was shocked at how organized my finances were at tax time. Prism turned my financial chaos into a system I actually trust.",
+      name: "Consultant",
+      role: "B2B Services, Solo Practice",
+    },
+  ],
 };
 
 const DEFAULT_CREDENTIALS = PILLAR_CREDENTIALS.coaching;
