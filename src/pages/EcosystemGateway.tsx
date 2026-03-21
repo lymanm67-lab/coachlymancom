@@ -12,7 +12,7 @@ const segments = [
     id: "agency",
     icon: Building2,
     title: "Agency Owner or Entrepreneur",
-    description: "DODD providers, business owners, and service-based leaders seeking compliance, operational systems, and strategic growth.",
+    description: "Build a compliant, structured business that protects your revenue, passes audits, and scales with confidence.",
     color: "hsl(var(--primary))",
   },
   {
