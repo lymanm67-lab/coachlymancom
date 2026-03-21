@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Check, Star, Briefcase, ArrowRight, Clock } from "lucide-react";
@@ -10,7 +10,7 @@ const plans = [
     yearlyPrice: 99,
     yearlySaving: 56,
     badge: null,
-    bestFor: "Individuals who want clarity over personal finances",
+    bestFor: "Clarity over personal finances",
     features: [
       "Personal budgeting tools",
       "Spending categories",
@@ -28,7 +28,7 @@ const plans = [
     yearlySaving: 90,
     badge: "Most Popular",
     badgeIcon: Star,
-    bestFor: "Entrepreneurs who want deeper financial control",
+    bestFor: "Deeper financial control for entrepreneurs",
     includesPrefix: "Everything in Personal, plus:",
     features: [
       "Cash flow forecasting",
@@ -47,7 +47,7 @@ const plans = [
     yearlySaving: 130,
     badge: "Best for Business",
     badgeIcon: Briefcase,
-    bestFor: "Entrepreneurs needing personal + business clarity",
+    bestFor: "Personal + business clarity in one place",
     includesPrefix: "Everything in Premium, plus:",
     features: [
       "Personal & business dashboards",
@@ -63,7 +63,7 @@ const plans = [
 
 const PrismPricing = () => {
   const [annual, setAnnual] = useState(true);
-  const [spotsLeft] = useState(() => Math.floor(Math.random() * 6) + 5); // 5-10
+  const [spotsLeft] = useState(() => Math.floor(Math.random() * 6) + 5);
 
   return (
     <section id="prism-pricing" className="py-20 md:py-28 bg-[hsl(220_25%_8%)] text-white">
@@ -74,7 +74,6 @@ const PrismPricing = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
-          {/* Scarcity */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[hsl(45_90%_55%/0.1)] border border-[hsl(45_90%_55%/0.2)] text-[hsl(45_90%_55%)] text-xs font-bold mb-5">
             <Clock className="w-3.5 h-3.5" />
             {spotsLeft} of 20 spots remaining at this price
@@ -83,11 +82,10 @@ const PrismPricing = () => {
           <h2 className="font-heading text-display-sm md:text-display mb-3">
             Choose your level of financial control
           </h2>
-          <p className="text-[hsl(220_15%_65%)] text-base mb-2">
+          <p className="text-[hsl(220_15%_65%)] text-sm mb-2">
             Once spots are filled, pricing increases.
           </p>
 
-          {/* Toggle */}
           <div className="inline-flex items-center gap-3 bg-[hsl(220_25%_14%)] rounded-full p-1 border border-[hsl(220_20%_22%)] mt-4">
             <button
               onClick={() => setAnnual(false)}

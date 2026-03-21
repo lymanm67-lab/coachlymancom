@@ -3,17 +3,15 @@ import { Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const items = [
-  { label: "Full Financial Dashboard", value: "$299" },
-  { label: "Subscription Audit & Cancellation Tool", value: "$149" },
-  { label: "Safe-to-Spend Calculator", value: "$99" },
-  { label: "Cash Flow Forecasting", value: "$199" },
-  { label: "Tax Prep Organization", value: "$149" },
-  { label: "Business Expense Tracker", value: "$199" },
-  { label: "Community & Support Access", value: "$141" },
+  { label: "Financial Dashboard", value: "$299" },
+  { label: "Subscription Audit + Cancellation Tools", value: "$149" },
+  { label: "Safe-to-Spend System", value: "$99" },
+  { label: "Cash Flow + Tax Organization", value: "$199" },
+  { label: "Community Access", value: "$141" },
 ];
 
 const PrismValueStack = () => {
-  const totalValue = 1235;
+  const totalValue = 887;
 
   return (
     <section className="py-16 md:py-24 bg-[hsl(220_25%_8%)] text-white">
@@ -60,8 +58,11 @@ const PrismValueStack = () => {
             <p className="text-3xl font-bold mb-1">
               Today: <span className="text-[hsl(170_50%_55%)]">$12.99/mo</span>
             </p>
-            <p className="text-xs text-[hsl(140_50%_55%)] font-medium mb-4">
+            <p className="text-xs text-[hsl(140_50%_55%)] font-medium mb-1">
               Save even more with annual billing
+            </p>
+            <p className="text-[11px] text-[hsl(220_15%_50%)] mb-4">
+              That's less than one missed subscription.
             </p>
             <a href="#prism-pricing">
               <Button className="bg-[hsl(170_50%_45%)] hover:bg-[hsl(170_50%_40%)] text-white font-semibold px-8 h-12 gap-2 shadow-lg shadow-[hsl(170_50%_45%/0.25)]">

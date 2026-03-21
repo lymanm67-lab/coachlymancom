@@ -17,7 +17,7 @@ const PrismBudgetEmbed = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Helmet>
         <title>Prism Financial Control System — See, Understand, and Control Your Money</title>
-        <meta name="description" content="Stop guessing where your money goes. Prism gives entrepreneurs complete visibility and control over personal and business finances. Eliminate waste, plan with confidence, and make smarter decisions." />
+        <meta name="description" content="Stop guessing where your money goes. Prism gives entrepreneurs complete visibility and control over personal and business finances in 10 minutes." />
         <link rel="canonical" href="https://www.coachlyman.com/prism-budget" />
         <meta property="og:title" content="Prism Financial Control System — Take Control of Your Money" />
         <meta property="og:description" content="Complete visibility and control over your personal and business finances. Stop guessing, eliminate waste, and make confident financial decisions." />
@@ -39,7 +39,7 @@ const PrismBudgetEmbed = () => {
         })}</script>
       </Helmet>
 
-      {/* Minimal logo-only header */}
+      {/* Minimal logo-only header — no navigation */}
       <header className="bg-[hsl(220_25%_8%)] border-b border-[hsl(220_20%_15%)] py-3 px-4">
         <div className="container mx-auto flex items-center justify-center">
           <div className="flex items-center gap-2.5">
@@ -54,11 +54,11 @@ const PrismBudgetEmbed = () => {
       <main>
         {/* 1. Hero with inline checkout */}
         <PrismFunnelHero />
-        {/* 2. Financial Blind Spot — pain reinforcement */}
+        {/* 2. Financial Blind Spots — pain reinforcement */}
         <PrismProblemReinforcement />
         {/* 3. What Prism Gives You — outcomes */}
         <PrismProblem />
-        {/* 4. Recovery proof */}
+        {/* 4. Recovery proof — subscription audit */}
         <PrismBenefits />
         {/* 5. Social proof — 3 strongest testimonials */}
         <PrismTestimonials />
@@ -68,13 +68,13 @@ const PrismBudgetEmbed = () => {
         <PrismGuarantee />
         {/* 8. Pricing */}
         <PrismPricing />
-        {/* 9. FAQ (compressed) */}
+        {/* 9. FAQ */}
         <PrismFAQ />
         {/* 10. Final urgency CTA */}
         <PrismFinalUrgency />
       </main>
 
-      {/* Minimal legal footer */}
+      {/* Minimal legal footer — no external links */}
       <footer className="bg-[hsl(220_25%_8%)] border-t border-[hsl(220_20%_15%)] py-4 px-4 text-center">
         <p className="text-xs text-[hsl(220_15%_45%)]">
           © {new Date().getFullYear()} Prism Financial Control System. All rights reserved. · <a href="/privacy-policy" className="underline hover:text-[hsl(220_15%_65%)]">Privacy</a> · <a href="/terms-of-service" className="underline hover:text-[hsl(220_15%_65%)]">Terms</a>

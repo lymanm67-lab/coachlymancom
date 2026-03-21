@@ -11,32 +11,32 @@ const outcomes = [
   {
     icon: Eye,
     title: "Stop Hidden Money Leaks",
-    desc: "Identify subscriptions, see monthly and annual costs, and generate cancellation letters instantly.",
+    desc: "Identify subscriptions, see costs, and cancel instantly.",
   },
   {
     icon: DollarSign,
     title: "Know What You Can Safely Spend",
-    desc: "View a dynamic safe-to-spend number that removes guesswork from daily decisions.",
+    desc: "A dynamic number that removes guesswork from daily decisions.",
   },
   {
     icon: TrendingUp,
     title: "Plan Ahead With Confidence",
-    desc: "Forecast your cash flow and avoid financial surprises.",
+    desc: "Forecast cash flow and avoid financial surprises.",
   },
   {
     icon: FileText,
-    title: "Stay Organized for Taxes and Growth",
-    desc: "Structure your finances so you are always prepared for reporting and business decisions.",
+    title: "Stay Organized for Taxes",
+    desc: "Always prepared for reporting and business decisions.",
   },
 ];
 
 const PrismProblem = () => {
   return (
-    <section className="py-20 md:py-28 bg-muted/30">
+    <section className="py-16 md:py-24 bg-muted/30">
       <div className="container mx-auto px-4">
-        <div className="max-w-3xl mx-auto text-center mb-14">
+        <div className="max-w-3xl mx-auto text-center mb-10">
           <motion.h2
-            className="font-heading text-display-sm md:text-display text-foreground mb-6"
+            className="font-heading text-display-sm md:text-display text-foreground mb-4"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -44,7 +44,7 @@ const PrismProblem = () => {
             What Prism Gives You
           </motion.h2>
           <motion.p
-            className="text-muted-foreground text-lg leading-relaxed"
+            className="text-muted-foreground text-base leading-relaxed"
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -54,9 +54,8 @@ const PrismProblem = () => {
           </motion.p>
         </div>
 
-        {/* App screenshots showcase */}
         <motion.div
-          className="max-w-4xl mx-auto mb-14 rounded-2xl overflow-hidden shadow-xl"
+          className="max-w-4xl mx-auto mb-10 rounded-2xl overflow-hidden shadow-xl"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -73,16 +72,16 @@ const PrismProblem = () => {
           {outcomes.map(({ icon: Icon, title, desc }, i) => (
             <motion.div
               key={title}
-              className="group p-6 rounded-2xl bg-card border border-border hover:border-[hsl(170_50%_45%/0.3)] transition-all duration-300 hover:shadow-lg"
+              className="group p-5 rounded-2xl bg-card border border-border hover:border-[hsl(170_50%_45%/0.3)] transition-all duration-300"
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
+              transition={{ delay: i * 0.06 }}
             >
-              <div className="w-12 h-12 rounded-xl bg-[hsl(170_50%_45%/0.1)] flex items-center justify-center mb-4 group-hover:bg-[hsl(170_50%_45%/0.15)] transition-colors">
-                <Icon className="w-6 h-6 text-[hsl(170_50%_45%)]" />
+              <div className="w-10 h-10 rounded-xl bg-[hsl(170_50%_45%/0.1)] flex items-center justify-center mb-3 group-hover:bg-[hsl(170_50%_45%/0.15)] transition-colors">
+                <Icon className="w-5 h-5 text-[hsl(170_50%_45%)]" />
               </div>
-              <h3 className="font-semibold text-foreground text-lg mb-2">{title}</h3>
+              <h3 className="font-semibold text-foreground text-base mb-1.5">{title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
             </motion.div>
           ))}

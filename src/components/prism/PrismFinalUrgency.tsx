@@ -17,12 +17,16 @@ const PrismFinalUrgency = () => {
         >
           <img src={prismLogo} alt="Prism" className="w-14 h-14 mx-auto mb-6" />
 
-          <h2 className="font-heading text-display-sm md:text-display mb-4">
-            You can see exactly where your money is going in the next 10 minutes.
+          <h2 className="font-heading text-display-sm md:text-display mb-5">
+            You can keep guessing where your money is going.
           </h2>
 
-          <p className="text-[hsl(220_15%_65%)] text-lg mb-3 leading-relaxed">
-            Stop guessing. Stop losing money to things you've forgotten about. Start making confident decisions today.
+          <p className="text-lg text-[hsl(170_50%_60%)] font-medium mb-3">
+            Or you can know in the next 10 minutes.
+          </p>
+
+          <p className="text-[hsl(220_15%_65%)] text-base mb-3 leading-relaxed">
+            Stop losing money to things you've forgotten about. Start making confident decisions today.
           </p>
 
           <p className="text-sm text-[hsl(45_90%_55%)] font-semibold mb-8">
@@ -36,6 +40,7 @@ const PrismFinalUrgency = () => {
                 <ArrowRight className="w-5 h-5" />
               </Button>
             </a>
+            <p className="text-xs text-[hsl(220_15%_55%)]">Takes less than 2 minutes to get started</p>
             <div className="flex items-center gap-4 text-xs text-[hsl(220_15%_55%)]">
               <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Secure checkout</span>
               <span className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> Instant access</span>
