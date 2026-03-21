@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
-import { ArrowRight, Building2, GraduationCap, Compass } from "lucide-react";
+import { ArrowRight, Building2, GraduationCap, Compass, Shield, Award, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAudienceSegment, type AudienceSegment } from "@/hooks/useAudienceSegment";
 
@@ -60,9 +60,23 @@ const EcosystemGateway = () => {
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
-            <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto">
+            <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-6">
               No more guessing what to fix, what to build, or what comes next. We help you build structure, gain control, and move forward with confidence. Start by choosing the path that best fits where you are right now.
             </motion.p>
+            <motion.p variants={fadeUp} className="text-white/60 font-body text-base italic max-w-2xl mx-auto mb-8">
+              When everything feels important, but nothing feels clear, it becomes hard to lead, grow, or make the right next move.
+            </motion.p>
+            <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-6">
+              <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
+                <Shield className="w-4 h-4 text-accent" /> Trusted by Agency Owners
+              </span>
+              <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
+                <Award className="w-4 h-4 text-accent" /> Trusted by Leaders
+              </span>
+              <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
+                <Star className="w-4 h-4 text-accent" /> Trusted by Professionals Nationwide
+              </span>
+            </motion.div>
           </motion.div>
 
           <motion.div
@@ -97,15 +111,6 @@ const EcosystemGateway = () => {
             ))}
           </motion.div>
 
-          {/* Empathy statement */}
-          <motion.p
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            className="max-w-3xl mx-auto text-center mt-8 text-white/60 font-body text-base italic"
-          >
-            When everything feels important, but nothing feels clear, it becomes hard to lead, grow, or make the right next move.
-          </motion.p>
 
           {/* Authority footer */}
           <motion.div
