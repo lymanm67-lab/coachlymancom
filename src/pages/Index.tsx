@@ -1,6 +1,8 @@
 import { useEffect, lazy } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useRoutePrefetch from "@/hooks/useRoutePrefetch";
+import { useAudienceSegment } from "@/hooks/useAudienceSegment";
+import { pageTitles } from "@/lib/segmentContent";
 import FunnelExitIntentQuiz from "@/components/funnel/FunnelExitIntentQuiz";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
