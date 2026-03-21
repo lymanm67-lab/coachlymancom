@@ -481,19 +481,19 @@ const FunnelLanding = () => {
       />
 
       {/* NEW: Social Proof Metrics Bar */}
-      <FunnelSocialProofBar pillar={funnel.pillar} />
+      <FunnelSocialProofBar pillar={effectivePillar} />
 
       {/* Social Proof — As Seen In */}
       <AsSeenIn />
 
       {/* 🔥 Curiosity Gap — Open Loops & Mystery Stats */}
-      <FunnelCuriosityHook pillar={funnel.pillar} productName={funnel.main_product_name} />
+      <FunnelCuriosityHook pillar={effectivePillar} productName={funnel.main_product_name} />
 
       {/* Educational Context — Why This Matters */}
-      <FunnelEducationalSection pillar={funnel.pillar} />
+      <FunnelEducationalSection pillar={effectivePillar} />
 
       {/* Authority & Trust Building */}
-      <FunnelAuthoritySection variant="full" showTestimonials pillar={funnel.pillar} />
+      <FunnelAuthoritySection variant="full" showTestimonials pillar={effectivePillar} />
 
       {/* Value Stack — What You're Getting */}
       <FunnelValueStack funnel={funnel} />
@@ -629,13 +629,13 @@ const FunnelLanding = () => {
       )}
 
       {/* Risk Reversal — Remove Hesitation */}
-      <FunnelRiskReversal pillar={funnel.pillar} />
+      <FunnelRiskReversal pillar={effectivePillar} />
 
       {/* 🔥 Mystery Testimonials — "They Almost Didn't Sign Up Either" */}
-      <FunnelMysteryTestimonial pillar={funnel.pillar} />
+      <FunnelMysteryTestimonial pillar={effectivePillar} />
 
       {/* NEW: FAQ Section */}
-      <FunnelFAQ pillar={funnel.pillar} />
+      <FunnelFAQ pillar={effectivePillar} />
 
       {/* Inline ROI Calculator — before final CTA */}
       {/* Inline ROI Calculator — now for all pillars */}
@@ -651,13 +651,13 @@ const FunnelLanding = () => {
       </div>
 
       {/* Assessment CTA — Alternative Entry */}
-      <FunnelAssessmentCTA pillar={funnel.pillar} />
+      <FunnelAssessmentCTA pillar={effectivePillar} />
 
       {/* Strategy Call CTA — High Ticket Path */}
       <FunnelStrategyCallCTA
         calendlyUrl={funnel.calendly_url}
         ctaText={funnel.calendly_cta_text}
-        pillar={funnel.pillar}
+        pillar={effectivePillar}
       />
 
       {/* Live Social Proof Toasts */}
