@@ -13,6 +13,7 @@ const segments = [
     icon: Building2,
     title: "Agency Owner or Entrepreneur",
     description: "Build a compliant, structured business that protects your revenue, passes audits, and scales with confidence.",
+    cta: "Start Building My Agency →",
     color: "hsl(var(--primary))",
   },
   {
@@ -20,6 +21,7 @@ const segments = [
     icon: Compass,
     title: "Leadership Development Seeker",
     description: "Gain clarity, confidence, and direction through coaching that helps you grow personally and lead effectively.",
+    cta: "Start My Growth Journey →",
     color: "hsl(var(--accent))",
   },
   {
@@ -27,6 +29,7 @@ const segments = [
     icon: GraduationCap,
     title: "Pastor, Ministry Leader, or Greek Life Member",
     description: "Explore faith, leadership, and identity with clarity, and learn how to align your beliefs, influence, and calling.",
+    cta: "Explore My Faith Path →",
     color: "hsl(var(--primary))",
   },
 ];
