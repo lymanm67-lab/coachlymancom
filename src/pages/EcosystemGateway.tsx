@@ -70,7 +70,7 @@ const EcosystemGateway = () => {
               variants={fadeUp}
               className="flex flex-col items-center gap-2"
             >
-              <p className="text-sm font-semibold text-accent uppercase tracking-wider font-body">Choose Your Path</p>
+              <p className="text-sm font-semibold text-accent uppercase tracking-wider font-body">Start by choosing your path</p>
               <ChevronDown className="w-6 h-6 text-accent animate-bounce" />
             </motion.div>
           </motion.div>
