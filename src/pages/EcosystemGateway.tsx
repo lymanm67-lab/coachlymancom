@@ -78,7 +78,7 @@ const EcosystemGateway = () => {
                   onMouseEnter={() => setHoveredId(seg.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   onClick={() => {
-                    sessionStorage.setItem("audience_segment", seg.id);
+                    setSegment(seg.id as AudienceSegment);
                     navigate("/");
                   }}
                 >
