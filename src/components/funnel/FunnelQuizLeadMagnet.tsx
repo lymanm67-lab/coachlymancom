@@ -23,7 +23,7 @@ export interface QuizResult {
   recommendedPillar: "compliance" | "coaching" | "faith";
 }
 
-const QUESTIONS: QuizQuestion[] = [
+const DEFAULT_QUESTIONS: QuizQuestion[] = [
   {
     question: "What's your biggest leadership challenge right now?",
     options: [
@@ -62,7 +62,7 @@ const QUESTIONS: QuizQuestion[] = [
   },
 ];
 
-const RESULTS: Record<string, QuizResult> = {
+const DEFAULT_RESULTS: Record<string, QuizResult> = {
   compliance: {
     segment: "compliance-focused",
     headline: "Your Leadership Blind Spot: Compliance Risk",
@@ -83,12 +83,116 @@ const RESULTS: Record<string, QuizResult> = {
   },
 };
 
+export const FINANCIAL_QUESTIONS: QuizQuestion[] = [
+  {
+    question: "What's your biggest financial challenge right now?",
+    options: [
+      { label: "I don't know where my money is going", value: "visibility" },
+      { label: "I can't separate personal & business finances", value: "separation" },
+      { label: "Hidden subscriptions and recurring charges", value: "waste" },
+      { label: "No confidence in my spending decisions", value: "confidence" },
+    ],
+  },
+  {
+    question: "How do you currently track your finances?",
+    options: [
+      { label: "Spreadsheets or manual tracking", value: "manual" },
+      { label: "Multiple banking apps", value: "fragmented" },
+      { label: "I check my balance and hope for the best", value: "guessing" },
+      { label: "An app that doesn't give me the full picture", value: "incomplete" },
+    ],
+  },
+  {
+    question: "What would financial clarity mean for you?",
+    options: [
+      { label: "Knowing exactly what I can safely spend", value: "safe_spend" },
+      { label: "Eliminating waste and unnecessary expenses", value: "eliminate_waste" },
+      { label: "Seeing personal and business money in one place", value: "unified" },
+      { label: "Planning ahead without financial surprises", value: "forecasting" },
+    ],
+  },
+  {
+    question: "What would a financial breakthrough look like in the next 30 days?",
+    options: [
+      { label: "Finding and cancelling hidden subscriptions", value: "cut_waste" },
+      { label: "Having a clear picture of my cash flow", value: "cash_flow" },
+      { label: "Feeling confident about my daily spending", value: "daily_confidence" },
+      { label: "Being organized for taxes and growth", value: "tax_ready" },
+    ],
+  },
+];
+
+export const FINANCIAL_RESULTS: Record<string, QuizResult> = {
+  visibility: {
+    segment: "visibility-focused",
+    headline: "Your Financial Blind Spot: Lack of Visibility",
+    description: "You're earning well but can't see the full picture. Prism gives you one unified dashboard to see, understand, and control every dollar.",
+    recommendedPillar: "coaching",
+  },
+  control: {
+    segment: "control-focused",
+    headline: "Your Financial Blind Spot: Hidden Waste",
+    description: "Unnecessary subscriptions and scattered charges are draining your accounts. Prism finds them and helps you eliminate waste instantly.",
+    recommendedPillar: "coaching",
+  },
+  confidence: {
+    segment: "confidence-focused",
+    headline: "Your Financial Blind Spot: Decision Uncertainty",
+    description: "You're making financial decisions without full data. Prism's safe-to-spend and forecasting tools give you the confidence to act decisively.",
+    recommendedPillar: "coaching",
+  },
+};
+
+const defaultScoreCalculator = (answers: string[]): string => {
+  const scores: Record<string, number> = { compliance: 0, coaching: 0, faith: 0 };
+  answers.forEach((a) => {
+    if (["compliance", "compliance_win"].includes(a)) scores.compliance += 2;
+    if (a === "dodd") scores.compliance += 2;
+    if (["growth", "revenue_win", "high"].includes(a)) scores.coaching += 2;
+    if (["coach", "entrepreneur"].includes(a)) scores.coaching += 2;
+    if (["purpose", "balance_win", "clarity_win"].includes(a)) scores.faith += 1.5;
+    if (a === "pastor") scores.faith += 2;
+    if (a === "team") scores.coaching += 1;
+    if (a === "overwhelmed") scores.coaching += 1;
+    if (a === "medium") scores.coaching += 0.5;
+    if (a === "low") scores.faith += 0.5;
+  });
+  return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+};
+
+const financialScoreCalculator = (answers: string[]): string => {
+  const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
+  answers.forEach((a) => {
+    if (["visibility", "separation", "fragmented", "guessing", "unified", "cash_flow"].includes(a)) scores.visibility += 1;
+    if (["waste", "incomplete", "eliminate_waste", "cut_waste"].includes(a)) scores.control += 1;
+    if (["confidence", "manual", "safe_spend", "forecasting", "daily_confidence", "tax_ready"].includes(a)) scores.confidence += 1;
+  });
+  return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+};
+
 interface FunnelQuizLeadMagnetProps {
   onComplete: (result: QuizResult) => void;
   onSkip?: () => void;
+  title?: string;
+  subtitle?: string;
+  questions?: QuizQuestion[];
+  results?: Record<string, QuizResult>;
+  scoreCalculator?: (answers: string[]) => string;
 }
 
-const FunnelQuizLeadMagnet = ({ onComplete, onSkip }: FunnelQuizLeadMagnetProps) => {
+const FunnelQuizLeadMagnet = ({
+  onComplete,
+  onSkip,
+  title = "🔍 Discover Your Leadership Blind Spot",
+  subtitle = "Answer 4 quick questions to get personalized recommendations",
+  questions: customQuestions,
+  results: customResults,
+  scoreCalculator: customScoreCalculator,
+}: FunnelQuizLeadMagnetProps) => {
+  const QUESTIONS = customQuestions || DEFAULT_QUESTIONS;
+  const RESULTS = customResults || DEFAULT_RESULTS;
+  const calcScore = customScoreCalculator || defaultScoreCalculator;
+
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -105,28 +209,12 @@ const FunnelQuizLeadMagnet = ({ onComplete, onSkip }: FunnelQuizLeadMagnetProps)
     if (currentQ < QUESTIONS.length - 1) {
       setCurrentQ(currentQ + 1);
     } else {
-      // Calculate result
-      const scores: Record<string, number> = { compliance: 0, coaching: 0, faith: 0 };
-      newAnswers.forEach((a) => {
-        if (["compliance", "compliance_win"].includes(a)) scores.compliance += 2;
-        if (a === "dodd") scores.compliance += 2;
-        if (["growth", "revenue_win", "high"].includes(a)) scores.coaching += 2;
-        if (["coach", "entrepreneur"].includes(a)) scores.coaching += 2;
-        if (["purpose", "balance_win", "clarity_win"].includes(a)) scores.faith += 1.5;
-        if (a === "pastor") scores.faith += 2;
-        if (a === "team") scores.coaching += 1;
-        if (a === "overwhelmed") scores.coaching += 1;
-        if (a === "medium") scores.coaching += 0.5;
-        if (a === "low") scores.faith += 0.5;
-      });
-
-      const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
-      const result = RESULTS[top] || RESULTS.coaching;
+      const top = calcScore(newAnswers);
+      const result = RESULTS[top] || Object.values(RESULTS)[0];
 
       sessionStorage.setItem("audience_segment", result.segment);
       setShowResult(true);
 
-      // Short delay to show result before completing
       setTimeout(() => onComplete(result), 2500);
     }
   };
@@ -140,14 +228,8 @@ const FunnelQuizLeadMagnet = ({ onComplete, onSkip }: FunnelQuizLeadMagnetProps)
   };
 
   if (showResult) {
-    const scores: Record<string, number> = { compliance: 0, coaching: 0, faith: 0 };
-    answers.forEach((a) => {
-      if (["compliance", "compliance_win", "dodd"].includes(a)) scores.compliance += 2;
-      if (["growth", "revenue_win", "high", "coach", "entrepreneur"].includes(a)) scores.coaching += 2;
-      if (["purpose", "balance_win", "clarity_win", "pastor"].includes(a)) scores.faith += 1.5;
-    });
-    const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
-    const result = RESULTS[top] || RESULTS.coaching;
+    const top = calcScore(answers);
+    const result = RESULTS[top] || Object.values(RESULTS)[0];
 
     return (
       <motion.div
@@ -171,9 +253,9 @@ const FunnelQuizLeadMagnet = ({ onComplete, onSkip }: FunnelQuizLeadMagnetProps)
     <div className="max-w-lg mx-auto">
       <div className="text-center mb-6">
         <h3 className="font-heading text-xl md:text-2xl font-bold text-white mb-2">
-          🔍 Discover Your Leadership Blind Spot
+          {title}
         </h3>
-        <p className="text-white/60 font-body text-sm">Answer 4 quick questions to get personalized recommendations</p>
+        <p className="text-white/60 font-body text-sm">{subtitle}</p>
       </div>
 
       <Progress value={progress} className="h-1.5 mb-6" />
