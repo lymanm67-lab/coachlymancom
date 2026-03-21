@@ -75,13 +75,13 @@ const HeroDesktop = ({ heroBackground }: Props) => {
           <motion.div variants={lineGrow} className="w-16 h-1 bg-accent rounded-full mx-auto" />
           
           <h1 className="font-heading text-4xl md:text-5xl lg:text-display-lg font-bold leading-[1.05] text-dark-section-foreground">
-            Helping Leaders Build Compliant,
+            Build Compliant,
             <br />
             <span className="text-accent">Purpose-Driven Organizations.</span>
           </h1>
 
-          <motion.p variants={fadeUp} className="font-body text-base md:text-lg leading-relaxed text-dark-section-foreground/70 max-w-xl mx-auto" style={{ textWrap: "pretty" as any }}>
-            Business coaching, compliance consulting, and faith-based leadership for agency owners, Greek-letter organizations, and driven professionals ready for their next level.
+          <motion.p variants={fadeUp} className="font-body text-base md:text-lg leading-relaxed text-dark-section-foreground/70 max-w-md mx-auto" style={{ textWrap: "pretty" as any }}>
+            Coaching, compliance, and faith-based leadership for agency owners and driven professionals.
           </motion.p>
 
           {/* Primary CTA */}
@@ -92,9 +92,6 @@ const HeroDesktop = ({ heroBackground }: Props) => {
                 <ArrowRight className="ml-2 w-5 h-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </MotionButton>
             </Link>
-            <p className="text-xs text-dark-section-foreground/50 font-body leading-snug">
-              Take the short assessment to get a personalized recommendation based on your current situation.
-            </p>
           </motion.div>
 
           {/* Secondary CTA */}

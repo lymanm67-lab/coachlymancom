@@ -44,12 +44,12 @@ const Hero = () => {
         <div className="max-w-3xl text-center space-y-4 mx-auto">
           <div className="w-12 h-1 bg-accent rounded-full mx-auto" />
           <h1 className="font-heading text-3xl font-bold leading-[1.1] text-dark-section-foreground">
-            Helping Leaders Build Compliant,
+            Build Compliant,
             <br />
             <span className="text-accent">Purpose-Driven Organizations.</span>
           </h1>
           <p className="font-body text-sm leading-relaxed text-dark-section-foreground/70 max-w-xs mx-auto">
-            Business coaching, compliance consulting, and faith-based leadership for agency owners, Greek-letter organizations, and driven professionals.
+            Coaching, compliance, and faith-based leadership for agency owners and driven professionals.
           </p>
 
           {/* Primary CTA */}
@@ -60,9 +60,6 @@ const Hero = () => {
                 <ArrowRight className="ml-2 w-5 h-5 shrink-0" />
               </Button>
             </Link>
-            <p className="text-[11px] text-dark-section-foreground/50 font-body leading-snug">
-              Take the short assessment to get a personalized recommendation based on your current situation.
-            </p>
 
             {/* Secondary CTA */}
             <button className="inline-flex items-center gap-2 text-dark-section-foreground/60 hover:text-dark-section-foreground/80 text-xs font-semibold font-body transition-colors mx-auto">
