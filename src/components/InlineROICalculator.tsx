@@ -101,7 +101,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
           {/* Sliders */}
           <div className="space-y-5">
             <SliderRow
-              label={isCompliance ? "Annual Agency Revenue" : isFaith ? "Annual Church Budget" : "Annual Revenue"}
+              label={isCompliance ? "Annual Agency Revenue" : isFaith ? "Annual Church Budget" : isFinance ? "Annual Income (Personal + Business)" : "Annual Revenue"}
               value={revenue}
               onChange={setRevenue}
               min={isCompliance ? 100000 : isFaith ? 50000 : 50000}
@@ -111,7 +111,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
               icon={<DollarSign className="w-3.5 h-3.5 text-accent/60" />}
             />
             <SliderRow
-              label={isCompliance ? "Hrs/Week on Compliance Issues" : isFaith ? "Hrs/Week on Admin vs. Ministry" : "Hrs/Week Lost to Inefficiency"}
+              label={isCompliance ? "Hrs/Week on Compliance Issues" : isFaith ? "Hrs/Week on Admin vs. Ministry" : isFinance ? "Hrs/Week Tracking Finances Manually" : "Hrs/Week Lost to Inefficiency"}
               value={riskHours}
               onChange={setRiskHours}
               min={2}
@@ -121,7 +121,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
               icon={<Clock className="w-3.5 h-3.5 text-accent/60" />}
             />
             <SliderRow
-              label={isFaith ? "Volunteer Leaders" : "Team Size"}
+              label={isFaith ? "Volunteer Leaders" : isFinance ? "Estimated Hidden Subscriptions" : "Team Size"}
               value={teamSize}
               onChange={setTeamSize}
               min={1}

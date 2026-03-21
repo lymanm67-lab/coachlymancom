@@ -634,7 +634,7 @@ const FunnelLanding = () => {
       {/* Inline ROI Calculator — now for all pillars */}
       <section className="py-12 px-4 bg-muted/20 border-y border-border">
         <div className="container mx-auto max-w-4xl">
-          <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : normalizedPillar === "faith" ? "faith" : "coaching"} />
+          <InlineROICalculator variant={normalizedPillar === "compliance" ? "compliance" : normalizedPillar === "faith" ? "faith" : normalizedPillar === "finance" ? "finance" : "coaching"} />
         </div>
       </section>
 

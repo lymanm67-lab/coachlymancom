@@ -21,6 +21,12 @@ const PILLAR_STATS: Record<string, { icon: any; value: string; label: string }[]
     { icon: ShieldCheck, value: "2", label: "Published Books" },
     { icon: Star, value: "4.9/5", label: "Reader Rating" },
   ],
+  finance: [
+    { icon: Users, value: "600+", label: "Entrepreneurs Gaining Clarity" },
+    { icon: TrendingUp, value: "$2,600", label: "Avg. Annual Waste Eliminated" },
+    { icon: ShieldCheck, value: "10 min", label: "Time to Full Financial Picture" },
+    { icon: Star, value: "4.9/5", label: "User Satisfaction" },
+  ],
 };
 
 interface Props {

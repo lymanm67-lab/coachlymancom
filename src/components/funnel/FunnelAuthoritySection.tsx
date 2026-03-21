@@ -207,6 +207,21 @@ const FunnelAuthoritySection = ({ variant = "full", showTestimonials = true, pil
                   <p className="text-xs text-muted-foreground font-body mt-1">Published Books on Faith & Greek Life</p>
                 </div>
               </>
+            ) : normalizedPillar === "finance" ? (
+              <>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">600+</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Entrepreneurs Gaining Clarity</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">$2,600</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">Avg. Annual Waste Eliminated</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-background border border-border">
+                  <p className="font-heading text-3xl font-bold text-accent">10 min</p>
+                  <p className="text-xs text-muted-foreground font-body mt-1">To Full Financial Picture</p>
+                </div>
+              </>
             ) : (
               <>
                 <div className="text-center p-4 rounded-xl bg-background border border-border">

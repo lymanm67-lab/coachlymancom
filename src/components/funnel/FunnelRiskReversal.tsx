@@ -122,6 +122,8 @@ const FunnelRiskReversal = ({ pillar = "coaching" }: Props) => {
               ? "We stand behind every framework because we've seen it transform agencies just like yours."
               : normalizedPillar === "faith"
               ? "We believe in this work because it's rooted in truth. Your investment is protected."
+              : normalizedPillar === "finance"
+              ? "We're so confident Prism will transform your financial clarity that we back it with these guarantees."
               : "We're so confident in these frameworks that we back every purchase with these commitments."}
           </p>
         </motion.div>
