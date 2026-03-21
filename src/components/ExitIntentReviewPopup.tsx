@@ -134,8 +134,8 @@ export const ExitIntentReviewPopup = ({
           <div className="p-6 space-y-5">
             <div>
               <p className="text-xs font-bold tracking-[0.15em] uppercase text-primary mb-1">Before You Go</p>
-              <h3 className="text-xl font-bold font-display">See what leaders are saying</h3>
-              <p className="text-sm text-muted-foreground mt-1">Join 50,000+ leaders who've transformed their organizations.</p>
+              <h3 className="text-xl font-bold font-display">{activeHeadline}</h3>
+              <p className="text-sm text-muted-foreground mt-1">{activeSubtext}</p>
             </div>
 
             {/* Review card */}
