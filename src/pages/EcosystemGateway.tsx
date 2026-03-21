@@ -63,13 +63,14 @@ const EcosystemGateway = () => {
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
-            <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto mb-8">
-              The longer you stay unclear, the harder it is to grow, lead, and stay in control — start by choosing your path.
+            <motion.p variants={fadeUp} className="text-base text-white/60 font-body max-w-2xl mx-auto mb-8">
+              Trusted by thousands of leaders and agency owners. Led by Dr. Lyman Montgomery, Executive Coach, Compliance Advisor, and Six Sigma Black Belt.
             </motion.p>
             <motion.div
               variants={fadeUp}
-              className="flex justify-center"
+              className="flex flex-col items-center gap-2"
             >
+              <p className="text-sm font-semibold text-accent uppercase tracking-wider font-body">Choose Your Path</p>
               <ChevronDown className="w-6 h-6 text-accent animate-bounce" />
             </motion.div>
           </motion.div>
