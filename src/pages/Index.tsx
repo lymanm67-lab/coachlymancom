@@ -93,6 +93,10 @@ const Index = () => {
           <ProblemSection />
         </LazySection>
 
+        <LazySection minHeight="300px">
+          <IdentitySegment />
+        </LazySection>
+
         <LazySection minHeight="400px">
           <SolutionSection />
         </LazySection>
