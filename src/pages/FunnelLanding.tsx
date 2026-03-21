@@ -385,7 +385,7 @@ const FunnelLanding = () => {
                       minutes={30}
                       spotsLeft={Math.max(2, 7 - Math.floor(Math.random() * 3))}
                       totalSpots={20}
-                      message={normalizedPillar === "compliance" ? "Audit-ready pricing ends soon" : "Special pricing expires soon"}
+                      message={normalizedPillar === "compliance" ? "Audit-ready pricing ends soon" : normalizedPillar === "finance" ? "Launch pricing ends soon — lock in your rate" : "Special pricing expires soon"}
                     />
                   </div>
                   <Badge className="bg-accent/10 text-accent border-accent/30 mb-3">
