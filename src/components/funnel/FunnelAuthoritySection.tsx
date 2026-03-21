@@ -121,6 +121,8 @@ const PILLAR_BIOS: Record<string, string> = {
     "With decades of experience coaching entrepreneurs, founders, and service-based business owners, Dr. Montgomery has helped hundreds of leaders build profitable, sustainable businesses using proven frameworks that turn hustle into systems.",
   faith:
     "As an ordained minister, published author, and active Greek-letter organization member, Dr. Montgomery bridges the gap between faith and fraternity — equipping pastors, youth leaders, and chapter advisors with biblically-grounded frameworks for cultural transformation.",
+  finance:
+    "Dr. Montgomery created Prism to solve the visibility problem he saw in hundreds of entrepreneurs — people making money but unable to see where it goes. With decades of Six Sigma and business consulting experience, he built a financial control system that gives entrepreneurs complete clarity over personal and business finances.",
 };
 
 interface Props {
