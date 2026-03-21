@@ -24,8 +24,8 @@ const segments = [
   {
     id: "greek",
     icon: GraduationCap,
-    title: "Greek Life Member or Alumni",
-    description: "Fraternity and sorority members exploring faith, leadership, and cultural transformation.",
+    title: "Pastor, Ministry Leader, or Greek Life Member",
+    description: "Faith-based leaders counseling those in Greek life, and fraternity or sorority members exploring faith, leadership, and cultural transformation.",
     color: "hsl(var(--primary))",
   },
 ];
