@@ -20,7 +20,7 @@ const segments = [
     id: "coaching",
     icon: Compass,
     title: "Leadership Development Seeker",
-    description: "Gain clarity, confidence, and direction through coaching that helps you grow personally and lead effectively.",
+    description: "Gain clarity, confidence, and direction through coaching, so you can grow personally and lead effectively.",
     cta: "Start My Growth Journey →",
     color: "hsl(var(--accent))",
   },
