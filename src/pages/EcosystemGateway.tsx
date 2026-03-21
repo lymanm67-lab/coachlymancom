@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
-import { ArrowRight, Building2, Briefcase, Church, GraduationCap, Compass } from "lucide-react";
+import { ArrowRight, Building2, Briefcase, GraduationCap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const segments = [
@@ -12,7 +12,6 @@ const segments = [
     icon: Building2,
     title: "Agency Owner or Healthcare Leader",
     description: "DODD provider agencies, healthcare organizations, and human services leaders seeking compliance and operational excellence.",
-    route: "/compliance-scorecard",
     color: "hsl(var(--primary))",
   },
   {
@@ -20,31 +19,13 @@ const segments = [
     icon: Briefcase,
     title: "Business Owner or Entrepreneur",
     description: "Entrepreneurs and business leaders looking for operational systems, leadership coaching, and strategic growth.",
-    route: "/focus-driven-coaching",
     color: "hsl(var(--accent))",
-  },
-  {
-    id: "ministry",
-    icon: Church,
-    title: "Pastor or Ministry Leader",
-    description: "Faith-based leaders integrating purpose, leadership development, and organizational impact.",
-    route: "/sacred-not-sinful",
-    color: "hsl(var(--primary))",
   },
   {
     id: "greek",
     icon: GraduationCap,
     title: "Greek Life Member or Alumni",
     description: "Fraternity and sorority members exploring faith, leadership, and cultural transformation.",
-    route: "/sacred-greeks",
-    color: "hsl(var(--accent))",
-  },
-  {
-    id: "leadership",
-    icon: Compass,
-    title: "Leadership Development Seeker",
-    description: "Individuals seeking personal growth, coaching certification, and transformative leadership skills.",
-    route: "/start-here",
     color: "hsl(var(--primary))",
   },
 ];
