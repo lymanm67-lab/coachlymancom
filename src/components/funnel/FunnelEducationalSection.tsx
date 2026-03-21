@@ -27,6 +27,12 @@ const PILLAR_CONTENT: Record<string, { problem: string; mistake: string; framewo
     framework: "Dr. Montgomery's integrated approach combines operational excellence, leadership development, and purpose-driven strategy — whether you're building an agency, coaching practice, or ministry.",
     outcome: "Participants build sustainable systems that create lasting transformation in their businesses, organizations, and communities — with measurable results in 90 days or less.",
   },
+  finance: {
+    problem: "Entrepreneurs are earning more than ever — but most have no real visibility into where their money goes. Scattered accounts, hidden subscriptions, and guesswork create stress that compounds over time.",
+    mistake: "Checking your bank balance isn't financial management. Without a unified view of personal and business finances, you're making decisions based on incomplete information — and losing money you don't even realize.",
+    framework: "Prism's Financial Control System brings all your accounts, subscriptions, and cash flow into one place — giving you a real-time picture of your money, a safe-to-spend number, and the tools to eliminate waste instantly.",
+    outcome: "Users discover an average of $1,200+ in hidden waste, gain complete financial clarity within 10 minutes, and make confident spending decisions every day — with zero financial anxiety.",
+  },
 };
 
 const steps = [
@@ -50,6 +56,8 @@ const FunnelEducationalSection = ({ pillar = "general", videoUrl }: Props) => {
     ? "Why Most DODD Agencies Stay Stuck"
     : normalizedPillar === "faith"
     ? "The Conversation No One Wants to Have"
+    : normalizedPillar === "finance"
+    ? "Why Entrepreneurs Lose Money They Never See"
     : "The Problem Most Entrepreneurs Ignore";
 
   return (

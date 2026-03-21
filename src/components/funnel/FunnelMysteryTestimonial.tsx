@@ -27,6 +27,10 @@ const TESTIMONIALS: Record<string, { quote: string; name: string; role: string; 
     { quote: "We thought we needed to hire 2 more people. Turns out we needed to fix 1 process. Saved $80K.", name: "Operations Manager", role: "Healthcare services", result: "23% efficiency gain" },
     { quote: "FOCUS Six Sigma sounded intimidating. It's not. It's the most practical thing I've implemented in 10 years.", name: "Small Business Owner", role: "Service business", result: "Reduced waste by 31%" },
   ],
+  finance: [
+    { quote: "I found $217/month in subscriptions I forgot I had. Prism paid for itself in the first 10 minutes.", name: "Online Coach", role: "Coaching business", result: "Eliminated $2,600/yr in waste" },
+    { quote: "I finally know what I can safely spend without checking three apps and guessing. The clarity is worth everything.", name: "Entrepreneur", role: "E-commerce founder", result: "Complete financial visibility in one place" },
+  ],
 };
 
 const FunnelMysteryTestimonial = ({ pillar }: FunnelMysteryTestimonialProps) => {

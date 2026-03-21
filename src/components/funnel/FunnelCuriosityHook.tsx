@@ -89,6 +89,21 @@ const PILLAR_HOOKS: Record<string, {
     icon: Flame,
     badge: "🔥 Operational Blind Spot",
   },
+  finance: {
+    openLoop: "You're making money — but you don't have a clear picture of where it's going. And the longer you wait, the more you lose to invisible waste.",
+    mysteryStats: [
+      { stat: "$1,200+", label: "average hidden waste found per user" },
+      { stat: "10 min", label: "to see your full financial picture" },
+      { stat: "87%", label: "of users cut unnecessary expenses in Week 1" },
+    ],
+    teasers: [
+      "The subscription trap costing you hundreds per year — and you don't even know it",
+      "Why checking your bank balance gives you a false sense of control",
+      "The one number that tells you exactly what you can safely spend today",
+    ],
+    icon: TrendingDown,
+    badge: "💰 Financial Blind Spot",
+  },
 };
 
 const FunnelCuriosityHook = ({ pillar, productName }: CuriosityHookProps) => {

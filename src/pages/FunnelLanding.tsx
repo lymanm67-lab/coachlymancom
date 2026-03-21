@@ -94,8 +94,19 @@ const FunnelLanding = () => {
   }
 
   const canonicalUrl = `${SITE_URL}/funnel/${funnel.slug}`;
-  const normalizedPillar = funnel.pillar?.toLowerCase() === "sacred greeks" ? "faith" : (funnel.pillar?.toLowerCase() ?? "coaching");
+  const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
+  const effectivePillar = isFinancialFunnel ? "finance" : funnel.pillar;
+  const normalizedPillar = effectivePillar?.toLowerCase() === "sacred greeks" ? "faith" : (effectivePillar?.toLowerCase() ?? "coaching");
   const trustBadges = PILLAR_BADGES[normalizedPillar] || PILLAR_BADGES.coaching;
+  const financialScoreCalc = (answers: string[]) => {
+    const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
+    answers.forEach((a) => {
+      if (["visibility", "separation", "fragmented", "guessing", "unified", "cash_flow"].includes(a)) scores.visibility += 1;
+      if (["waste", "incomplete", "eliminate_waste", "cut_waste"].includes(a)) scores.control += 1;
+      if (["confidence", "manual", "safe_spend", "forecasting", "daily_confidence", "tax_ready"].includes(a)) scores.confidence += 1;
+    });
+    return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -206,33 +217,19 @@ const FunnelLanding = () => {
       </Helmet>
 
       {/* Exit Intent: Quiz version for unsegmented visitors, standard for others */}
-      {(() => {
-        const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
-        const financialScoreCalc = (answers: string[]) => {
-          const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
-          answers.forEach((a) => {
-            if (["visibility", "separation", "fragmented", "guessing", "unified", "cash_flow"].includes(a)) scores.visibility += 1;
-            if (["waste", "incomplete", "eliminate_waste", "cut_waste"].includes(a)) scores.control += 1;
-            if (["confidence", "manual", "safe_spend", "forecasting", "daily_confidence", "tax_ready"].includes(a)) scores.confidence += 1;
-          });
-          return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
-        };
-        return (
-          <FunnelExitIntentQuiz
-            onClaim={() => {
-              const el = document.getElementById("funnel-form");
-              el?.scrollIntoView({ behavior: "smooth" });
-            }}
-            {...(isFinancialFunnel ? {
-              quizTitle: "💰 Discover Your Financial Blind Spot",
-              quizSubtitle: "Answer 4 quick questions to see where you're losing money",
-              quizQuestions: FINANCIAL_QUESTIONS,
-              quizResults: FINANCIAL_RESULTS,
-              quizScoreCalculator: financialScoreCalc,
-            } : {})}
-          />
-        );
-      })()}
+      <FunnelExitIntentQuiz
+        onClaim={() => {
+          const el = document.getElementById("funnel-form");
+          el?.scrollIntoView({ behavior: "smooth" });
+        }}
+        {...(isFinancialFunnel ? {
+          quizTitle: "💰 Discover Your Financial Blind Spot",
+          quizSubtitle: "Answer 4 quick questions to see where you're losing money",
+          quizQuestions: FINANCIAL_QUESTIONS,
+          quizResults: FINANCIAL_RESULTS,
+          quizScoreCalculator: financialScoreCalc,
+        } : {})}
+      />
       {funnel.exit_intent_enabled && funnel.exit_intent_headline && (
         <FunnelExitIntent
           headline={funnel.exit_intent_headline}
@@ -249,34 +246,20 @@ const FunnelLanding = () => {
         <section className="relative py-16" style={{ background: "var(--gradient-dark)" }}>
           <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-40" />
           <div className="container mx-auto px-4 relative z-10">
-            {(() => {
-              const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
-              const financialScoreCalc = (answers: string[]) => {
-                const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
-                answers.forEach((a) => {
-                  if (["visibility", "separation", "fragmented", "guessing", "unified", "cash_flow"].includes(a)) scores.visibility += 1;
-                  if (["waste", "incomplete", "eliminate_waste", "cut_waste"].includes(a)) scores.control += 1;
-                  if (["confidence", "manual", "safe_spend", "forecasting", "daily_confidence", "tax_ready"].includes(a)) scores.confidence += 1;
-                });
-                return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
-              };
-              return (
-                <FunnelQuizLeadMagnet
-                  onComplete={() => {
-                    setQuizCompleted(true);
-                    setShowQuiz(false);
-                  }}
-                  onSkip={() => setShowQuiz(false)}
-                  {...(isFinancialFunnel ? {
-                    title: "💰 Discover Your Financial Blind Spot",
-                    subtitle: "Answer 4 quick questions to see where you're losing money",
-                    questions: FINANCIAL_QUESTIONS,
-                    results: FINANCIAL_RESULTS,
-                    scoreCalculator: financialScoreCalc,
-                  } : {})}
-                />
-              );
-            })()}
+            <FunnelQuizLeadMagnet
+              onComplete={() => {
+                setQuizCompleted(true);
+                setShowQuiz(false);
+              }}
+              onSkip={() => setShowQuiz(false)}
+              {...(isFinancialFunnel ? {
+                title: "💰 Discover Your Financial Blind Spot",
+                subtitle: "Answer 4 quick questions to see where you're losing money",
+                questions: FINANCIAL_QUESTIONS,
+                results: FINANCIAL_RESULTS,
+                scoreCalculator: financialScoreCalc,
+              } : {})}
+            />
           </div>
         </section>
       )}
@@ -479,19 +462,19 @@ const FunnelLanding = () => {
       />
 
       {/* NEW: Social Proof Metrics Bar */}
-      <FunnelSocialProofBar pillar={funnel.pillar} />
+      <FunnelSocialProofBar pillar={effectivePillar} />
 
       {/* Social Proof — As Seen In */}
       <AsSeenIn />
 
       {/* 🔥 Curiosity Gap — Open Loops & Mystery Stats */}
-      <FunnelCuriosityHook pillar={funnel.pillar} productName={funnel.main_product_name} />
+      <FunnelCuriosityHook pillar={effectivePillar} productName={funnel.main_product_name} />
 
       {/* Educational Context — Why This Matters */}
-      <FunnelEducationalSection pillar={funnel.pillar} />
+      <FunnelEducationalSection pillar={effectivePillar} />
 
       {/* Authority & Trust Building */}
-      <FunnelAuthoritySection variant="full" showTestimonials pillar={funnel.pillar} />
+      <FunnelAuthoritySection variant="full" showTestimonials pillar={effectivePillar} />
 
       {/* Value Stack — What You're Getting */}
       <FunnelValueStack funnel={funnel} />
@@ -627,13 +610,13 @@ const FunnelLanding = () => {
       )}
 
       {/* Risk Reversal — Remove Hesitation */}
-      <FunnelRiskReversal pillar={funnel.pillar} />
+      <FunnelRiskReversal pillar={effectivePillar} />
 
       {/* 🔥 Mystery Testimonials — "They Almost Didn't Sign Up Either" */}
-      <FunnelMysteryTestimonial pillar={funnel.pillar} />
+      <FunnelMysteryTestimonial pillar={effectivePillar} />
 
       {/* NEW: FAQ Section */}
-      <FunnelFAQ pillar={funnel.pillar} />
+      <FunnelFAQ pillar={effectivePillar} />
 
       {/* Inline ROI Calculator — before final CTA */}
       {/* Inline ROI Calculator — now for all pillars */}
@@ -649,13 +632,13 @@ const FunnelLanding = () => {
       </div>
 
       {/* Assessment CTA — Alternative Entry */}
-      <FunnelAssessmentCTA pillar={funnel.pillar} />
+      <FunnelAssessmentCTA pillar={effectivePillar} />
 
       {/* Strategy Call CTA — High Ticket Path */}
       <FunnelStrategyCallCTA
         calendlyUrl={funnel.calendly_url}
         ctaText={funnel.calendly_cta_text}
-        pillar={funnel.pillar}
+        pillar={effectivePillar}
       />
 
       {/* Live Social Proof Toasts */}
