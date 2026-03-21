@@ -60,9 +60,6 @@ const Hero = () => {
                 <ArrowRight className="ml-2 w-5 h-5 shrink-0" />
               </Button>
             </Link>
-            <p className="text-[11px] text-dark-section-foreground/50 font-body leading-snug">
-              Take the short assessment to get a personalized recommendation based on your current situation.
-            </p>
 
             {/* Secondary CTA */}
             <button className="inline-flex items-center gap-2 text-dark-section-foreground/60 hover:text-dark-section-foreground/80 text-xs font-semibold font-body transition-colors mx-auto">

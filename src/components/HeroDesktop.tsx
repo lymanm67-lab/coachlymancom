@@ -92,9 +92,6 @@ const HeroDesktop = ({ heroBackground }: Props) => {
                 <ArrowRight className="ml-2 w-5 h-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
               </MotionButton>
             </Link>
-            <p className="text-xs text-dark-section-foreground/50 font-body leading-snug">
-              Take the short assessment to get a personalized recommendation based on your current situation.
-            </p>
           </motion.div>
 
           {/* Secondary CTA */}
