@@ -83,7 +83,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         <div className="flex items-center gap-2 mb-4">
           <Calculator className="w-5 h-5 text-accent" />
           <h3 className="font-heading text-lg font-bold">
-            {isCompliance ? "Compliance Savings Calculator" : isFaith ? "Ministry Impact Calculator" : "Coaching ROI Calculator"}
+            {isCompliance ? "Compliance Savings Calculator" : isFaith ? "Ministry Impact Calculator" : isFinance ? "Financial Clarity Savings Calculator" : "Coaching ROI Calculator"}
           </h3>
         </div>
         <p className="text-sm text-muted-foreground mb-6 font-body">
@@ -91,6 +91,8 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
             ? "See how much you could save by eliminating compliance gaps."
             : isFaith
             ? "Estimate the impact of investing in your ministry leadership."
+            : isFinance
+            ? "See how much you're losing to hidden subscriptions, manual tracking, and missed deductions."
             : "Estimate your projected return from focused coaching."
           }
         </p>
