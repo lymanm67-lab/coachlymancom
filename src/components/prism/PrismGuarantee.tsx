@@ -15,7 +15,7 @@ const PrismGuarantee = () => {
             <ShieldCheck className="w-8 h-8 text-[hsl(170_50%_45%)]" />
           </div>
           <h2 className="font-heading text-display-sm md:text-display text-foreground mb-4">
-            Clarity in Minutes
+            Clarity in Minutes — Guaranteed
           </h2>
           <div className="flex items-center justify-center gap-2 mb-4">
             <Clock className="w-5 h-5 text-[hsl(170_50%_45%)]" />
@@ -23,8 +23,8 @@ const PrismGuarantee = () => {
               See your full financial picture within 10 minutes or your money back.
             </p>
           </div>
-          <p className="text-muted-foreground text-sm">
-            No complicated setup. No risk. Just clarity.
+          <p className="text-muted-foreground text-base leading-relaxed">
+            Try it risk-free. If you don't see your financial picture clearly, you don't pay. No complicated setup. No hoops. Just clarity.
           </p>
         </motion.div>
       </div>
