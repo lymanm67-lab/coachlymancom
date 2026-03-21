@@ -28,6 +28,14 @@ const PILLAR_CREDENTIALS: Record<string, { icon: any; label: string }[]> = {
     { icon: GraduationCap, label: "Greek-Letter Organization Leader" },
     { icon: Star, label: "Spiritual Growth Coach" },
   ],
+  finance: [
+    { icon: Award, label: "Master Six Sigma Black Belt" },
+    { icon: Star, label: "Creator of the Prism Financial System" },
+    { icon: Users, label: "600+ Entrepreneurs Served" },
+    { icon: BookOpen, label: "Financial Clarity Strategist" },
+    { icon: GraduationCap, label: "20+ Years Business & Finance Consulting" },
+    { icon: Building2, label: "Personal & Business Finance Expert" },
+  ],
 };
 
 /* ── Pillar-specific testimonials with METRICS ── */
