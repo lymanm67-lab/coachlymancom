@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer, textReveal, lineGrow } from "@/lib/motion";
-import { ArrowRight, Building2, Briefcase, Church, GraduationCap, Compass } from "lucide-react";
+import { ArrowRight, Building2, Briefcase, GraduationCap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const segments = [
