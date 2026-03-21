@@ -43,7 +43,8 @@ const PILLAR_BONUSES: Record<string, { name: string; value: number }[]> = {
 const DEFAULT_BONUSES = PILLAR_BONUSES.coaching;
 
 const FunnelValueStack = ({ funnel }: Props) => {
-  const normalizedPillar = funnel.pillar?.toLowerCase() === "sacred greeks" ? "faith" : (funnel.pillar?.toLowerCase() ?? "coaching");
+  const isFinancial = funnel.slug?.includes("prism") || funnel.slug?.includes("budget") || funnel.slug?.includes("financial");
+  const normalizedPillar = isFinancial ? "finance" : (funnel.pillar?.toLowerCase() === "sacred greeks" ? "faith" : (funnel.pillar?.toLowerCase() ?? "coaching"));
   const bonuses = PILLAR_BONUSES[normalizedPillar] || DEFAULT_BONUSES;
   const totalValue = bonuses.reduce((sum, b) => sum + b.value, 0);
 
