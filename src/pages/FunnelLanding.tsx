@@ -250,7 +250,7 @@ const FunnelLanding = () => {
           <div className="absolute inset-0 bg-[var(--gradient-radial-glow)] opacity-40" />
           <div className="container mx-auto px-4 relative z-10">
             {(() => {
-              const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial") || funnel?.pillar_tag === "finance";
+              const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
               const financialScoreCalc = (answers: string[]) => {
                 const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
                 answers.forEach((a) => {
