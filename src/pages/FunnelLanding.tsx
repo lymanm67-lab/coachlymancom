@@ -23,7 +23,7 @@ import VSLPlayer from "@/components/funnel/VSLPlayer";
 import FunnelMobileCTA from "@/components/funnel/FunnelMobileCTA";
 import FunnelTestMode from "@/components/funnel/FunnelTestMode";
 import FunnelStepIndicator from "@/components/funnel/FunnelStepIndicator";
-import FunnelQuizLeadMagnet from "@/components/funnel/FunnelQuizLeadMagnet";
+import FunnelQuizLeadMagnet, { FINANCIAL_QUESTIONS, FINANCIAL_RESULTS } from "@/components/funnel/FunnelQuizLeadMagnet";
 import FunnelAuthoritySection from "@/components/funnel/FunnelAuthoritySection";
 import FunnelValueStack from "@/components/funnel/FunnelValueStack";
 import FunnelEducationalSection from "@/components/funnel/FunnelEducationalSection";
