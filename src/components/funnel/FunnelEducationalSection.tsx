@@ -56,6 +56,8 @@ const FunnelEducationalSection = ({ pillar = "general", videoUrl }: Props) => {
     ? "Why Most DODD Agencies Stay Stuck"
     : normalizedPillar === "faith"
     ? "The Conversation No One Wants to Have"
+    : normalizedPillar === "finance"
+    ? "Why Entrepreneurs Lose Money They Never See"
     : "The Problem Most Entrepreneurs Ignore";
 
   return (
