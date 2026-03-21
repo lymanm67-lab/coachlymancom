@@ -61,7 +61,7 @@ const EcosystemGateway = () => {
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto">
-              No more guessing what to fix, what to build, or what comes next. Choose your path and we will guide you with the right strategy, systems, and support.
+              No more guessing what to fix, what to build, or what comes next. We help you build structure, gain control, and move forward with confidence. Start by choosing the path that best fits where you are right now.
             </motion.p>
           </motion.div>
 
@@ -104,7 +104,7 @@ const EcosystemGateway = () => {
             animate="visible"
             className="max-w-3xl mx-auto text-center mt-8 text-white/60 font-body text-base italic"
           >
-            Most people know they need to grow, but they are not sure where to start or what is holding them back.
+            When everything feels important, but nothing feels clear, it becomes hard to lead, grow, or make the right next move.
           </motion.p>
 
           {/* Authority footer */}
