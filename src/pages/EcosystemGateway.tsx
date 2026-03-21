@@ -96,7 +96,7 @@ const EcosystemGateway = () => {
                   onMouseLeave={() => setHoveredId(null)}
                   onClick={() => {
                     sessionStorage.setItem("audience_segment", seg.id);
-                    navigate(seg.route);
+                    navigate("/");
                   }}
                 >
                   <CardContent className="p-6 flex items-center gap-5">
