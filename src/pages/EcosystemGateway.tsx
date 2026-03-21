@@ -100,7 +100,7 @@ const EcosystemGateway = () => {
                       <p className="text-sm text-muted-foreground font-body">{seg.description}</p>
                       <p className="text-xs font-semibold text-accent mt-2 uppercase tracking-wide">{seg.cta}</p>
                     </div>
-                    <ArrowRight className={`w-5 h-5 transition-transform duration-300 text-accent ${hoveredId === seg.id ? "translate-x-1" : ""}`} />
+                    
                   </CardContent>
                 </Card>
               </motion.div>
