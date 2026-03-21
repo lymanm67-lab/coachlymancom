@@ -119,6 +119,7 @@ const Index = () => {
       </main>
 
       <StickyMobileCTA />
+      <FunnelExitIntentQuiz />
       <CookieConsent />
 
       <LazySection minHeight="200px">
