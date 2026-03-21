@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, X, Sparkles, BookOpen, Shield, Target } from "lucide-react";
+import { ArrowRight, X, Sparkles, BookOpen, Shield, Target, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface VisitorProfile {
