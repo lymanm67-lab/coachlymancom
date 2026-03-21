@@ -1,8 +1,9 @@
 import { useCampaigns } from "../marketing/hooks";
 import { Link } from "react-router-dom";
-import { Rocket, Plus, ArrowRight, Clock, CheckCircle, Loader2, LayoutDashboard } from "lucide-react";
+import { Rocket, Plus, ArrowRight, Clock, CheckCircle, Loader2, LayoutDashboard, Sparkles, FileText, Target, Globe, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AI_AGENTS } from "../marketing/constants";
+import { AI_AGENTS, BRANDS } from "../marketing/constants";
+import { useState } from "react";
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; label: string }> = {
   draft: { icon: Clock, color: "text-muted-foreground", label: "Draft" },
@@ -11,22 +12,33 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; label: s
   completed: { icon: CheckCircle, color: "text-green-500", label: "Completed" },
 };
 
+const QUICK_ACTIONS = [
+  { label: "New Campaign", to: "/admin/marketing/campaigns/new", icon: Plus },
+  { label: "Content Studio", to: "/admin/marketing/content-studio", icon: FileText },
+  { label: "Launch Center", to: "/admin/marketing/launch-center", icon: Target },
+  { label: "Translation", to: "/admin/marketing/translation", icon: Globe },
+  { label: "Design Brief", to: "/admin/marketing/assets", icon: Palette },
+];
+
 const MarketingDashboard = () => {
   const { data: campaigns, isLoading } = useCampaigns();
+  const [activeBrand, setActiveBrand] = useState<string>("all");
+
+  const filtered = activeBrand === "all" ? campaigns : campaigns?.filter((c) => c.brand === activeBrand);
 
   const stats = {
-    total: campaigns?.length || 0,
-    active: campaigns?.filter((c) => c.status === "in_progress").length || 0,
-    completed: campaigns?.filter((c) => c.status === "completed").length || 0,
-    draft: campaigns?.filter((c) => c.status === "draft").length || 0,
+    total: filtered?.length || 0,
+    active: filtered?.filter((c) => c.status === "in_progress").length || 0,
+    completed: filtered?.filter((c) => c.status === "completed").length || 0,
+    draft: filtered?.filter((c) => c.status === "draft").length || 0,
   };
 
   return (
     <div className="p-6 lg:p-8 space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-foreground">Marketing Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-1">AI-powered campaign automation at a glance</p>
+          <h1 className="font-heading text-2xl font-bold text-foreground">AI Marketing Department</h1>
+          <p className="text-sm text-muted-foreground mt-1">Your complete AI-powered marketing team</p>
         </div>
         <Link to="/admin/marketing/campaigns/new">
           <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2">
@@ -34,6 +46,29 @@ const MarketingDashboard = () => {
             New Campaign
           </Button>
         </Link>
+      </div>
+
+      {/* Brand switcher */}
+      <div className="flex gap-2 flex-wrap">
+        <button
+          onClick={() => setActiveBrand("all")}
+          className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all ${
+            activeBrand === "all" ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"
+          }`}
+        >
+          All Brands
+        </button>
+        {BRANDS.map((b) => (
+          <button
+            key={b}
+            onClick={() => setActiveBrand(b)}
+            className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all ${
+              activeBrand === b ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"
+            }`}
+          >
+            {b}
+          </button>
+        ))}
       </div>
 
       {/* Stats */}
@@ -51,28 +86,50 @@ const MarketingDashboard = () => {
         ))}
       </div>
 
+      {/* Quick Actions */}
+      <div>
+        <h2 className="font-heading text-lg font-bold text-foreground mb-3">Quick Actions</h2>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          {QUICK_ACTIONS.map((a) => {
+            const Icon = a.icon;
+            return (
+              <Link key={a.to} to={a.to} className="flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:border-accent/40 hover:shadow-sm transition-all text-center">
+                <Icon className="w-5 h-5 text-accent" />
+                <span className="text-xs font-medium text-foreground">{a.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
       {/* AI Team */}
       <div>
-        <h2 className="font-heading text-lg font-bold text-foreground mb-3">AI Team</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-heading text-lg font-bold text-foreground">AI Team</h2>
+          <Link to="/admin/marketing/team" className="text-xs text-accent hover:underline font-medium">View all &rarr;</Link>
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {AI_AGENTS.map((agent) => (
-            <div key={agent.id} className="rounded-xl border border-border bg-card p-3 text-center">
+            <Link key={agent.id} to={`/admin/marketing/agent/${agent.id}`} className="rounded-xl border border-border bg-card p-3 text-center hover:border-accent/40 hover:shadow-sm transition-all">
               <span className="text-2xl">{agent.icon}</span>
               <p className="font-heading text-sm font-bold mt-1">{agent.name.split(" ").slice(1).join(" ")}</p>
               <p className="text-[10px] text-muted-foreground">{agent.title}</p>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
 
       {/* Recent campaigns */}
       <div>
-        <h2 className="font-heading text-lg font-bold text-foreground mb-3">Recent Campaigns</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-heading text-lg font-bold text-foreground">Recent Campaigns</h2>
+          <Link to="/admin/marketing/campaigns" className="text-xs text-accent hover:underline font-medium">View all &rarr;</Link>
+        </div>
         {isLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground text-sm py-8 justify-center">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading...
           </div>
-        ) : !campaigns?.length ? (
+        ) : !filtered?.length ? (
           <div className="text-center py-12 rounded-xl border border-dashed border-border">
             <Rocket className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground text-sm">No campaigns yet</p>
@@ -84,14 +141,14 @@ const MarketingDashboard = () => {
           </div>
         ) : (
           <div className="space-y-2">
-            {campaigns.slice(0, 5).map((c) => {
+            {filtered.slice(0, 5).map((c) => {
               const cfg = statusConfig[c.status] || statusConfig.draft;
               const StatusIcon = cfg.icon;
               return (
                 <Link key={c.id} to={`/admin/marketing/campaigns/${c.id}`} className="flex items-center gap-4 p-4 rounded-xl border border-border bg-card hover:border-accent/30 transition-all group">
                   <div className="flex-1 min-w-0">
                     <p className="font-heading text-sm font-bold text-foreground truncate">{c.campaign_name}</p>
-                    <p className="text-xs text-muted-foreground">{c.brand} · {new Date(c.created_at).toLocaleDateString()}</p>
+                    <p className="text-xs text-muted-foreground">{c.brand} &middot; {new Date(c.created_at).toLocaleDateString()}</p>
                   </div>
                   <span className={`flex items-center gap-1.5 text-xs font-medium ${cfg.color}`}>
                     <StatusIcon className="w-3.5 h-3.5" />

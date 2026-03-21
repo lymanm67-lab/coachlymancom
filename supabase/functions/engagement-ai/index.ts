@@ -101,16 +101,35 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { type, messages, context } = await req.json();
+    const body = await req.json();
+    const { type, messages, context } = body;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const systemPrompt = SYSTEM_PROMPTS[type];
-    if (!systemPrompt) throw new Error(`Unknown type: ${type}`);
+    let systemContent: string;
+    let chatMessages: Array<{ role: string; content: string }>;
 
-    const systemContent = context
-      ? `${systemPrompt}\n\nContext:\n${JSON.stringify(context)}`
-      : systemPrompt;
+    if (type === "marketing-agent") {
+      const { agentName, agentRole, agentTitle, prompt } = body;
+      systemContent = `You are ${agentName}, an AI ${agentRole} specializing in ${agentTitle}. You are part of Dr. Lyman Montgomery's AI Marketing Department supporting three brands: Coach Lyman, Focused Driven Compliance Advisors (FDCA), and Sacred Greeks.
+
+Your responsibilities:
+- Deliver expert-level output in your specialty area
+- Keep advice practical, strategic, and aligned with long-term brand growth
+- Use plain language, short paragraphs, and strong calls to action
+- Never use em dashes or en dashes
+- Be human, direct, and conversion-focused
+
+When you respond, structure your output clearly with headers and actionable sections.`;
+      chatMessages = [{ role: "user", content: prompt }];
+    } else {
+      const systemPrompt = SYSTEM_PROMPTS[type];
+      if (!systemPrompt) throw new Error(`Unknown type: ${type}`);
+      systemContent = context
+        ? `${systemPrompt}\n\nContext:\n${JSON.stringify(context)}`
+        : systemPrompt;
+      chatMessages = messages;
+    }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -122,7 +141,7 @@ serve(async (req) => {
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemContent },
-          ...messages,
+          ...chatMessages,
         ],
         stream: true,
       }),

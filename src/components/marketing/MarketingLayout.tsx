@@ -2,18 +2,24 @@ import { Link, useLocation, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Rocket, Zap, MessageSquare, Calendar,
-  Users, Settings, ChevronLeft, Plus
+  Users, Settings, ChevronLeft, Plus, FileText, Globe,
+  Palette, BookmarkPlus, Target
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 
 const navItems = [
   { to: "/admin/marketing", icon: LayoutDashboard, label: "Dashboard" },
+  { to: "/admin/marketing/team", icon: Users, label: "Team" },
   { to: "/admin/marketing/campaigns", icon: Rocket, label: "Campaigns" },
+  { to: "/admin/marketing/content-studio", icon: FileText, label: "Content Studio" },
+  { to: "/admin/marketing/launch-center", icon: Target, label: "Launch Center" },
   { to: "/admin/marketing/automation", icon: Zap, label: "Automation" },
   { to: "/admin/marketing/feedback", icon: MessageSquare, label: "Feedback" },
   { to: "/admin/marketing/weekly", icon: Calendar, label: "Weekly Plan" },
-  { to: "/admin/marketing/team", icon: Users, label: "Team" },
+  { to: "/admin/marketing/translation", icon: Globe, label: "Translation" },
+  { to: "/admin/marketing/assets", icon: Palette, label: "Assets" },
+  { to: "/admin/marketing/prompts", icon: BookmarkPlus, label: "Prompt Vault" },
   { to: "/admin/marketing/settings", icon: Settings, label: "Settings" },
 ];
 
@@ -31,12 +37,12 @@ const MarketingLayout = () => {
             Back to Admin
           </Link>
           <h1 className="font-heading text-lg font-bold text-foreground leading-tight">
-            AI Marketing
+            AI Marketing Dept
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">Automation System</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Dr. Lyman Montgomery</p>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.to || (item.to !== "/admin/marketing" && pathname.startsWith(item.to));
@@ -45,7 +51,7 @@ const MarketingLayout = () => {
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                  "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all",
                   isActive
                     ? "bg-accent/10 text-accent"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50"

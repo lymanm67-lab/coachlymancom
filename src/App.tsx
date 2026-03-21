@@ -123,6 +123,12 @@ const MarketingFeedback = lazy(() => import("./components/marketing/MarketingFee
 const MarketingWeekly = lazy(() => import("./components/marketing/MarketingWeekly"));
 const MarketingTeam = lazy(() => import("./components/marketing/MarketingTeam"));
 const MarketingSettings = lazy(() => import("./components/marketing/MarketingSettings"));
+const AgentWorkspace = lazy(() => import("./components/marketing/AgentWorkspace"));
+const ContentStudio = lazy(() => import("./components/marketing/ContentStudio"));
+const LaunchCenter = lazy(() => import("./components/marketing/LaunchCenter"));
+const TranslationHub = lazy(() => import("./components/marketing/TranslationHub"));
+const AssetBriefBuilder = lazy(() => import("./components/marketing/AssetBriefBuilder"));
+const PromptVault = lazy(() => import("./components/marketing/PromptVault"));
 const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
 const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication"));
 const StrategyCall = lazy(() => import("./pages/StrategyCall"));
@@ -288,6 +294,12 @@ const AnimatedRoutes = () => {
             <Route path="weekly" element={<MarketingWeekly />} />
             <Route path="team" element={<MarketingTeam />} />
             <Route path="settings" element={<MarketingSettings />} />
+            <Route path="agent/:agentId" element={<AgentWorkspace />} />
+            <Route path="content-studio" element={<ContentStudio />} />
+            <Route path="launch-center" element={<LaunchCenter />} />
+            <Route path="translation" element={<TranslationHub />} />
+            <Route path="assets" element={<AssetBriefBuilder />} />
+            <Route path="prompts" element={<PromptVault />} />
           </Route>
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
