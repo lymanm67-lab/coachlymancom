@@ -15,10 +15,11 @@ interface InlineROICalculatorProps {
 const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
   const isCompliance = variant === "compliance";
   const isFaith = variant === "faith";
+  const isFinance = variant === "finance";
 
-  const [revenue, setRevenue] = useState(isCompliance ? 500000 : isFaith ? 200000 : 150000);
-  const [riskHours, setRiskHours] = useState(isCompliance ? 15 : isFaith ? 12 : 10);
-  const [teamSize, setTeamSize] = useState(isCompliance ? 12 : isFaith ? 8 : 5);
+  const [revenue, setRevenue] = useState(isCompliance ? 500000 : isFaith ? 200000 : isFinance ? 120000 : 150000);
+  const [riskHours, setRiskHours] = useState(isCompliance ? 15 : isFaith ? 12 : isFinance ? 5 : 10);
+  const [teamSize, setTeamSize] = useState(isCompliance ? 12 : isFaith ? 8 : isFinance ? 8 : 5);
 
   const results = useMemo(() => {
     if (isCompliance) {
@@ -34,10 +35,9 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         roi: Math.round(((total - 8000) / 8000) * 100),
       };
     } else if (isFaith) {
-      // Ministry/Church ROI: volunteer retention, giving growth, burnout prevention
       const givingGrowth = revenue * 0.15;
-      const volunteerRetention = teamSize * 0.12 * 8000; // avg cost to replace a volunteer leader
-      const burnoutPrevention = riskHours * 0.5 * 52 * 40; // pastor time reclaimed
+      const volunteerRetention = teamSize * 0.12 * 8000;
+      const burnoutPrevention = riskHours * 0.5 * 52 * 40;
       const total = givingGrowth + volunteerRetention + burnoutPrevention;
       return {
         line1: { label: "Giving Growth (15%)", value: givingGrowth },
@@ -45,6 +45,19 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         line3: { label: `Burnout Prevention (${Math.round(riskHours * 0.5 * 52)} hrs/yr)`, value: burnoutPrevention },
         total,
         roi: Math.round(((total - 5000) / 5000) * 100),
+      };
+    } else if (isFinance) {
+      // Financial: subscription waste, time saved on manual tracking, tax penalty avoidance
+      const subscriptionWaste = teamSize * 25 * 12; // avg hidden subscriptions * $25/mo * 12
+      const timeSaved = riskHours * 0.8 * 52 * 50; // hours saved * weeks * hourly value
+      const taxPenaltyAvoided = revenue * 0.03; // 3% potential penalty/missed deductions
+      const total = subscriptionWaste + timeSaved + taxPenaltyAvoided;
+      return {
+        line1: { label: `Subscription Waste Recovered (${teamSize} hidden subs)`, value: subscriptionWaste },
+        line2: { label: `Time Saved (${Math.round(riskHours * 0.8 * 52)} hrs/yr)`, value: timeSaved },
+        line3: { label: "Tax Penalties & Missed Deductions Avoided", value: taxPenaltyAvoided },
+        total,
+        roi: Math.round(((total - 200) / 200) * 100),
       };
     } else {
       const revenueGrowth = revenue * 0.20;
@@ -59,7 +72,7 @@ const InlineROICalculator = ({ variant }: InlineROICalculatorProps) => {
         roi: Math.round(((total - 12000) / 12000) * 100),
       };
     }
-  }, [revenue, riskHours, teamSize, isCompliance, isFaith]);
+  }, [revenue, riskHours, teamSize, isCompliance, isFaith, isFinance]);
 
   const fmt = (v: number) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(v);
