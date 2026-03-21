@@ -17,11 +17,17 @@ const DEFAULT_REVIEWS = [
   { name: "Patricia W.", role: "Home Care Director", text: "Went from surviving to thriving in 90 days. The coaching is unmatched.", rating: 5 },
 ];
 
+const FINANCIAL_REVIEWS = [
+  { name: "David R.", role: "Business Owner", text: "Prism helped me find $1,200/year in subscriptions I forgot about. I finally know where my money goes.", rating: 5 },
+  { name: "Angela T.", role: "Entrepreneur", text: "I separated my personal and business finances in minutes. The clarity was instant.", rating: 5 },
+  { name: "James K.", role: "Freelance Consultant", text: "The safe-to-spend feature eliminated my financial anxiety. I make confident spending decisions now.", rating: 5 },
+];
+
 const STORAGE_KEY = "cl_exit_intent_dismissed";
 
 export const ExitIntentReviewPopup = ({
-  reviews = DEFAULT_REVIEWS,
-  ctaText = "Book a Free Clarity Call",
+  reviews,
+  ctaText,
   ctaUrl = "https://calendly.com/coachlyman",
   delay = 0,
 }: ExitIntentReviewPopupProps) => {
@@ -29,8 +35,15 @@ export const ExitIntentReviewPopup = ({
   const [show, setShow] = useState(false);
   const [currentReview, setCurrentReview] = useState(0);
 
-  // Don't show on homepage (has its own exit intent) or admin routes
+  const isFinancialPage = location.pathname.includes("prism") || location.pathname.includes("budget") || location.pathname.includes("financial");
   const isExcluded = location.pathname === "/" || location.pathname.startsWith("/admin");
+
+  const activeReviews = reviews || (isFinancialPage ? FINANCIAL_REVIEWS : DEFAULT_REVIEWS);
+  const activeCtaText = ctaText || (isFinancialPage ? "Book a Free Financial Review" : "Book a Free Clarity Call");
+  const activeHeadline = isFinancialPage ? "See what entrepreneurs are saving" : "See what leaders are saying";
+  const activeSubtext = isFinancialPage
+    ? "Join 600+ entrepreneurs who've taken control of their finances."
+    : "Join 50,000+ leaders who've transformed their organizations.";
 
   const handleDismiss = useCallback(() => {
     setShow(false);
