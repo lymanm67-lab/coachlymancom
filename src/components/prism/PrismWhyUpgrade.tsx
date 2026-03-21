@@ -2,12 +2,12 @@ import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 
 const bullets = [
-  "Fewer apps to manage",
-  "Fewer money leaks",
-  "More peace of mind",
-  "Better business visibility",
-  "Stronger financial planning",
-  "Year-round organization, not last-minute panic",
+  "Complete visibility into every dollar",
+  "One system for personal and business finances",
+  "Eliminate hidden subscriptions and waste",
+  "Make confident spending decisions daily",
+  "Be prepared for taxes year-round",
+  "Replace financial stress with clarity",
 ];
 
 const PrismWhyUpgrade = () => {
@@ -21,7 +21,7 @@ const PrismWhyUpgrade = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            Why people choose Prism over cheaper apps
+            Why entrepreneurs choose Prism
           </motion.h2>
           <motion.p
             className="text-muted-foreground text-lg mb-10 leading-relaxed"
@@ -30,9 +30,7 @@ const PrismWhyUpgrade = () => {
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
           >
-            Cheap apps usually do one thing. Prism helps you do what actually matters —
-            organize your financial life, catch problems early, make better decisions,
-            and plan ahead.
+            Prism is not another budgeting app. It is a financial control system that gives you the visibility and confidence to grow your business and protect your money.
           </motion.p>
 
           <motion.div
