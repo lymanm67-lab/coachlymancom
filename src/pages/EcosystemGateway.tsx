@@ -58,10 +58,10 @@ const EcosystemGateway = () => {
               Coach Lyman Ecosystem
             </motion.p>
             <motion.h1 variants={textReveal} className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
-              Which Best Describes You?
+              Find Your Path to Clarity, Compliance, and Calling
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-white/70 font-body max-w-2xl mx-auto">
-              Select the path that fits your leadership journey. We will guide you to the right programs, strategies, and resources.
+              No more guessing what to fix, what to build, or what comes next. Choose your path and we will guide you with the right strategy, systems, and support.
             </motion.p>
           </motion.div>
 
