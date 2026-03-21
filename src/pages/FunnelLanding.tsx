@@ -465,7 +465,7 @@ const FunnelLanding = () => {
 
       {/* Sticky Mobile CTA */}
       <FunnelMobileCTA
-        label={normalizedPillar === "compliance" ? "Get Audit-Ready" : "Get It Now"}
+        label={normalizedPillar === "compliance" ? "Get Audit-Ready" : normalizedPillar === "finance" ? "Start My Financial Control System" : "Get It Now"}
         price={formatCents(funnel.main_price_cents)}
         onClick={() => {
           const el = document.getElementById("funnel-form");
