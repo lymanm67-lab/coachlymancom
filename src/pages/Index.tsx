@@ -1,6 +1,7 @@
 import { useEffect, lazy } from "react";
 import { useLocation } from "react-router-dom";
 import useRoutePrefetch from "@/hooks/useRoutePrefetch";
+import FunnelExitIntentQuiz from "@/components/funnel/FunnelExitIntentQuiz";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import HeroBrand from "@/components/homepage/HeroBrand";
