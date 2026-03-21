@@ -445,7 +445,7 @@ const FunnelLanding = () => {
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       ) : (
                         <>
-                          {normalizedPillar === "compliance" ? "Get Audit-Ready Now" : normalizedPillar === "faith" ? "Get the Book Now" : "Yes, I Want This!"}
+                          {normalizedPillar === "compliance" ? "Get Audit-Ready Now" : normalizedPillar === "faith" ? "Get the Book Now" : normalizedPillar === "finance" ? "Start My Financial Control System" : "Yes, I Want This!"}
                           <ArrowRight className="w-5 h-5 ml-2" />
                         </>
                       )}
