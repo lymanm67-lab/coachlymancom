@@ -169,7 +169,7 @@ export const ExitIntentReviewPopup = ({
 
             {/* CTA */}
             <a href={ctaUrl} target="_blank" rel="noopener noreferrer" className="block">
-              <Button className="w-full btn-premium font-semibold h-11">{ctaText}</Button>
+              <Button className="w-full btn-premium font-semibold h-11">{activeCtaText}</Button>
             </a>
             <button onClick={handleDismiss} className="block w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors">
               Not now

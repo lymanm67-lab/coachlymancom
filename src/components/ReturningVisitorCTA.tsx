@@ -33,12 +33,13 @@ const PILLAR_CTA: Record<string, { label: string; path: string; icon: typeof Spa
 };
 
 function detectPillar(pages: string[]): string | null {
-  const scores: Record<string, number> = { coaching: 0, compliance: 0, faith: 0 };
+  const scores: Record<string, number> = { finance: 0, coaching: 0, compliance: 0, faith: 0 };
   for (const p of pages) {
-    if (p.includes("compliance") || p.includes("dodd") || p.includes("scorecard") || p.includes("accelerator")) scores.compliance += 2;
+    if (p.includes("prism") || p.includes("budget") || p.includes("financial")) scores.finance += 3;
+    else if (p.includes("compliance") || p.includes("dodd") || p.includes("scorecard") || p.includes("accelerator")) scores.compliance += 2;
     else if (p.includes("sacred") || p.includes("faith") || p.includes("pastoral")) scores.faith += 2;
     else if (p.includes("coaching") || p.includes("leadership") || p.includes("rejection") || p.includes("engage")) scores.coaching += 2;
-    else scores.coaching += 0.5; // default slight lean
+    else scores.coaching += 0.5;
   }
   const top = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
   return top[1] > 0 ? top[0] : null;
