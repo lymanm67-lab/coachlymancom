@@ -66,7 +66,9 @@ const FunnelValueStack = ({ funnel }: Props) => {
               Here's What You're Getting Today
             </h2>
             <p className="text-sm text-muted-foreground font-body">
-              {normalizedPillar === "compliance"
+              {normalizedPillar === "finance"
+                ? "Everything you need to see, control, and grow your personal and business finances."
+                : normalizedPillar === "compliance"
                 ? "Everything you need to pass audits, protect your license, and scale your DODD agency with confidence."
                 : normalizedPillar === "faith"
                 ? "Everything you need to lead the conversation at the intersection of faith and fraternity."
