@@ -57,6 +57,11 @@ const PILLAR_BADGES: Record<string, { icon: any; text: string }[]> = {
     { icon: Star, text: "4.9/5 Reader Rating" },
     { icon: Zap, text: "Instant Access" },
   ],
+  finance: [
+    { icon: ShieldCheck, text: "Secure Checkout" },
+    { icon: Star, text: "Trusted by 600+ Entrepreneurs" },
+    { icon: Zap, text: "Instant Access" },
+  ],
 };
 
 const FunnelLanding = () => {
