@@ -64,7 +64,7 @@ const EcosystemGateway = () => {
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
             <motion.p variants={fadeUp} className="text-base text-white/60 font-body max-w-2xl mx-auto mb-8">
-              Trusted by 5,000+ leaders and agency owners nationwide. Led by Dr. Lyman Montgomery, Executive Coach, Compliance Advisor, and Six Sigma Black Belt.
+              Trusted by 5,000+ leaders, agency owners, and professionals nationwide. Led by Dr. Lyman Montgomery, Executive Coach, Compliance Advisor, and Six Sigma Black Belt.
             </motion.p>
             <motion.div
               variants={fadeUp}
