@@ -94,7 +94,9 @@ const FunnelLanding = () => {
   }
 
   const canonicalUrl = `${SITE_URL}/funnel/${funnel.slug}`;
-  const normalizedPillar = funnel.pillar?.toLowerCase() === "sacred greeks" ? "faith" : (funnel.pillar?.toLowerCase() ?? "coaching");
+  const isFinancialFunnel = slug?.includes("prism") || slug?.includes("budget") || slug?.includes("financial");
+  const effectivePillar = isFinancialFunnel ? "finance" : funnel.pillar;
+  const normalizedPillar = effectivePillar?.toLowerCase() === "sacred greeks" ? "faith" : (effectivePillar?.toLowerCase() ?? "coaching");
   const trustBadges = PILLAR_BADGES[normalizedPillar] || PILLAR_BADGES.coaching;
 
   const handleSubmit = async (e: React.FormEvent) => {
