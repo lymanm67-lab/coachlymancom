@@ -98,6 +98,15 @@ const FunnelLanding = () => {
   const effectivePillar = isFinancialFunnel ? "finance" : funnel.pillar;
   const normalizedPillar = effectivePillar?.toLowerCase() === "sacred greeks" ? "faith" : (effectivePillar?.toLowerCase() ?? "coaching");
   const trustBadges = PILLAR_BADGES[normalizedPillar] || PILLAR_BADGES.coaching;
+  const financialScoreCalc = (answers: string[]) => {
+    const scores: Record<string, number> = { visibility: 0, control: 0, confidence: 0 };
+    answers.forEach((a) => {
+      if (["visibility", "separation", "fragmented", "guessing", "unified", "cash_flow"].includes(a)) scores.visibility += 1;
+      if (["waste", "incomplete", "eliminate_waste", "cut_waste"].includes(a)) scores.control += 1;
+      if (["confidence", "manual", "safe_spend", "forecasting", "daily_confidence", "tax_ready"].includes(a)) scores.confidence += 1;
+    });
+    return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
