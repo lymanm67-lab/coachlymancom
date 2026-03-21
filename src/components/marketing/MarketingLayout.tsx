@@ -5,7 +5,7 @@ import {
   Users, Settings, ChevronLeft, Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import useRequireAdmin from "@/hooks/useRequireAdmin";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 
 const navItems = [
   { to: "/admin/marketing", icon: LayoutDashboard, label: "Dashboard" },
