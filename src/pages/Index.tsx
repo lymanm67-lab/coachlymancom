@@ -4,6 +4,7 @@ import useRoutePrefetch from "@/hooks/useRoutePrefetch";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import IdentitySegment from "@/components/IdentitySegment";
 import SocialProofBar from "@/components/SocialProofBar";
 import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
@@ -13,24 +14,22 @@ import LiveSocialProof from "@/components/LiveSocialProof";
 import TrustBadges from "@/components/TrustBadges";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import HeroTestimonialStrip from "@/components/HeroTestimonialStrip";
-
 import CookieConsent from "@/components/CookieConsent";
 
 // Lazy-load below-the-fold sections
-const Ecosystem = lazy(() => import("@/components/Ecosystem"));
+const QuizReinforcement = lazy(() => import("@/components/QuizReinforcement"));
 const ClientLogos = lazy(() => import("@/components/ClientLogos"));
-const HomepageCaseStudies = lazy(() => import("@/components/HomepageCaseStudies"));
-const HomepageBooks = lazy(() => import("@/components/HomepageBooks"));
-const HomepageBlog = lazy(() => import("@/components/HomepageBlog"));
-const HomepagePodcastStrip = lazy(() => import("@/components/HomepagePodcastStrip"));
-const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
-const Testimonials = lazy(() => import("@/components/Testimonials"));
-
-const VideoTestimonialCards = lazy(() => import("@/components/VideoTestimonialCards"));
 const AsSeenIn = lazy(() => import("@/components/AsSeenIn"));
-const CommunitySignals = lazy(() => import("@/components/CommunitySignals"));
-const HomepageGamification = lazy(() => import("@/components/HomepageGamification"));
 const About = lazy(() => import("@/components/About"));
+const IWillFramework = lazy(() => import("@/components/coaching/IWillFramework"));
+const HomepageCaseStudies = lazy(() => import("@/components/HomepageCaseStudies"));
+const VideoTestimonialCards = lazy(() => import("@/components/VideoTestimonialCards"));
+const HomepageGamification = lazy(() => import("@/components/HomepageGamification"));
+const Ecosystem = lazy(() => import("@/components/Ecosystem"));
+const HomepageBooks = lazy(() => import("@/components/HomepageBooks"));
+const HomepagePodcastStrip = lazy(() => import("@/components/HomepagePodcastStrip"));
+const HomepageBlog = lazy(() => import("@/components/HomepageBlog"));
+const CommunitySignals = lazy(() => import("@/components/CommunitySignals"));
 const CTA = lazy(() => import("@/components/CTA"));
 const ContactForm = lazy(() => import("@/components/ContactForm"));
 const Footer = lazy(() => import("@/components/Footer"));
@@ -151,7 +150,7 @@ const Index = () => {
                     "name": "How do I get started with coaching?",
                     "acceptedAnswer": {
                       "@type": "Answer",
-                      "text": "The best first step is to book a free Clarity Call. During this call, Dr. Lyman will help you identify which pathway or combination of services fits your needs. You can also take the Courage Value Score on the website to discover your hidden barriers."
+                      "text": "The best first step is to take the Find Your Path assessment. It identifies exactly where you are and recommends the right pathway. You can also book a free Clarity Call for personalized guidance."
                     }
                   }
                 ]
@@ -167,10 +166,8 @@ const Index = () => {
         <HeroTestimonialStrip />
         <SocialProofBar />
 
-        {/* ── ACT 2: WHO IS THIS FOR? ── */}
-        <LazySection minHeight="300px">
-          <Ecosystem />
-        </LazySection>
+        {/* ── ACT 2: IDENTITY SEGMENT — WHO ARE YOU? ── */}
+        <IdentitySegment />
 
         {/* ── ACT 3: CREDIBILITY ── */}
         <LazySection minHeight="120px">
@@ -204,9 +201,12 @@ const Index = () => {
           <IWillFramework compact />
         </LazySection>
 
+        {/* ── ACT 6: QUIZ REINFORCEMENT ── */}
+        <LazySection minHeight="300px">
+          <QuizReinforcement />
+        </LazySection>
 
-
-        {/* ── ACT 6: PROOF IT WORKS ── */}
+        {/* ── ACT 7: PROOF IT WORKS ── */}
         <LazySection minHeight="300px">
           <HomepageCaseStudies />
         </LazySection>
@@ -217,7 +217,12 @@ const Index = () => {
           <HomepageGamification />
         </LazySection>
 
-        {/* ── ACT 8: GO DEEPER ── */}
+        {/* ── ACT 8: ECOSYSTEM (repositioned lower) ── */}
+        <LazySection minHeight="300px">
+          <Ecosystem />
+        </LazySection>
+
+        {/* ── ACT 9: GO DEEPER ── */}
         <LazySection minHeight="400px">
           <HomepageBooks />
         </LazySection>
@@ -228,7 +233,7 @@ const Index = () => {
           <HomepageBlog />
         </LazySection>
 
-        {/* ── ACT 9: JOIN THE MOVEMENT ── */}
+        {/* ── ACT 10: JOIN THE MOVEMENT ── */}
         <LazySection minHeight="300px">
           <CommunitySignals />
         </LazySection>
@@ -238,7 +243,7 @@ const Index = () => {
           </div>
         </div>
 
-        {/* ── ACT 10: TAKE ACTION ── */}
+        {/* ── ACT 11: TAKE ACTION ── */}
         <LazySection minHeight="300px">
           <CTA />
         </LazySection>
