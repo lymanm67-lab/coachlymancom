@@ -1,5 +1,5 @@
 import { useEffect, lazy } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import useRoutePrefetch from "@/hooks/useRoutePrefetch";
 import FunnelExitIntentQuiz from "@/components/funnel/FunnelExitIntentQuiz";
 import { Helmet } from "react-helmet-async";
@@ -21,7 +21,15 @@ const Footer = lazy(() => import("@/components/Footer"));
 
 const Index = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   useRoutePrefetch();
+
+  // Redirect first-time visitors to the gateway quiz
+  useEffect(() => {
+    if (!sessionStorage.getItem("audience_segment")) {
+      navigate("/gateway", { replace: true });
+    }
+  }, [navigate]);
 
   useEffect(() => {
     if (location.hash) {
