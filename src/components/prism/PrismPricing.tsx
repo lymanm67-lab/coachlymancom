@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Check, Star, Briefcase } from "lucide-react";
+import { Check, Star, Briefcase, ArrowRight } from "lucide-react";
 
 const plans = [
   {
@@ -10,16 +10,16 @@ const plans = [
     yearlyPrice: 99,
     yearlySaving: 56,
     badge: null,
-    bestFor: "Individuals who want better budgeting, planning, and personal financial organization",
+    bestFor: "Individuals who want clarity and control over their personal finances",
     features: [
       "Personal budgeting tools",
       "Spending categories",
       "Savings tracking",
-      "Alerts & reminders",
+      "Alerts and reminders",
       "Subscription awareness",
       "Financial organization tools",
     ],
-    cta: "Start Personal Plan",
+    cta: "Start My Financial Control System",
     accent: false,
   },
   {
@@ -29,7 +29,7 @@ const plans = [
     yearlySaving: 90,
     badge: "Most Popular",
     badgeIcon: Star,
-    bestFor: "Users who want deeper financial control and premium planning tools",
+    bestFor: "Entrepreneurs who want deeper financial control and premium planning tools",
     includesPrefix: "Everything in Personal, plus:",
     features: [
       "Cash flow forecasting",
@@ -37,9 +37,9 @@ const plans = [
       "Bill negotiation workflows",
       "Credit issue guidance",
       "Tax prep organization",
-      "Deeper insights & planning tools",
+      "Deeper insights and planning tools",
     ],
-    cta: "Start Premium Plan",
+    cta: "Start My Financial Control System",
     accent: true,
   },
   {
@@ -49,18 +49,18 @@ const plans = [
     yearlySaving: 130,
     badge: "Best for Business",
     badgeIcon: Briefcase,
-    bestFor: "Entrepreneurs, consultants, and business professionals who need personal and business financial clarity",
+    bestFor: "Entrepreneurs and consultants who need personal and business financial clarity in one place",
     includesPrefix: "Everything in Premium, plus:",
     features: [
-      "Personal & business dashboards",
+      "Personal and business dashboards",
       "Business expense planning",
       "Owner pay planning",
-      "Profit & cash flow visibility",
+      "Profit and cash flow visibility",
       "Recurring business expense reviews",
       "Business tax readiness support",
       "Advanced planning tools",
     ],
-    cta: "Start Business Pro",
+    cta: "Start My Financial Control System",
     accent: false,
   },
 ];
@@ -78,10 +78,10 @@ const PrismPricing = () => {
           viewport={{ once: true }}
         >
           <h2 className="font-heading text-display-sm md:text-display mb-4">
-            Choose the Prism plan that fits your life
+            Choose your level of financial control
           </h2>
           <p className="text-[hsl(220_15%_65%)] text-lg mb-8">
-            Save more with annual billing — the best value.
+            Save more with annual billing. The best value for your financial clarity.
           </p>
 
           {/* Toggle */}
@@ -171,13 +171,14 @@ const PrismPricing = () => {
               </ul>
 
               <Button
-                className={`w-full font-semibold h-12 ${
+                className={`w-full font-semibold h-12 gap-2 ${
                   plan.accent
                     ? "bg-[hsl(170_50%_45%)] hover:bg-[hsl(170_50%_40%)] text-white shadow-lg shadow-[hsl(170_50%_45%/0.2)]"
                     : "bg-[hsl(220_25%_18%)] hover:bg-[hsl(220_25%_22%)] text-white border border-[hsl(220_20%_25%)]"
                 }`}
               >
                 {plan.cta}
+                <ArrowRight className="w-4 h-4" />
               </Button>
             </motion.div>
           ))}

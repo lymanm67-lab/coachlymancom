@@ -3,21 +3,21 @@ import { Quote } from "lucide-react";
 
 const testimonials = [
   {
-    quote: "I finally see where my money goes every month. Prism helped me catch subscriptions I forgot about and start planning instead of stressing.",
+    quote: "I discovered over $340 in subscriptions I had completely forgotten about. Prism paid for itself in the first week.",
     name: "Rachel M.",
-    role: "Everyday User — Personal Plan",
+    role: "Entrepreneur, Personal Plan",
     initials: "RM",
   },
   {
-    quote: "The forecasting and tax prep tools saved me hours of scrambling at year-end. Having everything in one place changed how I manage my finances.",
+    quote: "For the first time, I can see exactly where every dollar goes in my business and personal life. The clarity alone has changed how I make decisions.",
     name: "David K.",
-    role: "Freelance Consultant — Premium Plan",
+    role: "Freelance Consultant, Premium Plan",
     initials: "DK",
   },
   {
-    quote: "Running a small business while managing personal finances used to be a mess. Prism gave me one place to see both clearly and plan confidently.",
+    quote: "I used to dread looking at my finances. Now I check Prism every morning. The stress is gone because I finally understand my money.",
     name: "Tanya S.",
-    role: "Small Business Owner — Business Pro",
+    role: "Small Business Owner, Business Pro",
     initials: "TS",
   },
 ];
@@ -32,9 +32,12 @@ const PrismTestimonials = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
-          <h2 className="font-heading text-display-sm md:text-display text-foreground">
-            Built for people who want clarity, not confusion
+          <h2 className="font-heading text-display-sm md:text-display text-foreground mb-4">
+            Entrepreneurs Who Took Back Control
           </h2>
+          <p className="text-muted-foreground text-lg">
+            Trusted by 600+ entrepreneurs to gain clarity, eliminate waste, and take control of their finances.
+          </p>
         </motion.div>
 
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">

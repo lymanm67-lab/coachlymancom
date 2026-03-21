@@ -1,44 +1,12 @@
 import { motion } from "framer-motion";
-import { LayoutDashboard, Lightbulb, Target, Globe, CalendarCheck, BadgeDollarSign } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Search, DollarSign, AlertTriangle } from "lucide-react";
 import prismCreditScan from "@/assets/prism/prism-credit-scan.png";
 import prismSubsBills from "@/assets/prism/prism-subscriptions-bills.png";
 
-const benefits = [
-  {
-    icon: LayoutDashboard,
-    title: "All-in-one financial command center",
-    desc: "Prism brings budgeting, subscription awareness, forecasting, net worth visibility, bill organization, and financial planning into one place.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Clarity instead of chaos",
-    desc: "See what is happening with your money, where it is leaking, and what needs attention next.",
-  },
-  {
-    icon: Target,
-    title: "Better decisions, not just more data",
-    desc: "Prism helps you take action — cut waste, prepare for upcoming expenses, and plan more confidently.",
-  },
-  {
-    icon: Globe,
-    title: "Personal & business money in one ecosystem",
-    desc: "For entrepreneurs and business professionals, Prism reduces the frustration of managing money across disconnected tools.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Less stress around bills, taxes & planning",
-    desc: "Stay organized year-round so important dates, documents, and expenses do not sneak up on you.",
-  },
-  {
-    icon: BadgeDollarSign,
-    title: "Premium value that pays for itself",
-    desc: "When you catch wasteful subscriptions, reduce avoidable spending, or stay organized for taxes, Prism can quickly return more value than it costs.",
-  },
-];
-
 const PrismBenefits = () => {
   return (
-    <section className="py-20 md:py-28 bg-muted/30">
+    <section className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4">
         <motion.div
           className="text-center mb-14"
@@ -47,11 +15,13 @@ const PrismBenefits = () => {
           viewport={{ once: true }}
         >
           <h2 className="font-heading text-display-sm md:text-display text-foreground mb-4">
-            Why Prism Is Worth More Than a Basic Budget App
+            Recover Money You're Losing Right Now
           </h2>
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
+            Find hidden subscriptions, understand what they are costing you annually, and generate cancellation requests in seconds. This is financial recovery, not just tracking.
+          </p>
         </motion.div>
 
-        {/* Feature showcase with screenshots */}
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 mb-14">
           <motion.div
             className="rounded-2xl overflow-hidden shadow-xl border border-border"
@@ -61,7 +31,7 @@ const PrismBenefits = () => {
           >
             <img
               src={prismSubsBills}
-              alt="Prism helps cancel subscriptions, lower bills, and make smarter financial decisions"
+              alt="Prism subscription detection showing hidden recurring charges and cancellation tools"
               className="w-full h-auto"
             />
           </motion.div>
@@ -74,23 +44,27 @@ const PrismBenefits = () => {
           >
             <img
               src={prismCreditScan}
-              alt="Prism credit report scan — fix credit issues faster, find errors, dispute smarter, build your score"
+              alt="Prism credit scan showing financial insights and spending clarity"
               className="w-full h-auto"
             />
           </motion.div>
         </div>
 
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {benefits.map(({ icon: Icon, title, desc }, i) => (
+        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          {[
+            { icon: Search, title: "Detect Hidden Charges", desc: "Automatically find subscriptions and recurring expenses you've forgotten about." },
+            { icon: DollarSign, title: "See the Annual Cost", desc: "Understand the true yearly impact of every recurring charge on your accounts." },
+            { icon: AlertTriangle, title: "Cancel in Seconds", desc: "Generate cancellation letters instantly and eliminate waste without the hassle." },
+          ].map(({ icon: Icon, title, desc }, i) => (
             <motion.div
               key={title}
-              className="group p-6 rounded-2xl bg-card border border-border hover:border-[hsl(170_50%_45%/0.3)] transition-all duration-300 hover:shadow-lg"
+              className="group p-6 rounded-2xl bg-card border border-border hover:border-[hsl(170_50%_45%/0.3)] transition-all duration-300 hover:shadow-lg text-center"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
             >
-              <div className="w-12 h-12 rounded-xl bg-[hsl(170_50%_45%/0.1)] flex items-center justify-center mb-4 group-hover:bg-[hsl(170_50%_45%/0.15)] transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-[hsl(170_50%_45%/0.1)] flex items-center justify-center mb-4 mx-auto group-hover:bg-[hsl(170_50%_45%/0.15)] transition-colors">
                 <Icon className="w-6 h-6 text-[hsl(170_50%_45%)]" />
               </div>
               <h3 className="font-semibold text-foreground text-lg mb-2">{title}</h3>
@@ -98,6 +72,21 @@ const PrismBenefits = () => {
             </motion.div>
           ))}
         </div>
+
+        <motion.div
+          className="text-center"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+        >
+          <a href="#prism-pricing">
+            <Button size="lg" className="bg-[hsl(170_50%_45%)] hover:bg-[hsl(170_50%_40%)] text-white font-semibold text-base px-8 h-13 gap-2 shadow-lg shadow-[hsl(170_50%_45%/0.25)]">
+              Start My Financial Control System
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </a>
+          <p className="text-sm text-muted-foreground mt-3">Take control today and make confident financial decisions starting now.</p>
+        </motion.div>
       </div>
     </section>
   );
