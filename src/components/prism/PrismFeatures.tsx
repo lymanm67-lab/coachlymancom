@@ -7,50 +7,50 @@ import prismBusinessInsights from "@/assets/prism/prism-business-insights.png";
 const featureGroups = [
   {
     icon: Wallet,
-    title: "Personal Finance Features",
+    title: "Gain Personal Clarity",
     color: "hsl(170 50% 45%)",
     image: prismCancelSubs,
-    imageAlt: "Prism subscription management — find and cancel subscriptions you don't need",
+    imageAlt: "Prism personal finance dashboard showing spending clarity and subscription detection",
     features: [
-      "Zero-sum budgeting",
-      "Savings goals",
-      "Spending categories",
-      "Monthly planning",
-      "Alerts & reminders",
-      "Subscription detection",
-      "Recurring expense awareness",
+      "Zero-sum budgeting for total control",
+      "Savings goals that keep you on track",
+      "Spending categories with clear insights",
+      "Monthly planning you can trust",
+      "Alerts before bills surprise you",
+      "Subscription detection to stop waste",
+      "Recurring expense visibility at a glance",
     ],
   },
   {
     icon: Shield,
-    title: "Financial Control Features",
+    title: "Take Control of Your Finances",
     color: "hsl(200 60% 55%)",
     image: prismLowerBills,
-    imageAlt: "Prism bill negotiation — lower your monthly bills automatically",
+    imageAlt: "Prism financial control tools showing cash flow forecasting and bill negotiation",
     features: [
-      "Cash flow forecasting",
-      "Net worth tracking",
-      "Bill negotiation support workflows",
-      "Credit issue tracking & guidance",
-      "Tax prep organization",
-      "Expense review tools",
+      "Cash flow forecasting to plan ahead",
+      "Net worth tracking for the full picture",
+      "Bill negotiation support to save money",
+      "Credit issue tracking and guidance",
+      "Tax prep organization year-round",
+      "Expense review tools that find waste",
     ],
   },
   {
     icon: Briefcase,
-    title: "Business Pro Features",
+    title: "Run Your Business With Confidence",
     color: "hsl(45 80% 55%)",
     image: prismBusinessInsights,
-    imageAlt: "Prism business insights — advanced tax estimates and smart tax strategy",
+    imageAlt: "Prism business dashboard showing profit planning and tax readiness",
     features: [
-      "Personal & business dashboards",
-      "Owner pay planning",
-      "Business expense tracking & review",
-      "Profit planning",
-      "Business cash flow visibility",
-      "Tax readiness support",
+      "Personal and business dashboards unified",
+      "Owner pay planning for clarity",
+      "Business expense tracking and review",
+      "Profit planning to grow confidently",
+      "Business cash flow visibility in real-time",
+      "Tax readiness so you are always prepared",
       "Recurring business expense monitoring",
-      "Premium planning tools",
+      "Premium planning tools for growth",
     ],
   },
 ];
@@ -66,8 +66,11 @@ const PrismFeatures = () => {
           viewport={{ once: true }}
         >
           <h2 className="font-heading text-display-sm md:text-display text-foreground mb-4">
-            Everything you need to stay financially focused
+            Everything you need to stay in control
           </h2>
+          <p className="text-muted-foreground text-lg">
+            Built for entrepreneurs who want visibility, not just another dashboard.
+          </p>
         </motion.div>
 
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
@@ -80,7 +83,6 @@ const PrismFeatures = () => {
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
             >
-              {/* Feature screenshot */}
               <div className="rounded-xl overflow-hidden mb-5 bg-[hsl(220_25%_8%)]">
                 <img src={image} alt={imageAlt} className="w-full h-48 object-cover object-top" />
               </div>
@@ -109,7 +111,7 @@ const PrismFeatures = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
         >
-          Prism is built for real life — from households to side hustles to serious business owners.
+          Built for real life. From households to side hustles to serious business owners.
         </motion.p>
       </div>
     </section>
