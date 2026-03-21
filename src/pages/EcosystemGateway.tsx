@@ -108,22 +108,14 @@ const EcosystemGateway = () => {
             ))}
           </motion.div>
 
-          <motion.div
+          <motion.p
             variants={fadeUp}
             initial="hidden"
             animate="visible"
-            className="flex flex-wrap items-center justify-center gap-6 mt-8"
+            className="text-center text-sm text-white/50 font-body italic max-w-2xl mx-auto mt-8"
           >
-            <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
-              <Shield className="w-4 h-4 text-accent" /> Trusted by Agency Owners
-            </span>
-            <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
-              <Award className="w-4 h-4 text-accent" /> Trusted by Leaders
-            </span>
-            <span className="inline-flex items-center gap-2 text-sm text-white/50 font-medium font-body">
-              <Star className="w-4 h-4 text-accent" /> Trusted by Professionals Nationwide
-            </span>
-          </motion.div>
+            The longer you stay unclear, the harder it becomes to grow, lead, and stay in control.
+          </motion.p>
         </div>
       </section>
     </>
