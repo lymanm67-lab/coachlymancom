@@ -97,6 +97,16 @@ const EcosystemGateway = () => {
             ))}
           </motion.div>
 
+          {/* Empathy statement */}
+          <motion.p
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            className="max-w-3xl mx-auto text-center mt-8 text-white/60 font-body text-base italic"
+          >
+            Most people know they need to grow, but they are not sure where to start or what is holding them back.
+          </motion.p>
+
           {/* Authority footer */}
           <motion.div
             variants={fadeUp}
