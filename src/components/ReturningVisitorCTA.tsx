@@ -26,6 +26,7 @@ function saveVisitorProfile(profile: VisitorProfile) {
 }
 
 const PILLAR_CTA: Record<string, { label: string; path: string; icon: typeof Sparkles; color: string }> = {
+  finance: { label: "Take Control of Your Finances", path: "/prism-budget", icon: DollarSign, color: "bg-accent" },
   coaching: { label: "Continue Your Coaching Journey", path: "/focus-driven-coaching", icon: Target, color: "bg-accent" },
   compliance: { label: "Continue Your Compliance Path", path: "/focused-driven-compliance", icon: Shield, color: "bg-emerald-600" },
   faith: { label: "Explore Sacred Greeks™", path: "/sacred-greeks", icon: BookOpen, color: "bg-violet-600" },
