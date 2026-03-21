@@ -12,7 +12,6 @@ const PrismFunnelHero = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Scroll to pricing with captured lead info
     const el = document.getElementById("prism-pricing");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
@@ -102,14 +101,14 @@ const PrismFunnelHero = () => {
 
           {/* Right — Order Box */}
           <motion.div
-            className="bg-[hsl(220_25%_12%)] border border-[hsl(220_20%_22%)] rounded-2xl p-6 md:p-8 shadow-2xl"
+            className="bg-[hsl(220_25%_11%)] border-2 border-[hsl(170_50%_45%/0.3)] rounded-2xl p-6 md:p-8 shadow-[0_20px_60px_-15px_hsl(170_50%_45%/0.15),0_0_0_1px_hsl(220_20%_18%)]"
             initial={{ opacity: 0, y: 30, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.2 }}
           >
             <div className="text-center mb-5">
               <p className="text-xs font-bold uppercase tracking-wider text-[hsl(45_90%_55%)] mb-2">
-                ⚡ Limited Launch Pricing — Ends Soon
+                ⚡ Limited Launch Pricing
               </p>
               <h3 className="font-heading text-xl font-bold mb-1">Start My Financial Control System</h3>
               <p className="text-sm text-[hsl(220_15%_60%)]">Get instant access to Prism today</p>
@@ -121,11 +120,18 @@ const PrismFunnelHero = () => {
                 <span className="text-sm text-[hsl(220_15%_55%)]">/month</span>
               </div>
               <p className="text-xs text-[hsl(140_50%_55%)] font-medium mt-1">
-                Starting at — save more with annual billing
+                Starting at. Save more with annual billing.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3 mb-4">
+            {/* Immediate result trigger */}
+            <div className="bg-[hsl(170_50%_45%/0.08)] border border-[hsl(170_50%_45%/0.15)] rounded-lg px-4 py-2.5 mb-4 text-center">
+              <p className="text-xs font-medium text-[hsl(170_50%_65%)]">
+                ✓ You'll see your full financial picture within 10 minutes
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-3 mb-3">
               <Input
                 placeholder="Full Name"
                 value={name}
@@ -148,13 +154,17 @@ const PrismFunnelHero = () => {
               </Button>
             </form>
 
+            <p className="text-center text-[11px] text-[hsl(220_15%_55%)] mb-3">
+              Takes less than 2 minutes to get started
+            </p>
+
             <div className="flex items-center justify-center gap-4 text-[10px] text-[hsl(220_15%_50%)]">
               <span className="flex items-center gap-1"><Lock className="w-3 h-3" /> Secure checkout</span>
               <span className="flex items-center gap-1"><Zap className="w-3 h-3" /> Instant access</span>
             </div>
 
-            <p className="text-center text-[11px] text-[hsl(220_15%_45%)] mt-3">
-              🔒 10-minute clarity guarantee. See your full picture or get your money back.
+            <p className="text-center text-[10px] text-[hsl(220_15%_42%)] mt-3">
+              No complicated setup. No overwhelm. We'll set everything else up after you start.
             </p>
           </motion.div>
         </div>
