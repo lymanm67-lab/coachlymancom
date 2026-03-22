@@ -1,4 +1,21 @@
 import { useState, useCallback, useEffect, lazy, Suspense } from "react";
+import preAuditBundle from "@/assets/mockups/pre-audit-survival-kit-bundle.png";
+import fastSalesBundle from "@/assets/mockups/fast-sales-accelerator-bundle.png";
+import courageBundle from "@/assets/mockups/entrepreneur-courage-accelerator-bundle.png";
+import workflowBundle from "@/assets/mockups/workflow-office-system-bundle.png";
+import adCampaignBundle from "@/assets/mockups/ad-campaign-simulator-bundle.png";
+import businessAuditBundle from "@/assets/mockups/business-audit-blueprint-bundle.png";
+import engagementBundle from "@/assets/mockups/engagement-pulse-scorecard-bundle.png";
+
+const BUNDLE_ASSET_MAP: Record<string, string> = {
+  "pre-audit-survival-kit-bundle.png": preAuditBundle,
+  "fast-sales-accelerator-bundle.png": fastSalesBundle,
+  "entrepreneur-courage-accelerator-bundle.png": courageBundle,
+  "workflow-office-system-bundle.png": workflowBundle,
+  "ad-campaign-simulator-bundle.png": adCampaignBundle,
+  "business-audit-blueprint-bundle.png": businessAuditBundle,
+  "engagement-pulse-scorecard-bundle.png": engagementBundle,
+};
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
@@ -260,6 +277,7 @@ const ContentAdmin = () => {
                 { id: "audio", label: "Audio", icon: Radio },
                 { id: "distribute", label: "Distribute", icon: Share2 },
                 { id: "track", label: "Track", icon: BarChart3 },
+                { id: "assets", label: "Assets", icon: ImageIcon },
               ].map((mode) => (
                 <button key={mode.id} onClick={() => setStudioMode(mode.id)}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all shrink-0 ${studioMode === mode.id ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}>
@@ -641,6 +659,49 @@ const ContentAdmin = () => {
 
       {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
       {studioMode === "track" && <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>}
+
+      {/* ═══════════════ ASSETS MODE ═══════════════ */}
+      {studioMode === "assets" && (
+        <section className="py-8">
+          <div className="container mx-auto px-4 space-y-8">
+            <div>
+              <h2 className="font-heading text-2xl font-bold mb-1">Product Mockup Bundles</h2>
+              <p className="text-sm text-muted-foreground">High-fidelity bundle images for funnel pages. Right-click → Save to download.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                { name: "Mock Audit Survival Kit", file: "pre-audit-survival-kit-bundle.png" },
+                { name: "FAST Sales Accelerator", file: "fast-sales-accelerator-bundle.png" },
+                { name: "Entrepreneur Courage Accelerator", file: "entrepreneur-courage-accelerator-bundle.png" },
+                { name: "Workflow Office System", file: "workflow-office-system-bundle.png" },
+                { name: "Ad Campaign Simulator", file: "ad-campaign-simulator-bundle.png" },
+                { name: "Business Audit Blueprint", file: "business-audit-blueprint-bundle.png" },
+                { name: "Engagement Pulse Scorecard", file: "engagement-pulse-scorecard-bundle.png" },
+              ].map((asset) => {
+                const imgModule = BUNDLE_ASSET_MAP[asset.file];
+                return (
+                  <Card key={asset.file} className="overflow-hidden group">
+                    <div className="aspect-video overflow-hidden bg-muted">
+                      <img src={imgModule} alt={asset.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    </div>
+                    <CardContent className="p-4 flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{asset.name}</p>
+                        <p className="text-xs text-muted-foreground">{asset.file}</p>
+                      </div>
+                      <a href={imgModule} download={asset.file}>
+                        <Button size="sm" variant="outline" className="gap-1.5">
+                          <FolderOpen className="w-3.5 h-3.5" /> Download
+                        </Button>
+                      </a>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       <Footer />
     </div>
