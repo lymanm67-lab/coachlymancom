@@ -348,7 +348,7 @@ const AnimatedRoutes = () => {
 
 const queryClient = new QueryClient();
 
-const FULLSCREEN_ROUTES = ["/teleprompter"];
+const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget"];
 
 const AppShell = () => {
   const location = useLocation();
