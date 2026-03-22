@@ -373,13 +373,19 @@ const FunnelLanding = () => {
             <motion.div variants={fadeUp}>
               <Card className="border-accent/30 shadow-xl bg-card" id="funnel-form">
                 <CardContent className="p-6 md:p-8">
-                  {funnel.main_image_url && (
+                  {slug === "mock-audit-survival-kit" ? (
+                    <img
+                      src={preAuditBundleImg}
+                      alt="The Mock Audit Survival Kit™ — Complete Bundle"
+                      className="w-full rounded-lg mb-4"
+                    />
+                  ) : funnel.main_image_url ? (
                     <img
                       src={funnel.main_image_url}
                       alt={funnel.main_product_name}
                       className="w-full rounded-lg mb-4"
                     />
-                  )}
+                  ) : null}
                   {/* Scarcity Timer */}
                   <div className="mb-4">
                     <FunnelScarcityTimer
