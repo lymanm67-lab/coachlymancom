@@ -1,5 +1,21 @@
 import { useState, useEffect } from "react";
 import preAuditBundleImg from "@/assets/mockups/pre-audit-survival-kit-bundle.png";
+import fastSalesBundleImg from "@/assets/mockups/fast-sales-accelerator-bundle.png";
+import courageBundleImg from "@/assets/mockups/entrepreneur-courage-accelerator-bundle.png";
+import workflowBundleImg from "@/assets/mockups/workflow-office-system-bundle.png";
+import adCampaignBundleImg from "@/assets/mockups/ad-campaign-simulator-bundle.png";
+import businessAuditBundleImg from "@/assets/mockups/business-audit-blueprint-bundle.png";
+import engagementBundleImg from "@/assets/mockups/engagement-pulse-scorecard-bundle.png";
+
+const BUNDLE_IMAGES: Record<string, string> = {
+  "mock-audit-survival-kit": preAuditBundleImg,
+  "fast-sales-accelerator": fastSalesBundleImg,
+  "entrepreneur-courage-accelerator": courageBundleImg,
+  "workflow-office-system": workflowBundleImg,
+  "ad-campaign-simulator": adCampaignBundleImg,
+  "business-audit-blueprint": businessAuditBundleImg,
+  "engagement-pulse-scorecard": engagementBundleImg,
+};
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { captureAffiliateRef } from "@/lib/affiliateTracker";
 import { Helmet } from "react-helmet-async";
