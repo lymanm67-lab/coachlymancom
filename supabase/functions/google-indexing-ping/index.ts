@@ -189,6 +189,7 @@ serve(async (req) => {
       "https://www.coachlyman.com/privacy-policy",
       "https://www.coachlyman.com/terms-of-service",
       "https://www.coachlyman.com/roi-calculator",
+      "https://www.coachlyman.com/prism-budget",
     ];
 
     const urlsToPing = [...sitePages, ...blogUrls];
