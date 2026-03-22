@@ -39,6 +39,7 @@ const STATIC_PAGES = [
   { loc: "/rejection-advantage/value-score", priority: "0.7", changefreq: "monthly" },
   { loc: "/rejection-advantage/scenarios", priority: "0.7", changefreq: "monthly" },
   { loc: "/rejection-advantage/cold-leads", priority: "0.7", changefreq: "monthly" },
+  { loc: "/prism-budget", priority: "0.8", changefreq: "monthly" },
   { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
   { loc: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
 ];
