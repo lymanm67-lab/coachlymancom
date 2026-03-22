@@ -125,21 +125,18 @@ export default function LiveSocialProof() {
     fetchActivity();
   }, []);
 
-  // Show rotating toasts
+  // Show rotating toasts: 45-60s initial delay, max 3 over 3 minutes, then stop
   useEffect(() => {
     if (events.length === 0) return;
 
-    // Initial delay before first notification
-    const initialDelay = setTimeout(() => {
-      showNext();
-      shownRef.current = true;
-    }, 8000);
-
-    const interval = setInterval(() => {
-      if (shownRef.current) showNext();
-    }, 25000); // Every 25 seconds
+    const showCountRef = { current: 0 };
+    const MAX_SHOWS = 3;
+    const timers: ReturnType<typeof setTimeout>[] = [];
 
     function showNext() {
+      if (showCountRef.current >= MAX_SHOWS) return;
+      showCountRef.current++;
+
       const evt = events[indexRef.current % events.length];
       indexRef.current++;
 
@@ -170,9 +167,27 @@ export default function LiveSocialProof() {
       );
     }
 
+    // Initial delay: random 45-60 seconds
+    const initialDelay = 45000 + Math.random() * 15000;
+    timers.push(setTimeout(() => {
+      showNext();
+      // Second toast ~60s after first
+      timers.push(setTimeout(() => showNext(), 60000));
+      // Third toast ~60s after second
+      timers.push(setTimeout(() => showNext(), 120000));
+    }, initialDelay));
+
+    // Also show on exit intent (mouseleave)
+    const handleExit = (e: MouseEvent) => {
+      if (e.clientY <= 5 && showCountRef.current < MAX_SHOWS) {
+        showNext();
+      }
+    };
+    document.addEventListener("mouseleave", handleExit);
+
     return () => {
-      clearTimeout(initialDelay);
-      clearInterval(interval);
+      timers.forEach(clearTimeout);
+      document.removeEventListener("mouseleave", handleExit);
     };
   }, [events]);
 
