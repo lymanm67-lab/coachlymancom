@@ -389,10 +389,10 @@ const FunnelLanding = () => {
             <motion.div variants={fadeUp}>
               <Card className="border-accent/30 shadow-xl bg-card" id="funnel-form">
                 <CardContent className="p-6 md:p-8">
-                  {slug === "mock-audit-survival-kit" ? (
+                  {slug && BUNDLE_IMAGES[slug] ? (
                     <img
-                      src={preAuditBundleImg}
-                      alt="The Mock Audit Survival Kit™ — Complete Bundle"
+                      src={BUNDLE_IMAGES[slug]}
+                      alt={`${funnel.main_product_name} — Complete Bundle`}
                       className="w-full rounded-lg mb-4"
                     />
                   ) : funnel.main_image_url ? (
