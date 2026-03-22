@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import preAuditBundleImg from "@/assets/mockups/pre-audit-survival-kit-bundle.png";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { captureAffiliateRef } from "@/lib/affiliateTracker";
 import { Helmet } from "react-helmet-async";
