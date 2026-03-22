@@ -1,4 +1,21 @@
 import { useState, useCallback, useEffect, lazy, Suspense } from "react";
+import preAuditBundle from "@/assets/mockups/pre-audit-survival-kit-bundle.png";
+import fastSalesBundle from "@/assets/mockups/fast-sales-accelerator-bundle.png";
+import courageBundle from "@/assets/mockups/entrepreneur-courage-accelerator-bundle.png";
+import workflowBundle from "@/assets/mockups/workflow-office-system-bundle.png";
+import adCampaignBundle from "@/assets/mockups/ad-campaign-simulator-bundle.png";
+import businessAuditBundle from "@/assets/mockups/business-audit-blueprint-bundle.png";
+import engagementBundle from "@/assets/mockups/engagement-pulse-scorecard-bundle.png";
+
+const BUNDLE_ASSET_MAP: Record<string, string> = {
+  "pre-audit-survival-kit-bundle.png": preAuditBundle,
+  "fast-sales-accelerator-bundle.png": fastSalesBundle,
+  "entrepreneur-courage-accelerator-bundle.png": courageBundle,
+  "workflow-office-system-bundle.png": workflowBundle,
+  "ad-campaign-simulator-bundle.png": adCampaignBundle,
+  "business-audit-blueprint-bundle.png": businessAuditBundle,
+  "engagement-pulse-scorecard-bundle.png": engagementBundle,
+};
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import Header from "@/components/Header";
