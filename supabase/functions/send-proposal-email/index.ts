@@ -79,6 +79,7 @@ serve(async (req: Request) => {
       body: JSON.stringify({
         from: "Focused Driven Compliance, LLC <info@coachlyman.com>",
         to: [client.email],
+        bcc: ["info@focuseddriven.com"],
         subject: `Your Proposal: ${proposal.title}`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
