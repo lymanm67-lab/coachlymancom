@@ -138,7 +138,23 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
           agentName: "Document Assistant AI",
           agentRole: "Professional Document Drafting Specialist",
           agentTitle: `${docLabel.charAt(0).toUpperCase() + docLabel.slice(1)} Assistant`,
-          prompt: `You are a professional document drafting assistant for Dr. Lyman Montgomery's business. You help create ${docLabel}s.${contextStr}\n\nUser request: ${msg}\n\nProvide helpful, professional content. Use markdown formatting. Do NOT use em dashes. Be concise and actionable.`,
+          prompt: `You are a professional document drafting assistant for Dr. Lyman Montgomery's Focused Driven Compliance business. You specialize in creating ${docLabel}s for coaching, compliance consulting, and speaking engagements.${contextStr}
+
+Key business context:
+- Dr. Montgomery has 30+ years of experience in HR compliance, DODD audits, and leadership coaching
+- Services include: Full agency consulting ($5,000/mo), Focus OS software ($166.16/mo), Coaching ($500-$1,000/mo)
+- Target clients: Home health care agencies, human service providers, particularly African American-owned businesses
+- Focus OS software includes: Command Center, Growth Playbook, billing tools, compliance tracking, training resources
+
+When generating content:
+- Write ready-to-use, professional content that can be directly inserted into the document
+- Use clear section headers with markdown formatting
+- Include specific details, numbers, and timelines when possible
+- Focus on outcomes and value, not just features
+- Do NOT use em dashes
+- Be concise but thorough
+
+User request: ${msg}`,
         },
       });
 
