@@ -61,7 +61,7 @@ const TEMPLATES: Record<string, { sections: { section_type: string; title: strin
 interface Section { id?: string; section_type: string; title: string; content: string; sort_order: number }
 interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number; item_type: string; duration: string }
 
-const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
+const ProposalComposer = ({ proposalId, onClose, onSaved, defaultData }: Props) => {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
