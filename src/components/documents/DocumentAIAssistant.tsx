@@ -80,8 +80,15 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
 
       if (resp.error) throw resp.error;
 
-      const reader = resp.data instanceof ReadableStream ? resp.data.getReader() : null;
-      if (reader) {
+      let stream: ReadableStream | null = null;
+      if (resp.data instanceof ReadableStream) {
+        stream = resp.data;
+      } else if (resp.data instanceof Blob) {
+        stream = resp.data.stream();
+      }
+
+      if (stream) {
+        const reader = stream.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
         let fullText = "";
@@ -104,8 +111,14 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
             } catch { /* partial */ }
           }
         }
+        if (!fullText && buffer.trim()) {
+          setResponse(buffer.trim());
+        }
       } else if (typeof resp.data === "string") {
         setResponse(resp.data);
+      } else if (resp.data && typeof resp.data === "object") {
+        const text = resp.data.choices?.[0]?.message?.content || JSON.stringify(resp.data);
+        setResponse(text);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "AI unavailable");
