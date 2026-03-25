@@ -19,10 +19,10 @@ const statusColors: Record<string, string> = {
 
 const DONNIKA_PROPOSAL_DATA = {
   title: "Compliance & Growth Support Proposal — TLC Homes",
-  summary: "This proposal outlines three service options for Donnika Christian of TLC Homes, a recently inherited home health care agency in Akron, Ohio. Following our discovery meeting, we are pleased to offer full agency consulting, standalone software access, or a coaching program to address compliance concerns, operational challenges, and growth beyond the current two-client base.",
+  summary: "This proposal outlines two service options for Donnika Christian of TLC Homes (1448 Osage Ave, Akron, OH 44305), a recently inherited home health care agency. Following our discovery meeting, we are pleased to offer a 12-month coaching program and Focus OS software onboarding to address compliance concerns, operational challenges, and growth beyond the current two-client base.",
   templateType: "compliance",
   clientId: "6394be3c-54c4-493e-8bd9-4fac8f718794",
-  validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+  validUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
   sections: [
     {
       section_type: "text",
@@ -32,38 +32,32 @@ const DONNIKA_PROPOSAL_DATA = {
     {
       section_type: "text",
       title: "Client Background",
-      content: "Donnika Christian recently inherited TLC Homes, a waiver services agency in Akron, Ohio, originally established in 2012 by her late mother. Donnika relocated from Texas and is navigating the transition into agency leadership while managing compliance requirements, day-to-day operations, and plans for growth beyond the current two-client base.\n\nKey challenges identified:\n- Geographic distance from the agency (based in Texas)\n- Learning DODD compliance and regulatory requirements\n- Day-to-day operational management\n- Maximizing billing opportunities\n- Expanding client base beyond current two clients\n- Clarifying business structure (S-Corp, C-Corp, LLC) and payroll setup\n- Pending state approval for Designated Operating Officer (DOO) status"
+      content: "Donnika Christian recently inherited TLC Homes, located at 1448 Osage Ave, Akron, OH 44305, a waiver services agency originally established in 2012 by her late mother. Donnika relocated from Texas and is navigating the transition into agency leadership while managing compliance requirements, day-to-day operations, and plans for growth beyond the current two-client base.\n\nKey challenges identified:\n- Geographic distance from the agency (based in Texas)\n- Learning DODD compliance and regulatory requirements\n- Day-to-day operational management\n- Maximizing billing opportunities\n- Expanding client base beyond current two clients\n- Clarifying business structure (S-Corp, C-Corp, LLC) and payroll setup\n- Pending state approval for Designated Operating Officer (DOO) status"
     },
     {
       section_type: "text",
-      title: "Option 1: Full Agency Consulting",
-      content: "Comprehensive 6-month engagement including:\n- Top-down agency assessment (100-question survey)\n- Social media and client acquisition strategy review\n- DODD compliance audit and preparation\n- Simulated reviewer scenarios for inspection readiness\n- 90-day preparedness checklist implementation\n- Automated plan of correction creation\n- Full Focus OS software access\n- Regular operational guidance sessions\n- Growth metrics tracking and reporting\n- Review pass guarantee\n\nInvestment: $5,000/month for 6 months"
+      title: "Coaching Program (12 Months)",
+      content: "12-month coaching engagement including:\n- Regular guidance and coaching sessions (bi-weekly or as needed)\n- Full Focus OS software access included\n- DODD compliance coaching and inspection preparation\n- Operational best practices training\n- Growth strategy development\n- Client acquisition and billing optimization guidance\n- Performance-based contract review milestones\n- Flexibility for business partner participation\n\nInvestment: $500/month for 12 months ($6,000 total)"
     },
     {
       section_type: "text",
-      title: "Option 2: Focus OS Software Only",
-      content: "Self-guided access to the Focus OS platform including:\n- Command Center for agency management\n- Growth Playbook with customized tools\n- Billing calculations and optimization\n- Automatic rule change updates\n- Hiring procedures and background check tracking\n- Calendar and project tracking\n- OTS tracking\n- Training resources library\n\nInvestment: $999 (one-time)"
-    },
-    {
-      section_type: "text",
-      title: "Option 3: Coaching Program with Software",
-      content: "6-month coaching engagement including:\n- Regular guidance and coaching sessions\n- Full Focus OS software access\n- Compliance coaching and preparation\n- Operational best practices training\n- Growth strategy development\n- Performance-based contract review at 2-3 new clients\n- Flexibility for business partner participation\n\nInvestment: $500-$1,000/month for 6 months"
+      title: "Focus OS Software Onboarding (12 Months)",
+      content: "12-month guided software onboarding including:\n- Command Center for agency management\n- Growth Playbook with customized tools\n- Billing calculations and optimization\n- Automatic rule change updates\n- Hiring procedures and background check tracking\n- Calendar and project tracking\n- OTS tracking\n- Training resources library\n- Onboarding support and setup assistance\n\nInvestment: $166.16/month for 12 months ($1,993.92 total)"
     },
     {
       section_type: "text",
       title: "Next Steps",
-      content: "1. Review personal and business budget to determine capacity\n2. Print and review DODD rules and regulations from state website\n3. Await state response regarding DOO approval and agency status\n4. Select preferred service option and communicate decision\n5. Upon selection, schedule initial session and execute contract\n6. Begin background check process for sister (future DOO/assistant DOO role)\n7. Designate local point of contact as agency supervisor for compliance\n8. Confirm business structure and payroll setup with accountant"
+      content: "1. Review and accept this proposal\n2. Execute service agreement and schedule initial coaching session\n3. Complete Focus OS software onboarding and setup\n4. Print and review DODD rules and regulations from state website\n5. Await state response regarding DOO approval and agency status\n6. Begin background check process for sister (future DOO/assistant DOO role)\n7. Designate local point of contact as agency supervisor for compliance\n8. Confirm business structure and payroll setup with accountant"
     },
     {
       section_type: "text",
       title: "Terms & Conditions",
-      content: "- Payment terms vary by selected option\n- Full consulting: Monthly invoicing, due within 14 days\n- Software: One-time payment upon acceptance\n- Coaching: Monthly invoicing with flexible scheduling\n- Performance-based review available after securing 2-3 additional clients\n- Cancellation requires 48-hour notice for session rescheduling\n- All services include confidentiality protections"
+      content: "- Term: 12 months from date of acceptance\n- Coaching: $500/month, invoiced monthly, due within 14 days\n- Software Onboarding: $166.16/month, invoiced monthly, due within 14 days\n- Cancellation requires 48-hour notice for session rescheduling\n- Early termination subject to 30-day written notice\n- All services include confidentiality protections\n- Agency address: 1448 Osage Ave, Akron, OH 44305"
     },
   ],
   lineItems: [
-    { description: "Full Agency Consulting (6-month engagement)", quantity: 6, unit_price_cents: 500000, discount_pct: 0, item_type: "service", duration: "monthly" },
-    { description: "Focus OS Software (standalone)", quantity: 1, unit_price_cents: 99900, discount_pct: 0, item_type: "software", duration: "one_time" },
-    { description: "Coaching Program with Software Access", quantity: 6, unit_price_cents: 75000, discount_pct: 0, item_type: "coaching", duration: "monthly" },
+    { description: "Coaching Program (12-month engagement)", quantity: 12, unit_price_cents: 50000, discount_pct: 0, item_type: "coaching", duration: "monthly" },
+    { description: "Focus OS Software Onboarding (12-month)", quantity: 12, unit_price_cents: 16616, discount_pct: 0, item_type: "software", duration: "monthly" },
   ],
 };
 
