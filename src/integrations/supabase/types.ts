@@ -5198,6 +5198,163 @@ export type Database = {
         }
         Relationships: []
       }
+      promissory_notes: {
+        Row: {
+          additional_terms: string | null
+          client_id: string | null
+          created_at: string
+          default_after_days: number | null
+          default_interest_rate: number | null
+          grace_period_days: number | null
+          id: string
+          interest_rate: number
+          interest_type: string
+          late_fee_cents: number | null
+          late_fee_type: string | null
+          lender_signature_data_url: string | null
+          notes: string | null
+          payment_frequency: string
+          principal_cents: number
+          sent_at: string | null
+          share_token: string
+          signature_data_url: string | null
+          signed_at: string | null
+          signer_name: string | null
+          start_date: string | null
+          status: string
+          term_months: number
+          title: string
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+          viewed_at: string | null
+        }
+        Insert: {
+          additional_terms?: string | null
+          client_id?: string | null
+          created_at?: string
+          default_after_days?: number | null
+          default_interest_rate?: number | null
+          grace_period_days?: number | null
+          id?: string
+          interest_rate?: number
+          interest_type?: string
+          late_fee_cents?: number | null
+          late_fee_type?: string | null
+          lender_signature_data_url?: string | null
+          notes?: string | null
+          payment_frequency?: string
+          principal_cents?: number
+          sent_at?: string | null
+          share_token?: string
+          signature_data_url?: string | null
+          signed_at?: string | null
+          signer_name?: string | null
+          start_date?: string | null
+          status?: string
+          term_months?: number
+          title: string
+          updated_at?: string
+          user_id: string
+          valid_until?: string | null
+          viewed_at?: string | null
+        }
+        Update: {
+          additional_terms?: string | null
+          client_id?: string | null
+          created_at?: string
+          default_after_days?: number | null
+          default_interest_rate?: number | null
+          grace_period_days?: number | null
+          id?: string
+          interest_rate?: number
+          interest_type?: string
+          late_fee_cents?: number | null
+          late_fee_type?: string | null
+          lender_signature_data_url?: string | null
+          notes?: string | null
+          payment_frequency?: string
+          principal_cents?: number
+          sent_at?: string | null
+          share_token?: string
+          signature_data_url?: string | null
+          signed_at?: string | null
+          signer_name?: string | null
+          start_date?: string | null
+          status?: string
+          term_months?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+          valid_until?: string | null
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promissory_notes_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promissory_payments: {
+        Row: {
+          created_at: string
+          due_date: string
+          id: string
+          interest_cents: number
+          late_fee_applied_cents: number | null
+          note_id: string
+          notes: string | null
+          paid_amount_cents: number | null
+          paid_at: string | null
+          payment_number: number
+          principal_cents: number
+          status: string
+          total_cents: number
+        }
+        Insert: {
+          created_at?: string
+          due_date: string
+          id?: string
+          interest_cents?: number
+          late_fee_applied_cents?: number | null
+          note_id: string
+          notes?: string | null
+          paid_amount_cents?: number | null
+          paid_at?: string | null
+          payment_number: number
+          principal_cents?: number
+          status?: string
+          total_cents?: number
+        }
+        Update: {
+          created_at?: string
+          due_date?: string
+          id?: string
+          interest_cents?: number
+          late_fee_applied_cents?: number | null
+          note_id?: string
+          notes?: string | null
+          paid_amount_cents?: number | null
+          paid_at?: string | null
+          payment_number?: number
+          principal_cents?: number
+          status?: string
+          total_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promissory_payments_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "promissory_notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposal_line_items: {
         Row: {
           created_at: string
