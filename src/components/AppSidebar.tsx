@@ -297,7 +297,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                   {adminBizNav.map((item) =>
                     item.submenu ? (
-                      <Collapsible key={item.title} asChild defaultOpen={currentPath.startsWith(item.url)}>
+                      <Collapsible key={item.title} asChild defaultOpen={currentPath.startsWith(item.url)} className="group/collapsible">
                         <SidebarMenuItem>
                           <CollapsibleTrigger asChild>
                             <SidebarMenuButton isActive={isActive(item.url)} tooltip={item.title} className="cursor-pointer">
