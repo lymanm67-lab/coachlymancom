@@ -4707,6 +4707,188 @@ export type Database = {
           },
         ]
       }
+      outreach_enrollments: {
+        Row: {
+          current_step: number
+          enrolled_at: string
+          id: string
+          lead_id: string
+          next_step_at: string | null
+          sequence_id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          current_step?: number
+          enrolled_at?: string
+          id?: string
+          lead_id: string
+          next_step_at?: string | null
+          sequence_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          current_step?: number
+          enrolled_at?: string
+          id?: string
+          lead_id?: string
+          next_step_at?: string | null
+          sequence_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_enrollments_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "outreach_enrollments_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_sequences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outreach_leads: {
+        Row: {
+          calls_answered: number
+          company: string | null
+          created_at: string
+          email: string | null
+          email_clicks: number
+          email_opens: number
+          engagement_score: number
+          first_name: string | null
+          id: string
+          last_name: string | null
+          phone: string | null
+          score: number
+          score_label: string
+          sms_replies: number
+          source: string
+          status: string
+          tags: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          calls_answered?: number
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          email_clicks?: number
+          email_opens?: number
+          engagement_score?: number
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          phone?: string | null
+          score?: number
+          score_label?: string
+          sms_replies?: number
+          source?: string
+          status?: string
+          tags?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          calls_answered?: number
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          email_clicks?: number
+          email_opens?: number
+          engagement_score?: number
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          phone?: string | null
+          score?: number
+          score_label?: string
+          sms_replies?: number
+          source?: string
+          status?: string
+          tags?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      outreach_sequences: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      outreach_steps: {
+        Row: {
+          body: string | null
+          channel: string
+          created_at: string
+          delay_days: number
+          id: string
+          sequence_id: string
+          step_order: number
+          subject: string | null
+        }
+        Insert: {
+          body?: string | null
+          channel?: string
+          created_at?: string
+          delay_days?: number
+          id?: string
+          sequence_id: string
+          step_order?: number
+          subject?: string | null
+        }
+        Update: {
+          body?: string | null
+          channel?: string
+          created_at?: string
+          delay_days?: number
+          id?: string
+          sequence_id?: string
+          step_order?: number
+          subject?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_steps_sequence_id_fkey"
+            columns: ["sequence_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_sequences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       paydex_scores: {
         Row: {
           created_at: string
