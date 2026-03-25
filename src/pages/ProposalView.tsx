@@ -30,13 +30,28 @@ const ProposalView = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("proposals")
-        .select("*, clients(name, company)")
+        .select("*, clients(name, company, email, state)")
         .eq("share_token", token!)
         .single();
       if (error) throw error;
       return data;
     },
     enabled: !!token,
+  });
+
+  const clientState = (proposal?.clients as any)?.state as string | null;
+
+  const { data: taxRate } = useQuery({
+    queryKey: ["tax-rate", clientState],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("sales_tax_rates")
+        .select("*")
+        .eq("state_code", clientState!)
+        .single();
+      return data;
+    },
+    enabled: !!clientState,
   });
 
   const { data: sections } = useQuery({
