@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Plus, Trash2, GripVertical, Save } from "lucide-react";
+import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 import { toast } from "sonner";
 
 interface Props {
@@ -397,6 +398,15 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
           </div>
         </CardContent>
       </Card>
+
+      {/* AI Assistant */}
+      <DocumentAIAssistant
+        documentType="proposal"
+        context={{ title, templateType, clientName: clients?.find((c: any) => c.id === clientId)?.name }}
+        onInsertText={(text) => {
+          setSections([...sections, { section_type: "text", title: "AI Generated", content: text, sort_order: sections.length }]);
+        }}
+      />
     </div>
   );
 };

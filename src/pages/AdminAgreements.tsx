@@ -9,12 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Plus, Eye, Copy, Send, Trash2, FileSignature, ArrowLeft, Save, Sparkles, Loader2 } from "lucide-react";
+import { Plus, Eye, Copy, Send, Trash2, FileSignature, ArrowLeft, Save, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
 import { DOCUMENT_BRANDS, detectBrand, getBrand } from "@/components/documents/brandConfig";
+import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 
 const statusColors: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -39,8 +40,6 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
   const [notes, setNotes] = useState("");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [brandId, setBrandId] = useState<string>("coaching");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [aiBrief, setAiBrief] = useState("");
   const [preview, setPreview] = useState(false);
 
   // Auto-detect brand when template or title changes
@@ -104,57 +103,8 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
     toast.success("Template applied");
   };
 
-  const handleAIDraft = async () => {
-    if (!aiBrief.trim()) return;
-    setIsGenerating(true);
-    try {
-      const resp = await supabase.functions.invoke("engagement-ai", {
-        body: {
-          type: "marketing-agent",
-          agentId: "zara",
-          agentName: "Agreement Builder™ AI",
-          agentRole: "Contract Drafting Specialist",
-          agentTitle: "Agreement Builder™",
-          prompt: `You are a professional contract drafting assistant for Dr. Lyman Montgomery's business. Draft a professional agreement/contract based on this brief:\n\n${aiBrief}\n\nClient: ${clientId ? clients?.find((c: any) => c.id === clientId)?.name || "TBD" : "TBD"}\nDate: ${format(new Date(), "MMMM d, yyyy")}\n\nUse markdown formatting. Include standard sections: scope, deliverables, payment terms, confidentiality, termination. Make it professional but clear. Use placeholder brackets like [AMOUNT] where specific values need to be filled in. Do NOT use em dashes.`,
-        },
-      });
 
-      if (resp.error) throw resp.error;
 
-      const reader = resp.data instanceof ReadableStream ? resp.data.getReader() : null;
-      if (reader) {
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let fullText = "";
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          let idx: number;
-          while ((idx = buffer.indexOf("\n")) !== -1) {
-            let line = buffer.slice(0, idx);
-            buffer = buffer.slice(idx + 1);
-            if (line.endsWith("\r")) line = line.slice(0, -1);
-            if (!line.startsWith("data: ")) continue;
-            const json = line.slice(6).trim();
-            if (json === "[DONE]") break;
-            try {
-              const p = JSON.parse(json);
-              const c = p.choices?.[0]?.delta?.content;
-              if (c) { fullText += c; setContent(fullText); }
-            } catch {}
-          }
-        }
-      } else {
-        setContent(resp.data?.text || JSON.stringify(resp.data));
-      }
-      toast.success("AI draft generated");
-    } catch (err: any) {
-      toast.error(err.message || "AI generation failed");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -246,30 +196,12 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
           </div>
         </div>
 
-        {/* AI Drafting */}
-        <Card className="border-accent/20 bg-accent/5">
-          <CardContent className="pt-4 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-accent">
-              <Sparkles className="w-4 h-4" /> AI-Assisted Drafting
-            </div>
-            <Textarea
-              value={aiBrief}
-              onChange={(e) => setAiBrief(e.target.value)}
-              placeholder="Describe what this agreement should cover... e.g. '6-month executive coaching engagement, $5,000/month, bi-weekly sessions, includes assessment and action plan'"
-              rows={3}
-              className="resize-none"
-            />
-            <Button
-              size="sm"
-              onClick={handleAIDraft}
-              disabled={isGenerating || !aiBrief.trim()}
-              className="bg-accent hover:bg-accent/90 text-accent-foreground gap-2"
-            >
-              {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              Generate Draft
-            </Button>
-          </CardContent>
-        </Card>
+        {/* AI Assistant */}
+        <DocumentAIAssistant
+          documentType="agreement"
+          context={{ title, clientName: clients?.find((c: any) => c.id === clientId)?.name }}
+          onInsertText={(text) => setContent((prev) => prev ? prev + "\n\n" + text : text)}
+        />
 
         {/* Content Editor / Preview toggle */}
         <div className="space-y-2">
