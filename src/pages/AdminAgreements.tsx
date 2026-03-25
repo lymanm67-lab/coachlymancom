@@ -246,30 +246,12 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
           </div>
         </div>
 
-        {/* AI Drafting */}
-        <Card className="border-accent/20 bg-accent/5">
-          <CardContent className="pt-4 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-accent">
-              <Sparkles className="w-4 h-4" /> AI-Assisted Drafting
-            </div>
-            <Textarea
-              value={aiBrief}
-              onChange={(e) => setAiBrief(e.target.value)}
-              placeholder="Describe what this agreement should cover... e.g. '6-month executive coaching engagement, $5,000/month, bi-weekly sessions, includes assessment and action plan'"
-              rows={3}
-              className="resize-none"
-            />
-            <Button
-              size="sm"
-              onClick={handleAIDraft}
-              disabled={isGenerating || !aiBrief.trim()}
-              className="bg-accent hover:bg-accent/90 text-accent-foreground gap-2"
-            >
-              {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              Generate Draft
-            </Button>
-          </CardContent>
-        </Card>
+        {/* AI Assistant */}
+        <DocumentAIAssistant
+          documentType="agreement"
+          context={{ title, clientName: clients?.find((c: any) => c.id === clientId)?.name }}
+          onInsertText={(text) => setContent((prev) => prev ? prev + "\n\n" + text : text)}
+        />
 
         {/* Content Editor / Preview toggle */}
         <div className="space-y-2">
