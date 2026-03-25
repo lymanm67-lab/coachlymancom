@@ -770,6 +770,16 @@ const ProposalView = () => {
 
       {/* Hidden print-only page number footer */}
       <div className="proposal-print-footer hidden" aria-hidden="true" />
+
+      {/* Floating TTS Player */}
+      {sections && sections.length > 0 && (
+        <ProposalTTSPlayer
+          sections={sections.map((s: any) => ({ title: s.title, content: s.content }))}
+          summary={proposal.summary}
+          brandAccent={brand.accentColor}
+          brandPrimary={brand.primaryColor}
+        />
+      )}
     </>
   );
 };
