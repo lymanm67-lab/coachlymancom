@@ -32,7 +32,7 @@ const DONNIKA_PROPOSAL_DATA = {
     {
       section_type: "text",
       title: "Client Background",
-      content: "Donnika Christian recently inherited TLC Homes, a waiver services agency in Akron, Ohio, originally established in 2012 by her late mother. Donnika relocated from Texas and is navigating the transition into agency leadership while managing compliance requirements, day-to-day operations, and plans for growth beyond the current two-client base.\n\nKey challenges identified:\n- Geographic distance from the agency (based in Texas)\n- Learning DODD compliance and regulatory requirements\n- Day-to-day operational management\n- Maximizing billing opportunities\n- Expanding client base beyond current two clients\n- Clarifying business structure (S-Corp, C-Corp, LLC) and payroll setup\n- Pending state approval for Designated Operating Officer (DOO) status"
+      content: "Donnika Christian recently inherited TLC Homes, located at 1448 Osage Ave, Akron, OH 44305, a waiver services agency originally established in 2012 by her late mother. Donnika relocated from Texas and is navigating the transition into agency leadership while managing compliance requirements, day-to-day operations, and plans for growth beyond the current two-client base.\n\nKey challenges identified:\n- Geographic distance from the agency (based in Texas)\n- Learning DODD compliance and regulatory requirements\n- Day-to-day operational management\n- Maximizing billing opportunities\n- Expanding client base beyond current two clients\n- Clarifying business structure (S-Corp, C-Corp, LLC) and payroll setup\n- Pending state approval for Designated Operating Officer (DOO) status"
     },
     {
       section_type: "text",
