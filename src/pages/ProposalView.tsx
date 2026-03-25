@@ -15,6 +15,7 @@ import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
 import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
 import { getBrand, detectBrand } from "@/components/documents/brandConfig";
+import TTSDemoSection from "@/components/documents/TTSDemoSection";
 
 const ProposalView = () => {
   const { token } = useParams<{ token: string }>();
@@ -240,6 +241,14 @@ const ProposalView = () => {
               <div className="whitespace-pre-wrap">{sec.content}</div>
             </DocumentSection>
           ))}
+
+          {/* TTS Overview & Demo */}
+          <TTSDemoSection
+            brand={brand}
+            ttsOverview={proposal.tts_overview}
+            demoAudioUrl={proposal.demo_audio_url}
+            demoDate={proposal.demo_date}
+          />
 
           {/* Pricing */}
           {lineItems && lineItems.length > 0 && (

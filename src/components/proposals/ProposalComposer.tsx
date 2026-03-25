@@ -52,6 +52,9 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const [templateType, setTemplateType] = useState("coaching");
   const [clientId, setClientId] = useState<string | null>(null);
   const [validUntil, setValidUntil] = useState("");
+  const [ttsOverview, setTtsOverview] = useState("");
+  const [demoAudioUrl, setDemoAudioUrl] = useState("");
+  const [demoDate, setDemoDate] = useState("");
   const [sections, setSections] = useState<Section[]>([]);
   const [lineItems, setLineItems] = useState<LineItem[]>([
     { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: 0, item_type: "service" },
@@ -80,6 +83,9 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
         setTemplateType(proposal.template_type);
         setClientId(proposal.client_id);
         setValidUntil(proposal.valid_until || "");
+        setTtsOverview(proposal.tts_overview || "");
+        setDemoAudioUrl(proposal.demo_audio_url || "");
+        setDemoDate(proposal.demo_date || "");
       }
       if (secs?.length) setSections(secs.map((s: any) => ({ ...s })));
       if (items?.length) setLineItems(items.map((i: any) => ({ ...i })));
@@ -111,6 +117,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
         const { error } = await supabase.from("proposals").update({
           title, summary: summary || null, template_type: templateType,
           client_id: clientId, valid_until: validUntil || null,
+          tts_overview: ttsOverview || null, demo_audio_url: demoAudioUrl || null, demo_date: demoDate || null,
         }).eq("id", pId);
         if (error) throw error;
 
@@ -122,6 +129,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
           title, summary: summary || null, template_type: templateType,
           client_id: clientId, valid_until: validUntil || null,
           created_by: session.user.id,
+          tts_overview: ttsOverview || null, demo_audio_url: demoAudioUrl || null, demo_date: demoDate || null,
         }).select("id").single();
         if (error) throw error;
         pId = data.id;
@@ -217,6 +225,18 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
           <div className="sm:col-span-2">
             <Label>Summary</Label>
             <Textarea value={summary} onChange={e => setSummary(e.target.value)} placeholder="Brief proposal overview..." rows={2} />
+          </div>
+          <div className="sm:col-span-2">
+            <Label>TTS Overview</Label>
+            <Textarea value={ttsOverview} onChange={e => setTtsOverview(e.target.value)} placeholder="Describe the Text-to-Speech capabilities included..." rows={3} />
+          </div>
+          <div>
+            <Label>Demo Audio URL</Label>
+            <Input value={demoAudioUrl} onChange={e => setDemoAudioUrl(e.target.value)} placeholder="https://...mp3" />
+          </div>
+          <div>
+            <Label>Demo Date</Label>
+            <Input type="date" value={demoDate} onChange={e => setDemoDate(e.target.value)} />
           </div>
         </CardContent>
       </Card>

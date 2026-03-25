@@ -1192,6 +1192,8 @@ export type Database = {
           client_id: string | null
           content: string
           created_at: string
+          demo_audio_url: string | null
+          demo_date: string | null
           id: string
           notes: string | null
           sent_at: string | null
@@ -1203,6 +1205,7 @@ export type Database = {
           status: string
           template_id: string | null
           title: string
+          tts_overview: string | null
           updated_at: string
           user_id: string
           valid_until: string | null
@@ -1212,6 +1215,8 @@ export type Database = {
           client_id?: string | null
           content?: string
           created_at?: string
+          demo_audio_url?: string | null
+          demo_date?: string | null
           id?: string
           notes?: string | null
           sent_at?: string | null
@@ -1223,6 +1228,7 @@ export type Database = {
           status?: string
           template_id?: string | null
           title: string
+          tts_overview?: string | null
           updated_at?: string
           user_id: string
           valid_until?: string | null
@@ -1232,6 +1238,8 @@ export type Database = {
           client_id?: string | null
           content?: string
           created_at?: string
+          demo_audio_url?: string | null
+          demo_date?: string | null
           id?: string
           notes?: string | null
           sent_at?: string | null
@@ -1243,6 +1251,7 @@ export type Database = {
           status?: string
           template_id?: string | null
           title?: string
+          tts_overview?: string | null
           updated_at?: string
           user_id?: string
           valid_until?: string | null
@@ -5211,6 +5220,8 @@ export type Database = {
           created_at: string
           default_after_days: number | null
           default_interest_rate: number | null
+          demo_audio_url: string | null
+          demo_date: string | null
           grace_period_days: number | null
           id: string
           interest_rate: number
@@ -5230,6 +5241,7 @@ export type Database = {
           status: string
           term_months: number
           title: string
+          tts_overview: string | null
           updated_at: string
           user_id: string
           valid_until: string | null
@@ -5241,6 +5253,8 @@ export type Database = {
           created_at?: string
           default_after_days?: number | null
           default_interest_rate?: number | null
+          demo_audio_url?: string | null
+          demo_date?: string | null
           grace_period_days?: number | null
           id?: string
           interest_rate?: number
@@ -5260,6 +5274,7 @@ export type Database = {
           status?: string
           term_months?: number
           title: string
+          tts_overview?: string | null
           updated_at?: string
           user_id: string
           valid_until?: string | null
@@ -5271,6 +5286,8 @@ export type Database = {
           created_at?: string
           default_after_days?: number | null
           default_interest_rate?: number | null
+          demo_audio_url?: string | null
+          demo_date?: string | null
           grace_period_days?: number | null
           id?: string
           interest_rate?: number
@@ -5290,6 +5307,7 @@ export type Database = {
           status?: string
           term_months?: number
           title?: string
+          tts_overview?: string | null
           updated_at?: string
           user_id?: string
           valid_until?: string | null
@@ -5452,6 +5470,8 @@ export type Database = {
           created_by: string
           decline_reason: string | null
           declined_at: string | null
+          demo_audio_url: string | null
+          demo_date: string | null
           id: string
           notes: string | null
           sent_at: string | null
@@ -5464,6 +5484,7 @@ export type Database = {
           summary: string | null
           template_type: string
           title: string
+          tts_overview: string | null
           updated_at: string
           valid_until: string | null
           viewed_at: string | null
@@ -5476,6 +5497,8 @@ export type Database = {
           created_by: string
           decline_reason?: string | null
           declined_at?: string | null
+          demo_audio_url?: string | null
+          demo_date?: string | null
           id?: string
           notes?: string | null
           sent_at?: string | null
@@ -5488,6 +5511,7 @@ export type Database = {
           summary?: string | null
           template_type?: string
           title: string
+          tts_overview?: string | null
           updated_at?: string
           valid_until?: string | null
           viewed_at?: string | null
@@ -5500,6 +5524,8 @@ export type Database = {
           created_by?: string
           decline_reason?: string | null
           declined_at?: string | null
+          demo_audio_url?: string | null
+          demo_date?: string | null
           id?: string
           notes?: string | null
           sent_at?: string | null
@@ -5512,6 +5538,7 @@ export type Database = {
           summary?: string | null
           template_type?: string
           title?: string
+          tts_overview?: string | null
           updated_at?: string
           valid_until?: string | null
           viewed_at?: string | null

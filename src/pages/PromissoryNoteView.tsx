@@ -13,6 +13,7 @@ import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
 import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
 import { getBrand } from "@/components/documents/brandConfig";
+import TTSDemoSection from "@/components/documents/TTSDemoSection";
 
 const PromissoryNoteView = () => {
   const { token } = useParams<{ token: string }>();
@@ -209,6 +210,14 @@ const PromissoryNoteView = () => {
               <div className="whitespace-pre-wrap">{note.additional_terms}</div>
             </DocumentSection>
           )}
+
+          {/* TTS Overview & Demo */}
+          <TTSDemoSection
+            brand={brand}
+            ttsOverview={note.tts_overview}
+            demoAudioUrl={note.demo_audio_url}
+            demoDate={note.demo_date}
+          />
 
           {/* Payment Schedule */}
           {payments && payments.length > 0 && (
