@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, Send, Loader2, RotateCcw, Bot, User, Copy } from "lucide-react";
-import { useAIInsight } from "@/hooks/useAIInsight";
+import { Sparkles, Send, Loader2, RotateCcw, Bot, Copy } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 
@@ -16,9 +16,9 @@ interface DocumentAIAssistantProps {
 }
 
 const PLACEHOLDERS: Record<DocumentType, string> = {
-  proposal: "e.g. 'Draft a scope of work for a 6-month executive coaching engagement' or 'Suggest pricing for compliance audit services'",
-  agreement: "e.g. 'Draft confidentiality terms for a consulting agreement' or 'Write payment terms for quarterly billing'",
-  "promissory-note": "e.g. 'What interest rate is typical for a 12-month personal loan?' or 'Draft additional terms for a business loan'",
+  proposal: "e.g. 'Draft a scope of work for a 6-month coaching engagement'",
+  agreement: "e.g. 'Draft confidentiality terms for a consulting agreement'",
+  "promissory-note": "e.g. 'Suggest default terms for a 12-month business loan'",
 };
 
 const QUICK_PROMPTS: Record<DocumentType, { label: string; prompt: string }[]> = {
@@ -44,7 +44,9 @@ const QUICK_PROMPTS: Record<DocumentType, { label: string; prompt: string }[]> =
 
 export default function DocumentAIAssistant({ documentType, context, onInsertText }: DocumentAIAssistantProps) {
   const [prompt, setPrompt] = useState("");
-  const { response, loading, error, generate, reset } = useAIInsight();
+  const [response, setResponse] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const responseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,20 +55,63 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
     }
   }, [response]);
 
-  const handleSend = (text?: string) => {
+  const handleSend = async (text?: string) => {
     const msg = text || prompt.trim();
-    if (!msg) return;
+    if (!msg || loading) return;
+
+    setResponse("");
+    setError(null);
+    setLoading(true);
+    if (!text) setPrompt("");
 
     const docLabel = documentType === "promissory-note" ? "promissory note" : documentType;
-    generate("marketing-agent", msg, {
-      ...context,
-      agentName: "Document Assistant AI",
-      agentRole: "Professional Document Drafting Specialist",
-      agentTitle: `${docLabel.charAt(0).toUpperCase() + docLabel.slice(1)} Assistant`,
-      prompt: `You are a professional document drafting assistant for Dr. Lyman Montgomery's business. You help create ${docLabel}s. ${context ? `Current document context: ${JSON.stringify(context)}` : ""}\n\nUser request: ${msg}\n\nProvide helpful, professional content. Use markdown formatting. Do NOT use em dashes. Be concise and actionable.`,
-    });
+    const contextStr = context ? `\nCurrent document context: ${JSON.stringify(context)}` : "";
 
-    if (!text) setPrompt("");
+    try {
+      const resp = await supabase.functions.invoke("engagement-ai", {
+        body: {
+          type: "marketing-agent",
+          agentName: "Document Assistant AI",
+          agentRole: "Professional Document Drafting Specialist",
+          agentTitle: `${docLabel.charAt(0).toUpperCase() + docLabel.slice(1)} Assistant`,
+          prompt: `You are a professional document drafting assistant for Dr. Lyman Montgomery's business. You help create ${docLabel}s.${contextStr}\n\nUser request: ${msg}\n\nProvide helpful, professional content. Use markdown formatting. Do NOT use em dashes. Be concise and actionable.`,
+        },
+      });
+
+      if (resp.error) throw resp.error;
+
+      const reader = resp.data instanceof ReadableStream ? resp.data.getReader() : null;
+      if (reader) {
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let fullText = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let idx: number;
+          while ((idx = buffer.indexOf("\n")) !== -1) {
+            let line = buffer.slice(0, idx);
+            buffer = buffer.slice(idx + 1);
+            if (line.endsWith("\r")) line = line.slice(0, -1);
+            if (!line.startsWith("data: ")) continue;
+            const json = line.slice(6).trim();
+            if (json === "[DONE]") break;
+            try {
+              const p = JSON.parse(json);
+              const c = p.choices?.[0]?.delta?.content;
+              if (c) { fullText += c; setResponse(fullText); }
+            } catch { /* partial */ }
+          }
+        }
+      } else if (typeof resp.data === "string") {
+        setResponse(resp.data);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "AI unavailable");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCopy = () => {
@@ -79,6 +124,12 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
       onInsertText(response);
       toast.success("Content inserted");
     }
+  };
+
+  const handleReset = () => {
+    setResponse("");
+    setError(null);
+    setPrompt("");
   };
 
   return (
@@ -125,7 +176,7 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
             <Button
               size="icon"
               className="h-8 w-8"
-              disabled={loading || !prompt.trim()}
+              disabled={loading || (!prompt.trim() && !loading)}
               onClick={() => handleSend()}
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
@@ -135,7 +186,7 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8"
-                onClick={() => { reset(); setPrompt(""); }}
+                onClick={handleReset}
                 title="Clear"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -144,12 +195,8 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
           </div>
         </div>
 
-        {/* Error */}
-        {error && (
-          <p className="text-xs text-destructive">{error}</p>
-        )}
+        {error && <p className="text-xs text-destructive">{error}</p>}
 
-        {/* Response */}
         {(response || loading) && (
           <div className="border border-border rounded-lg overflow-hidden">
             <div className="flex items-center gap-2 px-3 py-2 bg-muted/50 border-b border-border">
@@ -172,9 +219,7 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
               <div className="prose prose-sm dark:prose-invert max-w-none text-sm">
                 <ReactMarkdown>{response || "Thinking..."}</ReactMarkdown>
               </div>
-              {loading && (
-                <span className="inline-block w-2 h-4 bg-accent/60 animate-pulse ml-0.5" />
-              )}
+              {loading && <span className="inline-block w-2 h-4 bg-accent/60 animate-pulse ml-0.5" />}
             </div>
           </div>
         )}
