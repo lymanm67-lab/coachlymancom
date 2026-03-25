@@ -251,14 +251,36 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
                 <Input value={newClientCompany} onChange={e => setNewClientCompany(e.target.value)} placeholder="Company" />
               </div>
             ) : (
-              <Select value={clientId || ""} onValueChange={v => setClientId(v || null)}>
-                <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
-                <SelectContent>
-                  {clients?.map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}{c.company ? ` (${c.company})` : ""}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Popover open={clientPopoverOpen} onOpenChange={setClientPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" role="combobox" className="w-full justify-between font-normal">
+                    {clientId
+                      ? (() => { const c = clients?.find((c: any) => c.id === clientId); return c ? `${c.name}${c.company ? ` (${c.company})` : ""}` : "Select client..."; })()
+                      : "Select client..."}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[300px] p-0" align="start">
+                  <Command>
+                    <CommandInput placeholder="Search clients..." />
+                    <CommandList>
+                      <CommandEmpty>No clients found.</CommandEmpty>
+                      <CommandGroup>
+                        {clients?.map((c: any) => (
+                          <CommandItem
+                            key={c.id}
+                            value={`${c.name} ${c.company || ""}`}
+                            onSelect={() => { setClientId(c.id); setClientPopoverOpen(false); }}
+                          >
+                            <Check className={cn("mr-2 h-4 w-4", clientId === c.id ? "opacity-100" : "opacity-0")} />
+                            {c.name}{c.company ? ` (${c.company})` : ""}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             )}
           </div>
           <div>
