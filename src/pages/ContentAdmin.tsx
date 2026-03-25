@@ -661,7 +661,15 @@ const ContentAdmin = () => {
       {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
       {studioMode === "track" && <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>}
 
-      {/* ═══════════════ ASSETS MODE ═══════════════ */}
+      {/* ═══════════════ OUTREACH MODE ═══════════════ */}
+      {studioMode === "outreach" && (
+        <section className="py-6">
+          <div className="container mx-auto px-4">
+            <Suspense fallback={<LazyFallback />}><OutreachPipeline /></Suspense>
+          </div>
+        </section>
+      )}
+
       {studioMode === "assets" && (
         <section className="py-8">
           <div className="container mx-auto px-4 space-y-8">
