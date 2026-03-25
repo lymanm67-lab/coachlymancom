@@ -134,7 +134,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       if (pId) {
         const { error } = await supabase.from("proposals").update({
           title, summary: summary || null, template_type: templateType,
-          client_id: clientId, valid_until: validUntil || null,
+          client_id: resolvedClientId, valid_until: validUntil || null,
           tts_overview: ttsOverview || null, demo_audio_url: demoAudioUrl || null, demo_date: demoDate || null,
         }).eq("id", pId);
         if (error) throw error;
@@ -145,7 +145,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       } else {
         const { data, error } = await supabase.from("proposals").insert({
           title, summary: summary || null, template_type: templateType,
-          client_id: clientId, valid_until: validUntil || null,
+          client_id: resolvedClientId, valid_until: validUntil || null,
           created_by: session.user.id,
           tts_overview: ttsOverview || null, demo_audio_url: demoAudioUrl || null, demo_date: demoDate || null,
         }).select("id").single();
