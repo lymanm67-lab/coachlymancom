@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Eye, Copy, Send, Trash2, FileText } from "lucide-react";
+import { Plus, Eye, Copy, Send, Trash2, FileText, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import ProposalComposer from "@/components/proposals/ProposalComposer";
@@ -168,6 +168,7 @@ const ProposalsTab = () => {
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button variant="ghost" size="icon" onClick={() => setEditingId(p.id)} title="Edit"><Eye className="w-4 h-4" /></Button>
+                  <Button variant="ghost" size="icon" onClick={() => window.open(`/proposal/${p.share_token}`, '_blank')} title="Preview"><ExternalLink className="w-4 h-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => copyShareLink(p.share_token)} title="Copy link"><Copy className="w-4 h-4" /></Button>
                   {p.status === "draft" && (
                     <Button variant="ghost" size="icon" onClick={() => sendProposal.mutate(p.id)} title="Mark sent"><Send className="w-4 h-4" /></Button>
