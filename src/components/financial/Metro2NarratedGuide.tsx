@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AudioLines, BookOpen, ChevronDown, ChevronUp, Loader2, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import TTSVoicePicker from "@/components/ui/TTSVoicePicker";
 
 type Severity = "critical" | "high" | "medium" | "low";
 
@@ -33,7 +34,7 @@ interface WalkthroughScenario {
   narration: string;
 }
 
-const VOICE_ID = "gyXGf6WExgNvq2dyemv3";
+const DEFAULT_VOICE_ID = "gyXGf6WExgNvq2dyemv3";
 
 const humanizeBureau = (bureau: string) =>
   bureau.charAt(0).toUpperCase() + bureau.slice(1).toLowerCase();
@@ -49,6 +50,7 @@ export default function Metro2NarratedGuide({
   const [isPlaying, setIsPlaying] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [voiceId, setVoiceId] = useState(DEFAULT_VOICE_ID);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const bureauText = useMemo(() => {
@@ -183,7 +185,7 @@ export default function Metro2NarratedGuide({
             apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
             Authorization: `Bearer ${session.access_token}`,
           },
-          body: JSON.stringify({ text, voiceId: VOICE_ID }),
+          body: JSON.stringify({ text, voiceId }),
         });
 
         if (!response.ok) {
@@ -211,7 +213,7 @@ export default function Metro2NarratedGuide({
         setIsLoading(false);
       }
     },
-    [isMuted, isPlaying, playingId, stopPlayback]
+    [isMuted, isPlaying, playingId, stopPlayback, voiceId]
   );
 
   const toggleMute = useCallback(() => {
@@ -247,9 +249,12 @@ export default function Metro2NarratedGuide({
                 )}
               </button>
             </CollapsibleTrigger>
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleMute}>
-              {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <TTSVoicePicker selectedVoiceId={voiceId} onVoiceChange={setVoiceId} disabled={isPlaying} />
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleMute}>
+                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </Button>
+            </div>
           </div>
         </CardHeader>
 
