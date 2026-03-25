@@ -279,6 +279,17 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
         </CardContent>
       </Card>
 
+      {/* AI Assistant */}
+      <div className="mb-6">
+        <DocumentAIAssistant
+          documentType="proposal"
+          context={{ title, templateType, clientName: clients?.find((c: any) => c.id === clientId)?.name }}
+          onInsertText={(text) => {
+            setSections([...sections, { section_type: "text", title: "AI Generated", content: text, sort_order: sections.length }]);
+          }}
+        />
+      </div>
+
       {/* Sections */}
       <Card className="mb-6">
         <CardHeader className="flex flex-row items-center justify-between">
@@ -399,14 +410,6 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
         </CardContent>
       </Card>
 
-      {/* AI Assistant */}
-      <DocumentAIAssistant
-        documentType="proposal"
-        context={{ title, templateType, clientName: clients?.find((c: any) => c.id === clientId)?.name }}
-        onInsertText={(text) => {
-          setSections([...sections, { section_type: "text", title: "AI Generated", content: text, sort_order: sections.length }]);
-        }}
-      />
     </div>
   );
 };
