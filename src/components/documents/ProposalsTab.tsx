@@ -119,12 +119,14 @@ const ProposalsTab = () => {
     return (
       <ProposalComposer
         proposalId={editingId}
-        onClose={() => { setEditingId(null); setCreating(false); }}
+        onClose={() => { setEditingId(null); setCreating(false); setPrefillData(undefined); }}
         onSaved={() => {
           setEditingId(null);
           setCreating(false);
+          setPrefillData(undefined);
           queryClient.invalidateQueries({ queryKey: ["proposals"] });
         }}
+        defaultData={prefillData}
       />
     );
   }
