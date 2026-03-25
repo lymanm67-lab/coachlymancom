@@ -12,7 +12,8 @@ import { CheckCircle, XCircle, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
-import logo from "@/assets/coachlyman-logo-new.png";
+import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
+import { getBrand, detectBrand } from "@/components/documents/brandConfig";
 
 const ProposalView = () => {
   const { token } = useParams<{ token: string }>();
@@ -166,6 +167,9 @@ const ProposalView = () => {
   const isAccepted = proposal.status === "accepted";
   const isDeclined = proposal.status === "declined";
   const canAct = !isAccepted && !isDeclined;
+  const clientName = (proposal.clients as any)?.company || (proposal.clients as any)?.name;
+  const brandId = detectBrand(undefined, proposal.title);
+  const brand = getBrand(brandId);
 
   return (
     <>
@@ -174,10 +178,17 @@ const ProposalView = () => {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <div className="min-h-screen bg-background">
-        {/* Header */}
-        <header className="border-b border-border/50 py-4 px-4">
-          <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <img src={logo} alt="CoachLyman.com" className="h-8 w-auto" />
+        <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
+          <DocumentHeader
+            brand={brand}
+            title={proposal.title}
+            subtitle={proposal.summary}
+            clientName={clientName}
+            date={proposal.valid_until ? format(new Date(proposal.created_at), "MMMM d, yyyy") : undefined}
+          />
+
+          {/* Status */}
+          <div className="flex items-center gap-3">
             <Badge variant="secondary" className={
               isAccepted ? "bg-emerald-500/20 text-emerald-400" :
               isDeclined ? "bg-destructive/20 text-destructive" :
@@ -185,66 +196,57 @@ const ProposalView = () => {
             }>
               {proposal.status}
             </Badge>
-          </div>
-        </header>
-
-        <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
-          {/* Title */}
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold mb-2">{proposal.title}</h1>
-            {proposal.summary && <p className="text-muted-foreground">{proposal.summary}</p>}
-            <div className="flex gap-4 mt-3 text-sm text-muted-foreground">
-              {(proposal.clients as any)?.name && <span>Prepared for: <strong className="text-foreground">{(proposal.clients as any).company || (proposal.clients as any).name}</strong></span>}
-              {proposal.valid_until && <span>Valid until: <strong className="text-foreground">{format(new Date(proposal.valid_until), "MMMM d, yyyy")}</strong></span>}
-            </div>
+            {proposal.valid_until && (
+              <span className="text-sm text-muted-foreground">Valid until {format(new Date(proposal.valid_until), "MMMM d, yyyy")}</span>
+            )}
           </div>
 
           {/* Sections */}
           {sections?.map((sec: any, idx: number) => (
-            <section key={sec.id || idx}>
-              {sec.title && <h2 className="text-lg font-display font-semibold mb-3">{sec.title}</h2>}
-              <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{sec.content}</div>
-            </section>
+            <DocumentSection key={sec.id || idx} title={sec.title || ""} brand={brand} variant="highlight">
+              <div className="whitespace-pre-wrap">{sec.content}</div>
+            </DocumentSection>
           ))}
 
           {/* Pricing */}
           {lineItems && lineItems.length > 0 && (
-            <Card>
-              <CardContent className="pt-6">
-                <h2 className="text-lg font-display font-semibold mb-4">Investment</h2>
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border text-muted-foreground">
-                      <th className="pb-2 text-left font-medium">Description</th>
-                      <th className="pb-2 text-right font-medium">Qty</th>
-                      <th className="pb-2 text-right font-medium">Price</th>
-                      <th className="pb-2 text-right font-medium">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lineItems.map((item: any, idx: number) => {
-                      const sub = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
-                      return (
-                        <tr key={idx} className="border-b border-border/50">
-                          <td className="py-3">{item.description}</td>
-                          <td className="py-3 text-right">{item.quantity}</td>
-                          <td className="py-3 text-right">${(item.unit_price_cents / 100).toFixed(2)}</td>
-                          <td className="py-3 text-right font-medium">${(sub / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td colSpan={3} className="pt-4 text-right font-semibold">Total Investment</td>
-                      <td className="pt-4 text-right font-bold text-accent text-lg">
-                        ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </CardContent>
-            </Card>
+            <DocumentSection title="Your Investment" brand={brand} variant="highlight">
+              <Card>
+                <CardContent className="pt-6">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border text-muted-foreground">
+                        <th className="pb-2 text-left font-medium">Description</th>
+                        <th className="pb-2 text-right font-medium">Qty</th>
+                        <th className="pb-2 text-right font-medium">Price</th>
+                        <th className="pb-2 text-right font-medium">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lineItems.map((item: any, idx: number) => {
+                        const sub = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
+                        return (
+                          <tr key={idx} className="border-b border-border/50">
+                            <td className="py-3">{item.description}</td>
+                            <td className="py-3 text-right">{item.quantity}</td>
+                            <td className="py-3 text-right">${(item.unit_price_cents / 100).toFixed(2)}</td>
+                            <td className="py-3 text-right font-medium">${(sub / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td colSpan={3} className="pt-4 text-right font-semibold">Total Investment</td>
+                        <td className="pt-4 text-right font-bold text-lg" style={{ color: `hsl(${brand.accentColor})` }}>
+                          ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </CardContent>
+              </Card>
+            </DocumentSection>
           )}
 
           {/* Accepted state */}
@@ -275,7 +277,7 @@ const ProposalView = () => {
 
           {/* Signature & Actions */}
           {canAct && (
-            <Card>
+            <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
               <CardContent className="pt-6 space-y-4">
                 <h2 className="text-lg font-display font-semibold">Accept This Proposal</h2>
                 <div>
@@ -302,7 +304,12 @@ const ProposalView = () => {
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <Button onClick={() => acceptMutation.mutate()} disabled={acceptMutation.isPending} className="flex-1 btn-premium gap-2">
+                  <Button
+                    onClick={() => acceptMutation.mutate()}
+                    disabled={acceptMutation.isPending}
+                    className="flex-1 gap-2 text-white"
+                    style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+                  >
                     <CheckCircle className="w-4 h-4" />
                     {acceptMutation.isPending ? "Processing..." : "Accept & Sign"}
                   </Button>
@@ -324,9 +331,7 @@ const ProposalView = () => {
             </Card>
           )}
 
-          <footer className="text-center text-xs text-muted-foreground py-8">
-            Powered by CoachLyman.com · © {new Date().getFullYear()}
-          </footer>
+          <DocumentFooter brand={brand} />
         </div>
       </div>
     </>

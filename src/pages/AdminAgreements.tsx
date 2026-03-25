@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
+import { DOCUMENT_BRANDS, detectBrand, getBrand } from "@/components/documents/brandConfig";
 
 const statusColors: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -37,9 +38,16 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
   const [validUntil, setValidUntil] = useState("");
   const [notes, setNotes] = useState("");
   const [templateId, setTemplateId] = useState<string | null>(null);
+  const [brandId, setBrandId] = useState<string>("coaching");
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiBrief, setAiBrief] = useState("");
   const [preview, setPreview] = useState(false);
+
+  // Auto-detect brand when template or title changes
+  useEffect(() => {
+    const detected = detectBrand(undefined, title);
+    setBrandId(detected);
+  }, [title]);
 
   const { data: clients } = useQuery({
     queryKey: ["clients-for-agreements"],
@@ -215,11 +223,22 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
           </div>
         </div>
 
-        {/* Title & Valid Until */}
-        <div className="grid md:grid-cols-2 gap-4">
+        {/* Title, Brand, Valid Until */}
+        <div className="grid md:grid-cols-3 gap-4">
           <div className="space-y-2">
             <Label>Agreement Title</Label>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Coaching Agreement - Q2 2026" />
+          </div>
+          <div className="space-y-2">
+            <Label>Brand</Label>
+            <Select value={brandId} onValueChange={setBrandId}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {Object.values(DOCUMENT_BRANDS).map((b) => (
+                  <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>Valid Until</Label>
