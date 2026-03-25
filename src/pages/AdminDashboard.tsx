@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine, Gift, FileSignature } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine, Gift, FileSignature, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -283,6 +283,8 @@ const AdminDashboard = () => {
                               { to: "/clients", icon: Users, label: "Clients" },
                               { to: "/admin/documents", icon: FileText, label: "Documents" },
                               { to: "/invoices", icon: Receipt, label: "Invoices" },
+                              { to: "/admin/marketing", icon: Sparkles, label: "Marketing Dept" },
+                              { to: "/seo-dashboard", icon: Globe, label: "SEO Dashboard" },
                               { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
                               { to: "/admin/events", icon: Calendar, label: "Events" },
                               { to: "/network/communities", icon: Users, label: "Communities" },
