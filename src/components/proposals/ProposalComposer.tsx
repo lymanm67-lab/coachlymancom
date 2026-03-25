@@ -58,6 +58,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const [templateType, setTemplateType] = useState("coaching");
   const [clientId, setClientId] = useState<string | null>(null);
   const [addingNewClient, setAddingNewClient] = useState(false);
+  const [clientPopoverOpen, setClientPopoverOpen] = useState(false);
   const [newClientName, setNewClientName] = useState("");
   const [newClientEmail, setNewClientEmail] = useState("");
   const [newClientCompany, setNewClientCompany] = useState("");
