@@ -18,6 +18,8 @@ interface PaymentModeSelectorProps {
   brandAccentColor: string;
 }
 
+type PayMode = "full" | "monthly" | "quarterly" | "three_split";
+
 const PaymentModeSelector = ({
   title,
   totalCents,
@@ -28,12 +30,46 @@ const PaymentModeSelector = ({
   brandPrimaryColor,
   brandAccentColor,
 }: PaymentModeSelectorProps) => {
-  const [payMode, setPayMode] = useState<"full" | "subscription">("full");
+  const [payMode, setPayMode] = useState<PayMode>("full");
   const [payLoading, setPayLoading] = useState(false);
 
-  const monthlyAmount = Math.round(totalCents / 3);
-  const formattedTotal = (totalCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 });
-  const formattedMonthly = (monthlyAmount / 100).toLocaleString("en-US", { minimumFractionDigits: 2 });
+  const monthlyAmount = Math.round(totalCents / 12);
+  const quarterlyAmount = Math.round(totalCents / 4);
+  const threeSplitAmount = Math.round(totalCents / 3);
+
+  const fmt = (cents: number) =>
+    (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 });
+
+  const options: { value: PayMode; id: string; icon: React.ReactNode; label: string; desc: string }[] = [
+    {
+      value: "full",
+      id: "pay-full",
+      icon: <CreditCard className="w-4 h-4" />,
+      label: "Pay in Full",
+      desc: `One-time payment of $${fmt(totalCents)}`,
+    },
+    {
+      value: "three_split",
+      id: "pay-three",
+      icon: <RefreshCw className="w-4 h-4" />,
+      label: "3 Split Payments",
+      desc: `3 payments of $${fmt(threeSplitAmount)}/mo`,
+    },
+    {
+      value: "quarterly",
+      id: "pay-quarterly",
+      icon: <RefreshCw className="w-4 h-4" />,
+      label: "Quarterly",
+      desc: `4 payments of $${fmt(quarterlyAmount)} every 3 months`,
+    },
+    {
+      value: "monthly",
+      id: "pay-monthly",
+      icon: <RefreshCw className="w-4 h-4" />,
+      label: "Monthly",
+      desc: `12 payments of $${fmt(monthlyAmount)}/mo`,
+    },
+  ];
 
   const handlePay = async () => {
     setPayLoading(true);
@@ -48,9 +84,16 @@ const PaymentModeSelector = ({
       if (payMode === "full") {
         body.amount_cents = Math.round(totalCents);
         body.mode = "payment";
-      } else {
-        // Subscription: 3-month installment plan
+      } else if (payMode === "monthly") {
         body.amount_cents = monthlyAmount;
+        body.mode = "subscription";
+      } else if (payMode === "quarterly") {
+        body.amount_cents = quarterlyAmount;
+        body.mode = "subscription";
+        body.interval = "quarter";
+      } else {
+        // three_split — subscription billed monthly, 3 installments
+        body.amount_cents = threeSplitAmount;
         body.mode = "subscription";
       }
 
@@ -65,6 +108,8 @@ const PaymentModeSelector = ({
     }
   };
 
+  const currentOption = options.find((o) => o.value === payMode)!;
+
   return (
     <Card style={{ borderColor: `hsl(${brandAccentColor} / 0.3)` }}>
       <CardContent className="pt-6 space-y-5">
@@ -75,50 +120,29 @@ const PaymentModeSelector = ({
 
         <RadioGroup
           value={payMode}
-          onValueChange={(v) => setPayMode(v as "full" | "subscription")}
+          onValueChange={(v) => setPayMode(v as PayMode)}
           className="space-y-3"
         >
-          <label
-            htmlFor="pay-full"
-            className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors ${
-              payMode === "full"
-                ? "border-primary bg-primary/5"
-                : "border-border hover:border-muted-foreground/30"
-            }`}
-          >
-            <RadioGroupItem value="full" id="pay-full" className="mt-0.5" />
-            <div className="flex-1">
-              <div className="font-semibold text-foreground flex items-center gap-2">
-                <CreditCard className="w-4 h-4" />
-                Pay in Full
+          {options.map((opt) => (
+            <label
+              key={opt.value}
+              htmlFor={opt.id}
+              className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors ${
+                payMode === opt.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-muted-foreground/30"
+              }`}
+            >
+              <RadioGroupItem value={opt.value} id={opt.id} className="mt-0.5" />
+              <div className="flex-1">
+                <div className="font-semibold text-foreground flex items-center gap-2">
+                  {opt.icon}
+                  {opt.label}
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">{opt.desc}</p>
               </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                One-time payment of{" "}
-                <span className="font-bold text-foreground">${formattedTotal}</span>
-              </p>
-            </div>
-          </label>
-
-          <label
-            htmlFor="pay-sub"
-            className={`flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors ${
-              payMode === "subscription"
-                ? "border-primary bg-primary/5"
-                : "border-border hover:border-muted-foreground/30"
-            }`}
-          >
-            <RadioGroupItem value="subscription" id="pay-sub" className="mt-0.5" />
-            <div className="flex-1">
-              <div className="font-semibold text-foreground flex items-center gap-2">
-                <RefreshCw className="w-4 h-4" />
-                Monthly Installments
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                3 payments of{" "}
-                <span className="font-bold text-foreground">${formattedMonthly}/mo</span>
-              </p>
-            </div>
-          </label>
+            </label>
+          ))}
         </RadioGroup>
 
         <Button
@@ -127,16 +151,8 @@ const PaymentModeSelector = ({
           className="w-full gap-2 text-white"
           style={{ backgroundColor: `hsl(${brandPrimaryColor})` }}
         >
-          {payMode === "full" ? (
-            <CreditCard className="w-4 h-4" />
-          ) : (
-            <RefreshCw className="w-4 h-4" />
-          )}
-          {payLoading
-            ? "Redirecting to Stripe..."
-            : payMode === "full"
-              ? `Pay $${formattedTotal} Now`
-              : `Start $${formattedMonthly}/mo Plan`}
+          {currentOption.icon}
+          {payLoading ? "Redirecting to Stripe..." : `Pay — ${currentOption.label}`}
         </Button>
       </CardContent>
     </Card>
