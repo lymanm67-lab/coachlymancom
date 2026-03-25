@@ -495,7 +495,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={5} className="pt-3 text-right font-semibold">Total</td>
+                  <td colSpan={6} className="pt-3 text-right font-semibold">Total</td>
                   <td className="pt-3 text-right font-bold text-accent text-base">
                     ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
                   </td>
