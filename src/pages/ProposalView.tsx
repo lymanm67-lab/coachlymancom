@@ -81,6 +81,15 @@ const ProposalView = () => {
     enabled: !!proposal?.id,
   });
 
+  // Prepopulate signer name from client
+  useEffect(() => {
+    if (proposal) {
+      const client = proposal.clients as any;
+      const name = client?.name || "";
+      if (name && !signerName) setSignerName(name);
+    }
+  }, [proposal?.id]);
+
   // Mark as viewed
   useEffect(() => {
     if (proposal && proposal.status === "sent") {
