@@ -10,7 +10,7 @@ import {
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
   Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck, FileText,
-  ShoppingBag, Flame,
+  ShoppingBag, Flame, FileSignature,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
@@ -86,6 +86,7 @@ const adminNav = [
   { title: "Audio Library", url: "/content-admin?mode=audio", icon: AudioLines, color: iconColors.admin },
   { title: "Affiliates", url: "/admin/affiliates", icon: Gift, color: iconColors.admin },
   { title: "Proposals", url: "/admin/proposals", icon: FileText, color: iconColors.admin },
+  { title: "Agreements", url: "/admin/agreements", icon: FileSignature, color: iconColors.admin },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
 ];
 
