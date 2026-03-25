@@ -178,7 +178,14 @@ const ProposalsTab = () => {
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button variant="ghost" size="icon" onClick={() => setEditingId(p.id)} title="Edit"><Eye className="w-4 h-4" /></Button>
-                  <Button variant="ghost" size="icon" onClick={() => window.open(`/proposal/${p.share_token}`, '_blank')} title="Preview"><ExternalLink className="w-4 h-4" /></Button>
+                  <Button variant="ghost" size="icon" onClick={() => {
+                    if (p.status === 'draft') {
+                      toast.info("Send the proposal first to preview the client view. Opening editor instead.");
+                      setEditingId(p.id);
+                    } else {
+                      window.open(`/proposal/${p.share_token}`, '_blank');
+                    }
+                  }} title="Preview"><ExternalLink className="w-4 h-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => copyShareLink(p.share_token)} title="Copy link"><Copy className="w-4 h-4" /></Button>
                   {p.status === "draft" && (
                     <Button variant="ghost" size="icon" onClick={() => sendProposal.mutate(p.id)} title="Mark sent"><Send className="w-4 h-4" /></Button>
