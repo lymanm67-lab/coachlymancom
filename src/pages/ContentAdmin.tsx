@@ -55,6 +55,7 @@ const RecordSection = lazy(() => import("@/components/content-studio/RecordSecti
 const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
 const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
+const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
