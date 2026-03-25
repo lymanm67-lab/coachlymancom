@@ -281,7 +281,7 @@ const AdminDashboard = () => {
                           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                             {[
                               { to: "/clients", icon: Users, label: "Clients" },
-                              { to: "/admin/documents", icon: FileText, label: "Documents" },
+                              { to: "/admin/documents", icon: FileText, label: "Documents Center" },
                               { to: "/invoices", icon: Receipt, label: "Invoices" },
                               { to: "/admin/marketing", icon: Sparkles, label: "Marketing Dept" },
                               { to: "/seo-dashboard", icon: Globe, label: "SEO Dashboard" },

@@ -87,7 +87,17 @@ const adminContentNav = [
 
 /* ── ADMIN: Business operations ── */
 const adminBizNav = [
-  { title: "Documents", url: "/admin/documents", icon: FileText, color: iconColors.admin },
+  {
+    title: "Documents Center",
+    url: "/admin/documents",
+    icon: FileText,
+    color: iconColors.admin,
+    submenu: [
+      { title: "Proposals", url: "/admin/documents?tab=proposals" },
+      { title: "Agreements", url: "/admin/documents?tab=agreements" },
+      { title: "Promissory Notes", url: "/admin/documents?tab=promissory" },
+    ],
+  },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
   { title: "Affiliates", url: "/admin/affiliates", icon: Gift, color: iconColors.admin },
   { title: "AI Workers", url: "/ai-workers", icon: Bot, color: iconColors.admin },
