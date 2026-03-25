@@ -41,7 +41,6 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [brandId, setBrandId] = useState<string>("coaching");
   const [preview, setPreview] = useState(false);
-  const [preview, setPreview] = useState(false);
 
   // Auto-detect brand when template or title changes
   useEffect(() => {
@@ -104,57 +103,8 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
     toast.success("Template applied");
   };
 
-  const handleAIDraft = async () => {
-    if (!aiBrief.trim()) return;
-    setIsGenerating(true);
-    try {
-      const resp = await supabase.functions.invoke("engagement-ai", {
-        body: {
-          type: "marketing-agent",
-          agentId: "zara",
-          agentName: "Agreement Builder™ AI",
-          agentRole: "Contract Drafting Specialist",
-          agentTitle: "Agreement Builder™",
-          prompt: `You are a professional contract drafting assistant for Dr. Lyman Montgomery's business. Draft a professional agreement/contract based on this brief:\n\n${aiBrief}\n\nClient: ${clientId ? clients?.find((c: any) => c.id === clientId)?.name || "TBD" : "TBD"}\nDate: ${format(new Date(), "MMMM d, yyyy")}\n\nUse markdown formatting. Include standard sections: scope, deliverables, payment terms, confidentiality, termination. Make it professional but clear. Use placeholder brackets like [AMOUNT] where specific values need to be filled in. Do NOT use em dashes.`,
-        },
-      });
 
-      if (resp.error) throw resp.error;
 
-      const reader = resp.data instanceof ReadableStream ? resp.data.getReader() : null;
-      if (reader) {
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let fullText = "";
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          let idx: number;
-          while ((idx = buffer.indexOf("\n")) !== -1) {
-            let line = buffer.slice(0, idx);
-            buffer = buffer.slice(idx + 1);
-            if (line.endsWith("\r")) line = line.slice(0, -1);
-            if (!line.startsWith("data: ")) continue;
-            const json = line.slice(6).trim();
-            if (json === "[DONE]") break;
-            try {
-              const p = JSON.parse(json);
-              const c = p.choices?.[0]?.delta?.content;
-              if (c) { fullText += c; setContent(fullText); }
-            } catch {}
-          }
-        }
-      } else {
-        setContent(resp.data?.text || JSON.stringify(resp.data));
-      }
-      toast.success("AI draft generated");
-    } catch (err: any) {
-      toast.error(err.message || "AI generation failed");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
 
   const saveMutation = useMutation({
     mutationFn: async () => {
