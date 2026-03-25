@@ -430,13 +430,14 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
             <table className="w-full text-sm">
               <thead>
                  <tr className="border-b border-border text-muted-foreground text-left">
-                   <th className="pb-2 font-medium">Description</th>
-                   <th className="pb-2 font-medium w-28">Type</th>
-                   <th className="pb-2 font-medium w-20 text-right">Qty</th>
-                   <th className="pb-2 font-medium w-28 text-right">Unit Price</th>
-                   <th className="pb-2 font-medium w-20 text-right">Disc %</th>
-                   <th className="pb-2 font-medium w-28 text-right">Subtotal</th>
-                   <th className="pb-2 w-10"></th>
+                    <th className="pb-2 font-medium">Description</th>
+                    <th className="pb-2 font-medium w-28">Type</th>
+                    <th className="pb-2 font-medium w-28">Duration</th>
+                    <th className="pb-2 font-medium w-20 text-right">Qty</th>
+                    <th className="pb-2 font-medium w-28 text-right">Unit Price</th>
+                    <th className="pb-2 font-medium w-20 text-right">Disc %</th>
+                    <th className="pb-2 font-medium w-28 text-right">Subtotal</th>
+                    <th className="pb-2 w-10"></th>
                  </tr>
               </thead>
               <tbody>
