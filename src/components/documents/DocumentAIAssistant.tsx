@@ -219,19 +219,39 @@ export default function DocumentAIAssistant({ documentType, context, onInsertTex
       </CardHeader>
       <CardContent className="space-y-3">
         {/* Quick prompts */}
-        <div className="flex flex-wrap gap-1.5">
-          {QUICK_PROMPTS[documentType].map((qp) => (
-            <Button
-              key={qp.label}
-              variant="outline"
-              size="sm"
-              className="h-7 text-xs"
-              disabled={loading}
-              onClick={() => handleSend(qp.prompt)}
-            >
-              {qp.label}
-            </Button>
-          ))}
+        <div className="space-y-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-between text-xs text-muted-foreground h-7"
+            onClick={() => setPromptsExpanded(!promptsExpanded)}
+          >
+            <span>💡 Quick prompts & generators</span>
+            {promptsExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </Button>
+          {promptsExpanded && (
+            <div className="space-y-3 max-h-64 overflow-y-auto border border-border rounded-lg p-3 bg-muted/30">
+              {QUICK_PROMPTS[documentType].map((cat) => (
+                <div key={cat.category}>
+                  <p className="text-xs font-semibold text-muted-foreground mb-1.5">{cat.category}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {cat.items.map((qp) => (
+                      <Button
+                        key={qp.label}
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs"
+                        disabled={loading}
+                        onClick={() => { handleSend(qp.prompt); setPromptsExpanded(false); }}
+                      >
+                        {qp.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Input */}
