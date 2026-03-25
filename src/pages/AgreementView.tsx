@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, FileSignature, CreditCard } from "lucide-react";
+import { CheckCircle, FileSignature } from "lucide-react";
+import PaymentModeSelector from "@/components/documents/PaymentModeSelector";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
@@ -247,26 +248,15 @@ const AgreementView = () => {
 
           {/* Payment Section — shown after signing */}
           {isSigned && (
-            <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
-              <CardContent className="pt-6 space-y-4">
-                <h3 className="font-bold text-foreground flex items-center gap-2">
-                  <CreditCard className="w-5 h-5" style={{ color: `hsl(${brand.accentColor})` }} />
-                  Make a Payment
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Click below to securely pay for this agreement via Stripe.
-                </p>
-                <Button
-                  onClick={handlePay}
-                  disabled={payLoading}
-                  className="gap-2 text-white"
-                  style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
-                >
-                  <CreditCard className="w-4 h-4" />
-                  {payLoading ? "Redirecting..." : "Pay Now via Stripe"}
-                </Button>
-              </CardContent>
-            </Card>
+            <PaymentModeSelector
+              title="Make a Payment"
+              totalCents={0}
+              clientEmail={(agreement.clients as any)?.email || ""}
+              description={`Agreement: ${agreement.title}`}
+              cancelUrl={window.location.href}
+              brandPrimaryColor={brand.primaryColor}
+              brandAccentColor={brand.accentColor}
+            />
           )}
 
           <DocumentFooter brand={brand} />

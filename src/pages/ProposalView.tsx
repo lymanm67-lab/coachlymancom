@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, FileText, CreditCard } from "lucide-react";
+import { CheckCircle, XCircle, FileText } from "lucide-react";
+import PaymentModeSelector from "@/components/documents/PaymentModeSelector";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
@@ -268,47 +269,15 @@ const ProposalView = () => {
 
               {/* Payment after acceptance */}
               {total > 0 && (
-                <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
-                  <CardContent className="pt-6 space-y-4">
-                    <h3 className="font-bold text-foreground flex items-center gap-2">
-                      <CreditCard className="w-5 h-5" style={{ color: `hsl(${brand.accentColor})` }} />
-                      Make a Payment
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      Total: <span className="font-bold text-foreground">${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</span> — Click below to pay securely via Stripe.
-                    </p>
-                    <Button
-                      onClick={async () => {
-                        setPayLoading(true);
-                        try {
-                          const clientEmail = (proposal.clients as any)?.email || "";
-                          const { data, error } = await supabase.functions.invoke("create-checkout", {
-                            body: {
-                              amount_cents: Math.round(total),
-                              description: `Proposal: ${proposal.title}`,
-                              customer_email: clientEmail,
-                              success_url: `${window.location.origin}/payment-success`,
-                              cancel_url: window.location.href,
-                            },
-                          });
-                          if (error) throw error;
-                          if (data?.error) throw new Error(data.error);
-                          if (data?.url) window.location.href = data.url;
-                        } catch (err: any) {
-                          toast.error(err.message || "Payment failed");
-                        } finally {
-                          setPayLoading(false);
-                        }
-                      }}
-                      disabled={payLoading}
-                      className="gap-2 text-white"
-                      style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
-                    >
-                      <CreditCard className="w-4 h-4" />
-                      {payLoading ? "Redirecting..." : `Pay $${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} Now`}
-                    </Button>
-                  </CardContent>
-                </Card>
+                <PaymentModeSelector
+                  title="Make a Payment"
+                  totalCents={Math.round(total)}
+                  clientEmail={(proposal.clients as any)?.email || ""}
+                  description={`Proposal: ${proposal.title}`}
+                  cancelUrl={window.location.href}
+                  brandPrimaryColor={brand.primaryColor}
+                  brandAccentColor={brand.accentColor}
+                />
               )}
             </>
           )}
