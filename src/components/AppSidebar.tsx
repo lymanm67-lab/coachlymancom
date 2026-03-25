@@ -85,8 +85,7 @@ const adminNav = [
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
   { title: "Audio Library", url: "/content-admin?mode=audio", icon: AudioLines, color: iconColors.admin },
   { title: "Affiliates", url: "/admin/affiliates", icon: Gift, color: iconColors.admin },
-  { title: "Proposals", url: "/admin/proposals", icon: FileText, color: iconColors.admin },
-  { title: "Agreements", url: "/admin/agreements", icon: FileSignature, color: iconColors.admin },
+  { title: "Documents", url: "/admin/documents", icon: FileText, color: iconColors.admin },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
 ];
 

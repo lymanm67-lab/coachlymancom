@@ -314,7 +314,7 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
 };
 
 // ─── List Page ───────────────────────────────────────────────────
-const AdminAgreements = () => {
+const AdminAgreements = ({ embedded }: { embedded?: boolean }) => {
   useRequireAdmin();
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -377,19 +377,19 @@ const AdminAgreements = () => {
     );
   }
 
-  return (
+  const listContent = (
     <>
-      <Helmet><title>Agreement Builder™ | Admin</title></Helmet>
-      <div className="container max-w-5xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
+      <div className={embedded ? "flex justify-end mb-4" : "flex items-center justify-between mb-8"}>
+        {!embedded && (
           <div>
             <h1 className="text-2xl font-display font-bold">Agreement Builder™</h1>
             <p className="text-sm text-muted-foreground">Create, send, and track client agreements</p>
           </div>
-          <Button onClick={() => setCreating(true)} className="btn-premium gap-2">
-            <Plus className="w-4 h-4" /> New Agreement
-          </Button>
-        </div>
+        )}
+        <Button onClick={() => setCreating(true)} className="btn-premium gap-2">
+          <Plus className="w-4 h-4" /> New Agreement
+        </Button>
+      </div>
 
         {isLoading ? (
           <div className="flex justify-center py-20">
@@ -440,6 +440,16 @@ const AdminAgreements = () => {
             ))}
           </div>
         )}
+      </>
+    );
+
+  if (embedded) return listContent;
+
+  return (
+    <>
+      <Helmet><title>Agreement Builder™ | Admin</title></Helmet>
+      <div className="container max-w-5xl mx-auto px-4 py-8">
+        {listContent}
       </div>
     </>
   );
