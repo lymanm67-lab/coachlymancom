@@ -106,6 +106,7 @@ const QUICK_PROMPTS: Record<DocumentType, PromptCategory[]> = {
 };
 
 export default function DocumentAIAssistant({ documentType, context, onInsertText }: DocumentAIAssistantProps) {
+  const [promptsExpanded, setPromptsExpanded] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
