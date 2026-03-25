@@ -115,6 +115,22 @@ const ProposalComposer = ({ proposalId, onClose, onSaved, defaultData }: Props) 
     load();
   }, [proposalId]);
 
+  // Apply default data for pre-filled proposals
+  useEffect(() => {
+    if (!defaultData || proposalId) return;
+    if (defaultData.title) setTitle(defaultData.title);
+    if (defaultData.summary) setSummary(defaultData.summary);
+    if (defaultData.templateType) setTemplateType(defaultData.templateType);
+    if (defaultData.clientId) setClientId(defaultData.clientId);
+    if (defaultData.validUntil) setValidUntil(defaultData.validUntil);
+    if (defaultData.sections?.length) {
+      setSections(defaultData.sections.map((s, i) => ({ ...s, sort_order: i })));
+    }
+    if (defaultData.lineItems?.length) {
+      setLineItems(defaultData.lineItems.map((item, i) => ({ ...item, sort_order: i })));
+    }
+  }, [defaultData, proposalId]);
+
   const applyTemplate = (type: string) => {
     setTemplateType(type);
     const t = TEMPLATES[type];
