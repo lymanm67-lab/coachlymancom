@@ -98,6 +98,7 @@ const adminBizNav = [
       { title: "Proposals", url: "/admin/documents?tab=proposals" },
       { title: "Agreements", url: "/admin/documents?tab=agreements" },
       { title: "Promissory Notes", url: "/admin/documents?tab=promissory" },
+      { title: "Loan Portfolio", url: "/admin/documents?tab=portfolio" },
     ],
   },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },

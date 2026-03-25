@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Landmark, DollarSign, CreditCard, Printer, FileDown } from "lucide-react";
+import { CheckCircle, Landmark, DollarSign, CreditCard, Printer, FileDown, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
@@ -95,15 +95,35 @@ const PromissoryNoteView = () => {
     if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
 
+  // Generate SHA-256 hash for tamper-evident signature
+  const generateSignatureHash = async (sigData: string, name: string, timestamp: string) => {
+    const payload = `${sigData}|${name}|${timestamp}|${note!.id}`;
+    const encoder = new TextEncoder();
+    const data = encoder.encode(payload);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const ESIGN_CONSENT = "By signing below, I consent to use an electronic signature to execute this Promissory Note. I acknowledge that my electronic signature carries the same legal weight as a handwritten signature under the E-SIGN Act (15 U.S.C. §7001) and Ohio Rev. Code §1306.06.";
+
   const signMutation = useMutation({
     mutationFn: async () => {
       if (!signerName.trim()) throw new Error("Please enter your name");
       const sigData = canvasRef.current?.toDataURL("image/png");
+      if (!sigData || sigData === "data:,") throw new Error("Please provide your signature");
+      const timestamp = new Date().toISOString();
+      const signatureHash = await generateSignatureHash(sigData, signerName.trim(), timestamp);
+
       const { error } = await supabase.from("promissory_notes").update({
         status: "signed",
-        signed_at: new Date().toISOString(),
+        signed_at: timestamp,
         signer_name: signerName.trim(),
         signature_data_url: sigData,
+        signature_hash: signatureHash,
+        signer_user_agent: navigator.userAgent,
+        esign_consent_text: ESIGN_CONSENT,
+        esign_consent_accepted_at: timestamp,
       }).eq("id", note!.id);
       if (error) throw error;
     },
@@ -329,7 +349,48 @@ const PromissoryNoteView = () => {
             </DocumentSection>
           )}
 
-          {/* Legal Provisions */}
+          {/* Auto-Pay Setup */}
+          {isSigned && payments && payments.some((p: any) => p.status !== "paid") && (
+            <Card className="border-accent/20 print:hidden">
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-display font-semibold flex items-center gap-2">
+                      <RefreshCw className="w-4 h-4 text-accent" /> Enable Auto-Pay
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Save a payment method to automatically charge upcoming installments on their due dates.
+                    </p>
+                  </div>
+                  <Button
+                    className="gap-2"
+                    style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+                    onClick={async () => {
+                      try {
+                        const clientEmail = (note.clients as any)?.email || "";
+                        const { data, error } = await supabase.functions.invoke("setup-autopay", {
+                          body: {
+                            note_id: note.id,
+                            customer_email: clientEmail,
+                            customer_name: clientName,
+                            return_url: window.location.href,
+                          },
+                        });
+                        if (error) throw error;
+                        if (data?.error) throw new Error(data.error);
+                        if (data?.url) window.location.href = data.url;
+                      } catch (err: any) {
+                        toast.error(err.message || "Failed to set up auto-pay");
+                      }
+                    }}
+                  >
+                    <CreditCard className="w-4 h-4" /> Set Up Auto-Pay
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           <DocumentSection title="Legal Provisions" brand={brand} variant="highlight">
             <div className="space-y-4 text-sm leading-relaxed">
               <div>
@@ -371,7 +432,7 @@ const PromissoryNoteView = () => {
             </div>
           </DocumentSection>
 
-          {/* Signed state */}
+          {/* Signed state with audit trail */}
           {isSigned && (
             <Card className="border-emerald-500/30 bg-emerald-500/5">
               <CardContent className="pt-6 text-center">
@@ -383,6 +444,14 @@ const PromissoryNoteView = () => {
                 {note.signature_data_url && (
                   <img src={note.signature_data_url} alt="Signature" className="h-16 mx-auto mt-4 opacity-80" />
                 )}
+                {/* E-Sign Audit Trail */}
+                <div className="mt-4 pt-4 border-t border-emerald-500/20 text-xs text-muted-foreground space-y-1">
+                  <p className="font-semibold text-foreground/70">E-Sign Audit Trail</p>
+                  {note.signature_hash && <p>Hash: <code className="text-[10px] bg-muted px-1 py-0.5 rounded">{note.signature_hash.substring(0, 16)}…</code></p>}
+                  {note.esign_consent_accepted_at && <p>Consent accepted: {format(new Date(note.esign_consent_accepted_at), "MMM d, yyyy h:mm a")}</p>}
+                  {note.signer_user_agent && <p>Device: {note.signer_user_agent.substring(0, 60)}…</p>}
+                  <p className="italic mt-1">{note.esign_consent_text || "E-SIGN Act consent recorded"}</p>
+                </div>
               </CardContent>
             </Card>
           )}
@@ -392,6 +461,11 @@ const PromissoryNoteView = () => {
             <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
               <CardContent className="pt-6 space-y-4">
                 <h2 className="text-lg font-display font-semibold">Sign This Promissory Note</h2>
+                {/* E-Sign Consent */}
+                <div className="p-3 rounded-lg bg-muted/30 border border-border text-xs text-muted-foreground leading-relaxed">
+                  <p className="font-semibold text-foreground/80 mb-1">Electronic Signature Consent</p>
+                  <p>{ESIGN_CONSENT}</p>
+                </div>
                 <p className="text-sm text-muted-foreground">
                   By signing below, the Borrower promises to pay the Lender the principal sum plus interest as detailed above, according to the payment schedule and terms specified herein.
                 </p>
