@@ -1,0 +1,316 @@
+import { useState, useRef, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, Landmark, DollarSign } from "lucide-react";
+import { toast } from "sonner";
+import { Helmet } from "react-helmet-async";
+import { format } from "date-fns";
+import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
+import { getBrand } from "@/components/documents/brandConfig";
+
+const PromissoryNoteView = () => {
+  const { token } = useParams<{ token: string }>();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [signerName, setSignerName] = useState("");
+
+  const { data: note, isLoading, refetch } = useQuery({
+    queryKey: ["promissory-note-public", token],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("promissory_notes")
+        .select("*, clients(name, company)")
+        .eq("share_token", token!)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!token,
+  });
+
+  const { data: payments } = useQuery({
+    queryKey: ["promissory-payments-public", note?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("promissory_payments")
+        .select("*")
+        .eq("note_id", note!.id)
+        .order("payment_number");
+      return data || [];
+    },
+    enabled: !!note?.id,
+  });
+
+  // Mark as viewed
+  useEffect(() => {
+    if (note && note.status === "sent") {
+      supabase.from("promissory_notes").update({ status: "viewed", viewed_at: new Date().toISOString() }).eq("id", note.id).then(() => refetch());
+    }
+  }, [note?.id]);
+
+  // Signature canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    canvas.width = canvas.offsetWidth * 2;
+    canvas.height = canvas.offsetHeight * 2;
+    ctx.scale(2, 2);
+    ctx.strokeStyle = "hsl(var(--foreground))";
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+  }, [note]);
+
+  const getPos = (e: React.MouseEvent | React.TouchEvent) => {
+    const canvas = canvasRef.current!;
+    const rect = canvas.getBoundingClientRect();
+    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  };
+
+  const startDraw = (e: React.MouseEvent | React.TouchEvent) => {
+    setIsDrawing(true);
+    const ctx = canvasRef.current?.getContext("2d");
+    if (ctx) { const { x, y } = getPos(e); ctx.beginPath(); ctx.moveTo(x, y); }
+  };
+  const draw = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!isDrawing) return;
+    const ctx = canvasRef.current?.getContext("2d");
+    if (ctx) { const { x, y } = getPos(e); ctx.lineTo(x, y); ctx.stroke(); }
+  };
+  const endDraw = () => setIsDrawing(false);
+  const clearSig = () => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+
+  const signMutation = useMutation({
+    mutationFn: async () => {
+      if (!signerName.trim()) throw new Error("Please enter your name");
+      const sigData = canvasRef.current?.toDataURL("image/png");
+      const { error } = await supabase.from("promissory_notes").update({
+        status: "signed",
+        signed_at: new Date().toISOString(),
+        signer_name: signerName.trim(),
+        signature_data_url: sigData,
+      }).eq("id", note!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Promissory note signed!"); refetch(); },
+    onError: (err: any) => toast.error(err.message),
+  });
+
+  if (isLoading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+
+  if (!note) return (
+    <div className="min-h-screen flex items-center justify-center text-center px-4">
+      <div>
+        <Landmark className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
+        <h1 className="text-xl font-bold mb-2">Note Not Found</h1>
+        <p className="text-muted-foreground">This link may have expired or is invalid.</p>
+      </div>
+    </div>
+  );
+
+  const isSigned = note.status === "signed" || note.status === "active";
+  const canSign = !isSigned;
+  const clientName = (note.clients as any)?.company || (note.clients as any)?.name;
+  const brand = getBrand("coaching");
+  const totalRepayment = (payments || []).reduce((s: number, p: any) => s + p.total_cents, 0);
+  const totalInterest = (payments || []).reduce((s: number, p: any) => s + p.interest_cents, 0);
+
+  return (
+    <>
+      <Helmet>
+        <title>{note.title} | Promissory Note</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <div className="min-h-screen bg-background">
+        <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
+          <DocumentHeader
+            brand={brand}
+            title={note.title}
+            subtitle="Promissory Note"
+            clientName={clientName}
+            date={format(new Date(note.created_at), "MMMM d, yyyy")}
+          />
+
+          {/* Status */}
+          <div className="flex items-center gap-3">
+            <Badge variant="secondary" className={isSigned ? "bg-emerald-500/20 text-emerald-400" : "bg-blue-500/20 text-blue-400"}>
+              {note.status}
+            </Badge>
+          </div>
+
+          {/* Loan Terms */}
+          <DocumentSection title="Loan Terms" brand={brand} variant="highlight">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground">Principal</p>
+                <p className="text-lg font-bold">${(note.principal_cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground">Interest Rate</p>
+                <p className="text-lg font-bold">{note.interest_rate}% {note.interest_type}</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground">Term</p>
+                <p className="text-lg font-bold">{note.term_months} months</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground">Total Interest</p>
+                <p className="text-lg font-bold">${(totalInterest / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground">Total Repayment</p>
+                <p className="text-lg font-bold text-accent">${(totalRepayment / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
+              </div>
+              <div className="p-3 rounded-lg bg-muted/30">
+                <p className="text-xs text-muted-foreground">Payment Frequency</p>
+                <p className="text-lg font-bold capitalize">{note.payment_frequency}</p>
+              </div>
+            </div>
+          </DocumentSection>
+
+          {/* Late Fees */}
+          {(note.late_fee_cents > 0 || note.default_interest_rate > 0) && (
+            <DocumentSection title="Late Payment & Default Provisions" brand={brand} variant="highlight">
+              <ul className="space-y-2 text-sm">
+                {note.late_fee_cents > 0 && (
+                  <li>A late fee of <strong>${(note.late_fee_cents / 100).toFixed(2)}</strong> ({note.late_fee_type}) will be assessed for payments received after the <strong>{note.grace_period_days}-day</strong> grace period.</li>
+                )}
+                {note.default_after_days > 0 && (
+                  <li>Failure to make payment for <strong>{note.default_after_days} consecutive days</strong> shall constitute default.</li>
+                )}
+                {note.default_interest_rate > 0 && (
+                  <li>Upon default, the interest rate shall increase to <strong>{note.default_interest_rate}%</strong> on the remaining balance.</li>
+                )}
+              </ul>
+            </DocumentSection>
+          )}
+
+          {/* Additional Terms */}
+          {note.additional_terms && (
+            <DocumentSection title="Additional Terms" brand={brand} variant="highlight">
+              <div className="whitespace-pre-wrap">{note.additional_terms}</div>
+            </DocumentSection>
+          )}
+
+          {/* Payment Schedule */}
+          {payments && payments.length > 0 && (
+            <DocumentSection title="Payment Schedule" brand={brand} variant="highlight">
+              <Card>
+                <CardContent className="pt-4">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-border text-muted-foreground">
+                          <th className="pb-2 text-left font-medium">#</th>
+                          <th className="pb-2 text-left font-medium">Due Date</th>
+                          <th className="pb-2 text-right font-medium">Principal</th>
+                          <th className="pb-2 text-right font-medium">Interest</th>
+                          <th className="pb-2 text-right font-medium">Payment</th>
+                          <th className="pb-2 text-center font-medium">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {payments.map((p: any) => (
+                          <tr key={p.id} className="border-b border-border/50">
+                            <td className="py-2">{p.payment_number}</td>
+                            <td className="py-2">{format(new Date(p.due_date), "MMM d, yyyy")}</td>
+                            <td className="py-2 text-right">${(p.principal_cents / 100).toFixed(2)}</td>
+                            <td className="py-2 text-right">${(p.interest_cents / 100).toFixed(2)}</td>
+                            <td className="py-2 text-right font-medium">${(p.total_cents / 100).toFixed(2)}</td>
+                            <td className="py-2 text-center">
+                              <Badge variant="secondary" className={
+                                p.status === "paid" ? "bg-emerald-500/20 text-emerald-400" :
+                                p.status === "overdue" ? "bg-destructive/20 text-destructive" :
+                                "bg-muted text-muted-foreground"
+                              }>
+                                {p.status}
+                              </Badge>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            </DocumentSection>
+          )}
+
+          {/* Signed state */}
+          {isSigned && (
+            <Card className="border-emerald-500/30 bg-emerald-500/5">
+              <CardContent className="pt-6 text-center">
+                <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto mb-3" />
+                <h3 className="font-display font-bold text-lg mb-1">Note Signed</h3>
+                <p className="text-sm text-muted-foreground">
+                  Signed by {note.signer_name} on {note.signed_at ? format(new Date(note.signed_at), "MMMM d, yyyy 'at' h:mm a") : ""}
+                </p>
+                {note.signature_data_url && (
+                  <img src={note.signature_data_url} alt="Signature" className="h-16 mx-auto mt-4 opacity-80" />
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Sign section */}
+          {canSign && (
+            <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
+              <CardContent className="pt-6 space-y-4">
+                <h2 className="text-lg font-display font-semibold">Sign This Promissory Note</h2>
+                <p className="text-sm text-muted-foreground">
+                  By signing below, the Borrower promises to pay the Lender the principal sum plus interest as detailed above, according to the payment schedule and terms specified herein.
+                </p>
+                <div>
+                  <Label>Borrower's Full Legal Name</Label>
+                  <Input value={signerName} onChange={e => setSignerName(e.target.value)} placeholder="Full legal name" />
+                </div>
+                <div>
+                  <Label>Signature</Label>
+                  <div className="border border-border rounded-lg relative bg-card">
+                    <canvas
+                      ref={canvasRef}
+                      className="w-full h-32 cursor-crosshair touch-none"
+                      onMouseDown={startDraw} onMouseMove={draw} onMouseUp={endDraw} onMouseLeave={endDraw}
+                      onTouchStart={startDraw} onTouchMove={draw} onTouchEnd={endDraw}
+                    />
+                    <button onClick={clearSig} className="absolute top-1 right-1 text-[10px] text-muted-foreground hover:text-foreground px-2 py-0.5 rounded">Clear</button>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => signMutation.mutate()}
+                  disabled={signMutation.isPending}
+                  className="w-full gap-2 text-white"
+                  style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+                >
+                  <CheckCircle className="w-4 h-4" />
+                  {signMutation.isPending ? "Processing..." : "Sign Promissory Note"}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          <DocumentFooter brand={brand} />
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default PromissoryNoteView;
