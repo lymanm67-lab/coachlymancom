@@ -239,7 +239,7 @@ const ProposalView = () => {
             }} />
             <div className="relative px-10 py-16 sm:py-20">
               <div className="flex items-start justify-between mb-10">
-                <img src={brand.logo} alt={brand.name} className="h-12 w-auto brightness-0 invert opacity-90" />
+                <img src={brand.logo} alt={brand.name} className="h-12 w-auto drop-shadow-lg" style={{ filter: "brightness(0) invert(1)" }} />
                 <div className="text-right">
                   <div className="text-white/50 text-xs tracking-[0.2em] uppercase mb-1">Proposal</div>
                   <div className="text-white/80 text-sm font-mono">{proposalRef}</div>
@@ -647,7 +647,7 @@ const ProposalView = () => {
               style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
             >
               <div>
-                <img src={brand.logo} alt={brand.name} className="h-8 w-auto brightness-0 invert opacity-80 mb-2" />
+                <img src={brand.logo} alt={brand.name} className="h-8 w-auto mb-2" style={{ filter: "brightness(0) invert(1)" }} />
                 <div className="text-white/60 text-xs">{brand.companyLine}</div>
               </div>
               <div className="flex flex-col items-end gap-1 text-xs text-white/60">
