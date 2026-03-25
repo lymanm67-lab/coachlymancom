@@ -423,6 +423,7 @@ const PromissoryNoteComposer = ({ noteId, onClose, onSaved }: Props) => {
         onInsertText={(text) => setAdditionalTerms((prev) => prev ? prev + "\n\n" + text : text)}
       />
     </div>
+  );
 };
 
 export default PromissoryNoteComposer;
