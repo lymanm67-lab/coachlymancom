@@ -16,6 +16,7 @@ import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
 import { getBrand, detectBrand } from "@/components/documents/brandConfig";
 import TTSDemoSection from "@/components/documents/TTSDemoSection";
+import ProposalRoadmap from "@/components/proposals/ProposalRoadmap";
 
 const ProposalView = () => {
   const { token } = useParams<{ token: string }>();
