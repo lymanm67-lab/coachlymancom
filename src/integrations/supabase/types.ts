@@ -5222,6 +5222,8 @@ export type Database = {
           default_interest_rate: number | null
           demo_audio_url: string | null
           demo_date: string | null
+          esign_consent_accepted_at: string | null
+          esign_consent_text: string | null
           grace_period_days: number | null
           id: string
           interest_rate: number
@@ -5235,8 +5237,11 @@ export type Database = {
           sent_at: string | null
           share_token: string
           signature_data_url: string | null
+          signature_hash: string | null
           signed_at: string | null
+          signer_ip: string | null
           signer_name: string | null
+          signer_user_agent: string | null
           start_date: string | null
           status: string
           term_months: number
@@ -5255,6 +5260,8 @@ export type Database = {
           default_interest_rate?: number | null
           demo_audio_url?: string | null
           demo_date?: string | null
+          esign_consent_accepted_at?: string | null
+          esign_consent_text?: string | null
           grace_period_days?: number | null
           id?: string
           interest_rate?: number
@@ -5268,8 +5275,11 @@ export type Database = {
           sent_at?: string | null
           share_token?: string
           signature_data_url?: string | null
+          signature_hash?: string | null
           signed_at?: string | null
+          signer_ip?: string | null
           signer_name?: string | null
+          signer_user_agent?: string | null
           start_date?: string | null
           status?: string
           term_months?: number
@@ -5288,6 +5298,8 @@ export type Database = {
           default_interest_rate?: number | null
           demo_audio_url?: string | null
           demo_date?: string | null
+          esign_consent_accepted_at?: string | null
+          esign_consent_text?: string | null
           grace_period_days?: number | null
           id?: string
           interest_rate?: number
@@ -5301,8 +5313,11 @@ export type Database = {
           sent_at?: string | null
           share_token?: string
           signature_data_url?: string | null
+          signature_hash?: string | null
           signed_at?: string | null
+          signer_ip?: string | null
           signer_name?: string | null
+          signer_user_agent?: string | null
           start_date?: string | null
           status?: string
           term_months?: number
@@ -5323,12 +5338,61 @@ export type Database = {
           },
         ]
       }
+      promissory_payment_reminders: {
+        Row: {
+          channel: string
+          error_message: string | null
+          id: string
+          note_id: string
+          payment_id: string
+          reminder_type: string
+          sent_at: string
+          status: string
+        }
+        Insert: {
+          channel?: string
+          error_message?: string | null
+          id?: string
+          note_id: string
+          payment_id: string
+          reminder_type?: string
+          sent_at?: string
+          status?: string
+        }
+        Update: {
+          channel?: string
+          error_message?: string | null
+          id?: string
+          note_id?: string
+          payment_id?: string
+          reminder_type?: string
+          sent_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promissory_payment_reminders_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "promissory_notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promissory_payment_reminders_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "promissory_payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       promissory_payments: {
         Row: {
           created_at: string
           due_date: string
           id: string
           interest_cents: number
+          last_reminder_sent_at: string | null
           late_fee_applied_cents: number | null
           note_id: string
           notes: string | null
@@ -5344,6 +5408,7 @@ export type Database = {
           due_date: string
           id?: string
           interest_cents?: number
+          last_reminder_sent_at?: string | null
           late_fee_applied_cents?: number | null
           note_id: string
           notes?: string | null
@@ -5359,6 +5424,7 @@ export type Database = {
           due_date?: string
           id?: string
           interest_cents?: number
+          last_reminder_sent_at?: string | null
           late_fee_applied_cents?: number | null
           note_id?: string
           notes?: string | null
