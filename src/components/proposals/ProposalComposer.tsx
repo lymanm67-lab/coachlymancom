@@ -471,6 +471,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
                         </Select>
                       </td>
                       <td className="py-2 pr-2">
+                        <Input type="number" min={1} value={item.quantity} onChange={e => { const n = [...lineItems]; n[idx].quantity = Number(e.target.value); setLineItems(n); }}
                           className="h-8 text-sm text-right" />
                       </td>
                       <td className="py-2 pr-2">
