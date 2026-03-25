@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Eye, Copy, Send, Trash2, Landmark, DollarSign } from "lucide-react";
+import { Plus, Eye, Copy, Send, Trash2, Landmark, DollarSign, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import PromissoryNoteComposer from "@/components/documents/PromissoryNoteComposer";
@@ -54,15 +54,19 @@ const PromissoryNotesTab = () => {
 
   const sendNote = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("promissory_notes")
-        .update({ status: "sent", sent_at: new Date().toISOString() })
-        .eq("id", id);
+      const { data, error } = await supabase.functions.invoke("send-promissory-email", {
+        body: { noteId: id },
+      });
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["promissory-notes"] });
-      toast.success("Note marked as sent");
+      toast.success(data?.message || "Promissory note sent to client!");
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to send promissory note");
     },
   });
 
@@ -122,9 +126,10 @@ const PromissoryNotesTab = () => {
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button variant="ghost" size="icon" onClick={() => setEditingId(n.id)} title="Edit"><Eye className="w-4 h-4" /></Button>
+                  <Button variant="ghost" size="icon" onClick={() => window.open(`/promissory-note/${n.share_token}`, '_blank')} title="Preview"><ExternalLink className="w-4 h-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => copyShareLink(n.share_token)} title="Copy link"><Copy className="w-4 h-4" /></Button>
                   {n.status === "draft" && (
-                    <Button variant="ghost" size="icon" onClick={() => sendNote.mutate(n.id)} title="Mark sent"><Send className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => sendNote.mutate(n.id)} title="Send to client"><Send className="w-4 h-4" /></Button>
                   )}
                   <Button variant="ghost" size="icon" onClick={() => deleteMutation.mutate(n.id)} title="Delete" className="hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
                 </div>
