@@ -17,6 +17,7 @@ import { format } from "date-fns";
 import { getBrand, detectBrand } from "@/components/documents/brandConfig";
 import TTSDemoSection from "@/components/documents/TTSDemoSection";
 import ProposalRoadmap from "@/components/proposals/ProposalRoadmap";
+import ProposalTTSPlayer from "@/components/proposals/ProposalTTSPlayer";
 
 const ProposalView = () => {
   const { token } = useParams<{ token: string }>();
