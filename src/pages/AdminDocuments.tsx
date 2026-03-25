@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, FileSignature, Landmark } from "lucide-react";
+import { FileText, FileSignature, Landmark, BarChart3 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import AdminProposals from "@/components/documents/ProposalsTab";
 import AdminAgreements from "@/components/documents/AgreementsTab";
 import PromissoryNotesTab from "@/components/documents/PromissoryNotesTab";
+import PromissoryPortfolioDashboard from "@/components/documents/PromissoryPortfolioDashboard";
 import { useSearchParams } from "react-router-dom";
 
 const AdminDocuments = () => {
@@ -33,11 +34,15 @@ const AdminDocuments = () => {
             <TabsTrigger value="promissory" className="gap-2">
               <Landmark className="w-4 h-4" /> Promissory Notes
             </TabsTrigger>
+            <TabsTrigger value="portfolio" className="gap-2">
+              <BarChart3 className="w-4 h-4" /> Portfolio
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="proposals"><AdminProposals /></TabsContent>
           <TabsContent value="agreements"><AdminAgreements /></TabsContent>
           <TabsContent value="promissory"><PromissoryNotesTab /></TabsContent>
+          <TabsContent value="portfolio"><PromissoryPortfolioDashboard /></TabsContent>
         </Tabs>
       </div>
     </>
