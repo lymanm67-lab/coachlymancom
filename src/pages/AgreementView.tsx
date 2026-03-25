@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, FileSignature, CreditCard } from "lucide-react";
+import { CheckCircle, FileSignature } from "lucide-react";
+import PaymentModeSelector from "@/components/documents/PaymentModeSelector";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
@@ -20,7 +21,6 @@ const AgreementView = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [signerName, setSignerName] = useState("");
-  const [payLoading, setPayLoading] = useState(false);
 
   const { data: agreement, isLoading, refetch } = useQuery({
     queryKey: ["agreement-public", token],
@@ -101,29 +101,6 @@ const AgreementView = () => {
     onError: (err: any) => toast.error(err.message),
   });
 
-  const handlePay = async () => {
-    if (!agreement) return;
-    setPayLoading(true);
-    try {
-      const clientEmail = (agreement.clients as any)?.email || "";
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: {
-          amount_cents: 0, // Will be overridden — use description-based pricing
-          description: `Agreement: ${agreement.title}`,
-          customer_email: clientEmail,
-          success_url: `${window.location.origin}/payment-success`,
-          cancel_url: window.location.href,
-        },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (data?.url) window.location.href = data.url;
-    } catch (err: any) {
-      toast.error(err.message || "Payment failed");
-    } finally {
-      setPayLoading(false);
-    }
-  };
 
   if (isLoading) {
     return (
@@ -247,26 +224,15 @@ const AgreementView = () => {
 
           {/* Payment Section — shown after signing */}
           {isSigned && (
-            <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
-              <CardContent className="pt-6 space-y-4">
-                <h3 className="font-bold text-foreground flex items-center gap-2">
-                  <CreditCard className="w-5 h-5" style={{ color: `hsl(${brand.accentColor})` }} />
-                  Make a Payment
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Click below to securely pay for this agreement via Stripe.
-                </p>
-                <Button
-                  onClick={handlePay}
-                  disabled={payLoading}
-                  className="gap-2 text-white"
-                  style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
-                >
-                  <CreditCard className="w-4 h-4" />
-                  {payLoading ? "Redirecting..." : "Pay Now via Stripe"}
-                </Button>
-              </CardContent>
-            </Card>
+            <PaymentModeSelector
+              title="Make a Payment"
+              totalCents={0}
+              clientEmail={(agreement.clients as any)?.email || ""}
+              description={`Agreement: ${agreement.title}`}
+              cancelUrl={window.location.href}
+              brandPrimaryColor={brand.primaryColor}
+              brandAccentColor={brand.accentColor}
+            />
           )}
 
           <DocumentFooter brand={brand} />
