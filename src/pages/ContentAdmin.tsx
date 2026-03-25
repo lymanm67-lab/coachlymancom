@@ -279,6 +279,7 @@ const ContentAdmin = () => {
                 { id: "distribute", label: "Distribute", icon: Share2 },
                 { id: "track", label: "Track", icon: BarChart3 },
                 { id: "outreach", label: "Outreach", icon: Target },
+                { id: "assets", label: "Assets", icon: ImageIcon },
               ].map((mode) => (
                 <button key={mode.id} onClick={() => setStudioMode(mode.id)}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all shrink-0 ${studioMode === mode.id ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}>
