@@ -83,7 +83,7 @@ const ProposalsTab = () => {
       const { data } = await supabase
         .from("proposals")
         .select("id")
-        .eq("title", DONNIKA_PROPOSAL_DATA.title)
+        .ilike("title", "%Compliance & Growth Support Proposal%TLC Homes%")
         .limit(1);
       if (!data?.length) {
         setPrefillData(DONNIKA_PROPOSAL_DATA);
