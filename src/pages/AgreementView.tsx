@@ -15,6 +15,7 @@ import ReactMarkdown from "react-markdown";
 import { Label } from "@/components/ui/label";
 import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
 import { getBrand, detectBrand } from "@/components/documents/brandConfig";
+import TTSDemoSection from "@/components/documents/TTSDemoSection";
 
 const AgreementView = () => {
   const { token } = useParams<{ token: string }>();

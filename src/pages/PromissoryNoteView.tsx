@@ -13,6 +13,7 @@ import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
 import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
 import { getBrand } from "@/components/documents/brandConfig";
+import TTSDemoSection from "@/components/documents/TTSDemoSection";
 
 const PromissoryNoteView = () => {
   const { token } = useParams<{ token: string }>();
