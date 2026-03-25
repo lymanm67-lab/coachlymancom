@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Landmark, DollarSign, CreditCard, Printer, FileDown } from "lucide-react";
+import { CheckCircle, Landmark, DollarSign, CreditCard, Printer, FileDown, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
@@ -349,7 +349,48 @@ const PromissoryNoteView = () => {
             </DocumentSection>
           )}
 
-          {/* Legal Provisions */}
+          {/* Auto-Pay Setup */}
+          {isSigned && payments && payments.some((p: any) => p.status !== "paid") && (
+            <Card className="border-accent/20 print:hidden">
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-display font-semibold flex items-center gap-2">
+                      <RefreshCw className="w-4 h-4 text-accent" /> Enable Auto-Pay
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Save a payment method to automatically charge upcoming installments on their due dates.
+                    </p>
+                  </div>
+                  <Button
+                    className="gap-2"
+                    style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+                    onClick={async () => {
+                      try {
+                        const clientEmail = (note.clients as any)?.email || "";
+                        const { data, error } = await supabase.functions.invoke("setup-autopay", {
+                          body: {
+                            note_id: note.id,
+                            customer_email: clientEmail,
+                            customer_name: clientName,
+                            return_url: window.location.href,
+                          },
+                        });
+                        if (error) throw error;
+                        if (data?.error) throw new Error(data.error);
+                        if (data?.url) window.location.href = data.url;
+                      } catch (err: any) {
+                        toast.error(err.message || "Failed to set up auto-pay");
+                      }
+                    }}
+                  >
+                    <CreditCard className="w-4 h-4" /> Set Up Auto-Pay
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           <DocumentSection title="Legal Provisions" brand={brand} variant="highlight">
             <div className="space-y-4 text-sm leading-relaxed">
               <div>
