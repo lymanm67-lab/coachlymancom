@@ -1196,6 +1196,7 @@ export type Database = {
           notes: string | null
           sent_at: string | null
           share_token: string
+          signature_data_url: string | null
           signed_at: string | null
           signer_ip: string | null
           signer_name: string | null
@@ -1215,6 +1216,7 @@ export type Database = {
           notes?: string | null
           sent_at?: string | null
           share_token?: string
+          signature_data_url?: string | null
           signed_at?: string | null
           signer_ip?: string | null
           signer_name?: string | null
@@ -1234,6 +1236,7 @@ export type Database = {
           notes?: string | null
           sent_at?: string | null
           share_token?: string
+          signature_data_url?: string | null
           signed_at?: string | null
           signer_ip?: string | null
           signer_name?: string | null
