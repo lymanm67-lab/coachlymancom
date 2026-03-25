@@ -421,7 +421,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       <Card className="mb-6">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">Pricing</CardTitle>
-          <Button variant="outline" size="sm" onClick={() => setLineItems([...lineItems, { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: lineItems.length, item_type: "service" }])}>
+          <Button variant="outline" size="sm" onClick={() => setLineItems([...lineItems, { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: lineItems.length, item_type: "service", duration: "one_time" }])}>
             <Plus className="w-3.5 h-3.5 mr-1" /> Add Item
           </Button>
         </CardHeader>
