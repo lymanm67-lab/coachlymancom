@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, FileText } from "lucide-react";
+import { CheckCircle, XCircle, FileText, CreditCard } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
@@ -22,6 +22,7 @@ const ProposalView = () => {
   const [signerName, setSignerName] = useState("");
   const [declineReason, setDeclineReason] = useState("");
   const [showDecline, setShowDecline] = useState(false);
+  const [payLoading, setPayLoading] = useState(false);
 
   const { data: proposal, isLoading, refetch } = useQuery({
     queryKey: ["proposal-public", token],
@@ -251,18 +252,65 @@ const ProposalView = () => {
 
           {/* Accepted state */}
           {isAccepted && (
-            <Card className="border-emerald-500/30 bg-emerald-500/5">
-              <CardContent className="pt-6 text-center">
-                <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto mb-3" />
-                <h3 className="font-display font-bold text-lg mb-1">Proposal Accepted</h3>
-                <p className="text-sm text-muted-foreground">
-                  Signed by {proposal.signer_name} on {proposal.signed_at ? format(new Date(proposal.signed_at), "MMMM d, yyyy 'at' h:mm a") : ""}
-                </p>
-                {proposal.signature_data_url && (
-                  <img src={proposal.signature_data_url} alt="Signature" className="h-16 mx-auto mt-4 opacity-80" />
-                )}
-              </CardContent>
-            </Card>
+            <>
+              <Card className="border-emerald-500/30 bg-emerald-500/5">
+                <CardContent className="pt-6 text-center">
+                  <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto mb-3" />
+                  <h3 className="font-display font-bold text-lg mb-1">Proposal Accepted</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Signed by {proposal.signer_name} on {proposal.signed_at ? format(new Date(proposal.signed_at), "MMMM d, yyyy 'at' h:mm a") : ""}
+                  </p>
+                  {proposal.signature_data_url && (
+                    <img src={proposal.signature_data_url} alt="Signature" className="h-16 mx-auto mt-4 opacity-80" />
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Payment after acceptance */}
+              {total > 0 && (
+                <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
+                  <CardContent className="pt-6 space-y-4">
+                    <h3 className="font-bold text-foreground flex items-center gap-2">
+                      <CreditCard className="w-5 h-5" style={{ color: `hsl(${brand.accentColor})` }} />
+                      Make a Payment
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      Total: <span className="font-bold text-foreground">${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</span> — Click below to pay securely via Stripe.
+                    </p>
+                    <Button
+                      onClick={async () => {
+                        setPayLoading(true);
+                        try {
+                          const clientEmail = (proposal.clients as any)?.email || "";
+                          const { data, error } = await supabase.functions.invoke("create-checkout", {
+                            body: {
+                              amount_cents: Math.round(total),
+                              description: `Proposal: ${proposal.title}`,
+                              customer_email: clientEmail,
+                              success_url: `${window.location.origin}/payment-success`,
+                              cancel_url: window.location.href,
+                            },
+                          });
+                          if (error) throw error;
+                          if (data?.error) throw new Error(data.error);
+                          if (data?.url) window.location.href = data.url;
+                        } catch (err: any) {
+                          toast.error(err.message || "Payment failed");
+                        } finally {
+                          setPayLoading(false);
+                        }
+                      }}
+                      disabled={payLoading}
+                      className="gap-2 text-white"
+                      style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      {payLoading ? "Redirecting..." : `Pay $${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })} Now`}
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </>
           )}
 
           {isDeclined && (

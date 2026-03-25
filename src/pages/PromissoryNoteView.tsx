@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Landmark, DollarSign } from "lucide-react";
+import { CheckCircle, Landmark, DollarSign, CreditCard } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
@@ -19,6 +19,7 @@ const PromissoryNoteView = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [signerName, setSignerName] = useState("");
+  const [payingId, setPayingId] = useState<string | null>(null);
 
   const { data: note, isLoading, refetch } = useQuery({
     queryKey: ["promissory-note-public", token],
@@ -227,24 +228,62 @@ const PromissoryNoteView = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {payments.map((p: any) => (
-                          <tr key={p.id} className="border-b border-border/50">
-                            <td className="py-2">{p.payment_number}</td>
-                            <td className="py-2">{format(new Date(p.due_date), "MMM d, yyyy")}</td>
-                            <td className="py-2 text-right">${(p.principal_cents / 100).toFixed(2)}</td>
-                            <td className="py-2 text-right">${(p.interest_cents / 100).toFixed(2)}</td>
-                            <td className="py-2 text-right font-medium">${(p.total_cents / 100).toFixed(2)}</td>
-                            <td className="py-2 text-center">
-                              <Badge variant="secondary" className={
-                                p.status === "paid" ? "bg-emerald-500/20 text-emerald-400" :
-                                p.status === "overdue" ? "bg-destructive/20 text-destructive" :
-                                "bg-muted text-muted-foreground"
-                              }>
-                                {p.status}
-                              </Badge>
-                            </td>
-                          </tr>
-                        ))}
+                        {payments.map((p: any) => {
+                          const handlePayment = async () => {
+                            setPayingId(p.id);
+                            try {
+                              const clientEmail = (note.clients as any)?.email || "";
+                              const { data, error } = await supabase.functions.invoke("create-checkout", {
+                                body: {
+                                  amount_cents: p.total_cents,
+                                  description: `${note.title} — Payment #${p.payment_number}`,
+                                  customer_email: clientEmail,
+                                  success_url: `${window.location.origin}/payment-success`,
+                                  cancel_url: window.location.href,
+                                },
+                              });
+                              if (error) throw error;
+                              if (data?.error) throw new Error(data.error);
+                              if (data?.url) window.location.href = data.url;
+                            } catch (err: any) {
+                              toast.error(err.message || "Payment failed");
+                            } finally {
+                              setPayingId(null);
+                            }
+                          };
+
+                          return (
+                            <tr key={p.id} className="border-b border-border/50">
+                              <td className="py-2">{p.payment_number}</td>
+                              <td className="py-2">{format(new Date(p.due_date), "MMM d, yyyy")}</td>
+                              <td className="py-2 text-right">${(p.principal_cents / 100).toFixed(2)}</td>
+                              <td className="py-2 text-right">${(p.interest_cents / 100).toFixed(2)}</td>
+                              <td className="py-2 text-right font-medium">${(p.total_cents / 100).toFixed(2)}</td>
+                              <td className="py-2 text-center">
+                                {p.status === "pending" && isSigned ? (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-1 h-7 text-xs"
+                                    onClick={handlePayment}
+                                    disabled={payingId === p.id}
+                                  >
+                                    <CreditCard className="w-3 h-3" />
+                                    {payingId === p.id ? "..." : "Pay"}
+                                  </Button>
+                                ) : (
+                                  <Badge variant="secondary" className={
+                                    p.status === "paid" ? "bg-emerald-500/20 text-emerald-400" :
+                                    p.status === "overdue" ? "bg-destructive/20 text-destructive" :
+                                    "bg-muted text-muted-foreground"
+                                  }>
+                                    {p.status}
+                                  </Badge>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
