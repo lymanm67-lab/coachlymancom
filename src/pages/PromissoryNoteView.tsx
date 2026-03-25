@@ -211,6 +211,14 @@ const PromissoryNoteView = () => {
             </DocumentSection>
           )}
 
+          {/* TTS Overview & Demo */}
+          <TTSDemoSection
+            brand={brand}
+            ttsOverview={note.tts_overview}
+            demoAudioUrl={note.demo_audio_url}
+            demoDate={note.demo_date}
+          />
+
           {/* Payment Schedule */}
           {payments && payments.length > 0 && (
             <DocumentSection title="Payment Schedule" brand={brand} variant="highlight">

@@ -162,7 +162,13 @@ const AgreementView = () => {
             </CardContent>
           </Card>
 
-          {/* Signed state */}
+          {/* TTS Overview & Demo */}
+          <TTSDemoSection
+            brand={brand}
+            ttsOverview={agreement.tts_overview}
+            demoAudioUrl={agreement.demo_audio_url}
+            demoDate={agreement.demo_date}
+          />
           {isSigned && (
             <Card className="border-emerald-500/30 bg-emerald-500/5">
               <CardContent className="pt-6 text-center">

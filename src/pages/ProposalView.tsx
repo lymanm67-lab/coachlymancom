@@ -242,6 +242,14 @@ const ProposalView = () => {
             </DocumentSection>
           ))}
 
+          {/* TTS Overview & Demo */}
+          <TTSDemoSection
+            brand={brand}
+            ttsOverview={proposal.tts_overview}
+            demoAudioUrl={proposal.demo_audio_url}
+            demoDate={proposal.demo_date}
+          />
+
           {/* Pricing */}
           {lineItems && lineItems.length > 0 && (
             <DocumentSection title="Your Investment" brand={brand} variant="highlight">
