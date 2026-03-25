@@ -44,19 +44,28 @@ const servicesNav = [
   { title: "Compliance & HR", url: "/focused-driven-compliance", icon: Shield, color: "text-emerald-400" },
 ];
 
-/* ── LEARN: Educational content ── */
-const learnNav = [
-  { title: "Learning Academy", url: "/training", icon: GraduationCap, color: "text-violet-400" },
-  { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
-];
-
-/* ── MEDIA & EVENTS ── */
+/* ── MEDIA & EVENTS (lighter commitment — comes before Learn) ── */
 const mediaNav = [
   { title: "Blog", url: "/blog", icon: PenLine, color: iconColors.media },
   { title: "Podcast", url: "/podcast", icon: Headphones, color: iconColors.media },
   { title: "Audio Library", url: "/audio-library", icon: AudioLines, color: "text-amber-400" },
   { title: "Press & Media", url: "/press", icon: Newspaper, color: iconColors.media },
   { title: "Events", url: "/webinar", icon: Presentation, color: iconColors.media },
+];
+
+/* ── LEARN: Deeper educational content ── */
+const learnNav = [
+  { title: "Learning Academy", url: "/training", icon: GraduationCap, color: "text-violet-400" },
+  { title: "Books", url: "/books", icon: BookMarked, color: iconColors.media },
+];
+
+/* ── RESOURCES: Lead magnets & tools ── */
+const resourcesNav = [
+  { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
+  { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
+  { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
+  { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
+  { title: "Price Sheet", url: "/price-sheet", icon: Layers, color: iconColors.resources },
 ];
 
 /* ── APPS: Tools & utilities (auth-only) ── */
@@ -69,24 +78,19 @@ const appsNav = [
   { title: "Sacred Greeks Life", url: "/sacredgreeks-site", icon: Heart, color: iconColors.apps },
 ];
 
-/* ── RESOURCES: Tools & freebies ── */
-const resourcesNav = [
-  { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
-  { title: "Courage Calculator", url: "/rejection-advantage/value-score", icon: Target, color: "text-amber-400" },
-  { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
-  { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
-  { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
-  { title: "Price Sheet", url: "/price-sheet", icon: Layers, color: iconColors.resources },
+/* ── ADMIN: Content tools ── */
+const adminContentNav = [
+  { title: "Admin Hub", url: "/admin", icon: LayoutDashboard, color: iconColors.admin },
+  { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
+  { title: "Marketing Dept", url: "/admin/marketing", icon: Sparkles, color: iconColors.admin },
 ];
 
-/* ── ADMIN ── */
-const adminNav = [
-  { title: "Admin Hub", url: "/admin", icon: Settings, color: iconColors.admin },
-  { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
-  { title: "Audio Library", url: "/content-admin?mode=audio", icon: AudioLines, color: iconColors.admin },
-  { title: "Affiliates", url: "/admin/affiliates", icon: Gift, color: iconColors.admin },
+/* ── ADMIN: Business operations ── */
+const adminBizNav = [
   { title: "Documents", url: "/admin/documents", icon: FileText, color: iconColors.admin },
   { title: "Clients & Invoices", url: "/clients", icon: Receipt, color: iconColors.admin },
+  { title: "Affiliates", url: "/admin/affiliates", icon: Gift, color: iconColors.admin },
+  { title: "AI Workers", url: "/ai-workers", icon: Bot, color: iconColors.admin },
 ];
 
 const socialLinks = [
