@@ -47,10 +47,15 @@ interface Section { id?: string; section_type: string; title: string; content: s
 interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number; item_type: string }
 
 const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [templateType, setTemplateType] = useState("coaching");
   const [clientId, setClientId] = useState<string | null>(null);
+  const [addingNewClient, setAddingNewClient] = useState(false);
+  const [newClientName, setNewClientName] = useState("");
+  const [newClientEmail, setNewClientEmail] = useState("");
+  const [newClientCompany, setNewClientCompany] = useState("");
   const [validUntil, setValidUntil] = useState("");
   const [ttsOverview, setTtsOverview] = useState("");
   const [demoAudioUrl, setDemoAudioUrl] = useState("");
