@@ -128,9 +128,7 @@ const PromissoryNotesTab = () => {
                   <Button variant="ghost" size="icon" onClick={() => setEditingId(n.id)} title="Edit"><Eye className="w-4 h-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => window.open(`/promissory-note/${n.share_token}`, '_blank')} title="Preview"><ExternalLink className="w-4 h-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => copyShareLink(n.share_token)} title="Copy link"><Copy className="w-4 h-4" /></Button>
-                  {n.status === "draft" && (
-                    <Button variant="ghost" size="icon" onClick={() => sendNote.mutate(n.id)} title="Send to client"><Send className="w-4 h-4" /></Button>
-                  )}
+                  <Button variant="ghost" size="icon" onClick={() => sendNote.mutate(n.id)} title="Send to client" disabled={sendNote.isPending}><Send className="w-4 h-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => deleteMutation.mutate(n.id)} title="Delete" className="hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
                 </div>
               </CardContent>
