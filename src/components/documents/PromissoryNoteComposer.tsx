@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Save, Calculator, DollarSign, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { format, addMonths } from "date-fns";
+import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 
 interface Props {
   noteId: string | null;
@@ -414,8 +415,14 @@ const PromissoryNoteComposer = ({ noteId, onClose, onSaved }: Props) => {
           )}
         </Card>
       )}
+
+      {/* AI Assistant */}
+      <DocumentAIAssistant
+        documentType="promissory-note"
+        context={{ title, principalDollars, interestRate, termMonths, clientName: clients?.find((c: any) => c.id === clientId)?.name }}
+        onInsertText={(text) => setAdditionalTerms((prev) => prev ? prev + "\n\n" + text : text)}
+      />
     </div>
-  );
 };
 
 export default PromissoryNoteComposer;

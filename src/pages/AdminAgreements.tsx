@@ -15,6 +15,7 @@ import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
 import { DOCUMENT_BRANDS, detectBrand, getBrand } from "@/components/documents/brandConfig";
+import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 
 const statusColors: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
