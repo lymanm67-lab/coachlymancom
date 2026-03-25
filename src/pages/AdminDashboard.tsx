@@ -283,6 +283,8 @@ const AdminDashboard = () => {
                               { to: "/clients", icon: Users, label: "Clients" },
                               { to: "/admin/documents", icon: FileText, label: "Documents" },
                               { to: "/invoices", icon: Receipt, label: "Invoices" },
+                              { to: "/admin/marketing", icon: Sparkles, label: "Marketing Dept" },
+                              { to: "/seo-dashboard", icon: Globe, label: "SEO Dashboard" },
                               { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
                               { to: "/admin/events", icon: Calendar, label: "Events" },
                               { to: "/network/communities", icon: Users, label: "Communities" },
