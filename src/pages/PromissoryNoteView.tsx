@@ -95,15 +95,35 @@ const PromissoryNoteView = () => {
     if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
 
+  // Generate SHA-256 hash for tamper-evident signature
+  const generateSignatureHash = async (sigData: string, name: string, timestamp: string) => {
+    const payload = `${sigData}|${name}|${timestamp}|${note!.id}`;
+    const encoder = new TextEncoder();
+    const data = encoder.encode(payload);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const ESIGN_CONSENT = "By signing below, I consent to use an electronic signature to execute this Promissory Note. I acknowledge that my electronic signature carries the same legal weight as a handwritten signature under the E-SIGN Act (15 U.S.C. §7001) and Ohio Rev. Code §1306.06.";
+
   const signMutation = useMutation({
     mutationFn: async () => {
       if (!signerName.trim()) throw new Error("Please enter your name");
       const sigData = canvasRef.current?.toDataURL("image/png");
+      if (!sigData || sigData === "data:,") throw new Error("Please provide your signature");
+      const timestamp = new Date().toISOString();
+      const signatureHash = await generateSignatureHash(sigData, signerName.trim(), timestamp);
+
       const { error } = await supabase.from("promissory_notes").update({
         status: "signed",
-        signed_at: new Date().toISOString(),
+        signed_at: timestamp,
         signer_name: signerName.trim(),
         signature_data_url: sigData,
+        signature_hash: signatureHash,
+        signer_user_agent: navigator.userAgent,
+        esign_consent_text: ESIGN_CONSENT,
+        esign_consent_accepted_at: timestamp,
       }).eq("id", note!.id);
       if (error) throw error;
     },
