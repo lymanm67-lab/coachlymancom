@@ -8,12 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, FileText } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { CheckCircle, XCircle, FileText, Shield, Calendar, DollarSign, Users, Clock, Mail, Phone, Globe } from "lucide-react";
 import PaymentModeSelector from "@/components/documents/PaymentModeSelector";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
-import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
 import { getBrand, detectBrand } from "@/components/documents/brandConfig";
 import TTSDemoSection from "@/components/documents/TTSDemoSection";
 
@@ -24,7 +24,6 @@ const ProposalView = () => {
   const [signerName, setSignerName] = useState("");
   const [declineReason, setDeclineReason] = useState("");
   const [showDecline, setShowDecline] = useState(false);
-  
 
   const { data: proposal, isLoading, refetch } = useQuery({
     queryKey: ["proposal-public", token],
@@ -109,7 +108,7 @@ const ProposalView = () => {
     canvas.width = canvas.offsetWidth * 2;
     canvas.height = canvas.offsetHeight * 2;
     ctx.scale(2, 2);
-    ctx.strokeStyle = "hsl(var(--foreground))";
+    ctx.strokeStyle = "#1a1a2e";
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
   }, [proposal]);
@@ -175,7 +174,6 @@ const ProposalView = () => {
     return sum + item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
   }, 0);
 
-  // Calculate tax per item based on item_type and client state tax rules
   const taxableCents = (lineItems || []).reduce((sum: number, item: any) => {
     const itemTotal = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
     if (!taxRate) return sum;
@@ -192,17 +190,17 @@ const ProposalView = () => {
   const total = subtotal + taxCents;
 
   if (isLoading) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+    <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="w-8 h-8 border-4 border-slate-300 border-t-slate-700 rounded-full animate-spin" />
     </div>
   );
 
   if (!proposal) return (
-    <div className="min-h-screen flex items-center justify-center text-center px-4">
+    <div className="min-h-screen flex items-center justify-center text-center px-4 bg-white">
       <div>
-        <FileText className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
-        <h1 className="text-xl font-bold mb-2">Proposal Not Found</h1>
-        <p className="text-muted-foreground">This link may have expired or is invalid.</p>
+        <FileText className="w-16 h-16 mx-auto text-slate-300 mb-4" />
+        <h1 className="text-xl font-bold mb-2 text-slate-900">Proposal Not Found</h1>
+        <p className="text-slate-500">This link may have expired or is invalid.</p>
       </div>
     </div>
   );
@@ -214,64 +212,152 @@ const ProposalView = () => {
   const brandId = detectBrand(undefined, proposal.title);
   const brand = getBrand(brandId);
 
+  const proposalDate = format(new Date(proposal.created_at), "MMMM d, yyyy");
+  const validDate = proposal.valid_until ? format(new Date(proposal.valid_until), "MMMM d, yyyy") : null;
+  const proposalRef = `PROP-${proposal.share_token?.slice(-8)?.toUpperCase() || "000000"}`;
+
   return (
     <>
       <Helmet>
         <title>{proposal.title} | Proposal</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="min-h-screen bg-background">
-        <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
-          <DocumentHeader
-            brand={brand}
-            title={proposal.title}
-            subtitle={proposal.summary}
-            clientName={clientName}
-            date={proposal.valid_until ? format(new Date(proposal.created_at), "MMMM d, yyyy") : undefined}
-          />
 
-          {/* Status */}
-          <div className="flex items-center gap-3">
-            <Badge variant="secondary" className={
-              isAccepted ? "bg-emerald-500/20 text-emerald-400" :
-              isDeclined ? "bg-destructive/20 text-destructive" :
-              "bg-blue-500/20 text-blue-400"
-            }>
-              {proposal.status}
-            </Badge>
-            {proposal.valid_until && (
-              <span className="text-sm text-muted-foreground">Valid until {format(new Date(proposal.valid_until), "MMMM d, yyyy")}</span>
-            )}
+      {/* Professional light-mode proposal */}
+      <div className="min-h-screen" style={{ backgroundColor: "#f8f9fa" }}>
+        <div className="max-w-4xl mx-auto">
+
+          {/* ─── COVER / HERO ─── */}
+          <div
+            className="relative overflow-hidden"
+            style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+          >
+            {/* Subtle pattern overlay */}
+            <div className="absolute inset-0 opacity-[0.06]" style={{
+              backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
+              backgroundSize: "24px 24px",
+            }} />
+            <div className="relative px-10 py-16 sm:py-20">
+              <div className="flex items-start justify-between mb-10">
+                <img src={brand.logo} alt={brand.name} className="h-12 w-auto brightness-0 invert opacity-90" />
+                <div className="text-right">
+                  <div className="text-white/50 text-xs tracking-[0.2em] uppercase mb-1">Proposal</div>
+                  <div className="text-white/80 text-sm font-mono">{proposalRef}</div>
+                </div>
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight max-w-2xl">
+                {proposal.title}
+              </h1>
+              <p className="text-white/60 mt-2 text-sm tracking-[0.15em] uppercase">{brand.tagline}</p>
+            </div>
           </div>
 
-          {/* Sections */}
-          {sections?.map((sec: any, idx: number) => (
-            <DocumentSection key={sec.id || idx} title={sec.title || ""} brand={brand} variant="highlight">
-              <div className="whitespace-pre-wrap">{sec.content}</div>
-            </DocumentSection>
-          ))}
+          {/* ─── META BAR ─── */}
+          <div className="bg-white border-b border-slate-200 px-10 py-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+              <div className="flex items-center gap-2.5">
+                <Users className="w-4 h-4 text-slate-400" />
+                <div>
+                  <div className="text-slate-400 text-xs uppercase tracking-wide">Prepared For</div>
+                  <div className="font-semibold text-slate-800">{clientName || "Client"}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Calendar className="w-4 h-4 text-slate-400" />
+                <div>
+                  <div className="text-slate-400 text-xs uppercase tracking-wide">Date</div>
+                  <div className="font-semibold text-slate-800">{proposalDate}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-slate-400" />
+                <div>
+                  <div className="text-slate-400 text-xs uppercase tracking-wide">Valid Until</div>
+                  <div className="font-semibold text-slate-800">{validDate || "N/A"}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <DollarSign className="w-4 h-4 text-slate-400" />
+                <div>
+                  <div className="text-slate-400 text-xs uppercase tracking-wide">Total Investment</div>
+                  <div className="font-semibold text-slate-800">${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-          {/* TTS Overview & Demo */}
-          <TTSDemoSection
-            brand={brand}
-            ttsOverview={proposal.tts_overview}
-            demoAudioUrl={proposal.demo_audio_url}
-            demoDate={proposal.demo_date}
-          />
+          {/* ─── STATUS BADGE ─── */}
+          <div className="px-10 pt-8">
+            <Badge variant="secondary" className={`text-xs px-3 py-1 ${
+              isAccepted ? "bg-emerald-100 text-emerald-700 border border-emerald-200" :
+              isDeclined ? "bg-red-100 text-red-700 border border-red-200" :
+              "bg-blue-100 text-blue-700 border border-blue-200"
+            }`}>
+              {proposal.status.charAt(0).toUpperCase() + proposal.status.slice(1)}
+            </Badge>
+          </div>
 
-          {/* Pricing */}
+          {/* ─── EXECUTIVE SUMMARY ─── */}
+          {proposal.summary && (
+            <div className="px-10 pt-8">
+              <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: `hsl(${brand.accentColor})` }} />
+                  <h2 className="text-lg font-bold text-slate-800 tracking-tight">Executive Summary</h2>
+                </div>
+                <p className="text-slate-600 leading-relaxed">{proposal.summary}</p>
+              </div>
+            </div>
+          )}
+
+          {/* ─── CONTENT SECTIONS ─── */}
+          {sections && sections.length > 0 && (
+            <div className="px-10 pt-6 space-y-5">
+              {sections.map((sec: any, idx: number) => (
+                <div key={sec.id || idx} className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: `hsl(${brand.accentColor})` }} />
+                    <h2 className="text-lg font-bold text-slate-800 tracking-tight">{sec.title}</h2>
+                  </div>
+                  <div className="text-slate-600 leading-relaxed whitespace-pre-wrap">{sec.content}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ─── TTS OVERVIEW & DEMO ─── */}
+          {(proposal.tts_overview || proposal.demo_audio_url) && (
+            <div className="px-10 pt-6">
+              <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
+                <TTSDemoSection
+                  brand={brand}
+                  ttsOverview={proposal.tts_overview}
+                  demoAudioUrl={proposal.demo_audio_url}
+                  demoDate={proposal.demo_date}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* ─── INVESTMENT / PRICING TABLE ─── */}
           {lineItems && lineItems.length > 0 && (
-            <DocumentSection title="Your Investment" brand={brand} variant="highlight">
-              <Card>
-                <CardContent className="pt-6">
+            <div className="px-10 pt-6">
+              <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="px-8 py-5 border-b border-slate-100" style={{ backgroundColor: `hsl(${brand.primaryColor} / 0.04)` }}>
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="w-5 h-5" style={{ color: `hsl(${brand.accentColor})` }} />
+                    <h2 className="text-lg font-bold text-slate-800 tracking-tight">Your Investment</h2>
+                  </div>
+                </div>
+                <div className="p-8">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-border text-muted-foreground">
-                        <th className="pb-2 text-left font-medium">Description</th>
-                        <th className="pb-2 text-left font-medium">Type</th>
-                        <th className="pb-2 text-right font-medium">Qty</th>
-                        <th className="pb-2 text-right font-medium">Price</th>
-                        <th className="pb-2 text-right font-medium">Total</th>
+                      <tr className="border-b-2 border-slate-200 text-slate-500">
+                        <th className="pb-3 text-left font-semibold text-xs uppercase tracking-wider">Service</th>
+                        <th className="pb-3 text-left font-semibold text-xs uppercase tracking-wider">Type</th>
+                        <th className="pb-3 text-right font-semibold text-xs uppercase tracking-wider">Qty</th>
+                        <th className="pb-3 text-right font-semibold text-xs uppercase tracking-wider">Unit Price</th>
+                        <th className="pb-3 text-right font-semibold text-xs uppercase tracking-wider">Amount</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -279,73 +365,150 @@ const ProposalView = () => {
                         const sub = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
                         const typeLabel = item.item_type === "software" ? "Software" : item.item_type === "coaching" ? "Coaching" : "Service";
                         return (
-                          <tr key={idx} className="border-b border-border/50">
-                            <td className="py-3">{item.description}</td>
-                            <td className="py-3">
-                              <Badge variant="secondary" className="text-xs">{typeLabel}</Badge>
+                          <tr key={idx} className="border-b border-slate-100">
+                            <td className="py-4 text-slate-800 font-medium">{item.description}</td>
+                            <td className="py-4">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                                {typeLabel}
+                              </span>
                             </td>
-                            <td className="py-3 text-right">{item.quantity}</td>
-                            <td className="py-3 text-right">${(item.unit_price_cents / 100).toFixed(2)}</td>
-                            <td className="py-3 text-right font-medium">${(sub / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+                            <td className="py-4 text-right text-slate-600">{item.quantity}</td>
+                            <td className="py-4 text-right text-slate-600">${(item.unit_price_cents / 100).toFixed(2)}</td>
+                            <td className="py-4 text-right font-semibold text-slate-800">${(sub / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
                           </tr>
                         );
                       })}
                     </tbody>
-                    <tfoot>
-                      <tr>
-                        <td colSpan={4} className="pt-3 text-right text-muted-foreground">Subtotal</td>
-                        <td className="pt-3 text-right font-medium">
-                          ${(subtotal / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                        </td>
-                      </tr>
-                      {taxRate && (
-                        <tr>
-                          <td colSpan={4} className="pt-1 text-right text-muted-foreground">
-                            Sales Tax ({taxRate.state_name} — {(taxRateValue * 100).toFixed(2)}%)
-                            {taxableCents === 0 && <span className="ml-1 text-xs">(no taxable items)</span>}
-                          </td>
-                          <td className="pt-1 text-right font-medium">
-                            ${(taxCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                          </td>
-                        </tr>
-                      )}
-                      {!taxRate && clientState && (
-                        <tr>
-                          <td colSpan={5} className="pt-1 text-right text-xs text-muted-foreground">
-                            Tax rate not found for {clientState}
-                          </td>
-                        </tr>
-                      )}
-                      <tr>
-                        <td colSpan={4} className="pt-3 text-right font-semibold">Total Investment</td>
-                        <td className="pt-3 text-right font-bold text-lg" style={{ color: `hsl(${brand.accentColor})` }}>
-                          ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                        </td>
-                      </tr>
-                    </tfoot>
                   </table>
-                </CardContent>
-              </Card>
-            </DocumentSection>
+
+                  <div className="mt-4 pt-4 border-t-2 border-slate-200 space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-slate-500">Subtotal</span>
+                      <span className="font-medium text-slate-700">${(subtotal / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    {taxRate && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-500">
+                          Sales Tax ({taxRate.state_name} {(taxRateValue * 100).toFixed(2)}%)
+                          {taxableCents === 0 && <span className="ml-1 text-xs">(no taxable items)</span>}
+                        </span>
+                        <span className="font-medium text-slate-700">${(taxCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    )}
+                    {!taxRate && clientState && (
+                      <div className="text-right text-xs text-slate-400">Tax rate not found for {clientState}</div>
+                    )}
+                    <Separator className="my-2" />
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-base font-bold text-slate-800">Total Investment</span>
+                      <span className="text-2xl font-bold" style={{ color: `hsl(${brand.accentColor})` }}>
+                        ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
 
-          {/* Accepted state */}
-          {isAccepted && (
-            <>
-              <Card className="border-emerald-500/30 bg-emerald-500/5">
-                <CardContent className="pt-6 text-center">
-                  <CheckCircle className="w-12 h-12 text-emerald-400 mx-auto mb-3" />
-                  <h3 className="font-display font-bold text-lg mb-1">Proposal Accepted</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Signed by {proposal.signer_name} on {proposal.signed_at ? format(new Date(proposal.signed_at), "MMMM d, yyyy 'at' h:mm a") : ""}
-                  </p>
-                  {proposal.signature_data_url && (
-                    <img src={proposal.signature_data_url} alt="Signature" className="h-16 mx-auto mt-4 opacity-80" />
-                  )}
-                </CardContent>
-              </Card>
+          {/* ─── LEGAL AGREEMENT SECTION ─── */}
+          <div className="px-10 pt-6">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="px-8 py-5 border-b border-slate-100" style={{ backgroundColor: `hsl(${brand.primaryColor} / 0.04)` }}>
+                <div className="flex items-center gap-2">
+                  <Shield className="w-5 h-5" style={{ color: `hsl(${brand.accentColor})` }} />
+                  <h2 className="text-lg font-bold text-slate-800 tracking-tight">Agreement &amp; Terms</h2>
+                </div>
+              </div>
+              <div className="p-8 text-sm text-slate-600 leading-relaxed space-y-4">
+                <p>
+                  By signing below, you (the "Client") agree to engage {brand.companyLine} (the "Provider") 
+                  for the services described in this proposal. This agreement is effective as of the date of signature 
+                  and shall remain in force for the duration specified herein.
+                </p>
 
-              {/* Payment after acceptance */}
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-1">1. Scope of Services</h3>
+                  <p>
+                    The Provider agrees to deliver the services outlined in this proposal, including all line items 
+                    and deliverables described in the sections above. Any additional services requested beyond this 
+                    scope will require a separate written agreement.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-1">2. Payment Terms</h3>
+                  <p>
+                    The Client agrees to pay the total investment of{" "}
+                    <strong>${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong> according 
+                    to the payment schedule selected. Invoices are due within 14 days of issuance. Late payments may 
+                    incur a fee of 1.5% per month on the outstanding balance.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-1">3. Cancellation &amp; Rescheduling</h3>
+                  <p>
+                    Sessions or deliverables may be rescheduled with at least 48 hours written notice. 
+                    Early termination of this agreement requires 30 days written notice. Fees for services 
+                    already rendered are non-refundable.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-1">4. Confidentiality</h3>
+                  <p>
+                    Both parties agree to maintain the confidentiality of all proprietary information, 
+                    business records, client data, and strategic plans shared during the course of this engagement. 
+                    This obligation survives the termination of the agreement.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-1">5. Limitation of Liability</h3>
+                  <p>
+                    The Provider's total liability under this agreement shall not exceed the total fees paid 
+                    by the Client. The Provider is not liable for indirect, incidental, or consequential damages 
+                    arising from the services provided.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-1">6. Governing Law</h3>
+                  <p>
+                    This agreement shall be governed by and construed in accordance with the laws of the 
+                    State of Ohio. Any disputes arising under this agreement shall be resolved through 
+                    mediation before pursuing litigation.
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-slate-200">
+                  <p className="text-xs text-slate-400 italic">
+                    This proposal, when signed, constitutes a binding agreement between the parties. 
+                    Electronic signatures are legally binding and enforceable under applicable state and federal law, 
+                    including the Uniform Electronic Transactions Act (UETA) and the Electronic Signatures in 
+                    Global and National Commerce Act (E-SIGN Act).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ─── ACCEPTED STATE ─── */}
+          {isAccepted && (
+            <div className="px-10 pt-6 space-y-6">
+              <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-8 text-center">
+                <CheckCircle className="w-14 h-14 text-emerald-500 mx-auto mb-4" />
+                <h3 className="font-bold text-xl text-emerald-800 mb-2">Proposal Accepted</h3>
+                <p className="text-sm text-emerald-600">
+                  Signed by {proposal.signer_name} on{" "}
+                  {proposal.signed_at ? format(new Date(proposal.signed_at), "MMMM d, yyyy 'at' h:mm a") : ""}
+                </p>
+                {proposal.signature_data_url && (
+                  <img src={proposal.signature_data_url} alt="Signature" className="h-20 mx-auto mt-6 opacity-80" />
+                )}
+              </div>
+
               {total > 0 && (
                 <PaymentModeSelector
                   title="Make a Payment"
@@ -357,76 +520,155 @@ const ProposalView = () => {
                   brandAccentColor={brand.accentColor}
                 />
               )}
-            </>
+            </div>
           )}
 
+          {/* ─── DECLINED STATE ─── */}
           {isDeclined && (
-            <Card className="border-destructive/30 bg-destructive/5">
-              <CardContent className="pt-6 text-center">
-                <XCircle className="w-12 h-12 text-destructive mx-auto mb-3" />
-                <h3 className="font-display font-bold text-lg mb-1">Proposal Declined</h3>
-                {proposal.decline_reason && <p className="text-sm text-muted-foreground">{proposal.decline_reason}</p>}
-              </CardContent>
-            </Card>
+            <div className="px-10 pt-6">
+              <div className="bg-red-50 rounded-xl border border-red-200 p-8 text-center">
+                <XCircle className="w-14 h-14 text-red-400 mx-auto mb-4" />
+                <h3 className="font-bold text-xl text-red-800 mb-2">Proposal Declined</h3>
+                {proposal.decline_reason && (
+                  <p className="text-sm text-red-600">{proposal.decline_reason}</p>
+                )}
+              </div>
+            </div>
           )}
 
-          {/* Signature & Actions */}
+          {/* ─── SIGNATURE & ACCEPTANCE ─── */}
           {canAct && (
-            <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
-              <CardContent className="pt-6 space-y-4">
-                <h2 className="text-lg font-display font-semibold">Accept This Proposal</h2>
-                <div>
-                  <Label>Your Full Name</Label>
-                  <Input value={signerName} onChange={e => setSignerName(e.target.value)} placeholder="Jane Smith" />
+            <div className="px-10 pt-6">
+              <div className="bg-white rounded-xl border-2 shadow-sm overflow-hidden" style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
+                <div className="px-8 py-5 border-b border-slate-100" style={{ backgroundColor: `hsl(${brand.primaryColor} / 0.04)` }}>
+                  <h2 className="text-lg font-bold text-slate-800 tracking-tight">Accept &amp; Sign This Proposal</h2>
+                  <p className="text-sm text-slate-500 mt-1">
+                    By signing below, you confirm that you have read, understood, and agree to the terms above.
+                  </p>
                 </div>
-                <div>
-                  <Label>Signature</Label>
-                  <div className="border border-border rounded-lg relative bg-card">
-                    <canvas
-                      ref={canvasRef}
-                      className="w-full h-32 cursor-crosshair touch-none"
-                      onMouseDown={startDraw}
-                      onMouseMove={draw}
-                      onMouseUp={endDraw}
-                      onMouseLeave={endDraw}
-                      onTouchStart={startDraw}
-                      onTouchMove={draw}
-                      onTouchEnd={endDraw}
-                    />
-                    <button onClick={clearSig} className="absolute top-1 right-1 text-[10px] text-muted-foreground hover:text-foreground px-2 py-0.5 rounded">
-                      Clear
-                    </button>
+                <div className="p-8 space-y-6">
+                  {/* Signer info */}
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-slate-700 font-medium">Full Legal Name</Label>
+                      <Input
+                        value={signerName}
+                        onChange={e => setSignerName(e.target.value)}
+                        placeholder="Enter your full name"
+                        className="mt-1.5 border-slate-300 text-slate-800 bg-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-slate-700 font-medium">Date</Label>
+                      <Input
+                        value={format(new Date(), "MMMM d, yyyy")}
+                        readOnly
+                        className="mt-1.5 border-slate-300 text-slate-500 bg-slate-50"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div className="flex gap-3">
-                  <Button
-                    onClick={() => acceptMutation.mutate()}
-                    disabled={acceptMutation.isPending}
-                    className="flex-1 gap-2 text-white"
-                    style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
-                  >
-                    <CheckCircle className="w-4 h-4" />
-                    {acceptMutation.isPending ? "Processing..." : "Accept & Sign"}
-                  </Button>
-                  <Button variant="outline" onClick={() => setShowDecline(!showDecline)} className="gap-2">
-                    <XCircle className="w-4 h-4" />
-                    Decline
-                  </Button>
-                </div>
-                {showDecline && (
-                  <div className="space-y-3 p-4 border border-destructive/20 rounded-lg">
-                    <Label>Reason (optional)</Label>
-                    <Textarea value={declineReason} onChange={e => setDeclineReason(e.target.value)} placeholder="Let us know why..." rows={2} />
-                    <Button variant="destructive" onClick={() => declineMutation.mutate()} disabled={declineMutation.isPending} className="w-full">
-                      Confirm Decline
+
+                  {/* Signature pad */}
+                  <div>
+                    <Label className="text-slate-700 font-medium">Signature</Label>
+                    <div className="mt-1.5 border-2 border-dashed border-slate-300 rounded-lg relative bg-white hover:border-slate-400 transition-colors">
+                      <canvas
+                        ref={canvasRef}
+                        className="w-full h-36 cursor-crosshair touch-none"
+                        onMouseDown={startDraw}
+                        onMouseMove={draw}
+                        onMouseUp={endDraw}
+                        onMouseLeave={endDraw}
+                        onTouchStart={startDraw}
+                        onTouchMove={draw}
+                        onTouchEnd={endDraw}
+                      />
+                      <div className="absolute bottom-2 left-4 right-4 border-b border-slate-300" />
+                      <span className="absolute bottom-3 left-4 text-[10px] text-slate-300 uppercase tracking-wider">Sign here</span>
+                      <button
+                        onClick={clearSig}
+                        className="absolute top-2 right-2 text-xs text-slate-400 hover:text-slate-600 px-2 py-1 rounded transition-colors"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Action buttons */}
+                  <div className="flex gap-3 pt-2">
+                    <Button
+                      onClick={() => acceptMutation.mutate()}
+                      disabled={acceptMutation.isPending}
+                      className="flex-1 gap-2 text-white h-12 text-base font-semibold shadow-lg"
+                      style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+                    >
+                      <CheckCircle className="w-5 h-5" />
+                      {acceptMutation.isPending ? "Processing..." : "I Accept This Proposal"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowDecline(!showDecline)}
+                      className="gap-2 h-12 border-slate-300 text-slate-600"
+                    >
+                      <XCircle className="w-4 h-4" />
+                      Decline
                     </Button>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+
+                  {showDecline && (
+                    <div className="space-y-3 p-5 bg-red-50 border border-red-200 rounded-lg">
+                      <Label className="text-red-700 font-medium">Reason for declining (optional)</Label>
+                      <Textarea
+                        value={declineReason}
+                        onChange={e => setDeclineReason(e.target.value)}
+                        placeholder="Please let us know why you're declining..."
+                        rows={3}
+                        className="border-red-200 bg-white"
+                      />
+                      <Button
+                        variant="destructive"
+                        onClick={() => declineMutation.mutate()}
+                        disabled={declineMutation.isPending}
+                        className="w-full h-10"
+                      >
+                        Confirm Decline
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           )}
 
-          <DocumentFooter brand={brand} />
+          {/* ─── FOOTER ─── */}
+          <footer className="mt-10">
+            <div
+              className="px-10 py-6 flex flex-wrap items-center justify-between gap-4"
+              style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
+            >
+              <div>
+                <img src={brand.logo} alt={brand.name} className="h-8 w-auto brightness-0 invert opacity-80 mb-2" />
+                <div className="text-white/60 text-xs">{brand.companyLine}</div>
+              </div>
+              <div className="flex flex-col items-end gap-1 text-xs text-white/60">
+                <div className="flex items-center gap-1.5">
+                  <Phone className="w-3 h-3" />
+                  <span>{brand.phone}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Mail className="w-3 h-3" />
+                  <span>{brand.email}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Globe className="w-3 h-3" />
+                  <span>{brand.website}</span>
+                </div>
+              </div>
+            </div>
+            <div className="text-center py-4 text-[10px] text-slate-400" style={{ backgroundColor: "#f8f9fa" }}>
+              &copy; {new Date().getFullYear()} {brand.name}. All rights reserved. This document is confidential and intended solely for the named recipient.
+            </div>
+          </footer>
         </div>
       </div>
     </>
