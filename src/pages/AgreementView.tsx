@@ -21,7 +21,6 @@ const AgreementView = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [signerName, setSignerName] = useState("");
-  const [payLoading, setPayLoading] = useState(false);
 
   const { data: agreement, isLoading, refetch } = useQuery({
     queryKey: ["agreement-public", token],
