@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,10 +47,15 @@ interface Section { id?: string; section_type: string; title: string; content: s
 interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number; item_type: string }
 
 const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [templateType, setTemplateType] = useState("coaching");
   const [clientId, setClientId] = useState<string | null>(null);
+  const [addingNewClient, setAddingNewClient] = useState(false);
+  const [newClientName, setNewClientName] = useState("");
+  const [newClientEmail, setNewClientEmail] = useState("");
+  const [newClientCompany, setNewClientCompany] = useState("");
   const [validUntil, setValidUntil] = useState("");
   const [ttsOverview, setTtsOverview] = useState("");
   const [demoAudioUrl, setDemoAudioUrl] = useState("");
@@ -111,12 +116,25 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("Not authenticated");
 
+      // Create new client if adding manually
+      let resolvedClientId = clientId;
+      if (addingNewClient && newClientName.trim()) {
+        const { data: newClient, error: clientError } = await supabase
+          .from("clients")
+          .insert({ name: newClientName.trim(), email: newClientEmail.trim() || null, company: newClientCompany.trim() || null })
+          .select("id")
+          .single();
+        if (clientError) throw clientError;
+        resolvedClientId = newClient.id;
+        queryClient.invalidateQueries({ queryKey: ["clients-list"] });
+      }
+
       let pId = proposalId;
 
       if (pId) {
         const { error } = await supabase.from("proposals").update({
           title, summary: summary || null, template_type: templateType,
-          client_id: clientId, valid_until: validUntil || null,
+          client_id: resolvedClientId, valid_until: validUntil || null,
           tts_overview: ttsOverview || null, demo_audio_url: demoAudioUrl || null, demo_date: demoDate || null,
         }).eq("id", pId);
         if (error) throw error;
@@ -127,7 +145,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       } else {
         const { data, error } = await supabase.from("proposals").insert({
           title, summary: summary || null, template_type: templateType,
-          client_id: clientId, valid_until: validUntil || null,
+          client_id: resolvedClientId, valid_until: validUntil || null,
           created_by: session.user.id,
           tts_overview: ttsOverview || null, demo_audio_url: demoAudioUrl || null, demo_date: demoDate || null,
         }).select("id").single();
@@ -207,16 +225,35 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>Client</Label>
-            <Select value={clientId || ""} onValueChange={v => setClientId(v || null)}>
-              <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
-              <SelectContent>
-                {clients?.map((c: any) => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}{c.company ? ` (${c.company})` : ""}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="sm:col-span-2">
+            <div className="flex items-center justify-between mb-1">
+              <Label>Client</Label>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 text-xs gap-1"
+                onClick={() => { setAddingNewClient(!addingNewClient); if (!addingNewClient) setClientId(null); }}
+              >
+                {addingNewClient ? "Select existing" : <><Plus className="w-3 h-3" /> Add new</>}
+              </Button>
+            </div>
+            {addingNewClient ? (
+              <div className="grid gap-2 sm:grid-cols-3">
+                <Input value={newClientName} onChange={e => setNewClientName(e.target.value)} placeholder="Full name *" />
+                <Input value={newClientEmail} onChange={e => setNewClientEmail(e.target.value)} placeholder="Email" type="email" />
+                <Input value={newClientCompany} onChange={e => setNewClientCompany(e.target.value)} placeholder="Company" />
+              </div>
+            ) : (
+              <Select value={clientId || ""} onValueChange={v => setClientId(v || null)}>
+                <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
+                <SelectContent>
+                  {clients?.map((c: any) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}{c.company ? ` (${c.company})` : ""}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
           <div>
             <Label>Valid Until</Label>
