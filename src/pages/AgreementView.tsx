@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, FileSignature } from "lucide-react";
+import { CheckCircle, FileSignature, Download } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
+import { DocumentHeader, DocumentFooter, DocumentSection } from "@/components/documents/DocumentChrome";
+import { getBrand, detectBrand } from "@/components/documents/brandConfig";
 
 const AgreementView = () => {
   const { token } = useParams<{ token: string }>();
@@ -75,31 +77,40 @@ const AgreementView = () => {
 
   const isSigned = agreement.status === "signed";
   const isExpired = agreement.valid_until && new Date(agreement.valid_until) < new Date();
+  const clientName = (agreement.clients as any)?.company || (agreement.clients as any)?.name;
+  const brandId = detectBrand(undefined, agreement.title);
+  const brand = getBrand(brandId);
 
   return (
     <>
       <Helmet><title>{agreement.title} | Agreement</title></Helmet>
       <div className="min-h-screen bg-background">
         <div className="max-w-3xl mx-auto px-4 py-8">
-          {/* Header */}
-          <div className="mb-8 text-center">
-            <h1 className="text-2xl font-display font-bold text-foreground">{agreement.title}</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {format(new Date(agreement.created_at), "MMMM d, yyyy")}
-              {agreement.valid_until && ` · Valid until ${format(new Date(agreement.valid_until), "MMMM d, yyyy")}`}
-            </p>
+          <DocumentHeader
+            brand={brand}
+            title={agreement.title}
+            subtitle="Service Agreement"
+            clientName={clientName}
+            date={format(new Date(agreement.created_at), "MMMM d, yyyy")}
+          />
+
+          {/* Status badges */}
+          <div className="flex items-center gap-3 mb-6">
             {isSigned && (
-              <Badge className="mt-3 bg-emerald-500/20 text-emerald-400">
+              <Badge className="bg-emerald-500/20 text-emerald-400">
                 <CheckCircle className="w-3 h-3 mr-1" /> Signed by {agreement.signer_name} on {format(new Date(agreement.signed_at!), "MMM d, yyyy")}
               </Badge>
             )}
             {isExpired && !isSigned && (
-              <Badge className="mt-3 bg-destructive/20 text-destructive">Expired</Badge>
+              <Badge className="bg-destructive/20 text-destructive">Expired</Badge>
+            )}
+            {agreement.valid_until && !isExpired && (
+              <Badge variant="secondary">Valid until {format(new Date(agreement.valid_until), "MMMM d, yyyy")}</Badge>
             )}
           </div>
 
-          {/* Content */}
-          <Card>
+          {/* Agreement Content */}
+          <Card className="mb-8">
             <CardContent className="pt-6 prose prose-sm dark:prose-invert max-w-none">
               <ReactMarkdown>{agreement.content}</ReactMarkdown>
             </CardContent>
@@ -107,10 +118,11 @@ const AgreementView = () => {
 
           {/* Signature Section */}
           {!isSigned && !isExpired && (
-            <Card className="mt-8 border-accent/20">
+            <Card className="mb-8" style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
               <CardContent className="pt-6 space-y-4">
-                <h3 className="font-semibold text-foreground flex items-center gap-2">
-                  <FileSignature className="w-5 h-5 text-accent" /> Sign This Agreement
+                <h3 className="font-bold text-foreground flex items-center gap-2">
+                  <FileSignature className="w-5 h-5" style={{ color: `hsl(${brand.accentColor})` }} />
+                  Sign This Agreement
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   By typing your full name below and clicking "Sign Agreement," you acknowledge that you have read, understand, and agree to the terms outlined above.
@@ -124,13 +136,16 @@ const AgreementView = () => {
                 <Button
                   onClick={() => signMutation.mutate()}
                   disabled={!signerName.trim() || signMutation.isPending}
-                  className="btn-premium gap-2"
+                  className="gap-2"
+                  style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
                 >
                   <FileSignature className="w-4 h-4" /> Sign Agreement
                 </Button>
               </CardContent>
             </Card>
           )}
+
+          <DocumentFooter brand={brand} />
         </div>
       </div>
     </>
