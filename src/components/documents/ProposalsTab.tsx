@@ -123,15 +123,19 @@ const ProposalsTab = () => {
 
   const sendProposal = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("proposals")
-        .update({ status: "sent", sent_at: new Date().toISOString() })
-        .eq("id", id);
+      const { data, error } = await supabase.functions.invoke("send-proposal-email", {
+        body: { proposalId: id },
+      });
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["proposals"] });
-      toast.success("Proposal marked as sent");
+      toast.success(data?.message || "Proposal sent to client!");
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to send proposal");
     },
   });
 
