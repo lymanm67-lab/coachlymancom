@@ -6,8 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Plus, Trash2, GripVertical, Save, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, GripVertical, Save, Sparkles, Loader2, ChevronsUpDown, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 import { toast } from "sonner";
 
