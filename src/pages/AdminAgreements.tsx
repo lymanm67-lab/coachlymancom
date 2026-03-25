@@ -40,8 +40,7 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
   const [notes, setNotes] = useState("");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [brandId, setBrandId] = useState<string>("coaching");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [aiBrief, setAiBrief] = useState("");
+  const [preview, setPreview] = useState(false);
   const [preview, setPreview] = useState(false);
 
   // Auto-detect brand when template or title changes
