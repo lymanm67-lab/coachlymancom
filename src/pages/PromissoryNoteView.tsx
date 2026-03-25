@@ -329,6 +329,48 @@ const PromissoryNoteView = () => {
             </DocumentSection>
           )}
 
+          {/* Legal Provisions */}
+          <DocumentSection title="Legal Provisions" brand={brand} variant="highlight">
+            <div className="space-y-4 text-sm leading-relaxed">
+              <div>
+                <h4 className="font-semibold mb-1">1. Promise to Pay</h4>
+                <p className="text-muted-foreground">
+                  For value received, the Borrower ({clientName || "undersigned"}) unconditionally promises to pay to the order of {brand.companyLine} ("Lender") the principal sum of ${(note.principal_cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}, together with interest thereon as specified above, in lawful money of the United States.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-1">2. Governing Law</h4>
+                <p className="text-muted-foreground">
+                  This Note shall be governed by and construed in accordance with the laws of the State of Ohio, without regard to its conflict of law provisions. Any disputes arising under this Note shall be resolved in the courts of Summit County, Ohio.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-1">3. Acceleration Clause</h4>
+                <p className="text-muted-foreground">
+                  Upon the occurrence of any Event of Default, the Lender may, at its option, declare the entire unpaid principal balance and all accrued interest immediately due and payable without further notice or demand.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-1">4. Prepayment</h4>
+                <p className="text-muted-foreground">
+                  The Borrower may prepay this Note in whole or in part at any time without penalty. Any prepayment shall be applied first to accrued interest and then to the outstanding principal balance.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-1">5. Waiver</h4>
+                <p className="text-muted-foreground">
+                  The Borrower waives presentment for payment, demand, protest, notice of protest, and notice of dishonor. No waiver by the Lender of any default shall operate as a waiver of any other default or of the same default on a future occasion.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold mb-1">6. Severability</h4>
+                <p className="text-muted-foreground">
+                  If any provision of this Note is held to be invalid or unenforceable, the remaining provisions shall continue in full force and effect. This Note constitutes the entire agreement between the parties with respect to the subject matter hereof.
+                </p>
+              </div>
+            </div>
+          </DocumentSection>
+
           {/* Signed state */}
           {isSigned && (
             <Card className="border-emerald-500/30 bg-emerald-500/5">
