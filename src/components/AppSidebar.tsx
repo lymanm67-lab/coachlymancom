@@ -198,21 +198,21 @@ export function AppSidebar() {
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Learn */}
+        {/* Media & Events (lighter commitment — before Learn) */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-violet-400/70 font-body font-semibold">Learn</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media & Events</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{learnNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{mediaNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarSeparator className="opacity-30" />
 
-        {/* Media & Events */}
+        {/* Learn (deeper commitment) */}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media & Events</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-violet-400/70 font-body font-semibold">Learn</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{mediaNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>{learnNav.map(renderNavItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
@@ -274,9 +274,15 @@ export function AppSidebar() {
           <>
             <SidebarSeparator className="opacity-30" />
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-rose-400/70 font-body font-semibold">Admin</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-rose-400/70 font-body font-semibold">Admin · Content</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>{adminNav.map(renderNavItem)}</SidebarMenu>
+                <SidebarMenu>{adminContentNav.map(renderNavItem)}</SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-rose-400/70 font-body font-semibold">Admin · Business</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>{adminBizNav.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </>
