@@ -222,6 +222,72 @@ const ProposalComposer = ({ proposalId, onClose, onSaved, defaultData }: Props) 
     onError: (err: any) => toast.error(err.message),
   });
 
+  const handlePrintPdf = () => {
+    const clientName = clients?.find((c: any) => c.id === clientId)?.name || "Client";
+    const durationLabel = (d: string) => ({ one_time: "One Time", monthly: "Monthly", quarterly: "Quarterly", yearly: "Yearly" }[d] || d);
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) { toast.error("Pop-up blocked. Please allow pop-ups."); return; }
+
+    const sectionsHtml = sections.map(s => `<div class="section"><h2>${s.title}</h2><div class="content">${s.content.replace(/\n/g, "<br/>")}</div></div>`).join("");
+    const itemsHtml = lineItems.filter(i => i.description.trim()).map(item => {
+      const sub = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
+      return `<tr>
+        <td>${item.description}</td>
+        <td>${durationLabel(item.duration)}</td>
+        <td class="right">${item.quantity}</td>
+        <td class="right">$${(item.unit_price_cents / 100).toFixed(2)}</td>
+        <td class="right">${item.discount_pct}%</td>
+        <td class="right">$${(sub / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+      </tr>`;
+    }).join("");
+
+    printWindow.document.write(`<!DOCTYPE html><html><head><title>${title || "Proposal"}</title>
+    <style>
+      @media print { @page { margin: 0.75in; } }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: Georgia, 'Times New Roman', serif; color: #1a1a1a; line-height: 1.6; padding: 40px; max-width: 800px; margin: 0 auto; }
+      .header { text-align: center; border-bottom: 2px solid #b8860b; padding-bottom: 20px; margin-bottom: 30px; }
+      .header h1 { font-size: 24px; color: #1a1a1a; margin-bottom: 4px; }
+      .header .subtitle { font-size: 14px; color: #666; }
+      .meta { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 13px; color: #444; }
+      .meta div { flex: 1; }
+      .section { margin-bottom: 24px; }
+      .section h2 { font-size: 16px; color: #b8860b; border-bottom: 1px solid #e5e5e5; padding-bottom: 6px; margin-bottom: 10px; }
+      .section .content { font-size: 13px; }
+      .summary { background: #faf8f0; padding: 16px; border-left: 3px solid #b8860b; margin-bottom: 30px; font-size: 13px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+      th { text-align: left; border-bottom: 2px solid #b8860b; padding: 8px 6px; font-size: 12px; color: #666; text-transform: uppercase; }
+      td { padding: 8px 6px; border-bottom: 1px solid #e5e5e5; }
+      .right { text-align: right; }
+      .total-row td { border-top: 2px solid #1a1a1a; font-weight: bold; font-size: 15px; }
+      .footer { margin-top: 40px; text-align: center; font-size: 11px; color: #999; border-top: 1px solid #e5e5e5; padding-top: 16px; }
+      .valid { margin-top: 20px; font-size: 12px; color: #666; text-align: center; }
+    </style></head><body>
+      <div class="header">
+        <h1>${title || "Proposal"}</h1>
+        <div class="subtitle">Prepared for ${clientName} | ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
+      </div>
+      ${summary ? `<div class="summary">${summary}</div>` : ""}
+      <div class="meta">
+        <div><strong>Template:</strong> ${templateType.charAt(0).toUpperCase() + templateType.slice(1)}</div>
+        ${validUntil ? `<div style="text-align:right"><strong>Valid Until:</strong> ${new Date(validUntil).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>` : ""}
+      </div>
+      ${sectionsHtml}
+      ${itemsHtml ? `<div class="section"><h2>Pricing</h2>
+        <table>
+          <thead><tr><th>Description</th><th>Duration</th><th class="right">Qty</th><th class="right">Unit Price</th><th class="right">Disc</th><th class="right">Subtotal</th></tr></thead>
+          <tbody>${itemsHtml}
+            <tr class="total-row"><td colspan="5" class="right">Total</td><td class="right">$${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td></tr>
+          </tbody>
+        </table>
+      </div>` : ""}
+      ${validUntil ? `<div class="valid">This proposal is valid until ${new Date(validUntil).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>` : ""}
+      <div class="footer">Focused Driven Compliance &bull; Dr. Lyman Montgomery</div>
+    </body></html>`);
+    printWindow.document.close();
+    setTimeout(() => printWindow.print(), 500);
+  };
+
   return (
     <div className="container max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center gap-3 mb-6">
