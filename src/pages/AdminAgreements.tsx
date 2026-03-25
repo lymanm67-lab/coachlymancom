@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Plus, Eye, Copy, Send, Trash2, FileSignature, ArrowLeft, Save, Loader2 } from "lucide-react";
+import { Plus, Eye, Copy, Send, Trash2, FileSignature, ArrowLeft, Save, Loader2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
@@ -277,15 +277,19 @@ const AdminAgreements = ({ embedded }: { embedded?: boolean }) => {
 
   const sendMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("agreements")
-        .update({ status: "sent", sent_at: new Date().toISOString() })
-        .eq("id", id);
+      const { data, error } = await supabase.functions.invoke("send-agreement-email", {
+        body: { agreementId: id },
+      });
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["agreements"] });
-      toast.success("Agreement marked as sent");
+      toast.success(data?.message || "Agreement sent to client!");
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to send agreement");
     },
   });
 
@@ -355,11 +359,14 @@ const AdminAgreements = ({ embedded }: { embedded?: boolean }) => {
                     <Button variant="ghost" size="icon" onClick={() => setEditingId(a.id)} title="Edit">
                       <Eye className="w-4 h-4" />
                     </Button>
+                    <Button variant="ghost" size="icon" onClick={() => window.open(`/agreement/${a.share_token}`, '_blank')} title="Preview">
+                      <ExternalLink className="w-4 h-4" />
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={() => copyShareLink(a.share_token)} title="Copy link">
                       <Copy className="w-4 h-4" />
                     </Button>
                     {a.status === "draft" && (
-                      <Button variant="ghost" size="icon" onClick={() => sendMutation.mutate(a.id)} title="Mark sent">
+                      <Button variant="ghost" size="icon" onClick={() => sendMutation.mutate(a.id)} title="Send to client">
                         <Send className="w-4 h-4" />
                       </Button>
                     )}
