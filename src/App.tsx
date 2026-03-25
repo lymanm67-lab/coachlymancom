@@ -94,6 +94,8 @@ const FinancialCommandCenter = lazy(() => import("./pages/FinancialCommandCenter
 const AdminAffiliatesPage = lazy(() => import("./components/admin/AdminAffiliates"));
 const AdminProposals = lazy(() => import("./pages/AdminProposals"));
 const ProposalView = lazy(() => import("./pages/ProposalView"));
+const AdminAgreements = lazy(() => import("./pages/AdminAgreements"));
+const AgreementView = lazy(() => import("./pages/AgreementView"));
 const FunnelLanding = lazy(() => import("./pages/FunnelLanding"));
 const FunnelOTM = lazy(() => import("./pages/FunnelOTM"));
 const FunnelSuite = lazy(() => import("./pages/FunnelSuite"));
@@ -254,8 +256,10 @@ const AnimatedRoutes = () => {
           <Route path="/affiliate/dashboard" element={<PageTransition><AffiliateDashboard /></PageTransition>} />
           <Route path="/financial-command-center" element={<PageTransition><FinancialCommandCenter /></PageTransition>} />
           <Route path="/admin/proposals" element={<PageTransition><AdminProposals /></PageTransition>} />
+          <Route path="/admin/agreements" element={<PageTransition><AdminAgreements /></PageTransition>} />
           <Route path="/admin/affiliates" element={<PageTransition><AdminAffiliatesPage /></PageTransition>} />
           <Route path="/proposal/:token" element={<PageTransition><ProposalView /></PageTransition>} />
+          <Route path="/agreement/:token" element={<PageTransition><AgreementView /></PageTransition>} />
           <Route path="/funnel/:slug" element={<PageTransition><FunnelLanding /></PageTransition>} />
           <Route path="/funnel/:slug/suite" element={<PageTransition><FunnelSuite /></PageTransition>} />
           <Route path="/funnel/:slug/offer" element={<PageTransition><FunnelOTM /></PageTransition>} />
