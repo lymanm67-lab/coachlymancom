@@ -572,7 +572,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved, defaultData }: Props) 
                           className="h-8 text-sm text-right" />
                       </td>
                       <td className="py-2 pr-2">
-                        <Input type="number" min={0} step={100} value={item.unit_price_cents} onChange={e => { const n = [...lineItems]; n[idx].unit_price_cents = Number(e.target.value); setLineItems(n); }}
+                        <Input type="number" min={0} step={0.01} value={(item.unit_price_cents / 100).toFixed(2)} onChange={e => { const n = [...lineItems]; n[idx].unit_price_cents = Math.round(Number(e.target.value) * 100); setLineItems(n); }}
                           className="h-8 text-sm text-right" />
                       </td>
                       <td className="py-2 pr-2">
