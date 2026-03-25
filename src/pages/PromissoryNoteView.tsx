@@ -130,7 +130,7 @@ const PromissoryNoteView = () => {
   const isSigned = note.status === "signed" || note.status === "active";
   const canSign = !isSigned;
   const clientName = (note.clients as any)?.company || (note.clients as any)?.name;
-  const brand = getBrand("coaching");
+  const brand = getBrand("compliance");
   const totalRepayment = (payments || []).reduce((s: number, p: any) => s + p.total_cents, 0);
   const totalInterest = (payments || []).reduce((s: number, p: any) => s + p.interest_cents, 0);
 
