@@ -17,6 +17,7 @@ import { format } from "date-fns";
 import { getBrand, detectBrand } from "@/components/documents/brandConfig";
 import TTSDemoSection from "@/components/documents/TTSDemoSection";
 import ProposalRoadmap from "@/components/proposals/ProposalRoadmap";
+import ProposalTTSPlayer from "@/components/proposals/ProposalTTSPlayer";
 
 const ProposalView = () => {
   const { token } = useParams<{ token: string }>();
@@ -769,6 +770,16 @@ const ProposalView = () => {
 
       {/* Hidden print-only page number footer */}
       <div className="proposal-print-footer hidden" aria-hidden="true" />
+
+      {/* Floating TTS Player */}
+      {sections && sections.length > 0 && (
+        <ProposalTTSPlayer
+          sections={sections.map((s: any) => ({ title: s.title, content: s.content }))}
+          summary={proposal.summary}
+          brandAccent={brand.accentColor}
+          brandPrimary={brand.primaryColor}
+        />
+      )}
     </>
   );
 };
