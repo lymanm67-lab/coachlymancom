@@ -2531,6 +2531,7 @@ export type Database = {
           notes: string | null
           phone: string | null
           service_type: string | null
+          state: string | null
           updated_at: string
         }
         Insert: {
@@ -2544,6 +2545,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           service_type?: string | null
+          state?: string | null
           updated_at?: string
         }
         Update: {
@@ -2557,6 +2559,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           service_type?: string | null
+          state?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -5364,6 +5367,7 @@ export type Database = {
           description: string
           discount_pct: number
           id: string
+          item_type: string
           proposal_id: string
           quantity: number
           sort_order: number
@@ -5374,6 +5378,7 @@ export type Database = {
           description: string
           discount_pct?: number
           id?: string
+          item_type?: string
           proposal_id: string
           quantity?: number
           sort_order?: number
@@ -5384,6 +5389,7 @@ export type Database = {
           description?: string
           discount_pct?: number
           id?: string
+          item_type?: string
           proposal_id?: string
           quantity?: number
           sort_order?: number
@@ -5861,6 +5867,45 @@ export type Database = {
           sent_at?: string | null
           service_type?: string | null
           status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sales_tax_rates: {
+        Row: {
+          coaching_rate: number | null
+          coaching_taxable: boolean
+          general_rate: number
+          id: string
+          notes: string | null
+          software_rate: number | null
+          software_taxable: boolean
+          state_code: string
+          state_name: string
+          updated_at: string
+        }
+        Insert: {
+          coaching_rate?: number | null
+          coaching_taxable?: boolean
+          general_rate?: number
+          id?: string
+          notes?: string | null
+          software_rate?: number | null
+          software_taxable?: boolean
+          state_code: string
+          state_name: string
+          updated_at?: string
+        }
+        Update: {
+          coaching_rate?: number | null
+          coaching_taxable?: boolean
+          general_rate?: number
+          id?: string
+          notes?: string | null
+          software_rate?: number | null
+          software_taxable?: boolean
+          state_code?: string
+          state_name?: string
           updated_at?: string
         }
         Relationships: []
