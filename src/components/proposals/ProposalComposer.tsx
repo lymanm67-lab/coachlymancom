@@ -212,16 +212,35 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>Client</Label>
-            <Select value={clientId || ""} onValueChange={v => setClientId(v || null)}>
-              <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
-              <SelectContent>
-                {clients?.map((c: any) => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}{c.company ? ` (${c.company})` : ""}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="sm:col-span-2">
+            <div className="flex items-center justify-between mb-1">
+              <Label>Client</Label>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 text-xs gap-1"
+                onClick={() => { setAddingNewClient(!addingNewClient); if (!addingNewClient) setClientId(null); }}
+              >
+                {addingNewClient ? "Select existing" : <><Plus className="w-3 h-3" /> Add new</>}
+              </Button>
+            </div>
+            {addingNewClient ? (
+              <div className="grid gap-2 sm:grid-cols-3">
+                <Input value={newClientName} onChange={e => setNewClientName(e.target.value)} placeholder="Full name *" />
+                <Input value={newClientEmail} onChange={e => setNewClientEmail(e.target.value)} placeholder="Email" type="email" />
+                <Input value={newClientCompany} onChange={e => setNewClientCompany(e.target.value)} placeholder="Company" />
+              </div>
+            ) : (
+              <Select value={clientId || ""} onValueChange={v => setClientId(v || null)}>
+                <SelectTrigger><SelectValue placeholder="Select client..." /></SelectTrigger>
+                <SelectContent>
+                  {clients?.map((c: any) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}{c.company ? ` (${c.company})` : ""}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
           <div>
             <Label>Valid Until</Label>
