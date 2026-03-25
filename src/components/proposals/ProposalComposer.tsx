@@ -14,10 +14,21 @@ import { cn } from "@/lib/utils";
 import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 import { toast } from "sonner";
 
+interface DefaultProposalData {
+  title?: string;
+  summary?: string;
+  templateType?: string;
+  clientId?: string;
+  validUntil?: string;
+  sections?: { section_type: string; title: string; content: string }[];
+  lineItems?: { description: string; quantity: number; unit_price_cents: number; discount_pct: number; item_type: string; duration: string }[];
+}
+
 interface Props {
   proposalId: string | null;
   onClose: () => void;
   onSaved: () => void;
+  defaultData?: DefaultProposalData;
 }
 
 const TEMPLATES: Record<string, { sections: { section_type: string; title: string; content: string }[] }> = {
@@ -50,7 +61,7 @@ const TEMPLATES: Record<string, { sections: { section_type: string; title: strin
 interface Section { id?: string; section_type: string; title: string; content: string; sort_order: number }
 interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number; item_type: string; duration: string }
 
-const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
+const ProposalComposer = ({ proposalId, onClose, onSaved, defaultData }: Props) => {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -103,6 +114,22 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
     };
     load();
   }, [proposalId]);
+
+  // Apply default data for pre-filled proposals
+  useEffect(() => {
+    if (!defaultData || proposalId) return;
+    if (defaultData.title) setTitle(defaultData.title);
+    if (defaultData.summary) setSummary(defaultData.summary);
+    if (defaultData.templateType) setTemplateType(defaultData.templateType);
+    if (defaultData.clientId) setClientId(defaultData.clientId);
+    if (defaultData.validUntil) setValidUntil(defaultData.validUntil);
+    if (defaultData.sections?.length) {
+      setSections(defaultData.sections.map((s, i) => ({ ...s, sort_order: i })));
+    }
+    if (defaultData.lineItems?.length) {
+      setLineItems(defaultData.lineItems.map((item, i) => ({ ...item, sort_order: i })));
+    }
+  }, [defaultData, proposalId]);
 
   const applyTemplate = (type: string) => {
     setTemplateType(type);
