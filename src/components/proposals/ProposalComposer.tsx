@@ -68,7 +68,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const [demoDate, setDemoDate] = useState("");
   const [sections, setSections] = useState<Section[]>([]);
   const [lineItems, setLineItems] = useState<LineItem[]>([
-    { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: 0, item_type: "service" },
+    { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: 0, item_type: "service", duration: "one_time" },
   ]);
 
   const { data: clients } = useQuery({
