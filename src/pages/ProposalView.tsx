@@ -232,24 +232,59 @@ const ProposalView = () => {
             className="relative overflow-hidden"
             style={{ backgroundColor: `hsl(${brand.primaryColor})` }}
           >
-            {/* Subtle pattern overlay */}
+            {/* Geometric pattern overlay */}
             <div className="absolute inset-0 opacity-[0.06]" style={{
               backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
               backgroundSize: "24px 24px",
             }} />
-            <div className="relative px-10 py-16 sm:py-20">
-              <div className="flex items-start justify-between mb-10">
+            {/* Decorative corner graphics */}
+            <div className="absolute top-0 right-0 w-64 h-64 opacity-[0.08]">
+              <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="160" cy="40" r="120" stroke="white" strokeWidth="1.5" />
+                <circle cx="160" cy="40" r="80" stroke="white" strokeWidth="1" />
+                <circle cx="160" cy="40" r="40" stroke="white" strokeWidth="0.5" />
+              </svg>
+            </div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 opacity-[0.06]">
+              <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="60" width="80" height="80" stroke="white" strokeWidth="1.5" transform="rotate(15 50 100)" />
+                <rect x="30" y="80" width="80" height="80" stroke="white" strokeWidth="1" transform="rotate(30 70 120)" />
+              </svg>
+            </div>
+
+            <div className="relative px-10 py-16 sm:py-24">
+              {/* Top bar: logo + ref */}
+              <div className="flex items-start justify-between mb-12">
                 <img src={brand.logo} alt={brand.name} className="h-12 w-auto drop-shadow-lg" style={{ filter: "brightness(0) invert(1)" }} />
                 <div className="text-right">
                   <div className="text-white/50 text-xs tracking-[0.2em] uppercase mb-1">Proposal</div>
                   <div className="text-white/80 text-sm font-mono">{proposalRef}</div>
                 </div>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight max-w-2xl">
-                {proposal.title}
-              </h1>
-              <p className="text-white/60 mt-2 text-sm tracking-[0.15em] uppercase">{brand.tagline}</p>
+
+              {/* Centered title block */}
+              <div className="text-center max-w-2xl mx-auto">
+                {/* Decorative line */}
+                <div className="flex items-center justify-center gap-3 mb-6">
+                  <div className="h-px w-12 bg-white/30" />
+                  <div className="w-2 h-2 rounded-full border border-white/40" />
+                  <div className="h-px w-12 bg-white/30" />
+                </div>
+                <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
+                  {proposal.title}
+                </h1>
+                <p className="text-white/60 mt-4 text-sm tracking-[0.2em] uppercase">{brand.tagline}</p>
+                {/* Decorative line */}
+                <div className="flex items-center justify-center gap-3 mt-6">
+                  <div className="h-px w-16 bg-white/20" />
+                  <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: `hsl(${brand.accentColor})` }} />
+                  <div className="h-px w-16 bg-white/20" />
+                </div>
+              </div>
             </div>
+
+            {/* Bottom accent stripe */}
+            <div className="h-1" style={{ background: `linear-gradient(90deg, transparent 0%, hsl(${brand.accentColor}) 50%, transparent 100%)` }} />
           </div>
 
           {/* ─── META BAR ─── */}
@@ -314,12 +349,19 @@ const ProposalView = () => {
           {sections && sections.length > 0 && (
             <div className="px-10 pt-6 space-y-5">
               {sections.map((sec: any, idx: number) => (
-                <div key={sec.id || idx} className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
-                  <div className="flex items-center gap-2 mb-4">
+                <div key={sec.id || idx} className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm relative overflow-hidden">
+                  {/* Section decorative graphic */}
+                  <div className="absolute top-0 right-0 w-24 h-24 opacity-[0.04]">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" stroke="currentColor" strokeWidth="2" style={{ color: `hsl(${brand.primaryColor})` }} />
+                      <polygon points="50,20 80,35 80,65 50,80 20,65 20,35" stroke="currentColor" strokeWidth="1.5" style={{ color: `hsl(${brand.primaryColor})` }} />
+                    </svg>
+                  </div>
+                  <div className="flex items-center gap-2 mb-4 relative">
                     <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: `hsl(${brand.accentColor})` }} />
                     <h2 className="text-lg font-bold text-slate-800 tracking-tight">{sec.title}</h2>
                   </div>
-                  <div className="text-slate-600 leading-relaxed whitespace-pre-wrap">{sec.content}</div>
+                  <div className="text-slate-600 leading-relaxed whitespace-pre-wrap relative">{sec.content}</div>
                 </div>
               ))}
             </div>
