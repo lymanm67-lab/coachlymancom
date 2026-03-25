@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, Send, Loader2, RotateCcw, Bot, Copy } from "lucide-react";
+import { Sparkles, Send, Loader2, RotateCcw, Bot, Copy, ChevronDown, ChevronUp } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 
@@ -16,29 +16,92 @@ interface DocumentAIAssistantProps {
 }
 
 const PLACEHOLDERS: Record<DocumentType, string> = {
-  proposal: "e.g. 'Draft a scope of work for a 6-month coaching engagement'",
-  agreement: "e.g. 'Draft confidentiality terms for a consulting agreement'",
-  "promissory-note": "e.g. 'Suggest default terms for a 12-month business loan'",
+  proposal: "Describe what you need: client type, services, budget, timeline...",
+  agreement: "Describe the agreement: parties, services, duration, special terms...",
+  "promissory-note": "Describe the loan: amount, term, interest rate, parties...",
 };
 
-const QUICK_PROMPTS: Record<DocumentType, { label: string; prompt: string }[]> = {
+interface PromptCategory {
+  category: string;
+  items: { label: string; prompt: string }[];
+}
+
+const QUICK_PROMPTS: Record<DocumentType, PromptCategory[]> = {
   proposal: [
-    { label: "Draft scope", prompt: "Draft a professional scope of work section for this proposal" },
-    { label: "Pricing strategy", prompt: "Suggest a competitive pricing strategy with justification" },
-    { label: "Timeline", prompt: "Create a realistic project timeline with milestones" },
-    { label: "Terms", prompt: "Write professional terms and conditions" },
+    {
+      category: "🚀 Full Proposal Generators",
+      items: [
+        { label: "Coaching proposal", prompt: "Create a complete coaching proposal for a new client. Include scope of work, deliverables, timeline (12 months), pricing at $500/month, and terms. The coaching covers leadership development, business strategy, and accountability sessions." },
+        { label: "Compliance proposal", prompt: "Create a complete compliance consulting proposal. Include DODD audit preparation, policy review, staff training, 90-day readiness plan, and ongoing monitoring. Suggest pricing tiers." },
+        { label: "Speaking engagement", prompt: "Create a complete speaking engagement proposal. Include speaker bio, topic options, AV requirements, travel logistics, and fee structure for keynote, half-day workshop, and full-day training." },
+        { label: "Software onboarding", prompt: "Create a complete Focus OS software onboarding proposal. Include platform features, implementation timeline, training sessions, monthly support, and pricing at $166.16/month for 12 months." },
+      ],
+    },
+    {
+      category: "📝 Section Builders",
+      items: [
+        { label: "Scope of work", prompt: "Draft a detailed scope of work section. List specific deliverables, activities, and outcomes the client can expect." },
+        { label: "Client background", prompt: "Write a client background section based on the discovery meeting. Describe their challenges, goals, and current situation." },
+        { label: "About us", prompt: "Write an 'About Focused Driven Compliance' section highlighting Dr. Lyman Montgomery's 30+ years of experience, expertise in HR compliance, DODD audits, and track record helping agencies." },
+        { label: "Timeline & milestones", prompt: "Create a realistic project timeline with monthly milestones, key checkpoints, and expected outcomes at each phase." },
+        { label: "Next steps", prompt: "Write a clear 'Next Steps' section listing action items for both the client and our team after proposal acceptance." },
+      ],
+    },
+    {
+      category: "💰 Pricing & Terms",
+      items: [
+        { label: "Pricing table", prompt: "Suggest a professional pricing structure with multiple tiers (basic, standard, premium). Include what's included in each tier and monthly/annual pricing." },
+        { label: "Payment terms", prompt: "Write clear payment terms including invoicing schedule, due dates, accepted methods, late fees, and early payment incentives." },
+        { label: "Terms & conditions", prompt: "Write professional terms and conditions covering cancellation policy, confidentiality, liability, and intellectual property." },
+        { label: "ROI justification", prompt: "Write a value proposition section that justifies the investment. Include potential ROI, cost of inaction, and comparable market rates." },
+      ],
+    },
+    {
+      category: "✨ Polish & Refine",
+      items: [
+        { label: "Executive summary", prompt: "Write a compelling executive summary that captures the client's pain points, our solution, expected outcomes, and investment overview in 3-4 sentences." },
+        { label: "Make it persuasive", prompt: "Review and rewrite the proposal content to be more persuasive. Add social proof, urgency, and clear benefit statements. Focus on outcomes over features." },
+        { label: "Add testimonial", prompt: "Draft a testimonial-style section showcasing past client success stories in compliance consulting, coaching, or agency growth." },
+        { label: "Closing statement", prompt: "Write a warm, professional closing statement that encourages the client to move forward and expresses confidence in the partnership." },
+      ],
+    },
   ],
   agreement: [
-    { label: "Confidentiality", prompt: "Draft a confidentiality and non-disclosure clause" },
-    { label: "Payment terms", prompt: "Write clear payment terms and billing schedule" },
-    { label: "Termination", prompt: "Draft a fair termination clause with notice period" },
-    { label: "Scope of work", prompt: "Write a detailed scope of work section" },
+    {
+      category: "📄 Full Agreement Templates",
+      items: [
+        { label: "Coaching agreement", prompt: "Draft a complete coaching services agreement including scope, duration, fees, cancellation policy, confidentiality, and signature blocks." },
+        { label: "Consulting agreement", prompt: "Draft a complete consulting services agreement for compliance work including deliverables, timeline, payment schedule, and liability terms." },
+      ],
+    },
+    {
+      category: "📝 Key Clauses",
+      items: [
+        { label: "Confidentiality", prompt: "Draft a confidentiality and non-disclosure clause protecting both parties' proprietary information." },
+        { label: "Payment terms", prompt: "Write clear payment terms and billing schedule with late fee provisions." },
+        { label: "Termination", prompt: "Draft a fair termination clause with notice period and refund provisions." },
+        { label: "Scope of work", prompt: "Write a detailed scope of work section with specific deliverables and exclusions." },
+        { label: "Indemnification", prompt: "Draft an indemnification clause appropriate for a consulting engagement." },
+      ],
+    },
   ],
   "promissory-note": [
-    { label: "Default terms", prompt: "Suggest appropriate default and acceleration terms" },
-    { label: "Late fee policy", prompt: "Recommend a fair late fee and grace period policy" },
-    { label: "Prepayment", prompt: "Draft a prepayment clause allowing early payoff without penalty" },
-    { label: "Collateral", prompt: "Write a collateral/security clause for the note" },
+    {
+      category: "📄 Full Note Templates",
+      items: [
+        { label: "Business loan note", prompt: "Draft a complete promissory note for a business loan including principal, interest rate, payment schedule, default terms, and signatures." },
+        { label: "Service payment plan", prompt: "Draft a promissory note for a client paying consulting fees in installments over 6-12 months." },
+      ],
+    },
+    {
+      category: "📝 Key Terms",
+      items: [
+        { label: "Default terms", prompt: "Suggest appropriate default and acceleration terms for a business promissory note." },
+        { label: "Late fee policy", prompt: "Recommend a fair late fee and grace period policy." },
+        { label: "Prepayment", prompt: "Draft a prepayment clause allowing early payoff without penalty." },
+        { label: "Collateral", prompt: "Write a collateral/security clause for the note." },
+      ],
+    },
   ],
 };
 
