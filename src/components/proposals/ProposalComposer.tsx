@@ -226,6 +226,18 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
             <Label>Summary</Label>
             <Textarea value={summary} onChange={e => setSummary(e.target.value)} placeholder="Brief proposal overview..." rows={2} />
           </div>
+          <div className="sm:col-span-2">
+            <Label>TTS Overview</Label>
+            <Textarea value={ttsOverview} onChange={e => setTtsOverview(e.target.value)} placeholder="Describe the Text-to-Speech capabilities included..." rows={3} />
+          </div>
+          <div>
+            <Label>Demo Audio URL</Label>
+            <Input value={demoAudioUrl} onChange={e => setDemoAudioUrl(e.target.value)} placeholder="https://...mp3" />
+          </div>
+          <div>
+            <Label>Demo Date</Label>
+            <Input type="date" value={demoDate} onChange={e => setDemoDate(e.target.value)} />
+          </div>
         </CardContent>
       </Card>
 
