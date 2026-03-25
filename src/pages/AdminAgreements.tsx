@@ -315,7 +315,7 @@ const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => 
 
 // ─── List Page ───────────────────────────────────────────────────
 const AdminAgreements = ({ embedded }: { embedded?: boolean }) => {
-  if (!embedded) useRequireAdmin();
+  useRequireAdmin();
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
