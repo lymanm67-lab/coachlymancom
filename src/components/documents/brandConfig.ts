@@ -35,8 +35,8 @@ export const DOCUMENT_BRANDS: Record<string, DocumentBrand> = {
     primaryColor: "195 30% 28%",
     accentColor: "195 25% 35%",
     phone: "1-833-233-2777",
-    email: "info@focuseddrivencompliance.com",
-    website: "www.focuseddrivencompliance.com",
+    email: "info@focuseddriven.com",
+    website: "www.coachlyman.com/focused-driven-compliance",
     companyLine: "Focused Driven Compliance Advisors, LLC",
   },
   sacred_greeks: {
