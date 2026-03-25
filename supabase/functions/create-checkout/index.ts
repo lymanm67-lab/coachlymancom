@@ -58,6 +58,8 @@ serve(async (req) => {
     const origin = req.headers.get("origin") || "https://coachlyman.com";
 
     const isSubscription = (mode || "payment") === "subscription";
+    const interval = body.interval === "quarter" ? "month" : "month";
+    const intervalCount = body.interval === "quarter" ? 3 : 1;
 
     // Build line_items based on whether priceId or price_data is used
     const line_items = priceId
@@ -67,7 +69,7 @@ serve(async (req) => {
             currency: "usd",
             product_data: { name: description },
             unit_amount: amount_cents,
-            ...(isSubscription ? { recurring: { interval: "month" as const } } : {}),
+            ...(isSubscription ? { recurring: { interval: interval as "month", interval_count: intervalCount } } : {}),
           },
           quantity: 1,
         }];
