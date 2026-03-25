@@ -51,6 +51,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
+  const [summaryGenerating, setSummaryGenerating] = useState(false);
   const [templateType, setTemplateType] = useState("coaching");
   const [clientId, setClientId] = useState<string | null>(null);
   const [addingNewClient, setAddingNewClient] = useState(false);
