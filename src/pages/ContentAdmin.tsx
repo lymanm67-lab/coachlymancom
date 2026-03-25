@@ -55,6 +55,7 @@ const RecordSection = lazy(() => import("@/components/content-studio/RecordSecti
 const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
 const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
+const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
@@ -277,6 +278,7 @@ const ContentAdmin = () => {
                 { id: "audio", label: "Audio", icon: Radio },
                 { id: "distribute", label: "Distribute", icon: Share2 },
                 { id: "track", label: "Track", icon: BarChart3 },
+                { id: "outreach", label: "Outreach", icon: Target },
                 { id: "assets", label: "Assets", icon: ImageIcon },
               ].map((mode) => (
                 <button key={mode.id} onClick={() => setStudioMode(mode.id)}
@@ -660,7 +662,15 @@ const ContentAdmin = () => {
       {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
       {studioMode === "track" && <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>}
 
-      {/* ═══════════════ ASSETS MODE ═══════════════ */}
+      {/* ═══════════════ OUTREACH MODE ═══════════════ */}
+      {studioMode === "outreach" && (
+        <section className="py-6">
+          <div className="container mx-auto px-4">
+            <Suspense fallback={<LazyFallback />}><OutreachPipeline /></Suspense>
+          </div>
+        </section>
+      )}
+
       {studioMode === "assets" && (
         <section className="py-8">
           <div className="container mx-auto px-4 space-y-8">
