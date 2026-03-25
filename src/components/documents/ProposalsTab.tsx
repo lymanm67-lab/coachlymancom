@@ -79,6 +79,7 @@ const ProposalsTab = () => {
     setCreating(true);
   }, []);
 
+  const { data: proposals, isLoading } = useQuery({
     queryKey: ["proposals"],
     queryFn: async () => {
       const { data, error } = await supabase
