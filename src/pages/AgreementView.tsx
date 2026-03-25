@@ -101,29 +101,6 @@ const AgreementView = () => {
     onError: (err: any) => toast.error(err.message),
   });
 
-  const handlePay = async () => {
-    if (!agreement) return;
-    setPayLoading(true);
-    try {
-      const clientEmail = (agreement.clients as any)?.email || "";
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: {
-          amount_cents: 0, // Will be overridden — use description-based pricing
-          description: `Agreement: ${agreement.title}`,
-          customer_email: clientEmail,
-          success_url: `${window.location.origin}/payment-success`,
-          cancel_url: window.location.href,
-        },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (data?.url) window.location.href = data.url;
-    } catch (err: any) {
-      toast.error(err.message || "Payment failed");
-    } finally {
-      setPayLoading(false);
-    }
-  };
 
   if (isLoading) {
     return (
