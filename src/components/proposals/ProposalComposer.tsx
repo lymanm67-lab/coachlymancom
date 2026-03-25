@@ -231,7 +231,11 @@ const ProposalComposer = ({ proposalId, onClose, onSaved, defaultData }: Props) 
         <h1 className="text-xl font-display font-bold">
           {proposalId ? "Edit Proposal" : "New Proposal"}
         </h1>
-        <div className="ml-auto">
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" onClick={() => handlePrintPdf()} className="gap-2">
+            <Printer className="w-4 h-4" />
+            Print / PDF
+          </Button>
           <Button onClick={() => saveMutation.mutate()} disabled={!title.trim() || saveMutation.isPending} className="btn-premium gap-2">
             <Save className="w-4 h-4" />
             {saveMutation.isPending ? "Saving..." : "Save Proposal"}
