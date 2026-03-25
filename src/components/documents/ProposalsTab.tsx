@@ -73,7 +73,12 @@ const ProposalsTab = () => {
   const [creating, setCreating] = useState(false);
   const [prefillData, setPrefillData] = useState<typeof DONNIKA_PROPOSAL_DATA | undefined>(undefined);
 
-  const { data: proposals, isLoading } = useQuery({
+  // Auto-open with Donnika's proposal data
+  useEffect(() => {
+    setPrefillData(DONNIKA_PROPOSAL_DATA);
+    setCreating(true);
+  }, []);
+
     queryKey: ["proposals"],
     queryFn: async () => {
       const { data, error } = await supabase
