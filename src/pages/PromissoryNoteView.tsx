@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Landmark, DollarSign, CreditCard } from "lucide-react";
+import { CheckCircle, Landmark, DollarSign, CreditCard, Printer, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
@@ -141,6 +141,21 @@ const PromissoryNoteView = () => {
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <div className="min-h-screen bg-background">
+        {/* Print/PDF toolbar - hidden when printing */}
+        <div className="print:hidden sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border">
+          <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Promissory Note</h2>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => window.print()}>
+                <Printer className="w-4 h-4" /> Print
+              </Button>
+              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => window.print()}>
+                <FileDown className="w-4 h-4" /> Save PDF
+              </Button>
+            </div>
+          </div>
+        </div>
+
         <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
           <DocumentHeader
             brand={brand}
@@ -150,8 +165,21 @@ const PromissoryNoteView = () => {
             date={format(new Date(note.created_at), "MMMM d, yyyy")}
           />
 
+          {/* Centered colored title */}
+          <div className="text-center py-4">
+            <h1
+              className="text-2xl sm:text-3xl font-display font-bold"
+              style={{ color: `hsl(${brand.primaryColor})` }}
+            >
+              {note.title}
+            </h1>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Principal: <span className="font-semibold" style={{ color: `hsl(${brand.accentColor})` }}>${(note.principal_cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>
+            </p>
+          </div>
+
           {/* Status */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center gap-3 print:hidden">
             <Badge variant="secondary" className={isSigned ? "bg-emerald-500/20 text-emerald-400" : "bg-blue-500/20 text-blue-400"}>
               {note.status}
             </Badge>
