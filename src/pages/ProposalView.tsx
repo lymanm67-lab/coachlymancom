@@ -222,6 +222,41 @@ const ProposalView = () => {
       <Helmet>
         <title>{proposal.title} | Proposal</title>
         <meta name="robots" content="noindex, nofollow" />
+        <style>{`
+          @media print {
+            @page {
+              margin: 0.75in 0.6in 1in 0.6in;
+              size: letter;
+              @bottom-center {
+                content: counter(page) " of " counter(pages);
+                font-size: 9px;
+                color: #94a3b8;
+                font-family: system-ui, sans-serif;
+              }
+            }
+            body {
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+              counter-reset: page;
+            }
+            .proposal-print-footer {
+              display: block !important;
+              position: fixed;
+              bottom: 0;
+              left: 0;
+              right: 0;
+              text-align: center;
+              font-size: 9px;
+              color: #94a3b8;
+              padding: 8px 0;
+              font-family: system-ui, sans-serif;
+            }
+            .proposal-print-footer::after {
+              counter-increment: page;
+              content: "Page " counter(page);
+            }
+          }
+        `}</style>
       </Helmet>
 
       {/* Professional light-mode proposal */}
@@ -731,6 +766,9 @@ const ProposalView = () => {
           </footer>
         </div>
       </div>
+
+      {/* Hidden print-only page number footer */}
+      <div className="proposal-print-footer hidden" aria-hidden="true" />
     </>
   );
 };
