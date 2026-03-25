@@ -391,7 +391,7 @@ const PromissoryNoteView = () => {
             </div>
           </DocumentSection>
 
-          {/* Signed state */}
+          {/* Signed state with audit trail */}
           {isSigned && (
             <Card className="border-emerald-500/30 bg-emerald-500/5">
               <CardContent className="pt-6 text-center">
@@ -403,6 +403,14 @@ const PromissoryNoteView = () => {
                 {note.signature_data_url && (
                   <img src={note.signature_data_url} alt="Signature" className="h-16 mx-auto mt-4 opacity-80" />
                 )}
+                {/* E-Sign Audit Trail */}
+                <div className="mt-4 pt-4 border-t border-emerald-500/20 text-xs text-muted-foreground space-y-1">
+                  <p className="font-semibold text-foreground/70">E-Sign Audit Trail</p>
+                  {note.signature_hash && <p>Hash: <code className="text-[10px] bg-muted px-1 py-0.5 rounded">{note.signature_hash.substring(0, 16)}…</code></p>}
+                  {note.esign_consent_accepted_at && <p>Consent accepted: {format(new Date(note.esign_consent_accepted_at), "MMM d, yyyy h:mm a")}</p>}
+                  {note.signer_user_agent && <p>Device: {note.signer_user_agent.substring(0, 60)}…</p>}
+                  <p className="italic mt-1">{note.esign_consent_text || "E-SIGN Act consent recorded"}</p>
+                </div>
               </CardContent>
             </Card>
           )}
@@ -412,6 +420,11 @@ const PromissoryNoteView = () => {
             <Card style={{ borderColor: `hsl(${brand.accentColor} / 0.3)` }}>
               <CardContent className="pt-6 space-y-4">
                 <h2 className="text-lg font-display font-semibold">Sign This Promissory Note</h2>
+                {/* E-Sign Consent */}
+                <div className="p-3 rounded-lg bg-muted/30 border border-border text-xs text-muted-foreground leading-relaxed">
+                  <p className="font-semibold text-foreground/80 mb-1">Electronic Signature Consent</p>
+                  <p>{ESIGN_CONSENT}</p>
+                </div>
                 <p className="text-sm text-muted-foreground">
                   By signing below, the Borrower promises to pay the Lender the principal sum plus interest as detailed above, according to the payment schedule and terms specified herein.
                 </p>
