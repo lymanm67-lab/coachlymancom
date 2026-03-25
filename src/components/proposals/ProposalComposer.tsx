@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Plus, Trash2, GripVertical, Save } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, GripVertical, Save, Sparkles, Loader2 } from "lucide-react";
 import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 import { toast } from "sonner";
 
@@ -51,6 +51,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
+  const [summaryGenerating, setSummaryGenerating] = useState(false);
   const [templateType, setTemplateType] = useState("coaching");
   const [clientId, setClientId] = useState<string | null>(null);
   const [addingNewClient, setAddingNewClient] = useState(false);
@@ -261,7 +262,65 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
             <Input type="date" value={validUntil} onChange={e => setValidUntil(e.target.value)} />
           </div>
           <div className="sm:col-span-2">
-            <Label>Summary</Label>
+            <div className="flex items-center justify-between mb-1">
+              <Label>Summary</Label>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 text-xs gap-1 text-accent"
+                disabled={summaryGenerating || !title.trim()}
+                onClick={async () => {
+                  setSummaryGenerating(true);
+                  try {
+                    const clientName = clients?.find((c: any) => c.id === clientId)?.name || "the client";
+                    const resp = await supabase.functions.invoke("engagement-ai", {
+                      body: {
+                        type: "marketing-agent",
+                        agentName: "Summary Writer",
+                        agentRole: "Proposal Summary Specialist",
+                        agentTitle: "Summary Writer",
+                        prompt: `Write a concise 2-3 sentence professional proposal summary for: "${title}". Template type: ${templateType}. Client: ${clientName}. Keep it direct, professional, and compelling. Do NOT use em dashes. Output ONLY the summary text, no headers or labels.`,
+                      },
+                    });
+                    if (resp.error) throw resp.error;
+                    const reader = resp.data instanceof ReadableStream ? resp.data.getReader() : null;
+                    if (reader) {
+                      const decoder = new TextDecoder();
+                      let buffer = "";
+                      let fullText = "";
+                      while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        buffer += decoder.decode(value, { stream: true });
+                        let idx: number;
+                        while ((idx = buffer.indexOf("\n")) !== -1) {
+                          let line = buffer.slice(0, idx);
+                          buffer = buffer.slice(idx + 1);
+                          if (line.endsWith("\r")) line = line.slice(0, -1);
+                          if (!line.startsWith("data: ")) continue;
+                          const json = line.slice(6).trim();
+                          if (json === "[DONE]") break;
+                          try {
+                            const p = JSON.parse(json);
+                            const c = p.choices?.[0]?.delta?.content;
+                            if (c) { fullText += c; setSummary(fullText); }
+                          } catch {}
+                        }
+                      }
+                    }
+                    toast.success("Summary generated");
+                  } catch {
+                    toast.error("Failed to generate summary");
+                  } finally {
+                    setSummaryGenerating(false);
+                  }
+                }}
+              >
+                {summaryGenerating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                {summaryGenerating ? "Generating..." : "AI Generate"}
+              </Button>
+            </div>
             <Textarea value={summary} onChange={e => setSummary(e.target.value)} placeholder="Brief proposal overview..." rows={2} />
           </div>
           <div className="sm:col-span-2">
