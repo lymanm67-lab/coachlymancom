@@ -766,6 +766,9 @@ const ProposalView = () => {
           </footer>
         </div>
       </div>
+
+      {/* Hidden print-only page number footer */}
+      <div className="proposal-print-footer hidden" aria-hidden="true" />
     </>
   );
 };
