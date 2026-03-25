@@ -161,9 +161,25 @@ const ProposalView = () => {
     onSuccess: () => { toast.success("Proposal declined"); refetch(); },
   });
 
-  const total = (lineItems || []).reduce((sum: number, item: any) => {
+  const subtotal = (lineItems || []).reduce((sum: number, item: any) => {
     return sum + item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
   }, 0);
+
+  // Calculate tax per item based on item_type and client state tax rules
+  const taxableCents = (lineItems || []).reduce((sum: number, item: any) => {
+    const itemTotal = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
+    if (!taxRate) return sum;
+    const type = item.item_type || "service";
+    if (type === "software" && taxRate.software_taxable) return sum + itemTotal;
+    if ((type === "coaching" || type === "service") && taxRate.coaching_taxable) return sum + itemTotal;
+    return sum;
+  }, 0);
+
+  const taxRateValue = taxRate
+    ? (taxRate.software_taxable ? Number(taxRate.software_rate || taxRate.general_rate) : Number(taxRate.general_rate))
+    : 0;
+  const taxCents = Math.round(taxableCents * taxRateValue);
+  const total = subtotal + taxCents;
 
   if (isLoading) return (
     <div className="min-h-screen flex items-center justify-center">
