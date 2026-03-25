@@ -14,10 +14,21 @@ import { cn } from "@/lib/utils";
 import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 import { toast } from "sonner";
 
+interface DefaultProposalData {
+  title?: string;
+  summary?: string;
+  templateType?: string;
+  clientId?: string;
+  validUntil?: string;
+  sections?: { section_type: string; title: string; content: string }[];
+  lineItems?: { description: string; quantity: number; unit_price_cents: number; discount_pct: number; item_type: string; duration: string }[];
+}
+
 interface Props {
   proposalId: string | null;
   onClose: () => void;
   onSaved: () => void;
+  defaultData?: DefaultProposalData;
 }
 
 const TEMPLATES: Record<string, { sections: { section_type: string; title: string; content: string }[] }> = {
