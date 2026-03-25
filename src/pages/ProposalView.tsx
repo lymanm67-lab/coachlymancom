@@ -250,6 +250,7 @@ const ProposalView = () => {
                     <thead>
                       <tr className="border-b border-border text-muted-foreground">
                         <th className="pb-2 text-left font-medium">Description</th>
+                        <th className="pb-2 text-left font-medium">Type</th>
                         <th className="pb-2 text-right font-medium">Qty</th>
                         <th className="pb-2 text-right font-medium">Price</th>
                         <th className="pb-2 text-right font-medium">Total</th>
@@ -258,9 +259,13 @@ const ProposalView = () => {
                     <tbody>
                       {lineItems.map((item: any, idx: number) => {
                         const sub = item.quantity * item.unit_price_cents * (1 - item.discount_pct / 100);
+                        const typeLabel = item.item_type === "software" ? "Software" : item.item_type === "coaching" ? "Coaching" : "Service";
                         return (
                           <tr key={idx} className="border-b border-border/50">
                             <td className="py-3">{item.description}</td>
+                            <td className="py-3">
+                              <Badge variant="secondary" className="text-xs">{typeLabel}</Badge>
+                            </td>
                             <td className="py-3 text-right">{item.quantity}</td>
                             <td className="py-3 text-right">${(item.unit_price_cents / 100).toFixed(2)}</td>
                             <td className="py-3 text-right font-medium">${(sub / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
@@ -270,8 +275,32 @@ const ProposalView = () => {
                     </tbody>
                     <tfoot>
                       <tr>
-                        <td colSpan={3} className="pt-4 text-right font-semibold">Total Investment</td>
-                        <td className="pt-4 text-right font-bold text-lg" style={{ color: `hsl(${brand.accentColor})` }}>
+                        <td colSpan={4} className="pt-3 text-right text-muted-foreground">Subtotal</td>
+                        <td className="pt-3 text-right font-medium">
+                          ${(subtotal / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        </td>
+                      </tr>
+                      {taxRate && (
+                        <tr>
+                          <td colSpan={4} className="pt-1 text-right text-muted-foreground">
+                            Sales Tax ({taxRate.state_name} — {(taxRateValue * 100).toFixed(2)}%)
+                            {taxableCents === 0 && <span className="ml-1 text-xs">(no taxable items)</span>}
+                          </td>
+                          <td className="pt-1 text-right font-medium">
+                            ${(taxCents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                      )}
+                      {!taxRate && clientState && (
+                        <tr>
+                          <td colSpan={5} className="pt-1 text-right text-xs text-muted-foreground">
+                            Tax rate not found for {clientState}
+                          </td>
+                        </tr>
+                      )}
+                      <tr>
+                        <td colSpan={4} className="pt-3 text-right font-semibold">Total Investment</td>
+                        <td className="pt-3 text-right font-bold text-lg" style={{ color: `hsl(${brand.accentColor})` }}>
                           ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
                         </td>
                       </tr>
