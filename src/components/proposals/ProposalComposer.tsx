@@ -48,7 +48,7 @@ const TEMPLATES: Record<string, { sections: { section_type: string; title: strin
 };
 
 interface Section { id?: string; section_type: string; title: string; content: string; sort_order: number }
-interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number; item_type: string }
+interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number; item_type: string; duration: string }
 
 const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const queryClient = useQueryClient();
@@ -68,7 +68,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const [demoDate, setDemoDate] = useState("");
   const [sections, setSections] = useState<Section[]>([]);
   const [lineItems, setLineItems] = useState<LineItem[]>([
-    { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: 0, item_type: "service" },
+    { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: 0, item_type: "service", duration: "one_time" },
   ]);
 
   const { data: clients } = useQuery({
@@ -421,7 +421,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       <Card className="mb-6">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">Pricing</CardTitle>
-          <Button variant="outline" size="sm" onClick={() => setLineItems([...lineItems, { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: lineItems.length, item_type: "service" }])}>
+          <Button variant="outline" size="sm" onClick={() => setLineItems([...lineItems, { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: lineItems.length, item_type: "service", duration: "one_time" }])}>
             <Plus className="w-3.5 h-3.5 mr-1" /> Add Item
           </Button>
         </CardHeader>
@@ -430,13 +430,14 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
             <table className="w-full text-sm">
               <thead>
                  <tr className="border-b border-border text-muted-foreground text-left">
-                   <th className="pb-2 font-medium">Description</th>
-                   <th className="pb-2 font-medium w-28">Type</th>
-                   <th className="pb-2 font-medium w-20 text-right">Qty</th>
-                   <th className="pb-2 font-medium w-28 text-right">Unit Price</th>
-                   <th className="pb-2 font-medium w-20 text-right">Disc %</th>
-                   <th className="pb-2 font-medium w-28 text-right">Subtotal</th>
-                   <th className="pb-2 w-10"></th>
+                    <th className="pb-2 font-medium">Description</th>
+                    <th className="pb-2 font-medium w-28">Type</th>
+                    <th className="pb-2 font-medium w-28">Duration</th>
+                    <th className="pb-2 font-medium w-20 text-right">Qty</th>
+                    <th className="pb-2 font-medium w-28 text-right">Unit Price</th>
+                    <th className="pb-2 font-medium w-20 text-right">Disc %</th>
+                    <th className="pb-2 font-medium w-28 text-right">Subtotal</th>
+                    <th className="pb-2 w-10"></th>
                  </tr>
               </thead>
               <tbody>
@@ -455,6 +456,17 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
                             <SelectItem value="service">Service</SelectItem>
                             <SelectItem value="coaching">Coaching</SelectItem>
                             <SelectItem value="software">Software</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </td>
+                      <td className="py-2 pr-2">
+                        <Select value={item.duration} onValueChange={v => { const n = [...lineItems]; n[idx].duration = v; setLineItems(n); }}>
+                          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="one_time">One Time</SelectItem>
+                            <SelectItem value="monthly">Monthly</SelectItem>
+                            <SelectItem value="quarterly">Quarterly</SelectItem>
+                            <SelectItem value="yearly">Yearly</SelectItem>
                           </SelectContent>
                         </Select>
                       </td>
@@ -483,7 +495,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={5} className="pt-3 text-right font-semibold">Total</td>
+                  <td colSpan={6} className="pt-3 text-right font-semibold">Total</td>
                   <td className="pt-3 text-right font-bold text-accent text-base">
                     ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
                   </td>
