@@ -44,7 +44,7 @@ const TEMPLATES: Record<string, { sections: { section_type: string; title: strin
 };
 
 interface Section { id?: string; section_type: string; title: string; content: string; sort_order: number }
-interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number }
+interface LineItem { id?: string; description: string; quantity: number; unit_price_cents: number; discount_pct: number; sort_order: number; item_type: string }
 
 const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
   const [title, setTitle] = useState("");
@@ -150,6 +150,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
             unit_price_cents: item.unit_price_cents,
             discount_pct: item.discount_pct,
             sort_order: i,
+            item_type: item.item_type || "service",
           }))
         );
         if (error) throw error;
@@ -266,7 +267,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       <Card className="mb-6">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">Pricing</CardTitle>
-          <Button variant="outline" size="sm" onClick={() => setLineItems([...lineItems, { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: lineItems.length }])}>
+          <Button variant="outline" size="sm" onClick={() => setLineItems([...lineItems, { description: "", quantity: 1, unit_price_cents: 0, discount_pct: 0, sort_order: lineItems.length, item_type: "service" }])}>
             <Plus className="w-3.5 h-3.5 mr-1" /> Add Item
           </Button>
         </CardHeader>
@@ -274,14 +275,15 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-muted-foreground text-left">
-                  <th className="pb-2 font-medium">Description</th>
-                  <th className="pb-2 font-medium w-20 text-right">Qty</th>
-                  <th className="pb-2 font-medium w-28 text-right">Unit Price</th>
-                  <th className="pb-2 font-medium w-20 text-right">Disc %</th>
-                  <th className="pb-2 font-medium w-28 text-right">Subtotal</th>
-                  <th className="pb-2 w-10"></th>
-                </tr>
+                 <tr className="border-b border-border text-muted-foreground text-left">
+                   <th className="pb-2 font-medium">Description</th>
+                   <th className="pb-2 font-medium w-28">Type</th>
+                   <th className="pb-2 font-medium w-20 text-right">Qty</th>
+                   <th className="pb-2 font-medium w-28 text-right">Unit Price</th>
+                   <th className="pb-2 font-medium w-20 text-right">Disc %</th>
+                   <th className="pb-2 font-medium w-28 text-right">Subtotal</th>
+                   <th className="pb-2 w-10"></th>
+                 </tr>
               </thead>
               <tbody>
                 {lineItems.map((item, idx) => {
@@ -291,6 +293,16 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
                       <td className="py-2 pr-2">
                         <Input value={item.description} onChange={e => { const n = [...lineItems]; n[idx].description = e.target.value; setLineItems(n); }}
                           placeholder="Service or deliverable" className="h-8 text-sm" />
+                      </td>
+                      <td className="py-2 pr-2">
+                        <Select value={item.item_type} onValueChange={v => { const n = [...lineItems]; n[idx].item_type = v; setLineItems(n); }}>
+                          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="service">Service</SelectItem>
+                            <SelectItem value="coaching">Coaching</SelectItem>
+                            <SelectItem value="software">Software</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </td>
                       <td className="py-2 pr-2">
                         <Input type="number" min={1} value={item.quantity} onChange={e => { const n = [...lineItems]; n[idx].quantity = Number(e.target.value); setLineItems(n); }}
@@ -317,7 +329,7 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={4} className="pt-3 text-right font-semibold">Total</td>
+                  <td colSpan={5} className="pt-3 text-right font-semibold">Total</td>
                   <td className="pt-3 text-right font-bold text-accent text-base">
                     ${(total / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
                   </td>
