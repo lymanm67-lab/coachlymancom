@@ -23,7 +23,7 @@ const ProposalView = () => {
   const [signerName, setSignerName] = useState("");
   const [declineReason, setDeclineReason] = useState("");
   const [showDecline, setShowDecline] = useState(false);
-  const [payLoading, setPayLoading] = useState(false);
+  
 
   const { data: proposal, isLoading, refetch } = useQuery({
     queryKey: ["proposal-public", token],
