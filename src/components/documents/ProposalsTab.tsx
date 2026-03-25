@@ -67,10 +67,20 @@ const ProposalsTab = () => {
   const [creating, setCreating] = useState(false);
   const [prefillData, setPrefillData] = useState<typeof DONNIKA_PROPOSAL_DATA | undefined>(undefined);
 
-  // Auto-open with Donnika's proposal data
+  // Auto-open with Donnika's proposal data only if not already saved
   useEffect(() => {
-    setPrefillData(DONNIKA_PROPOSAL_DATA);
-    setCreating(true);
+    const checkExisting = async () => {
+      const { data } = await supabase
+        .from("proposals")
+        .select("id")
+        .eq("title", DONNIKA_PROPOSAL_DATA.title)
+        .limit(1);
+      if (!data?.length) {
+        setPrefillData(DONNIKA_PROPOSAL_DATA);
+        setCreating(true);
+      }
+    };
+    checkExisting();
   }, []);
 
   const { data: proposals, isLoading } = useQuery({
