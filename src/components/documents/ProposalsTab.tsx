@@ -19,7 +19,7 @@ const statusColors: Record<string, string> = {
 
 const DONNIKA_PROPOSAL_DATA = {
   title: "Compliance & Growth Support Proposal — TLC Homes",
-  summary: "This proposal outlines three service options for Donnika Christian of TLC Homes, a recently inherited home health care agency in Akron, Ohio. Following our discovery meeting, we are pleased to offer full agency consulting, standalone software access, or a coaching program to address compliance concerns, operational challenges, and growth beyond the current two-client base.",
+  summary: "This proposal outlines two service options for Donnika Christian of TLC Homes (1448 Osage Ave, Akron, OH 44305), a recently inherited home health care agency. Following our discovery meeting, we are pleased to offer a 12-month coaching program and Focus OS software onboarding to address compliance concerns, operational challenges, and growth beyond the current two-client base.",
   templateType: "compliance",
   clientId: "6394be3c-54c4-493e-8bd9-4fac8f718794",
   validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
