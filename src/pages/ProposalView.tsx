@@ -16,6 +16,7 @@ import { Helmet } from "react-helmet-async";
 import { format } from "date-fns";
 import { getBrand, detectBrand } from "@/components/documents/brandConfig";
 import TTSDemoSection from "@/components/documents/TTSDemoSection";
+import ProposalRoadmap from "@/components/proposals/ProposalRoadmap";
 
 const ProposalView = () => {
   const { token } = useParams<{ token: string }>();
@@ -348,22 +349,39 @@ const ProposalView = () => {
           {/* ─── CONTENT SECTIONS ─── */}
           {sections && sections.length > 0 && (
             <div className="px-10 pt-6 space-y-5">
-              {sections.map((sec: any, idx: number) => (
-                <div key={sec.id || idx} className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm relative overflow-hidden">
-                  {/* Section decorative graphic */}
-                  <div className="absolute top-0 right-0 w-24 h-24 opacity-[0.04]">
-                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" stroke="currentColor" strokeWidth="2" style={{ color: `hsl(${brand.primaryColor})` }} />
-                      <polygon points="50,20 80,35 80,65 50,80 20,65 20,35" stroke="currentColor" strokeWidth="1.5" style={{ color: `hsl(${brand.primaryColor})` }} />
-                    </svg>
+              {sections.map((sec: any, idx: number) => {
+                const isRoadmap = sec.title?.toLowerCase().includes("roadmap");
+                if (isRoadmap) {
+                  return (
+                    <div key={sec.id || idx}>
+                      <ProposalRoadmap brandPrimary={brand.primaryColor} brandAccent={brand.accentColor} />
+                      {/* Full text content below the visual */}
+                      <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm relative overflow-hidden mt-5">
+                        <div className="flex items-center gap-2 mb-4 relative">
+                          <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: `hsl(${brand.accentColor})` }} />
+                          <h2 className="text-lg font-bold text-slate-800 tracking-tight">Detailed Roadmap</h2>
+                        </div>
+                        <div className="text-slate-600 leading-relaxed whitespace-pre-wrap relative">{sec.content}</div>
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={sec.id || idx} className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 opacity-[0.04]">
+                      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" stroke="currentColor" strokeWidth="2" style={{ color: `hsl(${brand.primaryColor})` }} />
+                        <polygon points="50,20 80,35 80,65 50,80 20,65 20,35" stroke="currentColor" strokeWidth="1.5" style={{ color: `hsl(${brand.primaryColor})` }} />
+                      </svg>
+                    </div>
+                    <div className="flex items-center gap-2 mb-4 relative">
+                      <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: `hsl(${brand.accentColor})` }} />
+                      <h2 className="text-lg font-bold text-slate-800 tracking-tight">{sec.title}</h2>
+                    </div>
+                    <div className="text-slate-600 leading-relaxed whitespace-pre-wrap relative">{sec.content}</div>
                   </div>
-                  <div className="flex items-center gap-2 mb-4 relative">
-                    <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: `hsl(${brand.accentColor})` }} />
-                    <h2 className="text-lg font-bold text-slate-800 tracking-tight">{sec.title}</h2>
-                  </div>
-                  <div className="text-slate-600 leading-relaxed whitespace-pre-wrap relative">{sec.content}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
