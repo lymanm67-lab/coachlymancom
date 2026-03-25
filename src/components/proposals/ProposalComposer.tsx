@@ -116,6 +116,19 @@ const ProposalComposer = ({ proposalId, onClose, onSaved }: Props) => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("Not authenticated");
 
+      // Create new client if adding manually
+      let resolvedClientId = clientId;
+      if (addingNewClient && newClientName.trim()) {
+        const { data: newClient, error: clientError } = await supabase
+          .from("clients")
+          .insert({ name: newClientName.trim(), email: newClientEmail.trim() || null, company: newClientCompany.trim() || null })
+          .select("id")
+          .single();
+        if (clientError) throw clientError;
+        resolvedClientId = newClient.id;
+        queryClient.invalidateQueries({ queryKey: ["clients-list"] });
+      }
+
       let pId = proposalId;
 
       if (pId) {
