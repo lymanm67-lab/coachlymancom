@@ -3,9 +3,10 @@ import Header from "@/components/Header";
 import { lazy } from "react";
 import LazySection from "@/components/LazySection";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Building2, Users, Shield, BarChart3, Zap, BookOpen, CheckCircle, Calendar } from "lucide-react";
+import { ArrowRight, Building2, Users, Shield, BarChart3, Zap, BookOpen, CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import EnterpriseLeadForm from "@/components/enterprise/EnterpriseLeadForm";
 import { staggerContainer, fadeUp } from "@/lib/motion";
 
 const Footer = lazy(() => import("@/components/Footer"));

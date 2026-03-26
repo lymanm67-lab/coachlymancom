@@ -10,6 +10,8 @@ import HeroBrand from "@/components/homepage/HeroBrand";
 import LazySection from "@/components/LazySection";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import CookieConsent from "@/components/CookieConsent";
+import ClairChatWidget from "@/components/ClairChatWidget";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 // Lazy-load below-the-fold sections
 const AsSeenInBar = lazy(() => import("@/components/homepage/AsSeenInBar"));
