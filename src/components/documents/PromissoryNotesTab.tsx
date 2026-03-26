@@ -89,12 +89,14 @@ const PromissoryNotesTab = ({ templateData, onTemplateConsumed }: PromissoryNote
     return (
       <PromissoryNoteComposer
         noteId={editingId}
-        onClose={() => { setEditingId(null); setCreating(false); }}
+        onClose={() => { setEditingId(null); setCreating(false); setPrefillData(undefined); }}
         onSaved={() => {
           setEditingId(null);
           setCreating(false);
+          setPrefillData(undefined);
           queryClient.invalidateQueries({ queryKey: ["promissory-notes"] });
         }}
+        defaultData={prefillData}
       />
     );
   }
