@@ -176,6 +176,15 @@ const EngageMeSuite = lazy(() => import("./pages/EngageMeSuite"));
 const ForumPage = lazy(() => import("./pages/ForumPage"));
 const ReputationManagement = lazy(() => import("./pages/ReputationManagement"));
 const SubmitTestimonial = lazy(() => import("./pages/SubmitTestimonial"));
+const WhyCoachLyman = lazy(() => import("./pages/WhyCoachLyman"));
+const CaseStudies = lazy(() => import("./pages/CaseStudies"));
+const FreeToolsHub = lazy(() => import("./pages/FreeToolsHub"));
+const Enterprise = lazy(() => import("./pages/Enterprise"));
+const Certification = lazy(() => import("./pages/Certification"));
+const Integrations = lazy(() => import("./pages/Integrations"));
+const Summit = lazy(() => import("./pages/Summit"));
+const AffiliateShowcase = lazy(() => import("./pages/AffiliateShowcase"));
+const SuccessDashboard = lazy(() => import("./pages/SuccessDashboard"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
@@ -343,6 +352,15 @@ const AnimatedRoutes = () => {
           <Route path="/network/communities/:slug/forum" element={<PageTransition><ForumPage /></PageTransition>} />
           <Route path="/admin/reputation" element={<PageTransition><ReputationManagement /></PageTransition>} />
           <Route path="/reviews/submit" element={<PageTransition><SubmitTestimonial /></PageTransition>} />
+          <Route path="/why-coach-lyman" element={<PageTransition><WhyCoachLyman /></PageTransition>} />
+          <Route path="/case-studies" element={<PageTransition><CaseStudies /></PageTransition>} />
+          <Route path="/free-tools" element={<PageTransition><FreeToolsHub /></PageTransition>} />
+          <Route path="/enterprise" element={<PageTransition><Enterprise /></PageTransition>} />
+          <Route path="/certification" element={<PageTransition><Certification /></PageTransition>} />
+          <Route path="/integrations" element={<PageTransition><Integrations /></PageTransition>} />
+          <Route path="/summit" element={<PageTransition><Summit /></PageTransition>} />
+          <Route path="/partners" element={<PageTransition><AffiliateShowcase /></PageTransition>} />
+          <Route path="/success" element={<PageTransition><SuccessDashboard /></PageTransition>} />
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
           <Route path="/faq" element={<Navigate to="/faqs" replace />} />
