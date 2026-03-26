@@ -127,7 +127,12 @@ const PromissoryNoteView = () => {
       }).eq("id", note!.id);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Promissory note signed!"); refetch(); },
+    onSuccess: () => {
+      toast.success("Promissory note signed!");
+      refetch();
+      // Notify admin of signing
+      supabase.functions.invoke("notify-note-signed", { body: { noteId: note!.id } }).catch(console.error);
+    },
     onError: (err: any) => toast.error(err.message),
   });
 
