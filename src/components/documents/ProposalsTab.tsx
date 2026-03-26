@@ -71,7 +71,12 @@ const DONNIKA_PROPOSAL_DATA = {
   ],
 };
 
-const ProposalsTab = () => {
+interface ProposalsTabProps {
+  templateData?: any;
+  onTemplateConsumed?: () => void;
+}
+
+const ProposalsTab = ({ templateData, onTemplateConsumed }: ProposalsTabProps) => {
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -92,6 +97,15 @@ const ProposalsTab = () => {
     };
     checkExisting();
   }, []);
+
+  // Open composer when template data arrives
+  useEffect(() => {
+    if (templateData) {
+      setPrefillData(templateData);
+      setCreating(true);
+      onTemplateConsumed?.();
+    }
+  }, [templateData]);
 
   const { data: proposals, isLoading } = useQuery({
     queryKey: ["proposals"],

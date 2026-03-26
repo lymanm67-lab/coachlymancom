@@ -12,10 +12,26 @@ import { toast } from "sonner";
 import { format, addMonths } from "date-fns";
 import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 
+interface DefaultNoteData {
+  title?: string;
+  principalDollars?: string;
+  interestRate?: string;
+  interestType?: string;
+  termMonths?: string;
+  paymentFrequency?: string;
+  lateFeeDollars?: string;
+  lateFeeType?: string;
+  gracePeriodDays?: string;
+  defaultAfterDays?: string;
+  defaultInterestRate?: string;
+  additionalTerms?: string;
+}
+
 interface Props {
   noteId: string | null;
   onClose: () => void;
   onSaved: () => void;
+  defaultData?: DefaultNoteData;
 }
 
 interface AmortizationRow {
@@ -84,7 +100,7 @@ function calculateAmortization(
   return rows;
 }
 
-const PromissoryNoteComposer = ({ noteId, onClose, onSaved }: Props) => {
+const PromissoryNoteComposer = ({ noteId, onClose, onSaved, defaultData }: Props) => {
   const [title, setTitle] = useState("");
   const [clientId, setClientId] = useState<string>("");
   const [principalDollars, setPrincipalDollars] = useState("");
@@ -132,6 +148,23 @@ const PromissoryNoteComposer = ({ noteId, onClose, onSaved }: Props) => {
       setValidUntil(data.valid_until || "");
     });
   }, [noteId]);
+
+  // Apply default data from template
+  useEffect(() => {
+    if (!defaultData || noteId) return;
+    if (defaultData.title) setTitle(defaultData.title);
+    if (defaultData.principalDollars) setPrincipalDollars(defaultData.principalDollars);
+    if (defaultData.interestRate) setInterestRate(defaultData.interestRate);
+    if (defaultData.interestType) setInterestType(defaultData.interestType);
+    if (defaultData.termMonths) setTermMonths(defaultData.termMonths);
+    if (defaultData.paymentFrequency) setPaymentFrequency(defaultData.paymentFrequency);
+    if (defaultData.lateFeeDollars) setLateFeeDollars(defaultData.lateFeeDollars);
+    if (defaultData.lateFeeType) setLateFeeType(defaultData.lateFeeType);
+    if (defaultData.gracePeriodDays) setGracePeriodDays(defaultData.gracePeriodDays);
+    if (defaultData.defaultAfterDays) setDefaultAfterDays(defaultData.defaultAfterDays);
+    if (defaultData.defaultInterestRate) setDefaultInterestRate(defaultData.defaultInterestRate);
+    if (defaultData.additionalTerms) setAdditionalTerms(defaultData.additionalTerms);
+  }, [defaultData, noteId]);
 
   const amortization = useMemo(() =>
     calculateAmortization(

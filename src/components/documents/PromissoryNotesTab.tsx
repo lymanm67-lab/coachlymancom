@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -19,10 +19,25 @@ const statusColors: Record<string, string> = {
   defaulted: "bg-destructive/20 text-destructive",
 };
 
-const PromissoryNotesTab = () => {
+interface PromissoryNotesTabProps {
+  templateData?: any;
+  onTemplateConsumed?: () => void;
+}
+
+const PromissoryNotesTab = ({ templateData, onTemplateConsumed }: PromissoryNotesTabProps) => {
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [prefillData, setPrefillData] = useState<any>(undefined);
+
+  // Open composer when template data arrives
+  useEffect(() => {
+    if (templateData) {
+      setPrefillData(templateData);
+      setCreating(true);
+      onTemplateConsumed?.();
+    }
+  }, [templateData]);
 
   const { data: notes, isLoading } = useQuery({
     queryKey: ["promissory-notes"],
@@ -74,12 +89,14 @@ const PromissoryNotesTab = () => {
     return (
       <PromissoryNoteComposer
         noteId={editingId}
-        onClose={() => { setEditingId(null); setCreating(false); }}
+        onClose={() => { setEditingId(null); setCreating(false); setPrefillData(undefined); }}
         onSaved={() => {
           setEditingId(null);
           setCreating(false);
+          setPrefillData(undefined);
           queryClient.invalidateQueries({ queryKey: ["promissory-notes"] });
         }}
+        defaultData={prefillData}
       />
     );
   }
