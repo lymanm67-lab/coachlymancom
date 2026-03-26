@@ -215,6 +215,8 @@ const Index = () => {
       <StickyMobileCTA />
       <FunnelExitIntentQuiz />
       <CookieConsent />
+      <ClairChatWidget />
+      <PWAInstallPrompt />
 
       <LazySection minHeight="200px">
         <Footer />
