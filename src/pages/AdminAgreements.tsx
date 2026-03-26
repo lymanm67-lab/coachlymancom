@@ -328,12 +328,16 @@ const AdminAgreements = ({ embedded, templateData, onTemplateConsumed }: AdminAg
     return (
       <AgreementComposer
         agreementId={editingId}
-        onClose={() => { setEditingId(null); setCreating(false); }}
+        onClose={() => { setEditingId(null); setCreating(false); setTemplateTitle(undefined); setTemplateContent(undefined); }}
         onSaved={() => {
           setEditingId(null);
           setCreating(false);
+          setTemplateTitle(undefined);
+          setTemplateContent(undefined);
           queryClient.invalidateQueries({ queryKey: ["agreements"] });
         }}
+        defaultTitle={templateTitle}
+        defaultContent={templateContent}
       />
     );
   }
