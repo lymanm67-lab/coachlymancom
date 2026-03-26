@@ -1,14 +1,14 @@
 {
-  "name": "Coach Lyman Montgomery",
-  "short_name": "CoachLyman",
-  "description": "Leadership Coaching, Compliance Consulting & Faith-Centered Growth Systems",
+  "name": "Coach Lyman Montgomery | FocusOS",
+  "short_name": "FocusOS",
+  "description": "Coaching, compliance, and faith-based leadership platform by Dr. Lyman Montgomery.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",
-  "theme_color": "#1a1a2e",
+  "theme_color": "#d4a853",
   "orientation": "portrait-primary",
   "categories": ["education", "business", "lifestyle"],
-  "screenshots": [],
+  "lang": "en-US",
   "icons": [
     {
       "src": "/favicon.png",
@@ -22,6 +22,12 @@
       "name": "Book a Clarity Call",
       "short_name": "Clarity Call",
       "url": "/strategy-call",
+      "icons": [{ "src": "/favicon.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Free Tools & Assessments",
+      "short_name": "Free Tools",
+      "url": "/free-tools",
       "icons": [{ "src": "/favicon.png", "sizes": "512x512" }]
     },
     {
