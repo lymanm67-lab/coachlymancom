@@ -30,9 +30,11 @@ interface ComposerProps {
   agreementId: string | null;
   onClose: () => void;
   onSaved: () => void;
+  defaultTitle?: string;
+  defaultContent?: string;
 }
 
-const AgreementComposer = ({ agreementId, onClose, onSaved }: ComposerProps) => {
+const AgreementComposer = ({ agreementId, onClose, onSaved, defaultTitle, defaultContent }: ComposerProps) => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [clientId, setClientId] = useState<string | null>(null);
