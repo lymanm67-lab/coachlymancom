@@ -3334,6 +3334,48 @@ export type Database = {
         }
         Relationships: []
       }
+      document_templates: {
+        Row: {
+          brand: string
+          category: string
+          created_at: string
+          description: string | null
+          doc_type: string
+          id: string
+          is_active: boolean
+          name: string
+          sort_order: number
+          template_data: Json
+          updated_at: string
+        }
+        Insert: {
+          brand?: string
+          category?: string
+          created_at?: string
+          description?: string | null
+          doc_type?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+          template_data?: Json
+          updated_at?: string
+        }
+        Update: {
+          brand?: string
+          category?: string
+          created_at?: string
+          description?: string | null
+          doc_type?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+          template_data?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_ab_tests: {
         Row: {
           campaign_id: string | null
