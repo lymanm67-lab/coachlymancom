@@ -119,11 +119,19 @@ const Enterprise = () => (
               </div>
             ))}
           </div>
-          <Link to="/apply">
-            <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8 py-6">
-              <Calendar className="mr-2 w-5 h-5" /> Schedule a Consultation
-            </Button>
-          </Link>
+        </div>
+      </div>
+    </section>
+
+    {/* Lead Capture Form */}
+    <section className="py-16 md:py-20" id="contact">
+      <div className="container mx-auto px-4">
+        <div className="max-w-2xl mx-auto space-y-6">
+          <div className="text-center space-y-3">
+            <h2 className="font-heading text-3xl font-bold text-foreground">Request a Consultation</h2>
+            <p className="font-body text-muted-foreground">Tell us about your organization and we'll prepare a custom proposal within 24 hours.</p>
+          </div>
+          <EnterpriseLeadForm />
         </div>
       </div>
     </section>

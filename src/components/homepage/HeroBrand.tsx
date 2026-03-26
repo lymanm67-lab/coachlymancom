@@ -16,14 +16,27 @@ const HeroBrand = () => {
   return (
     <section className="relative min-h-[90vh] md:min-h-screen flex items-center overflow-hidden" aria-label="Hero">
       <div className="absolute inset-0">
+        {/* Video hero with image fallback */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster={heroBackground}
+          className="w-full h-full object-cover scale-110"
+          aria-hidden="true"
+        >
+          <source src="/hero-reel.mp4" type="video/mp4" />
+        </video>
         <img
           src={heroBackground}
           alt="Dr. Lyman Montgomery"
-          className="w-full h-full object-cover scale-110"
+          className="w-full h-full object-cover scale-110 absolute inset-0"
           fetchPriority="high"
           decoding="sync"
           width={1920}
           height={1080}
+          style={{ display: "var(--hero-img-display, none)" }}
         />
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-[hsl(225,30%,10%,0.92)] via-[hsl(225,30%,12%,0.88)] to-[hsl(225,30%,10%,0.95)]" />
