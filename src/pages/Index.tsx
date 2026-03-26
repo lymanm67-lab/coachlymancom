@@ -12,11 +12,15 @@ import StickyMobileCTA from "@/components/StickyMobileCTA";
 import CookieConsent from "@/components/CookieConsent";
 
 // Lazy-load below-the-fold sections
+const AsSeenInBar = lazy(() => import("@/components/homepage/AsSeenInBar"));
+const TrustWidgets = lazy(() => import("@/components/homepage/TrustWidgets"));
+const AggregateMetrics = lazy(() => import("@/components/homepage/AggregateMetrics"));
 const ProblemSection = lazy(() => import("@/components/homepage/ProblemSection"));
 const IdentitySegment = lazy(() => import("@/components/IdentitySegment"));
 const SolutionSection = lazy(() => import("@/components/homepage/SolutionSection"));
 const ServicesSection = lazy(() => import("@/components/homepage/ServicesSection"));
 const AuthoritySection = lazy(() => import("@/components/homepage/AuthoritySection"));
+const VideoTestimonials = lazy(() => import("@/components/homepage/VideoTestimonials"));
 const TestimonialSection = lazy(() => import("@/components/homepage/TestimonialSection"));
 const FinalCTA = lazy(() => import("@/components/homepage/FinalCTA"));
 const Footer = lazy(() => import("@/components/Footer"));
@@ -76,7 +80,13 @@ const Index = () => {
                   "https://www.linkedin.com/in/coachlyman",
                   "https://www.instagram.com/coachlyman",
                   "https://www.youtube.com/@coachlyman"
-                ]
+                ],
+                "aggregateRating": {
+                  "@type": "AggregateRating",
+                  "ratingValue": "4.9",
+                  "reviewCount": "200",
+                  "bestRating": "5"
+                }
               },
               {
                 "@type": "Person",
@@ -85,7 +95,11 @@ const Index = () => {
                 "alternateName": ["Coach Lyman"],
                 "url": "https://coachlyman.com",
                 "jobTitle": "Leadership Coach, Compliance Consultant, Author",
-                "description": "Dr. Lyman Montgomery helps agency owners and driven professionals build structured, compliant organizations aligned with purpose."
+                "description": "Dr. Lyman Montgomery helps agency owners and driven professionals build structured, compliant organizations aligned with purpose.",
+                "hasCredential": [
+                  { "@type": "EducationalOccupationalCredential", "credentialCategory": "PhD", "name": "Doctor of Philosophy" },
+                  { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "Six Sigma Black Belt" }
+                ]
               },
               {
                 "@type": "WebSite",
@@ -93,6 +107,51 @@ const Index = () => {
                 "name": "CoachLyman.com",
                 "url": "https://coachlyman.com",
                 "publisher": { "@id": "https://coachlyman.com/#organization" }
+              },
+              {
+                "@type": "FAQPage",
+                "mainEntity": [
+                  {
+                    "@type": "Question",
+                    "name": "What services does Coach Lyman offer?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Coach Lyman offers executive coaching, compliance consulting (DODD/HCBS), faith-based leadership development, and the FocusOS digital platform."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "Who is Dr. Lyman Montgomery?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "Dr. Lyman A. Montgomery is a certified executive coach, Six Sigma Black Belt, published author, and PhD researcher specializing in employee engagement and organizational leadership."
+                    }
+                  },
+                  {
+                    "@type": "Question",
+                    "name": "What is the I WILL™ framework?",
+                    "acceptedAnswer": {
+                      "@type": "Answer",
+                      "text": "The I WILL™ framework is Dr. Lyman's proprietary methodology that transforms limiting beliefs (I CAN'T) into empowering outcomes (I WILL) through systematic coaching and mindset transformation."
+                    }
+                  }
+                ]
+              },
+              {
+                "@type": "Service",
+                "name": "Executive Coaching",
+                "provider": { "@id": "https://coachlyman.com/#organization" },
+                "serviceType": "Leadership Coaching",
+                "areaServed": "US",
+                "offers": {
+                  "@type": "Offer",
+                  "priceSpecification": {
+                    "@type": "PriceSpecification",
+                    "price": "500",
+                    "priceCurrency": "USD",
+                    "unitText": "MONTH"
+                  }
+                }
               }
             ]
           }
@@ -101,6 +160,21 @@ const Index = () => {
       <Header />
       <main id="main-content" role="main">
         <HeroBrand />
+
+        {/* Rec #2: As Seen In media bar */}
+        <LazySection minHeight="100px">
+          <AsSeenInBar />
+        </LazySection>
+
+        {/* Rec #1: Trust widgets (Trustpilot/G2) */}
+        <LazySection minHeight="80px">
+          <TrustWidgets />
+        </LazySection>
+
+        {/* Rec #3: Aggregate client metrics */}
+        <LazySection minHeight="120px">
+          <AggregateMetrics />
+        </LazySection>
 
         <LazySection minHeight="400px">
           <ProblemSection />
@@ -120,6 +194,11 @@ const Index = () => {
 
         <LazySection minHeight="400px">
           <AuthoritySection />
+        </LazySection>
+
+        {/* Rec #4: Video testimonials */}
+        <LazySection minHeight="400px">
+          <VideoTestimonials />
         </LazySection>
 
         <LazySection minHeight="400px">
