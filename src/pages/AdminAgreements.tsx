@@ -44,7 +44,13 @@ const AgreementComposer = ({ agreementId, onClose, onSaved, defaultTitle, defaul
   const [brandId, setBrandId] = useState<string>("coaching");
   const [preview, setPreview] = useState(false);
 
-  // Auto-detect brand when template or title changes
+  // Apply default data from template
+  useEffect(() => {
+    if (!agreementId && defaultTitle) setTitle(defaultTitle);
+    if (!agreementId && defaultContent) setContent(defaultContent);
+  }, [defaultTitle, defaultContent, agreementId]);
+
+
   useEffect(() => {
     const detected = detectBrand(undefined, title);
     setBrandId(detected);
@@ -247,12 +253,29 @@ const AgreementComposer = ({ agreementId, onClose, onSaved, defaultTitle, defaul
   );
 };
 
-// ─── List Page ───────────────────────────────────────────────────
-const AdminAgreements = ({ embedded }: { embedded?: boolean }) => {
+interface AdminAgreementsProps {
+  embedded?: boolean;
+  templateData?: any;
+  onTemplateConsumed?: () => void;
+}
+
+const AdminAgreements = ({ embedded, templateData, onTemplateConsumed }: AdminAgreementsProps) => {
   useRequireAdmin();
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [templateTitle, setTemplateTitle] = useState<string | undefined>();
+  const [templateContent, setTemplateContent] = useState<string | undefined>();
+
+  // Open composer when template data arrives
+  useEffect(() => {
+    if (templateData) {
+      setTemplateTitle(templateData.title);
+      setTemplateContent(templateData.content);
+      setCreating(true);
+      onTemplateConsumed?.();
+    }
+  }, [templateData]);
 
   const { data: agreements, isLoading } = useQuery({
     queryKey: ["agreements"],
