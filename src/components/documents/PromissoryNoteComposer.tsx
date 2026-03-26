@@ -12,10 +12,26 @@ import { toast } from "sonner";
 import { format, addMonths } from "date-fns";
 import DocumentAIAssistant from "@/components/documents/DocumentAIAssistant";
 
+interface DefaultNoteData {
+  title?: string;
+  principalDollars?: string;
+  interestRate?: string;
+  interestType?: string;
+  termMonths?: string;
+  paymentFrequency?: string;
+  lateFeeDollars?: string;
+  lateFeeType?: string;
+  gracePeriodDays?: string;
+  defaultAfterDays?: string;
+  defaultInterestRate?: string;
+  additionalTerms?: string;
+}
+
 interface Props {
   noteId: string | null;
   onClose: () => void;
   onSaved: () => void;
+  defaultData?: DefaultNoteData;
 }
 
 interface AmortizationRow {
@@ -84,7 +100,7 @@ function calculateAmortization(
   return rows;
 }
 
-const PromissoryNoteComposer = ({ noteId, onClose, onSaved }: Props) => {
+const PromissoryNoteComposer = ({ noteId, onClose, onSaved, defaultData }: Props) => {
   const [title, setTitle] = useState("");
   const [clientId, setClientId] = useState<string>("");
   const [principalDollars, setPrincipalDollars] = useState("");
