@@ -149,6 +149,23 @@ const PromissoryNoteComposer = ({ noteId, onClose, onSaved, defaultData }: Props
     });
   }, [noteId]);
 
+  // Apply default data from template
+  useEffect(() => {
+    if (!defaultData || noteId) return;
+    if (defaultData.title) setTitle(defaultData.title);
+    if (defaultData.principalDollars) setPrincipalDollars(defaultData.principalDollars);
+    if (defaultData.interestRate) setInterestRate(defaultData.interestRate);
+    if (defaultData.interestType) setInterestType(defaultData.interestType);
+    if (defaultData.termMonths) setTermMonths(defaultData.termMonths);
+    if (defaultData.paymentFrequency) setPaymentFrequency(defaultData.paymentFrequency);
+    if (defaultData.lateFeeDollars) setLateFeeDollars(defaultData.lateFeeDollars);
+    if (defaultData.lateFeeType) setLateFeeType(defaultData.lateFeeType);
+    if (defaultData.gracePeriodDays) setGracePeriodDays(defaultData.gracePeriodDays);
+    if (defaultData.defaultAfterDays) setDefaultAfterDays(defaultData.defaultAfterDays);
+    if (defaultData.defaultInterestRate) setDefaultInterestRate(defaultData.defaultInterestRate);
+    if (defaultData.additionalTerms) setAdditionalTerms(defaultData.additionalTerms);
+  }, [defaultData, noteId]);
+
   const amortization = useMemo(() =>
     calculateAmortization(
       Math.round(parseFloat(principalDollars || "0") * 100),
