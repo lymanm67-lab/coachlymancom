@@ -98,6 +98,15 @@ const ProposalsTab = ({ templateData, onTemplateConsumed }: ProposalsTabProps) =
     checkExisting();
   }, []);
 
+  // Open composer when template data arrives
+  useEffect(() => {
+    if (templateData) {
+      setPrefillData(templateData);
+      setCreating(true);
+      onTemplateConsumed?.();
+    }
+  }, [templateData]);
+
   const { data: proposals, isLoading } = useQuery({
     queryKey: ["proposals"],
     queryFn: async () => {
