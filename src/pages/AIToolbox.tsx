@@ -205,12 +205,14 @@ const AIToolbox = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: catIdx * 0.08 }}
-            className={`rounded-2xl border ${cat.border} bg-gradient-to-br ${cat.gradient} p-5 space-y-4`}
+            className={`rounded-2xl border ${cat.border} bg-gradient-to-br ${cat.gradient} p-5 space-y-4 shadow-lg shadow-black/10`}
           >
             <div className="flex items-center gap-2.5">
-              <span className="text-2xl">{cat.emoji}</span>
-              <h2 className="font-heading text-base font-bold text-foreground">{cat.category}</h2>
-              <span className={`ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full ${cat.badge}`}>
+              <div className={`w-9 h-9 rounded-lg ${cat.iconBg} flex items-center justify-center`}>
+                <span className="text-lg">{cat.emoji}</span>
+              </div>
+              <h2 className={`font-heading text-base font-bold ${cat.headerColor}`}>{cat.category}</h2>
+              <span className={`ml-auto text-[10px] font-semibold px-2.5 py-1 rounded-full ${cat.badge}`}>
                 {cat.tools.length} tool{cat.tools.length > 1 ? "s" : ""}
               </span>
             </div>
@@ -221,7 +223,7 @@ const AIToolbox = () => {
                   href={tool.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-3.5 p-3.5 rounded-xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-accent/40 hover:bg-card/90 hover:shadow-lg transition-all"
+                  className={`group flex items-center gap-3.5 p-3.5 rounded-xl bg-card/70 backdrop-blur-sm border border-border/40 ${cat.hoverBorder} hover:bg-card/95 hover:shadow-lg hover:scale-[1.01] transition-all duration-200`}
                 >
                   <div className={`w-10 h-10 rounded-lg ${cat.iconBg} flex items-center justify-center text-xl shrink-0`}>
                     {tool.icon_emoji}
