@@ -6,11 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
 
 const TOOL_CATEGORIES = [
   {
     category: "Content & Copy",
     emoji: "✍️",
+    gradient: "from-violet-500/20 to-fuchsia-500/20",
+    border: "border-violet-500/30",
+    badge: "bg-violet-500/20 text-violet-300",
+    iconBg: "bg-violet-500/15",
     tools: [
       { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
       { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
@@ -19,6 +24,10 @@ const TOOL_CATEGORIES = [
   {
     category: "Video & Audio",
     emoji: "🎥",
+    gradient: "from-rose-500/20 to-orange-500/20",
+    border: "border-rose-500/30",
+    badge: "bg-rose-500/20 text-rose-300",
+    iconBg: "bg-rose-500/15",
     tools: [
       { name: "ElevenLabs", url: "https://elevenlabs.io/app/home", icon_emoji: "🔊", description: "AI Voice & TTS" },
       { name: "InVideo AI", url: "https://ai.invideo.io/workspace/19ada35e-b312-4db8-8de9-1be07122af4f/v40-copilot", icon_emoji: "🎬", description: "AI Video Creation" },
@@ -27,6 +36,10 @@ const TOOL_CATEGORIES = [
   {
     category: "Design & Creative",
     emoji: "🎨",
+    gradient: "from-cyan-500/20 to-teal-500/20",
+    border: "border-cyan-500/30",
+    badge: "bg-cyan-500/20 text-cyan-300",
+    iconBg: "bg-cyan-500/15",
     tools: [
       { name: "Canva", url: "https://www.canva.com", icon_emoji: "🎨", description: "Design & Graphics" },
     ],
@@ -34,6 +47,10 @@ const TOOL_CATEGORIES = [
   {
     category: "Automation & Outreach",
     emoji: "⚡",
+    gradient: "from-amber-500/20 to-yellow-500/20",
+    border: "border-amber-500/30",
+    badge: "bg-amber-500/20 text-amber-300",
+    iconBg: "bg-amber-500/15",
     tools: [
       { name: "ManyChat", url: "https://manychat.com", icon_emoji: "💬", description: "Chat Automation" },
     ],
@@ -126,55 +143,22 @@ const AIToolbox = () => {
     },
   });
 
-  const ToolCard = ({ tool, isDefault, id }: { tool: { name: string; url: string; icon_emoji: string; description: string | null }; isDefault: boolean; id: string }) => (
-    <a
-      key={id}
-      href={tool.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group relative flex items-start gap-4 p-5 rounded-xl border border-border bg-card hover:border-accent/40 hover:shadow-md transition-all"
-    >
-      <span className="text-3xl shrink-0">{tool.icon_emoji}</span>
-      <div className="flex-1 min-w-0">
-        <p className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
-          {tool.name}
-          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-        </p>
-        {tool.description && (
-          <p className="text-xs text-muted-foreground mt-0.5">{tool.description}</p>
-        )}
-        {isDefault && (
-          <span className="inline-block text-[10px] mt-1.5 px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">Built-in</span>
-        )}
-      </div>
-      {!isDefault && (
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            deleteMut.mutate(id);
-          }}
-          className="absolute top-3 right-3 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </a>
-  );
-
   return (
     <div className="p-6 lg:p-8 space-y-8">
+      {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="font-heading text-2xl font-bold text-foreground flex items-center gap-2">
-            <Wrench className="w-6 h-6 text-accent" />
+            <div className="p-2 rounded-lg bg-accent/15">
+              <Wrench className="w-6 h-6 text-accent" />
+            </div>
             AI Toolbox
           </h1>
           <p className="text-sm text-muted-foreground mt-1">Quick-access your favorite AI tools — internal or external</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2">
+            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2 shadow-lg shadow-accent/20">
               <Plus className="w-4 h-4" /> Add Tool
             </Button>
           </DialogTrigger>
@@ -205,30 +189,97 @@ const AIToolbox = () => {
         </Dialog>
       </div>
 
-      {TOOL_CATEGORIES.map((cat) => (
-        <div key={cat.category} className="space-y-3">
-          <h2 className="font-heading text-lg font-semibold text-foreground flex items-center gap-2">
-            <span>{cat.emoji}</span> {cat.category}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {cat.tools.map((tool, i) => (
-              <ToolCard key={`default-${cat.category}-${i}`} tool={tool} isDefault={true} id={`default-${cat.category}-${i}`} />
-            ))}
-          </div>
-        </div>
-      ))}
+      {/* Category Grid — 2x2 balanced layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {TOOL_CATEGORIES.map((cat, catIdx) => (
+          <motion.div
+            key={cat.category}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: catIdx * 0.08 }}
+            className={`rounded-2xl border ${cat.border} bg-gradient-to-br ${cat.gradient} p-5 space-y-4`}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="text-2xl">{cat.emoji}</span>
+              <h2 className="font-heading text-base font-bold text-foreground">{cat.category}</h2>
+              <span className={`ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full ${cat.badge}`}>
+                {cat.tools.length} tool{cat.tools.length > 1 ? "s" : ""}
+              </span>
+            </div>
+            <div className="space-y-2.5">
+              {cat.tools.map((tool, i) => (
+                <a
+                  key={i}
+                  href={tool.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3.5 p-3.5 rounded-xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-accent/40 hover:bg-card/90 hover:shadow-lg transition-all"
+                >
+                  <div className={`w-10 h-10 rounded-lg ${cat.iconBg} flex items-center justify-center text-xl shrink-0`}>
+                    {tool.icon_emoji}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
+                      {tool.name}
+                      <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </p>
+                    <p className="text-xs text-muted-foreground">{tool.description}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
 
+      {/* Custom Tools */}
       {customTools.length > 0 && (
-        <div className="space-y-3">
-          <h2 className="font-heading text-lg font-semibold text-foreground flex items-center gap-2">
-            <span>📌</span> My Custom Tools
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35 }}
+          className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/20 to-green-500/20 p-5 space-y-4"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="text-2xl">📌</span>
+            <h2 className="font-heading text-base font-bold text-foreground">My Custom Tools</h2>
+            <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+              {customTools.length} tool{customTools.length > 1 ? "s" : ""}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {customTools.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} isDefault={false} id={tool.id} />
+              <a
+                key={tool.id}
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex items-center gap-3.5 p-3.5 rounded-xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-accent/40 hover:bg-card/90 hover:shadow-lg transition-all"
+              >
+                <div className="w-10 h-10 rounded-lg bg-emerald-500/15 flex items-center justify-center text-xl shrink-0">
+                  {tool.icon_emoji}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
+                    {tool.name}
+                    <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </p>
+                  {tool.description && <p className="text-xs text-muted-foreground">{tool.description}</p>}
+                </div>
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    deleteMut.mutate(tool.id);
+                  }}
+                  className="absolute top-2.5 right-2.5 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </a>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );
