@@ -7,13 +7,37 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
-const DEFAULT_TOOLS = [
-  { name: "ElevenLabs", url: "https://elevenlabs.io/app/home", icon_emoji: "🔊", description: "AI Voice & TTS" },
-  { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
-  { name: "InVideo AI", url: "https://ai.invideo.io/workspace/19ada35e-b312-4db8-8de9-1be07122af4f/v40-copilot", icon_emoji: "🎬", description: "AI Video Creation" },
-  { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
-  { name: "Canva", url: "https://www.canva.com", icon_emoji: "🎨", description: "Design & Graphics" },
-  { name: "ManyChat", url: "https://manychat.com", icon_emoji: "💬", description: "Chat Automation" },
+const TOOL_CATEGORIES = [
+  {
+    category: "Content & Copy",
+    emoji: "✍️",
+    tools: [
+      { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
+      { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
+    ],
+  },
+  {
+    category: "Video & Audio",
+    emoji: "🎥",
+    tools: [
+      { name: "ElevenLabs", url: "https://elevenlabs.io/app/home", icon_emoji: "🔊", description: "AI Voice & TTS" },
+      { name: "InVideo AI", url: "https://ai.invideo.io/workspace/19ada35e-b312-4db8-8de9-1be07122af4f/v40-copilot", icon_emoji: "🎬", description: "AI Video Creation" },
+    ],
+  },
+  {
+    category: "Design & Creative",
+    emoji: "🎨",
+    tools: [
+      { name: "Canva", url: "https://www.canva.com", icon_emoji: "🎨", description: "Design & Graphics" },
+    ],
+  },
+  {
+    category: "Automation & Outreach",
+    emoji: "⚡",
+    tools: [
+      { name: "ManyChat", url: "https://manychat.com", icon_emoji: "💬", description: "Chat Automation" },
+    ],
+  },
 ];
 
 interface ToolLink {
@@ -102,10 +126,41 @@ const AIToolbox = () => {
     },
   });
 
-  const allTools = [
-    ...DEFAULT_TOOLS.map((t, i) => ({ ...t, id: `default-${i}`, isDefault: true })),
-    ...customTools.map((t) => ({ ...t, isDefault: false })),
-  ];
+  const ToolCard = ({ tool, isDefault, id }: { tool: { name: string; url: string; icon_emoji: string; description: string | null }; isDefault: boolean; id: string }) => (
+    <a
+      key={id}
+      href={tool.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative flex items-start gap-4 p-5 rounded-xl border border-border bg-card hover:border-accent/40 hover:shadow-md transition-all"
+    >
+      <span className="text-3xl shrink-0">{tool.icon_emoji}</span>
+      <div className="flex-1 min-w-0">
+        <p className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
+          {tool.name}
+          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+        </p>
+        {tool.description && (
+          <p className="text-xs text-muted-foreground mt-0.5">{tool.description}</p>
+        )}
+        {isDefault && (
+          <span className="inline-block text-[10px] mt-1.5 px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">Built-in</span>
+        )}
+      </div>
+      {!isDefault && (
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            deleteMut.mutate(id);
+          }}
+          className="absolute top-3 right-3 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </a>
+  );
 
   return (
     <div className="p-6 lg:p-8 space-y-8">
@@ -150,43 +205,31 @@ const AIToolbox = () => {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {allTools.map((tool) => (
-          <a
-            key={tool.id}
-            href={tool.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative flex items-start gap-4 p-5 rounded-xl border border-border bg-card hover:border-accent/40 hover:shadow-md transition-all"
-          >
-            <span className="text-3xl shrink-0">{tool.icon_emoji}</span>
-            <div className="flex-1 min-w-0">
-              <p className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
-                {tool.name}
-                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-              </p>
-              {tool.description && (
-                <p className="text-xs text-muted-foreground mt-0.5">{tool.description}</p>
-              )}
-              {tool.isDefault && (
-                <span className="inline-block text-[10px] mt-1.5 px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">Built-in</span>
-              )}
-            </div>
-            {!tool.isDefault && (
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  deleteMut.mutate(tool.id);
-                }}
-                className="absolute top-3 right-3 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </a>
-        ))}
-      </div>
+      {TOOL_CATEGORIES.map((cat) => (
+        <div key={cat.category} className="space-y-3">
+          <h2 className="font-heading text-lg font-semibold text-foreground flex items-center gap-2">
+            <span>{cat.emoji}</span> {cat.category}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {cat.tools.map((tool, i) => (
+              <ToolCard key={`default-${cat.category}-${i}`} tool={tool} isDefault={true} id={`default-${cat.category}-${i}`} />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {customTools.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="font-heading text-lg font-semibold text-foreground flex items-center gap-2">
+            <span>📌</span> My Custom Tools
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {customTools.map((tool) => (
+              <ToolCard key={tool.id} tool={tool} isDefault={false} id={tool.id} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
