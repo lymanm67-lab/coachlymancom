@@ -28,7 +28,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
   Plus, Save, Play, Pause, ArrowLeft, MessageSquare,
-  Mail, Clock, GitBranch, Tag, Zap, Users, BarChart3, Trash2
+  Mail, Clock, GitBranch, Tag, Zap, Users, BarChart3, Trash2,
+  Download, Upload, RefreshCw, ExternalLink
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import TriggerNode from "@/components/social-workflows/TriggerNode";
@@ -141,6 +142,70 @@ const SocialWorkflows = () => {
   const [showTemplates, setShowTemplates] = useState(false);
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
+  const [manyChatPanel, setManyChatPanel] = useState(false);
+
+  // ManyChat queries
+  const { data: mcFlows, refetch: refetchFlows, isLoading: loadingFlows } = useQuery({
+    queryKey: ["manychat-flows"],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("manychat-integration", {
+        body: { action: "get_flows" },
+      });
+      if (error) throw error;
+      return data?.data?.data || [];
+    },
+    enabled: manyChatPanel,
+  });
+
+  const { data: mcTags, refetch: refetchTags, isLoading: loadingTags } = useQuery({
+    queryKey: ["manychat-tags"],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("manychat-integration", {
+        body: { action: "get_tags" },
+      });
+      if (error) throw error;
+      return data?.data?.data || [];
+    },
+    enabled: manyChatPanel,
+  });
+
+  const { data: mcBotInfo, refetch: refetchBot } = useQuery({
+    queryKey: ["manychat-bot-info"],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke("manychat-integration", {
+        body: { action: "get_bot_info" },
+      });
+      if (error) throw error;
+      return data?.data?.data || null;
+    },
+    enabled: manyChatPanel,
+  });
+
+  const sendFlowMutation = useMutation({
+    mutationFn: async ({ subscriberId, flowNs }: { subscriberId: string; flowNs: string }) => {
+      const { data, error } = await supabase.functions.invoke("manychat-integration", {
+        body: { action: "send_flow", subscriber_id: subscriberId, flow_ns: flowNs },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => toast({ title: "Flow sent to subscriber!" }),
+    onError: (e) => toast({ title: "Error", description: e.message, variant: "destructive" }),
+  });
+
+  const createTagMutation = useMutation({
+    mutationFn: async (name: string) => {
+      const { data, error } = await supabase.functions.invoke("manychat-integration", {
+        body: { action: "create_tag", name },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      refetchTags();
+      toast({ title: "Tag created in ManyChat!" });
+    },
+  });
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -310,6 +375,15 @@ const SocialWorkflows = () => {
             >
               <GitBranch className="w-3 h-3" /> Condition
             </Button>
+            <div className="w-px h-6 bg-border" />
+            <Button
+              variant={manyChatPanel ? "default" : "outline"}
+              size="sm"
+              onClick={() => setManyChatPanel(!manyChatPanel)}
+              className="gap-1"
+            >
+              <ExternalLink className="w-3 h-3" /> ManyChat
+            </Button>
             <Button
               size="sm"
               onClick={() => saveMutation.mutate(selectedWorkflow)}
@@ -321,50 +395,163 @@ const SocialWorkflows = () => {
           </div>
         </div>
 
-        {/* Canvas */}
-        <div className="flex-1">
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            nodeTypes={nodeTypes}
-            fitView
-            className="bg-muted/30"
-          >
-            <Background />
-            <Controls />
-            <MiniMap className="!bg-card border border-border rounded-lg" />
-            <Panel position="bottom-right" className="flex gap-2">
-              {selectedWorkflow.id && (
-                <>
+        {/* Canvas + ManyChat Panel */}
+        <div className="flex-1 flex">
+          <div className={manyChatPanel ? "flex-1" : "w-full"}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              nodeTypes={nodeTypes}
+              fitView
+              className="bg-muted/30"
+            >
+              <Background />
+              <Controls />
+              <MiniMap className="!bg-card border border-border rounded-lg" />
+              <Panel position="bottom-right" className="flex gap-2">
+                {selectedWorkflow.id && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        toggleActive.mutate({
+                          id: selectedWorkflow.id,
+                          active: !selectedWorkflow.is_active,
+                        })
+                      }
+                      className="gap-1"
+                    >
+                      {selectedWorkflow.is_active ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                      {selectedWorkflow.is_active ? "Pause" : "Activate"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => deleteMutation.mutate(selectedWorkflow.id)}
+                      className="gap-1"
+                    >
+                      <Trash2 className="w-3 h-3" /> Delete
+                    </Button>
+                  </>
+                )}
+              </Panel>
+            </ReactFlow>
+          </div>
+
+          {/* ManyChat Side Panel */}
+          {manyChatPanel && (
+            <div className="w-80 border-l border-border bg-card overflow-y-auto">
+              <div className="p-4 border-b border-border">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-semibold text-sm text-foreground flex items-center gap-2">
+                    <ExternalLink className="w-4 h-4 text-accent" />
+                    ManyChat
+                  </h3>
                   <Button
+                    variant="ghost"
                     size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      toggleActive.mutate({
-                        id: selectedWorkflow.id,
-                        active: !selectedWorkflow.is_active,
-                      })
-                    }
-                    className="gap-1"
+                    onClick={() => { refetchFlows(); refetchTags(); refetchBot(); }}
                   >
-                    {selectedWorkflow.is_active ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                    {selectedWorkflow.is_active ? "Pause" : "Activate"}
+                    <RefreshCw className="w-3 h-3" />
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => deleteMutation.mutate(selectedWorkflow.id)}
-                    className="gap-1"
+                </div>
+                {mcBotInfo && (
+                  <p className="text-xs text-muted-foreground">
+                    Connected: {mcBotInfo.name || "Bot"}
+                  </p>
+                )}
+              </div>
+
+              {/* Flows */}
+              <div className="p-4 border-b border-border">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  Flows ({mcFlows?.length || 0})
+                </h4>
+                {loadingFlows ? (
+                  <div className="flex justify-center py-4">
+                    <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                  </div>
+                ) : (
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                    {(mcFlows || []).map((flow: any) => (
+                      <div
+                        key={flow.ns}
+                        className="flex items-center justify-between px-2 py-1.5 rounded-md bg-muted/50 text-xs"
+                      >
+                        <span className="truncate text-foreground">{flow.name}</span>
+                        <Badge variant="secondary" className="text-[9px] shrink-0">
+                          {flow.status || "active"}
+                        </Badge>
+                      </div>
+                    ))}
+                    {(!mcFlows || mcFlows.length === 0) && (
+                      <p className="text-xs text-muted-foreground text-center py-2">No flows found</p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Tags */}
+              <div className="p-4 border-b border-border">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  Tags ({mcTags?.length || 0})
+                </h4>
+                {loadingTags ? (
+                  <div className="flex justify-center py-4">
+                    <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                    {(mcTags || []).map((tag: any) => (
+                      <Badge key={tag.id} variant="outline" className="text-[10px]">
+                        {tag.name}
+                      </Badge>
+                    ))}
+                    {(!mcTags || mcTags.length === 0) && (
+                      <p className="text-xs text-muted-foreground text-center w-full py-2">No tags found</p>
+                    )}
+                  </div>
+                )}
+                <div className="mt-2">
+                  <Input
+                    placeholder="Create new tag..."
+                    className="text-xs h-8"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && (e.target as HTMLInputElement).value) {
+                        createTagMutation.mutate((e.target as HTMLInputElement).value);
+                        (e.target as HTMLInputElement).value = "";
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Quick Actions */}
+              <div className="p-4">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  Quick Actions
+                </h4>
+                <div className="space-y-2">
+                  <Button variant="outline" size="sm" className="w-full justify-start gap-2 text-xs" onClick={() => refetchFlows()}>
+                    <Download className="w-3 h-3" /> Import Flows
+                  </Button>
+                  <Button variant="outline" size="sm" className="w-full justify-start gap-2 text-xs"
+                    onClick={() => {
+                      const exportData = JSON.stringify({ name: selectedWorkflow.name, nodes, edges }, null, 2);
+                      navigator.clipboard.writeText(exportData);
+                      toast({ title: "Workflow JSON copied to clipboard!" });
+                    }}
                   >
-                    <Trash2 className="w-3 h-3" /> Delete
+                    <Upload className="w-3 h-3" /> Export as JSON
                   </Button>
-                </>
-              )}
-            </Panel>
-          </ReactFlow>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
