@@ -156,18 +156,19 @@ const AIToolbox = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-foreground flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-accent/15">
+          <h1 className="font-heading text-2xl font-bold text-foreground flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-accent/30 to-primary/20 ring-1 ring-accent/40 shadow-lg shadow-accent/10">
               <Wrench className="w-6 h-6 text-accent" />
             </div>
-            AI Toolbox
+            <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">AI Toolbox</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">Quick-access your favorite AI tools — internal or external</p>
+          <p className="text-sm text-muted-foreground mt-1.5 ml-14">Quick-access your favorite AI tools — internal or external</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2 shadow-lg shadow-accent/20">
+            <Button className="bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 text-accent-foreground font-semibold gap-2 shadow-lg shadow-accent/25 border border-accent/30">
               <Plus className="w-4 h-4" /> Add Tool
+            </Button>
             </Button>
           </DialogTrigger>
           <DialogContent>
