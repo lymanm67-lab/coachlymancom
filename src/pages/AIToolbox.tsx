@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ExternalLink, Plus, Trash2, Wrench } from "lucide-react";
+import { ExternalLink, Plus, Trash2, Wrench, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,35 @@ const AIToolbox = () => {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", url: "", icon_emoji: "🔗", description: "" });
+  const [fetching, setFetching] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const fetchMeta = useCallback(async (url: string) => {
+    if (!url.startsWith("http")) return;
+    setFetching(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("fetch-url-meta", { body: { url } });
+      if (!error && data) {
+        setForm((prev) => ({
+          ...prev,
+          name: prev.name || data.title || "",
+          description: prev.description || data.description || "",
+        }));
+      }
+    } catch {
+      // silent
+    } finally {
+      setFetching(false);
+    }
+  }, []);
+
+  const handleUrlChange = (val: string) => {
+    setForm((prev) => ({ ...prev, url: val }));
+    clearTimeout(debounceRef.current);
+    if (val.startsWith("http")) {
+      debounceRef.current = setTimeout(() => fetchMeta(val), 600);
+    }
+  };
 
   const { data: customTools = [] } = useQuery({
     queryKey: ["ai-toolbox-links"],
@@ -99,8 +128,12 @@ const AIToolbox = () => {
               <DialogTitle>Add AI Tool Link</DialogTitle>
             </DialogHeader>
             <div className="space-y-3 pt-2">
+              <div className="relative">
+                <Input placeholder="URL (https://...)" value={form.url} onChange={(e) => handleUrlChange(e.target.value)} />
+                {fetching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-muted-foreground" />}
+              </div>
+              {fetching && <p className="text-xs text-muted-foreground">Auto-detecting title & description…</p>}
               <Input placeholder="Tool name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              <Input placeholder="URL (https://...)" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
               <div className="flex gap-2">
                 <Input placeholder="Emoji icon" value={form.icon_emoji} onChange={(e) => setForm({ ...form, icon_emoji: e.target.value })} className="w-20" />
                 <Input placeholder="Short description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="flex-1" />
