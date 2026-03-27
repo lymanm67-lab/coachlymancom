@@ -74,3 +74,6 @@ verify_jwt = false
 
 [functions.generate-captions]
 verify_jwt = false
+
+[functions.notify-proposal-accepted]
+verify_jwt = false
