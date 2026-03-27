@@ -29,8 +29,9 @@ import { Switch } from "@/components/ui/switch";
 import {
   Plus, Save, Play, Pause, ArrowLeft, MessageSquare,
   Mail, Clock, GitBranch, Tag, Zap, Users, BarChart3, Trash2,
-  Download, Upload, RefreshCw, ExternalLink
+  Download, Upload, RefreshCw, ExternalLink, Volume2, Square, Loader2
 } from "lucide-react";
+import TTSVoicePicker, { ELEVENLABS_VOICES } from "@/components/ui/TTSVoicePicker";
 import { Link } from "react-router-dom";
 import TriggerNode from "@/components/social-workflows/TriggerNode";
 import ActionNode from "@/components/social-workflows/ActionNode";
