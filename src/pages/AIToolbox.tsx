@@ -36,6 +36,8 @@ const TOOL_CATEGORIES = [
     tools: [
       { name: "ElevenLabs", url: "https://elevenlabs.io/app/home", icon_emoji: "🔊", description: "AI Voice & TTS" },
       { name: "InVideo AI", url: "https://ai.invideo.io/workspace/19ada35e-b312-4db8-8de9-1be07122af4f/v40-copilot", icon_emoji: "🎬", description: "AI Video Creation" },
+      { name: "HeyGen", url: "https://www.heygen.com", icon_emoji: "🎭", description: "AI Video Avatars & Dubbing" },
+      { name: "Suno", url: "https://suno.com", icon_emoji: "🎵", description: "AI Music Generation" },
     ],
   },
   {
