@@ -7,13 +7,37 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
-const DEFAULT_TOOLS = [
-  { name: "ElevenLabs", url: "https://elevenlabs.io/app/home", icon_emoji: "🔊", description: "AI Voice & TTS" },
-  { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
-  { name: "InVideo AI", url: "https://ai.invideo.io/workspace/19ada35e-b312-4db8-8de9-1be07122af4f/v40-copilot", icon_emoji: "🎬", description: "AI Video Creation" },
-  { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
-  { name: "Canva", url: "https://www.canva.com", icon_emoji: "🎨", description: "Design & Graphics" },
-  { name: "ManyChat", url: "https://manychat.com", icon_emoji: "💬", description: "Chat Automation" },
+const TOOL_CATEGORIES = [
+  {
+    category: "Content & Copy",
+    emoji: "✍️",
+    tools: [
+      { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
+      { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
+    ],
+  },
+  {
+    category: "Video & Audio",
+    emoji: "🎥",
+    tools: [
+      { name: "ElevenLabs", url: "https://elevenlabs.io/app/home", icon_emoji: "🔊", description: "AI Voice & TTS" },
+      { name: "InVideo AI", url: "https://ai.invideo.io/workspace/19ada35e-b312-4db8-8de9-1be07122af4f/v40-copilot", icon_emoji: "🎬", description: "AI Video Creation" },
+    ],
+  },
+  {
+    category: "Design & Creative",
+    emoji: "🎨",
+    tools: [
+      { name: "Canva", url: "https://www.canva.com", icon_emoji: "🎨", description: "Design & Graphics" },
+    ],
+  },
+  {
+    category: "Automation & Outreach",
+    emoji: "⚡",
+    tools: [
+      { name: "ManyChat", url: "https://manychat.com", icon_emoji: "💬", description: "Chat Automation" },
+    ],
+  },
 ];
 
 interface ToolLink {
