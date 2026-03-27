@@ -21,6 +21,7 @@ const TOOL_CATEGORIES = [
     tools: [
       { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
       { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
+      { name: "Manus", url: "https://manus.ai", icon_emoji: "🧠", description: "AI Action Engine for Tasks & Workflows" },
     ],
   },
   {
