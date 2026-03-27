@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Rocket, Zap, MessageSquare, Calendar,
   Users, Settings, ChevronLeft, Plus, FileText, Globe,
-  Palette, BookmarkPlus, Target
+  Palette, BookmarkPlus, Target, Share2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -20,6 +20,7 @@ const navItems = [
   { to: "/admin/marketing/translation", icon: Globe, label: "Translation" },
   { to: "/admin/marketing/assets", icon: Palette, label: "Assets" },
   { to: "/admin/marketing/prompts", icon: BookmarkPlus, label: "Prompt Vault" },
+  { to: "/admin/marketing/social-workflows", icon: Share2, label: "Social Workflows" },
   { to: "/admin/marketing/settings", icon: Settings, label: "Settings" },
 ];
 

@@ -118,6 +118,7 @@ const ProofPastoralGuide = lazy(() => import("./pages/ProofPastoralGuide"));
 const Teleprompter = lazy(() => import("./pages/Teleprompter"));
 const ComplianceScorecard = lazy(() => import("./pages/ComplianceScorecard"));
 const MarketingLayout = lazy(() => import("./components/marketing/MarketingLayout"));
+const SocialWorkflows = lazy(() => import("./pages/SocialWorkflows"));
 const MarketingDashboard = lazy(() => import("./components/marketing/MarketingDashboard"));
 const CampaignsList = lazy(() => import("./components/marketing/CampaignsList"));
 const NewCampaign = lazy(() => import("./components/marketing/NewCampaign"));
@@ -317,6 +318,7 @@ const AnimatedRoutes = () => {
             <Route path="translation" element={<TranslationHub />} />
             <Route path="assets" element={<AssetBriefBuilder />} />
             <Route path="prompts" element={<PromptVault />} />
+            <Route path="social-workflows" element={<SocialWorkflows />} />
           </Route>
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
