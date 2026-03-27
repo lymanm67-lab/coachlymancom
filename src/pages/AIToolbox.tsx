@@ -103,8 +103,9 @@ const AIToolbox = () => {
   const handleUrlChange = (val: string) => {
     setForm((prev) => ({ ...prev, url: val }));
     clearTimeout(debounceRef.current);
-    if (val.startsWith("http")) {
-      debounceRef.current = setTimeout(() => fetchMeta(val), 600);
+    const normalizedUrl = val.startsWith("http") ? val : val.includes(".") ? `https://${val}` : "";
+    if (normalizedUrl) {
+      debounceRef.current = setTimeout(() => fetchMeta(normalizedUrl), 800);
     }
   };
 
