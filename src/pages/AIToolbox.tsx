@@ -20,6 +20,7 @@ const TOOL_CATEGORIES = [
     hoverBorder: "hover:border-violet-400/60",
     tools: [
       { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
+      { name: "Claude", url: "https://claude.ai/new", icon_emoji: "🟠", description: "Anthropic AI Assistant" },
       { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
       { name: "Manus", url: "https://manus.ai", icon_emoji: "🧠", description: "AI Action Engine for Tasks & Workflows" },
     ],
