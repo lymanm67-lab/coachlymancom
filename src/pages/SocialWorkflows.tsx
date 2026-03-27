@@ -144,6 +144,54 @@ const SocialWorkflows = () => {
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [manyChatPanel, setManyChatPanel] = useState(false);
+  const [ttsPlaying, setTtsPlaying] = useState<string | null>(null);
+  const [ttsLoading, setTtsLoading] = useState<string | null>(null);
+  const [ttsVoiceId, setTtsVoiceId] = useState("gyXGf6WExgNvq2dyemv3");
+  const [ttsAudioRef] = useState<{ current: HTMLAudioElement | null }>({ current: null });
+
+  const MANYCHAT_OVERVIEW_TEXT = `Welcome to ManyChat Integration. ManyChat is your automation powerhouse for Instagram, Facebook Messenger, and WhatsApp. With this integration, you can sync your workflow automations directly with ManyChat flows, manage subscriber tags, send targeted messages, and trigger sequences based on user behavior. Your bot is connected and ready to automate lead capture, appointment booking, webinar funnels, and sales follow-ups at scale.`;
+
+  const MANYCHAT_WALKTHROUGH_TEXT = `Here's how to use the ManyChat Workflow Builder. Step 1: Create a new workflow or start from a template. Templates include Lead Magnet Delivery, Appointment Booking, Webinar Funnels, and Sales Follow-ups. Step 2: Add trigger nodes to define what starts your automation, like a DM keyword, comment keyword, or bio link click. Step 3: Add action nodes for auto-replies, tagging subscribers, sending emails, or triggering ManyChat flows. Step 4: Use condition nodes to branch logic based on subscriber responses or tags. Step 5: Open the ManyChat panel to sync your flows, manage tags, and send flows to specific subscribers. Step 6: Save and activate your workflow. Your automation will run in the background, capturing leads and nurturing prospects 24/7.`;
+
+  const playTTS = async (key: string, text: string) => {
+    if (ttsPlaying === key) {
+      ttsAudioRef.current?.pause();
+      ttsAudioRef.current = null;
+      setTtsPlaying(null);
+      return;
+    }
+    if (ttsAudioRef.current) {
+      ttsAudioRef.current.pause();
+      ttsAudioRef.current = null;
+    }
+    setTtsLoading(key);
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ text, voiceId: ttsVoiceId }),
+        }
+      );
+      if (!response.ok) throw new Error("TTS failed");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      ttsAudioRef.current = audio;
+      audio.onended = () => { setTtsPlaying(null); ttsAudioRef.current = null; };
+      await audio.play();
+      setTtsPlaying(key);
+    } catch (e) {
+      toast({ title: "TTS Error", description: e instanceof Error ? e.message : "Failed to generate audio", variant: "destructive" });
+    } finally {
+      setTtsLoading(null);
+    }
+  };
 
   // ManyChat queries
   const { data: mcFlows, refetch: refetchFlows, isLoading: loadingFlows } = useQuery({
