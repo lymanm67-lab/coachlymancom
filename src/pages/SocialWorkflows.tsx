@@ -580,7 +580,7 @@ const SocialWorkflows = () => {
               </div>
 
               {/* Quick Actions */}
-              <div className="p-4">
+              <div className="p-4 border-b border-border">
                 <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                   Quick Actions
                 </h4>
@@ -598,6 +598,79 @@ const SocialWorkflows = () => {
                     <Upload className="w-3 h-3" /> Export as JSON
                   </Button>
                 </div>
+              </div>
+
+              {/* TTS Voice Picker */}
+              <div className="p-4 border-b border-border">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  Voice Narration
+                </h4>
+                <TTSVoicePicker
+                  selectedVoiceId={ttsVoiceId}
+                  onVoiceChange={setTtsVoiceId}
+                  disabled={!!ttsPlaying}
+                />
+              </div>
+
+              {/* TTS Overview */}
+              <div className="p-4 border-b border-border">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Overview
+                  </h4>
+                  <Button
+                    variant={ttsPlaying === "overview" ? "default" : "outline"}
+                    size="sm"
+                    className="h-7 gap-1 text-[10px]"
+                    disabled={ttsLoading === "overview"}
+                    onClick={() => playTTS("overview", MANYCHAT_OVERVIEW_TEXT)}
+                  >
+                    {ttsLoading === "overview" ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : ttsPlaying === "overview" ? (
+                      <Square className="w-3 h-3" />
+                    ) : (
+                      <Volume2 className="w-3 h-3" />
+                    )}
+                    {ttsPlaying === "overview" ? "Stop" : "Listen"}
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  ManyChat is your automation powerhouse for Instagram, Facebook Messenger, and WhatsApp. Sync workflows, manage tags, send messages, and trigger sequences based on user behavior.
+                </p>
+              </div>
+
+              {/* TTS Walkthrough */}
+              <div className="p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Walkthrough
+                  </h4>
+                  <Button
+                    variant={ttsPlaying === "walkthrough" ? "default" : "outline"}
+                    size="sm"
+                    className="h-7 gap-1 text-[10px]"
+                    disabled={ttsLoading === "walkthrough"}
+                    onClick={() => playTTS("walkthrough", MANYCHAT_WALKTHROUGH_TEXT)}
+                  >
+                    {ttsLoading === "walkthrough" ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : ttsPlaying === "walkthrough" ? (
+                      <Square className="w-3 h-3" />
+                    ) : (
+                      <Volume2 className="w-3 h-3" />
+                    )}
+                    {ttsPlaying === "walkthrough" ? "Stop" : "Listen"}
+                  </Button>
+                </div>
+                <ol className="text-[11px] text-muted-foreground leading-relaxed space-y-1 list-decimal list-inside">
+                  <li>Create a workflow or pick a template</li>
+                  <li>Add triggers (DM keyword, comment, bio link)</li>
+                  <li>Add actions (auto-reply, tag, email, flow)</li>
+                  <li>Use conditions to branch logic</li>
+                  <li>Sync with ManyChat panel</li>
+                  <li>Save and activate</li>
+                </ol>
               </div>
             </div>
           )}
