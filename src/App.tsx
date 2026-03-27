@@ -134,6 +134,7 @@ const LaunchCenter = lazy(() => import("./components/marketing/LaunchCenter"));
 const TranslationHub = lazy(() => import("./components/marketing/TranslationHub"));
 const AssetBriefBuilder = lazy(() => import("./components/marketing/AssetBriefBuilder"));
 const PromptVault = lazy(() => import("./components/marketing/PromptVault"));
+const AIToolbox = lazy(() => import("./pages/AIToolbox"));
 const ComplianceAccelerator = lazy(() => import("./pages/ComplianceAccelerator"));
 const ConsultingApplication = lazy(() => import("./pages/ConsultingApplication"));
 const StrategyCall = lazy(() => import("./pages/StrategyCall"));
@@ -319,6 +320,7 @@ const AnimatedRoutes = () => {
             <Route path="assets" element={<AssetBriefBuilder />} />
             <Route path="prompts" element={<PromptVault />} />
             <Route path="social-workflows" element={<SocialWorkflows />} />
+            <Route path="ai-toolbox" element={<AIToolbox />} />
           </Route>
           <Route path="/admin/marketing-analytics" element={<PageTransition><MarketingAnalytics /></PageTransition>} />
           <Route path="/admin/content-retargeting" element={<PageTransition><ContentRetargeting /></PageTransition>} />
