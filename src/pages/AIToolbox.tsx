@@ -124,10 +124,11 @@ const AIToolbox = () => {
     mutationFn: async (tool: typeof form) => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("Not authenticated");
+      const normalizedUrl = tool.url.startsWith("http") ? tool.url : `https://${tool.url}`;
       const { error } = await supabase.from("ai_toolbox_links").insert({
         user_id: session.user.id,
         name: tool.name,
-        url: tool.url,
+        url: normalizedUrl,
         icon_emoji: tool.icon_emoji || "🔗",
         description: tool.description || null,
       });
@@ -138,6 +139,9 @@ const AIToolbox = () => {
       setOpen(false);
       setForm({ name: "", url: "", icon_emoji: "🔗", description: "" });
       toast({ title: "Tool added" });
+    },
+    onError: (err) => {
+      toast({ title: "Error adding tool", description: err.message, variant: "destructive" });
     },
   });
 
