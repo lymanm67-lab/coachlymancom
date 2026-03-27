@@ -12,10 +12,12 @@ const TOOL_CATEGORIES = [
   {
     category: "Content & Copy",
     emoji: "✍️",
-    gradient: "from-violet-500/20 to-fuchsia-500/20",
-    border: "border-violet-500/30",
-    badge: "bg-violet-500/20 text-violet-300",
-    iconBg: "bg-violet-500/15",
+    gradient: "from-violet-600/30 via-fuchsia-500/25 to-purple-600/20",
+    border: "border-violet-400/40",
+    badge: "bg-violet-500/30 text-violet-200",
+    iconBg: "bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 ring-1 ring-violet-400/30",
+    headerColor: "text-violet-300",
+    hoverBorder: "hover:border-violet-400/60",
     tools: [
       { name: "ChatGPT", url: "https://chat.openai.com", icon_emoji: "🤖", description: "OpenAI Chat Assistant" },
       { name: "Gamma", url: "https://gamma.app/", icon_emoji: "📊", description: "AI Presentations & Docs" },
@@ -24,10 +26,12 @@ const TOOL_CATEGORIES = [
   {
     category: "Video & Audio",
     emoji: "🎥",
-    gradient: "from-rose-500/20 to-orange-500/20",
-    border: "border-rose-500/30",
-    badge: "bg-rose-500/20 text-rose-300",
-    iconBg: "bg-rose-500/15",
+    gradient: "from-rose-600/30 via-orange-500/25 to-pink-600/20",
+    border: "border-rose-400/40",
+    badge: "bg-rose-500/30 text-rose-200",
+    iconBg: "bg-gradient-to-br from-rose-500/30 to-orange-500/20 ring-1 ring-rose-400/30",
+    headerColor: "text-rose-300",
+    hoverBorder: "hover:border-rose-400/60",
     tools: [
       { name: "ElevenLabs", url: "https://elevenlabs.io/app/home", icon_emoji: "🔊", description: "AI Voice & TTS" },
       { name: "InVideo AI", url: "https://ai.invideo.io/workspace/19ada35e-b312-4db8-8de9-1be07122af4f/v40-copilot", icon_emoji: "🎬", description: "AI Video Creation" },
@@ -36,10 +40,12 @@ const TOOL_CATEGORIES = [
   {
     category: "Design & Creative",
     emoji: "🎨",
-    gradient: "from-cyan-500/20 to-teal-500/20",
-    border: "border-cyan-500/30",
-    badge: "bg-cyan-500/20 text-cyan-300",
-    iconBg: "bg-cyan-500/15",
+    gradient: "from-cyan-600/30 via-teal-500/25 to-sky-600/20",
+    border: "border-cyan-400/40",
+    badge: "bg-cyan-500/30 text-cyan-200",
+    iconBg: "bg-gradient-to-br from-cyan-500/30 to-teal-500/20 ring-1 ring-cyan-400/30",
+    headerColor: "text-cyan-300",
+    hoverBorder: "hover:border-cyan-400/60",
     tools: [
       { name: "Canva", url: "https://www.canva.com", icon_emoji: "🎨", description: "Design & Graphics" },
     ],
@@ -47,10 +53,12 @@ const TOOL_CATEGORIES = [
   {
     category: "Automation & Outreach",
     emoji: "⚡",
-    gradient: "from-amber-500/20 to-yellow-500/20",
-    border: "border-amber-500/30",
-    badge: "bg-amber-500/20 text-amber-300",
-    iconBg: "bg-amber-500/15",
+    gradient: "from-amber-600/30 via-yellow-500/25 to-orange-600/20",
+    border: "border-amber-400/40",
+    badge: "bg-amber-500/30 text-amber-200",
+    iconBg: "bg-gradient-to-br from-amber-500/30 to-yellow-500/20 ring-1 ring-amber-400/30",
+    headerColor: "text-amber-300",
+    hoverBorder: "hover:border-amber-400/60",
     tools: [
       { name: "ManyChat", url: "https://manychat.com", icon_emoji: "💬", description: "Chat Automation" },
     ],
@@ -148,17 +156,17 @@ const AIToolbox = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-foreground flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-accent/15">
+          <h1 className="font-heading text-2xl font-bold text-foreground flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-accent/30 to-primary/20 ring-1 ring-accent/40 shadow-lg shadow-accent/10">
               <Wrench className="w-6 h-6 text-accent" />
             </div>
-            AI Toolbox
+            <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">AI Toolbox</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">Quick-access your favorite AI tools — internal or external</p>
+          <p className="text-sm text-muted-foreground mt-1.5 ml-14">Quick-access your favorite AI tools — internal or external</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2 shadow-lg shadow-accent/20">
+            <Button className="bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 text-accent-foreground font-semibold gap-2 shadow-lg shadow-accent/25 border border-accent/30">
               <Plus className="w-4 h-4" /> Add Tool
             </Button>
           </DialogTrigger>
@@ -197,12 +205,14 @@ const AIToolbox = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: catIdx * 0.08 }}
-            className={`rounded-2xl border ${cat.border} bg-gradient-to-br ${cat.gradient} p-5 space-y-4`}
+            className={`rounded-2xl border ${cat.border} bg-gradient-to-br ${cat.gradient} p-5 space-y-4 shadow-lg shadow-black/10`}
           >
             <div className="flex items-center gap-2.5">
-              <span className="text-2xl">{cat.emoji}</span>
-              <h2 className="font-heading text-base font-bold text-foreground">{cat.category}</h2>
-              <span className={`ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full ${cat.badge}`}>
+              <div className={`w-9 h-9 rounded-lg ${cat.iconBg} flex items-center justify-center`}>
+                <span className="text-lg">{cat.emoji}</span>
+              </div>
+              <h2 className={`font-heading text-base font-bold ${cat.headerColor}`}>{cat.category}</h2>
+              <span className={`ml-auto text-[10px] font-semibold px-2.5 py-1 rounded-full ${cat.badge}`}>
                 {cat.tools.length} tool{cat.tools.length > 1 ? "s" : ""}
               </span>
             </div>
@@ -213,7 +223,7 @@ const AIToolbox = () => {
                   href={tool.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-3.5 p-3.5 rounded-xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-accent/40 hover:bg-card/90 hover:shadow-lg transition-all"
+                  className={`group flex items-center gap-3.5 p-3.5 rounded-xl bg-card/70 backdrop-blur-sm border border-border/40 ${cat.hoverBorder} hover:bg-card/95 hover:shadow-lg hover:scale-[1.01] transition-all duration-200`}
                 >
                   <div className={`w-10 h-10 rounded-lg ${cat.iconBg} flex items-center justify-center text-xl shrink-0`}>
                     {tool.icon_emoji}
