@@ -1318,6 +1318,39 @@ export type Database = {
           },
         ]
       }
+      ai_toolbox_links: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          icon_emoji: string | null
+          id: string
+          name: string
+          sort_order: number | null
+          url: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          icon_emoji?: string | null
+          id?: string
+          name: string
+          sort_order?: number | null
+          url: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          icon_emoji?: string | null
+          id?: string
+          name?: string
+          sort_order?: number | null
+          url?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audio_bookmarks: {
         Row: {
           created_at: string | null
