@@ -169,7 +169,6 @@ const AIToolbox = () => {
             <Button className="bg-gradient-to-r from-accent to-accent/80 hover:from-accent/90 hover:to-accent/70 text-accent-foreground font-semibold gap-2 shadow-lg shadow-accent/25 border border-accent/30">
               <Plus className="w-4 h-4" /> Add Tool
             </Button>
-            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
