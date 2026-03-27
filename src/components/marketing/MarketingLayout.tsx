@@ -9,20 +9,20 @@ import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 
 const navItems = [
-  { to: "/admin/marketing", icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/admin/marketing/team", icon: Users, label: "Team" },
-  { to: "/admin/marketing/campaigns", icon: Rocket, label: "Campaigns" },
-  { to: "/admin/marketing/content-studio", icon: FileText, label: "Content Studio" },
-  { to: "/admin/marketing/launch-center", icon: Target, label: "Launch Center" },
-  { to: "/admin/marketing/automation", icon: Zap, label: "Automation" },
-  { to: "/admin/marketing/feedback", icon: MessageSquare, label: "Feedback" },
-  { to: "/admin/marketing/weekly", icon: Calendar, label: "Weekly Plan" },
-  { to: "/admin/marketing/translation", icon: Globe, label: "Translation" },
-  { to: "/admin/marketing/assets", icon: Palette, label: "Assets" },
-  { to: "/admin/marketing/prompts", icon: BookmarkPlus, label: "Prompt Vault" },
-  { to: "/admin/marketing/social-workflows", icon: Share2, label: "Social Workflows" },
-  { to: "/admin/marketing/ai-toolbox", icon: Wrench, label: "AI Toolbox" },
-  { to: "/admin/marketing/settings", icon: Settings, label: "Settings" },
+  { to: "/admin/marketing", icon: LayoutDashboard, label: "Dashboard", color: "text-sky-400" },
+  { to: "/admin/marketing/team", icon: Users, label: "Team", color: "text-violet-400" },
+  { to: "/admin/marketing/campaigns", icon: Rocket, label: "Campaigns", color: "text-rose-400" },
+  { to: "/admin/marketing/content-studio", icon: FileText, label: "Content Studio", color: "text-amber-400" },
+  { to: "/admin/marketing/launch-center", icon: Target, label: "Launch Center", color: "text-red-400" },
+  { to: "/admin/marketing/automation", icon: Zap, label: "Automation", color: "text-yellow-400" },
+  { to: "/admin/marketing/feedback", icon: MessageSquare, label: "Feedback", color: "text-emerald-400" },
+  { to: "/admin/marketing/weekly", icon: Calendar, label: "Weekly Plan", color: "text-blue-400" },
+  { to: "/admin/marketing/translation", icon: Globe, label: "Translation", color: "text-teal-400" },
+  { to: "/admin/marketing/assets", icon: Palette, label: "Assets", color: "text-pink-400" },
+  { to: "/admin/marketing/prompts", icon: BookmarkPlus, label: "Prompt Vault", color: "text-orange-400" },
+  { to: "/admin/marketing/social-workflows", icon: Share2, label: "Social Workflows", color: "text-indigo-400" },
+  { to: "/admin/marketing/ai-toolbox", icon: Wrench, label: "AI Toolbox", color: "text-cyan-400" },
+  { to: "/admin/marketing/settings", icon: Settings, label: "Settings", color: "text-slate-400" },
 ];
 
 const MarketingLayout = () => {
@@ -59,7 +59,7 @@ const MarketingLayout = () => {
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 )}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-accent" : item.color)} />
                 {item.label}
               </Link>
             );
