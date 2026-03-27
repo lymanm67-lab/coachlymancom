@@ -6378,6 +6378,146 @@ export type Database = {
           },
         ]
       }
+      social_workflow_contacts: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          metadata: Json | null
+          name: string | null
+          phone: string | null
+          platform: string
+          platform_user_id: string | null
+          tags: string[] | null
+          workflow_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          metadata?: Json | null
+          name?: string | null
+          phone?: string | null
+          platform?: string
+          platform_user_id?: string | null
+          tags?: string[] | null
+          workflow_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          metadata?: Json | null
+          name?: string | null
+          phone?: string | null
+          platform?: string
+          platform_user_id?: string | null
+          tags?: string[] | null
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_workflow_contacts_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "social_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_workflow_runs: {
+        Row: {
+          completed_at: string | null
+          contact_id: string | null
+          current_node_id: string | null
+          history: Json | null
+          id: string
+          next_action_at: string | null
+          started_at: string | null
+          status: string
+          workflow_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          contact_id?: string | null
+          current_node_id?: string | null
+          history?: Json | null
+          id?: string
+          next_action_at?: string | null
+          started_at?: string | null
+          status?: string
+          workflow_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          contact_id?: string | null
+          current_node_id?: string | null
+          history?: Json | null
+          id?: string
+          next_action_at?: string | null
+          started_at?: string | null
+          status?: string
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_workflow_runs_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "social_workflow_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_workflow_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "social_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_workflows: {
+        Row: {
+          created_at: string
+          description: string | null
+          edges: Json | null
+          id: string
+          is_active: boolean | null
+          name: string
+          nodes: Json | null
+          stats: Json | null
+          trigger_config: Json | null
+          trigger_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          edges?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          nodes?: Json | null
+          stats?: Json | null
+          trigger_config?: Json | null
+          trigger_type?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          edges?: Json | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          nodes?: Json | null
+          stats?: Json | null
+          trigger_config?: Json | null
+          trigger_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       streaks: {
         Row: {
           best_count: number
