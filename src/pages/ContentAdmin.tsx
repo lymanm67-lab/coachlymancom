@@ -688,6 +688,7 @@ const ContentAdmin = () => {
         </section>
       )}
 
+      {studioMode === "assets" && (
         <section className="py-8">
           <div className="container mx-auto px-4 space-y-8">
             <div>
