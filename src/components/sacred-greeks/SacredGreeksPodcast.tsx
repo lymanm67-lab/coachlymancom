@@ -5,10 +5,14 @@ import { Headphones, ArrowRight, Play, Loader2, ChevronDown } from "lucide-react
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Episode {
+  id?: string;
   title: string;
   date: string;
   dateDisplay: string;
   url: string;
+  description?: string;
+  audioUrl?: string | null;
+  videoUrl?: string | null;
 }
 
 // Fallback episodes in case dynamic fetch fails
@@ -45,7 +49,14 @@ const SacredGreeksPodcast = () => {
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.episodes) && data.episodes.length > 0) {
-            setEpisodes(data.episodes);
+            // Map episodes - use Jellypod page URL when id is available
+            const mapped = data.episodes.map((ep: Episode) => ({
+              ...ep,
+              url: ep.id
+                ? `https://sacredgreeks.jellypod.com/episodes/${ep.id}`
+                : ep.url,
+            }));
+            setEpisodes(mapped);
           }
           // If episodes is empty, keep the fallback episodes
         }
