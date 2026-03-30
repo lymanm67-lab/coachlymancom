@@ -272,15 +272,11 @@ const ContentAdmin = () => {
 
             <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-2">
               {[
-                { id: "overview", label: "Overview", icon: LayoutDashboard, color: "text-sky-400", activeBg: "bg-sky-500" },
-                { id: "create", label: "Create", icon: FileText, color: "text-amber-400", activeBg: "bg-amber-500" },
-                { id: "campaign", label: "Campaign", icon: Megaphone, color: "text-rose-400", activeBg: "bg-rose-500" },
+                { id: "overview", label: "Overview & Analytics", icon: LayoutDashboard, color: "text-sky-400", activeBg: "bg-sky-500" },
+                { id: "create", label: "Create & Campaign", icon: FileText, color: "text-amber-400", activeBg: "bg-amber-500" },
                 { id: "record", label: "Record", icon: MonitorPlay, color: "text-violet-400", activeBg: "bg-violet-500" },
                 { id: "audio", label: "Audio & Podcast", icon: Radio, color: "text-emerald-400", activeBg: "bg-emerald-500" },
-                { id: "distribute", label: "Distribute", icon: Share2, color: "text-indigo-400", activeBg: "bg-indigo-500" },
-                { id: "track", label: "Track", icon: BarChart3, color: "text-green-400", activeBg: "bg-green-500" },
-                { id: "outreach", label: "Outreach", icon: Target, color: "text-red-400", activeBg: "bg-red-500" },
-                { id: "assets", label: "Assets", icon: ImageIcon, color: "text-pink-400", activeBg: "bg-pink-500" },
+                { id: "distribute", label: "Distribute & Outreach", icon: Share2, color: "text-indigo-400", activeBg: "bg-indigo-500" },
               ].map((mode) => {
                 const isActive = studioMode === mode.id;
                 return (
