@@ -387,16 +387,6 @@ const ContentAdmin = () => {
         </section>
       )}
 
-      {/* ═══════════════ CAMPAIGN MODE ═══════════════ */}
-      {studioMode === "campaign" && (
-        <section className="py-6">
-          <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <Suspense fallback={<LazyFallback />}><CampaignLaunchpad /></Suspense>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* ═══════════════ RECORD MODE ═══════════════ */}
       {studioMode === "record" && <Suspense fallback={<LazyFallback />}><RecordSection /></Suspense>}
