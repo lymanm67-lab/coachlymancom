@@ -650,6 +650,17 @@ const ContentAdmin = () => {
                 </Tabs>
               </div>
             </div>
+          {/* Campaign Launchpad */}
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex items-center gap-2 mb-4">
+                  <Megaphone className="w-5 h-5 text-rose-400" />
+                  <h2 className="text-lg font-semibold">Campaign Launchpad</h2>
+                </div>
+                <Suspense fallback={<LazyFallback />}><CampaignLaunchpad /></Suspense>
+              </div>
+            </div>
           </section>
         </>
       )}
