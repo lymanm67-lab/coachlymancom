@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2 } from "lucide-react";
+import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2, Podcast } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,6 +56,7 @@ const TrackSection = lazy(() => import("@/components/content-studio/TrackSection
 const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
+const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
@@ -473,6 +474,7 @@ const ContentAdmin = () => {
                         <TabsTrigger value="published"><CheckCircle className="w-3.5 h-3.5 mr-1" /> Published ({published.length})</TabsTrigger>
                         <TabsTrigger value="headlines"><Type className="w-3.5 h-3.5 mr-1" /> Headlines</TabsTrigger>
                         <TabsTrigger value="video-scripts"><Clapperboard className="w-3.5 h-3.5 mr-1" /> Scripts</TabsTrigger>
+                        <TabsTrigger value="podcast"><Podcast className="w-3.5 h-3.5 mr-1" /> Podcast</TabsTrigger>
                         <TabsTrigger value="brand-voice"><Palette className="w-3.5 h-3.5 mr-1" /> Voice</TabsTrigger>
                       </TabsList>
                     </div>
@@ -581,6 +583,11 @@ const ContentAdmin = () => {
                   {/* Video Scripts */}
                   <TabsContent value="video-scripts">
                     <Suspense fallback={<LazyFallback />}><VideoScriptsTab published={published} /></Suspense>
+                  </TabsContent>
+
+                  {/* Podcast */}
+                  <TabsContent value="podcast">
+                    <Suspense fallback={<LazyFallback />}><PodcastAdmin /></Suspense>
                   </TabsContent>
 
                   {/* Content Plan */}
