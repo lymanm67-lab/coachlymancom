@@ -270,24 +270,32 @@ const ContentAdmin = () => {
             </div>
             <p className="text-muted-foreground">Create → Campaign → Record → Audio → Distribute → Track</p>
 
-            <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-2">
               {[
-                { id: "overview", label: "Overview", icon: LayoutDashboard },
-                { id: "create", label: "Create", icon: FileText },
-                { id: "campaign", label: "Campaign", icon: Megaphone },
-                { id: "record", label: "Record", icon: MonitorPlay },
-                { id: "audio", label: "Audio", icon: Radio },
-                { id: "distribute", label: "Distribute", icon: Share2 },
-                { id: "track", label: "Track", icon: BarChart3 },
-                { id: "outreach", label: "Outreach", icon: Target },
-                { id: "podcast", label: "Podcast", icon: Podcast },
-                { id: "assets", label: "Assets", icon: ImageIcon },
-              ].map((mode) => (
-                <button key={mode.id} onClick={() => setStudioMode(mode.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all shrink-0 ${studioMode === mode.id ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted/50 hover:bg-muted text-muted-foreground'}`}>
-                  <mode.icon className="w-4 h-4" /><span>{mode.label}</span>
-                </button>
-              ))}
+                { id: "overview", label: "Overview", icon: LayoutDashboard, color: "text-sky-400", activeBg: "bg-sky-500" },
+                { id: "create", label: "Create", icon: FileText, color: "text-amber-400", activeBg: "bg-amber-500" },
+                { id: "campaign", label: "Campaign", icon: Megaphone, color: "text-rose-400", activeBg: "bg-rose-500" },
+                { id: "record", label: "Record", icon: MonitorPlay, color: "text-violet-400", activeBg: "bg-violet-500" },
+                { id: "audio", label: "Audio", icon: Radio, color: "text-emerald-400", activeBg: "bg-emerald-500" },
+                { id: "distribute", label: "Distribute", icon: Share2, color: "text-indigo-400", activeBg: "bg-indigo-500" },
+                { id: "track", label: "Track", icon: BarChart3, color: "text-green-400", activeBg: "bg-green-500" },
+                { id: "outreach", label: "Outreach", icon: Target, color: "text-red-400", activeBg: "bg-red-500" },
+                { id: "podcast", label: "Podcast", icon: Podcast, color: "text-orange-400", activeBg: "bg-orange-500" },
+                { id: "assets", label: "Assets", icon: ImageIcon, color: "text-pink-400", activeBg: "bg-pink-500" },
+              ].map((mode) => {
+                const isActive = studioMode === mode.id;
+                return (
+                  <button key={mode.id} onClick={() => setStudioMode(mode.id)}
+                    className={`flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold transition-all shrink-0 border ${
+                      isActive
+                        ? `${mode.activeBg} text-white shadow-lg border-transparent scale-105`
+                        : `bg-card/80 hover:bg-card border-border/50 hover:border-border text-foreground hover:shadow-md`
+                    }`}>
+                    <mode.icon className={`w-5 h-5 ${isActive ? 'text-white' : mode.color}`} />
+                    <span>{mode.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
