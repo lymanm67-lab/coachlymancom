@@ -280,6 +280,7 @@ const ContentAdmin = () => {
                 { id: "distribute", label: "Distribute", icon: Share2 },
                 { id: "track", label: "Track", icon: BarChart3 },
                 { id: "outreach", label: "Outreach", icon: Target },
+                { id: "podcast", label: "Podcast", icon: Podcast },
                 { id: "assets", label: "Assets", icon: ImageIcon },
               ].map((mode) => (
                 <button key={mode.id} onClick={() => setStudioMode(mode.id)}
