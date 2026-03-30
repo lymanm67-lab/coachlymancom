@@ -268,19 +268,15 @@ const ContentAdmin = () => {
                 <p className="text-muted-foreground text-sm">Sacred Greeks · Compliance · Lifestyle Coaching</p>
               </div>
             </div>
-            <p className="text-muted-foreground">Create → Campaign → Record → Audio → Distribute → Track</p>
+            <p className="text-muted-foreground">Create → Record → Audio & Podcast → Distribute</p>
 
             <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-2">
               {[
-                { id: "overview", label: "Overview", icon: LayoutDashboard, color: "text-sky-400", activeBg: "bg-sky-500" },
-                { id: "create", label: "Create", icon: FileText, color: "text-amber-400", activeBg: "bg-amber-500" },
-                { id: "campaign", label: "Campaign", icon: Megaphone, color: "text-rose-400", activeBg: "bg-rose-500" },
+                { id: "overview", label: "Overview & Analytics", icon: LayoutDashboard, color: "text-sky-400", activeBg: "bg-sky-500" },
+                { id: "create", label: "Create & Campaign", icon: FileText, color: "text-amber-400", activeBg: "bg-amber-500" },
                 { id: "record", label: "Record", icon: MonitorPlay, color: "text-violet-400", activeBg: "bg-violet-500" },
                 { id: "audio", label: "Audio & Podcast", icon: Radio, color: "text-emerald-400", activeBg: "bg-emerald-500" },
-                { id: "distribute", label: "Distribute", icon: Share2, color: "text-indigo-400", activeBg: "bg-indigo-500" },
-                { id: "track", label: "Track", icon: BarChart3, color: "text-green-400", activeBg: "bg-green-500" },
-                { id: "outreach", label: "Outreach", icon: Target, color: "text-red-400", activeBg: "bg-red-500" },
-                { id: "assets", label: "Assets", icon: ImageIcon, color: "text-pink-400", activeBg: "bg-pink-500" },
+                { id: "distribute", label: "Distribute & Outreach", icon: Share2, color: "text-indigo-400", activeBg: "bg-indigo-500" },
               ].map((mode) => {
                 const isActive = studioMode === mode.id;
                 return (
@@ -332,7 +328,7 @@ const ContentAdmin = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
                   { step: 1, title: "Pick a Studio", desc: "Choose where to start", color: "border-accent/30 bg-accent/5", numColor: "bg-accent text-accent-foreground", mode: "create" as const },
-                  { step: 2, title: "Build & Preview", desc: "Use AI tools to generate & refine", color: "border-primary/30 bg-primary/5", numColor: "bg-primary text-primary-foreground", mode: "campaign" as const },
+                  { step: 2, title: "Build & Preview", desc: "Use AI tools to generate & refine", color: "border-primary/30 bg-primary/5", numColor: "bg-primary text-primary-foreground", mode: "create" as const },
                   { step: 3, title: "Launch & Track", desc: "Distribute and monitor performance", color: "border-green-500/30 bg-green-500/5", numColor: "bg-green-600 text-white", mode: "distribute" as const },
                 ].map((s) => (
                   <div key={s.step} className={`relative p-4 rounded-lg border ${s.color} cursor-pointer hover:scale-[1.02] transition-transform`} onClick={() => setStudioMode(s.mode)}>
@@ -346,10 +342,9 @@ const ContentAdmin = () => {
               <div className="flex items-center justify-center gap-1 flex-wrap">
                 {[
                   { label: "Create", icon: PenTool, color: "bg-accent/15 text-accent border-accent/30 hover:bg-accent/25", mode: "create" },
-                  { label: "Campaign", icon: Megaphone, color: "bg-primary/15 text-primary border-primary/30 hover:bg-primary/25", mode: "campaign" },
                   { label: "Record", icon: Play, color: "bg-secondary/15 text-secondary border-secondary/30 hover:bg-secondary/25", mode: "record" },
+                  { label: "Audio", icon: Radio, color: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/25", mode: "audio" },
                   { label: "Distribute", icon: Radio, color: "bg-blue-500/15 text-blue-600 border-blue-500/30 hover:bg-blue-500/25", mode: "distribute" },
-                  { label: "Track", icon: LineChart, color: "bg-green-500/15 text-green-600 border-green-500/30 hover:bg-green-500/25", mode: "track" },
                 ].map((step, i) => (
                   <div key={step.label} className="flex items-center gap-1">
                     <Badge variant="outline" className={`gap-1.5 px-3 py-1.5 text-xs cursor-pointer transition-colors ${step.color}`} onClick={() => setStudioMode(step.mode)}>
@@ -387,20 +382,19 @@ const ContentAdmin = () => {
                 </CardContent>
               </Card>
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* ═══════════════ CAMPAIGN MODE ═══════════════ */}
-      {studioMode === "campaign" && (
-        <section className="py-6">
-          <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <Suspense fallback={<LazyFallback />}><CampaignLaunchpad /></Suspense>
+            
+            {/* Performance & Tracking */}
+            <div className="mt-8">
+              <div className="flex items-center gap-2 mb-4">
+                <BarChart3 className="w-5 h-5 text-green-400" />
+                <h2 className="text-lg font-semibold">Performance & Tracking</h2>
+              </div>
+              <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>
             </div>
           </div>
         </section>
       )}
+
 
       {/* ═══════════════ RECORD MODE ═══════════════ */}
       {studioMode === "record" && <Suspense fallback={<LazyFallback />}><RecordSection /></Suspense>}
@@ -482,7 +476,7 @@ const ContentAdmin = () => {
                         <TabsTrigger value="published"><CheckCircle className="w-3.5 h-3.5 mr-1" /> Published ({published.length})</TabsTrigger>
                         <TabsTrigger value="headlines"><Type className="w-3.5 h-3.5 mr-1" /> Headlines</TabsTrigger>
                         <TabsTrigger value="video-scripts"><Clapperboard className="w-3.5 h-3.5 mr-1" /> Scripts</TabsTrigger>
-                        <TabsTrigger value="podcast"><Podcast className="w-3.5 h-3.5 mr-1" /> Podcast</TabsTrigger>
+                        
                         <TabsTrigger value="brand-voice"><Palette className="w-3.5 h-3.5 mr-1" /> Voice</TabsTrigger>
                       </TabsList>
                     </div>
@@ -593,10 +587,6 @@ const ContentAdmin = () => {
                     <Suspense fallback={<LazyFallback />}><VideoScriptsTab published={published} /></Suspense>
                   </TabsContent>
 
-                  {/* Podcast */}
-                  <TabsContent value="podcast">
-                    <Suspense fallback={<LazyFallback />}><PodcastAdmin /></Suspense>
-                  </TabsContent>
 
                   {/* Content Plan */}
                   <TabsContent value="content-plan">
@@ -665,6 +655,18 @@ const ContentAdmin = () => {
               </div>
             </div>
           </section>
+          {/* Campaign Launchpad */}
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex items-center gap-2 mb-4">
+                  <Megaphone className="w-5 h-5 text-rose-400" />
+                  <h2 className="text-lg font-semibold">Campaign Launchpad</h2>
+                </div>
+                <Suspense fallback={<LazyFallback />}><CampaignLaunchpad /></Suspense>
+              </div>
+            </div>
+          </section>
         </>
       )}
 
@@ -681,63 +683,22 @@ const ContentAdmin = () => {
         </div>
       )}
 
-      {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
-      {studioMode === "distribute" && <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>}
-
-      {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
-      {studioMode === "track" && <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>}
-
-      {/* ═══════════════ OUTREACH MODE ═══════════════ */}
-      {studioMode === "outreach" && (
-        <section className="py-6">
-          <div className="container mx-auto px-4">
-            <Suspense fallback={<LazyFallback />}><OutreachPipeline /></Suspense>
-          </div>
-        </section>
+      {/* ═══════════════ DISTRIBUTE & OUTREACH MODE ═══════════════ */}
+      {studioMode === "distribute" && (
+        <div className="space-y-6">
+          <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Target className="w-5 h-5 text-red-400" />
+                <h2 className="text-lg font-semibold">Outreach Pipeline</h2>
+              </div>
+              <Suspense fallback={<LazyFallback />}><OutreachPipeline /></Suspense>
+            </div>
+          </section>
+        </div>
       )}
 
-
-      {studioMode === "assets" && (
-        <section className="py-8">
-          <div className="container mx-auto px-4 space-y-8">
-            <div>
-              <h2 className="font-heading text-2xl font-bold mb-1">Product Mockup Bundles</h2>
-              <p className="text-sm text-muted-foreground">High-fidelity bundle images for funnel pages. Right-click → Save to download.</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                { name: "Mock Audit Survival Kit", file: "pre-audit-survival-kit-bundle.png" },
-                { name: "FAST Sales Accelerator", file: "fast-sales-accelerator-bundle.png" },
-                { name: "Entrepreneur Courage Accelerator", file: "entrepreneur-courage-accelerator-bundle.png" },
-                { name: "Workflow Office System", file: "workflow-office-system-bundle.png" },
-                { name: "Ad Campaign Simulator", file: "ad-campaign-simulator-bundle.png" },
-                { name: "Business Audit Blueprint", file: "business-audit-blueprint-bundle.png" },
-                { name: "Engagement Pulse Scorecard", file: "engagement-pulse-scorecard-bundle.png" },
-              ].map((asset) => {
-                const imgModule = BUNDLE_ASSET_MAP[asset.file];
-                return (
-                  <Card key={asset.file} className="overflow-hidden group">
-                    <div className="aspect-video overflow-hidden bg-muted">
-                      <img src={imgModule} alt={asset.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    </div>
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-sm">{asset.name}</p>
-                        <p className="text-xs text-muted-foreground">{asset.file}</p>
-                      </div>
-                      <a href={imgModule} download={asset.file}>
-                        <Button size="sm" variant="outline" className="gap-1.5">
-                          <FolderOpen className="w-3.5 h-3.5" /> Download
-                        </Button>
-                      </a>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
 
       <Footer />
     </div>
