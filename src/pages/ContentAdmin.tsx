@@ -696,14 +696,6 @@ const ContentAdmin = () => {
         </section>
       )}
 
-      {/* ═══════════════ PODCAST MODE ═══════════════ */}
-      {studioMode === "podcast" && (
-        <section className="py-6">
-          <div className="container mx-auto px-4">
-            <Suspense fallback={<LazyFallback />}><PodcastAdmin /></Suspense>
-          </div>
-        </section>
-      )}
 
       {studioMode === "assets" && (
         <section className="py-8">
