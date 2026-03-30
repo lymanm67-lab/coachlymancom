@@ -704,48 +704,6 @@ const ContentAdmin = () => {
       )}
 
 
-      {studioMode === "assets" && (
-        <section className="py-8">
-          <div className="container mx-auto px-4 space-y-8">
-            <div>
-              <h2 className="font-heading text-2xl font-bold mb-1">Product Mockup Bundles</h2>
-              <p className="text-sm text-muted-foreground">High-fidelity bundle images for funnel pages. Right-click → Save to download.</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                { name: "Mock Audit Survival Kit", file: "pre-audit-survival-kit-bundle.png" },
-                { name: "FAST Sales Accelerator", file: "fast-sales-accelerator-bundle.png" },
-                { name: "Entrepreneur Courage Accelerator", file: "entrepreneur-courage-accelerator-bundle.png" },
-                { name: "Workflow Office System", file: "workflow-office-system-bundle.png" },
-                { name: "Ad Campaign Simulator", file: "ad-campaign-simulator-bundle.png" },
-                { name: "Business Audit Blueprint", file: "business-audit-blueprint-bundle.png" },
-                { name: "Engagement Pulse Scorecard", file: "engagement-pulse-scorecard-bundle.png" },
-              ].map((asset) => {
-                const imgModule = BUNDLE_ASSET_MAP[asset.file];
-                return (
-                  <Card key={asset.file} className="overflow-hidden group">
-                    <div className="aspect-video overflow-hidden bg-muted">
-                      <img src={imgModule} alt={asset.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    </div>
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-sm">{asset.name}</p>
-                        <p className="text-xs text-muted-foreground">{asset.file}</p>
-                      </div>
-                      <a href={imgModule} download={asset.file}>
-                        <Button size="sm" variant="outline" className="gap-1.5">
-                          <FolderOpen className="w-3.5 h-3.5" /> Download
-                        </Button>
-                      </a>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
       <Footer />
     </div>
   );
