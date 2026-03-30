@@ -775,10 +775,6 @@ const AdminDashboard = () => {
                 )}
               </TabsContent>
 
-              {/* Podcast Tab */}
-              <TabsContent value="podcast">
-                <PodcastAdmin />
-              </TabsContent>
             </Tabs>
           </>
         )}
