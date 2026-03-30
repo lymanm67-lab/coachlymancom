@@ -588,10 +588,6 @@ const ContentAdmin = () => {
                     <Suspense fallback={<LazyFallback />}><VideoScriptsTab published={published} /></Suspense>
                   </TabsContent>
 
-                  {/* Podcast */}
-                  <TabsContent value="podcast">
-                    <Suspense fallback={<LazyFallback />}><PodcastAdmin /></Suspense>
-                  </TabsContent>
 
                   {/* Content Plan */}
                   <TabsContent value="content-plan">
