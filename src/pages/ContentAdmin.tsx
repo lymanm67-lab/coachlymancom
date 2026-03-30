@@ -655,6 +655,7 @@ const ContentAdmin = () => {
                 </Tabs>
               </div>
             </div>
+          </section>
           {/* Campaign Launchpad */}
           <section className="py-6 border-t border-border">
             <div className="container mx-auto px-4">
