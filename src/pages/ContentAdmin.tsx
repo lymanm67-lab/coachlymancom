@@ -268,7 +268,7 @@ const ContentAdmin = () => {
                 <p className="text-muted-foreground text-sm">Sacred Greeks · Compliance · Lifestyle Coaching</p>
               </div>
             </div>
-            <p className="text-muted-foreground">Create → Campaign → Record → Audio → Distribute → Track</p>
+            <p className="text-muted-foreground">Create → Record → Audio & Podcast → Distribute</p>
 
             <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-2">
               {[
