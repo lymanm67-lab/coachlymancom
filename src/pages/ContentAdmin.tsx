@@ -687,19 +687,20 @@ const ContentAdmin = () => {
         </div>
       )}
 
-      {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
-      {studioMode === "distribute" && <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>}
-
-      {/* ═══════════════ TRACK MODE (standalone) ═══════════════ */}
-      {studioMode === "track" && <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>}
-
-      {/* ═══════════════ OUTREACH MODE ═══════════════ */}
-      {studioMode === "outreach" && (
-        <section className="py-6">
-          <div className="container mx-auto px-4">
-            <Suspense fallback={<LazyFallback />}><OutreachPipeline /></Suspense>
-          </div>
-        </section>
+      {/* ═══════════════ DISTRIBUTE & OUTREACH MODE ═══════════════ */}
+      {studioMode === "distribute" && (
+        <div className="space-y-6">
+          <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="flex items-center gap-2 mb-4">
+                <Target className="w-5 h-5 text-red-400" />
+                <h2 className="text-lg font-semibold">Outreach Pipeline</h2>
+              </div>
+              <Suspense fallback={<LazyFallback />}><OutreachPipeline /></Suspense>
+            </div>
+          </section>
+        </div>
       )}
 
 
