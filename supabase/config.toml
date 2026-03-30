@@ -77,3 +77,6 @@ verify_jwt = false
 
 [functions.notify-proposal-accepted]
 verify_jwt = false
+
+[functions.jellypod-manage]
+verify_jwt = false
