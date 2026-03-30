@@ -474,6 +474,7 @@ const ContentAdmin = () => {
                         <TabsTrigger value="published"><CheckCircle className="w-3.5 h-3.5 mr-1" /> Published ({published.length})</TabsTrigger>
                         <TabsTrigger value="headlines"><Type className="w-3.5 h-3.5 mr-1" /> Headlines</TabsTrigger>
                         <TabsTrigger value="video-scripts"><Clapperboard className="w-3.5 h-3.5 mr-1" /> Scripts</TabsTrigger>
+                        <TabsTrigger value="podcast"><Podcast className="w-3.5 h-3.5 mr-1" /> Podcast</TabsTrigger>
                         <TabsTrigger value="brand-voice"><Palette className="w-3.5 h-3.5 mr-1" /> Voice</TabsTrigger>
                       </TabsList>
                     </div>
