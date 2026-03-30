@@ -622,6 +622,7 @@ const AdminDashboard = () => {
                 <TabsTrigger value="scripture"><BookOpen className="w-4 h-4 mr-1" /> Scripture</TabsTrigger>
                 <TabsTrigger value="escalations"><AlertTriangle className="w-4 h-4 mr-1" /> Escalations</TabsTrigger>
                 <TabsTrigger value="scripts"><Video className="w-4 h-4 mr-1" /> Video Scripts</TabsTrigger>
+                <TabsTrigger value="podcast"><Podcast className="w-4 h-4 mr-1" /> Podcast</TabsTrigger>
               </TabsList>
 
               {/* Content Tab */}
