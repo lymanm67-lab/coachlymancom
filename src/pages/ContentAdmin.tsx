@@ -668,8 +668,18 @@ const ContentAdmin = () => {
         </>
       )}
 
-      {/* ═══════════════ AUDIO MODE ═══════════════ */}
-      {studioMode === "audio" && <Suspense fallback={<LazyFallback />}><AudioStudioSection /></Suspense>}
+      {/* ═══════════════ AUDIO & PODCAST MODE ═══════════════ */}
+      {studioMode === "audio" && (
+        <div className="space-y-6">
+          <Suspense fallback={<LazyFallback />}><AudioStudioSection /></Suspense>
+          <section className="py-6">
+            <div className="container mx-auto px-4">
+              <h2 className="font-heading text-xl font-bold mb-4 flex items-center gap-2"><Podcast className="w-5 h-5 text-orange-400" /> Podcast Management</h2>
+              <Suspense fallback={<LazyFallback />}><PodcastAdmin /></Suspense>
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* ═══════════════ DISTRIBUTE MODE (standalone) ═══════════════ */}
       {studioMode === "distribute" && <Suspense fallback={<LazyFallback />}><DistributeSectionEnhanced posts={posts} /></Suspense>}
