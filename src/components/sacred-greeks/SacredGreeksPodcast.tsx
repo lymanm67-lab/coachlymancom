@@ -49,7 +49,14 @@ const SacredGreeksPodcast = () => {
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.episodes) && data.episodes.length > 0) {
-            setEpisodes(data.episodes);
+            // Map episodes - use Jellypod page URL when id is available
+            const mapped = data.episodes.map((ep: Episode) => ({
+              ...ep,
+              url: ep.id
+                ? `https://sacredgreeks.jellypod.com/episodes/${ep.id}`
+                : ep.url,
+            }));
+            setEpisodes(mapped);
           }
           // If episodes is empty, keep the fallback episodes
         }
