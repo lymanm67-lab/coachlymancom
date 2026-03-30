@@ -2,109 +2,108 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const JELLYPOD_URL = "https://sacredgreeks.jellypod.com";
+const JELLYPOD_API_BASE = "https://api.jellypod.com/v1";
+
+interface JellypodEpisode {
+  id: string;
+  podcast_id: string;
+  status: string;
+  title: string;
+  description: string;
+  image_url: string | null;
+  video_url: string | null;
+  audio_url: string | null;
+  duration: number;
+  created_at: string;
+  updated_at: string;
+}
 
 interface PodcastEpisode {
+  id: string;
   title: string;
   date: string;
   dateDisplay: string;
   url: string;
-  description?: string;
+  description: string;
+  audioUrl: string | null;
+  videoUrl: string | null;
+  imageUrl: string | null;
+  duration: number;
+  status: string;
 }
 
-function parseDate(dateStr: string): { iso: string; display: string } {
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return { iso: "", display: dateStr };
+function formatDate(isoDate: string): { iso: string; display: string } {
+  const d = new Date(isoDate);
+  if (isNaN(d.getTime())) return { iso: "", display: "" };
   const iso = d.toISOString().split("T")[0];
   const display = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   return { iso, display };
-}
-
-function extractEpisodesFromHTML(html: string): PodcastEpisode[] {
-  const episodes: PodcastEpisode[] = [];
-
-  // Match episode links with titles: <a href="/episodes/UUID">Title</a>
-  // The Jellypod page has links like: <a ...href="/episodes/UUID"...>Title</a>
-  // And dates appear before episode blocks
-
-  // Strategy: find all episode URLs and titles from anchor tags
-  const episodeLinkRegex = /href="(\/episodes\/[a-f0-9-]+)"[^>]*>([^<]+)</gi;
-  const fullUrlRegex = /href="(https:\/\/sacredgreeks\.jellypod\.com\/episodes\/[a-f0-9-]+)"[^>]*>([^<]+)</gi;
-
-  // Also try to extract dates - they appear as text like "March 3, 2026" before episode blocks
-  const dateRegex = /(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}/g;
-  const dates = html.match(dateRegex) || [];
-
-  const seenUrls = new Set<string>();
-  let match;
-  let dateIdx = 0;
-
-  // Try full URLs first
-  while ((match = fullUrlRegex.exec(html)) !== null) {
-    const url = match[1].trim();
-    const title = match[2].trim();
-    if (seenUrls.has(url) || !title || title === "Watch Episode" || title.length < 5) continue;
-    seenUrls.add(url);
-
-    const dateStr = dates[dateIdx] || "";
-    const { iso, display } = dateStr ? parseDate(dateStr) : { iso: "", display: "" };
-    dateIdx++;
-
-    episodes.push({ title, date: iso, dateDisplay: display, url });
-  }
-
-  // If no full URLs found, try relative
-  if (episodes.length === 0) {
-    while ((match = episodeLinkRegex.exec(html)) !== null) {
-      const url = `${JELLYPOD_URL}${match[1].trim()}`;
-      const title = match[2].trim();
-      if (seenUrls.has(url) || !title || title === "Watch Episode" || title.length < 5) continue;
-      seenUrls.add(url);
-
-      const dateStr = dates[dateIdx] || "";
-      const { iso, display } = dateStr ? parseDate(dateStr) : { iso: "", display: "" };
-      dateIdx++;
-
-      episodes.push({ title, date: iso, dateDisplay: display, url });
-    }
-  }
-
-  return episodes;
 }
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const JELLYPOD_API_KEY = Deno.env.get("JELLYPOD_API_KEY");
+    if (!JELLYPOD_API_KEY) {
+      throw new Error("JELLYPOD_API_KEY is not configured");
+    }
+
     const url = new URL(req.url);
     const limit = parseInt(url.searchParams.get("limit") || "20", 10);
+    const podcastId = url.searchParams.get("podcast_id") || "";
+    const status = url.searchParams.get("status") || "published";
 
-    console.log(`Fetching podcast episodes from ${JELLYPOD_URL}`);
-    const response = await fetch(JELLYPOD_URL, {
+    const params = new URLSearchParams();
+    params.set("limit", String(Math.min(limit, 100)));
+    if (podcastId) params.set("podcast_id", podcastId);
+    if (status) params.set("status", status);
+
+    console.log(`Fetching episodes from Jellypod API`);
+
+    const response = await fetch(`${JELLYPOD_API_BASE}/episodes?${params.toString()}`, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; CoachLyman/1.0; +https://coachlyman.com)",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Authorization": `Bearer ${JELLYPOD_API_KEY}`,
+        "Content-Type": "application/json",
       },
     });
 
     if (!response.ok) {
-      throw new Error(`Jellypod fetch failed: ${response.status}`);
+      const errText = await response.text();
+      console.error(`Jellypod API error [${response.status}]:`, errText);
+      throw new Error(`Jellypod API returned ${response.status}`);
     }
 
-    const html = await response.text();
-    console.log(`HTML response length: ${html.length} chars`);
+    const data = await response.json();
+    const jellypodEpisodes: JellypodEpisode[] = data.data || [];
 
-    const episodes = extractEpisodesFromHTML(html).slice(0, limit);
-    console.log(`Parsed ${episodes.length} episodes`);
+    const episodes: PodcastEpisode[] = jellypodEpisodes.map((ep) => {
+      const { iso, display } = formatDate(ep.created_at);
+      return {
+        id: ep.id,
+        title: ep.title,
+        date: iso,
+        dateDisplay: display,
+        url: ep.video_url || ep.audio_url || "",
+        description: ep.description || "",
+        audioUrl: ep.audio_url,
+        videoUrl: ep.video_url,
+        imageUrl: ep.image_url,
+        duration: ep.duration,
+        status: ep.status,
+      };
+    });
 
-    if (episodes.length > 0) {
-      console.log(`First episode: ${episodes[0].title} (${episodes[0].date})`);
-    }
+    console.log(`Fetched ${episodes.length} episodes from Jellypod API`);
 
-    return new Response(JSON.stringify({ success: true, episodes }), {
+    return new Response(JSON.stringify({
+      success: true,
+      episodes,
+      pagination: data.pagination || null,
+    }), {
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "public, max-age=3600",
