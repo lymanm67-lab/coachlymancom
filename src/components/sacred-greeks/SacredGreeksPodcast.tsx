@@ -5,10 +5,14 @@ import { Headphones, ArrowRight, Play, Loader2, ChevronDown } from "lucide-react
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Episode {
+  id?: string;
   title: string;
   date: string;
   dateDisplay: string;
   url: string;
+  description?: string;
+  audioUrl?: string | null;
+  videoUrl?: string | null;
 }
 
 // Fallback episodes in case dynamic fetch fails
