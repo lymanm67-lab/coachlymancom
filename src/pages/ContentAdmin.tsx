@@ -342,10 +342,9 @@ const ContentAdmin = () => {
               <div className="flex items-center justify-center gap-1 flex-wrap">
                 {[
                   { label: "Create", icon: PenTool, color: "bg-accent/15 text-accent border-accent/30 hover:bg-accent/25", mode: "create" },
-                  { label: "Campaign", icon: Megaphone, color: "bg-primary/15 text-primary border-primary/30 hover:bg-primary/25", mode: "campaign" },
                   { label: "Record", icon: Play, color: "bg-secondary/15 text-secondary border-secondary/30 hover:bg-secondary/25", mode: "record" },
+                  { label: "Audio", icon: Radio, color: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/25", mode: "audio" },
                   { label: "Distribute", icon: Radio, color: "bg-blue-500/15 text-blue-600 border-blue-500/30 hover:bg-blue-500/25", mode: "distribute" },
-                  { label: "Track", icon: LineChart, color: "bg-green-500/15 text-green-600 border-green-500/30 hover:bg-green-500/25", mode: "track" },
                 ].map((step, i) => (
                   <div key={step.label} className="flex items-center gap-1">
                     <Badge variant="outline" className={`gap-1.5 px-3 py-1.5 text-xs cursor-pointer transition-colors ${step.color}`} onClick={() => setStudioMode(step.mode)}>
