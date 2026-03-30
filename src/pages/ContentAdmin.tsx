@@ -383,6 +383,15 @@ const ContentAdmin = () => {
                 </CardContent>
               </Card>
             </div>
+            
+            {/* Performance & Tracking */}
+            <div className="mt-8">
+              <div className="flex items-center gap-2 mb-4">
+                <BarChart3 className="w-5 h-5 text-green-400" />
+                <h2 className="text-lg font-semibold">Performance & Tracking</h2>
+              </div>
+              <Suspense fallback={<LazyFallback />}><TrackSection posts={posts} /></Suspense>
+            </div>
           </div>
         </section>
       )}
