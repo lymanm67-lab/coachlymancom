@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine, Gift, FileSignature, Sparkles } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine, Gift, FileSignature, Sparkles, Podcast } from "lucide-react";
+import PodcastAdmin from "@/components/admin/PodcastAdmin";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -621,6 +622,7 @@ const AdminDashboard = () => {
                 <TabsTrigger value="scripture"><BookOpen className="w-4 h-4 mr-1" /> Scripture</TabsTrigger>
                 <TabsTrigger value="escalations"><AlertTriangle className="w-4 h-4 mr-1" /> Escalations</TabsTrigger>
                 <TabsTrigger value="scripts"><Video className="w-4 h-4 mr-1" /> Video Scripts</TabsTrigger>
+                <TabsTrigger value="podcast"><Podcast className="w-4 h-4 mr-1" /> Podcast</TabsTrigger>
               </TabsList>
 
               {/* Content Tab */}
@@ -772,6 +774,11 @@ const AdminDashboard = () => {
                     ))}
                   </div>
                 )}
+              </TabsContent>
+
+              {/* Podcast Tab */}
+              <TabsContent value="podcast">
+                <PodcastAdmin />
               </TabsContent>
             </Tabs>
           </>
