@@ -2,16 +2,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-/**
- * Floating "Back to ERP" button shown on any page navigated from the ERP Control Center.
- * Uses React Router location state { fromERP: true } to determine visibility.
- */
 const BackToERP = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const fromERP = (location.state as any)?.fromERP === true;
 
-  if (!fromERP) return null;
+  // Hide on the ERP page itself, login, and the homepage
+  const hiddenPaths = ["/admin/erp", "/login", "/"];
+  if (hiddenPaths.includes(location.pathname)) return null;
 
   return (
     <div className="fixed top-20 left-4 z-50">
@@ -23,7 +20,7 @@ const BackToERP = () => {
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <Layers className="w-3.5 h-3.5" />
-        ERP Control Center
+        ERP
       </Button>
     </div>
   );
