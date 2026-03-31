@@ -82,7 +82,7 @@ const PrismHero = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.5 }}
           >
-            In the next 10 minutes, you'll know exactly where your money is going.
+            In the next 2 minutes, you'll know exactly where your money is going.
           </motion.p>
 
           {/* Hero Banner Image */}

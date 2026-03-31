@@ -22,7 +22,7 @@ const PrismFinalUrgency = () => {
           </h2>
 
           <p className="text-lg text-[hsl(170_50%_60%)] font-medium mb-3">
-            Or you can know in the next 10 minutes.
+            Or you can know in the next 2 minutes.
           </p>
 
           <p className="text-[hsl(220_15%_65%)] text-base mb-3 leading-relaxed">
@@ -49,7 +49,7 @@ const PrismFinalUrgency = () => {
           </div>
 
           <p className="text-xs text-[hsl(220_15%_45%)]">
-            Try it risk-free. If you don't see your financial picture clearly in 10 minutes, you don't pay.
+            Try it risk-free. If you don't see your financial picture clearly in 2 minutes, you don't pay.
           </p>
         </motion.div>
       </div>

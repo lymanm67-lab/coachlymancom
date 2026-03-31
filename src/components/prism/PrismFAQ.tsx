@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: "How quickly will I see results?",
-    a: "Most users see their full financial picture within 10 minutes. You'll immediately know where your money goes and where you can take action.",
+    a: "Most users see their full financial picture within 2 minutes. You'll immediately know where your money goes and where you can take action.",
   },
   {
     q: "Can I use it for personal and business finances?",
@@ -21,7 +21,7 @@ const faqs = [
   },
   {
     q: "Is there a guarantee?",
-    a: "Yes. See your full financial picture within 10 minutes or your money back. No complicated setup, no risk.",
+    a: "Yes. See your full financial picture within 2 minutes or your money back. No complicated setup, no risk.",
   },
   {
     q: "Why annual billing?",
