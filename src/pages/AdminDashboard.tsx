@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, PlayCircle, PenLine, Gift, FileSignature, Sparkles } from "lucide-react";
+import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, CheckCircle, XCircle, Clock, GraduationCap, ArrowRight, Mail, Receipt, Bot, Filter, Video, Download, Copy, Eye, MonitorPlay, BarChart3, Layers, Target, FlaskConical, Globe, TrendingUp, Link2, TrendingDown, Star, Palette, Rocket, Users, ChevronRight, ChevronDown, ChevronUp, PlayCircle, PenLine, Gift, FileSignature, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -29,6 +29,7 @@ const AdminDashboard = () => {
   const [videoScripts, setVideoScripts] = useState<{ name: string; content: string }[]>([]);
   const [expandedScript, setExpandedScript] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("overview");
+  const [giftsExpanded, setGiftsExpanded] = useState(false);
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
@@ -315,11 +316,17 @@ const AdminDashboard = () => {
                               </CardTitle>
                               <CardDescription>All free resources in the Welcome Gift Box</CardDescription>
                             </div>
-                            <Button size="sm" variant="outline" asChild>
-                              <Link to="/gifts"><Eye className="w-4 h-4 mr-1" /> View Public Page</Link>
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Button size="sm" variant="outline" asChild>
+                                <Link to="/gifts"><Eye className="w-4 h-4 mr-1" /> View Public Page</Link>
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => setGiftsExpanded(!giftsExpanded)} className="h-8 w-8 p-0">
+                                {giftsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                              </Button>
+                            </div>
                           </div>
                         </CardHeader>
+                        {giftsExpanded && (
                         <CardContent>
                           <div className="space-y-2">
                             {[
@@ -357,6 +364,7 @@ const AdminDashboard = () => {
                             ))}
                           </div>
                         </CardContent>
+                        )}
                       </Card>
                     </div>
                   )}
