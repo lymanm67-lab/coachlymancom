@@ -123,7 +123,8 @@ const Login = () => {
       .maybeSingle();
 
     toast({ title: "Signed in successfully" });
-    navigate(roleData ? "/admin" : "/network", { replace: true });
+    const redirectTo = searchParams.get("redirect");
+    navigate(redirectTo || (roleData ? "/admin" : "/network"), { replace: true });
   };
 
   if (isForgot) {
