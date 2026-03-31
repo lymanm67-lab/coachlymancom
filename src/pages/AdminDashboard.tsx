@@ -316,9 +316,14 @@ const AdminDashboard = () => {
                               </CardTitle>
                               <CardDescription>All free resources in the Welcome Gift Box</CardDescription>
                             </div>
-                            <Button size="sm" variant="outline" asChild>
-                              <Link to="/gifts"><Eye className="w-4 h-4 mr-1" /> View Public Page</Link>
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Button size="sm" variant="outline" asChild>
+                                <Link to="/gifts"><Eye className="w-4 h-4 mr-1" /> View Public Page</Link>
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => setGiftsExpanded(!giftsExpanded)} className="h-8 w-8 p-0">
+                                {giftsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                              </Button>
+                            </div>
                           </div>
                         </CardHeader>
                         <CardContent>
