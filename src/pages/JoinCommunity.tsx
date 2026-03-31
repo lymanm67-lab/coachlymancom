@@ -458,7 +458,7 @@ const JoinCommunity = () => {
                           </li>
                         ))}
                       </ul>
-                      <Link to="/login?signup=true" className="block pt-2">
+                      <Link to="/login?signup=true&redirect=/network" className="block pt-2">
                         <Button className="w-full bg-dark-section-foreground/10 hover:bg-dark-section-foreground/20 text-dark-section-foreground border border-dark-section-foreground/20" size="lg">
                           Get Started Free
                         </Button>
