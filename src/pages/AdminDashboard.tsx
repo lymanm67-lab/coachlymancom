@@ -293,7 +293,7 @@ const AdminDashboard = () => {
                               { to: "/admin/affiliates", icon: Gift, label: "Affiliates" },
                               { to: "/ai-workers", icon: Bot, label: "AI Workers" },
                             ].map((item: any) => (
-                              <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
+                              <Button key={item.to} variant={item.highlight ? "default" : "outline"} size="sm" className={`w-full justify-between gap-2 ${item.highlight ? "col-span-2 sm:col-span-3 md:col-span-4 bg-primary text-primary-foreground" : ""}`} asChild>
                                 <Link to={item.to}>
                                   <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
                                   <ArrowRight className="w-3 h-3" />
