@@ -392,6 +392,7 @@ const AppShell = () => {
     <Suspense fallback={null}>
       <SkipToContent />
       <AppLayout>
+        <BackToERP />
         <main id="main-content" role="main" aria-label="Page content">
           <AnimatedRoutes />
         </main>
