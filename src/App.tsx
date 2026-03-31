@@ -60,6 +60,7 @@ const Training = lazy(() => import("./pages/Training"));
 const FocusOSEmbed = lazy(() => import("./pages/FocusOSEmbed"));
 const FocusOSHREmbed = lazy(() => import("./pages/FocusOSHREmbed"));
 const PrismBudgetEmbed = lazy(() => import("./pages/PrismBudgetEmbed"));
+const PrismDashboard = lazy(() => import("./pages/PrismDashboard"));
 const PriceSheet = lazy(() => import("./pages/PriceSheet"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const ClarityAppEmbed = lazy(() => import("./pages/ClarityAppEmbed"));
@@ -239,6 +240,7 @@ const AnimatedRoutes = () => {
           <Route path="/focusos-app" element={<PageTransition><FocusOSEmbed /></PageTransition>} />
           <Route path="/focusos-hr" element={<PageTransition><FocusOSHREmbed /></PageTransition>} />
           <Route path="/prism-budget" element={<PageTransition><PrismBudgetEmbed /></PageTransition>} />
+          <Route path="/prism-budget/dashboard" element={<PageTransition><PrismDashboard /></PageTransition>} />
           <Route path="/price-sheet" element={<PageTransition><PriceSheet /></PageTransition>} />
           <Route path="/pricing" element={<PageTransition><Pricing /></PageTransition>} />
           <Route path="/leadership-coaching" element={<PageTransition><LeadershipCoachingPillar /></PageTransition>} />
@@ -381,7 +383,7 @@ const AnimatedRoutes = () => {
 
 const queryClient = new QueryClient();
 
-const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget"];
+const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget", "/prism-budget/dashboard"];
 
 const AppShell = () => {
   const location = useLocation();
