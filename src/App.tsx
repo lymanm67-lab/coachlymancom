@@ -187,6 +187,7 @@ const Integrations = lazy(() => import("./pages/Integrations"));
 const Summit = lazy(() => import("./pages/Summit"));
 const AffiliateShowcase = lazy(() => import("./pages/AffiliateShowcase"));
 const SuccessDashboard = lazy(() => import("./pages/SuccessDashboard"));
+const ERPControlCenter = lazy(() => import("./pages/ERPControlCenter"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
@@ -365,6 +366,7 @@ const AnimatedRoutes = () => {
           <Route path="/summit" element={<PageTransition><Summit /></PageTransition>} />
           <Route path="/partners" element={<PageTransition><AffiliateShowcase /></PageTransition>} />
           <Route path="/success" element={<PageTransition><SuccessDashboard /></PageTransition>} />
+          <Route path="/admin/erp" element={<PageTransition><ERPControlCenter /></PageTransition>} />
           <Route path="/coaching" element={<Navigate to="/focus-driven-coaching" replace />} />
           <Route path="/compliance" element={<Navigate to="/focused-driven-compliance" replace />} />
           <Route path="/faq" element={<Navigate to="/faqs" replace />} />
