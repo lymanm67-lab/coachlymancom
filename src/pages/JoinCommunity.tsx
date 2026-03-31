@@ -215,7 +215,7 @@ const JoinCommunity = () => {
                 </motion.form>
                 <motion.p variants={fadeUp} className="text-xs text-dark-section-foreground/40 font-body">
                   Already a member?{" "}
-                  <Link to="/login" className="text-accent hover:underline">Sign in here</Link>
+                  <Link to="/login?redirect=/network" className="text-accent hover:underline">Sign in here</Link>
                 </motion.p>
               </div>
 
