@@ -326,6 +326,7 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                         </CardHeader>
+                        {giftsExpanded && (
                         <CardContent>
                           <div className="space-y-2">
                             {[
@@ -363,6 +364,7 @@ const AdminDashboard = () => {
                             ))}
                           </div>
                         </CardContent>
+                        )}
                       </Card>
                     </div>
                   )}
