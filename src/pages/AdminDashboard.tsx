@@ -280,6 +280,7 @@ const AdminDashboard = () => {
                         <CardContent>
                           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                             {[
+                              { to: "/admin/erp", icon: Layers, label: "ERP Control Center", highlight: true },
                               { to: "/clients", icon: Users, label: "Clients" },
                               { to: "/admin/documents", icon: FileText, label: "Documents Center" },
                               { to: "/invoices", icon: Receipt, label: "Invoices" },
@@ -291,7 +292,7 @@ const AdminDashboard = () => {
                               { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
                               { to: "/admin/affiliates", icon: Gift, label: "Affiliates" },
                               { to: "/ai-workers", icon: Bot, label: "AI Workers" },
-                            ].map((item) => (
+                            ].map((item: any) => (
                               <Button key={item.to} variant="outline" size="sm" className="w-full justify-between gap-2" asChild>
                                 <Link to={item.to}>
                                   <span className="flex items-center gap-2"><item.icon className="w-4 h-4" /> {item.label}</span>
