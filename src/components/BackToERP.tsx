@@ -1,14 +1,31 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 
 const BackToERP = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  // Hide on the ERP page itself, login, and the homepage
+  useEffect(() => {
+    const check = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      setIsAdmin(!!data);
+    };
+    check();
+  }, []);
+
   const hiddenPaths = ["/admin/erp", "/login", "/"];
-  if (hiddenPaths.includes(location.pathname)) return null;
+  if (!isAdmin || hiddenPaths.includes(location.pathname)) return null;
 
   return (
     <div className="fixed top-20 left-4 z-50">
