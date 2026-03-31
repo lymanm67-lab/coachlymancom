@@ -504,7 +504,7 @@ const FinancialCommandCenter = () => {
               <Lock className="h-12 w-12 mx-auto text-primary" />
               <h2 className="text-2xl font-display font-bold">Sign in to access FocusOS Capital</h2>
               <p className="text-muted-foreground text-sm">Your financial command center requires an account to securely store credit reports, documents, and analytics.</p>
-              <Link to="/login"><Button size="lg" className="w-full mt-2">Sign In / Create Account</Button></Link>
+              <Link to="/login?redirect=/financial-command-center"><Button size="lg" className="w-full mt-2">Sign In / Create Account</Button></Link>
             </div>
           </div>
         ) : (

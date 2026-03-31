@@ -517,7 +517,7 @@ const JoinCommunity = () => {
                 Stop drifting. Join hundreds of leaders building clarity, community, and impact — for free.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                <Link to="/login?signup=true">
+                <Link to="/login?signup=true&redirect=/network">
                   <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2 px-8">
                     Join the Network Free
                     <ArrowRight className="w-4 h-4" />

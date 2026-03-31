@@ -55,7 +55,7 @@ export default function RRALayout({ children }: { children: React.ReactNode }) {
           </div>
 
           {!userId && (
-            <Link to="/login">
+            <Link to={`/login?redirect=${encodeURIComponent(window.location.pathname)}`}>
               <Button size="sm" variant="outline" className="border-white/10 text-white/60 bg-transparent hover:bg-white/5 text-xs">
                 <LogIn className="w-3 h-3 mr-1" /> Sign In
               </Button>
