@@ -66,7 +66,7 @@ const PrismProblemReinforcement = () => {
             viewport={{ once: true }}
             transition={{ delay: 0.25 }}
           >
-            Prism gives you one place to see, understand, and control everything — in 10 minutes.
+            Prism gives you one place to see, understand, and control everything — in 2 minutes.
           </motion.p>
         </div>
       </div>

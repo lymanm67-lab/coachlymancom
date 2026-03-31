@@ -20,7 +20,7 @@ const PrismGuarantee = () => {
           <div className="flex items-center justify-center gap-2 mb-4">
             <Clock className="w-5 h-5 text-[hsl(170_50%_45%)]" />
             <p className="text-lg text-foreground font-medium">
-              See your full financial picture within 10 minutes or your money back.
+              See your full financial picture within 2 minutes or your money back.
             </p>
           </div>
           <p className="text-muted-foreground text-base leading-relaxed">

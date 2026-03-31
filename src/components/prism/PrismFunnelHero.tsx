@@ -65,7 +65,7 @@ const PrismFunnelHero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
             >
-              In the next 10 minutes, you'll see exactly where your money is going and what you can safely spend.
+              In the next 2 minutes, you'll see exactly where your money is going and what you can safely spend.
             </motion.p>
 
             {/* Trust indicators */}
@@ -127,7 +127,7 @@ const PrismFunnelHero = () => {
             {/* Immediate result trigger */}
             <div className="bg-[hsl(170_50%_45%/0.08)] border border-[hsl(170_50%_45%/0.15)] rounded-lg px-4 py-2.5 mb-4 text-center">
               <p className="text-xs font-medium text-[hsl(170_50%_65%)]">
-                ✓ You'll see your full financial picture within 10 minutes
+                ✓ You'll see your full financial picture within 2 minutes
               </p>
             </div>
 
