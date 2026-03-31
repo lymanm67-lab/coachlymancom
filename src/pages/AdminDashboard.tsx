@@ -29,6 +29,7 @@ const AdminDashboard = () => {
   const [videoScripts, setVideoScripts] = useState<{ name: string; content: string }[]>([]);
   const [expandedScript, setExpandedScript] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("overview");
+  const [giftsExpanded, setGiftsExpanded] = useState(false);
 
   // New content form
   const [newContent, setNewContent] = useState({ title: "", type: "framework", description: "", tier: 1 });
