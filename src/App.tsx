@@ -12,6 +12,7 @@ const FloatingReviewBadge = lazy(() => import("./components/FloatingReviewBadge"
 const MobileBottomNav = lazy(() => import("./components/MobileBottomNav"));
 const ExitIntentPopup = lazy(() => import("./components/ExitIntentReviewPopup").then(m => ({ default: m.ExitIntentReviewPopup })));
 import PageTransition from "./components/PageTransition";
+import BackToERP from "./components/BackToERP";
 // Eager-load critical route
 import Index from "./pages/Index";
 
@@ -392,6 +393,7 @@ const AppShell = () => {
     <Suspense fallback={null}>
       <SkipToContent />
       <AppLayout>
+        <BackToERP />
         <main id="main-content" role="main" aria-label="Page content">
           <AnimatedRoutes />
         </main>
