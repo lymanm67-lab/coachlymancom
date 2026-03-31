@@ -72,7 +72,7 @@ const PrismHero = () => {
             </div>
             <p className="text-sm text-[hsl(220_15%_60%)]">
               Already have an account?{" "}
-              <a href="/login?redirect=/prism-budget" className="text-[hsl(170_50%_45%)] hover:underline font-medium">Log in here</a>
+              <a href="/login?redirect=/financial-command-center" className="text-[hsl(170_50%_45%)] hover:underline font-medium">Log in here</a>
             </p>
           </motion.div>
 
