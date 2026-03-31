@@ -1,17 +1,31 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 
-/**
- * Floating "Back to ERP" button shown on any page navigated from the ERP Control Center.
- * Uses React Router location state { fromERP: true } to determine visibility.
- */
 const BackToERP = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const fromERP = (location.state as any)?.fromERP === true;
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  if (!fromERP) return null;
+  useEffect(() => {
+    const check = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      setIsAdmin(!!data);
+    };
+    check();
+  }, []);
+
+  const hiddenPaths = ["/admin/erp", "/login", "/"];
+  if (!isAdmin || hiddenPaths.includes(location.pathname)) return null;
 
   return (
     <div className="fixed top-20 left-4 z-50">
@@ -23,7 +37,7 @@ const BackToERP = () => {
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <Layers className="w-3.5 h-3.5" />
-        ERP Control Center
+        ERP
       </Button>
     </div>
   );
