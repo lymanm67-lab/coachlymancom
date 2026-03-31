@@ -70,6 +70,10 @@ const PrismHero = () => {
               <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Secure checkout</span>
               <span className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> Instant access</span>
             </div>
+            <p className="text-sm text-[hsl(220_15%_60%)]">
+              Already have an account?{" "}
+              <a href="/login" className="text-[hsl(170_50%_45%)] hover:underline font-medium">Log in here</a>
+            </p>
           </motion.div>
 
           <motion.p
