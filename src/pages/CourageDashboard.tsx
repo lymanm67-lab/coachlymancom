@@ -66,7 +66,7 @@ export default function CourageDashboard() {
           <Shield className="w-16 h-16 text-amber-400/30 mx-auto mb-6" />
           <h1 className="text-3xl font-bold mb-4">Your Courage Dashboard</h1>
           <p className="text-white/40 mb-8 max-w-md mx-auto">Sign in to track your courage journey, log rejections, and build your resilience score.</p>
-          <Link to="/login">
+          <Link to="/login?redirect=/rejection-advantage/dashboard">
             <button className="px-8 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold">
               Sign In to Get Started
             </button>

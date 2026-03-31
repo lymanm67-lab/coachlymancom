@@ -215,7 +215,7 @@ const JoinCommunity = () => {
                 </motion.form>
                 <motion.p variants={fadeUp} className="text-xs text-dark-section-foreground/40 font-body">
                   Already a member?{" "}
-                  <Link to="/login" className="text-accent hover:underline">Sign in here</Link>
+                  <Link to="/login?redirect=/network" className="text-accent hover:underline">Sign in here</Link>
                 </motion.p>
               </div>
 
@@ -458,7 +458,7 @@ const JoinCommunity = () => {
                           </li>
                         ))}
                       </ul>
-                      <Link to="/login?signup=true" className="block pt-2">
+                      <Link to="/login?signup=true&redirect=/network" className="block pt-2">
                         <Button className="w-full bg-dark-section-foreground/10 hover:bg-dark-section-foreground/20 text-dark-section-foreground border border-dark-section-foreground/20" size="lg">
                           Get Started Free
                         </Button>
@@ -517,7 +517,7 @@ const JoinCommunity = () => {
                 Stop drifting. Join hundreds of leaders building clarity, community, and impact — for free.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                <Link to="/login?signup=true">
+                <Link to="/login?signup=true&redirect=/network">
                   <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold gap-2 px-8">
                     Join the Network Free
                     <ArrowRight className="w-4 h-4" />

@@ -115,7 +115,7 @@ export default function RejectionJournal() {
           <BookOpen className="w-12 h-12 text-amber-400/30 mx-auto mb-4" />
           <h2 className="text-xl font-bold mb-2">Sign in to start journaling</h2>
           <p className="text-white/40 mb-6 text-sm">Your journal entries are private and saved to your account.</p>
-          <Link to="/login"><button className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold text-sm"><LogIn className="w-4 h-4 inline mr-1" /> Sign In</button></Link>
+          <Link to="/login?redirect=/rejection-advantage/journal"><button className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold text-sm"><LogIn className="w-4 h-4 inline mr-1" /> Sign In</button></Link>
         </div>
       )}
 
