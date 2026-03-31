@@ -416,7 +416,7 @@ const ERPControlCenter = () => {
                   <Card
                     key={app.path}
                     className="bg-card/40 border-amber-500/20 hover:bg-card/60 cursor-pointer transition-all group"
-                    onClick={() => navigate(app.path)}
+                    onClick={() => navigate(app.path, { state: { fromERP: true } })}
                   >
                     <CardContent className="p-3 text-center">
                       <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">{app.name}</p>
@@ -443,7 +443,7 @@ const ERPControlCenter = () => {
                     <Card
                       key={app.path}
                       className={`border ${cat.id === "lovable-apps" ? "bg-primary/5 border-primary/30 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10" : `${cat.bgClass} hover:bg-card/60`} cursor-pointer transition-all group relative`}
-                      onClick={() => navigate(app.path)}
+                      onClick={() => navigate(app.path, { state: { fromERP: true } })}
                     >
                       <CardContent className={`${cat.id === "lovable-apps" ? "p-5" : "p-4"}`}>
                         <div className="flex items-start justify-between">
@@ -480,7 +480,7 @@ const ERPControlCenter = () => {
                   {cat.apps.map((app) => (
                     <div
                       key={app.path}
-                      onClick={() => navigate(app.path)}
+                      onClick={() => navigate(app.path, { state: { fromERP: true } })}
                       className={`flex items-center gap-3 px-4 py-2.5 rounded-lg border ${cat.bgClass} hover:bg-card/60 cursor-pointer transition-all group`}
                     >
                       <div className="flex-1 min-w-0 flex items-center gap-3">
