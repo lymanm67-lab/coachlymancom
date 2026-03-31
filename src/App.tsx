@@ -187,6 +187,7 @@ const Integrations = lazy(() => import("./pages/Integrations"));
 const Summit = lazy(() => import("./pages/Summit"));
 const AffiliateShowcase = lazy(() => import("./pages/AffiliateShowcase"));
 const SuccessDashboard = lazy(() => import("./pages/SuccessDashboard"));
+const ERPControlCenter = lazy(() => import("./pages/ERPControlCenter"));
 const AnimatedRoutes = () => {
   return (
     <Suspense
