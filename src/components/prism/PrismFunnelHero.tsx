@@ -167,7 +167,6 @@ const PrismFunnelHero = () => {
               Already have an account?{" "}
               <a href="/login?redirect=/prism-budget" className="text-[hsl(170_50%_45%)] hover:underline font-medium">Log in here</a>
             </p>
-            </p>
 
             <p className="text-center text-[10px] text-[hsl(220_15%_42%)] mt-3">
               No complicated setup. No overwhelm. We'll set everything else up after you start.
