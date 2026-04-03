@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowLeft, Sparkles, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface QuizOption {
   label: string;
@@ -192,13 +195,18 @@ const FunnelQuizLeadMagnet = ({
   const QUESTIONS = customQuestions || DEFAULT_QUESTIONS;
   const RESULTS = customResults || DEFAULT_RESULTS;
   const calcScore = customScoreCalculator || defaultScoreCalculator;
+  const { toast } = useToast();
 
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
+  const [phase, setPhase] = useState<"quiz" | "email" | "result">("quiz");
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [computedResult, setComputedResult] = useState<QuizResult | null>(null);
 
-  const progress = Math.round(((currentQ + (selected ? 1 : 0)) / QUESTIONS.length) * 100);
+  const progress = phase === "email" ? 100 : Math.round(((currentQ + (selected ? 1 : 0)) / QUESTIONS.length) * 100);
 
   const handleNext = () => {
     if (!selected) return;
@@ -209,13 +217,37 @@ const FunnelQuizLeadMagnet = ({
     if (currentQ < QUESTIONS.length - 1) {
       setCurrentQ(currentQ + 1);
     } else {
+      // Quiz complete — compute result and show email gate
       const top = calcScore(newAnswers);
       const result = RESULTS[top] || Object.values(RESULTS)[0];
-
+      setComputedResult(result);
       sessionStorage.setItem("audience_segment", result.segment);
-      setShowResult(true);
+      setPhase("email");
+    }
+  };
 
-      setTimeout(() => onComplete(result), 2500);
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !computedResult) return;
+    setIsSubmitting(true);
+
+    try {
+      await supabase.from("email_subscribers").upsert(
+        {
+          email: email.trim().toLowerCase(),
+          name: name.trim() || null,
+          source: `funnel_quiz_${computedResult.segment}`,
+        },
+        { onConflict: "email" }
+      );
+
+      toast({ title: "Results on the way!", description: "Check your inbox for your personalized results." });
+      setPhase("result");
+      setTimeout(() => onComplete(computedResult), 2500);
+    } catch {
+      toast({ title: "Something went wrong", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -227,10 +259,7 @@ const FunnelQuizLeadMagnet = ({
     }
   };
 
-  if (showResult) {
-    const top = calcScore(answers);
-    const result = RESULTS[top] || Object.values(RESULTS)[0];
-
+  if (phase === "result" && computedResult) {
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -240,10 +269,67 @@ const FunnelQuizLeadMagnet = ({
         <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4">
           <Sparkles className="w-8 h-8 text-accent" />
         </div>
-        <h3 className="font-heading text-2xl font-bold text-white mb-2">{result.headline}</h3>
-        <p className="text-white/70 font-body mb-4 max-w-md mx-auto">{result.description}</p>
+        <h3 className="font-heading text-2xl font-bold mb-2">{computedResult.headline}</h3>
+        <p className="text-muted-foreground font-body mb-4 max-w-md mx-auto">{computedResult.description}</p>
         <p className="text-xs text-accent font-body animate-pulse">Personalizing your experience...</p>
       </motion.div>
+    );
+  }
+
+  if (phase === "email") {
+    return (
+      <div className="max-w-lg mx-auto">
+        <Progress value={100} className="h-1.5 mb-6" />
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Card className="border-accent/20 bg-card/95 backdrop-blur">
+            <CardContent className="p-6 text-center">
+              <div className="w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4">
+                <Mail className="w-7 h-7 text-accent" />
+              </div>
+              <h4 className="font-heading font-bold text-xl mb-2">Your Results Are Ready!</h4>
+              <p className="text-muted-foreground font-body text-sm mb-5">
+                Enter your email to unlock your personalized results and get a detailed action plan sent to your inbox.
+              </p>
+              <form onSubmit={handleEmailSubmit} className="space-y-3">
+                <Input
+                  type="text"
+                  placeholder="Your first name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={100}
+                  className="h-11"
+                  aria-label="Your first name"
+                  autoComplete="given-name"
+                />
+                <Input
+                  type="email"
+                  placeholder="Your best email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  maxLength={255}
+                  className="h-11"
+                  aria-label="Your email address"
+                  autoComplete="email"
+                />
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full h-11 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
+                >
+                  {isSubmitting ? "Unlocking..." : "Unlock My Results"}
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </form>
+              <p className="text-xs text-muted-foreground mt-3">We respect your privacy. Unsubscribe anytime.</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
     );
   }
 
@@ -252,10 +338,10 @@ const FunnelQuizLeadMagnet = ({
   return (
     <div className="max-w-lg mx-auto">
       <div className="text-center mb-6">
-        <h3 className="font-heading text-xl md:text-2xl font-bold text-white mb-2">
+        <h3 className="font-heading text-xl md:text-2xl font-bold mb-2">
           {title}
         </h3>
-        <p className="text-white/60 font-body text-sm">{subtitle}</p>
+        <p className="text-muted-foreground font-body text-sm">{subtitle}</p>
       </div>
 
       <Progress value={progress} className="h-1.5 mb-6" />
