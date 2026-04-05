@@ -28,6 +28,8 @@ const STATIC_URLS = [
   "/ebook/i-cant-to-i-will", "/ebook/sacred-greeks-field-guide",
   "/ebook/coachs-first-90-days", "/ebook/mask-you-wear-at-work",
   "/ebook/proof-pastoral-guide", "/faq",
+  "/why-coach-lyman", "/case-studies", "/free-tools",
+  "/enterprise", "/certification", "/success", "/price-sheet",
 ].map(p => `https://${HOST}${p}`);
 
 serve(async (req) => {

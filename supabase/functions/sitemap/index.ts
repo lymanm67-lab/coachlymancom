@@ -52,6 +52,13 @@ const STATIC_PAGES = [
   { loc: "/leadership-coaching", priority: "0.8", changefreq: "monthly" },
   { loc: "/compliance-training", priority: "0.8", changefreq: "monthly" },
   { loc: "/rejection-resilience", priority: "0.8", changefreq: "monthly" },
+  { loc: "/why-coach-lyman", priority: "0.7", changefreq: "monthly" },
+  { loc: "/case-studies", priority: "0.7", changefreq: "monthly" },
+  { loc: "/free-tools", priority: "0.7", changefreq: "monthly" },
+  { loc: "/enterprise", priority: "0.8", changefreq: "monthly" },
+  { loc: "/certification", priority: "0.8", changefreq: "monthly" },
+  { loc: "/success", priority: "0.7", changefreq: "weekly" },
+  { loc: "/price-sheet", priority: "0.7", changefreq: "monthly" },
   { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
   { loc: "/terms-of-service", priority: "0.3", changefreq: "yearly" },
 ];

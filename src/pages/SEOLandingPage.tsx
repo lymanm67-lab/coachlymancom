@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackContent } from "@/lib/contentTracker";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 
-const SITE_URL = "https://coachlyman.com";
+const SITE_URL = "https://www.coachlyman.com";
 
 interface LandingPage {
   id: string;
