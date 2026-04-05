@@ -218,6 +218,13 @@ serve(async (req) => {
       "https://www.coachlyman.com/ebook/coachs-first-90-days",
       "https://www.coachlyman.com/ebook/mask-you-wear-at-work",
       "https://www.coachlyman.com/ebook/proof-pastoral-guide",
+      "https://www.coachlyman.com/why-coach-lyman",
+      "https://www.coachlyman.com/case-studies",
+      "https://www.coachlyman.com/free-tools",
+      "https://www.coachlyman.com/enterprise",
+      "https://www.coachlyman.com/certification",
+      "https://www.coachlyman.com/success",
+      "https://www.coachlyman.com/price-sheet",
     ];
 
     const urlsToPing = [...sitePages, ...blogUrls];

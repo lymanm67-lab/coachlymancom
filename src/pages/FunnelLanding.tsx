@@ -55,7 +55,7 @@ import FunnelMysteryTestimonial from "@/components/funnel/FunnelMysteryTestimoni
 import { FunnelBonusPlaybook } from "@/components/funnel/FunnelBonusPlaybook";
 import AsSeenIn from "@/components/AsSeenIn";
 
-const SITE_URL = "https://coachlyman.com";
+const SITE_URL = "https://www.coachlyman.com";
 
 /* ── Pillar-specific hero trust badges ── */
 const PILLAR_BADGES: Record<string, { icon: any; text: string }[]> = {
