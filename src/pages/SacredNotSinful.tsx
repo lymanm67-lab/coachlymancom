@@ -23,13 +23,13 @@ const SacredNotSinful = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Sacred Not Sinful | Dr. Lyman Montgomery" />
         <meta name="twitter:description" content="Faith, identity, and Greek life explored with biblical clarity. Featured in Resolute Magazine." />
-        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta name="twitter:image" content="https://www.coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Book",
           name: "Sacred, Not Sinful: A Biblical Response to the Black Greek Letter Organization Debate",
-          author: { "@type": "Person", name: "Dr. Lyman A. Montgomery, III", url: "https://coachlyman.com" },
-          url: "https://coachlyman.com/sacred-not-sinful",
+          author: { "@type": "Person", name: "Dr. Lyman A. Montgomery, III", url: "https://www.coachlyman.com" },
+          url: "https://www.coachlyman.com/sacred-not-sinful",
           description: "A balanced, biblical response for believers navigating faith and Greek life.",
           genre: "Religion & Spirituality",
           subjectOf: {
