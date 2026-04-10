@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, interpolate, staticFile, Video, Img } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, staticFile, Video, Img } from "remotion";
 import { TransitionSeries, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { wipe } from "@remotion/transitions/wipe";
@@ -77,6 +77,7 @@ function VideoScene({ clipFile, headline, sub, index }: { clipFile: string; head
         src={staticFile(`images/${clipFile}`)}
         style={{ width: "100%", height: "100%", objectFit: "cover" }}
         volume={0}
+        loop
       />
       <TextOverlay headline={headline} sub={sub} index={index} />
     </AbsoluteFill>
@@ -85,21 +86,24 @@ function VideoScene({ clipFile, headline, sub, index }: { clipFile: string; head
 
 export const PrismVSL: React.FC = () => {
   const frame = useCurrentFrame();
-  const SCENE = 240;
+  const { durationInFrames } = useVideoConfig();
+
+  // ~174s narration → 6 scenes, weighted by script section lengths
+  // Hook: 0-20s, Problem: 20-55s, Agitate: 55-80s, Solution: 80-115s, Features: 115-155s, CTA: 155-174s
+  const sceneDurations = [600, 1050, 750, 1050, 1200, 570]; // frames at 30fps
   const TRANS = 20;
 
   const logoOp = interpolate(frame, [0, 30], [0, 0.9], { extrapolateRight: "clamp" });
-  const barWidth = interpolate(frame, [0, 1350], [0, 100], { extrapolateRight: "clamp" });
+  const barWidth = interpolate(frame, [0, durationInFrames], [0, 100], { extrapolateRight: "clamp" });
 
   const transitionDefs = [
     fade(), wipe({ direction: "from-left" }), fade(), slide({ direction: "from-right" }), fade(),
   ];
 
-  // Build interleaved sequence + transition elements
   const elements: React.ReactNode[] = [];
   for (let i = 0; i < clips.length; i++) {
     elements.push(
-      <TransitionSeries.Sequence key={`s${i}`} durationInFrames={SCENE}>
+      <TransitionSeries.Sequence key={`s${i}`} durationInFrames={sceneDurations[i]}>
         <VideoScene clipFile={clips[i]} headline={sections[i].headline} sub={sections[i].sub} index={i} />
       </TransitionSeries.Sequence>
     );
@@ -129,7 +133,7 @@ export const PrismVSL: React.FC = () => {
         </span>
       </div>
 
-      {/* Teal progress bar */}
+      {/* Progress bar */}
       <div style={{
         position: "absolute", bottom: 0, left: 0, height: 4,
         width: `${barWidth}%`, background: `linear-gradient(90deg, ${TEAL}, ${TEAL}88)`,
