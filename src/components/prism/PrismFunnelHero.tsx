@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Lock, Zap, CheckCircle, Clock, AlertTriangle } from "lucide-react";
+import { ArrowRight, Lock, Zap, CheckCircle, Clock, AlertTriangle, Play, Pause, Volume2, VolumeX } from "lucide-react";
 import prismLogo from "@/assets/prism/prism-logo.png";
 import prismHeroBanner from "@/assets/prism/prism-hero-banner.png";
+
+const VSL_VIDEO_URL = "https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-videos/prism-budget-demo-narrated.mp4";
 
 const PrismFunnelHero = () => {
   const [name, setName] = useState("");
