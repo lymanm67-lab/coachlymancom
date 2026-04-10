@@ -8,6 +8,74 @@ import prismHeroBanner from "@/assets/prism/prism-hero-banner.png";
 
 const VSL_VIDEO_URL = "https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/ai-images/vsl-videos/prism-budget-demo-narrated.mp4";
 
+const VSLVideoPlayer = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [started, setStarted] = useState(false);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play();
+      setPlaying(true);
+      setStarted(true);
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
+  };
+
+  const toggleMute = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+  };
+
+  return (
+    <motion.div
+      className="max-w-4xl mx-auto mt-14 rounded-2xl overflow-hidden border border-[hsl(170_50%_45%/0.3)] shadow-[0_20px_60px_-15px_hsl(170_50%_45%/0.15)]"
+      initial={{ opacity: 0, y: 40, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.8, delay: 0.4 }}
+    >
+      <div className="relative bg-black aspect-video cursor-pointer group" onClick={togglePlay}>
+        <video
+          ref={videoRef}
+          src={VSL_VIDEO_URL}
+          muted={muted}
+          playsInline
+          preload="metadata"
+          onEnded={() => setPlaying(false)}
+          className="w-full h-full object-cover"
+        />
+        {/* Play overlay */}
+        {!started && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
+            <div className="w-20 h-20 rounded-full bg-[hsl(170_50%_45%)] flex items-center justify-center shadow-lg shadow-[hsl(170_50%_45%/0.4)] mb-3">
+              <Play className="w-8 h-8 text-white ml-1" />
+            </div>
+            <p className="text-white text-sm font-medium">Watch How Prism Works</p>
+          </div>
+        )}
+        {/* Controls */}
+        {started && (
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="text-white">
+              {playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); toggleMute(); }} className="text-white">
+              {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+            </button>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
 const PrismFunnelHero = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
