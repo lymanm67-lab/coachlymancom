@@ -176,9 +176,12 @@ const PrismFunnelHero = () => {
           </motion.div>
         </div>
 
+        {/* VSL Video Player */}
+        <VSLVideoPlayer />
+
         {/* Hero Banner — desktop only */}
         <motion.div
-          className="hidden lg:block max-w-4xl mx-auto mt-14 rounded-2xl overflow-hidden border border-[hsl(220_20%_20%)] shadow-2xl"
+          className="hidden lg:block max-w-4xl mx-auto mt-10 rounded-2xl overflow-hidden border border-[hsl(220_20%_20%)] shadow-2xl"
           initial={{ opacity: 0, y: 40, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.5 }}
