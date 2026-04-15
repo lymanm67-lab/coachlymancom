@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { SettingsOverviewPanel } from "./SettingsOverviewPanel";
+import { Globe2 as IntegrationsIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
