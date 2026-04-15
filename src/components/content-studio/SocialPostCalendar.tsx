@@ -61,6 +61,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at Sacredgreekslife.com",
     youtube: "📺 Subscribe: youtube.com/@sacredgreekstv",
     website: "🔗 www.coachlyman.com/sacred-greeks",
+    actionImage: sacredGreeksImg,
   },
   "dodd-compliance": {
     header: "📋 DODD Compliance",
@@ -69,6 +70,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at FocusOSapp.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.FocusOSapp.com",
+    actionImage: doddComplianceImg,
   },
   "leadership": {
     header: "🎯 Focused Driven\u2122",
@@ -77,6 +79,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at focuseddriven.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
+    actionImage: leadershipImg,
   },
   "hr-management": {
     header: "👥 HR & Team Management",
@@ -85,6 +88,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at FocusOSHR.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.focusoshr.com",
+    actionImage: hrManagementImg,
   },
   "finance": {
     header: "💰 Prism Budget\u2122",
@@ -93,6 +97,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the money app at prismbudget.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.prismbudget.com",
+    actionImage: financeImg,
   },
   "general": {
     header: "💡 Coach Lyman",
@@ -101,6 +106,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at focuseddriven.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
+    actionImage: generalImg,
   },
 };
 
