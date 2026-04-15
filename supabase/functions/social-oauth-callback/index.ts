@@ -9,7 +9,7 @@ serve(async (req) => {
   // Handle the initial OAuth redirect (user clicks "Connect")
   if (url.searchParams.get("action") === "initiate") {
     const platform = url.searchParams.get("platform") || "facebook";
-    const redirectUri = `${url.origin}${url.pathname}`;
+    const redirectUri = `${url.origin.replace('http://', 'https://')}${url.pathname}`;
     const state = url.searchParams.get("state") || "";
 
     if (platform === "facebook" || platform === "instagram") {
