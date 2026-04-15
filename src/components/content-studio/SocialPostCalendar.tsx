@@ -123,7 +123,11 @@ function formatBrandedPost(templateKey: TemplateKey, body: string, platform: str
   }
 
   // Full format for Facebook, LinkedIn, Mastodon, etc.
-  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}`;
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}\n\n📸 [Action Steps Graphic Attached]`;
+}
+
+function getActionImage(templateKey: TemplateKey): string {
+  return POST_TEMPLATES[templateKey].actionImage;
 }
 
 // Weekly Pillar Schedule - content themes per day of week
