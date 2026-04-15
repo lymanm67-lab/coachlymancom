@@ -192,7 +192,7 @@ export function SocialIntegrations() {
 
   const filteredPlatforms = PLATFORMS.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const isConnected = !!getConnection(p.id);
+    const isConnected = isEffectivelyConnected(p);
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "connected" && isConnected) ||
