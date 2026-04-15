@@ -895,6 +895,20 @@ export function SocialPostCalendar() {
                 <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
                 <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
               </div>
+
+              {/* Action Steps Image Preview */}
+              <div className="mt-3 border border-border/40 rounded-lg overflow-hidden">
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/30">
+                  <Image className="w-3 h-3 text-muted-foreground" />
+                  <span className="text-[9px] text-muted-foreground font-medium">Attached Action Steps Graphic</span>
+                </div>
+                <img 
+                  src={getActionImage(createTemplate)} 
+                  alt={`${POST_TEMPLATES[createTemplate].header} action steps`}
+                  className="w-full max-h-[200px] object-contain bg-background"
+                  loading="lazy"
+                />
+              </div>
             </div>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
