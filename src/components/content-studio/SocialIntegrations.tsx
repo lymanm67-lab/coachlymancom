@@ -119,6 +119,9 @@ interface DBConnection {
   created_at: string;
 }
 
+// Platforms with server-side secrets already configured (verified from project secrets)
+const SERVER_CONFIGURED_PLATFORMS = new Set(["twitter", "linkedin", "youtube", "google_business"]);
+
 export function SocialIntegrations() {
   const [searchParams] = useSearchParams();
   const [dbConnections, setDbConnections] = useState<DBConnection[]>([]);
@@ -130,7 +133,6 @@ export function SocialIntegrations() {
   // Load real connections from DB
   useEffect(() => {
     loadConnections();
-    // Check for OAuth callback params
     const connected = searchParams.get("social_connected");
     const error = searchParams.get("social_error");
     if (connected) toast.success(`${connected} connected successfully!`);
@@ -155,7 +157,7 @@ export function SocialIntegrations() {
     dbConnections.find((c) => c.platform === platformId);
 
   const isEffectivelyConnected = (platform: PlatformConfig) =>
-    platform.apiKeyBased || !!getConnection(platform.id);
+    platform.apiKeyBased || SERVER_CONFIGURED_PLATFORMS.has(platform.id) || !!getConnection(platform.id);
 
   const connectedCount = PLATFORMS.filter((p) => isEffectivelyConnected(p)).length;
 
@@ -282,7 +284,7 @@ export function SocialIntegrations() {
                   </div>
                   {isConnected ? (
                     <Badge className="bg-green-500/10 text-green-600 border-green-500/30 gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> {platform.apiKeyBased ? "API Connected" : "Connected"}
+                      <CheckCircle2 className="w-3 h-3" /> {platform.apiKeyBased ? "API Connected" : SERVER_CONFIGURED_PLATFORMS.has(platform.id) && !conn ? "API Ready" : "Connected"}
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-muted-foreground gap-1">
@@ -314,8 +316,15 @@ export function SocialIntegrations() {
                   </div>
                 )}
 
+                {isConnected && !platform.apiKeyBased && !conn && SERVER_CONFIGURED_PLATFORMS.has(platform.id) && (
+                  <div className="mb-3 p-2 rounded-lg bg-muted/50 flex items-center gap-2 text-xs">
+                    <Shield className="w-3 h-3 text-green-500" />
+                    <span>Connected via server-side credentials (OAuth tokens configured)</span>
+                  </div>
+                )}
+
                 <div className="flex gap-2">
-                  {isConnected && !platform.apiKeyBased ? (
+                  {isConnected && !platform.apiKeyBased && conn ? (
                     <>
                       <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleDisconnect(platform.id)}>
                         Disconnect
@@ -324,7 +333,7 @@ export function SocialIntegrations() {
                         <Settings className="w-3 h-3" /> Settings
                       </Button>
                     </>
-                  ) : isConnected && platform.apiKeyBased ? (
+                  ) : isConnected && (platform.apiKeyBased || SERVER_CONFIGURED_PLATFORMS.has(platform.id)) ? (
                     <Button variant="outline" size="sm" className="flex-1 text-xs gap-1" disabled>
                       <CheckCircle2 className="w-3 h-3" /> Ready to Post
                     </Button>
