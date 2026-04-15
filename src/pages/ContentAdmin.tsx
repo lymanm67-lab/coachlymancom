@@ -58,6 +58,7 @@ const SocialContentCreator = lazy(() => import("@/components/content-studio/Soci
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
+const BrandGuidelinesCard = lazy(() => import("@/components/content-studio/BrandGuidelinesCard"));
 const SocialIntegrations = lazy(() => import("@/components/content-studio/SocialIntegrations"));
 const AIAutomations = lazy(() => import("@/components/content-studio/AIAutomations"));
 
