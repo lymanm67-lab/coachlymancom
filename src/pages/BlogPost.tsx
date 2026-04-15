@@ -216,31 +216,40 @@ const BlogPost = () => {
 
   const faqItems = extractFaqSchema(post.content);
 
+  const wordCount = post.word_count || post.content.split(/\s+/).length;
+  const readingTime = Math.max(1, Math.ceil(wordCount / 250));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.seo_title || post.title,
     description: post.seo_description || post.excerpt || "",
-    image: post.image_url || "https://coachlyman.com/og-image.jpg",
+    image: post.image_url || "https://www.coachlyman.com/og-image.jpg",
+    wordCount: wordCount,
     author: {
       "@type": "Person",
       name: "Dr. Lyman Montgomery",
-      url: "https://coachlyman.com",
+      url: "https://www.coachlyman.com",
+      jobTitle: "Executive Coach & Compliance Consultant",
     },
     publisher: {
       "@type": "Organization",
-      name: "CoachLyman.com",
+      name: "Coach Lyman",
+      url: "https://www.coachlyman.com",
       logo: {
         "@type": "ImageObject",
-        url: "https://coachlyman.com/favicon.png",
+        url: "https://www.coachlyman.com/favicon.png",
       },
     },
     datePublished: post.published_at || post.created_at,
     dateModified: post.updated_at || post.created_at,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://coachlyman.com/blog/${post.slug}`,
+      "@id": `https://www.coachlyman.com/blog/${post.slug}`,
     },
+    ...(post.target_keyword ? { keywords: post.target_keyword } : {}),
+    articleSection: post.category,
+    inLanguage: "en-US",
   };
 
   const faqJsonLd = faqItems.length > 0 ? {
