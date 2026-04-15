@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSearchParams } from "react-router-dom";
 import {
   Facebook, Instagram, Linkedin, Globe2, Search, Settings,
-  CheckCircle2, XCircle, ExternalLink, Shield, Loader2
+  CheckCircle2, XCircle, ExternalLink, Shield, Loader2, Youtube
 } from "lucide-react";
 
 const XIcon = ({ className }: { className?: string }) => (
@@ -94,6 +94,17 @@ const PLATFORMS: PlatformConfig[] = [
     borderColor: "border-green-500/30",
     bgColor: "bg-gradient-to-br from-green-500/10 to-blue-500/10",
     features: ["Post updates", "Q&A management", "Review responses", "Local SEO boost"],
+    oauthSupported: false,
+  },
+  {
+    id: "youtube",
+    name: "YouTube",
+    icon: <Youtube className="w-6 h-6" />,
+    description: "Upload videos, optimize metadata, and track channel performance",
+    color: "text-red-600",
+    borderColor: "border-red-500/30",
+    bgColor: "bg-gradient-to-br from-red-500/10 to-rose-500/10",
+    features: ["Video uploads", "Title & description optimization", "Thumbnail management", "Analytics tracking"],
     oauthSupported: false,
   },
 ];
