@@ -57,7 +57,7 @@ serve(async (req) => {
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-  const redirectUri = `${url.origin.replace('http://', 'https://')}${url.pathname}`;
+  const redirectUri = SUPABASE_FUNCTION_URL;
 
   // Detect platform from state or from the presence of LinkedIn-specific params
   let platform = "facebook";
