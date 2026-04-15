@@ -28,6 +28,7 @@ export function AIAutomations() {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [wizardAutomation, setWizardAutomation] = useState<AutomationInfo | null>(null);
   const [configAutomation, setConfigAutomation] = useState<AutomationInfo | null>(null);
+  const [gbpOpen, setGbpOpen] = useState(false);
 
   const handleToggle = (automation: AutomationInfo) => {
     if (automation.status === "coming_soon") return;
