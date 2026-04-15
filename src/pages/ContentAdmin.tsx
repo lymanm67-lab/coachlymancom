@@ -62,6 +62,7 @@ const BrandGuidelinesCard = lazy(() => import("@/components/content-studio/Brand
 const MessagingPlaybook = lazy(() => import("@/components/content-studio/MessagingPlaybook"));
 const SocialIntegrations = lazy(() => import("@/components/content-studio/SocialIntegrations"));
 const AIAutomations = lazy(() => import("@/components/content-studio/AIAutomations"));
+const SocialPostCalendar = lazy(() => import("@/components/content-studio/SocialPostCalendar").then(m => ({ default: m.SocialPostCalendar })));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
@@ -390,6 +391,11 @@ const ContentAdmin = () => {
               </Card>
             </div>
             
+            {/* Social Post Calendar */}
+            <div className="mt-8 max-w-5xl mx-auto">
+              <Suspense fallback={<LazyFallback />}><SocialPostCalendar /></Suspense>
+            </div>
+
             {/* Performance & Tracking */}
             <div className="mt-8">
               <div className="flex items-center gap-2 mb-4">
