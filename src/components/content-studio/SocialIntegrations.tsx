@@ -284,7 +284,7 @@ export function SocialIntegrations() {
                   </div>
                   {isConnected ? (
                     <Badge className="bg-green-500/10 text-green-600 border-green-500/30 gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> {platform.apiKeyBased ? "API Connected" : "Connected"}
+                      <CheckCircle2 className="w-3 h-3" /> {platform.apiKeyBased ? "API Connected" : SERVER_CONFIGURED_PLATFORMS.has(platform.id) && !conn ? "API Ready" : "Connected"}
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-muted-foreground gap-1">
