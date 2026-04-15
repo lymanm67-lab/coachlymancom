@@ -1654,6 +1654,39 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_states: {
+        Row: {
+          activated_at: string | null
+          automation_id: string
+          config: Json | null
+          created_at: string
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          automation_id: string
+          config?: Json | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          automation_id?: string
+          config?: Json | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       automation_workflow_runs: {
         Row: {
           completed_at: string | null
