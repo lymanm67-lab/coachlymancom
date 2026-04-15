@@ -59,6 +59,7 @@ const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipel
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
 const BrandGuidelinesCard = lazy(() => import("@/components/content-studio/BrandGuidelinesCard"));
+const MessagingPlaybook = lazy(() => import("@/components/content-studio/MessagingPlaybook"));
 const SocialIntegrations = lazy(() => import("@/components/content-studio/SocialIntegrations"));
 const AIAutomations = lazy(() => import("@/components/content-studio/AIAutomations"));
 
@@ -724,6 +725,13 @@ const ContentAdmin = () => {
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto space-y-6">
                 <Suspense fallback={<LazyFallback />}><BrandIntelligence /></Suspense>
+              </div>
+            </div>
+          </section>
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto space-y-6">
+                <Suspense fallback={<LazyFallback />}><MessagingPlaybook /></Suspense>
               </div>
             </div>
           </section>
