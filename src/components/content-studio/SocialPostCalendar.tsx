@@ -57,10 +57,10 @@ const POST_TEMPLATES = {
   "dodd-compliance": {
     header: "📋 DODD Compliance",
     signature: "\n\n👤 Dr. Lyman Montgomery | FocusOS",
-    hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR #DODD",
+    hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOS #DODD",
     cta: "📱 Get the app at FocusOSapp.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
-    website: "🔗 www.focusoshr.com",
+    website: "🔗 www.FocusOSapp.com",
   },
   "leadership": {
     header: "🎯 Focused Driven\u2122",
