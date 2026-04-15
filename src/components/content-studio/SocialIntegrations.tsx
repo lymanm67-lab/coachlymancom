@@ -316,6 +316,13 @@ export function SocialIntegrations() {
                   </div>
                 )}
 
+                {isConnected && !platform.apiKeyBased && !conn && SERVER_CONFIGURED_PLATFORMS.has(platform.id) && (
+                  <div className="mb-3 p-2 rounded-lg bg-muted/50 flex items-center gap-2 text-xs">
+                    <Shield className="w-3 h-3 text-green-500" />
+                    <span>Connected via server-side credentials (OAuth tokens configured)</span>
+                  </div>
+                )}
+
                 <div className="flex gap-2">
                   {isConnected && !platform.apiKeyBased ? (
                     <>
