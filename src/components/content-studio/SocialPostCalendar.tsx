@@ -594,6 +594,69 @@ export function SocialPostCalendar() {
             )}
           </div>
 
+          {/* Weekly Pillar Schedule */}
+          <div className="p-3 rounded-lg bg-muted/30 border border-accent/20 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold flex items-center gap-1.5">
+                <CalendarDays className="w-3.5 h-3.5 text-accent" /> Weekly Content Pillars
+              </h3>
+              <div className="flex gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[10px] gap-1"
+                  onClick={() => setShowSchedule(!showSchedule)}
+                >
+                  {showSchedule ? "Hide" : "View"} Schedule
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[10px] gap-1 border-accent/30 text-accent hover:bg-accent/10"
+                  onClick={() => generateWeekMutation.mutate(0)}
+                  disabled={generateWeekMutation.isPending}
+                >
+                  {generateWeekMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                  Generate This Week
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[10px] gap-1 border-accent/30 text-accent hover:bg-accent/10"
+                  onClick={() => generateWeekMutation.mutate(1)}
+                  disabled={generateWeekMutation.isPending}
+                >
+                  {generateWeekMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                  Next Week
+                </Button>
+              </div>
+            </div>
+
+            {showSchedule && (
+              <div className="space-y-1">
+                {WEEKLY_PILLAR_SCHEDULE.map((sched) => (
+                  <div key={sched.day} className="flex items-center gap-2 p-2 rounded border border-border/50 bg-card">
+                    <span className="text-base">{sched.emoji}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold text-foreground">{sched.dayName}</span>
+                        <Badge variant="outline" className={`text-[8px] px-1.5 ${sched.color} border-current/20`}>
+                          {sched.pillar}
+                        </Badge>
+                      </div>
+                      <p className="text-[9px] text-muted-foreground truncate">{sched.theme}</p>
+                    </div>
+                    <span className="text-[8px] text-muted-foreground/60 hidden md:block">{sched.hashtags.split(" ").slice(0, 2).join(" ")}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <p className="text-[9px] text-muted-foreground">
+              Generate pre-scheduled posts aligned to your content pillars. Posts go to X, Facebook, LinkedIn & Mastodon at 10:00 AM.
+            </p>
+          </div>
+
           {/* Auto-post status */}
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50 space-y-2">
             <h3 className="text-xs font-semibold flex items-center gap-1.5">
