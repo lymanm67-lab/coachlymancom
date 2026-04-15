@@ -146,7 +146,13 @@ export function AIAutomations() {
                       <Settings className="w-3.5 h-3.5" /> Setup
                     </Button>
                   ) : (
-                    <Button variant="outline" size="sm" onClick={() => setConfigAutomation(automation)} className="gap-1.5">
+                    <Button variant="outline" size="sm" onClick={() => {
+                      if (automation.id === "google-business-ai") {
+                        setGbpOpen(true);
+                      } else {
+                        setConfigAutomation(automation);
+                      }
+                    }} className="gap-1.5">
                       <Settings className="w-3.5 h-3.5" /> Configure
                     </Button>
                   )}
