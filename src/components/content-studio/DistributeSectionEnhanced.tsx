@@ -175,7 +175,7 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
 
               {/* Formatted copy platforms */}
               {[
-                { key: "facebook", icon: Globe, label: "Facebook", url: "https://www.facebook.com/", apiReady: false },
+                { key: "facebook", icon: Globe, label: "Facebook", url: "https://www.facebook.com/", apiReady: true },
                 { key: "linkedin", icon: Linkedin, label: "LinkedIn", url: "https://www.linkedin.com/feed/", apiReady: true },
                 { key: "medium", icon: BookOpen, label: "Medium", url: "https://medium.com/new-story", apiReady: false },
                 { key: "substack", icon: PenTool, label: "Substack", url: "https://substack.com", apiReady: false },
