@@ -119,6 +119,7 @@ export function SocialPostCalendar() {
   const [createPlatforms, setCreatePlatforms] = useState<string[]>(["twitter"]);
   const [createContent, setCreateContent] = useState("");
   const [createStatus, setCreateStatus] = useState("scheduled");
+  const [createTemplate, setCreateTemplate] = useState<TemplateKey>("general");
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
