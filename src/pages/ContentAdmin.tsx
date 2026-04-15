@@ -702,6 +702,25 @@ const ContentAdmin = () => {
         </div>
       )}
 
+      {/* ═══════════════ BRAND & INTEGRATIONS MODE ═══════════════ */}
+      {studioMode === "brand" && (
+        <div className="space-y-6">
+          <section className="py-6">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto space-y-6">
+                <Suspense fallback={<LazyFallback />}><BrandIntelligence /></Suspense>
+              </div>
+            </div>
+          </section>
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto">
+                <Suspense fallback={<LazyFallback />}><SocialIntegrations /></Suspense>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
 
       <Footer />
     </div>
