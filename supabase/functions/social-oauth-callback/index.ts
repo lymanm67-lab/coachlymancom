@@ -168,18 +168,17 @@ serve(async (req) => {
       metadata_json: { pages: pagesData.data || [] },
     }, { onConflict: "user_id,platform,platform_user_id" });
 
-    // Instagram business account
+    // Instagram business account - use data already fetched in pages call
     if (pagesData.data?.length > 0) {
       for (const page of pagesData.data) {
-        const igResp = await fetch(
-          `https://graph.facebook.com/v21.0/${page.id}?fields=instagram_business_account&access_token=${page.access_token}`
-        );
-        const igData = await igResp.json();
-        if (igData.instagram_business_account) {
+        const igBizAccount = page.instagram_business_account;
+        console.log(`Page ${page.id} (${page.name}) instagram_business_account:`, JSON.stringify(igBizAccount));
+        if (igBizAccount) {
           const igInfoResp = await fetch(
-            `https://graph.facebook.com/v21.0/${igData.instagram_business_account.id}?fields=id,username&access_token=${page.access_token}`
+            `https://graph.facebook.com/v21.0/${igBizAccount.id}?fields=id,username&access_token=${page.access_token}`
           );
           const igInfo = await igInfoResp.json();
+          console.log("Instagram info:", JSON.stringify(igInfo));
           await supabase.from("social_connections").upsert({
             user_id: userId,
             platform: "instagram",
@@ -190,7 +189,7 @@ serve(async (req) => {
             page_access_token: page.access_token,
             scopes: ["instagram_basic", "instagram_content_publish"],
             is_active: true,
-            metadata_json: { ig_business_account_id: igData.instagram_business_account.id },
+            metadata_json: { ig_business_account_id: igBizAccount.id },
           }, { onConflict: "user_id,platform,platform_user_id" });
           break;
         }
