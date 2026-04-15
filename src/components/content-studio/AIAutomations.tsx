@@ -11,6 +11,7 @@ import {
 import { AUTOMATIONS, AutomationInfo } from "./automations/automationData";
 import { AutomationSetupWizard } from "./automations/AutomationSetupWizard";
 import { AutomationConfigPanel } from "./automations/AutomationConfigPanel";
+import { GBPConfigPanel } from "./automations/GBPConfigPanel";
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   Share2: <Share2 className="w-7 h-7" />,
