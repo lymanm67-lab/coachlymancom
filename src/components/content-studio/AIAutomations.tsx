@@ -11,6 +11,7 @@ import {
 import { AUTOMATIONS, AutomationInfo } from "./automations/automationData";
 import { AutomationSetupWizard } from "./automations/AutomationSetupWizard";
 import { AutomationConfigPanel } from "./automations/AutomationConfigPanel";
+import { GBPConfigPanel } from "./automations/GBPConfigPanel";
 
 const ICON_MAP: Record<string, React.ReactNode> = {
   Share2: <Share2 className="w-7 h-7" />,
@@ -27,6 +28,7 @@ export function AIAutomations() {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [wizardAutomation, setWizardAutomation] = useState<AutomationInfo | null>(null);
   const [configAutomation, setConfigAutomation] = useState<AutomationInfo | null>(null);
+  const [gbpOpen, setGbpOpen] = useState(false);
 
   const handleToggle = (automation: AutomationInfo) => {
     if (automation.status === "coming_soon") return;
@@ -144,7 +146,13 @@ export function AIAutomations() {
                       <Settings className="w-3.5 h-3.5" /> Setup
                     </Button>
                   ) : (
-                    <Button variant="outline" size="sm" onClick={() => setConfigAutomation(automation)} className="gap-1.5">
+                    <Button variant="outline" size="sm" onClick={() => {
+                      if (automation.id === "google-business-ai") {
+                        setGbpOpen(true);
+                      } else {
+                        setConfigAutomation(automation);
+                      }
+                    }} className="gap-1.5">
                       <Settings className="w-3.5 h-3.5" /> Configure
                     </Button>
                   )}
@@ -169,6 +177,9 @@ export function AIAutomations() {
         open={!!configAutomation}
         onClose={() => setConfigAutomation(null)}
       />
+
+      {/* GBP-specific Config Panel */}
+      <GBPConfigPanel open={gbpOpen} onClose={() => setGbpOpen(false)} />
     </div>
   );
 }

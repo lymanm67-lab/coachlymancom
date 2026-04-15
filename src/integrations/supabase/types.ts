@@ -4335,6 +4335,225 @@ export type Database = {
         }
         Relationships: []
       }
+      gbp_locations: {
+        Row: {
+          account_id: string
+          address: string | null
+          category: string | null
+          created_at: string
+          id: string
+          is_primary: boolean | null
+          location_id: string
+          location_name: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          account_id: string
+          address?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          location_id: string
+          location_name: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          account_id?: string
+          address?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          location_id?: string
+          location_name?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      gbp_posts: {
+        Row: {
+          call_to_action_type: string | null
+          call_to_action_url: string | null
+          content: string
+          created_at: string
+          google_post_id: string | null
+          id: string
+          location_id: string
+          media_url: string | null
+          post_type: string
+          published_at: string | null
+          scheduled_for: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          call_to_action_type?: string | null
+          call_to_action_url?: string | null
+          content: string
+          created_at?: string
+          google_post_id?: string | null
+          id?: string
+          location_id: string
+          media_url?: string | null
+          post_type?: string
+          published_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          call_to_action_type?: string | null
+          call_to_action_url?: string | null
+          content?: string
+          created_at?: string
+          google_post_id?: string | null
+          id?: string
+          location_id?: string
+          media_url?: string | null
+          post_type?: string
+          published_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gbp_posts_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "gbp_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gbp_questions: {
+        Row: {
+          answer_text: string | null
+          answered_at: string | null
+          auto_answered: boolean | null
+          created_at: string
+          google_question_id: string | null
+          id: string
+          location_id: string
+          question_date: string | null
+          question_text: string
+          questioner_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answer_text?: string | null
+          answered_at?: string | null
+          auto_answered?: boolean | null
+          created_at?: string
+          google_question_id?: string | null
+          id?: string
+          location_id: string
+          question_date?: string | null
+          question_text: string
+          questioner_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answer_text?: string | null
+          answered_at?: string | null
+          auto_answered?: boolean | null
+          created_at?: string
+          google_question_id?: string | null
+          id?: string
+          location_id?: string
+          question_date?: string | null
+          question_text?: string
+          questioner_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gbp_questions_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "gbp_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gbp_reviews: {
+        Row: {
+          auto_replied: boolean | null
+          comment: string | null
+          created_at: string
+          google_review_id: string | null
+          id: string
+          location_id: string
+          rating: number
+          replied_at: string | null
+          reply: string | null
+          review_date: string | null
+          reviewer_name: string | null
+          reviewer_photo_url: string | null
+          sentiment: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auto_replied?: boolean | null
+          comment?: string | null
+          created_at?: string
+          google_review_id?: string | null
+          id?: string
+          location_id: string
+          rating: number
+          replied_at?: string | null
+          reply?: string | null
+          review_date?: string | null
+          reviewer_name?: string | null
+          reviewer_photo_url?: string | null
+          sentiment?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_replied?: boolean | null
+          comment?: string | null
+          created_at?: string
+          google_review_id?: string | null
+          id?: string
+          location_id?: string
+          rating?: number
+          replied_at?: string | null
+          reply?: string | null
+          review_date?: string | null
+          reviewer_name?: string | null
+          reviewer_photo_url?: string | null
+          sentiment?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gbp_reviews_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "gbp_locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gift_claims: {
         Row: {
           claimed_at: string
