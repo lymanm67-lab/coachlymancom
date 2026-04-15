@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SettingsOverviewPanel } from "./SettingsOverviewPanel";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +45,20 @@ export function AIAutomations() {
 
   return (
     <div className="space-y-6">
+      <SettingsOverviewPanel
+        title="AI Automations"
+        subtitle="Set it and forget it. AI runs your marketing."
+        icon={<Zap className="w-5 h-5" />}
+        overview="AI Automations are background workflows that handle repetitive marketing tasks automatically. Each automation card represents a specific workflow: posting to social media, managing Google Business Profile, responding to reviews, writing blog posts, scheduling content, and sending email campaigns. Toggle them on, configure once, and they run continuously."
+        ttsText="Welcome to AI Automations. These are intelligent background workflows that run your marketing activities automatically, so you can focus on coaching. Here's how they work. Each card represents a different automation. Social Media AI generates and posts content across your connected platforms. Listings AI keeps your business directory listings updated. Reviews AI monitors and responds to customer reviews. Google Business AI manages your GBP posts and Q and A. Blogging AI writes and publishes SEO-optimized articles. YouTube AI helps manage your video content. Social Scheduler queues and times your posts for maximum engagement. And Email AI drafts and sends campaigns to your contact list. To get started, pick any automation and click the Setup button. You'll walk through a short wizard that configures the automation for your brand. Once setup is complete, flip the toggle switch to activate it. A green Active badge confirms it's running. You can click Configure at any time to adjust settings like posting frequency, tone, or target platforms. Each card also has a How It Works section that explains prerequisites and setup steps in detail. Start with one or two automations, then expand as you get comfortable."
+        steps={[
+          { title: "Choose an automation", description: "Browse the cards below. Each one handles a specific marketing task like social posting, review management, or email campaigns." },
+          { title: "Run the Setup Wizard", description: "Click 'Setup' on any card to walk through a guided configuration process. You'll set preferences like tone, frequency, and target platforms." },
+          { title: "Activate the toggle", description: "Once setup is complete, flip the switch to turn the automation on. You'll see a green 'Active' badge confirming it's running." },
+          { title: "Monitor and adjust", description: "Click 'Configure' on any active automation to fine-tune settings. Use the 'How it works' toggle to review prerequisites anytime." },
+        ]}
+      />
+
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 border border-primary/20">
