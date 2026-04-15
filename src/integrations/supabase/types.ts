@@ -6308,6 +6308,60 @@ export type Database = {
         }
         Relationships: []
       }
+      social_connections: {
+        Row: {
+          access_token: string
+          created_at: string
+          id: string
+          is_active: boolean | null
+          metadata_json: Json | null
+          page_access_token: string | null
+          page_id: string | null
+          platform: string
+          platform_user_id: string | null
+          platform_username: string | null
+          refresh_token: string | null
+          scopes: string[] | null
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          metadata_json?: Json | null
+          page_access_token?: string | null
+          page_id?: string | null
+          platform: string
+          platform_user_id?: string | null
+          platform_username?: string | null
+          refresh_token?: string | null
+          scopes?: string[] | null
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          metadata_json?: Json | null
+          page_access_token?: string | null
+          page_id?: string | null
+          platform?: string
+          platform_user_id?: string | null
+          platform_username?: string | null
+          refresh_token?: string | null
+          scopes?: string[] | null
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       social_media_posts: {
         Row: {
           blog_post_id: string | null
@@ -6360,6 +6414,65 @@ export type Database = {
             columns: ["blog_post_id"]
             isOneToOne: false
             referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_posts: {
+        Row: {
+          connection_id: string | null
+          content: string
+          created_at: string
+          error_message: string | null
+          id: string
+          media_urls: string[] | null
+          metadata_json: Json | null
+          platform: string
+          platform_post_id: string | null
+          published_at: string | null
+          scheduled_for: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          connection_id?: string | null
+          content: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          media_urls?: string[] | null
+          metadata_json?: Json | null
+          platform: string
+          platform_post_id?: string | null
+          published_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          connection_id?: string | null
+          content?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          media_urls?: string[] | null
+          metadata_json?: Json | null
+          platform?: string
+          platform_post_id?: string | null
+          published_at?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "social_connections"
             referencedColumns: ["id"]
           },
         ]
