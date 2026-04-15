@@ -160,6 +160,7 @@ export function SocialIntegrations() {
     const state = btoa(JSON.stringify({
       userId: user.id,
       returnUrl: window.location.origin + "/content-admin?mode=brand",
+      platform: platformId,
     }));
 
     const oauthUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/social-oauth-callback?action=initiate&platform=${platformId}&state=${encodeURIComponent(state)}`;

@@ -153,8 +153,56 @@ async function postToInstagram(content: string): Promise<{ success: boolean; url
   const token = Deno.env.get("FACEBOOK_PAGE_ACCESS_TOKEN");
   const igUserId = Deno.env.get("INSTAGRAM_BUSINESS_ACCOUNT_ID");
   if (!token || !igUserId) return { success: false, error: "INSTAGRAM_BUSINESS_ACCOUNT_ID or FACEBOOK_PAGE_ACCESS_TOKEN not configured" };
-
   return { success: false, error: "Instagram auto-posting requires an image. Save as draft and post manually, or attach media." };
+}
+
+async function postToLinkedIn(content: string): Promise<{ success: boolean; url?: string; error?: string }> {
+  const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(SUPABASE_URL, serviceKey);
+
+  // Get any active LinkedIn connection
+  const { data: conn } = await supabase
+    .from("social_connections")
+    .select("*")
+    .eq("platform", "linkedin")
+    .eq("is_active", true)
+    .limit(1)
+    .single();
+
+  if (!conn) return { success: false, error: "No active LinkedIn connection found. Connect LinkedIn in Social Integrations first." };
+
+  const linkedinSub = conn.platform_user_id;
+  const accessToken = conn.access_token;
+
+  const res = await fetch("https://api.linkedin.com/v2/ugcPosts", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      "X-Restli-Protocol-Version": "2.0.0",
+    },
+    body: JSON.stringify({
+      author: `urn:li:person:${linkedinSub}`,
+      lifecycleState: "PUBLISHED",
+      specificContent: {
+        "com.linkedin.ugc.ShareContent": {
+          shareCommentary: { text: content },
+          shareMediaCategory: "NONE",
+        },
+      },
+      visibility: { "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC" },
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    return { success: false, error: `LinkedIn API error [${res.status}]: ${body}` };
+  }
+
+  const data = await res.json();
+  const postId = data.id;
+  return { success: true, url: postId ? `https://www.linkedin.com/feed/update/${postId}` : undefined };
 }
 
 serve(async (req) => {
@@ -232,6 +280,9 @@ async function publishPost(supabase: any, post: any) {
     case "twitter":
     case "x":
       result = await postToTwitter(post.content);
+      break;
+    case "linkedin":
+      result = await postToLinkedIn(post.content);
       break;
     default:
       result = { success: false, error: `Auto-posting not supported for ${post.platform}. Copy and paste manually.` };
