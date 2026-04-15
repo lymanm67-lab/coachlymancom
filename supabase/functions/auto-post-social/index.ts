@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { hmac } from "https://deno.land/x/hmac@v2.0.1/mod.ts";
+import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,13 +17,26 @@ function percentEncode(str: string): string {
     .replace(/\)/g, "%29");
 }
 
-function generateOAuthSignature(
+async function hmacSha1(key: string, data: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(key),
+    { name: "HMAC", hash: "SHA-1" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(data));
+  return base64Encode(new Uint8Array(signature));
+}
+
+async function generateOAuthSignature(
   method: string,
   url: string,
   params: Record<string, string>,
   consumerSecret: string,
   tokenSecret: string
-): string {
+): Promise<string> {
   const sortedParams = Object.keys(params)
     .sort()
     .map((k) => `${percentEncode(k)}=${percentEncode(params[k])}`)
@@ -32,8 +45,7 @@ function generateOAuthSignature(
   const baseString = `${method.toUpperCase()}&${percentEncode(url)}&${percentEncode(sortedParams)}`;
   const signingKey = `${percentEncode(consumerSecret)}&${percentEncode(tokenSecret)}`;
 
-  const hash = hmac("sha1", signingKey, baseString, "utf8", "base64") as string;
-  return hash;
+  return await hmacSha1(signingKey, baseString);
 }
 
 function buildOAuthHeader(params: Record<string, string>): string {
@@ -70,7 +82,7 @@ async function postToTwitter(content: string): Promise<{ success: boolean; url?:
     oauth_version: "1.0",
   };
 
-  const signature = generateOAuthSignature(method, url, oauthParams, consumerSecret, accessTokenSecret);
+  const signature = await generateOAuthSignature(method, url, oauthParams, consumerSecret, accessTokenSecret);
   oauthParams.oauth_signature = signature;
 
   const authHeaderValue = buildOAuthHeader(oauthParams);

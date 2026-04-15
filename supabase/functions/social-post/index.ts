@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { hmac } from "https://deno.land/x/hmac@v2.0.1/mod.ts";
+import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,13 +16,26 @@ function percentEncode(str: string): string {
     .replace(/\)/g, "%29");
 }
 
-function generateOAuthSignature(
+async function hmacSha1(key: string, data: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(key),
+    { name: "HMAC", hash: "SHA-1" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(data));
+  return base64Encode(new Uint8Array(signature));
+}
+
+async function generateOAuthSignature(
   method: string,
   url: string,
   params: Record<string, string>,
   consumerSecret: string,
   tokenSecret: string
-): string {
+): Promise<string> {
   const sortedParams = Object.keys(params)
     .sort()
     .map((k) => `${percentEncode(k)}=${percentEncode(params[k])}`)
@@ -31,8 +44,7 @@ function generateOAuthSignature(
   const baseString = `${method.toUpperCase()}&${percentEncode(url)}&${percentEncode(sortedParams)}`;
   const signingKey = `${percentEncode(consumerSecret)}&${percentEncode(tokenSecret)}`;
 
-  const hash = hmac("sha1", signingKey, baseString, "utf8", "base64") as string;
-  return hash;
+  return await hmacSha1(signingKey, baseString);
 }
 
 function buildOAuthHeader(params: Record<string, string>): string {
@@ -64,11 +76,10 @@ serve(async (req) => {
     const { platform, content, media_url, connection_id } = await req.json();
     if (!platform || !content) throw new Error("Missing platform or content");
 
-    // For Twitter/X, we use app-level credentials (not per-user OAuth)
+    // For Twitter/X, use app-level credentials
     if (platform === "twitter" || platform === "x") {
       const result = await postToTwitter(content);
-      
-      // Log the post
+
       const serviceSupabase = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       await serviceSupabase.from("social_posts").insert({
         user_id: user.id,
@@ -101,14 +112,12 @@ serve(async (req) => {
 
     let platformPostId: string | null = null;
 
-    // Post to Facebook Page
     if (platform === "facebook") {
       const pageId = connection.page_id;
       const pageToken = connection.page_access_token;
       if (!pageId || !pageToken) throw new Error("No Facebook Page connected");
 
       const postData: any = { message: content, access_token: pageToken };
-      
       let endpoint = `https://graph.facebook.com/v21.0/${pageId}/feed`;
       if (media_url) {
         endpoint = `https://graph.facebook.com/v21.0/${pageId}/photos`;
@@ -123,17 +132,14 @@ serve(async (req) => {
         body: JSON.stringify(postData),
       });
       const result = await resp.json();
-
       if (result.error) throw new Error(`Facebook API: ${result.error.message}`);
       platformPostId = result.id || result.post_id;
     }
 
-    // Post to Instagram (requires image)
     if (platform === "instagram") {
       const igAccountId = (connection.metadata_json as any)?.ig_business_account_id;
       const pageToken = connection.page_access_token;
       if (!igAccountId || !pageToken) throw new Error("No Instagram Business account connected");
-
       if (!media_url) throw new Error("Instagram requires an image URL");
 
       const containerResp = await fetch(
@@ -141,11 +147,7 @@ serve(async (req) => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            image_url: media_url,
-            caption: content,
-            access_token: pageToken,
-          }),
+          body: JSON.stringify({ image_url: media_url, caption: content, access_token: pageToken }),
         }
       );
       const containerData = await containerResp.json();
@@ -156,10 +158,7 @@ serve(async (req) => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            creation_id: containerData.id,
-            access_token: pageToken,
-          }),
+          body: JSON.stringify({ creation_id: containerData.id, access_token: pageToken }),
         }
       );
       const publishData = await publishResp.json();
@@ -167,7 +166,6 @@ serve(async (req) => {
       platformPostId = publishData.id;
     }
 
-    // Log the post
     const serviceSupabase = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     await serviceSupabase.from("social_posts").insert({
       user_id: user.id,
@@ -192,7 +190,7 @@ serve(async (req) => {
   }
 });
 
-async function postToTwitter(content: string): Promise<{ success: boolean; post_id?: string; url?: string; error?: string }> {
+async function postToTwitter(content: string): Promise<{ success: boolean; post_id?: string; url?: string }> {
   const consumerKey = Deno.env.get("TWITTER_CONSUMER_KEY");
   const consumerSecret = Deno.env.get("TWITTER_CONSUMER_SECRET");
   const accessToken = Deno.env.get("TWITTER_ACCESS_TOKEN");
@@ -216,8 +214,7 @@ async function postToTwitter(content: string): Promise<{ success: boolean; post_
     oauth_version: "1.0",
   };
 
-  // Do NOT include POST body params in signature for JSON requests
-  const signature = generateOAuthSignature(method, url, oauthParams, consumerSecret, accessTokenSecret);
+  const signature = await generateOAuthSignature(method, url, oauthParams, consumerSecret, accessTokenSecret);
   oauthParams.oauth_signature = signature;
 
   const authHeaderValue = buildOAuthHeader(oauthParams);
