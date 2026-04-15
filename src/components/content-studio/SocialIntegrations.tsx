@@ -255,7 +255,7 @@ export function SocialIntegrations() {
                   </div>
                   {isConnected ? (
                     <Badge className="bg-green-500/10 text-green-600 border-green-500/30 gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> Connected
+                      <CheckCircle2 className="w-3 h-3" /> {platform.apiKeyBased ? "API Connected" : "Connected"}
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-muted-foreground gap-1">
@@ -273,15 +273,22 @@ export function SocialIntegrations() {
                   ))}
                 </div>
 
-                {isConnected && conn.platform_username && (
+                {isConnected && conn?.platform_username && (
                   <div className="mb-3 p-2 rounded-lg bg-muted/50 flex items-center gap-2 text-xs">
                     <Shield className="w-3 h-3 text-green-500" />
                     <span>Connected as <span className="font-medium">{conn.platform_username}</span></span>
                   </div>
                 )}
 
+                {isConnected && platform.apiKeyBased && (
+                  <div className="mb-3 p-2 rounded-lg bg-muted/50 flex items-center gap-2 text-xs">
+                    <Shield className="w-3 h-3 text-green-500" />
+                    <span>Connected via API keys (server-side)</span>
+                  </div>
+                )}
+
                 <div className="flex gap-2">
-                  {isConnected ? (
+                  {isConnected && !platform.apiKeyBased ? (
                     <>
                       <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleDisconnect(platform.id)}>
                         Disconnect
@@ -290,6 +297,10 @@ export function SocialIntegrations() {
                         <Settings className="w-3 h-3" /> Settings
                       </Button>
                     </>
+                  ) : isConnected && platform.apiKeyBased ? (
+                    <Button variant="outline" size="sm" className="flex-1 text-xs gap-1" disabled>
+                      <CheckCircle2 className="w-3 h-3" /> Ready to Post
+                    </Button>
                   ) : (
                     <Button
                       size="sm"
