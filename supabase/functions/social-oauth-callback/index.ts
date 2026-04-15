@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const META_APP_ID = "935763939154815";
+const META_APP_ID = "3256956827815575";
 
 const SUPABASE_FUNCTION_URL = "https://vbslhjddwpnditniodwh.supabase.co/functions/v1/social-oauth-callback";
 
