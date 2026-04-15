@@ -141,7 +141,10 @@ export function SocialIntegrations() {
   const getConnection = (platformId: string) =>
     dbConnections.find((c) => c.platform === platformId);
 
-  const connectedCount = PLATFORMS.filter((p) => getConnection(p.id)).length;
+  const isEffectivelyConnected = (platform: PlatformConfig) =>
+    platform.apiKeyBased || !!getConnection(platform.id);
+
+  const connectedCount = PLATFORMS.filter((p) => isEffectivelyConnected(p)).length;
 
   const handleConnect = async (platformId: string) => {
     const platform = PLATFORMS.find((p) => p.id === platformId);
