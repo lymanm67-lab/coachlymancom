@@ -133,22 +133,25 @@ serve(async (req) => {
     console.log("Token exchange result:", tokenData.error ? JSON.stringify(tokenData.error) : "success");
     if (tokenData.error) throw new Error(tokenData.error.message);
 
-    // Exchange for long-lived user token
-    const longLivedResp = await fetch(
-      `https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${META_APP_ID}&client_secret=${META_APP_SECRET}&fb_exchange_token=${tokenData.access_token}`
-    );
-    const longLivedData = await longLivedResp.json();
-    const userAccessToken = longLivedData.access_token || tokenData.access_token;
+    const shortLivedToken = tokenData.access_token;
 
-    // Get user info
-    const meResp = await fetch(`https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${userAccessToken}`);
+    // Get user info with short-lived token first
+    const meResp = await fetch(`https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${shortLivedToken}`);
     const meData = await meResp.json();
+    console.log("User info:", meData.id, meData.name);
 
-    // Get pages
-    const pagesResp = await fetch(`https://graph.facebook.com/v21.0/me/accounts?access_token=${userAccessToken}`);
+    // Get pages with SHORT-LIVED token (long-lived token sometimes loses page permissions)
+    const pagesResp = await fetch(`https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,instagram_business_account&access_token=${shortLivedToken}`);
     const pagesData = await pagesResp.json();
     console.log("Pages data:", JSON.stringify(pagesData));
     console.log("Number of pages found:", pagesData.data?.length || 0);
+
+    // Exchange for long-lived user token
+    const longLivedResp = await fetch(
+      `https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${META_APP_ID}&client_secret=${META_APP_SECRET}&fb_exchange_token=${shortLivedToken}`
+    );
+    const longLivedData = await longLivedResp.json();
+    const userAccessToken = longLivedData.access_token || shortLivedToken;
 
     // Store Facebook connection
     await supabase.from("social_connections").upsert({
