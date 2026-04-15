@@ -36,6 +36,7 @@ interface PlatformConfig {
   bgColor: string;
   features: string[];
   oauthSupported: boolean;
+  apiKeyBased?: boolean;
 }
 
 const PLATFORMS: PlatformConfig[] = [
@@ -82,6 +83,7 @@ const PLATFORMS: PlatformConfig[] = [
     bgColor: "bg-gradient-to-br from-muted/50 to-muted",
     features: ["Auto-tweet", "Thread creation", "Hashtag management", "Schedule tweets"],
     oauthSupported: false,
+    apiKeyBased: true,
   },
   {
     id: "google_business",
@@ -139,7 +141,10 @@ export function SocialIntegrations() {
   const getConnection = (platformId: string) =>
     dbConnections.find((c) => c.platform === platformId);
 
-  const connectedCount = PLATFORMS.filter((p) => getConnection(p.id)).length;
+  const isEffectivelyConnected = (platform: PlatformConfig) =>
+    platform.apiKeyBased || !!getConnection(platform.id);
+
+  const connectedCount = PLATFORMS.filter((p) => isEffectivelyConnected(p)).length;
 
   const handleConnect = async (platformId: string) => {
     const platform = PLATFORMS.find((p) => p.id === platformId);
@@ -187,7 +192,7 @@ export function SocialIntegrations() {
 
   const filteredPlatforms = PLATFORMS.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const isConnected = !!getConnection(p.id);
+    const isConnected = isEffectivelyConnected(p);
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "connected" && isConnected) ||
@@ -233,7 +238,7 @@ export function SocialIntegrations() {
       <div className="grid md:grid-cols-2 gap-4">
         {filteredPlatforms.map((platform) => {
           const conn = getConnection(platform.id);
-          const isConnected = !!conn;
+          const isConnected = isEffectivelyConnected(platform);
 
           return (
             <Card key={platform.id} className={`border-2 transition-all hover:shadow-md ${isConnected ? platform.borderColor : "border-border"}`}>
@@ -250,7 +255,7 @@ export function SocialIntegrations() {
                   </div>
                   {isConnected ? (
                     <Badge className="bg-green-500/10 text-green-600 border-green-500/30 gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> Connected
+                      <CheckCircle2 className="w-3 h-3" /> {platform.apiKeyBased ? "API Connected" : "Connected"}
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-muted-foreground gap-1">
@@ -268,15 +273,22 @@ export function SocialIntegrations() {
                   ))}
                 </div>
 
-                {isConnected && conn.platform_username && (
+                {isConnected && conn?.platform_username && (
                   <div className="mb-3 p-2 rounded-lg bg-muted/50 flex items-center gap-2 text-xs">
                     <Shield className="w-3 h-3 text-green-500" />
                     <span>Connected as <span className="font-medium">{conn.platform_username}</span></span>
                   </div>
                 )}
 
+                {isConnected && platform.apiKeyBased && (
+                  <div className="mb-3 p-2 rounded-lg bg-muted/50 flex items-center gap-2 text-xs">
+                    <Shield className="w-3 h-3 text-green-500" />
+                    <span>Connected via API keys (server-side)</span>
+                  </div>
+                )}
+
                 <div className="flex gap-2">
-                  {isConnected ? (
+                  {isConnected && !platform.apiKeyBased ? (
                     <>
                       <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleDisconnect(platform.id)}>
                         Disconnect
@@ -285,6 +297,10 @@ export function SocialIntegrations() {
                         <Settings className="w-3 h-3" /> Settings
                       </Button>
                     </>
+                  ) : isConnected && platform.apiKeyBased ? (
+                    <Button variant="outline" size="sm" className="flex-1 text-xs gap-1" disabled>
+                      <CheckCircle2 className="w-3 h-3" /> Ready to Post
+                    </Button>
                   ) : (
                     <Button
                       size="sm"
