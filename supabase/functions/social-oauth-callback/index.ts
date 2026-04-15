@@ -18,6 +18,14 @@ serve(async (req) => {
       return Response.redirect(authUrl, 302);
     }
 
+    if (platform === "linkedin") {
+      const LINKEDIN_CLIENT_ID = Deno.env.get("LINKEDIN_CLIENT_ID");
+      if (!LINKEDIN_CLIENT_ID) return new Response(JSON.stringify({ error: "LINKEDIN_CLIENT_ID not configured" }), { status: 500 });
+      const scopes = "openid profile w_member_social";
+      const authUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${LINKEDIN_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scopes)}&state=${encodeURIComponent(state)}`;
+      return Response.redirect(authUrl, 302);
+    }
+
     return new Response(JSON.stringify({ error: "Unsupported platform" }), { status: 400 });
   }
 

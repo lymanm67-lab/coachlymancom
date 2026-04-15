@@ -70,7 +70,7 @@ const PLATFORMS: PlatformConfig[] = [
     borderColor: "border-blue-700/30",
     bgColor: "bg-gradient-to-br from-blue-700/10 to-blue-800/10",
     features: ["Post to profile/page", "Article publishing", "Engagement analytics", "Professional networking"],
-    oauthSupported: false,
+    oauthSupported: true,
   },
   {
     id: "twitter",
