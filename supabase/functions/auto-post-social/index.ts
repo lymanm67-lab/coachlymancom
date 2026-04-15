@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hmac } from "https://deno.land/x/hmac@v2.0.1/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,11 +8,97 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+function percentEncode(str: string): string {
+  return encodeURIComponent(str)
+    .replace(/!/g, "%21")
+    .replace(/\*/g, "%2A")
+    .replace(/'/g, "%27")
+    .replace(/\(/g, "%28")
+    .replace(/\)/g, "%29");
+}
+
+function generateOAuthSignature(
+  method: string,
+  url: string,
+  params: Record<string, string>,
+  consumerSecret: string,
+  tokenSecret: string
+): string {
+  const sortedParams = Object.keys(params)
+    .sort()
+    .map((k) => `${percentEncode(k)}=${percentEncode(params[k])}`)
+    .join("&");
+
+  const baseString = `${method.toUpperCase()}&${percentEncode(url)}&${percentEncode(sortedParams)}`;
+  const signingKey = `${percentEncode(consumerSecret)}&${percentEncode(tokenSecret)}`;
+
+  const hash = hmac("sha1", signingKey, baseString, "utf8", "base64") as string;
+  return hash;
+}
+
+function buildOAuthHeader(params: Record<string, string>): string {
+  return (
+    "OAuth " +
+    Object.keys(params)
+      .sort()
+      .map((k) => `${percentEncode(k)}="${percentEncode(params[k])}"`)
+      .join(", ")
+  );
+}
+
+async function postToTwitter(content: string): Promise<{ success: boolean; url?: string; error?: string }> {
+  const consumerKey = Deno.env.get("TWITTER_CONSUMER_KEY");
+  const consumerSecret = Deno.env.get("TWITTER_CONSUMER_SECRET");
+  const accessToken = Deno.env.get("TWITTER_ACCESS_TOKEN");
+  const accessTokenSecret = Deno.env.get("TWITTER_ACCESS_TOKEN_SECRET");
+
+  if (!consumerKey || !consumerSecret || !accessToken || !accessTokenSecret) {
+    return { success: false, error: "Twitter API credentials not configured" };
+  }
+
+  const url = "https://api.x.com/2/tweets";
+  const method = "POST";
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+
+  const oauthParams: Record<string, string> = {
+    oauth_consumer_key: consumerKey,
+    oauth_nonce: nonce,
+    oauth_signature_method: "HMAC-SHA1",
+    oauth_timestamp: timestamp,
+    oauth_token: accessToken,
+    oauth_version: "1.0",
+  };
+
+  const signature = generateOAuthSignature(method, url, oauthParams, consumerSecret, accessTokenSecret);
+  oauthParams.oauth_signature = signature;
+
+  const authHeaderValue = buildOAuthHeader(oauthParams);
+
+  const resp = await fetch(url, {
+    method,
+    headers: {
+      Authorization: authHeaderValue,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ text: content }),
+  });
+
+  if (!resp.ok) {
+    const body = await resp.text();
+    return { success: false, error: `Twitter API error [${resp.status}]: ${body}` };
+  }
+
+  const data = await resp.json();
+  const tweetId = data.data?.id;
+  return { success: true, url: tweetId ? `https://x.com/i/web/status/${tweetId}` : undefined };
+}
+
 async function postToMastodon(content: string): Promise<{ success: boolean; url?: string; error?: string }> {
   const token = Deno.env.get("MASTODON_ACCESS_TOKEN");
   if (!token) return { success: false, error: "MASTODON_ACCESS_TOKEN not configured" };
 
-  const instanceUrl = "https://mastodon.social"; // default instance
+  const instanceUrl = "https://mastodon.social";
   const res = await fetch(`${instanceUrl}/api/v1/statuses`, {
     method: "POST",
     headers: {
@@ -35,7 +122,7 @@ async function postToFacebook(content: string): Promise<{ success: boolean; url?
   const pageId = Deno.env.get("FACEBOOK_PAGE_ID");
   if (!pageToken || !pageId) return { success: false, error: "FACEBOOK_PAGE_ACCESS_TOKEN or FACEBOOK_PAGE_ID not configured" };
 
-  const res = await fetch(`https://graph.facebook.com/v19.0/${pageId}/feed`, {
+  const res = await fetch(`https://graph.facebook.com/v21.0/${pageId}/feed`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message: content, access_token: pageToken }),
@@ -51,13 +138,10 @@ async function postToFacebook(content: string): Promise<{ success: boolean; url?
 }
 
 async function postToInstagram(content: string): Promise<{ success: boolean; url?: string; error?: string }> {
-  // Instagram Graph API requires an image — text-only posts aren't supported.
-  // This will create a "caption-only" container which needs a media URL.
   const token = Deno.env.get("FACEBOOK_PAGE_ACCESS_TOKEN");
   const igUserId = Deno.env.get("INSTAGRAM_BUSINESS_ACCOUNT_ID");
   if (!token || !igUserId) return { success: false, error: "INSTAGRAM_BUSINESS_ACCOUNT_ID or FACEBOOK_PAGE_ACCESS_TOKEN not configured" };
 
-  // Instagram requires an image_url for feed posts — skip if no media
   return { success: false, error: "Instagram auto-posting requires an image. Save as draft and post manually, or attach media." };
 }
 
@@ -72,10 +156,9 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceKey);
 
     const body = await req.json().catch(() => ({}));
-    const { post_id, mode } = body; // mode: "single" | "scheduled"
+    const { post_id, mode } = body;
 
     if (mode === "scheduled") {
-      // Cron mode: find all posts with scheduled_for <= now and status = 'scheduled'
       const { data: duePosts, error: fetchErr } = await supabase
         .from("social_media_posts")
         .select("*")
@@ -95,7 +178,6 @@ serve(async (req) => {
       });
     }
 
-    // Single post mode
     if (!post_id) throw new Error("post_id is required");
 
     const { data: post, error: postErr } = await supabase
@@ -134,6 +216,10 @@ async function publishPost(supabase: any, post: any) {
       break;
     case "instagram":
       result = await postToInstagram(post.content);
+      break;
+    case "twitter":
+    case "x":
+      result = await postToTwitter(post.content);
       break;
     default:
       result = { success: false, error: `Auto-posting not supported for ${post.platform}. Copy and paste manually.` };

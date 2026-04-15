@@ -1,10 +1,49 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hmac } from "https://deno.land/x/hmac@v2.0.1/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+function percentEncode(str: string): string {
+  return encodeURIComponent(str)
+    .replace(/!/g, "%21")
+    .replace(/\*/g, "%2A")
+    .replace(/'/g, "%27")
+    .replace(/\(/g, "%28")
+    .replace(/\)/g, "%29");
+}
+
+function generateOAuthSignature(
+  method: string,
+  url: string,
+  params: Record<string, string>,
+  consumerSecret: string,
+  tokenSecret: string
+): string {
+  const sortedParams = Object.keys(params)
+    .sort()
+    .map((k) => `${percentEncode(k)}=${percentEncode(params[k])}`)
+    .join("&");
+
+  const baseString = `${method.toUpperCase()}&${percentEncode(url)}&${percentEncode(sortedParams)}`;
+  const signingKey = `${percentEncode(consumerSecret)}&${percentEncode(tokenSecret)}`;
+
+  const hash = hmac("sha1", signingKey, baseString, "utf8", "base64") as string;
+  return hash;
+}
+
+function buildOAuthHeader(params: Record<string, string>): string {
+  return (
+    "OAuth " +
+    Object.keys(params)
+      .sort()
+      .map((k) => `${percentEncode(k)}="${percentEncode(params[k])}"`)
+      .join(", ")
+  );
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -25,7 +64,29 @@ serve(async (req) => {
     const { platform, content, media_url, connection_id } = await req.json();
     if (!platform || !content) throw new Error("Missing platform or content");
 
-    // Get the connection
+    // For Twitter/X, we use app-level credentials (not per-user OAuth)
+    if (platform === "twitter" || platform === "x") {
+      const result = await postToTwitter(content);
+      
+      // Log the post
+      const serviceSupabase = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      await serviceSupabase.from("social_posts").insert({
+        user_id: user.id,
+        connection_id: connection_id || null,
+        platform: "twitter",
+        content,
+        media_urls: media_url ? [media_url] : [],
+        platform_post_id: result.post_id || null,
+        status: "published",
+        published_at: new Date().toISOString(),
+      });
+
+      return new Response(JSON.stringify({ success: true, post_id: result.post_id, url: result.url }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Get the connection for Facebook/Instagram
     const { data: connection, error: connError } = await supabase
       .from("social_connections")
       .select("*")
@@ -75,7 +136,6 @@ serve(async (req) => {
 
       if (!media_url) throw new Error("Instagram requires an image URL");
 
-      // Step 1: Create media container
       const containerResp = await fetch(
         `https://graph.facebook.com/v21.0/${igAccountId}/media`,
         {
@@ -91,7 +151,6 @@ serve(async (req) => {
       const containerData = await containerResp.json();
       if (containerData.error) throw new Error(`Instagram API: ${containerData.error.message}`);
 
-      // Step 2: Publish
       const publishResp = await fetch(
         `https://graph.facebook.com/v21.0/${igAccountId}/media_publish`,
         {
@@ -132,3 +191,57 @@ serve(async (req) => {
     });
   }
 });
+
+async function postToTwitter(content: string): Promise<{ success: boolean; post_id?: string; url?: string; error?: string }> {
+  const consumerKey = Deno.env.get("TWITTER_CONSUMER_KEY");
+  const consumerSecret = Deno.env.get("TWITTER_CONSUMER_SECRET");
+  const accessToken = Deno.env.get("TWITTER_ACCESS_TOKEN");
+  const accessTokenSecret = Deno.env.get("TWITTER_ACCESS_TOKEN_SECRET");
+
+  if (!consumerKey || !consumerSecret || !accessToken || !accessTokenSecret) {
+    throw new Error("Twitter API credentials not configured");
+  }
+
+  const url = "https://api.x.com/2/tweets";
+  const method = "POST";
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+
+  const oauthParams: Record<string, string> = {
+    oauth_consumer_key: consumerKey,
+    oauth_nonce: nonce,
+    oauth_signature_method: "HMAC-SHA1",
+    oauth_timestamp: timestamp,
+    oauth_token: accessToken,
+    oauth_version: "1.0",
+  };
+
+  // Do NOT include POST body params in signature for JSON requests
+  const signature = generateOAuthSignature(method, url, oauthParams, consumerSecret, accessTokenSecret);
+  oauthParams.oauth_signature = signature;
+
+  const authHeaderValue = buildOAuthHeader(oauthParams);
+
+  const resp = await fetch(url, {
+    method,
+    headers: {
+      Authorization: authHeaderValue,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ text: content }),
+  });
+
+  const data = await resp.json();
+
+  if (!resp.ok) {
+    console.error("Twitter API error:", JSON.stringify(data));
+    throw new Error(`Twitter API error [${resp.status}]: ${data.detail || data.title || JSON.stringify(data)}`);
+  }
+
+  const tweetId = data.data?.id;
+  return {
+    success: true,
+    post_id: tweetId,
+    url: tweetId ? `https://x.com/i/web/status/${tweetId}` : undefined,
+  };
+}
