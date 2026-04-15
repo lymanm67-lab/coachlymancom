@@ -391,6 +391,11 @@ const ContentAdmin = () => {
               </Card>
             </div>
             
+            {/* Social Post Calendar */}
+            <div className="mt-8 max-w-5xl mx-auto">
+              <Suspense fallback={<LazyFallback />}><SocialPostCalendar /></Suspense>
+            </div>
+
             {/* Performance & Tracking */}
             <div className="mt-8">
               <div className="flex items-center gap-2 mb-4">
