@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useAutomationStates } from "@/hooks/useAutomationStates";
 import {
-  Zap, Share2, MapPin, Star, Building2, PenTool, Youtube, CalendarClock,
+  Zap, Share2, MapPin, Star, Building2, PenTool, Youtube, CalendarClock, Mail,
   Settings, CheckCircle2, ChevronDown, ChevronUp, Info
 } from "lucide-react";
 import { AUTOMATIONS, AutomationInfo } from "./automations/automationData";

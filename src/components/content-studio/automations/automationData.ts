@@ -1,4 +1,4 @@
-import { Share2, MapPin, Star, Building2, PenTool, Youtube, CalendarClock } from "lucide-react";
+import { Share2, MapPin, Star, Building2, PenTool, Youtube, CalendarClock, Mail } from "lucide-react";
 import React from "react";
 
 export interface SetupStep {
@@ -208,6 +208,33 @@ export const AUTOMATIONS: AutomationInfo[] = [
       { label: "Timezone", description: "Your local timezone for scheduling", type: "text" },
       { label: "Auto-reschedule failed posts", description: "Retry posts that fail to publish", type: "toggle" },
       { label: "Weekly digest", description: "Get a summary of scheduled vs. published posts each week", type: "toggle" },
+    ],
+  },
+  {
+    id: "email-ai",
+    name: "Email AI",
+    description: "Draft and send personalized email campaigns, newsletters, and drip sequences powered by AI with smart segmentation.",
+    iconName: "Mail",
+    gradient: "from-teal-500/20 to-cyan-500/20",
+    borderColor: "border-teal-500/30",
+    features: ["AI-drafted campaigns", "Smart segmentation", "Drip sequences", "Open/click analytics"],
+    status: "inactive",
+    howItWorks: "Email AI generates personalized email campaigns based on your audience segments and brand voice. It crafts subject lines optimized for open rates, writes compelling body copy, and schedules sends at the best times. It also powers automated drip sequences that nurture leads through your funnel.",
+    prerequisites: [
+      "An email sending service configured (e.g., Resend) in your backend",
+      "A contact list or subscriber base imported into the Broadcast system",
+    ],
+    setupSteps: [
+      { title: "Verify Email Sender", description: "Confirm your sending domain and 'from' address are configured.", action: "Check Settings" },
+      { title: "Import Contacts", description: "Import or sync your subscriber list from the Broadcast contacts." },
+      { title: "Set Campaign Goals", description: "Choose campaign types: newsletter, promotion, drip sequence, or re-engagement." },
+      { title: "Activate Email AI", description: "Enable AI-powered drafting and scheduling for your email campaigns." },
+    ],
+    configOptions: [
+      { label: "Auto-send campaigns", description: "Publish email campaigns without manual approval", type: "toggle" },
+      { label: "Subject line A/B testing", description: "Test two subject lines per campaign", type: "toggle" },
+      { label: "Send frequency", description: "Max emails per subscriber per week", type: "select" },
+      { label: "Smart segmentation", description: "AI auto-segments contacts by engagement level", type: "toggle" },
     ],
   },
 ];
