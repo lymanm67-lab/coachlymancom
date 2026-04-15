@@ -324,7 +324,7 @@ export function SocialIntegrations() {
                 )}
 
                 <div className="flex gap-2">
-                  {isConnected && !platform.apiKeyBased ? (
+                  {isConnected && !platform.apiKeyBased && conn ? (
                     <>
                       <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleDisconnect(platform.id)}>
                         Disconnect
@@ -333,7 +333,7 @@ export function SocialIntegrations() {
                         <Settings className="w-3 h-3" /> Settings
                       </Button>
                     </>
-                  ) : isConnected && platform.apiKeyBased ? (
+                  ) : isConnected && (platform.apiKeyBased || SERVER_CONFIGURED_PLATFORMS.has(platform.id)) ? (
                     <Button variant="outline" size="sm" className="flex-1 text-xs gap-1" disabled>
                       <CheckCircle2 className="w-3 h-3" /> Ready to Post
                     </Button>
