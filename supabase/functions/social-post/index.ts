@@ -97,6 +97,62 @@ serve(async (req) => {
       });
     }
 
+    // For LinkedIn, use connection-based OAuth
+    if (platform === "linkedin") {
+      const { data: connection, error: connError } = await supabase
+        .from("social_connections")
+        .select("*")
+        .eq("id", connection_id)
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .single();
+
+      if (connError || !connection) throw new Error("No active LinkedIn connection found");
+
+      const linkedinSub = connection.platform_user_id;
+      const accessToken = connection.access_token;
+
+      const liResp = await fetch("https://api.linkedin.com/v2/ugcPosts", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+          "X-Restli-Protocol-Version": "2.0.0",
+        },
+        body: JSON.stringify({
+          author: `urn:li:person:${linkedinSub}`,
+          lifecycleState: "PUBLISHED",
+          specificContent: {
+            "com.linkedin.ugc.ShareContent": {
+              shareCommentary: { text: content },
+              shareMediaCategory: "NONE",
+            },
+          },
+          visibility: { "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC" },
+        }),
+      });
+
+      const liData = await liResp.json();
+      if (!liResp.ok) throw new Error(`LinkedIn API error [${liResp.status}]: ${JSON.stringify(liData)}`);
+
+      const postId = liData.id;
+      const serviceSupabase = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      await serviceSupabase.from("social_posts").insert({
+        user_id: user.id,
+        connection_id,
+        platform: "linkedin",
+        content,
+        media_urls: media_url ? [media_url] : [],
+        platform_post_id: postId || null,
+        status: "published",
+        published_at: new Date().toISOString(),
+      });
+
+      return new Response(JSON.stringify({ success: true, post_id: postId, url: postId ? `https://www.linkedin.com/feed/update/${postId}` : undefined }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Get the connection for Facebook/Instagram
     const { data: connection, error: connError } = await supabase
       .from("social_connections")
