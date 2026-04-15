@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { CalendarDays, ChevronLeft, ChevronRight, Bell, Send, Clock, CheckCircle, AlertCircle, Loader2, Plus, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Bell, Send, Clock, CheckCircle, AlertCircle, Loader2, Plus, X, Download, Zap } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ const PLATFORMS = [
   { key: "twitter", label: "X", icon: "🐦", color: "border-foreground text-foreground" },
   { key: "instagram", label: "Instagram", icon: "📸", color: "border-pink-500 text-pink-500" },
   { key: "youtube", label: "YouTube", icon: "🎬", color: "border-red-500 text-red-500" },
+  { key: "mastodon", label: "Mastodon", icon: "🌐", color: "border-purple-500 text-purple-500" },
 ];
 
 const POST_PLATFORMS = PLATFORMS.filter((p) => p.key !== "all");
@@ -41,6 +42,8 @@ const STATUS_MAP: Record<string, { icon: typeof CheckCircle; color: string; labe
   failed: { icon: AlertCircle, color: "text-red-500", label: "Failed" },
 };
 
+const API_PLATFORMS = ["twitter", "mastodon", "facebook", "linkedin"];
+
 export function SocialPostCalendar() {
   const queryClient = useQueryClient();
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -52,7 +55,7 @@ export function SocialPostCalendar() {
   const [showCreate, setShowCreate] = useState(false);
   const [createDate, setCreateDate] = useState("");
   const [createTime, setCreateTime] = useState("09:00");
-  const [createPlatform, setCreatePlatform] = useState("twitter");
+  const [createPlatforms, setCreatePlatforms] = useState<string[]>(["twitter"]);
   const [createContent, setCreateContent] = useState("");
   const [createStatus, setCreateStatus] = useState("scheduled");
 
@@ -75,43 +78,187 @@ export function SocialPostCalendar() {
     },
   });
 
+  // Fetch published blog posts for import
+  const { data: blogPosts = [] } = useQuery({
+    queryKey: ["blog-posts-for-import"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("id, title, excerpt, slug, published_at, social_caption")
+        .eq("status", "published")
+        .order("published_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
   const createPostMutation = useMutation({
     mutationFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Please log in first");
       const scheduledFor = new Date(`${createDate}T${createTime}:00`).toISOString();
-      const { error } = await supabase.from("social_scheduled_posts").insert({
+      
+      // Create a post for each selected platform
+      const inserts = createPlatforms.map(platform => ({
         user_id: user.id,
-        platform: createPlatform,
+        platform,
         content: createContent,
         scheduled_for: scheduledFor,
         status: createStatus,
-      });
+      }));
+      
+      const { error } = await supabase.from("social_scheduled_posts").insert(inserts);
       if (error) throw error;
+
+      // Also insert into social_media_posts for auto-post engine compatibility
+      const mediaInserts = createPlatforms.map(platform => ({
+        user_id: user.id,
+        platform,
+        content: createContent,
+        scheduled_for: scheduledFor,
+        status: createStatus,
+      }));
+      await supabase.from("social_media_posts").insert(mediaInserts);
     },
     onSuccess: () => {
-      toast.success("Post created!");
+      toast.success(`Post created for ${createPlatforms.length} platform(s)!`);
       queryClient.invalidateQueries({ queryKey: ["social-calendar-posts"] });
       setShowCreate(false);
       setCreateContent("");
       setCreateStatus("scheduled");
+      setCreatePlatforms(["twitter"]);
     },
     onError: (err: any) => toast.error(err.message || "Failed to create post"),
   });
 
   const postNowMutation = useMutation({
     mutationFn: async (post: any) => {
+      // First sync to social_media_posts, then trigger auto-post
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Please log in first");
+
+      // Upsert into social_media_posts
+      const { data: mediaPost, error: upsertErr } = await supabase
+        .from("social_media_posts")
+        .upsert({
+          user_id: user.id,
+          platform: post.platform,
+          content: post.content,
+          scheduled_for: post.scheduled_for,
+          status: "scheduled",
+        }, { onConflict: "id" })
+        .select()
+        .single();
+      
+      if (upsertErr) throw upsertErr;
+
       const { data, error } = await supabase.functions.invoke("auto-post-social", {
-        body: { platform: post.platform, content: post.content, postId: post.id },
+        body: { post_id: mediaPost.id },
       });
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      // Update calendar post status
+      await supabase
+        .from("social_scheduled_posts")
+        .update({ status: "posted", posted_at: new Date().toISOString(), external_url: data?.url })
+        .eq("id", post.id);
+
       return data;
     },
-    onSuccess: (_, post) => {
-      toast.success(`Posted to ${post.platform}`);
+    onSuccess: (data, post) => {
+      toast.success(`Posted to ${post.platform}!${data?.url ? ` View: ${data.url}` : ""}`);
       queryClient.invalidateQueries({ queryKey: ["social-calendar-posts"] });
     },
     onError: (err: any) => toast.error(err.message || "Post failed"),
+  });
+
+  const importBlogPostsMutation = useMutation({
+    mutationFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Please log in first");
+
+      // Get blog posts not yet imported
+      const { data: existing } = await supabase
+        .from("social_scheduled_posts")
+        .select("blog_post_id")
+        .not("blog_post_id", "is", null);
+      
+      const existingIds = new Set((existing || []).map(e => e.blog_post_id));
+      const toImport = blogPosts.filter(bp => !existingIds.has(bp.id)).slice(0, 10);
+
+      if (toImport.length === 0) {
+        toast.info("All published blog posts are already in the calendar.");
+        return 0;
+      }
+
+      const now = new Date();
+      const inserts = toImport.flatMap((bp, i) => {
+        const scheduledDate = new Date(now.getTime() + (i + 1) * 24 * 60 * 60 * 1000);
+        scheduledDate.setHours(10, 0, 0, 0);
+        const content = bp.social_caption || bp.excerpt || `Check out: ${bp.title} - https://www.coachlyman.com/blog/${bp.slug}`;
+
+        return ["twitter", "facebook", "linkedin"].map(platform => ({
+          user_id: user.id,
+          platform,
+          content: content.slice(0, platform === "twitter" ? 280 : 2000),
+          scheduled_for: scheduledDate.toISOString(),
+          status: "scheduled" as const,
+          blog_post_id: bp.id,
+        }));
+      });
+
+      const { error } = await supabase.from("social_scheduled_posts").insert(inserts);
+      if (error) throw error;
+
+      // Also add to social_media_posts for auto-post engine
+      const mediaInserts = inserts.map(({ blog_post_id, ...rest }) => rest);
+      await supabase.from("social_media_posts").insert(mediaInserts);
+
+      return toImport.length;
+    },
+    onSuccess: (count) => {
+      if (count && count > 0) {
+        toast.success(`Imported ${count} blog posts across 3 platforms (X, Facebook, LinkedIn)!`);
+        queryClient.invalidateQueries({ queryKey: ["social-calendar-posts"] });
+      }
+    },
+    onError: (err: any) => toast.error(err.message || "Import failed"),
+  });
+
+  const testAutoPostMutation = useMutation({
+    mutationFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Please log in first");
+
+      // Create a test post in social_media_posts
+      const testContent = `🧪 Auto-post test from Coach Lyman Content Studio - ${new Date().toLocaleString()}`;
+      const { data: testPost, error: insertErr } = await supabase
+        .from("social_media_posts")
+        .insert({
+          user_id: user.id,
+          platform: "mastodon",
+          content: testContent,
+          scheduled_for: new Date().toISOString(),
+          status: "scheduled",
+        })
+        .select()
+        .single();
+
+      if (insertErr) throw insertErr;
+
+      const { data, error } = await supabase.functions.invoke("auto-post-social", {
+        body: { post_id: testPost.id },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success(`Test post sent to Mastodon!${data?.url ? ` View: ${data.url}` : ""}`);
+    },
+    onError: (err: any) => toast.error(`Test failed: ${err.message}`),
   });
 
   const filtered = activePlatform === "all"
@@ -162,9 +309,15 @@ export function SocialPostCalendar() {
     setCreateDate(dateStr);
     setCreateTime("09:00");
     setCreateContent("");
-    setCreatePlatform("twitter");
+    setCreatePlatforms(["twitter"]);
     setCreateStatus("scheduled");
     setShowCreate(true);
+  };
+
+  const togglePlatform = (key: string) => {
+    setCreatePlatforms(prev =>
+      prev.includes(key) ? prev.filter(p => p !== key) : [...prev, key]
+    );
   };
 
   return (
@@ -191,7 +344,7 @@ export function SocialPostCalendar() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {/* Platform filters */}
+          {/* Platform filters + actions */}
           <div className="flex gap-1.5 flex-wrap items-center">
             {PLATFORMS.map((p) => (
               <button
@@ -206,18 +359,40 @@ export function SocialPostCalendar() {
                 <span>{p.icon}</span> {p.label}
               </button>
             ))}
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-6 px-2.5 text-[11px] gap-1 ml-auto"
-              onClick={() => {
-                const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-                setCreateDate(todayStr);
-                setShowCreate(true);
-              }}
-            >
-              <Plus className="w-3 h-3" /> New Post
-            </Button>
+            <div className="flex gap-1.5 ml-auto">
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-6 px-2.5 text-[11px] gap-1"
+                onClick={() => importBlogPostsMutation.mutate()}
+                disabled={importBlogPostsMutation.isPending}
+              >
+                {importBlogPostsMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                Import Posts
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-6 px-2.5 text-[11px] gap-1"
+                onClick={() => testAutoPostMutation.mutate()}
+                disabled={testAutoPostMutation.isPending}
+              >
+                {testAutoPostMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                Test Post
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-6 px-2.5 text-[11px] gap-1"
+                onClick={() => {
+                  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+                  setCreateDate(todayStr);
+                  setShowCreate(true);
+                }}
+              >
+                <Plus className="w-3 h-3" /> New Post
+              </Button>
+            </div>
           </div>
 
           {/* Mini stats */}
@@ -303,19 +478,26 @@ export function SocialPostCalendar() {
             ) : upcoming.length === 0 ? (
               <div className="text-center py-4">
                 <p className="text-xs text-muted-foreground mb-2">No upcoming posts scheduled.</p>
-                <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => {
-                  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-                  setCreateDate(todayStr);
-                  setShowCreate(true);
-                }}>
-                  <Plus className="w-3 h-3" /> Create your first post
-                </Button>
+                <div className="flex gap-2 justify-center">
+                  <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => {
+                    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+                    setCreateDate(todayStr);
+                    setShowCreate(true);
+                  }}>
+                    <Plus className="w-3 h-3" /> Create Post
+                  </Button>
+                  <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => importBlogPostsMutation.mutate()}
+                    disabled={importBlogPostsMutation.isPending}>
+                    <Download className="w-3 h-3" /> Import Blog Posts
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="space-y-1.5">
                 {upcoming.map((post) => {
                   const st = STATUS_MAP[post.status] || STATUS_MAP.draft;
                   const StIcon = st.icon;
+                  const canAutoPost = API_PLATFORMS.includes(post.platform);
                   return (
                     <div key={post.id} className="flex items-center gap-2.5 p-2.5 rounded-lg border border-border/50 bg-muted/20 group">
                       <span className="text-base">{platformIcon(post.platform)}</span>
@@ -328,7 +510,7 @@ export function SocialPostCalendar() {
                         </p>
                       </div>
                       <Badge variant="outline" className={`text-[9px] ${st.color} border-current/20`}>{st.label}</Badge>
-                      {post.status === "scheduled" && (
+                      {post.status === "scheduled" && canAutoPost && (
                         <Button
                           size="sm"
                           variant="ghost"
@@ -336,7 +518,8 @@ export function SocialPostCalendar() {
                           onClick={() => postNowMutation.mutate(post)}
                           disabled={postNowMutation.isPending}
                         >
-                          <Send className="w-3 h-3 mr-1" /> Post Now
+                          {postNowMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3 mr-1" />}
+                          Post Now
                         </Button>
                       )}
                     </div>
@@ -351,17 +534,24 @@ export function SocialPostCalendar() {
             <h3 className="text-xs font-semibold flex items-center gap-1.5">
               <Send className="w-3.5 h-3.5 text-accent" /> Auto-Post Channels
             </h3>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-1.5">
-              {PLATFORMS.filter((p) => p.key !== "all").map((p) => (
-                <div key={p.key} className="flex items-center gap-1.5 p-1.5 rounded border border-border/50 bg-card">
-                  <span className="text-sm">{p.icon}</span>
-                  <span className="text-[9px] font-medium flex-1">{p.label}</span>
-                  <CheckCircle className="w-3 h-3 text-green-500" />
-                </div>
-              ))}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5">
+              {PLATFORMS.filter((p) => p.key !== "all").map((p) => {
+                const isApi = API_PLATFORMS.includes(p.key);
+                return (
+                  <div key={p.key} className="flex items-center gap-1.5 p-1.5 rounded border border-border/50 bg-card">
+                    <span className="text-sm">{p.icon}</span>
+                    <span className="text-[9px] font-medium flex-1">{p.label}</span>
+                    {isApi ? (
+                      <CheckCircle className="w-3 h-3 text-green-500" />
+                    ) : (
+                      <Badge variant="outline" className="text-[7px] px-1 border-blue-500/30 text-blue-500">Manual</Badge>
+                    )}
+                  </div>
+                );
+              })}
             </div>
             <p className="text-[9px] text-muted-foreground">
-              Posts are auto-published at scheduled times via the auto-post engine. YouTube uploads use the video pipeline.
+              Posts are auto-published at scheduled times via the auto-post engine. Mastodon, X, Facebook & LinkedIn have API posting. YouTube & Instagram require manual posting.
             </p>
           </div>
         </CardContent>
@@ -376,24 +566,32 @@ export function SocialPostCalendar() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            {/* Platform */}
+            {/* Multi-Platform Selection */}
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Platform</label>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                Platforms <span className="text-accent">({createPlatforms.length} selected)</span>
+              </label>
               <div className="flex gap-1.5 flex-wrap">
-                {POST_PLATFORMS.map((p) => (
-                  <button
-                    key={p.key}
-                    onClick={() => setCreatePlatform(p.key)}
-                    className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all flex items-center gap-1.5 ${
-                      createPlatform === p.key
-                        ? `${p.color} bg-accent/10`
-                        : "border-border text-muted-foreground hover:border-accent/30"
-                    }`}
-                  >
-                    <span>{p.icon}</span> {p.label}
-                  </button>
-                ))}
+                {POST_PLATFORMS.map((p) => {
+                  const selected = createPlatforms.includes(p.key);
+                  const isApi = API_PLATFORMS.includes(p.key);
+                  return (
+                    <button
+                      key={p.key}
+                      onClick={() => togglePlatform(p.key)}
+                      className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all flex items-center gap-1.5 ${
+                        selected
+                          ? `${p.color} bg-accent/10`
+                          : "border-border text-muted-foreground hover:border-accent/30"
+                      }`}
+                    >
+                      <span>{p.icon}</span> {p.label}
+                      {isApi && selected && <CheckCircle className="w-3 h-3 text-green-500" />}
+                    </button>
+                  );
+                })}
               </div>
+              <p className="text-[9px] text-muted-foreground mt-1">Select multiple platforms to cross-post simultaneously</p>
             </div>
 
             {/* Status */}
@@ -434,7 +632,14 @@ export function SocialPostCalendar() {
                 placeholder="Write your post content..."
                 className="min-h-[100px] text-xs resize-none"
               />
-              <p className="text-[9px] text-muted-foreground mt-1 text-right">{createContent.length} characters</p>
+              <div className="flex justify-between mt-1">
+                <p className="text-[9px] text-muted-foreground">
+                  {createPlatforms.includes("twitter") && createContent.length > 280 
+                    ? "⚠️ Content exceeds X/Twitter 280 char limit" 
+                    : ""}
+                </p>
+                <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
+              </div>
             </div>
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
@@ -443,10 +648,10 @@ export function SocialPostCalendar() {
               size="sm"
               className="bg-accent hover:bg-accent/90 text-accent-foreground text-xs gap-1"
               onClick={() => createPostMutation.mutate()}
-              disabled={!createContent.trim() || !createDate || createPostMutation.isPending}
+              disabled={!createContent.trim() || !createDate || createPlatforms.length === 0 || createPostMutation.isPending}
             >
               {createPostMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
-              Create Post
+              Create {createPlatforms.length > 1 ? `${createPlatforms.length} Posts` : "Post"}
             </Button>
           </DialogFooter>
         </DialogContent>
