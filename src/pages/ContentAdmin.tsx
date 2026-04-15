@@ -728,6 +728,13 @@ const ContentAdmin = () => {
               </div>
             </div>
           </section>
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto space-y-6">
+                <Suspense fallback={<LazyFallback />}><MessagingPlaybook /></Suspense>
+              </div>
+            </div>
+          </section>
         </div>
       )}
 
