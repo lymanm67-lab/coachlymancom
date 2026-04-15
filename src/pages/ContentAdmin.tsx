@@ -58,6 +58,7 @@ const SocialContentCreator = lazy(() => import("@/components/content-studio/Soci
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
+const BrandGuidelinesCard = lazy(() => import("@/components/content-studio/BrandGuidelinesCard"));
 const SocialIntegrations = lazy(() => import("@/components/content-studio/SocialIntegrations"));
 const AIAutomations = lazy(() => import("@/components/content-studio/AIAutomations"));
 
@@ -482,7 +483,7 @@ const ContentAdmin = () => {
                         <TabsTrigger value="headlines"><Type className="w-3.5 h-3.5 mr-1" /> Headlines</TabsTrigger>
                         <TabsTrigger value="video-scripts"><Clapperboard className="w-3.5 h-3.5 mr-1" /> Scripts</TabsTrigger>
                         
-                        <TabsTrigger value="brand-voice"><Palette className="w-3.5 h-3.5 mr-1" /> Voice</TabsTrigger>
+                        
                       </TabsList>
                     </div>
 
@@ -567,10 +568,8 @@ const ContentAdmin = () => {
                     <Suspense fallback={<LazyFallback />}><HeadlineGenerator /></Suspense>
                   </TabsContent>
 
-                  {/* NEW: Brand Voice */}
-                  <TabsContent value="brand-voice">
-                    <Suspense fallback={<LazyFallback />}><BrandVoiceControls /></Suspense>
-                  </TabsContent>
+
+
 
                   {/* Social Content Creator */}
                   <TabsContent value="social-creator">
@@ -708,6 +707,20 @@ const ContentAdmin = () => {
       {studioMode === "brand" && (
         <div className="space-y-6">
           <section className="py-6">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto space-y-6">
+                <Suspense fallback={<LazyFallback />}><BrandGuidelinesCard /></Suspense>
+              </div>
+            </div>
+          </section>
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto space-y-6">
+                <Suspense fallback={<LazyFallback />}><BrandVoiceControls /></Suspense>
+              </div>
+            </div>
+          </section>
+          <section className="py-6 border-t border-border">
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto space-y-6">
                 <Suspense fallback={<LazyFallback />}><BrandIntelligence /></Suspense>
