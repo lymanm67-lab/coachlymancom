@@ -7,10 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { CalendarDays, ChevronLeft, ChevronRight, Bell, Send, Clock, CheckCircle, AlertCircle, Loader2, Plus, X, Download, Zap } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Bell, Send, Clock, CheckCircle, AlertCircle, Loader2, Plus, X, Download, Zap, Image } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+// Pillar action-step graphics
+import sacredGreeksImg from "@/assets/social/sacred-greeks-actions.jpg";
+import doddComplianceImg from "@/assets/social/dodd-compliance-actions.jpg";
+import leadershipImg from "@/assets/social/leadership-actions.jpg";
+import hrManagementImg from "@/assets/social/hr-management-actions.jpg";
+import financeImg from "@/assets/social/finance-actions.jpg";
+import generalImg from "@/assets/social/general-actions.jpg";
 
 const PLATFORMS = [
   { key: "all", label: "All", icon: "📋", color: "border-accent text-accent" },
@@ -53,6 +61,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at Sacredgreekslife.com",
     youtube: "📺 Subscribe: youtube.com/@sacredgreekstv",
     website: "🔗 www.coachlyman.com/sacred-greeks",
+    actionImage: sacredGreeksImg,
   },
   "dodd-compliance": {
     header: "📋 DODD Compliance",
@@ -61,6 +70,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at FocusOSapp.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.FocusOSapp.com",
+    actionImage: doddComplianceImg,
   },
   "leadership": {
     header: "🎯 Focused Driven\u2122",
@@ -69,6 +79,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at focuseddriven.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
+    actionImage: leadershipImg,
   },
   "hr-management": {
     header: "👥 HR & Team Management",
@@ -77,6 +88,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at FocusOSHR.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.focusoshr.com",
+    actionImage: hrManagementImg,
   },
   "finance": {
     header: "💰 Prism Budget\u2122",
@@ -85,6 +97,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the money app at prismbudget.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.prismbudget.com",
+    actionImage: financeImg,
   },
   "general": {
     header: "💡 Coach Lyman",
@@ -93,6 +106,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at focuseddriven.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
+    actionImage: generalImg,
   },
 };
 
@@ -109,7 +123,11 @@ function formatBrandedPost(templateKey: TemplateKey, body: string, platform: str
   }
 
   // Full format for Facebook, LinkedIn, Mastodon, etc.
-  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}`;
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}\n\n📸 [Action Steps Graphic Attached]`;
+}
+
+function getActionImage(templateKey: TemplateKey): string {
+  return POST_TEMPLATES[templateKey].actionImage;
 }
 
 // Weekly Pillar Schedule - content themes per day of week
@@ -876,6 +894,20 @@ export function SocialPostCalendar() {
                 </p>
                 <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
                 <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
+              </div>
+
+              {/* Action Steps Image Preview */}
+              <div className="mt-3 border border-border/40 rounded-lg overflow-hidden">
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/30">
+                  <Image className="w-3 h-3 text-muted-foreground" />
+                  <span className="text-[9px] text-muted-foreground font-medium">Attached Action Steps Graphic</span>
+                </div>
+                <img 
+                  src={getActionImage(createTemplate)} 
+                  alt={`${POST_TEMPLATES[createTemplate].header} action steps`}
+                  className="w-full max-h-[200px] object-contain bg-background"
+                  loading="lazy"
+                />
               </div>
             </div>
           </div>
