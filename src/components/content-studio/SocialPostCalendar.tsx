@@ -44,15 +44,65 @@ const STATUS_MAP: Record<string, { icon: typeof CheckCircle; color: string; labe
 
 const API_PLATFORMS = ["twitter", "mastodon", "facebook", "linkedin"];
 
+// Branded Post Format Templates
+const POST_TEMPLATES = {
+  "sacred-greeks": {
+    header: "⛪ Sacred Greeks\u2122",
+    signature: "\n\n🔗 www.coachlyman.com/sacred-greeks\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine #SacredNotSinful",
+    cta: "📖 Learn more at coachlyman.com/sacred-greeks",
+  },
+  "dodd-compliance": {
+    header: "📋 DODD Compliance",
+    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR #DODD",
+    cta: "🛡️ Get compliant at focusoshr.com",
+  },
+  "leadership": {
+    header: "🎯 Focused Driven\u2122",
+    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting #IWillFramework",
+    cta: "🎯 Start your focus journey at coachlyman.com",
+  },
+  "hr-management": {
+    header: "👥 HR & Team Management",
+    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR",
+    cta: "👥 Elevate your team at focusoshr.com",
+  },
+  "general": {
+    header: "💡 Coach Lyman",
+    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    hashtags: "#CoachLyman #Entrepreneurship #BusinessGrowth #InvestInTransformation",
+    cta: "💡 Discover more at coachlyman.com",
+  },
+};
+
+type TemplateKey = keyof typeof POST_TEMPLATES;
+
+function formatBrandedPost(templateKey: TemplateKey, body: string, platform: string): string {
+  const tmpl = POST_TEMPLATES[templateKey];
+  const divider = "━━━━━━━━━━━━━━";
+
+  if (platform === "twitter") {
+    // X/Twitter: compact, under 280 chars
+    const tweet = `${tmpl.header}\n\n${body}\n\n${tmpl.hashtags.split(" ").slice(0, 3).join(" ")}`;
+    return tweet.slice(0, 280);
+  }
+
+  // Full format for Facebook, LinkedIn, Mastodon, etc.
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.signature}${tmpl.hashtags}`;
+}
+
 // Weekly Pillar Schedule - content themes per day of week
 const WEEKLY_PILLAR_SCHEDULE = [
-  { day: 0, dayName: "Sunday", pillar: "Sacred Greeks", emoji: "⛪", color: "text-amber-500", theme: "BGLOs, Sacred (not Sinful), Greek Life Excellence", hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine" },
-  { day: 1, dayName: "Monday", pillar: "DODD Compliance", emoji: "📋", color: "text-teal-500", theme: "Compliance, HR Systems, Agency Operations", hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR" },
-  { day: 2, dayName: "Tuesday", pillar: "Leadership & Focus", emoji: "🎯", color: "text-blue-500", theme: "Leadership, Productivity, Focus, Goal-Setting", hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting" },
-  { day: 3, dayName: "Wednesday", pillar: "HR & Management", emoji: "👥", color: "text-sky-500", theme: "HR Best Practices, Team Management, Employee Engagement", hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR" },
-  { day: 4, dayName: "Thursday", pillar: "Free / Open", emoji: "💡", color: "text-purple-500", theme: "Tips, Community Highlights, Behind the Scenes", hashtags: "#CoachLyman #Entrepreneurship #BusinessTips" },
-  { day: 5, dayName: "Friday", pillar: "Free / Open", emoji: "🎉", color: "text-orange-500", theme: "Wins, Testimonials, Weekend Motivation", hashtags: "#FridayWins #Motivation #CoachLyman" },
-  { day: 6, dayName: "Saturday", pillar: "Free / Open", emoji: "📚", color: "text-rose-500", theme: "Educational Content, Resources, Tools", hashtags: "#WeekendWisdom #LeadershipTips #CoachLyman" },
+  { day: 0, dayName: "Sunday", pillar: "Sacred Greeks", emoji: "⛪", color: "text-amber-500", theme: "BGLOs, Sacred (not Sinful), Greek Life Excellence", template: "sacred-greeks" as TemplateKey, sampleBody: "Greek Life was never meant to be just social. It was meant to be sacred. Today, lead with purpose, honor your letters, and invest in transformation." },
+  { day: 1, dayName: "Monday", pillar: "DODD Compliance", emoji: "📋", color: "text-teal-500", theme: "Compliance, HR Systems, Agency Operations", template: "dodd-compliance" as TemplateKey, sampleBody: "Starting the week right means starting compliant. Is your agency audit-ready? Your systems should work for you, not against you." },
+  { day: 2, dayName: "Tuesday", pillar: "Leadership & Focus", emoji: "🎯", color: "text-blue-500", theme: "Leadership, Productivity, Focus, Goal-Setting", template: "leadership" as TemplateKey, sampleBody: "Leaders don't wait for clarity. They create it. What is one thing you will accomplish today that moves you closer to your vision?" },
+  { day: 3, dayName: "Wednesday", pillar: "HR & Management", emoji: "👥", color: "text-sky-500", theme: "HR Best Practices, Team Management, Employee Engagement", template: "hr-management" as TemplateKey, sampleBody: "Great teams aren't built by accident. They're built by intentional leaders who invest in people, systems, and culture." },
+  { day: 4, dayName: "Thursday", pillar: "Free / Open", emoji: "💡", color: "text-purple-500", theme: "Tips, Community Highlights, Behind the Scenes", template: "general" as TemplateKey, sampleBody: "Behind every successful business is a system that works. Here's a quick tip to streamline your operations this week." },
+  { day: 5, dayName: "Friday", pillar: "Free / Open", emoji: "🎉", color: "text-orange-500", theme: "Wins, Testimonials, Weekend Motivation", template: "general" as TemplateKey, sampleBody: "Celebrate your wins this week, no matter how small. Progress is progress. You showed up, and that matters." },
+  { day: 6, dayName: "Saturday", pillar: "Free / Open", emoji: "📚", color: "text-rose-500", theme: "Educational Content, Resources, Tools", template: "general" as TemplateKey, sampleBody: "Weekend wisdom: The best investment you can make is in yourself. What are you learning this weekend?" },
 ];
 
 export function SocialPostCalendar() {
