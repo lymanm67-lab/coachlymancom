@@ -238,7 +238,7 @@ export function SocialIntegrations() {
       <div className="grid md:grid-cols-2 gap-4">
         {filteredPlatforms.map((platform) => {
           const conn = getConnection(platform.id);
-          const isConnected = !!conn;
+          const isConnected = isEffectivelyConnected(platform);
 
           return (
             <Card key={platform.id} className={`border-2 transition-all hover:shadow-md ${isConnected ? platform.borderColor : "border-border"}`}>
