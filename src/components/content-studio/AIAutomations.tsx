@@ -177,6 +177,9 @@ export function AIAutomations() {
         open={!!configAutomation}
         onClose={() => setConfigAutomation(null)}
       />
+
+      {/* GBP-specific Config Panel */}
+      <GBPConfigPanel open={gbpOpen} onClose={() => setGbpOpen(false)} />
     </div>
   );
 }
