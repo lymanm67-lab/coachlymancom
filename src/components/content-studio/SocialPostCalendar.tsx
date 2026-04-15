@@ -48,33 +48,51 @@ const API_PLATFORMS = ["twitter", "mastodon", "facebook", "linkedin"];
 const POST_TEMPLATES = {
   "sacred-greeks": {
     header: "⛪ Sacred Greeks\u2122",
-    signature: "\n\n🔗 www.coachlyman.com/sacred-greeks\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Sacred Greeks\u2122",
     hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine #SacredNotSinful",
-    cta: "📖 Learn more at coachlyman.com/sacred-greeks",
+    cta: "📱 Get the app at Sacredgreekslife.com",
+    youtube: "📺 Subscribe: youtube.com/@sacredgreekstv",
+    website: "🔗 www.coachlyman.com/sacred-greeks",
   },
   "dodd-compliance": {
     header: "📋 DODD Compliance",
-    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | FocusOS",
     hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR #DODD",
-    cta: "🛡️ Get compliant at focusoshr.com",
+    cta: "📱 Get the app at FocusOSapp.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.focusoshr.com",
   },
   "leadership": {
     header: "🎯 Focused Driven\u2122",
-    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Coach Lyman",
     hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting #IWillFramework",
-    cta: "🎯 Start your focus journey at coachlyman.com",
+    cta: "📱 Get the app at focuseddriven.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.coachlyman.com",
   },
   "hr-management": {
     header: "👥 HR & Team Management",
-    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | FocusOS HR",
     hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR",
-    cta: "👥 Elevate your team at focusoshr.com",
+    cta: "📱 Get the app at FocusOSHR.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.focusoshr.com",
+  },
+  "finance": {
+    header: "💰 Prism Budget\u2122",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Prism Budget",
+    hashtags: "#PrismBudget #FinancialControl #MoneyManagement #Budgeting",
+    cta: "📱 Get the money app at prismbudget.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.prismbudget.com",
   },
   "general": {
     header: "💡 Coach Lyman",
-    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Coach Lyman",
     hashtags: "#CoachLyman #Entrepreneurship #BusinessGrowth #InvestInTransformation",
-    cta: "💡 Discover more at coachlyman.com",
+    cta: "📱 Get the app at focuseddriven.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.coachlyman.com",
   },
 };
 
@@ -86,12 +104,12 @@ function formatBrandedPost(templateKey: TemplateKey, body: string, platform: str
 
   if (platform === "twitter") {
     // X/Twitter: compact, under 280 chars
-    const tweet = `${tmpl.header}\n\n${body}\n\n${tmpl.hashtags.split(" ").slice(0, 3).join(" ")}`;
+    const tweet = `${tmpl.header}\n\n${body}\n\n${tmpl.cta}\n\n${tmpl.hashtags.split(" ").slice(0, 3).join(" ")}`;
     return tweet.slice(0, 280);
   }
 
   // Full format for Facebook, LinkedIn, Mastodon, etc.
-  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.signature}${tmpl.hashtags}`;
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}`;
 }
 
 // Weekly Pillar Schedule - content themes per day of week
