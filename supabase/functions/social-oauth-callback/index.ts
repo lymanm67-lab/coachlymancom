@@ -133,22 +133,25 @@ serve(async (req) => {
     console.log("Token exchange result:", tokenData.error ? JSON.stringify(tokenData.error) : "success");
     if (tokenData.error) throw new Error(tokenData.error.message);
 
-    // Exchange for long-lived user token
-    const longLivedResp = await fetch(
-      `https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${META_APP_ID}&client_secret=${META_APP_SECRET}&fb_exchange_token=${tokenData.access_token}`
-    );
-    const longLivedData = await longLivedResp.json();
-    const userAccessToken = longLivedData.access_token || tokenData.access_token;
+    const shortLivedToken = tokenData.access_token;
 
-    // Get user info
-    const meResp = await fetch(`https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${userAccessToken}`);
+    // Get user info with short-lived token first
+    const meResp = await fetch(`https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${shortLivedToken}`);
     const meData = await meResp.json();
+    console.log("User info:", meData.id, meData.name);
 
-    // Get pages
-    const pagesResp = await fetch(`https://graph.facebook.com/v21.0/me/accounts?access_token=${userAccessToken}`);
+    // Get pages with SHORT-LIVED token (long-lived token sometimes loses page permissions)
+    const pagesResp = await fetch(`https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,instagram_business_account&access_token=${shortLivedToken}`);
     const pagesData = await pagesResp.json();
     console.log("Pages data:", JSON.stringify(pagesData));
     console.log("Number of pages found:", pagesData.data?.length || 0);
+
+    // Exchange for long-lived user token
+    const longLivedResp = await fetch(
+      `https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${META_APP_ID}&client_secret=${META_APP_SECRET}&fb_exchange_token=${shortLivedToken}`
+    );
+    const longLivedData = await longLivedResp.json();
+    const userAccessToken = longLivedData.access_token || shortLivedToken;
 
     // Store Facebook connection
     await supabase.from("social_connections").upsert({
@@ -165,18 +168,17 @@ serve(async (req) => {
       metadata_json: { pages: pagesData.data || [] },
     }, { onConflict: "user_id,platform,platform_user_id" });
 
-    // Instagram business account
+    // Instagram business account - use data already fetched in pages call
     if (pagesData.data?.length > 0) {
       for (const page of pagesData.data) {
-        const igResp = await fetch(
-          `https://graph.facebook.com/v21.0/${page.id}?fields=instagram_business_account&access_token=${page.access_token}`
-        );
-        const igData = await igResp.json();
-        if (igData.instagram_business_account) {
+        const igBizAccount = page.instagram_business_account;
+        console.log(`Page ${page.id} (${page.name}) instagram_business_account:`, JSON.stringify(igBizAccount));
+        if (igBizAccount) {
           const igInfoResp = await fetch(
-            `https://graph.facebook.com/v21.0/${igData.instagram_business_account.id}?fields=id,username&access_token=${page.access_token}`
+            `https://graph.facebook.com/v21.0/${igBizAccount.id}?fields=id,username&access_token=${page.access_token}`
           );
           const igInfo = await igInfoResp.json();
+          console.log("Instagram info:", JSON.stringify(igInfo));
           await supabase.from("social_connections").upsert({
             user_id: userId,
             platform: "instagram",
@@ -187,7 +189,7 @@ serve(async (req) => {
             page_access_token: page.access_token,
             scopes: ["instagram_basic", "instagram_content_publish"],
             is_active: true,
-            metadata_json: { ig_business_account_id: igData.instagram_business_account.id },
+            metadata_json: { ig_business_account_id: igBizAccount.id },
           }, { onConflict: "user_id,platform,platform_user_id" });
           break;
         }
