@@ -482,7 +482,7 @@ const ContentAdmin = () => {
                         <TabsTrigger value="headlines"><Type className="w-3.5 h-3.5 mr-1" /> Headlines</TabsTrigger>
                         <TabsTrigger value="video-scripts"><Clapperboard className="w-3.5 h-3.5 mr-1" /> Scripts</TabsTrigger>
                         
-                        <TabsTrigger value="brand-voice"><Palette className="w-3.5 h-3.5 mr-1" /> Voice</TabsTrigger>
+                        
                       </TabsList>
                     </div>
 
@@ -567,10 +567,8 @@ const ContentAdmin = () => {
                     <Suspense fallback={<LazyFallback />}><HeadlineGenerator /></Suspense>
                   </TabsContent>
 
-                  {/* NEW: Brand Voice */}
-                  <TabsContent value="brand-voice">
-                    <Suspense fallback={<LazyFallback />}><BrandVoiceControls /></Suspense>
-                  </TabsContent>
+
+
 
                   {/* Social Content Creator */}
                   <TabsContent value="social-creator">
