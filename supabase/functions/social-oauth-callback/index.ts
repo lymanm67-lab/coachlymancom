@@ -5,6 +5,17 @@ const META_APP_ID = "2155109835259444";
 
 const SUPABASE_FUNCTION_URL = "https://vbslhjddwpnditniodwh.supabase.co/functions/v1/social-oauth-callback";
 
+const redirectWithStatus = (returnUrl: string, key: string, value: string) => {
+  try {
+    const targetUrl = new URL(returnUrl);
+    targetUrl.searchParams.set(key, value);
+    return Response.redirect(targetUrl.toString(), 302);
+  } catch {
+    const separator = returnUrl.includes("?") ? "&" : "?";
+    return Response.redirect(`${returnUrl}${separator}${key}=${encodeURIComponent(value)}`, 302);
+  }
+};
+
 serve(async (req) => {
   const url = new URL(req.url);
 
@@ -47,7 +58,7 @@ serve(async (req) => {
   } catch {}
 
   if (error) {
-    return Response.redirect(`${returnUrl}?social_error=${encodeURIComponent(error)}`, 302);
+    return redirectWithStatus(returnUrl, "social_error", error);
   }
 
   if (!code || !userId) {
@@ -112,10 +123,10 @@ serve(async (req) => {
         metadata_json: { sub: linkedinSub, picture: profileData.picture || null },
       }, { onConflict: "user_id,platform,platform_user_id" });
 
-      return Response.redirect(`${returnUrl}?social_connected=LinkedIn`, 302);
+      return redirectWithStatus(returnUrl, "social_connected", "LinkedIn");
     } catch (err) {
       console.error("LinkedIn OAuth error:", err);
-      return Response.redirect(`${returnUrl}?social_error=${encodeURIComponent(err.message)}`, 302);
+      return redirectWithStatus(returnUrl, "social_error", err.message);
     }
   }
 
@@ -196,9 +207,9 @@ serve(async (req) => {
       }
     }
 
-    return Response.redirect(`${returnUrl}?social_connected=facebook`, 302);
+    return redirectWithStatus(returnUrl, "social_connected", "facebook");
   } catch (err) {
     console.error("OAuth callback error:", err);
-    return Response.redirect(`${returnUrl}?social_error=${encodeURIComponent(err.message)}`, 302);
+    return redirectWithStatus(returnUrl, "social_error", err.message);
   }
 });
