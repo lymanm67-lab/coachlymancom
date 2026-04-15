@@ -121,6 +121,7 @@ serve(async (req) => {
 
   // ── Meta (Facebook/Instagram) callback ──
   try {
+    console.log("Processing Meta OAuth callback for user:", userId);
     const META_APP_SECRET = Deno.env.get("META_APP_SECRET");
     if (!META_APP_SECRET) throw new Error("META_APP_SECRET not configured");
 
@@ -129,6 +130,7 @@ serve(async (req) => {
       `https://graph.facebook.com/v21.0/oauth/access_token?client_id=${META_APP_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&client_secret=${META_APP_SECRET}&code=${code}`
     );
     const tokenData = await tokenResp.json();
+    console.log("Token exchange result:", tokenData.error ? JSON.stringify(tokenData.error) : "success");
     if (tokenData.error) throw new Error(tokenData.error.message);
 
     // Exchange for long-lived user token
