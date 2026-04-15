@@ -36,6 +36,7 @@ interface PlatformConfig {
   bgColor: string;
   features: string[];
   oauthSupported: boolean;
+  apiKeyBased?: boolean;
 }
 
 const PLATFORMS: PlatformConfig[] = [
