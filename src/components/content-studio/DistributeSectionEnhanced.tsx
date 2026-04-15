@@ -161,7 +161,7 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {/* Mastodon - API automated */}
               <Button
                 onClick={() => bulkSyndicating ? (bulkSyncAbortRef.current = true) : handleBulkSyndicateToMastodon()}
