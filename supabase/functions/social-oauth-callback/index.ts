@@ -9,7 +9,7 @@ serve(async (req) => {
   // Handle the initial OAuth redirect (user clicks "Connect")
   if (url.searchParams.get("action") === "initiate") {
     const platform = url.searchParams.get("platform") || "facebook";
-    const redirectUri = `${url.origin}${url.pathname}`;
+    const redirectUri = `${url.origin.replace('http://', 'https://')}${url.pathname}`;
     const state = url.searchParams.get("state") || "";
 
     if (platform === "facebook" || platform === "instagram") {
@@ -55,7 +55,7 @@ serve(async (req) => {
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-  const redirectUri = `${url.origin}${url.pathname}`;
+  const redirectUri = `${url.origin.replace('http://', 'https://')}${url.pathname}`;
 
   // Detect platform from state or from the presence of LinkedIn-specific params
   let platform = "facebook";
