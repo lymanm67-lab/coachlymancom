@@ -44,15 +44,65 @@ const STATUS_MAP: Record<string, { icon: typeof CheckCircle; color: string; labe
 
 const API_PLATFORMS = ["twitter", "mastodon", "facebook", "linkedin"];
 
+// Branded Post Format Templates
+const POST_TEMPLATES = {
+  "sacred-greeks": {
+    header: "⛪ Sacred Greeks\u2122",
+    signature: "\n\n🔗 www.coachlyman.com/sacred-greeks\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine #SacredNotSinful",
+    cta: "📖 Learn more at coachlyman.com/sacred-greeks",
+  },
+  "dodd-compliance": {
+    header: "📋 DODD Compliance",
+    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR #DODD",
+    cta: "🛡️ Get compliant at focusoshr.com",
+  },
+  "leadership": {
+    header: "🎯 Focused Driven\u2122",
+    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting #IWillFramework",
+    cta: "🎯 Start your focus journey at coachlyman.com",
+  },
+  "hr-management": {
+    header: "👥 HR & Team Management",
+    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR",
+    cta: "👥 Elevate your team at focusoshr.com",
+  },
+  "general": {
+    header: "💡 Coach Lyman",
+    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    hashtags: "#CoachLyman #Entrepreneurship #BusinessGrowth #InvestInTransformation",
+    cta: "💡 Discover more at coachlyman.com",
+  },
+};
+
+type TemplateKey = keyof typeof POST_TEMPLATES;
+
+function formatBrandedPost(templateKey: TemplateKey, body: string, platform: string): string {
+  const tmpl = POST_TEMPLATES[templateKey];
+  const divider = "━━━━━━━━━━━━━━";
+
+  if (platform === "twitter") {
+    // X/Twitter: compact, under 280 chars
+    const tweet = `${tmpl.header}\n\n${body}\n\n${tmpl.hashtags.split(" ").slice(0, 3).join(" ")}`;
+    return tweet.slice(0, 280);
+  }
+
+  // Full format for Facebook, LinkedIn, Mastodon, etc.
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.signature}${tmpl.hashtags}`;
+}
+
 // Weekly Pillar Schedule - content themes per day of week
 const WEEKLY_PILLAR_SCHEDULE = [
-  { day: 0, dayName: "Sunday", pillar: "Sacred Greeks", emoji: "⛪", color: "text-amber-500", theme: "BGLOs, Sacred (not Sinful), Greek Life Excellence", hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine" },
-  { day: 1, dayName: "Monday", pillar: "DODD Compliance", emoji: "📋", color: "text-teal-500", theme: "Compliance, HR Systems, Agency Operations", hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR" },
-  { day: 2, dayName: "Tuesday", pillar: "Leadership & Focus", emoji: "🎯", color: "text-blue-500", theme: "Leadership, Productivity, Focus, Goal-Setting", hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting" },
-  { day: 3, dayName: "Wednesday", pillar: "HR & Management", emoji: "👥", color: "text-sky-500", theme: "HR Best Practices, Team Management, Employee Engagement", hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR" },
-  { day: 4, dayName: "Thursday", pillar: "Free / Open", emoji: "💡", color: "text-purple-500", theme: "Tips, Community Highlights, Behind the Scenes", hashtags: "#CoachLyman #Entrepreneurship #BusinessTips" },
-  { day: 5, dayName: "Friday", pillar: "Free / Open", emoji: "🎉", color: "text-orange-500", theme: "Wins, Testimonials, Weekend Motivation", hashtags: "#FridayWins #Motivation #CoachLyman" },
-  { day: 6, dayName: "Saturday", pillar: "Free / Open", emoji: "📚", color: "text-rose-500", theme: "Educational Content, Resources, Tools", hashtags: "#WeekendWisdom #LeadershipTips #CoachLyman" },
+  { day: 0, dayName: "Sunday", pillar: "Sacred Greeks", emoji: "⛪", color: "text-amber-500", theme: "BGLOs, Sacred (not Sinful), Greek Life Excellence", template: "sacred-greeks" as TemplateKey, sampleBody: "Greek Life was never meant to be just social. It was meant to be sacred. Today, lead with purpose, honor your letters, and invest in transformation." },
+  { day: 1, dayName: "Monday", pillar: "DODD Compliance", emoji: "📋", color: "text-teal-500", theme: "Compliance, HR Systems, Agency Operations", template: "dodd-compliance" as TemplateKey, sampleBody: "Starting the week right means starting compliant. Is your agency audit-ready? Your systems should work for you, not against you." },
+  { day: 2, dayName: "Tuesday", pillar: "Leadership & Focus", emoji: "🎯", color: "text-blue-500", theme: "Leadership, Productivity, Focus, Goal-Setting", template: "leadership" as TemplateKey, sampleBody: "Leaders don't wait for clarity. They create it. What is one thing you will accomplish today that moves you closer to your vision?" },
+  { day: 3, dayName: "Wednesday", pillar: "HR & Management", emoji: "👥", color: "text-sky-500", theme: "HR Best Practices, Team Management, Employee Engagement", template: "hr-management" as TemplateKey, sampleBody: "Great teams aren't built by accident. They're built by intentional leaders who invest in people, systems, and culture." },
+  { day: 4, dayName: "Thursday", pillar: "Free / Open", emoji: "💡", color: "text-purple-500", theme: "Tips, Community Highlights, Behind the Scenes", template: "general" as TemplateKey, sampleBody: "Behind every successful business is a system that works. Here's a quick tip to streamline your operations this week." },
+  { day: 5, dayName: "Friday", pillar: "Free / Open", emoji: "🎉", color: "text-orange-500", theme: "Wins, Testimonials, Weekend Motivation", template: "general" as TemplateKey, sampleBody: "Celebrate your wins this week, no matter how small. Progress is progress. You showed up, and that matters." },
+  { day: 6, dayName: "Saturday", pillar: "Free / Open", emoji: "📚", color: "text-rose-500", theme: "Educational Content, Resources, Tools", template: "general" as TemplateKey, sampleBody: "Weekend wisdom: The best investment you can make is in yourself. What are you learning this weekend?" },
 ];
 
 export function SocialPostCalendar() {
@@ -69,6 +119,7 @@ export function SocialPostCalendar() {
   const [createPlatforms, setCreatePlatforms] = useState<string[]>(["twitter"]);
   const [createContent, setCreateContent] = useState("");
   const [createStatus, setCreateStatus] = useState("scheduled");
+  const [createTemplate, setCreateTemplate] = useState<TemplateKey>("general");
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -293,13 +344,14 @@ export function SocialPostCalendar() {
 
         if (postDate < now) continue;
 
-        const content = `${sched.emoji} ${sched.pillar} | ${sched.theme}\n\n${sched.hashtags}`;
+        const content = formatBrandedPost(sched.template, sched.sampleBody, "facebook");
 
         for (const platform of postingPlatforms) {
+          const platformContent = formatBrandedPost(sched.template, sched.sampleBody, platform);
           inserts.push({
             user_id: user.id,
             platform,
-            content: platform === "twitter" ? content.slice(0, 280) : content,
+            content: platformContent,
             scheduled_for: postDate.toISOString(),
             status: "scheduled",
           });
@@ -646,7 +698,7 @@ export function SocialPostCalendar() {
                       </div>
                       <p className="text-[9px] text-muted-foreground truncate">{sched.theme}</p>
                     </div>
-                    <span className="text-[8px] text-muted-foreground/60 hidden md:block">{sched.hashtags.split(" ").slice(0, 2).join(" ")}</span>
+                    <span className="text-[8px] text-muted-foreground/60 hidden md:block">{POST_TEMPLATES[sched.template].hashtags.split(" ").slice(0, 2).join(" ")}</span>
                   </div>
                 ))}
               </div>
@@ -722,25 +774,49 @@ export function SocialPostCalendar() {
               <p className="text-[9px] text-muted-foreground mt-1">Select multiple platforms to cross-post simultaneously</p>
             </div>
 
-            {/* Status */}
+            {/* Brand Template */}
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Status</label>
-              <Select value={createStatus} onValueChange={setCreateStatus}>
-                <SelectTrigger className="h-9 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUS_OPTIONS.map((s) => (
-                    <SelectItem key={s.value} value={s.value} className="text-xs">
-                      <span className={s.color}>{s.label}</span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Brand Template</label>
+              <div className="flex gap-1.5 flex-wrap">
+                {(Object.entries(POST_TEMPLATES) as [TemplateKey, typeof POST_TEMPLATES[TemplateKey]][]).map(([key, tmpl]) => (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      setCreateTemplate(key);
+                      // Auto-fill with branded format preview
+                      const sched = WEEKLY_PILLAR_SCHEDULE.find(s => s.template === key);
+                      const body = sched?.sampleBody || "Your message here...";
+                      setCreateContent(formatBrandedPost(key, body, createPlatforms[0] || "facebook"));
+                    }}
+                    className={`text-[10px] px-2.5 py-1 rounded-full border font-medium transition-all ${
+                      createTemplate === key
+                        ? "border-accent text-accent bg-accent/10"
+                        : "border-border text-muted-foreground hover:border-accent/30"
+                    }`}
+                  >
+                    {tmpl.header.split(" ")[0]} {key.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Date & Time */}
-            <div className="grid grid-cols-2 gap-3">
+            {/* Status + Date/Time row */}
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Status</label>
+                <Select value={createStatus} onValueChange={setCreateStatus}>
+                  <SelectTrigger className="h-9 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUS_OPTIONS.map((s) => (
+                      <SelectItem key={s.value} value={s.value} className="text-xs">
+                        <span className={s.color}>{s.label}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Date</label>
                 <Input type="date" value={createDate} onChange={(e) => setCreateDate(e.target.value)} className="h-9 text-xs" />
@@ -753,12 +829,26 @@ export function SocialPostCalendar() {
 
             {/* Content */}
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Content</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Content</label>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-5 px-2 text-[9px] text-accent"
+                  onClick={() => {
+                    const sched = WEEKLY_PILLAR_SCHEDULE.find(s => s.template === createTemplate);
+                    const body = sched?.sampleBody || "Your message here...";
+                    setCreateContent(formatBrandedPost(createTemplate, body, createPlatforms[0] || "facebook"));
+                  }}
+                >
+                  ✨ Apply Template
+                </Button>
+              </div>
               <Textarea
                 value={createContent}
                 onChange={(e) => setCreateContent(e.target.value)}
-                placeholder="Write your post content..."
-                className="min-h-[100px] text-xs resize-none"
+                placeholder={`${POST_TEMPLATES[createTemplate].header}\n━━━━━━━━━━━━━━\n\nYour message here...\n\n${POST_TEMPLATES[createTemplate].cta}\n${POST_TEMPLATES[createTemplate].signature}${POST_TEMPLATES[createTemplate].hashtags}`}
+                className="min-h-[140px] text-xs resize-none font-mono"
               />
               <div className="flex justify-between mt-1">
                 <p className="text-[9px] text-muted-foreground">
@@ -766,6 +856,7 @@ export function SocialPostCalendar() {
                     ? "⚠️ Content exceeds X/Twitter 280 char limit" 
                     : ""}
                 </p>
+                <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
                 <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
               </div>
             </div>
