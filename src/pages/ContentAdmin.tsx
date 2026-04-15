@@ -57,6 +57,8 @@ const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioS
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
+const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
+const SocialIntegrations = lazy(() => import("@/components/content-studio/SocialIntegrations"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
@@ -277,6 +279,7 @@ const ContentAdmin = () => {
                 { id: "record", label: "Record", icon: MonitorPlay, color: "text-violet-400", activeBg: "bg-violet-500" },
                 { id: "audio", label: "Audio & Podcast", icon: Radio, color: "text-emerald-400", activeBg: "bg-emerald-500" },
                 { id: "distribute", label: "Distribute & Outreach", icon: Share2, color: "text-indigo-400", activeBg: "bg-indigo-500" },
+                { id: "brand", label: "Brand & Integrations", icon: Globe2, color: "text-rose-400", activeBg: "bg-rose-500" },
               ].map((mode) => {
                 const isActive = studioMode === mode.id;
                 return (
@@ -699,6 +702,25 @@ const ContentAdmin = () => {
         </div>
       )}
 
+      {/* ═══════════════ BRAND & INTEGRATIONS MODE ═══════════════ */}
+      {studioMode === "brand" && (
+        <div className="space-y-6">
+          <section className="py-6">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto space-y-6">
+                <Suspense fallback={<LazyFallback />}><BrandIntelligence /></Suspense>
+              </div>
+            </div>
+          </section>
+          <section className="py-6 border-t border-border">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto">
+                <Suspense fallback={<LazyFallback />}><SocialIntegrations /></Suspense>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
 
       <Footer />
     </div>
