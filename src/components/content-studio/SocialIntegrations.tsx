@@ -82,6 +82,7 @@ const PLATFORMS: PlatformConfig[] = [
     bgColor: "bg-gradient-to-br from-muted/50 to-muted",
     features: ["Auto-tweet", "Thread creation", "Hashtag management", "Schedule tweets"],
     oauthSupported: false,
+    apiKeyBased: true,
   },
   {
     id: "google_business",
