@@ -59,6 +59,7 @@ const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipel
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
 const SocialIntegrations = lazy(() => import("@/components/content-studio/SocialIntegrations"));
+const AIAutomations = lazy(() => import("@/components/content-studio/AIAutomations"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
