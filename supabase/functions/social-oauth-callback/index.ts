@@ -6,7 +6,7 @@ const META_APP_ID = "935763939154815";
 serve(async (req) => {
   const url = new URL(req.url);
 
-  // Handle the initial OAuth redirect (user clicks "Connect Facebook")
+  // Handle the initial OAuth redirect (user clicks "Connect")
   if (url.searchParams.get("action") === "initiate") {
     const platform = url.searchParams.get("platform") || "facebook";
     const redirectUri = `${url.origin}/social-oauth-callback`;
@@ -29,40 +29,105 @@ serve(async (req) => {
     return new Response(JSON.stringify({ error: "Unsupported platform" }), { status: 400 });
   }
 
-  // Handle the OAuth callback from Meta
+  // Handle the OAuth callback
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const error = url.searchParams.get("error");
+  const error = url.searchParams.get("error") || url.searchParams.get("error_description");
+
+  let returnUrl = "/content-admin";
+  let userId = "";
+  try {
+    if (state) {
+      const stateData = JSON.parse(atob(state));
+      userId = stateData.userId;
+      returnUrl = stateData.returnUrl || returnUrl;
+    }
+  } catch {}
 
   if (error) {
-    const appUrl = state ? JSON.parse(atob(state)).returnUrl : "/content-admin";
-    return Response.redirect(`${appUrl}?social_error=${encodeURIComponent(error)}`, 302);
+    return Response.redirect(`${returnUrl}?social_error=${encodeURIComponent(error)}`, 302);
   }
 
-  if (!code) {
-    return new Response(JSON.stringify({ error: "Missing authorization code" }), { status: 400 });
+  if (!code || !userId) {
+    return new Response(JSON.stringify({ error: "Missing authorization code or state" }), { status: 400 });
   }
 
+  const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+  const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  const redirectUri = `${url.origin}/social-oauth-callback`;
+
+  // Detect platform from state or from the presence of LinkedIn-specific params
+  let platform = "facebook";
+  try {
+    if (state) {
+      const stateData = JSON.parse(atob(state));
+      platform = stateData.platform || "facebook";
+    }
+  } catch {}
+
+  // ── LinkedIn callback ──
+  if (platform === "linkedin") {
+    try {
+      const LINKEDIN_CLIENT_ID = Deno.env.get("LINKEDIN_CLIENT_ID")!;
+      const LINKEDIN_CLIENT_SECRET = Deno.env.get("LINKEDIN_CLIENT_SECRET")!;
+
+      // Exchange code for access token
+      const tokenResp = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: redirectUri,
+          client_id: LINKEDIN_CLIENT_ID,
+          client_secret: LINKEDIN_CLIENT_SECRET,
+        }),
+      });
+      const tokenData = await tokenResp.json();
+      if (tokenData.error) throw new Error(tokenData.error_description || tokenData.error);
+
+      // Get user profile using userinfo endpoint (OpenID Connect)
+      const profileResp = await fetch("https://api.linkedin.com/v2/userinfo", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+      });
+      const profileData = await profileResp.json();
+
+      const linkedinSub = profileData.sub; // LinkedIn member URN sub
+      const displayName = profileData.name || `${profileData.given_name || ""} ${profileData.family_name || ""}`.trim();
+
+      // Store LinkedIn connection
+      await supabase.from("social_connections").upsert({
+        user_id: userId,
+        platform: "linkedin",
+        platform_user_id: linkedinSub,
+        platform_username: displayName,
+        access_token: tokenData.access_token,
+        refresh_token: tokenData.refresh_token || null,
+        token_expires_at: new Date(Date.now() + (tokenData.expires_in || 5184000) * 1000).toISOString(),
+        scopes: ["openid", "profile", "w_member_social"],
+        is_active: true,
+        metadata_json: { sub: linkedinSub, picture: profileData.picture || null },
+      }, { onConflict: "user_id,platform,platform_user_id" });
+
+      return Response.redirect(`${returnUrl}?social_connected=LinkedIn`, 302);
+    } catch (err) {
+      console.error("LinkedIn OAuth error:", err);
+      return Response.redirect(`${returnUrl}?social_error=${encodeURIComponent(err.message)}`, 302);
+    }
+  }
+
+  // ── Meta (Facebook/Instagram) callback ──
   try {
     const META_APP_SECRET = Deno.env.get("META_APP_SECRET");
     if (!META_APP_SECRET) throw new Error("META_APP_SECRET not configured");
-
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
-    const redirectUri = `${url.origin}/social-oauth-callback`;
 
     // Exchange code for short-lived token
     const tokenResp = await fetch(
       `https://graph.facebook.com/v21.0/oauth/access_token?client_id=${META_APP_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&client_secret=${META_APP_SECRET}&code=${code}`
     );
     const tokenData = await tokenResp.json();
-
-    if (tokenData.error) {
-      console.error("Token exchange error:", tokenData.error);
-      throw new Error(tokenData.error.message);
-    }
+    if (tokenData.error) throw new Error(tokenData.error.message);
 
     // Exchange for long-lived user token
     const longLivedResp = await fetch(
@@ -75,29 +140,18 @@ serve(async (req) => {
     const meResp = await fetch(`https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${userAccessToken}`);
     const meData = await meResp.json();
 
-    // Get pages the user manages (for posting)
+    // Get pages
     const pagesResp = await fetch(`https://graph.facebook.com/v21.0/me/accounts?access_token=${userAccessToken}`);
     const pagesData = await pagesResp.json();
 
-    // Parse state to get user_id
-    let userId: string;
-    let returnUrl = "/content-admin";
-    try {
-      const stateData = JSON.parse(atob(state || ""));
-      userId = stateData.userId;
-      returnUrl = stateData.returnUrl || returnUrl;
-    } catch {
-      throw new Error("Invalid state parameter");
-    }
-
     // Store Facebook connection
-    const { error: fbError } = await supabase.from("social_connections").upsert({
+    await supabase.from("social_connections").upsert({
       user_id: userId,
       platform: "facebook",
       platform_user_id: meData.id,
       platform_username: meData.name,
       access_token: userAccessToken,
-      token_expires_at: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(), // ~60 days
+      token_expires_at: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
       page_id: pagesData.data?.[0]?.id || null,
       page_access_token: pagesData.data?.[0]?.access_token || null,
       scopes: ["pages_show_list", "pages_manage_posts", "pages_read_engagement"],
@@ -105,44 +159,38 @@ serve(async (req) => {
       metadata_json: { pages: pagesData.data || [] },
     }, { onConflict: "user_id,platform,platform_user_id" });
 
-    if (fbError) console.error("FB connection save error:", fbError);
-
-    // If Instagram permissions granted, get Instagram business account
+    // Instagram business account
     if (pagesData.data?.length > 0) {
       for (const page of pagesData.data) {
         const igResp = await fetch(
           `https://graph.facebook.com/v21.0/${page.id}?fields=instagram_business_account&access_token=${page.access_token}`
         );
         const igData = await igResp.json();
-
         if (igData.instagram_business_account) {
           const igInfoResp = await fetch(
             `https://graph.facebook.com/v21.0/${igData.instagram_business_account.id}?fields=id,username&access_token=${page.access_token}`
           );
           const igInfo = await igInfoResp.json();
-
           await supabase.from("social_connections").upsert({
             user_id: userId,
             platform: "instagram",
             platform_user_id: igInfo.id,
             platform_username: igInfo.username || "Instagram Business",
-            access_token: page.access_token, // Use page token for IG API
+            access_token: page.access_token,
             page_id: page.id,
             page_access_token: page.access_token,
             scopes: ["instagram_basic", "instagram_content_publish"],
             is_active: true,
             metadata_json: { ig_business_account_id: igData.instagram_business_account.id },
           }, { onConflict: "user_id,platform,platform_user_id" });
-          break; // Just first IG account
+          break;
         }
       }
     }
 
-    // Redirect back to the app
     return Response.redirect(`${returnUrl}?social_connected=facebook`, 302);
   } catch (err) {
     console.error("OAuth callback error:", err);
-    const returnUrl = state ? JSON.parse(atob(state)).returnUrl : "/content-admin";
     return Response.redirect(`${returnUrl}?social_error=${encodeURIComponent(err.message)}`, 302);
   }
 });
