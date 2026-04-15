@@ -774,25 +774,49 @@ export function SocialPostCalendar() {
               <p className="text-[9px] text-muted-foreground mt-1">Select multiple platforms to cross-post simultaneously</p>
             </div>
 
-            {/* Status */}
+            {/* Brand Template */}
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Status</label>
-              <Select value={createStatus} onValueChange={setCreateStatus}>
-                <SelectTrigger className="h-9 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUS_OPTIONS.map((s) => (
-                    <SelectItem key={s.value} value={s.value} className="text-xs">
-                      <span className={s.color}>{s.label}</span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Brand Template</label>
+              <div className="flex gap-1.5 flex-wrap">
+                {(Object.entries(POST_TEMPLATES) as [TemplateKey, typeof POST_TEMPLATES[TemplateKey]][]).map(([key, tmpl]) => (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      setCreateTemplate(key);
+                      // Auto-fill with branded format preview
+                      const sched = WEEKLY_PILLAR_SCHEDULE.find(s => s.template === key);
+                      const body = sched?.sampleBody || "Your message here...";
+                      setCreateContent(formatBrandedPost(key, body, createPlatforms[0] || "facebook"));
+                    }}
+                    className={`text-[10px] px-2.5 py-1 rounded-full border font-medium transition-all ${
+                      createTemplate === key
+                        ? "border-accent text-accent bg-accent/10"
+                        : "border-border text-muted-foreground hover:border-accent/30"
+                    }`}
+                  >
+                    {tmpl.header.split(" ")[0]} {key.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Date & Time */}
-            <div className="grid grid-cols-2 gap-3">
+            {/* Status + Date/Time row */}
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Status</label>
+                <Select value={createStatus} onValueChange={setCreateStatus}>
+                  <SelectTrigger className="h-9 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STATUS_OPTIONS.map((s) => (
+                      <SelectItem key={s.value} value={s.value} className="text-xs">
+                        <span className={s.color}>{s.label}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Date</label>
                 <Input type="date" value={createDate} onChange={(e) => setCreateDate(e.target.value)} className="h-9 text-xs" />
@@ -805,12 +829,26 @@ export function SocialPostCalendar() {
 
             {/* Content */}
             <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Content</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Content</label>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-5 px-2 text-[9px] text-accent"
+                  onClick={() => {
+                    const sched = WEEKLY_PILLAR_SCHEDULE.find(s => s.template === createTemplate);
+                    const body = sched?.sampleBody || "Your message here...";
+                    setCreateContent(formatBrandedPost(createTemplate, body, createPlatforms[0] || "facebook"));
+                  }}
+                >
+                  ✨ Apply Template
+                </Button>
+              </div>
               <Textarea
                 value={createContent}
                 onChange={(e) => setCreateContent(e.target.value)}
-                placeholder="Write your post content..."
-                className="min-h-[100px] text-xs resize-none"
+                placeholder={`${POST_TEMPLATES[createTemplate].header}\n━━━━━━━━━━━━━━\n\nYour message here...\n\n${POST_TEMPLATES[createTemplate].cta}\n${POST_TEMPLATES[createTemplate].signature}${POST_TEMPLATES[createTemplate].hashtags}`}
+                className="min-h-[140px] text-xs resize-none font-mono"
               />
               <div className="flex justify-between mt-1">
                 <p className="text-[9px] text-muted-foreground">
@@ -818,6 +856,7 @@ export function SocialPostCalendar() {
                     ? "⚠️ Content exceeds X/Twitter 280 char limit" 
                     : ""}
                 </p>
+                <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
                 <p className="text-[9px] text-muted-foreground">{createContent.length} characters</p>
               </div>
             </div>
