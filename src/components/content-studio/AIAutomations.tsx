@@ -6,110 +6,37 @@ import { Switch } from "@/components/ui/switch";
 import { useAutomationStates } from "@/hooks/useAutomationStates";
 import {
   Zap, Share2, MapPin, Star, Building2, PenTool, Youtube, CalendarClock,
-  Settings, CheckCircle2, Loader2
+  Settings, CheckCircle2, ChevronDown, ChevronUp, Info
 } from "lucide-react";
+import { AUTOMATIONS, AutomationInfo } from "./automations/automationData";
+import { AutomationSetupWizard } from "./automations/AutomationSetupWizard";
+import { AutomationConfigPanel } from "./automations/AutomationConfigPanel";
 
-interface AutomationCard {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ReactNode;
-  gradient: string;
-  borderColor: string;
-  features: string[];
-  status: "active" | "inactive" | "coming_soon";
-}
-
-const AUTOMATIONS: AutomationCard[] = [
-  {
-    id: "social-ai",
-    name: "Social AI",
-    description: "Your social media on autopilot. AI creates brand-aligned posts with custom images and videos, then publishes them across all your platforms.",
-    icon: <Share2 className="w-7 h-7" />,
-    gradient: "from-violet-500/20 to-fuchsia-500/20",
-    borderColor: "border-violet-500/30",
-    features: ["Auto-generate posts", "Multi-platform publishing", "Brand voice matching", "Image & video creation"],
-    status: "inactive",
-  },
-  {
-    id: "listings-ai",
-    name: "Listings AI",
-    description: "Keeps your business info updated across directories and ensures your listings stay consistent everywhere.",
-    icon: <MapPin className="w-7 h-7" />,
-    gradient: "from-sky-500/20 to-cyan-500/20",
-    borderColor: "border-sky-500/30",
-    features: ["Directory sync", "NAP consistency", "Duplicate detection", "Listing optimization"],
-    status: "inactive",
-  },
-  {
-    id: "reviews-ai",
-    name: "Reviews AI",
-    description: "Check, connect, and sync review platforms. Respond to Google, Facebook, and more reviews from one place.",
-    icon: <Star className="w-7 h-7" />,
-    gradient: "from-amber-500/20 to-orange-500/20",
-    borderColor: "border-amber-500/30",
-    features: ["Review monitoring", "AI auto-responses", "Sentiment analysis", "Multi-platform sync"],
-    status: "inactive",
-  },
-  {
-    id: "google-business-ai",
-    name: "Google Business AI",
-    description: "Optimize your Google Business Profile automatically. Post updates, respond to Q&A, and boost local SEO.",
-    icon: <Building2 className="w-7 h-7" />,
-    gradient: "from-emerald-500/20 to-teal-500/20",
-    borderColor: "border-emerald-500/30",
-    features: ["GBP post automation", "Q&A management", "Photo optimization", "Local SEO insights"],
-    status: "inactive",
-  },
-  {
-    id: "blogging-ai",
-    name: "Blogging AI",
-    description: "Performs SEO research, writes optimized articles with images, and publishes them to your site on autopilot.",
-    icon: <PenTool className="w-7 h-7" />,
-    gradient: "from-rose-500/20 to-pink-500/20",
-    borderColor: "border-rose-500/30",
-    features: ["SEO keyword research", "Long-form article generation", "Auto image creation", "Scheduled publishing"],
-    status: "inactive",
-  },
-  {
-    id: "youtube-ai",
-    name: "YouTube AI",
-    description: "Auto-publish videos, optimize titles and descriptions, generate thumbnails, and track channel analytics.",
-    icon: <Youtube className="w-7 h-7" />,
-    gradient: "from-red-500/20 to-rose-500/20",
-    borderColor: "border-red-500/30",
-    features: ["Video auto-upload", "Title & description optimization", "Thumbnail generation", "Analytics tracking"],
-    status: "inactive",
-  },
-  {
-    id: "social-scheduler",
-    name: "Social Scheduler",
-    description: "Queue and schedule posts across all connected platforms with AI-powered optimal timing and a visual content calendar.",
-    icon: <CalendarClock className="w-7 h-7" />,
-    gradient: "from-indigo-500/20 to-blue-500/20",
-    borderColor: "border-indigo-500/30",
-    features: ["Visual content calendar", "Optimal send times", "Cross-platform queue", "Bulk scheduling"],
-    status: "inactive",
-  },
-];
+const ICON_MAP: Record<string, React.ReactNode> = {
+  Share2: <Share2 className="w-7 h-7" />,
+  MapPin: <MapPin className="w-7 h-7" />,
+  Star: <Star className="w-7 h-7" />,
+  Building2: <Building2 className="w-7 h-7" />,
+  PenTool: <PenTool className="w-7 h-7" />,
+  Youtube: <Youtube className="w-7 h-7" />,
+  CalendarClock: <CalendarClock className="w-7 h-7" />,
+};
 
 export function AIAutomations() {
-  const { states: automationStates, loading, toggle, activate } = useAutomationStates();
-  const [settingUp, setSettingUp] = useState<string | null>(null);
+  const { states: automationStates, toggle, activate } = useAutomationStates();
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [wizardAutomation, setWizardAutomation] = useState<AutomationInfo | null>(null);
+  const [configAutomation, setConfigAutomation] = useState<AutomationInfo | null>(null);
 
-  const handleToggle = (id: string) => {
-    const automation = AUTOMATIONS.find(a => a.id === id);
-    if (automation?.status === "coming_soon") return;
-    toggle(id, automation?.name || id);
+  const handleToggle = (automation: AutomationInfo) => {
+    if (automation.status === "coming_soon") return;
+    toggle(automation.id, automation.name);
   };
 
-  const handleSetup = (id: string) => {
+  const handleSetupComplete = (id: string) => {
     const automation = AUTOMATIONS.find(a => a.id === id);
-    setSettingUp(id);
-    setTimeout(() => {
-      setSettingUp(null);
-      activate(id, automation?.name || id);
-    }, 2000);
+    activate(id, automation?.name || id);
+    setWizardAutomation(null);
   };
 
   return (
@@ -125,11 +52,12 @@ export function AIAutomations() {
         </div>
       </div>
 
-      {/* Automation Cards Grid */}
+      {/* Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {AUTOMATIONS.map((automation) => {
           const isActive = automationStates[automation.id] || false;
           const isComingSoon = automation.status === "coming_soon";
+          const isExpanded = expandedCard === automation.id;
 
           return (
             <Card
@@ -137,36 +65,26 @@ export function AIAutomations() {
               className={`relative overflow-hidden border ${automation.borderColor} bg-gradient-to-br ${automation.gradient} backdrop-blur-sm transition-all hover:shadow-lg hover:shadow-primary/5`}
             >
               <CardContent className="p-5 space-y-4">
-                {/* Status Badge + Toggle */}
+                {/* Header row */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="p-2 rounded-lg bg-background/50 border border-border/50">
-                      {automation.icon}
+                      {ICON_MAP[automation.iconName]}
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-lg">{automation.name}</h3>
-                    </div>
+                    <h3 className="font-semibold text-lg">{automation.name}</h3>
                   </div>
                   <div className="flex items-center gap-2">
                     {isComingSoon ? (
-                      <Badge variant="outline" className="text-amber-400 border-amber-400/30 bg-amber-400/10 text-xs">
-                        Coming Soon
-                      </Badge>
+                      <Badge variant="outline" className="text-amber-400 border-amber-400/30 bg-amber-400/10 text-xs">Coming Soon</Badge>
                     ) : isActive ? (
                       <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-xs">
                         <CheckCircle2 className="w-3 h-3 mr-1" /> Active
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-muted-foreground border-border text-xs">
-                        Inactive
-                      </Badge>
+                      <Badge variant="outline" className="text-muted-foreground border-border text-xs">Inactive</Badge>
                     )}
                     {!isComingSoon && (
-                      <Switch
-                        checked={isActive}
-                        onCheckedChange={() => handleToggle(automation.id)}
-                        className="data-[state=checked]:bg-emerald-500"
-                      />
+                      <Switch checked={isActive} onCheckedChange={() => handleToggle(automation)} className="data-[state=checked]:bg-emerald-500" />
                     )}
                   </div>
                 </div>
@@ -176,34 +94,57 @@ export function AIAutomations() {
 
                 {/* Features */}
                 <div className="flex flex-wrap gap-1.5">
-                  {automation.features.map((feature) => (
-                    <Badge key={feature} variant="secondary" className="text-xs bg-background/40 border-border/30">
-                      {feature}
-                    </Badge>
+                  {automation.features.map((f) => (
+                    <Badge key={f} variant="secondary" className="text-xs bg-background/40 border-border/30">{f}</Badge>
                   ))}
                 </div>
 
-                {/* Action Button */}
-                <div>
+                {/* How It Works toggle */}
+                <button
+                  onClick={() => setExpandedCard(isExpanded ? null : automation.id)}
+                  className="flex items-center gap-1.5 text-xs text-primary hover:underline"
+                >
+                  <Info className="w-3.5 h-3.5" />
+                  How it works
+                  {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </button>
+
+                {isExpanded && (
+                  <div className="rounded-lg border border-border/50 bg-background/30 p-3 space-y-2.5 text-xs animate-in fade-in slide-in-from-top-2 duration-200">
+                    <p className="text-muted-foreground leading-relaxed">{automation.howItWorks}</p>
+                    <div>
+                      <p className="font-medium text-foreground mb-1">Prerequisites:</p>
+                      <ul className="space-y-1 text-muted-foreground">
+                        {automation.prerequisites.map((p, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <span className="text-primary mt-0.5">•</span>{p}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground mb-1">Quick Setup ({automation.setupSteps.length} steps):</p>
+                      <ol className="space-y-1 text-muted-foreground">
+                        {automation.setupSteps.map((s, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <span className="text-primary font-bold shrink-0">{i + 1}.</span>{s.title}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="flex gap-2">
                   {isComingSoon ? (
-                    <Button variant="outline" size="sm" disabled className="opacity-50">
-                      Coming Soon
-                    </Button>
+                    <Button variant="outline" size="sm" disabled className="opacity-50">Coming Soon</Button>
                   ) : !isActive ? (
-                    <Button
-                      size="sm"
-                      onClick={() => handleSetup(automation.id)}
-                      disabled={settingUp === automation.id}
-                      className="gap-1.5"
-                    >
-                      {settingUp === automation.id ? (
-                        <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Setting up...</>
-                      ) : (
-                        <><Settings className="w-3.5 h-3.5" /> Setup</>
-                      )}
+                    <Button size="sm" onClick={() => setWizardAutomation(automation)} className="gap-1.5">
+                      <Settings className="w-3.5 h-3.5" /> Setup
                     </Button>
                   ) : (
-                    <Button variant="outline" size="sm" className="gap-1.5">
+                    <Button variant="outline" size="sm" onClick={() => setConfigAutomation(automation)} className="gap-1.5">
                       <Settings className="w-3.5 h-3.5" /> Configure
                     </Button>
                   )}
@@ -213,6 +154,21 @@ export function AIAutomations() {
           );
         })}
       </div>
+
+      {/* Setup Wizard Modal */}
+      <AutomationSetupWizard
+        automation={wizardAutomation}
+        open={!!wizardAutomation}
+        onClose={() => setWizardAutomation(null)}
+        onComplete={handleSetupComplete}
+      />
+
+      {/* Config Panel Modal */}
+      <AutomationConfigPanel
+        automation={configAutomation}
+        open={!!configAutomation}
+        onClose={() => setConfigAutomation(null)}
+      />
     </div>
   );
 }
