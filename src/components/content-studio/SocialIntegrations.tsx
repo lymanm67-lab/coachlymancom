@@ -119,6 +119,9 @@ interface DBConnection {
   created_at: string;
 }
 
+// Platforms with server-side secrets already configured (verified from project secrets)
+const SERVER_CONFIGURED_PLATFORMS = new Set(["twitter", "linkedin", "youtube", "google_business"]);
+
 export function SocialIntegrations() {
   const [searchParams] = useSearchParams();
   const [dbConnections, setDbConnections] = useState<DBConnection[]>([]);
@@ -130,7 +133,6 @@ export function SocialIntegrations() {
   // Load real connections from DB
   useEffect(() => {
     loadConnections();
-    // Check for OAuth callback params
     const connected = searchParams.get("social_connected");
     const error = searchParams.get("social_error");
     if (connected) toast.success(`${connected} connected successfully!`);
@@ -155,7 +157,7 @@ export function SocialIntegrations() {
     dbConnections.find((c) => c.platform === platformId);
 
   const isEffectivelyConnected = (platform: PlatformConfig) =>
-    platform.apiKeyBased || !!getConnection(platform.id);
+    platform.apiKeyBased || SERVER_CONFIGURED_PLATFORMS.has(platform.id) || !!getConnection(platform.id);
 
   const connectedCount = PLATFORMS.filter((p) => isEffectivelyConnected(p)).length;
 
