@@ -59,6 +59,7 @@ const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipel
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
 const SocialIntegrations = lazy(() => import("@/components/content-studio/SocialIntegrations"));
+const AIAutomations = lazy(() => import("@/components/content-studio/AIAutomations"));
 
 const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
 
@@ -705,7 +706,15 @@ const ContentAdmin = () => {
       {/* ═══════════════ BRAND & INTEGRATIONS MODE ═══════════════ */}
       {studioMode === "brand" && (
         <div className="space-y-6">
+          {/* AI Automations Section */}
           <section className="py-6">
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto">
+                <Suspense fallback={<LazyFallback />}><AIAutomations /></Suspense>
+              </div>
+            </div>
+          </section>
+          <section className="py-6 border-t border-border">
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto space-y-6">
                 <Suspense fallback={<LazyFallback />}><BrandIntelligence /></Suspense>
