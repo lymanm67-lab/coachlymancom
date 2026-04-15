@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSearchParams } from "react-router-dom";
 import {
   Facebook, Instagram, Linkedin, Globe2, Search, Settings,
-  CheckCircle2, XCircle, ExternalLink, Shield, Loader2
+  CheckCircle2, XCircle, ExternalLink, Shield, Loader2, Youtube
 } from "lucide-react";
 
 const XIcon = ({ className }: { className?: string }) => (
