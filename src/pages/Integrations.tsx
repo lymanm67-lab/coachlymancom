@@ -19,6 +19,8 @@ const integrations = [
   { icon: BarChart3, name: "Analytics", description: "Comprehensive tracking of engagement, conversion, and client progress metrics.", status: "Live", category: "Analytics" },
   { icon: FileText, name: "Document Signing", description: "Digital proposals, agreements, and promissory notes with e-signature.", status: "Live", category: "Documents" },
   { icon: Database, name: "FocusOS Platform", description: "Full-stack business management, CRM, and workflow automation.", status: "Live", category: "Platform" },
+  { icon: Link2, name: "Google Business Profile", description: "Automated GBP post updates, review management, Q&A auto-responses, and profile insights.", status: "Live", category: "Marketing" },
+  { icon: Link2, name: "YouTube", description: "Video uploads, metadata optimization, thumbnail management, and channel analytics.", status: "Live", category: "Video" },
   { icon: Link2, name: "Slack", description: "Team communication and coaching group channel integration.", status: "Coming Soon", category: "Communication" },
   { icon: Link2, name: "Microsoft Teams", description: "Enterprise team collaboration and meeting integration.", status: "Coming Soon", category: "Enterprise" },
   { icon: Link2, name: "Salesforce", description: "CRM integration for enterprise coaching program management.", status: "Coming Soon", category: "Enterprise" },
