@@ -7,10 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { CalendarDays, ChevronLeft, ChevronRight, Bell, Send, Clock, CheckCircle, AlertCircle, Loader2, Plus, X, Download, Zap } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Bell, Send, Clock, CheckCircle, AlertCircle, Loader2, Plus, X, Download, Zap, Image } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+// Pillar action-step graphics
+import sacredGreeksImg from "@/assets/social/sacred-greeks-actions.jpg";
+import doddComplianceImg from "@/assets/social/dodd-compliance-actions.jpg";
+import leadershipImg from "@/assets/social/leadership-actions.jpg";
+import hrManagementImg from "@/assets/social/hr-management-actions.jpg";
+import financeImg from "@/assets/social/finance-actions.jpg";
+import generalImg from "@/assets/social/general-actions.jpg";
 
 const PLATFORMS = [
   { key: "all", label: "All", icon: "📋", color: "border-accent text-accent" },
