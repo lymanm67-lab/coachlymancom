@@ -1,22 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useSearchParams } from "react-router-dom";
 import {
   Facebook, Instagram, Linkedin, Globe2, Search, Settings,
-  CheckCircle2, XCircle, ExternalLink, Shield
+  CheckCircle2, XCircle, ExternalLink, Shield, Loader2
 } from "lucide-react";
 
-// X (Twitter) icon component
 const XIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
 
-// Google Business icon
 const GoogleIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
@@ -35,80 +35,158 @@ interface PlatformConfig {
   borderColor: string;
   bgColor: string;
   features: string[];
-  authUrl?: string;
+  oauthSupported: boolean;
 }
 
 const PLATFORMS: PlatformConfig[] = [
   {
+    id: "facebook",
+    name: "Facebook",
+    icon: <Facebook className="w-6 h-6" />,
+    description: "Publish posts to your Facebook Page automatically",
+    color: "text-blue-600",
+    borderColor: "border-blue-500/30",
+    bgColor: "bg-gradient-to-br from-blue-500/10 to-blue-600/10",
+    features: ["Auto-publish posts", "Page management", "Engagement tracking", "Photo/video posts"],
+    oauthSupported: true,
+  },
+  {
     id: "instagram",
     name: "Instagram",
     icon: <Instagram className="w-6 h-6" />,
-    description: "Automatically publish visual content to your Instagram feed",
+    description: "Publish visual content to your Instagram Business account",
     color: "text-pink-500",
     borderColor: "border-pink-500/30",
     bgColor: "bg-gradient-to-br from-purple-500/10 to-pink-500/10",
     features: ["Auto-publish posts", "Story scheduling", "Hashtag optimization", "Analytics sync"],
-  },
-  {
-    id: "facebook",
-    name: "Facebook",
-    icon: <Facebook className="w-6 h-6" />,
-    description: "Schedule and post content to your Facebook Page",
-    color: "text-blue-600",
-    borderColor: "border-blue-600/30",
-    bgColor: "bg-blue-500/5",
-    features: ["Page posting", "Group sharing", "Event promotion", "Insights tracking"],
+    oauthSupported: true,
   },
   {
     id: "linkedin",
     name: "LinkedIn",
     icon: <Linkedin className="w-6 h-6" />,
-    description: "Share professional content and updates to your LinkedIn profile",
+    description: "Share professional content and articles on LinkedIn",
     color: "text-blue-700",
     borderColor: "border-blue-700/30",
-    bgColor: "bg-blue-700/5",
-    features: ["Profile posts", "Article publishing", "Company page", "Newsletter"],
+    bgColor: "bg-gradient-to-br from-blue-700/10 to-blue-800/10",
+    features: ["Post to profile/page", "Article publishing", "Engagement analytics", "Professional networking"],
+    oauthSupported: false,
   },
   {
-    id: "x",
+    id: "twitter",
     name: "X (Twitter)",
-    icon: <XIcon className="w-5 h-5" />,
-    description: "Publish tweets and updates to your X account",
+    icon: <XIcon className="w-6 h-6" />,
+    description: "Post tweets and threads to your X account",
     color: "text-foreground",
-    borderColor: "border-foreground/20",
-    bgColor: "bg-foreground/5",
-    features: ["Tweet scheduling", "Thread creation", "Media uploads", "Analytics"],
+    borderColor: "border-border",
+    bgColor: "bg-gradient-to-br from-muted/50 to-muted",
+    features: ["Auto-tweet", "Thread creation", "Hashtag management", "Schedule tweets"],
+    oauthSupported: false,
   },
   {
     id: "google_business",
-    name: "Google Business",
+    name: "Google Business Profile",
     icon: <GoogleIcon className="w-6 h-6" />,
-    description: "Post updates to your Google Business Profile",
+    description: "Manage your Google Business Profile posts and updates",
     color: "text-green-600",
-    borderColor: "border-green-600/30",
-    bgColor: "bg-green-500/5",
-    features: ["Business updates", "Photo posts", "Event announcements", "Review responses"],
+    borderColor: "border-green-500/30",
+    bgColor: "bg-gradient-to-br from-green-500/10 to-blue-500/10",
+    features: ["Post updates", "Q&A management", "Review responses", "Local SEO boost"],
+    oauthSupported: false,
   },
 ];
 
-interface ConnectionState {
-  [platformId: string]: {
-    connected: boolean;
-    accountName?: string;
-    connectedAt?: string;
-  };
+interface DBConnection {
+  id: string;
+  platform: string;
+  platform_username: string | null;
+  is_active: boolean;
+  created_at: string;
 }
 
 export function SocialIntegrations() {
-  const [connections, setConnections] = useState<ConnectionState>({});
+  const [searchParams] = useSearchParams();
+  const [dbConnections, setDbConnections] = useState<DBConnection[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [connecting, setConnecting] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "connected" | "disconnected">("all");
 
-  const connectedCount = Object.values(connections).filter((c) => c.connected).length;
+  // Load real connections from DB
+  useEffect(() => {
+    loadConnections();
+    // Check for OAuth callback params
+    const connected = searchParams.get("social_connected");
+    const error = searchParams.get("social_error");
+    if (connected) toast.success(`${connected} connected successfully!`);
+    if (error) toast.error(`Connection failed: ${error}`);
+  }, []);
+
+  const loadConnections = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setLoading(false); return; }
+
+    const { data, error } = await supabase
+      .from("social_connections")
+      .select("id, platform, platform_username, is_active, created_at")
+      .eq("user_id", user.id)
+      .eq("is_active", true);
+
+    if (!error && data) setDbConnections(data);
+    setLoading(false);
+  };
+
+  const getConnection = (platformId: string) =>
+    dbConnections.find((c) => c.platform === platformId);
+
+  const connectedCount = PLATFORMS.filter((p) => getConnection(p.id)).length;
+
+  const handleConnect = async (platformId: string) => {
+    const platform = PLATFORMS.find((p) => p.id === platformId);
+    if (!platform?.oauthSupported) {
+      toast.info(`${platform?.name} integration coming soon!`);
+      return;
+    }
+
+    setConnecting(platformId);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast.error("Please log in first");
+      setConnecting(null);
+      return;
+    }
+
+    // Build state with user ID and return URL
+    const state = btoa(JSON.stringify({
+      userId: user.id,
+      returnUrl: window.location.origin + "/content-admin?mode=brand",
+    }));
+
+    const oauthUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/social-oauth-callback?action=initiate&platform=${platformId}&state=${encodeURIComponent(state)}`;
+    window.location.href = oauthUrl;
+  };
+
+  const handleDisconnect = async (platformId: string) => {
+    const conn = getConnection(platformId);
+    if (!conn) return;
+
+    const { error } = await supabase
+      .from("social_connections")
+      .update({ is_active: false })
+      .eq("id", conn.id);
+
+    if (error) {
+      toast.error("Failed to disconnect");
+      return;
+    }
+
+    setDbConnections((prev) => prev.filter((c) => c.id !== conn.id));
+    toast.success(`${PLATFORMS.find((p) => p.id === platformId)?.name} disconnected`);
+  };
 
   const filteredPlatforms = PLATFORMS.filter((p) => {
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const isConnected = connections[p.id]?.connected;
+    const isConnected = !!getConnection(p.id);
     const matchesStatus =
       statusFilter === "all" ||
       (statusFilter === "connected" && isConnected) ||
@@ -116,35 +194,8 @@ export function SocialIntegrations() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleConnect = (platformId: string) => {
-    // For now, simulate connection — in production this would trigger OAuth
-    toast.info(
-      `To connect ${PLATFORMS.find((p) => p.id === platformId)?.name}, you'll need to authorize via OAuth. This feature requires API credentials to be configured.`,
-      { duration: 5000 }
-    );
-    // Simulate connected state for demo
-    setConnections((prev) => ({
-      ...prev,
-      [platformId]: {
-        connected: true,
-        accountName: "Coach Lyman",
-        connectedAt: new Date().toISOString(),
-      },
-    }));
-    toast.success(`${PLATFORMS.find((p) => p.id === platformId)?.name} connected!`);
-  };
-
-  const handleDisconnect = (platformId: string) => {
-    setConnections((prev) => ({
-      ...prev,
-      [platformId]: { connected: false },
-    }));
-    toast.success(`${PLATFORMS.find((p) => p.id === platformId)?.name} disconnected`);
-  };
-
   return (
     <div className="space-y-6">
-      {/* Header */}
       <Card className="border-2 bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -164,37 +215,24 @@ export function SocialIntegrations() {
         </CardHeader>
       </Card>
 
-      {/* Search & Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search integrations..."
-            className="pl-9"
-          />
+          <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search integrations..." className="pl-9" />
         </div>
         <div className="flex gap-1">
           {(["all", "connected", "disconnected"] as const).map((s) => (
-            <Button
-              key={s}
-              variant={statusFilter === s ? "default" : "outline"}
-              size="sm"
-              onClick={() => setStatusFilter(s)}
-              className="capitalize text-xs"
-            >
+            <Button key={s} variant={statusFilter === s ? "default" : "outline"} size="sm" onClick={() => setStatusFilter(s)} className="capitalize text-xs">
               {s}
             </Button>
           ))}
         </div>
       </div>
 
-      {/* Platform Cards */}
       <div className="grid md:grid-cols-2 gap-4">
         {filteredPlatforms.map((platform) => {
-          const conn = connections[platform.id];
-          const isConnected = conn?.connected;
+          const conn = getConnection(platform.id);
+          const isConnected = !!conn;
 
           return (
             <Card key={platform.id} className={`border-2 transition-all hover:shadow-md ${isConnected ? platform.borderColor : "border-border"}`}>
@@ -215,12 +253,11 @@ export function SocialIntegrations() {
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-muted-foreground gap-1">
-                      <XCircle className="w-3 h-3" /> Not connected
+                      <XCircle className="w-3 h-3" /> {platform.oauthSupported ? "Not connected" : "Coming Soon"}
                     </Badge>
                   )}
                 </div>
 
-                {/* Features */}
                 <div className="grid grid-cols-2 gap-1 mb-4">
                   {platform.features.map((f, i) => (
                     <p key={i} className="text-[11px] text-muted-foreground flex items-center gap-1">
@@ -230,24 +267,17 @@ export function SocialIntegrations() {
                   ))}
                 </div>
 
-                {/* Connected Info */}
-                {isConnected && conn.accountName && (
+                {isConnected && conn.platform_username && (
                   <div className="mb-3 p-2 rounded-lg bg-muted/50 flex items-center gap-2 text-xs">
                     <Shield className="w-3 h-3 text-green-500" />
-                    <span>Connected as <span className="font-medium">{conn.accountName}</span></span>
+                    <span>Connected as <span className="font-medium">{conn.platform_username}</span></span>
                   </div>
                 )}
 
-                {/* Actions */}
                 <div className="flex gap-2">
                   {isConnected ? (
                     <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 text-xs"
-                        onClick={() => handleDisconnect(platform.id)}
-                      >
+                      <Button variant="outline" size="sm" className="flex-1 text-xs" onClick={() => handleDisconnect(platform.id)}>
                         Disconnect
                       </Button>
                       <Button variant="outline" size="sm" className="text-xs gap-1">
@@ -259,8 +289,13 @@ export function SocialIntegrations() {
                       size="sm"
                       className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-xs gap-1"
                       onClick={() => handleConnect(platform.id)}
+                      disabled={connecting === platform.id}
                     >
-                      Connect
+                      {connecting === platform.id ? (
+                        <><Loader2 className="w-3 h-3 animate-spin" /> Connecting...</>
+                      ) : (
+                        platform.oauthSupported ? "Connect" : "Coming Soon"
+                      )}
                     </Button>
                   )}
                 </div>
@@ -270,7 +305,6 @@ export function SocialIntegrations() {
         })}
       </div>
 
-      {/* Info Card */}
       <Card className="border-dashed">
         <CardContent className="py-4">
           <div className="flex items-start gap-3">
