@@ -70,7 +70,7 @@ const PLATFORMS: PlatformConfig[] = [
     borderColor: "border-blue-700/30",
     bgColor: "bg-gradient-to-br from-blue-700/10 to-blue-800/10",
     features: ["Post to profile/page", "Article publishing", "Engagement analytics", "Professional networking"],
-    oauthSupported: false,
+    oauthSupported: true,
   },
   {
     id: "twitter",
@@ -160,6 +160,7 @@ export function SocialIntegrations() {
     const state = btoa(JSON.stringify({
       userId: user.id,
       returnUrl: window.location.origin + "/content-admin?mode=brand",
+      platform: platformId,
     }));
 
     const oauthUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/social-oauth-callback?action=initiate&platform=${platformId}&state=${encodeURIComponent(state)}`;
