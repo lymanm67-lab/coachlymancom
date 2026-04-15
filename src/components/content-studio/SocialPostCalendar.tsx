@@ -343,13 +343,14 @@ export function SocialPostCalendar() {
 
         if (postDate < now) continue;
 
-        const content = `${sched.emoji} ${sched.pillar} | ${sched.theme}\n\n${sched.hashtags}`;
+        const content = formatBrandedPost(sched.template, sched.sampleBody, "facebook");
 
         for (const platform of postingPlatforms) {
+          const platformContent = formatBrandedPost(sched.template, sched.sampleBody, platform);
           inserts.push({
             user_id: user.id,
             platform,
-            content: platform === "twitter" ? content.slice(0, 280) : content,
+            content: platformContent,
             scheduled_for: postDate.toISOString(),
             status: "scheduled",
           });
@@ -696,7 +697,7 @@ export function SocialPostCalendar() {
                       </div>
                       <p className="text-[9px] text-muted-foreground truncate">{sched.theme}</p>
                     </div>
-                    <span className="text-[8px] text-muted-foreground/60 hidden md:block">{sched.hashtags.split(" ").slice(0, 2).join(" ")}</span>
+                    <span className="text-[8px] text-muted-foreground/60 hidden md:block">{POST_TEMPLATES[sched.template].hashtags.split(" ").slice(0, 2).join(" ")}</span>
                   </div>
                 ))}
               </div>
