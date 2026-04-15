@@ -93,27 +93,21 @@ const AUTOMATIONS: AutomationCard[] = [
 ];
 
 export function AIAutomations() {
-  const [automationStates, setAutomationStates] = useState<Record<string, boolean>>({});
+  const { states: automationStates, loading, toggle, activate } = useAutomationStates();
   const [settingUp, setSettingUp] = useState<string | null>(null);
 
   const handleToggle = (id: string) => {
-    if (AUTOMATIONS.find(a => a.id === id)?.status === "coming_soon") {
-      toast.info("This automation is coming soon!");
-      return;
-    }
-    setAutomationStates(prev => {
-      const newState = !prev[id];
-      toast.success(`${AUTOMATIONS.find(a => a.id === id)?.name} ${newState ? "activated" : "deactivated"}`);
-      return { ...prev, [id]: newState };
-    });
+    const automation = AUTOMATIONS.find(a => a.id === id);
+    if (automation?.status === "coming_soon") return;
+    toggle(id, automation?.name || id);
   };
 
   const handleSetup = (id: string) => {
+    const automation = AUTOMATIONS.find(a => a.id === id);
     setSettingUp(id);
     setTimeout(() => {
       setSettingUp(null);
-      setAutomationStates(prev => ({ ...prev, [id]: true }));
-      toast.success(`${AUTOMATIONS.find(a => a.id === id)?.name} has been configured!`);
+      activate(id, automation?.name || id);
     }, 2000);
   };
 
