@@ -215,6 +215,20 @@ export function SocialIntegrations() {
 
   return (
     <div className="space-y-6">
+      <SettingsOverviewPanel
+        title="Social Media Integrations"
+        subtitle="Connect once, post everywhere automatically"
+        icon={<IntegrationsIcon className="w-5 h-5" />}
+        overview="Social Media Integrations connect your accounts (LinkedIn, Facebook, Instagram, X, Google Business Profile, YouTube) so the platform can publish content on your behalf. Once connected, AI Automations and the Social Content Creator can post directly to your profiles without manual copy-paste."
+        ttsText="Welcome to Social Media Integrations. This is where you connect your social media accounts so the platform can publish content automatically on your behalf. Here's how it works. First, click Connect on any platform card to authorize your account. For LinkedIn, Facebook, Instagram, and Google Business Profile, you'll sign in through a secure OAuth flow. For X, also known as Twitter, you'll enter your API keys. For YouTube, you'll connect through Google. Once connected, you'll see a green Connected badge and your account name. From there, the AI Automations and Social Content Creator can post directly to your profiles. You don't need to copy and paste anything. To get started, connect at least one platform, then head to the Social Creator tab to generate your first post. You can disconnect or reconfigure any platform at any time from this screen."
+        steps={[
+          { title: "Connect your accounts", description: "Click the Connect button on each platform card. You'll be guided through a secure authorization flow to link your account." },
+          { title: "Verify the connection", description: "Once connected, you'll see a green 'Connected' badge with your account name. This confirms the platform can post on your behalf." },
+          { title: "Create content", description: "Head to the Social Creator tab (under Distribute & Repurpose) to generate platform-optimized posts using AI." },
+          { title: "Let automations handle the rest", description: "Enable AI Automations (below) to schedule posts, respond to engagement, and maintain consistent presence automatically." },
+        ]}
+      />
+
       <Card className="border-2 bg-gradient-to-br from-primary/5 via-accent/5 to-secondary/5">
         <CardHeader>
           <div className="flex items-center justify-between">
