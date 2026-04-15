@@ -36,6 +36,7 @@ const Quizzes = lazy(() => import("./pages/Quizzes"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const FreeGuide = lazy(() => import("./pages/FreeGuide"));
 const ContentAdmin = lazy(() => import("./pages/ContentAdmin"));
 const AIWorkers = lazy(() => import("./pages/AIWorkers"));
@@ -213,6 +214,7 @@ const AnimatedRoutes = () => {
           <Route path="/quizzes" element={<PageTransition><Quizzes /></PageTransition>} />
           <Route path="/privacy-policy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
           <Route path="/terms-of-service" element={<PageTransition><TermsOfService /></PageTransition>} />
+          <Route path="/data-deletion" element={<PageTransition><DataDeletion /></PageTransition>} />
           <Route path="/free-guide" element={<PageTransition><FreeGuide /></PageTransition>} />
           <Route path="/content-admin" element={<PageTransition><ContentAdmin /></PageTransition>} />
           <Route path="/admin/content" element={<Navigate to="/content-admin" replace />} />
