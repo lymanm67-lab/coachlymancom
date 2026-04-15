@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import {
-  Zap, Share2, MapPin, Star, Building2, PenTool,
+  Zap, Share2, MapPin, Star, Building2, PenTool, Youtube, CalendarClock,
   Settings, CheckCircle2, Loader2
 } from "lucide-react";
 
@@ -69,6 +69,26 @@ const AUTOMATIONS: AutomationCard[] = [
     gradient: "from-rose-500/20 to-pink-500/20",
     borderColor: "border-rose-500/30",
     features: ["SEO keyword research", "Long-form article generation", "Auto image creation", "Scheduled publishing"],
+    status: "inactive",
+  },
+  {
+    id: "youtube-ai",
+    name: "YouTube AI",
+    description: "Auto-publish videos, optimize titles and descriptions, generate thumbnails, and track channel analytics.",
+    icon: <Youtube className="w-7 h-7" />,
+    gradient: "from-red-500/20 to-rose-500/20",
+    borderColor: "border-red-500/30",
+    features: ["Video auto-upload", "Title & description optimization", "Thumbnail generation", "Analytics tracking"],
+    status: "inactive",
+  },
+  {
+    id: "social-scheduler",
+    name: "Social Scheduler",
+    description: "Queue and schedule posts across all connected platforms with AI-powered optimal timing and a visual content calendar.",
+    icon: <CalendarClock className="w-7 h-7" />,
+    gradient: "from-indigo-500/20 to-blue-500/20",
+    borderColor: "border-indigo-500/30",
+    features: ["Visual content calendar", "Optimal send times", "Cross-platform queue", "Bulk scheduling"],
     status: "inactive",
   },
 ];
