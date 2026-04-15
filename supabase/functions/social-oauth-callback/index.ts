@@ -3,13 +3,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const META_APP_ID = "935763939154815";
 
+const SUPABASE_FUNCTION_URL = "https://vbslhjddwpnditniodwh.supabase.co/functions/v1/social-oauth-callback";
+
 serve(async (req) => {
   const url = new URL(req.url);
 
   // Handle the initial OAuth redirect (user clicks "Connect")
   if (url.searchParams.get("action") === "initiate") {
     const platform = url.searchParams.get("platform") || "facebook";
-    const redirectUri = `${url.origin.replace('http://', 'https://')}${url.pathname}`;
+    const redirectUri = SUPABASE_FUNCTION_URL;
     const state = url.searchParams.get("state") || "";
 
     if (platform === "facebook" || platform === "instagram") {
@@ -55,7 +57,7 @@ serve(async (req) => {
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-  const redirectUri = `${url.origin.replace('http://', 'https://')}${url.pathname}`;
+  const redirectUri = SUPABASE_FUNCTION_URL;
 
   // Detect platform from state or from the presence of LinkedIn-specific params
   let platform = "facebook";
