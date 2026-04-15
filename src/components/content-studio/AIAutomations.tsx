@@ -21,6 +21,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   PenTool: <PenTool className="w-7 h-7" />,
   Youtube: <Youtube className="w-7 h-7" />,
   CalendarClock: <CalendarClock className="w-7 h-7" />,
+  Mail: <Mail className="w-7 h-7" />,
 };
 
 export function AIAutomations() {
