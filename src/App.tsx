@@ -36,6 +36,7 @@ const Quizzes = lazy(() => import("./pages/Quizzes"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const FreeGuide = lazy(() => import("./pages/FreeGuide"));
 const ContentAdmin = lazy(() => import("./pages/ContentAdmin"));
 const AIWorkers = lazy(() => import("./pages/AIWorkers"));
