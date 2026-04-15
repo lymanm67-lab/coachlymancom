@@ -94,7 +94,7 @@ const PLATFORMS: PlatformConfig[] = [
     borderColor: "border-green-500/30",
     bgColor: "bg-gradient-to-br from-green-500/10 to-blue-500/10",
     features: ["Post updates", "Q&A management", "Review responses", "Local SEO boost"],
-    oauthSupported: false,
+    oauthSupported: true,
   },
   {
     id: "youtube",
@@ -105,7 +105,7 @@ const PLATFORMS: PlatformConfig[] = [
     borderColor: "border-red-500/30",
     bgColor: "bg-gradient-to-br from-red-500/10 to-rose-500/10",
     features: ["Video uploads", "Title & description optimization", "Thumbnail management", "Analytics tracking"],
-    oauthSupported: false,
+    oauthSupported: true,
   },
 ];
 
