@@ -80,3 +80,9 @@ verify_jwt = false
 
 [functions.jellypod-manage]
 verify_jwt = false
+
+[functions.social-oauth-callback]
+verify_jwt = false
+
+[functions.social-post]
+verify_jwt = false
