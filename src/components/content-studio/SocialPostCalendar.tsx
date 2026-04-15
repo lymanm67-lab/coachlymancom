@@ -272,6 +272,60 @@ export function SocialPostCalendar() {
     onError: (err: any) => toast.error(`Test failed: ${err.message}`),
   });
 
+  const [showSchedule, setShowSchedule] = useState(false);
+
+  const generateWeekMutation = useMutation({
+    mutationFn: async (weeksAhead: number) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Please log in first");
+
+      const now = new Date();
+      const startOfWeek = new Date(now);
+      startOfWeek.setDate(now.getDate() - now.getDay() + (weeksAhead * 7));
+
+      const postingPlatforms = ["twitter", "facebook", "linkedin", "mastodon"];
+      const inserts: any[] = [];
+
+      for (const sched of WEEKLY_PILLAR_SCHEDULE) {
+        const postDate = new Date(startOfWeek);
+        postDate.setDate(startOfWeek.getDate() + sched.day);
+        postDate.setHours(10, 0, 0, 0);
+
+        if (postDate < now) continue;
+
+        const content = `${sched.emoji} ${sched.pillar} | ${sched.theme}\n\n${sched.hashtags}`;
+
+        for (const platform of postingPlatforms) {
+          inserts.push({
+            user_id: user.id,
+            platform,
+            content: platform === "twitter" ? content.slice(0, 280) : content,
+            scheduled_for: postDate.toISOString(),
+            status: "scheduled",
+          });
+        }
+      }
+
+      if (inserts.length === 0) {
+        toast.info("No future dates to schedule for this week.");
+        return 0;
+      }
+
+      const { error } = await supabase.from("social_scheduled_posts").insert(inserts);
+      if (error) throw error;
+
+      await supabase.from("social_media_posts").insert(inserts);
+      return inserts.length;
+    },
+    onSuccess: (count) => {
+      if (count && count > 0) {
+        toast.success(`Generated ${count} pillar-themed posts across the week!`);
+        queryClient.invalidateQueries({ queryKey: ["social-calendar-posts"] });
+      }
+    },
+    onError: (err: any) => toast.error(err.message || "Failed to generate week"),
+  });
+
   const filtered = activePlatform === "all"
     ? scheduledPosts
     : scheduledPosts.filter((p) => p.platform === activePlatform);
