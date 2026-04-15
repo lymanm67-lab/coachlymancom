@@ -44,6 +44,17 @@ const STATUS_MAP: Record<string, { icon: typeof CheckCircle; color: string; labe
 
 const API_PLATFORMS = ["twitter", "mastodon", "facebook", "linkedin"];
 
+// Weekly Pillar Schedule - content themes per day of week
+const WEEKLY_PILLAR_SCHEDULE = [
+  { day: 0, dayName: "Sunday", pillar: "Sacred Greeks", emoji: "⛪", color: "text-amber-500", theme: "BGLOs, Sacred (not Sinful), Greek Life Excellence", hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine" },
+  { day: 1, dayName: "Monday", pillar: "DODD Compliance", emoji: "📋", color: "text-teal-500", theme: "Compliance, HR Systems, Agency Operations", hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR" },
+  { day: 2, dayName: "Tuesday", pillar: "Leadership & Focus", emoji: "🎯", color: "text-blue-500", theme: "Leadership, Productivity, Focus, Goal-Setting", hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting" },
+  { day: 3, dayName: "Wednesday", pillar: "HR & Management", emoji: "👥", color: "text-sky-500", theme: "HR Best Practices, Team Management, Employee Engagement", hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR" },
+  { day: 4, dayName: "Thursday", pillar: "Free / Open", emoji: "💡", color: "text-purple-500", theme: "Tips, Community Highlights, Behind the Scenes", hashtags: "#CoachLyman #Entrepreneurship #BusinessTips" },
+  { day: 5, dayName: "Friday", pillar: "Free / Open", emoji: "🎉", color: "text-orange-500", theme: "Wins, Testimonials, Weekend Motivation", hashtags: "#FridayWins #Motivation #CoachLyman" },
+  { day: 6, dayName: "Saturday", pillar: "Free / Open", emoji: "📚", color: "text-rose-500", theme: "Educational Content, Resources, Tools", hashtags: "#WeekendWisdom #LeadershipTips #CoachLyman" },
+];
+
 export function SocialPostCalendar() {
   const queryClient = useQueryClient();
   const [currentDate, setCurrentDate] = useState(new Date());
