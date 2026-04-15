@@ -147,6 +147,8 @@ serve(async (req) => {
     // Get pages
     const pagesResp = await fetch(`https://graph.facebook.com/v21.0/me/accounts?access_token=${userAccessToken}`);
     const pagesData = await pagesResp.json();
+    console.log("Pages data:", JSON.stringify(pagesData));
+    console.log("Number of pages found:", pagesData.data?.length || 0);
 
     // Store Facebook connection
     await supabase.from("social_connections").upsert({
