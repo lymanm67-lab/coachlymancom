@@ -48,33 +48,51 @@ const API_PLATFORMS = ["twitter", "mastodon", "facebook", "linkedin"];
 const POST_TEMPLATES = {
   "sacred-greeks": {
     header: "⛪ Sacred Greeks\u2122",
-    signature: "\n\n🔗 www.coachlyman.com/sacred-greeks\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Sacred Greeks\u2122",
     hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine #SacredNotSinful",
-    cta: "📖 Learn more at coachlyman.com/sacred-greeks",
+    cta: "📱 Get the app at Sacredgreekslife.com",
+    youtube: "📺 Subscribe: youtube.com/@sacredgreekstv",
+    website: "🔗 www.coachlyman.com/sacred-greeks",
   },
   "dodd-compliance": {
     header: "📋 DODD Compliance",
-    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | FocusOS",
     hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR #DODD",
-    cta: "🛡️ Get compliant at focusoshr.com",
+    cta: "📱 Get the app at FocusOSapp.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.focusoshr.com",
   },
   "leadership": {
     header: "🎯 Focused Driven\u2122",
-    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Coach Lyman",
     hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting #IWillFramework",
-    cta: "🎯 Start your focus journey at coachlyman.com",
+    cta: "📱 Get the app at focuseddriven.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.coachlyman.com",
   },
   "hr-management": {
     header: "👥 HR & Team Management",
-    signature: "\n\n🔗 www.focusoshr.com\n👤 Dr. Lyman Montgomery | FocusOS HR\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | FocusOS HR",
     hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR",
-    cta: "👥 Elevate your team at focusoshr.com",
+    cta: "📱 Get the app at FocusOSHR.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.focusoshr.com",
+  },
+  "finance": {
+    header: "💰 Prism Budget\u2122",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Prism Budget",
+    hashtags: "#PrismBudget #FinancialControl #MoneyManagement #Budgeting",
+    cta: "📱 Get the money app at prismbudget.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.prismbudget.com",
   },
   "general": {
     header: "💡 Coach Lyman",
-    signature: "\n\n🔗 www.coachlyman.com\n👤 Dr. Lyman Montgomery | Coach Lyman\n",
+    signature: "\n\n👤 Dr. Lyman Montgomery | Coach Lyman",
     hashtags: "#CoachLyman #Entrepreneurship #BusinessGrowth #InvestInTransformation",
-    cta: "💡 Discover more at coachlyman.com",
+    cta: "📱 Get the app at focuseddriven.com",
+    youtube: "📺 Subscribe: youtube.com/@coachlyman",
+    website: "🔗 www.coachlyman.com",
   },
 };
 
@@ -86,12 +104,12 @@ function formatBrandedPost(templateKey: TemplateKey, body: string, platform: str
 
   if (platform === "twitter") {
     // X/Twitter: compact, under 280 chars
-    const tweet = `${tmpl.header}\n\n${body}\n\n${tmpl.hashtags.split(" ").slice(0, 3).join(" ")}`;
+    const tweet = `${tmpl.header}\n\n${body}\n\n${tmpl.cta}\n\n${tmpl.hashtags.split(" ").slice(0, 3).join(" ")}`;
     return tweet.slice(0, 280);
   }
 
   // Full format for Facebook, LinkedIn, Mastodon, etc.
-  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.signature}${tmpl.hashtags}`;
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}`;
 }
 
 // Weekly Pillar Schedule - content themes per day of week
@@ -100,7 +118,7 @@ const WEEKLY_PILLAR_SCHEDULE = [
   { day: 1, dayName: "Monday", pillar: "DODD Compliance", emoji: "📋", color: "text-teal-500", theme: "Compliance, HR Systems, Agency Operations", template: "dodd-compliance" as TemplateKey, sampleBody: "Starting the week right means starting compliant. Is your agency audit-ready? Your systems should work for you, not against you." },
   { day: 2, dayName: "Tuesday", pillar: "Leadership & Focus", emoji: "🎯", color: "text-blue-500", theme: "Leadership, Productivity, Focus, Goal-Setting", template: "leadership" as TemplateKey, sampleBody: "Leaders don't wait for clarity. They create it. What is one thing you will accomplish today that moves you closer to your vision?" },
   { day: 3, dayName: "Wednesday", pillar: "HR & Management", emoji: "👥", color: "text-sky-500", theme: "HR Best Practices, Team Management, Employee Engagement", template: "hr-management" as TemplateKey, sampleBody: "Great teams aren't built by accident. They're built by intentional leaders who invest in people, systems, and culture." },
-  { day: 4, dayName: "Thursday", pillar: "Free / Open", emoji: "💡", color: "text-purple-500", theme: "Tips, Community Highlights, Behind the Scenes", template: "general" as TemplateKey, sampleBody: "Behind every successful business is a system that works. Here's a quick tip to streamline your operations this week." },
+  { day: 4, dayName: "Thursday", pillar: "Money & Finance", emoji: "💰", color: "text-emerald-500", theme: "Financial Control, Budgeting, Money Management", template: "finance" as TemplateKey, sampleBody: "Financial freedom starts with clarity. When you control your numbers, you control your future. Start tracking today." },
   { day: 5, dayName: "Friday", pillar: "Free / Open", emoji: "🎉", color: "text-orange-500", theme: "Wins, Testimonials, Weekend Motivation", template: "general" as TemplateKey, sampleBody: "Celebrate your wins this week, no matter how small. Progress is progress. You showed up, and that matters." },
   { day: 6, dayName: "Saturday", pillar: "Free / Open", emoji: "📚", color: "text-rose-500", theme: "Educational Content, Resources, Tools", template: "general" as TemplateKey, sampleBody: "Weekend wisdom: The best investment you can make is in yourself. What are you learning this weekend?" },
 ];
