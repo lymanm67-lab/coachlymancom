@@ -213,6 +213,7 @@ const AnimatedRoutes = () => {
           <Route path="/quizzes" element={<PageTransition><Quizzes /></PageTransition>} />
           <Route path="/privacy-policy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
           <Route path="/terms-of-service" element={<PageTransition><TermsOfService /></PageTransition>} />
+          <Route path="/data-deletion" element={<PageTransition><DataDeletion /></PageTransition>} />
           <Route path="/free-guide" element={<PageTransition><FreeGuide /></PageTransition>} />
           <Route path="/content-admin" element={<PageTransition><ContentAdmin /></PageTransition>} />
           <Route path="/admin/content" element={<Navigate to="/content-admin" replace />} />
