@@ -273,19 +273,25 @@ const BlogPost = () => {
         <link rel="canonical" href={`https://www.coachlyman.com/blog/${post.slug}`} />
         <meta property="og:title" content={post.seo_title || post.title} />
         <meta property="og:description" content={post.seo_description || post.excerpt || ""} />
-        <meta property="og:image" content={post.image_url || "https://coachlyman.com/og-image.jpg"} />
-        <meta property="og:image:width" content="800" />
-        <meta property="og:image:height" content="450" />
+        <meta property="og:image" content={post.image_url || "https://www.coachlyman.com/og-image.jpg"} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://coachlyman.com/blog/${post.slug}`} />
+        <meta property="og:url" content={`https://www.coachlyman.com/blog/${post.slug}`} />
+        <meta property="og:site_name" content="Coach Lyman" />
         <meta property="article:published_time" content={post.published_at || post.created_at} />
         <meta property="article:modified_time" content={post.updated_at || post.created_at} />
         <meta property="article:author" content="Dr. Lyman Montgomery" />
         <meta property="article:section" content={post.category} />
+        {post.target_keyword && <meta property="article:tag" content={post.target_keyword} />}
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@coachlyman" />
+        <meta name="twitter:creator" content="@coachlyman" />
         <meta name="twitter:title" content={post.seo_title || post.title} />
         <meta name="twitter:description" content={post.seo_description || post.excerpt || ""} />
-        <meta name="twitter:image" content={post.image_url || "https://coachlyman.com/og-image.jpg"} />
+        <meta name="twitter:image" content={post.image_url || "https://www.coachlyman.com/og-image.jpg"} />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+        <meta name="author" content="Dr. Lyman Montgomery" />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
         {faqJsonLd && <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>}
       </Helmet>
