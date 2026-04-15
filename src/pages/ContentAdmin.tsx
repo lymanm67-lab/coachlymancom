@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2, Podcast } from "lucide-react";
+import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2, Podcast, Settings } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -280,7 +280,8 @@ const ContentAdmin = () => {
                 { id: "record", label: "Record", icon: MonitorPlay, color: "text-violet-400", activeBg: "bg-violet-500" },
                 { id: "audio", label: "Audio & Podcast", icon: Radio, color: "text-emerald-400", activeBg: "bg-emerald-500" },
                 { id: "distribute", label: "Distribute & Outreach", icon: Share2, color: "text-indigo-400", activeBg: "bg-indigo-500" },
-                { id: "brand", label: "Brand & Integrations", icon: Globe2, color: "text-rose-400", activeBg: "bg-rose-500" },
+                { id: "brand", label: "Brand & Automations", icon: Globe2, color: "text-rose-400", activeBg: "bg-rose-500" },
+                { id: "settings", label: "Settings", icon: Settings, color: "text-slate-400", activeBg: "bg-slate-500" },
               ].map((mode) => {
                 const isActive = studioMode === mode.id;
                 return (
@@ -718,13 +719,6 @@ const ContentAdmin = () => {
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto space-y-6">
                 <Suspense fallback={<LazyFallback />}><BrandIntelligence /></Suspense>
-              </div>
-            </div>
-          </section>
-          <section className="py-6 border-t border-border">
-            <div className="container mx-auto px-4">
-              <div className="max-w-5xl mx-auto">
-                <Suspense fallback={<LazyFallback />}><SocialIntegrations /></Suspense>
               </div>
             </div>
           </section>
