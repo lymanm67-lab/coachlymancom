@@ -44,6 +44,17 @@ const STATUS_MAP: Record<string, { icon: typeof CheckCircle; color: string; labe
 
 const API_PLATFORMS = ["twitter", "mastodon", "facebook", "linkedin"];
 
+// Weekly Pillar Schedule - content themes per day of week
+const WEEKLY_PILLAR_SCHEDULE = [
+  { day: 0, dayName: "Sunday", pillar: "Sacred Greeks", emoji: "⛪", color: "text-amber-500", theme: "BGLOs, Sacred (not Sinful), Greek Life Excellence", hashtags: "#SacredGreeks #BGLO #GreekLife #NPHC #DivineNine" },
+  { day: 1, dayName: "Monday", pillar: "DODD Compliance", emoji: "📋", color: "text-teal-500", theme: "Compliance, HR Systems, Agency Operations", hashtags: "#DODDCompliance #HRCompliance #AgencyOps #FocusOSHR" },
+  { day: 2, dayName: "Tuesday", pillar: "Leadership & Focus", emoji: "🎯", color: "text-blue-500", theme: "Leadership, Productivity, Focus, Goal-Setting", hashtags: "#FocusDriven #Leadership #Productivity #GoalSetting" },
+  { day: 3, dayName: "Wednesday", pillar: "HR & Management", emoji: "👥", color: "text-sky-500", theme: "HR Best Practices, Team Management, Employee Engagement", hashtags: "#HRManagement #TeamLeadership #EmployeeEngagement #FocusOSHR" },
+  { day: 4, dayName: "Thursday", pillar: "Free / Open", emoji: "💡", color: "text-purple-500", theme: "Tips, Community Highlights, Behind the Scenes", hashtags: "#CoachLyman #Entrepreneurship #BusinessTips" },
+  { day: 5, dayName: "Friday", pillar: "Free / Open", emoji: "🎉", color: "text-orange-500", theme: "Wins, Testimonials, Weekend Motivation", hashtags: "#FridayWins #Motivation #CoachLyman" },
+  { day: 6, dayName: "Saturday", pillar: "Free / Open", emoji: "📚", color: "text-rose-500", theme: "Educational Content, Resources, Tools", hashtags: "#WeekendWisdom #LeadershipTips #CoachLyman" },
+];
+
 export function SocialPostCalendar() {
   const queryClient = useQueryClient();
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -259,6 +270,60 @@ export function SocialPostCalendar() {
       toast.success(`Test post sent to Mastodon!${data?.url ? ` View: ${data.url}` : ""}`);
     },
     onError: (err: any) => toast.error(`Test failed: ${err.message}`),
+  });
+
+  const [showSchedule, setShowSchedule] = useState(false);
+
+  const generateWeekMutation = useMutation({
+    mutationFn: async (weeksAhead: number) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Please log in first");
+
+      const now = new Date();
+      const startOfWeek = new Date(now);
+      startOfWeek.setDate(now.getDate() - now.getDay() + (weeksAhead * 7));
+
+      const postingPlatforms = ["twitter", "facebook", "linkedin", "mastodon"];
+      const inserts: any[] = [];
+
+      for (const sched of WEEKLY_PILLAR_SCHEDULE) {
+        const postDate = new Date(startOfWeek);
+        postDate.setDate(startOfWeek.getDate() + sched.day);
+        postDate.setHours(10, 0, 0, 0);
+
+        if (postDate < now) continue;
+
+        const content = `${sched.emoji} ${sched.pillar} | ${sched.theme}\n\n${sched.hashtags}`;
+
+        for (const platform of postingPlatforms) {
+          inserts.push({
+            user_id: user.id,
+            platform,
+            content: platform === "twitter" ? content.slice(0, 280) : content,
+            scheduled_for: postDate.toISOString(),
+            status: "scheduled",
+          });
+        }
+      }
+
+      if (inserts.length === 0) {
+        toast.info("No future dates to schedule for this week.");
+        return 0;
+      }
+
+      const { error } = await supabase.from("social_scheduled_posts").insert(inserts);
+      if (error) throw error;
+
+      await supabase.from("social_media_posts").insert(inserts);
+      return inserts.length;
+    },
+    onSuccess: (count) => {
+      if (count && count > 0) {
+        toast.success(`Generated ${count} pillar-themed posts across the week!`);
+        queryClient.invalidateQueries({ queryKey: ["social-calendar-posts"] });
+      }
+    },
+    onError: (err: any) => toast.error(err.message || "Failed to generate week"),
   });
 
   const filtered = activePlatform === "all"
@@ -527,6 +592,69 @@ export function SocialPostCalendar() {
                 })}
               </div>
             )}
+          </div>
+
+          {/* Weekly Pillar Schedule */}
+          <div className="p-3 rounded-lg bg-muted/30 border border-accent/20 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold flex items-center gap-1.5">
+                <CalendarDays className="w-3.5 h-3.5 text-accent" /> Weekly Content Pillars
+              </h3>
+              <div className="flex gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[10px] gap-1"
+                  onClick={() => setShowSchedule(!showSchedule)}
+                >
+                  {showSchedule ? "Hide" : "View"} Schedule
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[10px] gap-1 border-accent/30 text-accent hover:bg-accent/10"
+                  onClick={() => generateWeekMutation.mutate(0)}
+                  disabled={generateWeekMutation.isPending}
+                >
+                  {generateWeekMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                  Generate This Week
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[10px] gap-1 border-accent/30 text-accent hover:bg-accent/10"
+                  onClick={() => generateWeekMutation.mutate(1)}
+                  disabled={generateWeekMutation.isPending}
+                >
+                  {generateWeekMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                  Next Week
+                </Button>
+              </div>
+            </div>
+
+            {showSchedule && (
+              <div className="space-y-1">
+                {WEEKLY_PILLAR_SCHEDULE.map((sched) => (
+                  <div key={sched.day} className="flex items-center gap-2 p-2 rounded border border-border/50 bg-card">
+                    <span className="text-base">{sched.emoji}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold text-foreground">{sched.dayName}</span>
+                        <Badge variant="outline" className={`text-[8px] px-1.5 ${sched.color} border-current/20`}>
+                          {sched.pillar}
+                        </Badge>
+                      </div>
+                      <p className="text-[9px] text-muted-foreground truncate">{sched.theme}</p>
+                    </div>
+                    <span className="text-[8px] text-muted-foreground/60 hidden md:block">{sched.hashtags.split(" ").slice(0, 2).join(" ")}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <p className="text-[9px] text-muted-foreground">
+              Generate pre-scheduled posts aligned to your content pillars. Posts go to X, Facebook, LinkedIn & Mastodon at 10:00 AM.
+            </p>
           </div>
 
           {/* Auto-post status */}
