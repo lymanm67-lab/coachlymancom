@@ -175,16 +175,16 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
 
               {/* Formatted copy platforms */}
               {[
-                { key: "linkedin", icon: Linkedin, label: "LinkedIn", url: "https://www.linkedin.com/feed/" },
-                { key: "medium", icon: BookOpen, label: "Medium", url: "https://medium.com/new-story" },
-                { key: "substack", icon: PenTool, label: "Substack", url: "https://substack.com" },
-                { key: "devto", icon: ExternalLink, label: "Dev.to", url: "https://dev.to/new" },
-                { key: "twitter", icon: Twitter, label: "X / Twitter", url: "https://twitter.com/compose/tweet" },
+                { key: "linkedin", icon: Linkedin, label: "LinkedIn", url: "https://www.linkedin.com/feed/", apiReady: true },
+                { key: "medium", icon: BookOpen, label: "Medium", url: "https://medium.com/new-story", apiReady: false },
+                { key: "substack", icon: PenTool, label: "Substack", url: "https://substack.com", apiReady: false },
+                { key: "devto", icon: ExternalLink, label: "Dev.to", url: "https://dev.to/new", apiReady: false },
+                { key: "twitter", icon: Twitter, label: "X / Twitter", url: "https://twitter.com/compose/tweet", apiReady: true },
               ].map((platform) => (
                 <div key={platform.key} className="flex flex-col gap-1">
                   <Button
                     variant="outline"
-                    className="h-auto py-3 flex-col gap-1 hover:border-accent/50"
+                    className={`h-auto py-3 flex-col gap-1 ${platform.apiReady ? "border-green-500/30 hover:border-green-500/50" : "hover:border-accent/50"}`}
                     onClick={() => {
                       handleCopyForPlatform(platform.key);
                       window.open(platform.url, "_blank");
@@ -193,8 +193,14 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
                   >
                     <platform.icon className="w-5 h-5" />
                     <span className="text-[10px] font-medium">{platform.label}</span>
-                    <Badge variant="outline" className="text-[8px] px-1 border-blue-500/30 text-blue-500">
-                      {copiedPlatform === platform.key ? <Check className="w-2.5 h-2.5" /> : "Copy+Open"}
+                    <Badge variant="outline" className={`text-[8px] px-1 ${
+                      copiedPlatform === platform.key
+                        ? "border-green-500/40 text-green-600"
+                        : platform.apiReady
+                          ? "border-green-500/40 text-green-600"
+                          : "border-blue-500/30 text-blue-500"
+                    }`}>
+                      {copiedPlatform === platform.key ? <Check className="w-2.5 h-2.5" /> : platform.apiReady ? "API Ready" : "Copy+Open"}
                     </Badge>
                   </Button>
                 </div>
