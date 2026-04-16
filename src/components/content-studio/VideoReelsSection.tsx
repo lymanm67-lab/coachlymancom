@@ -74,7 +74,7 @@ export const VideoReelsSection = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("audio_tracks")
-        .select("id, title, audio_url, duration_seconds, content_type")
+        .select("id, title, description, audio_url, duration_seconds, content_type")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
