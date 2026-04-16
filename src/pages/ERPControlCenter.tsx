@@ -9,6 +9,7 @@ import AllAppsGrid from "@/components/erp/AllAppsGrid";
 import PlaceholderModule from "@/components/erp/PlaceholderModule";
 import CRMModule from "@/components/erp/crm/CRMModule";
 import SalesModule from "@/components/erp/sales/SalesModule";
+import FinanceModule from "@/components/erp/finance/FinanceModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
 
 const moduleLabels: Record<ERPModule, string> = {
