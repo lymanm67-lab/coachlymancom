@@ -28,6 +28,44 @@ export const AudioStudioSection = () => {
   const { data: allSeries, refetch: refetchSeries } = useAudioSeries();
   const [isGenerating, setIsGenerating] = useState(false);
   const [showAddTrack, setShowAddTrack] = useState(false);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handlePlay = useCallback((trackId: string, audioUrl: string | null) => {
+    if (!audioUrl) {
+      toast.error("No audio file attached to this track");
+      return;
+    }
+    // If already playing this track, stop it
+    if (playingId === trackId) {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setPlayingId(null);
+      return;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setLoadingId(trackId);
+    const audio = new Audio(audioUrl);
+    audioRef.current = audio;
+    audio.addEventListener("canplaythrough", () => {
+      setLoadingId(null);
+      setPlayingId(trackId);
+    }, { once: true });
+    audio.addEventListener("error", () => {
+      setLoadingId(null);
+      toast.error("Failed to load audio");
+    });
+    audio.onended = () => { setPlayingId(null); audioRef.current = null; };
+    audio.play().catch(() => { setLoadingId(null); toast.error("Playback failed"); });
+  }, [playingId]);
+
+  useEffect(() => {
+    return () => { audioRef.current?.pause(); audioRef.current = null; };
+  }, []);
   const [showAddSeries, setShowAddSeries] = useState(false);
 
   const [trackForm, setTrackForm] = useState({
