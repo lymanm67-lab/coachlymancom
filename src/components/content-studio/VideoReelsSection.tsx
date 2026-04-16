@@ -90,7 +90,11 @@ export const VideoReelsSection = () => {
 
       const res = await supabase.functions.invoke("engagement-ai", {
         body: {
-          prompt: `You are a viral social media copywriter for Coach Lyman's brand. Generate 1 short, punchy hook/caption for a video reel based on this audio track:
+          type: "marketing-agent",
+          agentName: "Hook Writer",
+          agentRole: "social media copywriter",
+          agentTitle: "viral short-form video hooks",
+          prompt: `Generate 1 short, punchy hook/caption for a video reel based on this audio track:
 
 Title: "${trackTitle}"
 ${trackDescription ? `Description: "${trackDescription}"` : ""}
@@ -105,7 +109,6 @@ Rules:
 - Tone: motivating, direct, confident
 
 Return ONLY the hook text, nothing else.`,
-          model: "google/gemini-2.5-flash",
         },
       });
 
