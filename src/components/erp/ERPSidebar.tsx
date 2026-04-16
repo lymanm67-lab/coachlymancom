@@ -61,6 +61,7 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
 
   return (
     <aside
+      aria-label="ERP module navigation"
       className={cn(
         "h-full flex flex-col border-r border-border/40 bg-card/60 backdrop-blur-sm transition-all duration-200",
         collapsed ? "w-16" : "w-56"
@@ -76,7 +77,9 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          className="ml-auto text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
@@ -90,8 +93,10 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
             <button
               key={mod.id}
               onClick={() => onModuleChange(mod.id)}
+              aria-current={isActive ? "page" : undefined}
+              aria-label={mod.label}
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isActive
                   ? "bg-primary/15 text-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50"

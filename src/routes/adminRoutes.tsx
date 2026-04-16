@@ -92,6 +92,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/audio-library", element: <P><AudioLibraryAdmin /></P> },
   { path: "/admin/reputation", element: <P><ReputationManagement /></P> },
   { path: "/admin/erp", element: <P><ERPControlCenter /></P> },
+  { path: "/admin/erp/:module", element: <P><ERPControlCenter /></P> },
   { path: "/prism-budget", element: <P><PrismBudgetEmbed /></P> },
   { path: "/prism-budget/dashboard", element: <P><PrismDashboard /></P> },
   { path: "/teleprompter", element: <Teleprompter /> },
