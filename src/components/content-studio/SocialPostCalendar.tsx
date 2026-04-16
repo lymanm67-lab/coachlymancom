@@ -62,6 +62,9 @@ const POST_TEMPLATES = {
     youtube: "📺 Subscribe: youtube.com/@sacredgreekstv",
     website: "🔗 www.coachlyman.com/sacred-greeks",
     blogLink: "📰 Read more: www.coachlyman.com/blog",
+    funnelLink: "🔥 Start here: www.coachlyman.com/funnel/sacred-not-sinful",
+    funnelCta: "Ready to lead your chapter with purpose? Grab the Sacred Not Sinful\u2122 guide:",
+    engagementCta: "💬 Drop a comment below: What's the biggest challenge you face in your chapter right now? I read and respond to every message.",
     actionImage: sacredGreeksImg,
   },
   "dodd-compliance": {
@@ -72,6 +75,9 @@ const POST_TEMPLATES = {
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.FocusOSapp.com",
     blogLink: "📰 Read more: www.coachlyman.com/blog",
+    funnelLink: "🔥 Start here: www.coachlyman.com/funnel/focused-driven-agency",
+    funnelCta: "Want to build a compliant, audit-ready agency? Get the Focused Driven Agency Blueprint:",
+    engagementCta: "💬 Comment below: What's your #1 compliance question? I'll address it in an upcoming post.",
     actionImage: doddComplianceImg,
   },
   "leadership": {
@@ -82,6 +88,9 @@ const POST_TEMPLATES = {
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
     blogLink: "📰 Read more: www.coachlyman.com/blog",
+    funnelLink: "🔥 Start here: www.coachlyman.com/funnel/clarity-roadmap-workbook",
+    funnelCta: "Ready to map out your next 90 days? Download the Clarity Roadmap Workbook:",
+    engagementCta: "💬 I want to hear from YOU: What's the one goal you're focused on this week? Drop it in the comments and let's hold each other accountable.",
     actionImage: leadershipImg,
   },
   "hr-management": {
@@ -92,6 +101,9 @@ const POST_TEMPLATES = {
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.focusoshr.com",
     blogLink: "📰 Read more: www.coachlyman.com/blog",
+    funnelLink: "🔥 Start here: www.coachlyman.com/funnel/5s-diagnostic-starter",
+    funnelCta: "Is your team operating at full capacity? Find out with the 5S Diagnostic Starter:",
+    engagementCta: "💬 Question for you: What's the toughest HR challenge you're dealing with right now? Leave a comment and I'll share a strategy to help.",
     actionImage: hrManagementImg,
   },
   "finance": {
@@ -102,6 +114,9 @@ const POST_TEMPLATES = {
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.prismbudget.com",
     blogLink: "📰 Read more: www.coachlyman.com/blog",
+    funnelLink: "🔥 Start here: www.coachlyman.com/prism-budget",
+    funnelCta: "Take control of your money today. Get the Prism Budget Financial Control System:",
+    engagementCta: "💬 Tell me in the comments: What's your biggest financial struggle as a business owner? I'll address your questions in my next post.",
     actionImage: financeImg,
   },
   "general": {
@@ -112,6 +127,9 @@ const POST_TEMPLATES = {
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
     blogLink: "📰 Read more: www.coachlyman.com/blog",
+    funnelLink: "🔥 Start here: www.coachlyman.com/funnel/monetize-me-starter-map",
+    funnelCta: "Ready to monetize your expertise? Grab the Monetize Me Starter Map:",
+    engagementCta: "💬 I want to hear from you: What questions do you have about growing your business? Drop them below and I'll answer them personally.",
     actionImage: generalImg,
   },
 };
@@ -129,7 +147,7 @@ function formatBrandedPost(templateKey: TemplateKey, body: string, platform: str
   }
 
   // Full format for Facebook, LinkedIn, Mastodon, etc.
-  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.blogLink}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}\n\n📸 [Action Steps Graphic Attached]`;
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${divider}\n${tmpl.funnelCta}\n${tmpl.funnelLink}\n${divider}\n\n${tmpl.engagementCta}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.blogLink}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}\n\n📸 [Action Steps Graphic Attached]`;
 }
 
 function getActionImage(templateKey: TemplateKey): string {
