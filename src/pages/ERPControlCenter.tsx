@@ -11,6 +11,7 @@ import CRMModule from "@/components/erp/crm/CRMModule";
 import SalesModule from "@/components/erp/sales/SalesModule";
 import FinanceModule from "@/components/erp/finance/FinanceModule";
 import ProjectsModule from "@/components/erp/projects/ProjectsModule";
+import DocumentsModule from "@/components/erp/documents/DocumentsModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
 
 const moduleLabels: Record<ERPModule, string> = {
@@ -55,7 +56,7 @@ const ERPControlCenter = () => {
       case "projects":
         return <ProjectsModule />;
       case "documents":
-        return <PlaceholderModule title="Documents & Compliance" />;
+        return <DocumentsModule />;
       case "ai":
         return <PlaceholderModule title="Automation & AI Assistant Center" />;
       case "marketing":

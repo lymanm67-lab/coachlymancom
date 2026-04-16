@@ -2909,6 +2909,54 @@ export type Database = {
           },
         ]
       }
+      compliance_documents: {
+        Row: {
+          created_at: string
+          document_type: string
+          expiration_date: string | null
+          file_url: string | null
+          id: string
+          issued_date: string | null
+          notes: string | null
+          renewal_reminder_days: number | null
+          status: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_type?: string
+          expiration_date?: string | null
+          file_url?: string | null
+          id?: string
+          issued_date?: string | null
+          notes?: string | null
+          renewal_reminder_days?: number | null
+          status?: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_type?: string
+          expiration_date?: string | null
+          file_url?: string | null
+          id?: string
+          issued_date?: string | null
+          notes?: string | null
+          renewal_reminder_days?: number | null
+          status?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       compliance_scorecard_results: {
         Row: {
           agency_name: string | null
