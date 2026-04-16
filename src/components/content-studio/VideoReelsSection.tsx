@@ -82,6 +82,46 @@ export const VideoReelsSection = () => {
     },
   });
 
+  const generateHookText = async (trackTitle: string, trackDescription?: string) => {
+    setIsGeneratingHook(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const res = await supabase.functions.invoke("engagement-ai", {
+        body: {
+          prompt: `You are a viral social media copywriter for Coach Lyman's brand. Generate 1 short, punchy hook/caption for a video reel based on this audio track:
+
+Title: "${trackTitle}"
+${trackDescription ? `Description: "${trackDescription}"` : ""}
+
+Rules:
+- Max 2 sentences
+- Start with a pattern interrupt or bold statement
+- Use action words, create urgency
+- No em-dashes or en-dashes
+- End with a call to curiosity (not a CTA button)
+- Target entrepreneurs and business owners
+- Tone: motivating, direct, confident
+
+Return ONLY the hook text, nothing else.`,
+          model: "google/gemini-2.5-flash",
+        },
+      });
+
+      const hookText = res.data?.generatedText || res.data?.text || res.data?.content || "";
+      if (hookText) {
+        setForm((prev) => ({ ...prev, description: hookText.trim() }));
+        toast.success("Hook generated!");
+      }
+    } catch (err: any) {
+      console.error("Hook generation failed:", err);
+      toast.error("Could not generate hook text");
+    } finally {
+      setIsGeneratingHook(false);
+    }
+  };
+
   const handleCreateReel = async () => {
     if (!form.track_id || !form.title) {
       toast.error("Select a track and enter a title");
