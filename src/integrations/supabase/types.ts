@@ -2680,6 +2680,44 @@ export type Database = {
           },
         ]
       }
+      client_activities: {
+        Row: {
+          activity_type: string
+          client_id: string
+          created_at: string
+          details: string | null
+          id: string
+          summary: string
+          user_id: string
+        }
+        Insert: {
+          activity_type?: string
+          client_id: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          summary: string
+          user_id: string
+        }
+        Update: {
+          activity_type?: string
+          client_id?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          summary?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_activities_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           address: string | null
@@ -2688,11 +2726,18 @@ export type Database = {
           default_rate_cents: number | null
           email: string
           id: string
+          last_contact_at: string | null
+          lead_source: string | null
+          lifetime_revenue_cents: number | null
           name: string
+          next_followup_at: string | null
           notes: string | null
+          onboarding_status: string | null
           phone: string | null
+          pipeline_stage: string
           service_type: string | null
           state: string | null
+          tags: string[] | null
           updated_at: string
         }
         Insert: {
@@ -2702,11 +2747,18 @@ export type Database = {
           default_rate_cents?: number | null
           email: string
           id?: string
+          last_contact_at?: string | null
+          lead_source?: string | null
+          lifetime_revenue_cents?: number | null
           name: string
+          next_followup_at?: string | null
           notes?: string | null
+          onboarding_status?: string | null
           phone?: string | null
+          pipeline_stage?: string
           service_type?: string | null
           state?: string | null
+          tags?: string[] | null
           updated_at?: string
         }
         Update: {
@@ -2716,11 +2768,18 @@ export type Database = {
           default_rate_cents?: number | null
           email?: string
           id?: string
+          last_contact_at?: string | null
+          lead_source?: string | null
+          lifetime_revenue_cents?: number | null
           name?: string
+          next_followup_at?: string | null
           notes?: string | null
+          onboarding_status?: string | null
           phone?: string | null
+          pipeline_stage?: string
           service_type?: string | null
           state?: string | null
+          tags?: string[] | null
           updated_at?: string
         }
         Relationships: []
