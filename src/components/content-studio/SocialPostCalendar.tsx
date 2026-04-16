@@ -61,6 +61,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at Sacredgreekslife.com",
     youtube: "📺 Subscribe: youtube.com/@sacredgreekstv",
     website: "🔗 www.coachlyman.com/sacred-greeks",
+    blogLink: "📰 Read more: www.coachlyman.com/blog",
     actionImage: sacredGreeksImg,
   },
   "dodd-compliance": {
@@ -70,6 +71,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at FocusOSapp.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.FocusOSapp.com",
+    blogLink: "📰 Read more: www.coachlyman.com/blog",
     actionImage: doddComplianceImg,
   },
   "leadership": {
@@ -79,6 +81,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at focuseddriven.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
+    blogLink: "📰 Read more: www.coachlyman.com/blog",
     actionImage: leadershipImg,
   },
   "hr-management": {
@@ -88,6 +91,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at FocusOSHR.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.focusoshr.com",
+    blogLink: "📰 Read more: www.coachlyman.com/blog",
     actionImage: hrManagementImg,
   },
   "finance": {
@@ -97,6 +101,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the money app at prismbudget.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.prismbudget.com",
+    blogLink: "📰 Read more: www.coachlyman.com/blog",
     actionImage: financeImg,
   },
   "general": {
@@ -106,6 +111,7 @@ const POST_TEMPLATES = {
     cta: "📱 Get the app at focuseddriven.com",
     youtube: "📺 Subscribe: youtube.com/@coachlyman",
     website: "🔗 www.coachlyman.com",
+    blogLink: "📰 Read more: www.coachlyman.com/blog",
     actionImage: generalImg,
   },
 };
@@ -123,7 +129,7 @@ function formatBrandedPost(templateKey: TemplateKey, body: string, platform: str
   }
 
   // Full format for Facebook, LinkedIn, Mastodon, etc.
-  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}\n\n📸 [Action Steps Graphic Attached]`;
+  return `${tmpl.header}\n${divider}\n\n${body}\n\n${tmpl.cta}\n${tmpl.youtube}\n${tmpl.blogLink}\n${tmpl.signature}\n${tmpl.website}\n${tmpl.hashtags}\n\n📸 [Action Steps Graphic Attached]`;
 }
 
 function getActionImage(templateKey: TemplateKey): string {
