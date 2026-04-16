@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, DollarSign, FolderKanban, FileText,
   Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
-  ChevronRight, Layers,
+  ChevronRight, Layers, UserCircle, UsersRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,8 @@ export type ERPModule =
   | "marketing"
   | "reports"
   | "settings"
+  | "portal"
+  | "team"
   | "apps";
 
 interface ERPSidebarProps {
@@ -35,6 +37,8 @@ const modules: { id: ERPModule; label: string; icon: React.ElementType; shortLab
   { id: "ai", label: "AI Assistant", icon: Bot, shortLabel: "AI" },
   { id: "marketing", label: "Marketing", icon: Megaphone, shortLabel: "Mktg" },
   { id: "reports", label: "Reports", icon: BarChart3, shortLabel: "Reports" },
+  { id: "portal", label: "Client Portal", icon: UserCircle, shortLabel: "Portal" },
+  { id: "team", label: "Team", icon: UsersRound, shortLabel: "Team" },
   { id: "settings", label: "Settings", icon: Settings, shortLabel: "Settings" },
   { id: "apps", label: "All Apps", icon: Grid3X3, shortLabel: "Apps" },
 ];
