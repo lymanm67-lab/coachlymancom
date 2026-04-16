@@ -57,7 +57,7 @@ const CEODashboard = () => {
         supabase.from("funnel_leads").select("id, created_at").gte("created_at", monthStart),
         supabase.from("blog_posts").select("id", { count: "exact", head: true }).eq("status", "published"),
         supabase.from("automation_workflows").select("id").eq("is_active", true),
-        supabase.from("clients").select("id, full_name, company, created_at").order("created_at", { ascending: false }).limit(5),
+        supabase.from("clients").select("id, name, company, created_at").order("created_at", { ascending: false }).limit(5),
         supabase.from("proposals").select("id, title, status, created_at").order("created_at", { ascending: false }).limit(5),
       ]);
 
@@ -77,7 +77,7 @@ const CEODashboard = () => {
       // Build activity feed
       const activities: any[] = [];
       recentClients?.forEach((c) =>
-        activities.push({ type: "client", label: `New client: ${c.full_name || c.company}`, time: c.created_at })
+        activities.push({ type: "client", label: `New client: ${c.name || c.company}`, time: c.created_at })
       );
       recentProposals?.forEach((p) =>
         activities.push({ type: "proposal", label: `Proposal: ${p.title}`, status: p.status, time: p.created_at })
