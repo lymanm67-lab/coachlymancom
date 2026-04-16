@@ -233,10 +233,11 @@ HOOK: [hook text here]
           const chunk = decoder.decode(value, { stream: true });
           const lines = chunk.split("\n");
           for (const line of lines) {
-            if (line.startsWith("data: ")) {
+            if (line.startsWith("data: ") && line !== "data: [DONE]") {
               try {
                 const json = JSON.parse(line.slice(6));
-                if (json.delta) full += json.delta;
+                const delta = json.choices?.[0]?.delta?.content;
+                if (delta) full += delta;
               } catch {}
             }
           }
