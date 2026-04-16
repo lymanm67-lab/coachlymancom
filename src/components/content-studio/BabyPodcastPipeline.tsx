@@ -1,0 +1,550 @@
+import { useState, useEffect } from "react";
+import {
+  Baby, Mic, Video, Image, Sparkles, Play, RefreshCw, Check,
+  Clock, AlertCircle, Trash2, Eye, Plus, Wand2, Upload,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+const statusConfig: Record<string, { color: string; icon: any; label: string }> = {
+  draft: { color: "bg-muted text-muted-foreground", icon: Clock, label: "Draft" },
+  scripted: { color: "bg-amber-500/20 text-amber-300", icon: Sparkles, label: "Scripted" },
+  audio_ready: { color: "bg-blue-500/20 text-blue-300", icon: Mic, label: "Audio Ready" },
+  generating: { color: "bg-purple-500/20 text-purple-300 animate-pulse", icon: RefreshCw, label: "Generating" },
+  ready: { color: "bg-green-500/20 text-green-300", icon: Check, label: "Ready" },
+  published: { color: "bg-emerald-500/20 text-emerald-300", icon: Video, label: "Published" },
+  failed: { color: "bg-red-500/20 text-red-300", icon: AlertCircle, label: "Failed" },
+};
+
+const BABY_IMAGES = [
+  { label: "Baby Boy (Blue)", url: "" },
+  { label: "Baby Girl (Pink)", url: "" },
+  { label: "Custom Upload", url: "custom" },
+];
+
+export const BabyPodcastPipeline = () => {
+  const queryClient = useQueryClient();
+  const [showCreate, setShowCreate] = useState(false);
+  const [pollingIds, setPollingIds] = useState<Set<string>>(new Set());
+  const [form, setForm] = useState({
+    title: "",
+    topic: "",
+    script: "",
+    hook_text: "",
+    baby_image_url: "",
+    audio_track_id: "",
+    aspect_ratio: "9:16",
+  });
+
+  // Fetch episodes
+  const { data: episodes = [], isLoading } = useQuery({
+    queryKey: ["baby-podcast-episodes"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("baby_podcast_episodes")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch audio tracks for dropdown
+  const { data: audioTracks = [] } = useQuery({
+    queryKey: ["audio-tracks-for-baby"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("audio_tracks")
+        .select("id, title, audio_url, duration_seconds")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // AI Script generation
+  const generateScript = useMutation({
+    mutationFn: async (topic: string) => {
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const res = await fetch(`${supabaseUrl}/functions/v1/engagement-ai`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${supabaseKey}`,
+          apikey: supabaseKey,
+        },
+        body: JSON.stringify({
+          type: "marketing-agent",
+          agentName: "Baby Podcast Writer",
+          agentRole: "Viral Baby Podcast Script Creator",
+          agentTitle: "Content Producer",
+          prompt: `Write a short, viral baby podcast script (30-60 seconds) about: "${topic}".
+
+The script should sound like a wise baby giving advice to adults. Make it:
+- Funny and unexpectedly insightful
+- Use simple words a baby might say (but with deep meaning)
+- Include a strong hook in the first line
+- End with a mic-drop moment
+- Keep it under 150 words
+- Format: Just the spoken words, no stage directions
+
+Also provide a catchy hook text (under 15 words) for the video overlay.
+
+Return in this format:
+HOOK: [hook text here]
+---
+[script here]`,
+        }),
+      });
+
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let full = "";
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split("\n");
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              try {
+                const json = JSON.parse(line.slice(6));
+                if (json.delta) full += json.delta;
+              } catch {}
+            }
+          }
+        }
+      }
+      return full;
+    },
+    onSuccess: (text) => {
+      const hookMatch = text.match(/HOOK:\s*(.+?)(?:\n|---)/);
+      const scriptMatch = text.split("---");
+      const hook = hookMatch?.[1]?.trim() || "";
+      const script = scriptMatch.length > 1 ? scriptMatch.slice(1).join("---").trim() : text;
+      setForm(f => ({ ...f, script, hook_text: hook }));
+      toast.success("Baby podcast script generated!");
+    },
+    onError: () => toast.error("Script generation failed"),
+  });
+
+  // Create episode
+  const createEpisode = useMutation({
+    mutationFn: async () => {
+      const selectedTrack = audioTracks.find((t: any) => t.id === form.audio_track_id);
+      const { data, error } = await supabase.from("baby_podcast_episodes").insert({
+        title: form.title,
+        topic: form.topic,
+        script: form.script,
+        hook_text: form.hook_text,
+        baby_image_url: form.baby_image_url,
+        audio_track_id: form.audio_track_id || null,
+        audio_url: selectedTrack?.audio_url || null,
+        aspect_ratio: form.aspect_ratio,
+        status: form.script ? "scripted" : "draft",
+        duration_seconds: selectedTrack?.duration_seconds || null,
+      } as any).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      toast.success("Episode created!");
+      setShowCreate(false);
+      setForm({ title: "", topic: "", script: "", hook_text: "", baby_image_url: "", audio_track_id: "", aspect_ratio: "9:16" });
+      queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+    },
+    onError: (e) => toast.error("Create failed: " + (e as Error).message),
+  });
+
+  // Generate TTS audio for episode
+  const generateAudio = useMutation({
+    mutationFn: async (episode: any) => {
+      const { data, error } = await supabase.functions.invoke("generate-vsl-narration", {
+        body: {
+          scriptText: episode.script,
+          funnelSlug: `baby-podcast-${episode.id.slice(0, 8)}`,
+        },
+      });
+      if (error) throw error;
+      // Update episode with audio URL
+      await supabase.from("baby_podcast_episodes").update({
+        audio_url: data.audioUrl,
+        status: "audio_ready",
+      } as any).eq("id", episode.id);
+      return data;
+    },
+    onSuccess: () => {
+      toast.success("Audio narration generated!");
+      queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+    },
+    onError: (e) => toast.error("Audio failed: " + (e as Error).message),
+  });
+
+  // Generate Hedra baby avatar video
+  const generateVideo = useMutation({
+    mutationFn: async (episode: any) => {
+      if (!episode.audio_url || !episode.baby_image_url) {
+        throw new Error("Audio and baby image are required");
+      }
+      const { data, error } = await supabase.functions.invoke("hedra-avatar", {
+        body: {
+          action: "generate",
+          episode_id: episode.id,
+          audio_url: episode.audio_url,
+          image_url: episode.baby_image_url,
+          aspect_ratio: episode.aspect_ratio || "9:16",
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      // Start polling
+      setPollingIds(prev => new Set([...prev, episode.id]));
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success("Baby avatar video generation started! This may take a few minutes.");
+      queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+    },
+    onError: (e) => toast.error("Video generation failed: " + (e as Error).message),
+  });
+
+  // Poll for video completion
+  useEffect(() => {
+    if (pollingIds.size === 0) return;
+    const interval = setInterval(async () => {
+      for (const epId of pollingIds) {
+        try {
+          const { data } = await supabase.functions.invoke("hedra-avatar", {
+            body: { action: "check_status", episode_id: epId },
+          });
+          if (data?.status === "complete") {
+            setPollingIds(prev => {
+              const next = new Set(prev);
+              next.delete(epId);
+              return next;
+            });
+            toast.success("Baby podcast video is ready!");
+            queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+          } else if (data?.status === "failed") {
+            setPollingIds(prev => {
+              const next = new Set(prev);
+              next.delete(epId);
+              return next;
+            });
+            toast.error("Video generation failed");
+            queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+          }
+        } catch (e) {
+          console.error("Poll error:", e);
+        }
+      }
+    }, 10000);
+    return () => clearInterval(interval);
+  }, [pollingIds, queryClient]);
+
+  // Delete episode
+  const deleteEpisode = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("baby_podcast_episodes").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Episode deleted");
+      queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+    },
+  });
+
+  const stats = {
+    total: episodes.length,
+    ready: episodes.filter((e: any) => e.status === "ready" || e.status === "published").length,
+    generating: episodes.filter((e: any) => e.status === "generating").length,
+  };
+
+  return (
+    <section className="py-6">
+      <div className="container mx-auto px-4">
+        <div className="max-w-5xl mx-auto space-y-6">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center">
+                <Baby className="w-5 h-5 text-pink-400" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold">Baby Podcast Studio</h2>
+                <p className="text-xs text-muted-foreground">AI lip-sync baby avatar videos powered by Hedra</p>
+              </div>
+            </div>
+            <Dialog open={showCreate} onOpenChange={setShowCreate}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="gap-1.5">
+                  <Plus className="w-4 h-4" /> New Episode
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Baby className="w-5 h-5 text-pink-400" /> New Baby Podcast Episode
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label>Title</Label>
+                    <Input
+                      placeholder="e.g. Baby Explains Compound Interest"
+                      value={form.title}
+                      onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label>Topic</Label>
+                    <Input
+                      placeholder="e.g. Why adults overcomplicate money"
+                      value={form.topic}
+                      onChange={e => setForm(f => ({ ...f, topic: e.target.value }))}
+                    />
+                    <Button
+                      size="sm" variant="outline" className="mt-2 gap-1.5"
+                      disabled={!form.topic || generateScript.isPending}
+                      onClick={() => generateScript.mutate(form.topic)}
+                    >
+                      <Wand2 className="w-3.5 h-3.5" />
+                      {generateScript.isPending ? "Writing..." : "AI Write Script"}
+                    </Button>
+                  </div>
+                  <div>
+                    <Label>Hook Text (video overlay)</Label>
+                    <Input
+                      placeholder="e.g. This baby knows more about money than you..."
+                      value={form.hook_text}
+                      onChange={e => setForm(f => ({ ...f, hook_text: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label>Script</Label>
+                    <Textarea
+                      placeholder="The baby's spoken words..."
+                      rows={6}
+                      value={form.script}
+                      onChange={e => setForm(f => ({ ...f, script: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label>Audio Source</Label>
+                    <Select value={form.audio_track_id} onValueChange={v => setForm(f => ({ ...f, audio_track_id: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Select audio track (or generate later)" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="generate-new">🔊 Generate from script (TTS)</SelectItem>
+                        {audioTracks.map((t: any) => (
+                          <SelectItem key={t.id} value={t.id}>
+                            🎵 {t.title} ({Math.round((t.duration_seconds || 0) / 60)}m)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Baby Image URL</Label>
+                    <Input
+                      placeholder="https://... (baby portrait image)"
+                      value={form.baby_image_url}
+                      onChange={e => setForm(f => ({ ...f, baby_image_url: e.target.value }))}
+                    />
+                    <p className="text-[10px] text-muted-foreground mt-1">Use your existing baby avatar image (Baby Boy in Blue, etc.)</p>
+                  </div>
+                  <div>
+                    <Label>Aspect Ratio</Label>
+                    <Select value={form.aspect_ratio} onValueChange={v => setForm(f => ({ ...f, aspect_ratio: v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="9:16">9:16 (Reels/TikTok/Shorts)</SelectItem>
+                        <SelectItem value="16:9">16:9 (YouTube)</SelectItem>
+                        <SelectItem value="1:1">1:1 (Square)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button
+                    className="w-full gap-2"
+                    disabled={!form.title || createEpisode.isPending}
+                    onClick={() => createEpisode.mutate()}
+                  >
+                    <Baby className="w-4 h-4" />
+                    {createEpisode.isPending ? "Creating..." : "Create Episode"}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { label: "Total Episodes", value: stats.total, color: "text-pink-400" },
+              { label: "Ready to Post", value: stats.ready, color: "text-green-400" },
+              { label: "Generating", value: stats.generating, color: "text-purple-400" },
+            ].map(s => (
+              <Card key={s.label} className="bg-card/50">
+                <CardContent className="pt-4 pb-3 text-center">
+                  <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
+                  <p className="text-[10px] text-muted-foreground">{s.label}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Pipeline */}
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            {["Script", "Audio", "Avatar Video", "Distribute"].map((step, i) => (
+              <div key={step} className="flex items-center gap-1.5">
+                <span className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary">{i + 1}</span>
+                <span>{step}</span>
+                {i < 3 && <span className="text-muted-foreground/50">→</span>}
+              </div>
+            ))}
+          </div>
+
+          {/* Episodes List */}
+          {isLoading ? (
+            <div className="text-center py-8 text-muted-foreground">Loading episodes...</div>
+          ) : episodes.length === 0 ? (
+            <Card className="border-dashed">
+              <CardContent className="py-12 text-center">
+                <Baby className="w-12 h-12 mx-auto mb-3 text-pink-400/50" />
+                <p className="text-muted-foreground">No baby podcast episodes yet</p>
+                <p className="text-xs text-muted-foreground mt-1">Click "New Episode" to create your first viral baby video</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {episodes.map((ep: any) => {
+                const sc = statusConfig[ep.status] || statusConfig.draft;
+                const StatusIcon = sc.icon;
+                const isPolling = pollingIds.has(ep.id);
+
+                return (
+                  <Card key={ep.id} className="overflow-hidden">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-4">
+                        {/* Thumbnail / Baby Image */}
+                        <div className="w-20 h-28 rounded-lg bg-muted/50 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                          {ep.video_url ? (
+                            <video src={ep.video_url} className="w-full h-full object-cover" muted />
+                          ) : ep.baby_image_url ? (
+                            <img src={ep.baby_image_url} className="w-full h-full object-cover" alt="Baby" />
+                          ) : (
+                            <Baby className="w-8 h-8 text-pink-400/40" />
+                          )}
+                        </div>
+
+                        {/* Content */}
+                        <div className="flex-1 min-w-0 space-y-2">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold text-sm truncate">{ep.title}</h3>
+                            <Badge className={`text-[10px] gap-1 ${sc.color}`}>
+                              <StatusIcon className="w-3 h-3" /> {sc.label}
+                            </Badge>
+                            {isPolling && (
+                              <Badge variant="outline" className="text-[10px] gap-1 animate-pulse">
+                                <RefreshCw className="w-3 h-3 animate-spin" /> Polling...
+                              </Badge>
+                            )}
+                          </div>
+
+                          {ep.hook_text && (
+                            <p className="text-xs text-accent italic">"{ep.hook_text}"</p>
+                          )}
+
+                          {ep.script && (
+                            <p className="text-[11px] text-muted-foreground line-clamp-2">{ep.script}</p>
+                          )}
+
+                          {/* Action buttons based on pipeline stage */}
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {/* Step 1: Need script */}
+                            {!ep.script && (
+                              <Button size="sm" variant="outline" className="h-7 text-xs gap-1"
+                                onClick={() => {
+                                  setForm(f => ({ ...f, topic: ep.topic || ep.title }));
+                                  generateScript.mutate(ep.topic || ep.title);
+                                }}
+                              >
+                                <Wand2 className="w-3 h-3" /> Write Script
+                              </Button>
+                            )}
+
+                            {/* Step 2: Need audio */}
+                            {ep.script && !ep.audio_url && (
+                              <Button size="sm" variant="outline" className="h-7 text-xs gap-1"
+                                disabled={generateAudio.isPending}
+                                onClick={() => generateAudio.mutate(ep)}
+                              >
+                                <Mic className="w-3 h-3" /> Generate Audio
+                              </Button>
+                            )}
+
+                            {/* Step 3: Need video */}
+                            {ep.audio_url && ep.baby_image_url && !ep.video_url && ep.status !== "generating" && (
+                              <Button size="sm" className="h-7 text-xs gap-1 bg-pink-600 hover:bg-pink-700"
+                                disabled={generateVideo.isPending}
+                                onClick={() => generateVideo.mutate(ep)}
+                              >
+                                <Video className="w-3 h-3" /> Generate Baby Video
+                              </Button>
+                            )}
+
+                            {/* View video */}
+                            {ep.video_url && (
+                              <a href={ep.video_url} target="_blank" rel="noopener noreferrer">
+                                <Button size="sm" variant="outline" className="h-7 text-xs gap-1">
+                                  <Eye className="w-3 h-3" /> Watch
+                                </Button>
+                              </a>
+                            )}
+
+                            {/* Delete */}
+                            <Button size="sm" variant="ghost" className="h-7 text-xs gap-1 text-red-400 hover:text-red-300"
+                              onClick={() => {
+                                if (confirm("Delete this episode?")) deleteEpisode.mutate(ep.id);
+                              }}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Aspect ratio badge */}
+                        <Badge variant="outline" className="text-[10px] flex-shrink-0">
+                          {ep.aspect_ratio || "9:16"}
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default BabyPodcastPipeline;
