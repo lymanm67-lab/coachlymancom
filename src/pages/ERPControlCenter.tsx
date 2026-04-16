@@ -82,6 +82,8 @@ const ERPControlCenter = () => {
         return <ClientPortalModule />;
       case "team":
         return <TeamModule />;
+      case "workflows":
+        return <WorkflowAutomations />;
       default:
         return <CEODashboard />;
     }
