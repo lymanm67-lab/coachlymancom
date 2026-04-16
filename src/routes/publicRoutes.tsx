@@ -1,0 +1,174 @@
+import { lazy } from "react";
+import { Navigate } from "react-router-dom";
+import PageTransition from "@/components/PageTransition";
+
+// Eager-load critical route
+import Index from "@/pages/Index";
+
+const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
+const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
+const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
+const SacredGreeksEmbed = lazy(() => import("@/pages/SacredGreeksEmbed"));
+const FocusedDrivenCompliance = lazy(() => import("@/pages/FocusedDrivenCompliance"));
+const Blog = lazy(() => import("@/pages/Blog"));
+const BlogPost = lazy(() => import("@/pages/BlogPost"));
+const FAQ = lazy(() => import("@/pages/FAQ"));
+const Quizzes = lazy(() => import("@/pages/Quizzes"));
+const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("@/pages/TermsOfService"));
+const DataDeletion = lazy(() => import("@/pages/DataDeletion"));
+const FreeGuide = lazy(() => import("@/pages/FreeGuide"));
+const Login = lazy(() => import("@/pages/Login"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const Press = lazy(() => import("@/pages/Press"));
+const Books = lazy(() => import("@/pages/Books"));
+const Training = lazy(() => import("@/pages/Training"));
+const PriceSheet = lazy(() => import("@/pages/PriceSheet"));
+const Pricing = lazy(() => import("@/pages/Pricing"));
+const LeadershipCoachingPillar = lazy(() => import("@/pages/LeadershipCoachingPillar"));
+const ComplianceTrainingPillar = lazy(() => import("@/pages/ComplianceTrainingPillar"));
+const RejectionResiliencePillar = lazy(() => import("@/pages/RejectionResiliencePillar"));
+const PodcastPromo = lazy(() => import("@/pages/PodcastPromo"));
+const ROICalculatorPage = lazy(() => import("@/pages/ROICalculator"));
+const Products = lazy(() => import("@/pages/Products"));
+const Gifts = lazy(() => import("@/pages/Gifts"));
+const GiftShop = lazy(() => import("@/pages/GiftShop"));
+const DODDEbook = lazy(() => import("@/pages/DODDEbook"));
+const IWillEbook = lazy(() => import("@/pages/IWillEbook"));
+const SacredGreeksEbook = lazy(() => import("@/pages/SacredGreeksEbook"));
+const CoachFirst90DaysEbook = lazy(() => import("@/pages/CoachFirst90DaysEbook"));
+const MaskAtWorkEbook = lazy(() => import("@/pages/MaskAtWorkEbook"));
+const ProofPastoralGuide = lazy(() => import("@/pages/ProofPastoralGuide"));
+const ComplianceScorecard = lazy(() => import("@/pages/ComplianceScorecard"));
+const ComplianceAccelerator = lazy(() => import("@/pages/ComplianceAccelerator"));
+const ConsultingApplication = lazy(() => import("@/pages/ConsultingApplication"));
+const StrategyCall = lazy(() => import("@/pages/StrategyCall"));
+const EcosystemGateway = lazy(() => import("@/pages/EcosystemGateway"));
+const ClientOnboarding = lazy(() => import("@/pages/ClientOnboarding"));
+const LeadershipAssessment = lazy(() => import("@/pages/LeadershipAssessment"));
+const ShatteredMasksAssessment = lazy(() => import("@/pages/ShatteredMasksAssessment"));
+const SacredGreeksAssessment = lazy(() => import("@/pages/SacredGreeksAssessment"));
+const WorkflowOfficeSystem = lazy(() => import("@/pages/WorkflowOfficeSystem"));
+const AudioLibrary = lazy(() => import("@/pages/AudioLibrary"));
+const AudioLibrarySubscribe = lazy(() => import("@/pages/AudioLibrarySubscribe"));
+const EngageMeSuite = lazy(() => import("@/pages/EngageMeSuite"));
+const SubmitTestimonial = lazy(() => import("@/pages/SubmitTestimonial"));
+const WhyCoachLyman = lazy(() => import("@/pages/WhyCoachLyman"));
+const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
+const FreeToolsHub = lazy(() => import("@/pages/FreeToolsHub"));
+const Enterprise = lazy(() => import("@/pages/Enterprise"));
+const Certification = lazy(() => import("@/pages/Certification"));
+const Integrations = lazy(() => import("@/pages/Integrations"));
+const Summit = lazy(() => import("@/pages/Summit"));
+const AffiliateShowcase = lazy(() => import("@/pages/AffiliateShowcase"));
+const SuccessDashboard = lazy(() => import("@/pages/SuccessDashboard"));
+const CoachingForCoaches = lazy(() => import("@/pages/CoachingForCoaches"));
+const AffiliateSignup = lazy(() => import("@/pages/AffiliateSignup"));
+const AffiliateDashboard = lazy(() => import("@/pages/AffiliateDashboard"));
+const EmailUnsubscribe = lazy(() => import("@/pages/EmailUnsubscribe"));
+const WebinarRegistration = lazy(() => import("@/pages/WebinarRegistration"));
+const PaymentSuccess = lazy(() => import("@/pages/PaymentSuccess"));
+const PaymentCanceled = lazy(() => import("@/pages/PaymentCanceled"));
+const Pay = lazy(() => import("@/pages/Pay"));
+const SEOLandingPage = lazy(() => import("@/pages/SEOLandingPage"));
+const ExampleArticles = lazy(() => import("@/pages/ExampleArticles"));
+const ClarityAppEmbed = lazy(() => import("@/pages/ClarityAppEmbed"));
+const FocusOSEmbed = lazy(() => import("@/pages/FocusOSEmbed"));
+const FocusOSHREmbed = lazy(() => import("@/pages/FocusOSHREmbed"));
+const StartHere = lazy(() => import("@/pages/StartHere"));
+const Results = lazy(() => import("@/pages/Results"));
+const JoinCommunity = lazy(() => import("@/pages/JoinCommunity"));
+const AdLaunchPlaybook = lazy(() => import("@/pages/AdLaunchPlaybook"));
+const ClaritySuite = lazy(() => import("@/pages/ClaritySuite"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+
+const P = PageTransition;
+
+export interface RouteConfig {
+  path: string;
+  element: React.ReactNode;
+}
+
+export const publicRoutes: RouteConfig[] = [
+  { path: "/", element: <P><Index /></P> },
+  { path: "/sacred-not-sinful", element: <P><SacredNotSinful /></P> },
+  { path: "/focus-driven-coaching", element: <P><FocusDrivenCoaching /></P> },
+  { path: "/coaching-for-coaches", element: <P><CoachingForCoaches /></P> },
+  { path: "/sacred-greeks", element: <P><SacredGreeks /></P> },
+  { path: "/sacredgreeks-site", element: <P><SacredGreeksEmbed /></P> },
+  { path: "/focused-driven-compliance", element: <P><FocusedDrivenCompliance /></P> },
+  { path: "/blog", element: <P><Blog /></P> },
+  { path: "/blog/:slug", element: <P><BlogPost /></P> },
+  { path: "/faqs", element: <P><FAQ /></P> },
+  { path: "/quizzes", element: <P><Quizzes /></P> },
+  { path: "/privacy-policy", element: <P><PrivacyPolicy /></P> },
+  { path: "/terms-of-service", element: <P><TermsOfService /></P> },
+  { path: "/data-deletion", element: <P><DataDeletion /></P> },
+  { path: "/free-guide", element: <P><FreeGuide /></P> },
+  { path: "/login", element: <P><Login /></P> },
+  { path: "/reset-password", element: <P><ResetPassword /></P> },
+  { path: "/press", element: <P><Press /></P> },
+  { path: "/books", element: <P><Books /></P> },
+  { path: "/training", element: <P><Training /></P> },
+  { path: "/price-sheet", element: <P><PriceSheet /></P> },
+  { path: "/pricing", element: <P><Pricing /></P> },
+  { path: "/leadership-coaching", element: <P><LeadershipCoachingPillar /></P> },
+  { path: "/compliance-training", element: <P><ComplianceTrainingPillar /></P> },
+  { path: "/rejection-resilience", element: <P><RejectionResiliencePillar /></P> },
+  { path: "/clarity-app", element: <P><ClarityAppEmbed /></P> },
+  { path: "/example-articles", element: <P><ExampleArticles /></P> },
+  { path: "/podcast", element: <P><PodcastPromo /></P> },
+  { path: "/roi-calculator", element: <P><ROICalculatorPage /></P> },
+  { path: "/products", element: <P><Products /></P> },
+  { path: "/gifts", element: <P><Gifts /></P> },
+  { path: "/gift-shop", element: <P><GiftShop /></P> },
+  { path: "/clarity-suite", element: <P><ClaritySuite /></P> },
+  { path: "/dodd-ebook", element: <P><DODDEbook /></P> },
+  { path: "/ebook/i-cant-to-i-will", element: <P><IWillEbook /></P> },
+  { path: "/ebook/sacred-greeks-field-guide", element: <P><SacredGreeksEbook /></P> },
+  { path: "/ebook/coachs-first-90-days", element: <P><CoachFirst90DaysEbook /></P> },
+  { path: "/ebook/mask-you-wear-at-work", element: <P><MaskAtWorkEbook /></P> },
+  { path: "/ebook/proof-pastoral-guide", element: <P><ProofPastoralGuide /></P> },
+  { path: "/compliance-scorecard", element: <P><ComplianceScorecard /></P> },
+  { path: "/compliance-accelerator", element: <P><ComplianceAccelerator /></P> },
+  { path: "/apply", element: <P><ConsultingApplication /></P> },
+  { path: "/strategy-call", element: <P><StrategyCall /></P> },
+  { path: "/gateway", element: <P><EcosystemGateway /></P> },
+  { path: "/onboarding", element: <P><ClientOnboarding /></P> },
+  { path: "/leadership-assessment", element: <P><LeadershipAssessment /></P> },
+  { path: "/shattered-masks-assessment", element: <P><ShatteredMasksAssessment /></P> },
+  { path: "/sacred-greeks-assessment", element: <P><SacredGreeksAssessment /></P> },
+  { path: "/workflow-office-system", element: <P><WorkflowOfficeSystem /></P> },
+  { path: "/audio-library", element: <P><AudioLibrary /></P> },
+  { path: "/audio-library/subscribe", element: <P><AudioLibrarySubscribe /></P> },
+  { path: "/engage-me-suite", element: <P><EngageMeSuite /></P> },
+  { path: "/reviews/submit", element: <P><SubmitTestimonial /></P> },
+  { path: "/why-coach-lyman", element: <P><WhyCoachLyman /></P> },
+  { path: "/case-studies", element: <P><CaseStudies /></P> },
+  { path: "/free-tools", element: <P><FreeToolsHub /></P> },
+  { path: "/enterprise", element: <P><Enterprise /></P> },
+  { path: "/certification", element: <P><Certification /></P> },
+  { path: "/integrations", element: <P><Integrations /></P> },
+  { path: "/summit", element: <P><Summit /></P> },
+  { path: "/partners", element: <P><AffiliateShowcase /></P> },
+  { path: "/success", element: <P><SuccessDashboard /></P> },
+  { path: "/affiliate", element: <P><AffiliateSignup /></P> },
+  { path: "/affiliate/dashboard", element: <P><AffiliateDashboard /></P> },
+  { path: "/webinar", element: <WebinarRegistration /> },
+  { path: "/email/preferences", element: <EmailUnsubscribe /> },
+  { path: "/payment-success", element: <P><PaymentSuccess /></P> },
+  { path: "/payment-canceled", element: <P><PaymentCanceled /></P> },
+  { path: "/pay", element: <P><Pay /></P> },
+  { path: "/l/:slug", element: <P><SEOLandingPage /></P> },
+  { path: "/focusos-app", element: <P><FocusOSEmbed /></P> },
+  { path: "/focusos-hr", element: <P><FocusOSHREmbed /></P> },
+  { path: "/start-here", element: <P><StartHere /></P> },
+  { path: "/results", element: <P><Results /></P> },
+  { path: "/join", element: <P><JoinCommunity /></P> },
+  { path: "/ad-launch-playbook", element: <P><AdLaunchPlaybook /></P> },
+];
+
+export const catchAllRoute: RouteConfig = {
+  path: "*",
+  element: <P><NotFound /></P>,
+};
