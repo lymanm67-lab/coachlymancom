@@ -307,31 +307,48 @@ HOOK: [hook text here]
     onError: (e) => toast.error("Audio failed: " + (e as Error).message),
   });
 
-  // Generate Hedra baby avatar video
+  // Generate AI baby video
   const generateVideo = useMutation({
     mutationFn: async (episode: any) => {
-      if (!episode.audio_url || !episode.baby_image_url) {
-        throw new Error("Audio and baby image are required");
-      }
-      const { data, error } = await supabase.functions.invoke("hedra-avatar", {
+      const { data, error } = await supabase.functions.invoke("generate-baby-video", {
         body: {
-          action: "generate",
           episode_id: episode.id,
-          audio_url: episode.audio_url,
-          image_url: episode.baby_image_url,
+          script: episode.script || "",
           aspect_ratio: episode.aspect_ratio || "9:16",
+          baby_image_url: episode.baby_image_url || "",
         },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      setPollingIds(prev => new Set([...prev, episode.id]));
+      if (data?.status === "processing") {
+        setPollingIds(prev => new Set([...prev, episode.id]));
+      }
       return data;
     },
-    onSuccess: () => {
-      toast.success("Baby avatar video generation started!");
+    onSuccess: (data) => {
+      if (data?.status === "complete") {
+        toast.success("Baby podcast video is ready!");
+      } else {
+        toast.success("Baby video generation started!");
+      }
       queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
     },
     onError: (e) => toast.error("Video generation failed: " + (e as Error).message),
+  });
+
+  // Auto-create full episode (script → audio → video)
+  const autoCreateFull = useMutation({
+    mutationFn: async () => {
+      toast.info("Step 1/3: Generating script...");
+      // Generate script
+      await generateAll.mutateAsync();
+      // Wait a tick for form state to settle
+      await new Promise(r => setTimeout(r, 500));
+    },
+    onSuccess: () => {
+      toast.success("Script ready! Create the episode, then generate audio & video from the pipeline.");
+    },
+    onError: (e) => toast.error("Auto-create failed: " + (e as Error).message),
   });
 
   // Poll for video completion
