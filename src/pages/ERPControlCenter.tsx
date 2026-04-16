@@ -19,6 +19,10 @@ import SettingsModule from "@/components/erp/settings/SettingsModule";
 import ClientPortalModule from "@/components/erp/portal/ClientPortalModule";
 import TeamModule from "@/components/erp/team/TeamModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
+import GlobalSearch from "@/components/erp/GlobalSearch";
+import NotificationCenter from "@/components/erp/NotificationCenter";
+import FavoritesPanel from "@/components/erp/FavoritesPanel";
+import WorkflowAutomations from "@/components/erp/WorkflowAutomations";
 
 const moduleLabels: Record<ERPModule, string> = {
   dashboard: "CEO Command Center",
@@ -33,6 +37,7 @@ const moduleLabels: Record<ERPModule, string> = {
   settings: "Admin & Settings",
   portal: "Client Portal",
   team: "Team Collaboration",
+  workflows: "Workflow Automations",
   apps: "All Apps",
 };
 
@@ -77,6 +82,8 @@ const ERPControlCenter = () => {
         return <ClientPortalModule />;
       case "team":
         return <TeamModule />;
+      case "workflows":
+        return <WorkflowAutomations />;
       default:
         return <CEODashboard />;
     }
@@ -97,15 +104,20 @@ const ERPControlCenter = () => {
             <h1 className="text-lg font-heading font-bold text-foreground">
               {moduleLabels[activeModule]}
             </h1>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2 text-xs"
-              onClick={() => setAiPanelOpen(!aiPanelOpen)}
-            >
-              <Bot className="w-3.5 h-3.5" />
-              AI Assistant
-            </Button>
+            <div className="flex items-center gap-2">
+              <GlobalSearch />
+              <FavoritesPanel />
+              <NotificationCenter />
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 text-xs"
+                onClick={() => setAiPanelOpen(!aiPanelOpen)}
+              >
+                <Bot className="w-3.5 h-3.5" />
+                AI Assistant
+              </Button>
+            </div>
           </header>
 
           {/* Module content */}

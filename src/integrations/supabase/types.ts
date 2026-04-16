@@ -4076,6 +4076,161 @@ export type Database = {
         }
         Relationships: []
       }
+      erp_favorites: {
+        Row: {
+          created_at: string | null
+          id: string
+          pinned: boolean | null
+          record_id: string
+          record_label: string
+          record_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          pinned?: boolean | null
+          record_id: string
+          record_label: string
+          record_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          pinned?: boolean | null
+          record_id?: string
+          record_label?: string
+          record_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      erp_notifications: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          message: string | null
+          record_id: string | null
+          record_type: string | null
+          severity: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          message?: string | null
+          record_id?: string | null
+          record_type?: string | null
+          severity?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          message?: string | null
+          record_id?: string | null
+          record_type?: string | null
+          severity?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      erp_workflow_runs: {
+        Row: {
+          completed_at: string | null
+          current_step: number | null
+          id: string
+          record_id: string
+          record_label: string | null
+          record_type: string
+          started_at: string | null
+          status: string | null
+          step_history: Json | null
+          user_id: string
+          workflow_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          current_step?: number | null
+          id?: string
+          record_id: string
+          record_label?: string | null
+          record_type: string
+          started_at?: string | null
+          status?: string | null
+          step_history?: Json | null
+          user_id: string
+          workflow_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          current_step?: number | null
+          id?: string
+          record_id?: string
+          record_label?: string | null
+          record_type?: string
+          started_at?: string | null
+          status?: string | null
+          step_history?: Json | null
+          user_id?: string
+          workflow_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_workflow_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "erp_workflow_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_workflow_templates: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          steps: Json | null
+          updated_at: string | null
+          user_id: string
+          workflow_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          steps?: Json | null
+          updated_at?: string | null
+          user_id: string
+          workflow_type: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          steps?: Json | null
+          updated_at?: string | null
+          user_id?: string
+          workflow_type?: string
+        }
+        Relationships: []
+      }
       escalations: {
         Row: {
           coach_notes: string | null
