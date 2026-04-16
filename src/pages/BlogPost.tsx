@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const BlogTableOfContents = lazy(() => import("@/components/BlogTableOfContents"));
 import { BlogProductCTA } from "@/components/BlogProductCTA";
+import { BlogEngagementCTA } from "@/components/BlogEngagementCTA";
 
 const BlogPost = () => {
   const [copied, setCopied] = useState(false);
@@ -439,7 +440,8 @@ const BlogPost = () => {
           </div>
         </div>
         {/* Product recommendations based on post category */}
-        <div className="max-w-4xl mx-auto px-4">
+        <div className="max-w-4xl mx-auto px-4 space-y-8">
+          <BlogEngagementCTA category={post.category} />
           <BlogProductCTA category={post.category} />
         </div>
       </article>
