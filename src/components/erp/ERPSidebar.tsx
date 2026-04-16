@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, DollarSign, FolderKanban, FileText,
   Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
-  ChevronRight, Layers, UserCircle, UsersRound,
+  ChevronRight, Layers, UserCircle, UsersRound, Briefcase,
+  Package, LineChart, Calendar, BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,11 @@ export type ERPModule =
   | "portal"
   | "team"
   | "workflows"
+  | "hr"
+  | "inventory"
+  | "analytics"
+  | "calendar"
+  | "wiki"
   | "apps";
 
 interface ERPSidebarProps {
@@ -40,8 +46,12 @@ const modules: { id: ERPModule; label: string; icon: React.ElementType; shortLab
   { id: "reports", label: "Reports", icon: BarChart3, shortLabel: "Reports" },
   { id: "portal", label: "Client Portal", icon: UserCircle, shortLabel: "Portal" },
   { id: "team", label: "Team", icon: UsersRound, shortLabel: "Team" },
-  { id: "team", label: "Team", icon: UsersRound, shortLabel: "Team" },
   { id: "workflows", label: "Workflows", icon: Layers, shortLabel: "Flows" },
+  { id: "hr", label: "HR & Payroll", icon: Briefcase, shortLabel: "HR" },
+  { id: "inventory", label: "Digital Products", icon: Package, shortLabel: "Products" },
+  { id: "analytics", label: "Analytics", icon: LineChart, shortLabel: "Analytics" },
+  { id: "calendar", label: "Calendar", icon: Calendar, shortLabel: "Calendar" },
+  { id: "wiki", label: "Knowledge Base", icon: BookOpen, shortLabel: "Wiki" },
   { id: "settings", label: "Settings", icon: Settings, shortLabel: "Settings" },
   { id: "apps", label: "All Apps", icon: Grid3X3, shortLabel: "Apps" },
 ];
