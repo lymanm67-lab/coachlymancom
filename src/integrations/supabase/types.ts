@@ -2967,6 +2967,96 @@ export type Database = {
         }
         Relationships: []
       }
+      content_performance: {
+        Row: {
+          app_downloads: number | null
+          avg_position: number | null
+          avg_time_on_page_seconds: number | null
+          bounce_rate: number | null
+          click_through_rate: number | null
+          comments: number | null
+          content_id: string
+          content_type: string
+          created_at: string
+          date: string
+          email_signups: number | null
+          funnel_entries: number | null
+          id: string
+          keyword_position: number | null
+          likes: number | null
+          pillar: string | null
+          platform: string | null
+          revenue_cents: number | null
+          search_clicks: number | null
+          search_impressions: number | null
+          shares: number | null
+          target_keyword: string | null
+          title: string | null
+          traffic_source: string | null
+          unique_visitors: number | null
+          updated_at: string
+          views: number | null
+        }
+        Insert: {
+          app_downloads?: number | null
+          avg_position?: number | null
+          avg_time_on_page_seconds?: number | null
+          bounce_rate?: number | null
+          click_through_rate?: number | null
+          comments?: number | null
+          content_id: string
+          content_type?: string
+          created_at?: string
+          date?: string
+          email_signups?: number | null
+          funnel_entries?: number | null
+          id?: string
+          keyword_position?: number | null
+          likes?: number | null
+          pillar?: string | null
+          platform?: string | null
+          revenue_cents?: number | null
+          search_clicks?: number | null
+          search_impressions?: number | null
+          shares?: number | null
+          target_keyword?: string | null
+          title?: string | null
+          traffic_source?: string | null
+          unique_visitors?: number | null
+          updated_at?: string
+          views?: number | null
+        }
+        Update: {
+          app_downloads?: number | null
+          avg_position?: number | null
+          avg_time_on_page_seconds?: number | null
+          bounce_rate?: number | null
+          click_through_rate?: number | null
+          comments?: number | null
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          date?: string
+          email_signups?: number | null
+          funnel_entries?: number | null
+          id?: string
+          keyword_position?: number | null
+          likes?: number | null
+          pillar?: string | null
+          platform?: string | null
+          revenue_cents?: number | null
+          search_clicks?: number | null
+          search_impressions?: number | null
+          shares?: number | null
+          target_keyword?: string | null
+          title?: string | null
+          traffic_source?: string | null
+          unique_visitors?: number | null
+          updated_at?: string
+          views?: number | null
+        }
+        Relationships: []
+      }
       content_plans: {
         Row: {
           created_at: string
@@ -7111,6 +7201,45 @@ export type Database = {
           last_name?: string
           phone?: string
           revenue_range?: string
+        }
+        Relationships: []
+      }
+      weekly_content_reports: {
+        Row: {
+          created_at: string
+          id: string
+          report_data: Json
+          sent_at: string | null
+          top_performing_content: string | null
+          total_conversions: number | null
+          total_engagement: number | null
+          total_views: number | null
+          week_end: string
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          report_data?: Json
+          sent_at?: string | null
+          top_performing_content?: string | null
+          total_conversions?: number | null
+          total_engagement?: number | null
+          total_views?: number | null
+          week_end: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          report_data?: Json
+          sent_at?: string | null
+          top_performing_content?: string | null
+          total_conversions?: number | null
+          total_engagement?: number | null
+          total_views?: number | null
+          week_end?: string
+          week_start?: string
         }
         Relationships: []
       }

@@ -56,6 +56,7 @@ const TrackSection = lazy(() => import("@/components/content-studio/TrackSection
 const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
+const WeeklyContentReport = lazy(() => import("@/components/content-studio/WeeklyContentReport").then(m => ({ default: m.WeeklyContentReport })));
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
 const BrandGuidelinesCard = lazy(() => import("@/components/content-studio/BrandGuidelinesCard"));
@@ -516,6 +517,7 @@ const ContentAdmin = () => {
                       </p>
                       <TabsList className="w-full justify-start">
                         <TabsTrigger value="performance"><BarChart3 className="w-3.5 h-3.5 mr-1" /> Performance</TabsTrigger>
+                        <TabsTrigger value="weekly-report"><LineChart className="w-3.5 h-3.5 mr-1" /> Weekly Report</TabsTrigger>
                         <TabsTrigger value="activity"><Clock className="w-3.5 h-3.5 mr-1" /> Activity</TabsTrigger>
                       </TabsList>
                     </div>
@@ -568,6 +570,11 @@ const ContentAdmin = () => {
                   {/* NEW: Performance Dashboard */}
                   <TabsContent value="performance">
                     <Suspense fallback={<LazyFallback />}><PerformanceDashboard /></Suspense>
+                  </TabsContent>
+
+                  {/* Weekly Content Report */}
+                  <TabsContent value="weekly-report">
+                    <Suspense fallback={<LazyFallback />}><WeeklyContentReport /></Suspense>
                   </TabsContent>
 
                   {/* NEW: Headlines */}
