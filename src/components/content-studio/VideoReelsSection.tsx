@@ -40,6 +40,7 @@ export const VideoReelsSection = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [showBatch, setShowBatch] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isGeneratingHook, setIsGeneratingHook] = useState(false);
   const [selectedTracks, setSelectedTracks] = useState<string[]>([]);
 
   const [form, setForm] = useState({
