@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Plus, Headphones, Wand2, Trash2, RefreshCw,
-  AudioLines, BookOpen, Library,
+  AudioLines, BookOpen, Library, Play, Square, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,44 @@ export const AudioStudioSection = () => {
   const { data: allSeries, refetch: refetchSeries } = useAudioSeries();
   const [isGenerating, setIsGenerating] = useState(false);
   const [showAddTrack, setShowAddTrack] = useState(false);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handlePlay = useCallback((trackId: string, audioUrl: string | null) => {
+    if (!audioUrl) {
+      toast.error("No audio file attached to this track");
+      return;
+    }
+    // If already playing this track, stop it
+    if (playingId === trackId) {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setPlayingId(null);
+      return;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setLoadingId(trackId);
+    const audio = new Audio(audioUrl);
+    audioRef.current = audio;
+    audio.addEventListener("canplaythrough", () => {
+      setLoadingId(null);
+      setPlayingId(trackId);
+    }, { once: true });
+    audio.addEventListener("error", () => {
+      setLoadingId(null);
+      toast.error("Failed to load audio");
+    });
+    audio.onended = () => { setPlayingId(null); audioRef.current = null; };
+    audio.play().catch(() => { setLoadingId(null); toast.error("Playback failed"); });
+  }, [playingId]);
+
+  useEffect(() => {
+    return () => { audioRef.current?.pause(); audioRef.current = null; };
+  }, []);
   const [showAddSeries, setShowAddSeries] = useState(false);
 
   const [trackForm, setTrackForm] = useState({
@@ -270,9 +308,15 @@ export const AudioStudioSection = () => {
                 ) : (
                   <div className="space-y-2">
                     {allTracks.map((track) => (
-                      <div key={track.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/30">
+                      <div key={track.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/30 cursor-pointer" onClick={() => handlePlay(track.id, track.audio_url)}>
                         <div className="w-8 h-8 rounded bg-accent/10 flex items-center justify-center shrink-0">
-                          <Headphones className="w-4 h-4 text-accent" />
+                          {loadingId === track.id ? (
+                            <Loader2 className="w-4 h-4 text-accent animate-spin" />
+                          ) : playingId === track.id ? (
+                            <Square className="w-4 h-4 text-accent" />
+                          ) : (
+                            <Play className="w-4 h-4 text-accent" />
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-sm truncate">{track.title}</p>
@@ -285,7 +329,7 @@ export const AudioStudioSection = () => {
                         {track.duration_seconds && (
                           <span className="text-xs text-muted-foreground">{Math.floor(track.duration_seconds / 60)}:{String(track.duration_seconds % 60).padStart(2, "0")}</span>
                         )}
-                        <Button variant="ghost" size="icon" onClick={() => handleDeleteTrack(track.id)} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleDeleteTrack(track.id); }} className="text-destructive hover:text-destructive">
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
