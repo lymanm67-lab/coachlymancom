@@ -67,6 +67,12 @@ export const VideoReelsSection = () => {
       if (error) throw error;
       return data;
     },
+    // Auto-poll every 10s when any reel is processing
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      const hasProcessing = data?.some((r: any) => r.status === "processing");
+      return hasProcessing ? 10000 : false;
+    },
   });
 
   const { data: tracks } = useQuery({
