@@ -23,6 +23,11 @@ import GlobalSearch from "@/components/erp/GlobalSearch";
 import NotificationCenter from "@/components/erp/NotificationCenter";
 import FavoritesPanel from "@/components/erp/FavoritesPanel";
 import WorkflowAutomations from "@/components/erp/WorkflowAutomations";
+import HRModule from "@/components/erp/hr/HRModule";
+import InventoryModule from "@/components/erp/inventory/InventoryModule";
+import AnalyticsDashboardModule from "@/components/erp/analytics/AnalyticsDashboardModule";
+import CalendarModule from "@/components/erp/calendar/CalendarModule";
+import WikiModule from "@/components/erp/wiki/WikiModule";
 
 const moduleLabels: Record<ERPModule, string> = {
   dashboard: "CEO Command Center",
@@ -38,6 +43,11 @@ const moduleLabels: Record<ERPModule, string> = {
   portal: "Client Portal",
   team: "Team Collaboration",
   workflows: "Workflow Automations",
+  hr: "HR & Payroll",
+  inventory: "Digital Products",
+  analytics: "Analytics Dashboard",
+  calendar: "Calendar & Scheduling",
+  wiki: "Knowledge Base",
   apps: "All Apps",
 };
 
@@ -84,6 +94,16 @@ const ERPControlCenter = () => {
         return <TeamModule />;
       case "workflows":
         return <WorkflowAutomations />;
+      case "hr":
+        return <HRModule />;
+      case "inventory":
+        return <InventoryModule />;
+      case "analytics":
+        return <AnalyticsDashboardModule />;
+      case "calendar":
+        return <CalendarModule />;
+      case "wiki":
+        return <WikiModule />;
       default:
         return <CEODashboard />;
     }
