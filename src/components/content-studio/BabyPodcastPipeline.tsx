@@ -413,7 +413,14 @@ HOOK: [hook text here]
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Dialog open={showImageLibrary} onOpenChange={setShowImageLibrary}>
+              <Button
+                size="sm"
+                className="gap-1.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700"
+                disabled={autoCreateFull.isPending || generateAll.isPending}
+                onClick={() => autoCreateFull.mutate()}
+              >
+                <Sparkles className="w-4 h-4" /> {autoCreateFull.isPending ? "Creating..." : "🚀 Auto-Create"}
+              </Button>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline" className="gap-1.5">
                     <ImagePlus className="w-4 h-4" /> Baby Images
@@ -645,10 +652,16 @@ HOOK: [hook text here]
                   <Card key={ep.id} className="overflow-hidden">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-4">
-                        {/* Thumbnail / Baby Image */}
-                        <div className="w-20 h-28 rounded-lg bg-muted/50 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                        {/* Thumbnail / Baby Image / Video Player */}
+                        <div className="w-20 h-28 rounded-lg bg-muted/50 overflow-hidden flex-shrink-0 flex items-center justify-center relative group">
                           {ep.video_url ? (
-                            <video src={ep.video_url} className="w-full h-full object-cover" muted />
+                            <>
+                              <video src={ep.video_url} className="w-full h-full object-cover" muted preload="metadata" />
+                              <a href={ep.video_url} target="_blank" rel="noopener noreferrer"
+                                className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Play className="w-8 h-8 text-white fill-white" />
+                              </a>
+                            </>
                           ) : ep.baby_image_url ? (
                             <img src={ep.baby_image_url} className="w-full h-full object-cover" alt="Baby" />
                           ) : (
