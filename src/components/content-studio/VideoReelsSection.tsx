@@ -537,11 +537,16 @@ Return ONLY the hook text, nothing else.`,
                 {reels.map((reel: any) => (
                   <div key={reel.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/20">
                     {/* Thumbnail */}
-                    <div className="w-16 h-28 rounded-lg bg-muted/30 overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="w-16 h-28 rounded-lg bg-muted/30 overflow-hidden shrink-0 flex items-center justify-center relative">
                       {reel.thumbnail_url ? (
                         <img src={reel.thumbnail_url} alt={reel.title} className="w-full h-full object-cover" />
                       ) : (
                         <Video className="w-6 h-6 text-muted-foreground/50" />
+                      )}
+                      {reel.status === "processing" && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <RefreshCw className="w-5 h-5 text-accent animate-spin" />
+                        </div>
                       )}
                     </div>
 
