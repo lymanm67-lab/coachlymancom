@@ -308,9 +308,15 @@ export const AudioStudioSection = () => {
                 ) : (
                   <div className="space-y-2">
                     {allTracks.map((track) => (
-                      <div key={track.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/30">
+                      <div key={track.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/30 cursor-pointer" onClick={() => handlePlay(track.id, track.audio_url)}>
                         <div className="w-8 h-8 rounded bg-accent/10 flex items-center justify-center shrink-0">
-                          <Headphones className="w-4 h-4 text-accent" />
+                          {loadingId === track.id ? (
+                            <Loader2 className="w-4 h-4 text-accent animate-spin" />
+                          ) : playingId === track.id ? (
+                            <Square className="w-4 h-4 text-accent" />
+                          ) : (
+                            <Play className="w-4 h-4 text-accent" />
+                          )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-sm truncate">{track.title}</p>
@@ -323,7 +329,7 @@ export const AudioStudioSection = () => {
                         {track.duration_seconds && (
                           <span className="text-xs text-muted-foreground">{Math.floor(track.duration_seconds / 60)}:{String(track.duration_seconds % 60).padStart(2, "0")}</span>
                         )}
-                        <Button variant="ghost" size="icon" onClick={() => handleDeleteTrack(track.id)} className="text-destructive hover:text-destructive">
+                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleDeleteTrack(track.id); }} className="text-destructive hover:text-destructive">
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
