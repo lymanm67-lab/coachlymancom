@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Plus, Headphones, Wand2, Trash2, RefreshCw,
-  AudioLines, BookOpen, Library,
+  AudioLines, BookOpen, Library, Play, Square, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
