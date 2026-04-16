@@ -8,6 +8,7 @@ import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import SkipToContent from "./components/SkipToContent";
 import BackToERP from "./components/BackToERP";
+import PageSkeleton from "./components/PageSkeleton";
 
 // Route configs
 import { publicRoutes, catchAllRoute } from "./routes/publicRoutes";
@@ -38,13 +39,7 @@ const allRoutes = [
 ];
 
 const AnimatedRoutes = () => (
-  <Suspense
-    fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-      </div>
-    }
-  >
+    <Suspense fallback={<PageSkeleton />}>
     <Routes>
       {allRoutes.map((r) => (
         <Route key={r.path} path={r.path} element={r.element} />
