@@ -14,6 +14,10 @@ import ProjectsModule from "@/components/erp/projects/ProjectsModule";
 import DocumentsModule from "@/components/erp/documents/DocumentsModule";
 import MarketingModule from "@/components/erp/marketing/MarketingModule";
 import AIModule from "@/components/erp/ai/AIModule";
+import ReportsModule from "@/components/erp/reports/ReportsModule";
+import SettingsModule from "@/components/erp/settings/SettingsModule";
+import ClientPortalModule from "@/components/erp/portal/ClientPortalModule";
+import TeamModule from "@/components/erp/team/TeamModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
 
 const moduleLabels: Record<ERPModule, string> = {
@@ -27,6 +31,8 @@ const moduleLabels: Record<ERPModule, string> = {
   marketing: "Marketing Operations",
   reports: "Reports & Insights",
   settings: "Admin & Settings",
+  portal: "Client Portal",
+  team: "Team Collaboration",
   apps: "All Apps",
 };
 
@@ -64,9 +70,13 @@ const ERPControlCenter = () => {
       case "marketing":
         return <MarketingModule />;
       case "reports":
-        return <PlaceholderModule title="Reporting & Insights" />;
+        return <ReportsModule />;
       case "settings":
-        return <PlaceholderModule title="Admin & Customization" />;
+        return <SettingsModule />;
+      case "portal":
+        return <ClientPortalModule />;
+      case "team":
+        return <TeamModule />;
       default:
         return <CEODashboard />;
     }
