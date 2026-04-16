@@ -576,6 +576,19 @@ HOOK: [scroll-stopping overlay text, under 12 words]
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                className="gap-1.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700"
+                disabled={autoCreateFull.isPending}
+                onClick={() => autoCreateFull.mutate()}
+              >
+                {autoCreateFull.isPending ? (
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
+                {autoCreateFull.isPending ? "Creating..." : "🚀 Auto-Create Full Video"}
+              </Button>
               <Dialog open={showImageLibrary} onOpenChange={setShowImageLibrary}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline" className="gap-1.5">
