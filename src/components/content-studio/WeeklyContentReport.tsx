@@ -96,7 +96,7 @@ export function WeeklyContentReport() {
     { views: 0, uniqueVisitors: 0, likes: 0, shares: 0, comments: 0, searchImpressions: 0, searchClicks: 0, emailSignups: 0, funnelEntries: 0, appDownloads: 0, revenueCents: 0 }
   );
 
-  const prevTotals = prevPerformance.reduce(
+  const prevTotals = prevPerformance.reduce<{ views: number; likes: number; shares: number; comments: number; searchImpressions: number; emailSignups: number; funnelEntries: number; appDownloads: number }>(
     (acc, r) => ({
       views: acc.views + (r.views || 0),
       likes: acc.likes + (r.likes || 0),
