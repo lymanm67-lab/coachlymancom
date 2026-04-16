@@ -1,5 +1,6 @@
 import { useState, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
+import { useParams, useNavigate } from "react-router-dom";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,9 +54,19 @@ const moduleLabels: Record<ERPModule, string> = {
   apps: "All Apps",
 };
 
+const VALID_MODULES: ERPModule[] = [
+  "dashboard","crm","sales","finance","projects","documents","ai","marketing",
+  "reports","settings","portal","team","workflows","hr","inventory","analytics",
+  "calendar","wiki","apps",
+];
+
 const ERPControlCenter = () => {
   const { checking, isAdmin } = useRequireAdmin();
-  const [activeModule, setActiveModule] = useState<ERPModule>("dashboard");
+  const { module } = useParams<{ module?: string }>();
+  const navigate = useNavigate();
+  const activeModule: ERPModule =
+    module && (VALID_MODULES as string[]).includes(module) ? (module as ERPModule) : "dashboard";
+  const setActiveModule = (mod: ERPModule) => navigate(`/admin/erp/${mod}`);
   const [aiPanelOpen, setAiPanelOpen] = useState(false);
 
   if (checking || !isAdmin) {
