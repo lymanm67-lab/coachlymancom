@@ -60,7 +60,7 @@ const ERPControlCenter = () => {
       case "documents":
         return <DocumentsModule />;
       case "ai":
-        return <PlaceholderModule title="Automation & AI Assistant Center" />;
+        return <AIModule onOpenAssistant={() => setAiPanelOpen(true)} />;
       case "marketing":
         return <MarketingModule />;
       case "reports":
