@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2, Podcast, Settings } from "lucide-react";
+import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2, Podcast, Settings, Youtube } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -57,6 +57,7 @@ const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioS
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 const WeeklyContentReport = lazy(() => import("@/components/content-studio/WeeklyContentReport").then(m => ({ default: m.WeeklyContentReport })));
+const YouTubePublishQueue = lazy(() => import("@/components/content-studio/YouTubePublishQueue").then(m => ({ default: m.YouTubePublishQueue })));
 const PodcastAdmin = lazy(() => import("@/components/admin/PodcastAdmin"));
 const BrandIntelligence = lazy(() => import("@/components/content-studio/BrandIntelligence"));
 const BrandGuidelinesCard = lazy(() => import("@/components/content-studio/BrandGuidelinesCard"));
@@ -505,6 +506,7 @@ const ContentAdmin = () => {
                         <TabsTrigger value="social-creator"><Sparkles className="w-3.5 h-3.5 mr-1" /> Social Creator</TabsTrigger>
                         <TabsTrigger value="repurpose"><RefreshCw className="w-3.5 h-3.5 mr-1" /> Repurpose</TabsTrigger>
                         <TabsTrigger value="social"><Globe2 className="w-3.5 h-3.5 mr-1" /> Social</TabsTrigger>
+                        <TabsTrigger value="youtube-queue"><Youtube className="w-3.5 h-3.5 mr-1 text-red-500" /> YouTube</TabsTrigger>
                         <TabsTrigger value="syndication-queue"><Share2 className="w-3.5 h-3.5 mr-1" /> Syndicate ({unsyndicated.length})</TabsTrigger>
                       </TabsList>
                     </div>
@@ -642,6 +644,11 @@ const ContentAdmin = () => {
                         </Card>
                       );
                     })}
+                  </TabsContent>
+
+                  {/* YouTube Queue */}
+                  <TabsContent value="youtube-queue">
+                    <Suspense fallback={<LazyFallback />}><YouTubePublishQueue /></Suspense>
                   </TabsContent>
 
                   {/* Syndication Queue */}

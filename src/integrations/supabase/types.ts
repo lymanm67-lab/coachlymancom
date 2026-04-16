@@ -7355,6 +7355,78 @@ export type Database = {
         }
         Relationships: []
       }
+      youtube_publish_queue: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          error_message: string | null
+          id: string
+          pillar: string | null
+          playlist_key: string | null
+          privacy_status: string | null
+          published_at: string | null
+          retry_count: number | null
+          scheduled_at: string
+          source_id: string | null
+          source_type: string | null
+          status: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+          video_url: string
+          youtube_url: string | null
+          youtube_video_id: string | null
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          error_message?: string | null
+          id?: string
+          pillar?: string | null
+          playlist_key?: string | null
+          privacy_status?: string | null
+          published_at?: string | null
+          retry_count?: number | null
+          scheduled_at?: string
+          source_id?: string | null
+          source_type?: string | null
+          status?: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          video_url: string
+          youtube_url?: string | null
+          youtube_video_id?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          error_message?: string | null
+          id?: string
+          pillar?: string | null
+          playlist_key?: string | null
+          privacy_status?: string | null
+          published_at?: string | null
+          retry_count?: number | null
+          scheduled_at?: string
+          source_id?: string | null
+          source_type?: string | null
+          status?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          video_url?: string
+          youtube_url?: string | null
+          youtube_video_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       courage_leaderboard: {
