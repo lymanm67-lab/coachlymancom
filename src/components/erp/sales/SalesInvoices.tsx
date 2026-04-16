@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, ExternalLink, Send, Search } from "lucide-react";
 import { toast } from "sonner";
-import { useEffect, useState as useStateEffect } from "react";
+
 
 const statusColors: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -24,7 +24,7 @@ const statusColors: Record<string, string> = {
 
 const SalesInvoices = () => {
   const queryClient = useQueryClient();
-  const { session } = useSessionContext();
+  
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [open, setOpen] = useState(false);
@@ -57,10 +57,12 @@ const SalesInvoices = () => {
         throw new Error("Fill in all required fields (min $0.50)");
       }
 
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
       // Create local record
       const { error: dbError } = await supabase.from("invoices").insert({
-        user_id: session?.user?.id,
-        customer_email: form.customer_email,
+        user_id: user.id,
         customer_name: form.customer_name || null,
         amount_cents: amountCents,
         description: form.description,

@@ -28,7 +28,7 @@ const statusColors: Record<string, string> = {
 
 const SalesQuotes = () => {
   const queryClient = useQueryClient();
-  const { session } = useSessionContext();
+  
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
@@ -55,13 +55,12 @@ const SalesQuotes = () => {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      if (!title.trim()) throw new Error("Title is required");
-      const validItems = items.filter((i) => i.description.trim());
-      if (validItems.length === 0) throw new Error("Add at least one line item");
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
 
       const totalCents = Math.round(total * 100);
       const { error } = await supabase.from("sales_quotes").insert({
-        user_id: session?.user?.id,
+        user_id: user.id,
         title,
         line_items: validItems as any,
         total_cents: totalCents,
