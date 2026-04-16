@@ -562,20 +562,32 @@ Return ONLY the hook text, nothing else.`,
                     {/* Actions */}
                     <div className="flex items-center gap-1">
                       {reel.video_url && (
-                        <Button variant="ghost" size="icon" asChild>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="ghost" size="icon" title="Play video">
+                              <Play className="w-4 h-4 text-green-400" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-md p-2">
+                            <video src={reel.video_url} controls autoPlay className="w-full rounded-lg" />
+                          </DialogContent>
+                        </Dialog>
+                      )}
+                      {reel.video_url && (
+                        <Button variant="ghost" size="icon" asChild title="Download">
                           <a href={reel.video_url} target="_blank" rel="noopener noreferrer">
                             <Download className="w-4 h-4" />
                           </a>
                         </Button>
                       )}
                       {reel.thumbnail_url && (
-                        <Button variant="ghost" size="icon" asChild>
+                        <Button variant="ghost" size="icon" asChild title="View thumbnail">
                           <a href={reel.thumbnail_url} target="_blank" rel="noopener noreferrer">
                             <Eye className="w-4 h-4" />
                           </a>
                         </Button>
                       )}
-                      <Button variant="ghost" size="icon" onClick={() => handleDeleteReel(reel.id)} className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon" onClick={() => handleDeleteReel(reel.id)} className="text-destructive hover:text-destructive" title="Delete">
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
