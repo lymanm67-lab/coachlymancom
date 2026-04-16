@@ -223,7 +223,5 @@ const SalesInvoices = () => {
   );
 };
 
-// Need Receipt import for empty state
-import { Receipt } from "lucide-react";
 
 export default SalesInvoices;

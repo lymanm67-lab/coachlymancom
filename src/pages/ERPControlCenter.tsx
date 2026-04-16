@@ -8,6 +8,7 @@ import CEODashboard from "@/components/erp/CEODashboard";
 import AllAppsGrid from "@/components/erp/AllAppsGrid";
 import PlaceholderModule from "@/components/erp/PlaceholderModule";
 import CRMModule from "@/components/erp/crm/CRMModule";
+import SalesModule from "@/components/erp/sales/SalesModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
 
 const moduleLabels: Record<ERPModule, string> = {
@@ -46,7 +47,7 @@ const ERPControlCenter = () => {
       case "crm":
         return <CRMModule />;
       case "sales":
-        return <PlaceholderModule title="Sales & Invoicing" />;
+        return <SalesModule />;
       case "finance":
         return <PlaceholderModule title="Finance Overview" />;
       case "projects":
