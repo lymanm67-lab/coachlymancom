@@ -55,6 +55,7 @@ const RecordSection = lazy(() => import("@/components/content-studio/RecordSecti
 const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
 const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 const VideoReelsSection = lazy(() => import("@/components/content-studio/VideoReelsSection"));
+const BabyPodcastPipeline = lazy(() => import("@/components/content-studio/BabyPodcastPipeline"));
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 const WeeklyContentReport = lazy(() => import("@/components/content-studio/WeeklyContentReport").then(m => ({ default: m.WeeklyContentReport })));
@@ -714,6 +715,7 @@ const ContentAdmin = () => {
         <div className="space-y-6">
           <Suspense fallback={<LazyFallback />}><AudioStudioSection /></Suspense>
           <Suspense fallback={<LazyFallback />}><VideoReelsSection /></Suspense>
+          <Suspense fallback={<LazyFallback />}><BabyPodcastPipeline /></Suspense>
           <section className="py-6">
             <div className="container mx-auto px-4">
               <h2 className="font-heading text-xl font-bold mb-4 flex items-center gap-2"><Podcast className="w-5 h-5 text-orange-400" /> Podcast Management</h2>
