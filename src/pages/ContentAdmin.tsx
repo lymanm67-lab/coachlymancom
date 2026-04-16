@@ -71,9 +71,28 @@ const LazyFallback = () => <div className="flex items-center justify-center py-1
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
   const { checking, isAdmin } = useRequireAdmin();
-  const [searchParams] = useSearchParams();
-  const [studioMode, setStudioMode] = useState(searchParams.get("mode") || "overview");
-  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "posts");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [studioMode, setStudioModeRaw] = useState(searchParams.get("mode") || "overview");
+  const [activeTab, setActiveTabRaw] = useState(searchParams.get("tab") || "posts");
+
+  const setStudioMode = useCallback((mode: string) => {
+    setStudioModeRaw(mode);
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.set("mode", mode);
+      next.delete("tab");
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
+
+  const setActiveTab = useCallback((tab: string) => {
+    setActiveTabRaw(tab);
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", tab);
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
   const [thumbnailScores, setThumbnailScores] = useState<Record<string, any>>({});
@@ -103,19 +122,7 @@ const ContentAdmin = () => {
     },
   });
 
-  // Sync studio mode and tab with URL search params
-  useEffect(() => {
-    const modeParam = searchParams.get("mode");
-    const tabParam = searchParams.get("tab");
-
-    if (modeParam && modeParam !== studioMode) {
-      setStudioMode(modeParam);
-    }
-
-    if (tabParam && tabParam !== activeTab) {
-      setActiveTab(tabParam);
-    }
-  }, [searchParams, studioMode, activeTab]);
+  // Sync from URL on initial mount only (handled by useState initializers above)
 
   useEffect(() => {
     const fetchPlans = async () => {
