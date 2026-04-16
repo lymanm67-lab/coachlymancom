@@ -109,7 +109,7 @@ const SettingsModule = () => {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label>Display Name</Label>
-                  <Input defaultValue={userProfile?.profile?.full_name || ""} className="mt-1.5" />
+                  <Input defaultValue={userProfile?.profile?.display_name || ""} className="mt-1.5" />
                 </div>
                 <div>
                   <Label>Member Since</Label>

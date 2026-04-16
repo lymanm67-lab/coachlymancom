@@ -23,13 +23,13 @@ const ReportsModule = () => {
       const since = new Date(Date.now() - daysAgo * 86400000).toISOString();
       const { data: invoices } = await supabase
         .from("invoices")
-        .select("total_cents, status, created_at, due_date")
+        .select("amount_cents, status, created_at, due_date")
         .gte("created_at", since);
       const paid = (invoices || []).filter((i) => i.status === "paid");
       const pending = (invoices || []).filter((i) => i.status === "sent" || i.status === "overdue");
       return {
-        totalRevenue: paid.reduce((s, i) => s + (i.total_cents || 0), 0),
-        pendingRevenue: pending.reduce((s, i) => s + (i.total_cents || 0), 0),
+        totalRevenue: paid.reduce((s, i) => s + (i.amount_cents || 0), 0),
+        pendingRevenue: pending.reduce((s, i) => s + (i.amount_cents || 0), 0),
         invoiceCount: (invoices || []).length,
         paidCount: paid.length,
         collectionRate: (invoices || []).length > 0 ? Math.round((paid.length / (invoices || []).length) * 100) : 0,
