@@ -425,6 +425,135 @@ HOOK: [hook text here]
     },
   });
 
+  // 🚀 Fully automatic pipeline: AI Script → TTS Audio → Hedra Video
+  const autoCreateFull = useMutation({
+    mutationFn: async () => {
+      // Step 1: AI Generate script/title/topic/hook
+      toast.info("Step 1/4: AI writing script...");
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const res = await fetch(`${supabaseUrl}/functions/v1/engagement-ai`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${supabaseKey}`,
+          apikey: supabaseKey,
+        },
+        body: JSON.stringify({
+          type: "marketing-agent",
+          agentName: "Baby Podcast Creator",
+          agentRole: "Sacred Greeks Baby Podcast Producer",
+          agentTitle: "Content Strategist",
+          prompt: `You are a viral baby podcast content creator for Sacred Greeks™ - a brand that dispels myths about Greek life (fraternities & sororities) and promotes leadership, brotherhood/sisterhood, and positive impact.
+
+Generate a COMPLETE baby podcast episode concept. The baby character delivers wisdom about Greek life, busting common myths and stereotypes. The tone is funny, unexpectedly wise, and shareable.
+
+Pick a random myth-busting topic. Return EXACTLY in this format (no extra text):
+TITLE: [catchy episode title, 5-8 words]
+TOPIC: [the myth being busted, 3-6 words]
+HOOK: [scroll-stopping overlay text, under 12 words]
+---
+[Baby script, 30-60 seconds spoken, under 150 words. Sound like a wise baby using simple words but deep meaning. Start with a strong attention-grabbing line. End with a mic-drop closer. No stage directions.]`,
+        }),
+      });
+
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let full = "";
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          for (const line of chunk.split("\n")) {
+            if (line.startsWith("data: ") && line !== "data: [DONE]") {
+              try {
+                const json = JSON.parse(line.slice(6));
+                const delta = json.choices?.[0]?.delta?.content;
+                if (delta) full += delta;
+              } catch {}
+            }
+          }
+        }
+      }
+
+      const titleMatch = full.match(/TITLE:\s*(.+?)(?:\n|$)/);
+      const topicMatch = full.match(/TOPIC:\s*(.+?)(?:\n|$)/);
+      const hookMatch = full.match(/HOOK:\s*(.+?)(?:\n|---)/);
+      const scriptParts = full.split("---");
+      const title = titleMatch?.[1]?.trim() || "Baby Podcast Episode";
+      const topic = topicMatch?.[1]?.trim() || "";
+      const hook = hookMatch?.[1]?.trim() || "";
+      const script = scriptParts.length > 1 ? scriptParts.slice(1).join("---").trim() : "";
+
+      if (!script) throw new Error("AI did not generate a script");
+
+      // Auto-select baby image from library
+      let babyImageUrl = babyImages.length > 0 ? babyImages[0].url : "";
+
+      // Step 2: Create episode record
+      toast.info("Step 2/4: Creating episode...");
+      const { data: episode, error: insertErr } = await supabase
+        .from("baby_podcast_episodes")
+        .insert({
+          title, topic, script, hook_text: hook,
+          baby_image_url: babyImageUrl,
+          aspect_ratio: "9:16",
+          status: "scripted",
+        } as any).select().single();
+      if (insertErr) throw insertErr;
+
+      // Step 3: Generate TTS audio
+      toast.info("Step 3/4: Generating voice narration...");
+      const { data: audioData, error: audioErr } = await supabase.functions.invoke("generate-vsl-narration", {
+        body: { scriptText: script, funnelSlug: `baby-podcast-${episode.id.slice(0, 8)}` },
+      });
+      if (audioErr) throw audioErr;
+
+      await supabase.from("baby_podcast_episodes").update({
+        audio_url: audioData.audioUrl,
+        status: "audio_ready",
+      } as any).eq("id", episode.id);
+
+      // Step 4: Generate Hedra avatar video (lip-sync + motion)
+      if (!babyImageUrl) {
+        toast.warning("No baby image available - upload one to generate video");
+        queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+        return { episode, skippedVideo: true };
+      }
+
+      toast.info("Step 4/4: Creating lip-synced baby avatar video...");
+      const { data: videoData, error: videoErr } = await supabase.functions.invoke("hedra-avatar", {
+        body: {
+          action: "generate",
+          episode_id: episode.id,
+          audio_url: audioData.audioUrl,
+          image_url: babyImageUrl,
+          aspect_ratio: "9:16",
+          resolution: "720p",
+          motion_style: motionSettings.motion_style,
+          expression: motionSettings.expression,
+          setting: motionSettings.setting,
+          character_note: motionSettings.character_note,
+        },
+      });
+      if (videoErr) throw videoErr;
+      if (videoData?.error) throw new Error(videoData.error);
+
+      setPollingIds(prev => new Set([...prev, episode.id]));
+      return { episode, skippedVideo: false };
+    },
+    onSuccess: (result) => {
+      if (result?.skippedVideo) {
+        toast.success("Episode created with audio! Upload a baby image to generate video.");
+      } else {
+        toast.success("🎬 Full pipeline started! Baby avatar video generating with lip-sync & motion...");
+      }
+      queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
+    },
+    onError: (e) => toast.error("Auto-create failed: " + (e as Error).message),
+  });
+
   const stats = {
     total: episodes.length,
     ready: episodes.filter((e: any) => e.status === "ready" || e.status === "published").length,
