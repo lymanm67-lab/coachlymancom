@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2, Podcast, Settings } from "lucide-react";
+import { Bot, FileText, Sparkles, Loader2, Lightbulb, Search, Video, Share2, BookOpen, ExternalLink, TrendingUp, Zap, CalendarDays, Target, BarChart3, Mail, FolderOpen, Clapperboard, Mic, MonitorPlay, Rocket, Megaphone, LayoutDashboard, ArrowRight, Play, PenTool, Radio, LineChart, Shield, Gauge, ImageIcon, Eye, CheckCircle, Clock, AlertCircle, RefreshCw, Palette, Type, Globe2, Podcast, Settings, Youtube } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
