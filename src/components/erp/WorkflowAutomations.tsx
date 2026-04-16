@@ -165,7 +165,7 @@ const WorkflowAutomations = () => {
                     <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/50 border border-border/40">
                       <span className="text-[10px] font-bold text-muted-foreground">{i + 1}</span>
                       <span className="text-xs">{step.name}</span>
-                      {step.auto && <Zap className="w-3 h-3 text-amber-400" title="Automated" />}
+                      {step.auto && <Zap className="w-3 h-3 text-amber-400" />}
                     </div>
                     {i < (tmpl.steps as any[]).length - 1 && <ArrowRight className="w-3 h-3 text-muted-foreground/40" />}
                   </div>

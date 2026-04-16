@@ -64,13 +64,13 @@ const GlobalSearch = ({ onNavigate }: GlobalSearchProps) => {
     const all: SearchResult[] = [];
 
     const [clients, invoices, agreements] = await Promise.all([
-      supabase.from("clients").select("id, full_name, company, email").ilike("full_name", pattern).limit(5),
-      supabase.from("invoices").select("id, invoice_number, status, amount_cents").ilike("invoice_number", pattern).limit(5),
+      supabase.from("clients").select("id, name, company, email").ilike("name", pattern).limit(5),
+      supabase.from("invoices").select("id, customer_name, status, amount_cents").or(`customer_name.ilike.${pattern},customer_email.ilike.${pattern}`).limit(5),
       supabase.from("agreements").select("id, title, status").ilike("title", pattern).limit(5),
     ]);
 
-    clients.data?.forEach(c => all.push({ type: "client", id: c.id, label: c.full_name || "Unnamed", sublabel: c.company || c.email }));
-    invoices.data?.forEach(i => all.push({ type: "invoice", id: i.id, label: i.invoice_number || i.id.slice(0, 8), sublabel: `${i.status} · $${((i.amount_cents || 0) / 100).toFixed(0)}` }));
+    clients.data?.forEach(c => all.push({ type: "client", id: c.id, label: c.name || "Unnamed", sublabel: c.company || c.email }));
+    invoices.data?.forEach(i => all.push({ type: "invoice", id: i.id, label: i.customer_name || i.id.slice(0, 8), sublabel: `${i.status} · $${((i.amount_cents || 0) / 100).toFixed(0)}` }));
     agreements.data?.forEach(a => all.push({ type: "agreement", id: a.id, label: a.title, sublabel: a.status }));
 
     setResults(all);

@@ -52,7 +52,7 @@ const NotificationCenter = () => {
     // Check overdue invoices
     const { data: overdue } = await supabase
       .from("invoices")
-      .select("id, invoice_number")
+      .select("id, customer_name")
       .eq("status", "overdue")
       .limit(5);
 
@@ -70,7 +70,7 @@ const NotificationCenter = () => {
           await supabase.from("erp_notifications").insert({
             user_id: user.id,
             type: "overdue_invoice",
-            title: `Invoice ${inv.invoice_number || "Unknown"} is overdue`,
+            title: `Invoice for ${inv.customer_name || "Unknown"} is overdue`,
             message: "Follow up with the client to collect payment.",
             severity: "warning",
             record_type: "invoice",
@@ -84,7 +84,7 @@ const NotificationCenter = () => {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
     const { data: stale } = await supabase
       .from("clients")
-      .select("id, full_name, last_contact_at")
+      .select("id, name, last_contact_at")
       .lt("last_contact_at", thirtyDaysAgo)
       .limit(3);
 
@@ -102,7 +102,7 @@ const NotificationCenter = () => {
           await supabase.from("erp_notifications").insert({
             user_id: user.id,
             type: "follow_up",
-            title: `Follow up with ${c.full_name}`,
+            title: `Follow up with ${c.name}`,
             message: "No contact in over 30 days. Re-engage to maintain the relationship.",
             severity: "info",
             record_type: "client",
