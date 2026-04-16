@@ -44,12 +44,6 @@ export const BabyPodcastPipeline = () => {
     audio_track_id: "",
     aspect_ratio: "9:16",
   });
-  const [motionSettings, setMotionSettings] = useState({
-    motion_style: "natural",
-    expression: "engaging",
-    setting: "podcast_desk",
-    character_note: "",
-  });
 
   // Fetch episodes
   const { data: episodes = [], isLoading } = useQuery({
@@ -93,46 +87,6 @@ export const BabyPodcastPipeline = () => {
       });
     },
   });
-
-  // Hedra library state
-  const [hedraAssets, setHedraAssets] = useState<Array<{ id: string; name: string; url: string | null }>>([]);
-  const [importingAssets, setImportingAssets] = useState<Set<string>>(new Set());
-  const [loadingHedra, setLoadingHedra] = useState(false);
-
-  const fetchHedraLibrary = async () => {
-    setLoadingHedra(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("hedra-avatar", {
-        body: { action: "list_assets", asset_type: "image" },
-      });
-      if (error) throw error;
-      setHedraAssets(data?.assets || []);
-      toast.success(`Found ${data?.assets?.length || 0} images in Hedra library`);
-    } catch (e: any) {
-      toast.error("Could not fetch Hedra library: " + e.message);
-    } finally {
-      setLoadingHedra(false);
-    }
-  };
-
-  const importHedraAsset = async (asset: { id: string; name: string; url: string | null }) => {
-    setImportingAssets(prev => new Set([...prev, asset.id]));
-    try {
-      const { data, error } = await supabase.functions.invoke("hedra-avatar", {
-        body: { action: "import_asset", asset_id: asset.id, asset_url: asset.url, asset_name: asset.name },
-      });
-      if (error) throw error;
-      if (data?.url) {
-        setForm(f => ({ ...f, baby_image_url: data.url }));
-        toast.success(`Imported "${asset.name}" to your library!`);
-        refetchImages();
-      }
-    } catch (e: any) {
-      toast.error("Import failed: " + e.message);
-    } finally {
-      setImportingAssets(prev => { const n = new Set(prev); n.delete(asset.id); return n; });
-    }
-  };
 
   // Upload baby image to library
   const uploadImage = useMutation({
@@ -353,36 +307,48 @@ HOOK: [hook text here]
     onError: (e) => toast.error("Audio failed: " + (e as Error).message),
   });
 
-  // Generate Hedra baby avatar video
+  // Generate AI baby video
   const generateVideo = useMutation({
     mutationFn: async (episode: any) => {
-      if (!episode.audio_url || !episode.baby_image_url) {
-        throw new Error("Audio and baby image are required");
-      }
-      const { data, error } = await supabase.functions.invoke("hedra-avatar", {
+      const { data, error } = await supabase.functions.invoke("generate-baby-video", {
         body: {
-          action: "generate",
           episode_id: episode.id,
-          audio_url: episode.audio_url,
-          image_url: episode.baby_image_url,
+          script: episode.script || "",
           aspect_ratio: episode.aspect_ratio || "9:16",
-          resolution: "720p",
-          motion_style: motionSettings.motion_style,
-          expression: motionSettings.expression,
-          setting: motionSettings.setting,
-          character_note: motionSettings.character_note,
+          baby_image_url: episode.baby_image_url || "",
         },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      setPollingIds(prev => new Set([...prev, episode.id]));
+      if (data?.status === "processing") {
+        setPollingIds(prev => new Set([...prev, episode.id]));
+      }
       return data;
     },
-    onSuccess: () => {
-      toast.success("Baby avatar video started with lip-sync and motion!");
+    onSuccess: (data) => {
+      if (data?.status === "complete") {
+        toast.success("Baby podcast video is ready!");
+      } else {
+        toast.success("Baby video generation started!");
+      }
       queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
     },
     onError: (e) => toast.error("Video generation failed: " + (e as Error).message),
+  });
+
+  // Auto-create full episode (script → audio → video)
+  const autoCreateFull = useMutation({
+    mutationFn: async () => {
+      toast.info("Step 1/3: Generating script...");
+      // Generate script
+      await generateAll.mutateAsync();
+      // Wait a tick for form state to settle
+      await new Promise(r => setTimeout(r, 500));
+    },
+    onSuccess: () => {
+      toast.success("Script ready! Create the episode, then generate audio & video from the pipeline.");
+    },
+    onError: (e) => toast.error("Auto-create failed: " + (e as Error).message),
   });
 
   // Poll for video completion
@@ -425,135 +391,6 @@ HOOK: [hook text here]
     },
   });
 
-  // 🚀 Fully automatic pipeline: AI Script → TTS Audio → Hedra Video
-  const autoCreateFull = useMutation({
-    mutationFn: async () => {
-      // Step 1: AI Generate script/title/topic/hook
-      toast.info("Step 1/4: AI writing script...");
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-      const res = await fetch(`${supabaseUrl}/functions/v1/engagement-ai`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${supabaseKey}`,
-          apikey: supabaseKey,
-        },
-        body: JSON.stringify({
-          type: "marketing-agent",
-          agentName: "Baby Podcast Creator",
-          agentRole: "Sacred Greeks Baby Podcast Producer",
-          agentTitle: "Content Strategist",
-          prompt: `You are a viral baby podcast content creator for Sacred Greeks™ - a brand that dispels myths about Greek life (fraternities & sororities) and promotes leadership, brotherhood/sisterhood, and positive impact.
-
-Generate a COMPLETE baby podcast episode concept. The baby character delivers wisdom about Greek life, busting common myths and stereotypes. The tone is funny, unexpectedly wise, and shareable.
-
-Pick a random myth-busting topic. Return EXACTLY in this format (no extra text):
-TITLE: [catchy episode title, 5-8 words]
-TOPIC: [the myth being busted, 3-6 words]
-HOOK: [scroll-stopping overlay text, under 12 words]
----
-[Baby script, 30-60 seconds spoken, under 150 words. Sound like a wise baby using simple words but deep meaning. Start with a strong attention-grabbing line. End with a mic-drop closer. No stage directions.]`,
-        }),
-      });
-
-      const reader = res.body?.getReader();
-      const decoder = new TextDecoder();
-      let full = "";
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          for (const line of chunk.split("\n")) {
-            if (line.startsWith("data: ") && line !== "data: [DONE]") {
-              try {
-                const json = JSON.parse(line.slice(6));
-                const delta = json.choices?.[0]?.delta?.content;
-                if (delta) full += delta;
-              } catch {}
-            }
-          }
-        }
-      }
-
-      const titleMatch = full.match(/TITLE:\s*(.+?)(?:\n|$)/);
-      const topicMatch = full.match(/TOPIC:\s*(.+?)(?:\n|$)/);
-      const hookMatch = full.match(/HOOK:\s*(.+?)(?:\n|---)/);
-      const scriptParts = full.split("---");
-      const title = titleMatch?.[1]?.trim() || "Baby Podcast Episode";
-      const topic = topicMatch?.[1]?.trim() || "";
-      const hook = hookMatch?.[1]?.trim() || "";
-      const script = scriptParts.length > 1 ? scriptParts.slice(1).join("---").trim() : "";
-
-      if (!script) throw new Error("AI did not generate a script");
-
-      // Auto-select baby image from library
-      let babyImageUrl = babyImages.length > 0 ? babyImages[0].url : "";
-
-      // Step 2: Create episode record
-      toast.info("Step 2/4: Creating episode...");
-      const { data: episode, error: insertErr } = await supabase
-        .from("baby_podcast_episodes")
-        .insert({
-          title, topic, script, hook_text: hook,
-          baby_image_url: babyImageUrl,
-          aspect_ratio: "9:16",
-          status: "scripted",
-        } as any).select().single();
-      if (insertErr) throw insertErr;
-
-      // Step 3: Generate TTS audio
-      toast.info("Step 3/4: Generating voice narration...");
-      const { data: audioData, error: audioErr } = await supabase.functions.invoke("generate-vsl-narration", {
-        body: { scriptText: script, funnelSlug: `baby-podcast-${episode.id.slice(0, 8)}` },
-      });
-      if (audioErr) throw audioErr;
-
-      await supabase.from("baby_podcast_episodes").update({
-        audio_url: audioData.audioUrl,
-        status: "audio_ready",
-      } as any).eq("id", episode.id);
-
-      // Step 4: Generate Hedra avatar video (lip-sync + motion)
-      if (!babyImageUrl) {
-        toast.warning("No baby image available - upload one to generate video");
-        queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
-        return { episode, skippedVideo: true };
-      }
-
-      toast.info("Step 4/4: Creating lip-synced baby avatar video...");
-      const { data: videoData, error: videoErr } = await supabase.functions.invoke("hedra-avatar", {
-        body: {
-          action: "generate",
-          episode_id: episode.id,
-          audio_url: audioData.audioUrl,
-          image_url: babyImageUrl,
-          aspect_ratio: "9:16",
-          resolution: "720p",
-          motion_style: motionSettings.motion_style,
-          expression: motionSettings.expression,
-          setting: motionSettings.setting,
-          character_note: motionSettings.character_note,
-        },
-      });
-      if (videoErr) throw videoErr;
-      if (videoData?.error) throw new Error(videoData.error);
-
-      setPollingIds(prev => new Set([...prev, episode.id]));
-      return { episode, skippedVideo: false };
-    },
-    onSuccess: (result) => {
-      if (result?.skippedVideo) {
-        toast.success("Episode created with audio! Upload a baby image to generate video.");
-      } else {
-        toast.success("🎬 Full pipeline started! Baby avatar video generating with lip-sync & motion...");
-      }
-      queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
-    },
-    onError: (e) => toast.error("Auto-create failed: " + (e as Error).message),
-  });
-
   const stats = {
     total: episodes.length,
     ready: episodes.filter((e: any) => e.status === "ready" || e.status === "published").length,
@@ -579,15 +416,10 @@ HOOK: [scroll-stopping overlay text, under 12 words]
               <Button
                 size="sm"
                 className="gap-1.5 bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-700 hover:to-purple-700"
-                disabled={autoCreateFull.isPending}
+                disabled={autoCreateFull.isPending || generateAll.isPending}
                 onClick={() => autoCreateFull.mutate()}
               >
-                {autoCreateFull.isPending ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Sparkles className="w-4 h-4" />
-                )}
-                {autoCreateFull.isPending ? "Creating..." : "🚀 Auto-Create Full Video"}
+                <Sparkles className="w-4 h-4" /> {autoCreateFull.isPending ? "Creating..." : "🚀 Auto-Create"}
               </Button>
               <Dialog open={showImageLibrary} onOpenChange={setShowImageLibrary}>
                 <DialogTrigger asChild>
@@ -613,37 +445,7 @@ HOOK: [scroll-stopping overlay text, under 12 words]
                           if (file) uploadImage.mutate(file);
                         }}
                       />
-                      <p className="text-[10px] text-muted-foreground mt-1">Upload baby avatar portraits for character consistency</p>
-                    </div>
-                    {/* Pull from Hedra Library */}
-                    <div className="border-t pt-3">
-                      <div className="flex items-center justify-between mb-2">
-                        <Label className="text-xs font-semibold">Pull from Hedra Library</Label>
-                        <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={fetchHedraLibrary} disabled={loadingHedra}>
-                          {loadingHedra ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
-                          {loadingHedra ? "Loading..." : "Fetch Images"}
-                        </Button>
-                      </div>
-                      {hedraAssets.length > 0 && (
-                        <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto">
-                          {hedraAssets.filter(a => a.url).map((asset) => (
-                            <button
-                              key={asset.id}
-                              className="relative rounded-lg overflow-hidden border-2 border-transparent hover:border-pink-400 transition-all hover:scale-105"
-                              disabled={importingAssets.has(asset.id)}
-                              onClick={() => importHedraAsset(asset)}
-                            >
-                              <img src={asset.url!} alt={asset.name} className="w-full aspect-[3/4] object-cover" />
-                              {importingAssets.has(asset.id) && (
-                                <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
-                                  <RefreshCw className="w-4 h-4 animate-spin text-pink-400" />
-                                </div>
-                              )}
-                              <p className="text-[8px] text-center truncate px-1 py-0.5 bg-background/80">{asset.name}</p>
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                      <p className="text-[10px] text-muted-foreground mt-1">Upload baby avatar portraits from Hedra or HeyGen</p>
                     </div>
                     {babyImages.length > 0 ? (
                       <div className="grid grid-cols-3 gap-2">
@@ -788,63 +590,6 @@ HOOK: [scroll-stopping overlay text, under 12 words]
                         </SelectContent>
                       </Select>
                     </div>
-
-                    {/* Lip-Sync & Motion Controls */}
-                    <div className="border-t pt-3 space-y-3">
-                      <p className="text-xs font-semibold text-pink-300 flex items-center gap-1.5">
-                        <Video className="w-3.5 h-3.5" /> Lip-Sync and Motion Settings
-                      </p>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <Label className="text-xs">Motion Style</Label>
-                          <Select value={motionSettings.motion_style} onValueChange={v => setMotionSettings(s => ({ ...s, motion_style: v }))}>
-                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="natural">Natural (fluid, realistic)</SelectItem>
-                              <SelectItem value="energetic">Energetic (animated, bouncy)</SelectItem>
-                              <SelectItem value="calm">Calm (gentle, serene)</SelectItem>
-                              <SelectItem value="dramatic">Dramatic (cinematic, bold)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div>
-                          <Label className="text-xs">Expression</Label>
-                          <Select value={motionSettings.expression} onValueChange={v => setMotionSettings(s => ({ ...s, expression: v }))}>
-                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="engaging">Engaging (smiles, blinks)</SelectItem>
-                              <SelectItem value="playful">Playful (giggly, cheeky)</SelectItem>
-                              <SelectItem value="serious">Serious (focused, wise)</SelectItem>
-                              <SelectItem value="emotional">Emotional (full range)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="text-xs">Setting / Background</Label>
-                        <Select value={motionSettings.setting} onValueChange={v => setMotionSettings(s => ({ ...s, setting: v }))}>
-                          <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="podcast_desk">Podcast Desk (studio mic)</SelectItem>
-                            <SelectItem value="greek_house">Greek Chapter Room</SelectItem>
-                            <SelectItem value="living_room">Cozy Living Room</SelectItem>
-                            <SelectItem value="studio">Professional Studio</SelectItem>
-                            <SelectItem value="outdoor">Outdoor / Natural</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label className="text-xs">Character Note (optional)</Label>
-                        <Input
-                          placeholder="e.g. Baby wearing blue polo shirt, smiling..."
-                          className="h-8 text-xs"
-                          value={motionSettings.character_note}
-                          onChange={e => setMotionSettings(s => ({ ...s, character_note: e.target.value }))}
-                        />
-                        <p className="text-[10px] text-muted-foreground mt-0.5">Helps maintain character consistency across episodes</p>
-                      </div>
-                    </div>
-
                     <Button
                       className="w-full gap-2"
                       disabled={!form.title || createEpisode.isPending}
@@ -908,10 +653,16 @@ HOOK: [scroll-stopping overlay text, under 12 words]
                   <Card key={ep.id} className="overflow-hidden">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-4">
-                        {/* Thumbnail / Baby Image */}
-                        <div className="w-20 h-28 rounded-lg bg-muted/50 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                        {/* Thumbnail / Baby Image / Video Player */}
+                        <div className="w-20 h-28 rounded-lg bg-muted/50 overflow-hidden flex-shrink-0 flex items-center justify-center relative group">
                           {ep.video_url ? (
-                            <video src={ep.video_url} className="w-full h-full object-cover" muted />
+                            <>
+                              <video src={ep.video_url} className="w-full h-full object-cover" muted preload="metadata" />
+                              <a href={ep.video_url} target="_blank" rel="noopener noreferrer"
+                                className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Play className="w-8 h-8 text-white fill-white" />
+                              </a>
+                            </>
                           ) : ep.baby_image_url ? (
                             <img src={ep.baby_image_url} className="w-full h-full object-cover" alt="Baby" />
                           ) : (
@@ -963,7 +714,7 @@ HOOK: [scroll-stopping overlay text, under 12 words]
                               </Button>
                             )}
 
-                            {ep.audio_url && ep.baby_image_url && !ep.video_url && ep.status !== "generating" && (
+                            {ep.script && !ep.video_url && ep.status !== "generating" && (
                               <Button size="sm" className="h-7 text-xs gap-1 bg-pink-600 hover:bg-pink-700"
                                 disabled={generateVideo.isPending}
                                 onClick={() => generateVideo.mutate(ep)}
