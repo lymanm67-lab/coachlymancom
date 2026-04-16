@@ -44,7 +44,7 @@ const ERPControlCenter = () => {
       case "apps":
         return <AllAppsGrid />;
       case "crm":
-        return <PlaceholderModule title="CRM & Relationship Management" />;
+        return <CRMModule />;
       case "sales":
         return <PlaceholderModule title="Sales & Invoicing" />;
       case "finance":
