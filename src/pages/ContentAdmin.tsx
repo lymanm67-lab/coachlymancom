@@ -73,7 +73,7 @@ const ContentAdmin = () => {
   const { checking, isAdmin } = useRequireAdmin();
   const [searchParams] = useSearchParams();
   const [studioMode, setStudioMode] = useState(searchParams.get("mode") || "overview");
-  const [activeTab, setActiveTab] = useState("posts");
+  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "posts");
   const [scanResult, setScanResult] = useState<any>(null);
   const [trendResult, setTrendResult] = useState<any>(null);
   const [thumbnailScores, setThumbnailScores] = useState<Record<string, any>>({});
@@ -103,13 +103,19 @@ const ContentAdmin = () => {
     },
   });
 
-  // Sync studioMode with URL search params
+  // Sync studio mode and tab with URL search params
   useEffect(() => {
     const modeParam = searchParams.get("mode");
+    const tabParam = searchParams.get("tab");
+
     if (modeParam && modeParam !== studioMode) {
       setStudioMode(modeParam);
     }
-  }, [searchParams]);
+
+    if (tabParam && tabParam !== activeTab) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams, studioMode, activeTab]);
 
   useEffect(() => {
     const fetchPlans = async () => {
