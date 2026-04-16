@@ -7,6 +7,7 @@ import ERPSidebar, { type ERPModule } from "@/components/erp/ERPSidebar";
 import CEODashboard from "@/components/erp/CEODashboard";
 import AllAppsGrid from "@/components/erp/AllAppsGrid";
 import PlaceholderModule from "@/components/erp/PlaceholderModule";
+import CRMModule from "@/components/erp/crm/CRMModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
 
 const moduleLabels: Record<ERPModule, string> = {
