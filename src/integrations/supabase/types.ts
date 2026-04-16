@@ -1780,6 +1780,92 @@ export type Database = {
         }
         Relationships: []
       }
+      baby_podcast_episodes: {
+        Row: {
+          aspect_ratio: string | null
+          audio_track_id: string | null
+          audio_url: string | null
+          baby_image_url: string | null
+          created_at: string
+          distribution_status: Json | null
+          duration_seconds: number | null
+          hedra_generation_id: string | null
+          hedra_status: string | null
+          hook_text: string | null
+          id: string
+          likes_count: number | null
+          notes: string | null
+          published_platforms: string[] | null
+          script: string | null
+          shares_count: number | null
+          status: string
+          thumbnail_url: string | null
+          title: string
+          topic: string | null
+          updated_at: string
+          video_url: string | null
+          views_count: number | null
+        }
+        Insert: {
+          aspect_ratio?: string | null
+          audio_track_id?: string | null
+          audio_url?: string | null
+          baby_image_url?: string | null
+          created_at?: string
+          distribution_status?: Json | null
+          duration_seconds?: number | null
+          hedra_generation_id?: string | null
+          hedra_status?: string | null
+          hook_text?: string | null
+          id?: string
+          likes_count?: number | null
+          notes?: string | null
+          published_platforms?: string[] | null
+          script?: string | null
+          shares_count?: number | null
+          status?: string
+          thumbnail_url?: string | null
+          title: string
+          topic?: string | null
+          updated_at?: string
+          video_url?: string | null
+          views_count?: number | null
+        }
+        Update: {
+          aspect_ratio?: string | null
+          audio_track_id?: string | null
+          audio_url?: string | null
+          baby_image_url?: string | null
+          created_at?: string
+          distribution_status?: Json | null
+          duration_seconds?: number | null
+          hedra_generation_id?: string | null
+          hedra_status?: string | null
+          hook_text?: string | null
+          id?: string
+          likes_count?: number | null
+          notes?: string | null
+          published_platforms?: string[] | null
+          script?: string | null
+          shares_count?: number | null
+          status?: string
+          thumbnail_url?: string | null
+          title?: string
+          topic?: string | null
+          updated_at?: string
+          video_url?: string | null
+          views_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "baby_podcast_episodes_audio_track_id_fkey"
+            columns: ["audio_track_id"]
+            isOneToOne: false
+            referencedRelation: "audio_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       backlink_submissions: {
         Row: {
           created_at: string

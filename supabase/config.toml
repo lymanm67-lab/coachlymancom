@@ -86,3 +86,6 @@ verify_jwt = false
 
 [functions.social-post]
 verify_jwt = false
+
+[functions.hedra-avatar]
+verify_jwt = false
