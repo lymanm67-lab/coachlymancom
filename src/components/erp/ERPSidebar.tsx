@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard, Users, DollarSign, FolderKanban, FileText,
+  Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
+  ChevronRight, Layers,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export type ERPModule =
+  | "dashboard"
+  | "crm"
+  | "sales"
+  | "finance"
+  | "projects"
+  | "documents"
+  | "ai"
+  | "marketing"
+  | "reports"
+  | "settings"
+  | "apps";
+
+interface ERPSidebarProps {
+  active: ERPModule;
+  onModuleChange: (mod: ERPModule) => void;
+}
+
+const modules: { id: ERPModule; label: string; icon: React.ElementType; shortLabel: string }[] = [
+  { id: "dashboard", label: "Command Center", icon: LayoutDashboard, shortLabel: "HQ" },
+  { id: "crm", label: "CRM", icon: Users, shortLabel: "CRM" },
+  { id: "sales", label: "Sales & Invoicing", icon: DollarSign, shortLabel: "Sales" },
+  { id: "finance", label: "Finance", icon: BarChart3, shortLabel: "Finance" },
+  { id: "projects", label: "Projects", icon: FolderKanban, shortLabel: "Projects" },
+  { id: "documents", label: "Documents", icon: FileText, shortLabel: "Docs" },
+  { id: "ai", label: "AI Assistant", icon: Bot, shortLabel: "AI" },
+  { id: "marketing", label: "Marketing", icon: Megaphone, shortLabel: "Mktg" },
+  { id: "reports", label: "Reports", icon: BarChart3, shortLabel: "Reports" },
+  { id: "settings", label: "Settings", icon: Settings, shortLabel: "Settings" },
+  { id: "apps", label: "All Apps", icon: Grid3X3, shortLabel: "Apps" },
+];
+
+const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <aside
+      className={cn(
+        "h-full flex flex-col border-r border-border/40 bg-card/60 backdrop-blur-sm transition-all duration-200",
+        collapsed ? "w-16" : "w-56"
+      )}
+    >
+      {/* Brand */}
+      <div className="flex items-center gap-2 px-3 py-4 border-b border-border/30">
+        <Layers className="w-6 h-6 text-primary shrink-0" />
+        {!collapsed && (
+          <span className="text-sm font-heading font-bold text-foreground truncate">
+            Business OS
+          </span>
+        )}
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
+        >
+          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        </button>
+      </div>
+
+      {/* Modules */}
+      <nav className="flex-1 py-2 overflow-y-auto space-y-0.5 px-2">
+        {modules.map((mod) => {
+          const isActive = active === mod.id;
+          return (
+            <button
+              key={mod.id}
+              onClick={() => onModuleChange(mod.id)}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                isActive
+                  ? "bg-primary/15 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+              )}
+              title={collapsed ? mod.label : undefined}
+            >
+              <mod.icon className={cn("w-4.5 h-4.5 shrink-0", isActive && "text-primary")} />
+              {!collapsed && <span className="truncate">{mod.label}</span>}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Footer */}
+      <div className="px-3 py-3 border-t border-border/30">
+        {!collapsed && (
+          <p className="text-[10px] text-muted-foreground/60 text-center">
+            v1.0 · Solo Founder OS
+          </p>
+        )}
+      </div>
+    </aside>
+  );
+};
+
+export default ERPSidebar;
