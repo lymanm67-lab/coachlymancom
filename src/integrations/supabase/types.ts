@@ -7165,6 +7165,68 @@ export type Database = {
         }
         Relationships: []
       }
+      video_reels: {
+        Row: {
+          ai_prompt: string | null
+          aspect_ratio: string
+          audio_track_id: string | null
+          created_at: string
+          description: string | null
+          duration_seconds: number | null
+          error_message: string | null
+          id: string
+          platform: string
+          status: string
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          video_url: string | null
+          visual_style: string | null
+        }
+        Insert: {
+          ai_prompt?: string | null
+          aspect_ratio?: string
+          audio_track_id?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          error_message?: string | null
+          id?: string
+          platform?: string
+          status?: string
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          video_url?: string | null
+          visual_style?: string | null
+        }
+        Update: {
+          ai_prompt?: string | null
+          aspect_ratio?: string
+          audio_track_id?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          error_message?: string | null
+          id?: string
+          platform?: string
+          status?: string
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+          visual_style?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_reels_audio_track_id_fkey"
+            columns: ["audio_track_id"]
+            isOneToOne: false
+            referencedRelation: "audio_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webinar_registrations: {
         Row: {
           agency_name: string
