@@ -1,0 +1,209 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Search, Plus, Mail, Phone, Building2, Calendar, Tag,
+  ChevronRight, Filter, ArrowUpDown, User,
+} from "lucide-react";
+import { toast } from "sonner";
+
+const STAGES = ["lead", "prospect", "proposal", "negotiation", "active", "churned"] as const;
+const STAGE_COLORS: Record<string, string> = {
+  lead: "bg-sky-500/15 text-sky-400 border-sky-500/30",
+  prospect: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  proposal: "bg-violet-500/15 text-violet-400 border-violet-500/30",
+  negotiation: "bg-orange-500/15 text-orange-400 border-orange-500/30",
+  active: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  churned: "bg-red-500/15 text-red-400 border-red-500/30",
+};
+
+type Client = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  phone: string | null;
+  pipeline_stage: string;
+  last_contact_at: string | null;
+  next_followup_at: string | null;
+  lead_source: string | null;
+  tags: string[];
+  service_type: string | null;
+  created_at: string;
+};
+
+const CRMContactsList = () => {
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [stageFilter, setStageFilter] = useState<string>("all");
+  const [showAdd, setShowAdd] = useState(false);
+  const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+
+  useEffect(() => { loadClients(); }, []);
+
+  const loadClients = async () => {
+    const { data, error } = await supabase
+      .from("clients")
+      .select("id, name, email, company, phone, pipeline_stage, last_contact_at, next_followup_at, lead_source, tags, service_type, created_at")
+      .order("created_at", { ascending: false });
+    if (!error && data) setClients(data as Client[]);
+    setLoading(false);
+  };
+
+  const handleAddClient = async () => {
+    if (!newClient.name || !newClient.email) { toast.error("Name and email required"); return; }
+    const { error } = await supabase.from("clients").insert({
+      name: newClient.name,
+      email: newClient.email,
+      company: newClient.company || null,
+      phone: newClient.phone || null,
+      pipeline_stage: newClient.pipeline_stage,
+      lead_source: newClient.lead_source || null,
+      notes: newClient.notes || null,
+    });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Contact added!");
+    setShowAdd(false);
+    setNewClient({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+    loadClients();
+  };
+
+  const updateStage = async (id: string, stage: string) => {
+    const { error } = await supabase.from("clients").update({ pipeline_stage: stage }).eq("id", id);
+    if (!error) {
+      setClients((prev) => prev.map((c) => (c.id === id ? { ...c, pipeline_stage: stage } : c)));
+      toast.success("Stage updated");
+    }
+  };
+
+  const filtered = clients.filter((c) => {
+    const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()) || (c.company?.toLowerCase().includes(search.toLowerCase()));
+    const matchStage = stageFilter === "all" || c.pipeline_stage === stageFilter;
+    return matchSearch && matchStage;
+  });
+
+  const daysAgo = (d: string | null) => {
+    if (!d) return null;
+    const diff = Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
+    return diff === 0 ? "Today" : `${diff}d ago`;
+  };
+
+  return (
+    <div className="space-y-4 mt-4">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px] max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input placeholder="Search contacts..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9 text-xs h-9" />
+        </div>
+        <Select value={stageFilter} onValueChange={setStageFilter}>
+          <SelectTrigger className="w-36 h-9 text-xs">
+            <Filter className="w-3 h-3 mr-1" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All stages</SelectItem>
+            {STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Dialog open={showAdd} onOpenChange={setShowAdd}>
+          <DialogTrigger asChild>
+            <Button size="sm" className="gap-2 text-xs h-9"><Plus className="w-3.5 h-3.5" /> Add Contact</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md">
+            <DialogHeader><DialogTitle>Add New Contact</DialogTitle></DialogHeader>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Name *</Label><Input value={newClient.name} onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Email *</Label><Input value={newClient.email} onChange={(e) => setNewClient({ ...newClient, email: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Company</Label><Input value={newClient.company} onChange={(e) => setNewClient({ ...newClient, company: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Phone</Label><Input value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">Pipeline Stage</Label>
+                  <Select value={newClient.pipeline_stage} onValueChange={(v) => setNewClient({ ...newClient, pipeline_stage: v })}>
+                    <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div><Label className="text-xs">Lead Source</Label><Input value={newClient.lead_source} onChange={(e) => setNewClient({ ...newClient, lead_source: e.target.value })} className="text-xs h-9" placeholder="e.g. Referral, Funnel" /></div>
+              </div>
+              <div><Label className="text-xs">Notes</Label><Textarea value={newClient.notes} onChange={(e) => setNewClient({ ...newClient, notes: e.target.value })} className="text-xs" rows={2} /></div>
+              <Button onClick={handleAddClient} className="w-full">Add Contact</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Stats */}
+      <div className="flex gap-2 flex-wrap">
+        {STAGES.map((s) => {
+          const count = clients.filter((c) => c.pipeline_stage === s).length;
+          return (
+            <button key={s} onClick={() => setStageFilter(stageFilter === s ? "all" : s)} className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors ${stageFilter === s ? STAGE_COLORS[s] : "border-border/30 text-muted-foreground hover:text-foreground"}`}>
+              {s} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      {/* List */}
+      {loading ? (
+        <div className="flex justify-center py-10"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground text-center py-10">No contacts found</p>
+      ) : (
+        <div className="space-y-2">
+          {filtered.map((c) => (
+            <Card key={c.id} className="bg-card/70 border-border/30 hover:border-border/60 transition-colors">
+              <CardContent className="p-4 flex items-center gap-4">
+                <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <User className="w-4 h-4 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-foreground truncate">{c.name}</p>
+                    <Badge variant="outline" className={`text-[9px] px-1.5 ${STAGE_COLORS[c.pipeline_stage] || ""}`}>
+                      {c.pipeline_stage}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-3 mt-0.5 text-[11px] text-muted-foreground">
+                    {c.email && <span className="flex items-center gap-1 truncate"><Mail className="w-3 h-3" />{c.email}</span>}
+                    {c.company && <span className="flex items-center gap-1"><Building2 className="w-3 h-3" />{c.company}</span>}
+                    {c.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{c.phone}</span>}
+                  </div>
+                </div>
+                <div className="text-right shrink-0 space-y-1">
+                  {c.last_contact_at && <p className="text-[10px] text-muted-foreground">Last contact: {daysAgo(c.last_contact_at)}</p>}
+                  {c.next_followup_at && (
+                    <p className={`text-[10px] flex items-center gap-1 justify-end ${new Date(c.next_followup_at) < new Date() ? "text-red-400" : "text-muted-foreground"}`}>
+                      <Calendar className="w-3 h-3" /> Follow-up: {new Date(c.next_followup_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                    </p>
+                  )}
+                  {c.lead_source && <p className="text-[10px] text-muted-foreground/60 flex items-center gap-1 justify-end"><Tag className="w-3 h-3" />{c.lead_source}</p>}
+                </div>
+                <Select value={c.pipeline_stage} onValueChange={(v) => updateStage(c.id, v)}>
+                  <SelectTrigger className="w-28 h-7 text-[10px]"><SelectValue /></SelectTrigger>
+                  <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}</SelectContent>
+                </Select>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CRMContactsList;
