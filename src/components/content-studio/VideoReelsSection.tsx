@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Video, Film, Wand2, RefreshCw, Trash2, Download, Eye,
-  CheckSquare, Layers, Smartphone,
+  CheckSquare, Layers, Smartphone, Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
