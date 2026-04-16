@@ -19,6 +19,10 @@ import SettingsModule from "@/components/erp/settings/SettingsModule";
 import ClientPortalModule from "@/components/erp/portal/ClientPortalModule";
 import TeamModule from "@/components/erp/team/TeamModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
+import GlobalSearch from "@/components/erp/GlobalSearch";
+import NotificationCenter from "@/components/erp/NotificationCenter";
+import FavoritesPanel from "@/components/erp/FavoritesPanel";
+import WorkflowAutomations from "@/components/erp/WorkflowAutomations";
 
 const moduleLabels: Record<ERPModule, string> = {
   dashboard: "CEO Command Center",
