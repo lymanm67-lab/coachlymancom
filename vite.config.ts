@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       includeAssets: ["favicon.png", "manifest.json", "fonts/fonts.css"],
       workbox: {
-        globPatterns: ["**/*.{js,css,html,woff2,png,jpg,svg,ico}"],
+        globPatterns: ["**/*.{js,css,html,woff2,ico}"],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [
           /^\/~oauth/,
