@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Video, Film, Wand2, RefreshCw, Trash2, Download, Eye,
   CheckSquare, Layers, Smartphone, Sparkles, Play,
@@ -42,6 +42,7 @@ export const VideoReelsSection = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGeneratingHook, setIsGeneratingHook] = useState(false);
   const [selectedTracks, setSelectedTracks] = useState<string[]>([]);
+  const repairAttemptsRef = useRef<Set<string>>(new Set());
 
   const [form, setForm] = useState({
     track_id: "",
@@ -81,6 +82,75 @@ export const VideoReelsSection = () => {
       return data;
     },
   });
+
+  useEffect(() => {
+    const needsPolling = reels?.some((reel: any) => !reel.video_url && reel.status !== "failed");
+    if (!needsPolling) return;
+
+    const intervalId = window.setInterval(() => {
+      queryClient.invalidateQueries({ queryKey: ["video-reels"] });
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [queryClient, reels]);
+
+  useEffect(() => {
+    const staleReels = reels?.filter(
+      (reel: any) =>
+        reel.status === "ready" &&
+        !reel.video_url &&
+        reel.audio_track_id &&
+        !repairAttemptsRef.current.has(reel.id)
+    ) || [];
+
+    if (staleReels.length === 0) return;
+
+    let cancelled = false;
+
+    const repairStaleReels = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session || cancelled) return;
+
+      await Promise.allSettled(
+        staleReels.map(async (reel: any) => {
+          repairAttemptsRef.current.add(reel.id);
+
+          const response = await fetch(
+            `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-video-reel`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${session.access_token}`,
+              },
+              body: JSON.stringify({
+                reel_id: reel.id,
+                track_id: reel.audio_track_id,
+                title: reel.title,
+                description: reel.description,
+                visual_style: reel.visual_style,
+                platform: reel.platform,
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            repairAttemptsRef.current.delete(reel.id);
+          }
+        })
+      );
+
+      if (!cancelled) {
+        queryClient.invalidateQueries({ queryKey: ["video-reels"] });
+      }
+    };
+
+    repairStaleReels();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [queryClient, reels]);
 
   const generateHookText = async (trackTitle: string, trackDescription?: string) => {
     setIsGeneratingHook(true);
@@ -275,8 +345,8 @@ Return ONLY the hook text, nothing else.`,
     );
   };
 
-  const readyCount = reels?.filter((r: any) => r.status === "ready").length || 0;
-  const processingCount = reels?.filter((r: any) => r.status === "processing").length || 0;
+  const readyCount = reels?.filter((r: any) => r.status === "ready" && r.video_url).length || 0;
+  const processingCount = reels?.filter((r: any) => !r.video_url && r.status !== "failed").length || 0;
 
   return (
     <section className="py-6">
@@ -528,14 +598,24 @@ Return ONLY the hook text, nothing else.`,
               </div>
             ) : (
               <div className="space-y-3">
-                {reels.map((reel: any) => (
+                {reels.map((reel: any) => {
+                  const isMediaPending = !reel.video_url && reel.status !== "failed";
+                  const displayStatus = reel.status === "ready" && !reel.video_url ? "processing" : reel.status;
+
+                  return (
                   <div key={reel.id} className="flex items-center gap-4 p-3 rounded-lg border border-border hover:bg-muted/20">
                     {/* Thumbnail */}
-                    <div className="w-16 h-28 rounded-lg bg-muted/30 overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="relative w-16 h-28 rounded-lg bg-muted/30 overflow-hidden shrink-0 flex items-center justify-center">
                       {reel.thumbnail_url ? (
                         <img src={reel.thumbnail_url} alt={reel.title} className="w-full h-full object-cover" />
                       ) : (
                         <Video className="w-6 h-6 text-muted-foreground/50" />
+                      )}
+
+                      {isMediaPending && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-background/60">
+                          <RefreshCw className="w-4 h-4 animate-spin text-accent" />
+                        </div>
                       )}
                     </div>
 
@@ -549,8 +629,8 @@ Return ONLY the hook text, nothing else.`,
                         <Badge className={`text-xs ${platformColors[reel.platform] || ""}`}>
                           {reel.platform === "all" ? "All Platforms" : reel.platform}
                         </Badge>
-                        <Badge className={`text-xs ${statusColors[reel.status] || ""}`}>
-                          {reel.status}
+                        <Badge className={`text-xs ${statusColors[displayStatus] || ""}`}>
+                          {displayStatus}
                         </Badge>
                         <span className="text-xs text-muted-foreground">{reel.duration_seconds}s · {reel.visual_style}</span>
                       </div>
@@ -561,6 +641,11 @@ Return ONLY the hook text, nothing else.`,
 
                     {/* Actions */}
                     <div className="flex items-center gap-1">
+                      {isMediaPending && (
+                        <Button variant="ghost" size="icon" disabled title="Generating video">
+                          <RefreshCw className="w-4 h-4 animate-spin text-accent" />
+                        </Button>
+                      )}
                       {reel.video_url && (
                         <Dialog>
                           <DialogTrigger asChild>
@@ -592,7 +677,7 @@ Return ONLY the hook text, nothing else.`,
                       </Button>
                     </div>
                   </div>
-                ))}
+                )})}
               </div>
             )}
           </CardContent>
