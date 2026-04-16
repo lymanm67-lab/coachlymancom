@@ -63,6 +63,7 @@ const SalesInvoices = () => {
       // Create local record
       const { error: dbError } = await supabase.from("invoices").insert({
         user_id: user.id,
+        customer_email: form.customer_email,
         customer_name: form.customer_name || null,
         amount_cents: amountCents,
         description: form.description,

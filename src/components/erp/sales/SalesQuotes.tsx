@@ -55,6 +55,10 @@ const SalesQuotes = () => {
 
   const createMutation = useMutation({
     mutationFn: async () => {
+      if (!title.trim()) throw new Error("Title is required");
+      const validItems = items.filter((i) => i.description.trim());
+      if (validItems.length === 0) throw new Error("Add at least one line item");
+
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
