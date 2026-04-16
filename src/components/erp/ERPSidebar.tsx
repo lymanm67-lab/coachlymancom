@@ -40,6 +40,8 @@ const modules: { id: ERPModule; label: string; icon: React.ElementType; shortLab
   { id: "reports", label: "Reports", icon: BarChart3, shortLabel: "Reports" },
   { id: "portal", label: "Client Portal", icon: UserCircle, shortLabel: "Portal" },
   { id: "team", label: "Team", icon: UsersRound, shortLabel: "Team" },
+  { id: "team", label: "Team", icon: UsersRound, shortLabel: "Team" },
+  { id: "workflows", label: "Workflows", icon: Layers, shortLabel: "Flows" },
   { id: "settings", label: "Settings", icon: Settings, shortLabel: "Settings" },
   { id: "apps", label: "All Apps", icon: Grid3X3, shortLabel: "Apps" },
 ];
