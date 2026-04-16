@@ -421,6 +421,7 @@ HOOK: [hook text here]
               >
                 <Sparkles className="w-4 h-4" /> {autoCreateFull.isPending ? "Creating..." : "🚀 Auto-Create"}
               </Button>
+              <Dialog open={showImageLibrary} onOpenChange={setShowImageLibrary}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="outline" className="gap-1.5">
                     <ImagePlus className="w-4 h-4" /> Baby Images
