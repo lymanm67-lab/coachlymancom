@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Mail, FolderOpen, Video, Globe, Loader2, Linkedin, BookOpen, PenTool, Twitter, Share2, Copy, ExternalLink, Rss, Clock, Check, Send, Calendar } from "lucide-react";
+import { Mail, FolderOpen, Video, Globe, Loader2, Linkedin, BookOpen, PenTool, Twitter, Share2, Copy, ExternalLink, Rss, Clock, Check, Send, Calendar, Youtube } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -114,10 +114,11 @@ export function DistributeSectionEnhanced({ posts }: { posts: any[] }) {
           {/* Internal tools */}
           <div>
             <p className="text-[11px] text-muted-foreground font-medium mb-2 uppercase tracking-wider">Internal Tools</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               <PlatformCard icon={Mail} label="Broadcasts" description="Email & SMS campaigns" href="/admin/broadcasts" badge="Email + SMS" />
               <PlatformCard icon={FolderOpen} label="Media Gallery" description="Manage images & assets" href="/media-gallery" />
               <PlatformCard icon={Video} label="Video Generator" description="AI video from text" href="/video-generator" badge="AI" />
+              <PlatformCard icon={Youtube} label="YouTube Queue" description="Schedule auto-publish uploads" href="/content-admin?mode=create&tab=youtube-queue" badge="Auto-publish" />
               <PlatformCard icon={Share2} label="Syndication Queue" description="Manage cross-posting" href="/content-admin?mode=create" />
             </div>
           </div>
