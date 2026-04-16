@@ -8,8 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 interface Contact {
   id: string;
   email: string;
-  first_name: string | null;
-  last_name: string | null;
+  name: string | null;
+  agency_name: string | null;
   status: string | null;
   tags: string[] | null;
   created_at: string;
@@ -24,7 +24,7 @@ const MarketingContacts = () => {
     (async () => {
       const { data } = await supabase
         .from("broadcast_contacts")
-        .select("id, email, first_name, last_name, status, tags, created_at")
+        .select("id, email, name, agency_name, status, tags, created_at")
         .order("created_at", { ascending: false })
         .limit(100);
       setContacts((data as Contact[]) || []);
@@ -35,7 +35,7 @@ const MarketingContacts = () => {
   const filtered = contacts.filter(c => {
     if (!search) return true;
     const q = search.toLowerCase();
-    return c.email.toLowerCase().includes(q) || c.first_name?.toLowerCase().includes(q) || c.last_name?.toLowerCase().includes(q);
+    return c.email.toLowerCase().includes(q) || c.name?.toLowerCase().includes(q) || c.agency_name?.toLowerCase().includes(q);
   });
 
   if (loading) return <div className="text-center py-12 text-muted-foreground text-sm">Loading...</div>;
@@ -60,9 +60,9 @@ const MarketingContacts = () => {
                 <User className="w-6 h-6 text-muted-foreground/40 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium truncate">
-                    {c.first_name || c.last_name ? `${c.first_name || ""} ${c.last_name || ""}`.trim() : c.email}
+                    {c.name || c.email}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">{c.email}</p>
+                  <p className="text-[10px] text-muted-foreground">{c.email}{c.agency_name ? ` · ${c.agency_name}` : ""}</p>
                 </div>
                 {c.status && <Badge variant="outline" className="text-[10px]">{c.status}</Badge>}
                 {c.tags?.slice(0, 2).map(t => <Badge key={t} variant="secondary" className="text-[10px]">{t}</Badge>)}
