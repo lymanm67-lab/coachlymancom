@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, FileText, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useSessionContext } from "@supabase/auth-helpers-react";
+
 
 interface LineItem {
   description: string;

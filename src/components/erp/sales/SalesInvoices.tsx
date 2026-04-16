@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, ExternalLink, Send, Search } from "lucide-react";
 import { toast } from "sonner";
-import { useSessionContext } from "@supabase/auth-helpers-react";
+import { useEffect, useState as useStateEffect } from "react";
 
 const statusColors: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
