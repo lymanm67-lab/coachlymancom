@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Bot } from "lucide-react";
@@ -19,6 +19,8 @@ import SettingsModule from "@/components/erp/settings/SettingsModule";
 import ClientPortalModule from "@/components/erp/portal/ClientPortalModule";
 import TeamModule from "@/components/erp/team/TeamModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
+import ModuleErrorBoundary from "@/components/ModuleErrorBoundary";
+import PageSkeleton from "@/components/PageSkeleton";
 import GlobalSearch from "@/components/erp/GlobalSearch";
 import NotificationCenter from "@/components/erp/NotificationCenter";
 import FavoritesPanel from "@/components/erp/FavoritesPanel";
@@ -142,7 +144,11 @@ const ERPControlCenter = () => {
 
           {/* Module content */}
           <main className="flex-1 overflow-y-auto p-6">
-            {renderModule()}
+            <ModuleErrorBoundary fallbackTitle={`Error in ${moduleLabels[activeModule]}`}>
+              <Suspense fallback={<PageSkeleton />}>
+                {renderModule()}
+              </Suspense>
+            </ModuleErrorBoundary>
           </main>
         </div>
 
