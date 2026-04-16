@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TrendingUp, ArrowDownUp, PieChart, Sparkles } from "lucide-react";
+import { TrendingUp, ArrowDownUp, PieChart, Sparkles, Wallet } from "lucide-react";
 import FinanceSnapshot from "./FinanceSnapshot";
 import FinanceTransactions from "./FinanceTransactions";
 import FinancePnL from "./FinancePnL";
 import FinanceAIInsights from "./FinanceAIInsights";
+import FinanceBudgetApp from "./FinanceBudgetApp";
 
 const FinanceModule = () => {
   const [tab, setTab] = useState("snapshot");
@@ -27,6 +28,9 @@ const FinanceModule = () => {
           <TabsTrigger value="pnl" className="gap-2 text-xs">
             <PieChart className="w-3.5 h-3.5" /> P&L
           </TabsTrigger>
+          <TabsTrigger value="budget" className="gap-2 text-xs">
+            <Wallet className="w-3.5 h-3.5" /> Budget App
+          </TabsTrigger>
           <TabsTrigger value="ai" className="gap-2 text-xs">
             <Sparkles className="w-3.5 h-3.5" /> AI Insights
           </TabsTrigger>
@@ -35,6 +39,7 @@ const FinanceModule = () => {
         <TabsContent value="snapshot"><FinanceSnapshot /></TabsContent>
         <TabsContent value="transactions"><FinanceTransactions /></TabsContent>
         <TabsContent value="pnl"><FinancePnL /></TabsContent>
+        <TabsContent value="budget"><FinanceBudgetApp /></TabsContent>
         <TabsContent value="ai"><FinanceAIInsights /></TabsContent>
       </Tabs>
     </div>
