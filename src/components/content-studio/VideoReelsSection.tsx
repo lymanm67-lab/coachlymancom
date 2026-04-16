@@ -366,8 +366,33 @@ Return ONLY the hook text, nothing else.`,
                     <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
                   </div>
                   <div>
-                    <Label>Description / Hook Text</Label>
-                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} placeholder="Brief hook or caption for the reel..." />
+                    <div className="flex items-center justify-between mb-1">
+                      <Label>Description / Hook Text</Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 text-xs gap-1"
+                        disabled={isGeneratingHook || !form.track_id}
+                        onClick={() => {
+                          const t = tracks?.find((t) => t.id === form.track_id);
+                          if (t) generateHookText(t.title, t.description ?? undefined);
+                        }}
+                      >
+                        {isGeneratingHook ? (
+                          <><RefreshCw className="w-3 h-3 animate-spin" />Generating...</>
+                        ) : (
+                          <><Sparkles className="w-3 h-3" />AI Hook</>
+                        )}
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      rows={3}
+                      placeholder={isGeneratingHook ? "Generating hook text..." : "Brief hook or caption for the reel..."}
+                      className={isGeneratingHook ? "animate-pulse" : ""}
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
