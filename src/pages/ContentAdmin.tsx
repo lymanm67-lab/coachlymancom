@@ -516,6 +516,7 @@ const ContentAdmin = () => {
                       </p>
                       <TabsList className="w-full justify-start">
                         <TabsTrigger value="performance"><BarChart3 className="w-3.5 h-3.5 mr-1" /> Performance</TabsTrigger>
+                        <TabsTrigger value="weekly-report"><LineChart className="w-3.5 h-3.5 mr-1" /> Weekly Report</TabsTrigger>
                         <TabsTrigger value="activity"><Clock className="w-3.5 h-3.5 mr-1" /> Activity</TabsTrigger>
                       </TabsList>
                     </div>
