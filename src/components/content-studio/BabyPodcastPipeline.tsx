@@ -714,7 +714,7 @@ HOOK: [hook text here]
                               </Button>
                             )}
 
-                            {ep.audio_url && ep.baby_image_url && !ep.video_url && ep.status !== "generating" && (
+                            {ep.script && !ep.video_url && ep.status !== "generating" && (
                               <Button size="sm" className="h-7 text-xs gap-1 bg-pink-600 hover:bg-pink-700"
                                 disabled={generateVideo.isPending}
                                 onClick={() => generateVideo.mutate(ep)}
