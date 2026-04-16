@@ -122,19 +122,7 @@ const ContentAdmin = () => {
     },
   });
 
-  // Sync studio mode and tab with URL search params
-  useEffect(() => {
-    const modeParam = searchParams.get("mode");
-    const tabParam = searchParams.get("tab");
-
-    if (modeParam && modeParam !== studioMode) {
-      setStudioMode(modeParam);
-    }
-
-    if (tabParam && tabParam !== activeTab) {
-      setActiveTab(tabParam);
-    }
-  }, [searchParams, studioMode, activeTab]);
+  // Sync from URL on initial mount only (handled by useState initializers above)
 
   useEffect(() => {
     const fetchPlans = async () => {
