@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Video, Film, Wand2, RefreshCw, Trash2, Download, Eye,
-  CheckSquare, Layers, Smartphone,
+  CheckSquare, Layers, Smartphone, Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +40,7 @@ export const VideoReelsSection = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [showBatch, setShowBatch] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isGeneratingHook, setIsGeneratingHook] = useState(false);
   const [selectedTracks, setSelectedTracks] = useState<string[]>([]);
 
   const [form, setForm] = useState({
@@ -73,13 +74,53 @@ export const VideoReelsSection = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("audio_tracks")
-        .select("id, title, audio_url, duration_seconds, content_type")
+        .select("id, title, description, audio_url, duration_seconds, content_type")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
   });
+
+  const generateHookText = async (trackTitle: string, trackDescription?: string) => {
+    setIsGeneratingHook(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const res = await supabase.functions.invoke("engagement-ai", {
+        body: {
+          prompt: `You are a viral social media copywriter for Coach Lyman's brand. Generate 1 short, punchy hook/caption for a video reel based on this audio track:
+
+Title: "${trackTitle}"
+${trackDescription ? `Description: "${trackDescription}"` : ""}
+
+Rules:
+- Max 2 sentences
+- Start with a pattern interrupt or bold statement
+- Use action words, create urgency
+- No em-dashes or en-dashes
+- End with a call to curiosity (not a CTA button)
+- Target entrepreneurs and business owners
+- Tone: motivating, direct, confident
+
+Return ONLY the hook text, nothing else.`,
+          model: "google/gemini-2.5-flash",
+        },
+      });
+
+      const hookText = res.data?.generatedText || res.data?.text || res.data?.content || "";
+      if (hookText) {
+        setForm((prev) => ({ ...prev, description: hookText.trim() }));
+        toast.success("Hook generated!");
+      }
+    } catch (err: any) {
+      console.error("Hook generation failed:", err);
+      toast.error("Could not generate hook text");
+    } finally {
+      setIsGeneratingHook(false);
+    }
+  };
 
   const handleCreateReel = async () => {
     if (!form.track_id || !form.title) {
@@ -303,11 +344,14 @@ export const VideoReelsSection = () => {
                     <Label>Audio Track</Label>
                     <Select value={form.track_id} onValueChange={(v) => {
                       const t = tracks?.find((t) => t.id === v);
+                      const newTitle = t ? `${t.title} - Reel` : form.title;
                       setForm({
                         ...form,
                         track_id: v,
-                        title: t ? `${t.title} - Reel` : form.title,
+                        title: newTitle,
                       });
+                      // Auto-generate hook text
+                      if (t) generateHookText(t.title, t.description ?? undefined);
                     }}>
                       <SelectTrigger><SelectValue placeholder="Select a track" /></SelectTrigger>
                       <SelectContent>
@@ -322,8 +366,33 @@ export const VideoReelsSection = () => {
                     <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
                   </div>
                   <div>
-                    <Label>Description / Hook Text</Label>
-                    <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} placeholder="Brief hook or caption for the reel..." />
+                    <div className="flex items-center justify-between mb-1">
+                      <Label>Description / Hook Text</Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 text-xs gap-1"
+                        disabled={isGeneratingHook || !form.track_id}
+                        onClick={() => {
+                          const t = tracks?.find((t) => t.id === form.track_id);
+                          if (t) generateHookText(t.title, t.description ?? undefined);
+                        }}
+                      >
+                        {isGeneratingHook ? (
+                          <><RefreshCw className="w-3 h-3 animate-spin" />Generating...</>
+                        ) : (
+                          <><Sparkles className="w-3 h-3" />AI Hook</>
+                        )}
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      rows={3}
+                      placeholder={isGeneratingHook ? "Generating hook text..." : "Brief hook or caption for the reel..."}
+                      className={isGeneratingHook ? "animate-pulse" : ""}
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
