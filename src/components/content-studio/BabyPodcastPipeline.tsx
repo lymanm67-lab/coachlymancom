@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Baby, Mic, Video, Image, Sparkles, Play, RefreshCw, Check,
-  Clock, AlertCircle, Trash2, Eye, Plus, Wand2, Upload,
+  Clock, AlertCircle, Trash2, Eye, Plus, Wand2, Upload, ImagePlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,15 +30,10 @@ const statusConfig: Record<string, { color: string; icon: any; label: string }> 
   failed: { color: "bg-red-500/20 text-red-300", icon: AlertCircle, label: "Failed" },
 };
 
-const BABY_IMAGES = [
-  { label: "Baby Boy (Blue)", url: "" },
-  { label: "Baby Girl (Pink)", url: "" },
-  { label: "Custom Upload", url: "custom" },
-];
-
 export const BabyPodcastPipeline = () => {
   const queryClient = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
+  const [showImageLibrary, setShowImageLibrary] = useState(false);
   const [pollingIds, setPollingIds] = useState<Set<string>>(new Set());
   const [form, setForm] = useState({
     title: "",
@@ -78,7 +73,118 @@ export const BabyPodcastPipeline = () => {
     },
   });
 
-  // AI Script generation
+  // Fetch baby images from storage
+  const { data: babyImages = [], refetch: refetchImages } = useQuery({
+    queryKey: ["baby-image-library"],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("ai-images")
+        .list("baby-avatars", { limit: 50, sortBy: { column: "created_at", order: "desc" } });
+      if (error) return [];
+      return (data || []).filter(f => f.name && !f.name.startsWith(".")).map(f => {
+        const { data: urlData } = supabase.storage.from("ai-images").getPublicUrl(`baby-avatars/${f.name}`);
+        return { name: f.name, url: urlData.publicUrl };
+      });
+    },
+  });
+
+  // Upload baby image to library
+  const uploadImage = useMutation({
+    mutationFn: async (file: File) => {
+      const ext = file.name.split(".").pop();
+      const fileName = `baby-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("ai-images")
+        .upload(`baby-avatars/${fileName}`, file, { contentType: file.type });
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from("ai-images").getPublicUrl(`baby-avatars/${fileName}`);
+      return urlData.publicUrl;
+    },
+    onSuccess: (url) => {
+      setForm(f => ({ ...f, baby_image_url: url }));
+      toast.success("Baby image uploaded to library!");
+      refetchImages();
+    },
+    onError: (e) => toast.error("Upload failed: " + (e as Error).message),
+  });
+
+  // AI Generate Everything (title, topic, hook, script) - Sacred Greeks focused
+  const generateAll = useMutation({
+    mutationFn: async () => {
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const res = await fetch(`${supabaseUrl}/functions/v1/engagement-ai`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${supabaseKey}`,
+          apikey: supabaseKey,
+        },
+        body: JSON.stringify({
+          type: "marketing-agent",
+          agentName: "Baby Podcast Creator",
+          agentRole: "Sacred Greeks Baby Podcast Producer",
+          agentTitle: "Content Strategist",
+          prompt: `You are a viral baby podcast content creator for Sacred Greeks™ - a brand that dispels myths about Greek life (fraternities & sororities) and promotes leadership, brotherhood/sisterhood, and positive impact.
+
+Generate a COMPLETE baby podcast episode concept. The baby character delivers wisdom about Greek life, busting common myths and stereotypes. The tone is funny, unexpectedly wise, and shareable.
+
+MYTH-BUSTING TOPIC IDEAS (pick one or create a new one):
+- "Greek life is just partying" (truth: community service, leadership development)
+- "You're paying for friends" (truth: networking, mentorship, lifelong bonds)
+- "Hazing is part of the culture" (truth: real organizations build each other up)
+- "Greek life doesn't matter after college" (truth: career networks, alumni support)
+- "It's exclusive and elitist" (truth: diverse chapters, scholarship programs)
+- "Greeks only care about social status" (truth: philanthropy, academic excellence)
+- "Pledging means losing yourself" (truth: finding your purpose and discipline)
+- "Greek orgs are outdated" (truth: modern leadership pipelines)
+
+Return EXACTLY in this format (no extra text):
+TITLE: [catchy episode title, 5-8 words]
+TOPIC: [the myth being busted, 3-6 words]
+HOOK: [scroll-stopping overlay text, under 12 words]
+---
+[Baby script, 30-60 seconds spoken, under 150 words. Sound like a wise baby using simple words but deep meaning. Start with a strong attention-grabbing line. End with a mic-drop closer. No stage directions.]`,
+        }),
+      });
+
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let full = "";
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split("\n");
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              try {
+                const json = JSON.parse(line.slice(6));
+                if (json.delta) full += json.delta;
+              } catch {}
+            }
+          }
+        }
+      }
+      return full;
+    },
+    onSuccess: (text) => {
+      const titleMatch = text.match(/TITLE:\s*(.+?)(?:\n|$)/);
+      const topicMatch = text.match(/TOPIC:\s*(.+?)(?:\n|$)/);
+      const hookMatch = text.match(/HOOK:\s*(.+?)(?:\n|---)/);
+      const scriptParts = text.split("---");
+      const title = titleMatch?.[1]?.trim() || "";
+      const topic = topicMatch?.[1]?.trim() || "";
+      const hook = hookMatch?.[1]?.trim() || "";
+      const script = scriptParts.length > 1 ? scriptParts.slice(1).join("---").trim() : "";
+      setForm(f => ({ ...f, title, topic, hook_text: hook, script }));
+      toast.success("AI generated complete episode concept!");
+    },
+    onError: () => toast.error("AI generation failed"),
+  });
+
+  // AI Script generation (topic only)
   const generateScript = useMutation({
     mutationFn: async (topic: string) => {
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -93,19 +199,21 @@ export const BabyPodcastPipeline = () => {
         body: JSON.stringify({
           type: "marketing-agent",
           agentName: "Baby Podcast Writer",
-          agentRole: "Viral Baby Podcast Script Creator",
+          agentRole: "Sacred Greeks Baby Script Creator",
           agentTitle: "Content Producer",
-          prompt: `Write a short, viral baby podcast script (30-60 seconds) about: "${topic}".
+          prompt: `Write a short, viral baby podcast script (30-60 seconds) for Sacred Greeks™ about: "${topic}".
 
-The script should sound like a wise baby giving advice to adults. Make it:
-- Funny and unexpectedly insightful
+The Sacred Greeks brand dispels myths about Greek life (fraternities & sororities) and promotes leadership, brotherhood/sisterhood, and positive impact.
+
+The script should sound like a wise baby giving advice. Make it:
+- Funny and unexpectedly insightful about Greek life
 - Use simple words a baby might say (but with deep meaning)
 - Include a strong hook in the first line
 - End with a mic-drop moment
 - Keep it under 150 words
 - Format: Just the spoken words, no stage directions
 
-Also provide a catchy hook text (under 15 words) for the video overlay.
+Also provide a catchy hook text (under 12 words) for the video overlay.
 
 Return in this format:
 HOOK: [hook text here]
@@ -184,7 +292,6 @@ HOOK: [hook text here]
         },
       });
       if (error) throw error;
-      // Update episode with audio URL
       await supabase.from("baby_podcast_episodes").update({
         audio_url: data.audioUrl,
         status: "audio_ready",
@@ -215,12 +322,11 @@ HOOK: [hook text here]
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      // Start polling
       setPollingIds(prev => new Set([...prev, episode.id]));
       return data;
     },
-    onSuccess: (data) => {
-      toast.success("Baby avatar video generation started! This may take a few minutes.");
+    onSuccess: () => {
+      toast.success("Baby avatar video generation started!");
       queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
     },
     onError: (e) => toast.error("Video generation failed: " + (e as Error).message),
@@ -235,21 +341,15 @@ HOOK: [hook text here]
           const { data } = await supabase.functions.invoke("hedra-avatar", {
             body: { action: "check_status", episode_id: epId },
           });
-          if (data?.status === "complete") {
+          if (data?.status === "complete" || data?.status === "failed") {
             setPollingIds(prev => {
               const next = new Set(prev);
               next.delete(epId);
               return next;
             });
-            toast.success("Baby podcast video is ready!");
-            queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
-          } else if (data?.status === "failed") {
-            setPollingIds(prev => {
-              const next = new Set(prev);
-              next.delete(epId);
-              return next;
-            });
-            toast.error("Video generation failed");
+            toast[data.status === "complete" ? "success" : "error"](
+              data.status === "complete" ? "Baby podcast video is ready!" : "Video generation failed"
+            );
             queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
           }
         } catch (e) {
@@ -290,108 +390,191 @@ HOOK: [hook text here]
               </div>
               <div>
                 <h2 className="text-lg font-bold">Baby Podcast Studio</h2>
-                <p className="text-xs text-muted-foreground">AI lip-sync baby avatar videos powered by Hedra</p>
+                <p className="text-xs text-muted-foreground">Sacred Greeks™ myth-busting baby avatar videos</p>
               </div>
             </div>
-            <Dialog open={showCreate} onOpenChange={setShowCreate}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="gap-1.5">
-                  <Plus className="w-4 h-4" /> New Episode
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                    <Baby className="w-5 h-5 text-pink-400" /> New Baby Podcast Episode
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label>Title</Label>
-                    <Input
-                      placeholder="e.g. Baby Explains Compound Interest"
-                      value={form.title}
-                      onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                    />
+            <div className="flex items-center gap-2">
+              <Dialog open={showImageLibrary} onOpenChange={setShowImageLibrary}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline" className="gap-1.5">
+                    <ImagePlus className="w-4 h-4" /> Baby Images
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      <Image className="w-5 h-5 text-pink-400" /> Baby Avatar Library
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label>Upload New Baby Image</Label>
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        className="mt-1"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) uploadImage.mutate(file);
+                        }}
+                      />
+                      <p className="text-[10px] text-muted-foreground mt-1">Upload baby avatar portraits from Hedra or HeyGen</p>
+                    </div>
+                    {babyImages.length > 0 ? (
+                      <div className="grid grid-cols-3 gap-2">
+                        {babyImages.map((img) => (
+                          <button
+                            key={img.name}
+                            className={`relative rounded-lg overflow-hidden border-2 transition-all hover:scale-105 ${
+                              form.baby_image_url === img.url ? "border-pink-400 ring-2 ring-pink-400/30" : "border-transparent"
+                            }`}
+                            onClick={() => {
+                              setForm(f => ({ ...f, baby_image_url: img.url }));
+                              toast.success("Baby image selected!");
+                            }}
+                          >
+                            <img src={img.url} alt={img.name} className="w-full aspect-[3/4] object-cover" />
+                            {form.baby_image_url === img.url && (
+                              <div className="absolute inset-0 bg-pink-500/20 flex items-center justify-center">
+                                <Check className="w-6 h-6 text-pink-300" />
+                              </div>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground text-center py-4">No baby images yet. Upload your first one!</p>
+                    )}
                   </div>
-                  <div>
-                    <Label>Topic</Label>
-                    <Input
-                      placeholder="e.g. Why adults overcomplicate money"
-                      value={form.topic}
-                      onChange={e => setForm(f => ({ ...f, topic: e.target.value }))}
-                    />
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={showCreate} onOpenChange={setShowCreate}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="gap-1.5">
+                    <Plus className="w-4 h-4" /> New Episode
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      <Baby className="w-5 h-5 text-pink-400" /> New Baby Podcast Episode
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    {/* AI Generate All Button */}
                     <Button
-                      size="sm" variant="outline" className="mt-2 gap-1.5"
-                      disabled={!form.topic || generateScript.isPending}
-                      onClick={() => generateScript.mutate(form.topic)}
+                      variant="outline"
+                      className="w-full gap-2 border-pink-500/30 text-pink-300 hover:bg-pink-500/10"
+                      disabled={generateAll.isPending}
+                      onClick={() => generateAll.mutate()}
                     >
-                      <Wand2 className="w-3.5 h-3.5" />
-                      {generateScript.isPending ? "Writing..." : "AI Write Script"}
+                      <Sparkles className="w-4 h-4" />
+                      {generateAll.isPending ? "AI is creating your episode..." : "✨ AI Generate Everything (Sacred Greeks™)"}
+                    </Button>
+
+                    <div>
+                      <Label>Title</Label>
+                      <Input
+                        placeholder="e.g. Baby Busts the 'Paying for Friends' Myth"
+                        value={form.title}
+                        onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Topic</Label>
+                      <Input
+                        placeholder="e.g. Greek life is just partying"
+                        value={form.topic}
+                        onChange={e => setForm(f => ({ ...f, topic: e.target.value }))}
+                      />
+                      <Button
+                        size="sm" variant="outline" className="mt-2 gap-1.5"
+                        disabled={!form.topic || generateScript.isPending}
+                        onClick={() => generateScript.mutate(form.topic)}
+                      >
+                        <Wand2 className="w-3.5 h-3.5" />
+                        {generateScript.isPending ? "Writing..." : "AI Write Script Only"}
+                      </Button>
+                    </div>
+                    <div>
+                      <Label>Hook Text (video overlay)</Label>
+                      <Input
+                        placeholder="e.g. This baby knows more about Greek life than you..."
+                        value={form.hook_text}
+                        onChange={e => setForm(f => ({ ...f, hook_text: e.target.value }))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Script</Label>
+                      <Textarea
+                        placeholder="The baby's spoken words..."
+                        rows={6}
+                        value={form.script}
+                        onChange={e => setForm(f => ({ ...f, script: e.target.value }))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Audio Source</Label>
+                      <Select value={form.audio_track_id} onValueChange={v => setForm(f => ({ ...f, audio_track_id: v }))}>
+                        <SelectTrigger><SelectValue placeholder="Select audio track (or generate later)" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="generate-new">🔊 Generate from script (TTS)</SelectItem>
+                          {audioTracks.map((t: any) => (
+                            <SelectItem key={t.id} value={t.id}>
+                              🎵 {t.title} ({Math.round((t.duration_seconds || 0) / 60)}m)
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Baby Image</Label>
+                      {form.baby_image_url ? (
+                        <div className="flex items-center gap-3 mt-1">
+                          <img src={form.baby_image_url} alt="Selected baby" className="w-16 h-20 rounded-lg object-cover" />
+                          <div className="flex-1">
+                            <p className="text-xs text-muted-foreground truncate">{form.baby_image_url.split("/").pop()}</p>
+                            <Button size="sm" variant="outline" className="mt-1 h-7 text-xs" onClick={() => setShowImageLibrary(true)}>
+                              Change Image
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-2 mt-1">
+                          <Button size="sm" variant="outline" className="w-full gap-1.5" onClick={() => setShowImageLibrary(true)}>
+                            <ImagePlus className="w-3.5 h-3.5" /> Choose from Library
+                          </Button>
+                          <Input
+                            placeholder="Or paste image URL..."
+                            onChange={e => setForm(f => ({ ...f, baby_image_url: e.target.value }))}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <Label>Aspect Ratio</Label>
+                      <Select value={form.aspect_ratio} onValueChange={v => setForm(f => ({ ...f, aspect_ratio: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="9:16">9:16 (Reels/TikTok/Shorts)</SelectItem>
+                          <SelectItem value="16:9">16:9 (YouTube)</SelectItem>
+                          <SelectItem value="1:1">1:1 (Square)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Button
+                      className="w-full gap-2"
+                      disabled={!form.title || createEpisode.isPending}
+                      onClick={() => createEpisode.mutate()}
+                    >
+                      <Baby className="w-4 h-4" />
+                      {createEpisode.isPending ? "Creating..." : "Create Episode"}
                     </Button>
                   </div>
-                  <div>
-                    <Label>Hook Text (video overlay)</Label>
-                    <Input
-                      placeholder="e.g. This baby knows more about money than you..."
-                      value={form.hook_text}
-                      onChange={e => setForm(f => ({ ...f, hook_text: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <Label>Script</Label>
-                    <Textarea
-                      placeholder="The baby's spoken words..."
-                      rows={6}
-                      value={form.script}
-                      onChange={e => setForm(f => ({ ...f, script: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <Label>Audio Source</Label>
-                    <Select value={form.audio_track_id} onValueChange={v => setForm(f => ({ ...f, audio_track_id: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Select audio track (or generate later)" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="generate-new">🔊 Generate from script (TTS)</SelectItem>
-                        {audioTracks.map((t: any) => (
-                          <SelectItem key={t.id} value={t.id}>
-                            🎵 {t.title} ({Math.round((t.duration_seconds || 0) / 60)}m)
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Baby Image URL</Label>
-                    <Input
-                      placeholder="https://... (baby portrait image)"
-                      value={form.baby_image_url}
-                      onChange={e => setForm(f => ({ ...f, baby_image_url: e.target.value }))}
-                    />
-                    <p className="text-[10px] text-muted-foreground mt-1">Use your existing baby avatar image (Baby Boy in Blue, etc.)</p>
-                  </div>
-                  <div>
-                    <Label>Aspect Ratio</Label>
-                    <Select value={form.aspect_ratio} onValueChange={v => setForm(f => ({ ...f, aspect_ratio: v }))}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="9:16">9:16 (Reels/TikTok/Shorts)</SelectItem>
-                        <SelectItem value="16:9">16:9 (YouTube)</SelectItem>
-                        <SelectItem value="1:1">1:1 (Square)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button
-                    className="w-full gap-2"
-                    disabled={!form.title || createEpisode.isPending}
-                    onClick={() => createEpisode.mutate()}
-                  >
-                    <Baby className="w-4 h-4" />
-                    {createEpisode.isPending ? "Creating..." : "Create Episode"}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
 
           {/* Stats */}
@@ -429,7 +612,7 @@ HOOK: [hook text here]
               <CardContent className="py-12 text-center">
                 <Baby className="w-12 h-12 mx-auto mb-3 text-pink-400/50" />
                 <p className="text-muted-foreground">No baby podcast episodes yet</p>
-                <p className="text-xs text-muted-foreground mt-1">Click "New Episode" to create your first viral baby video</p>
+                <p className="text-xs text-muted-foreground mt-1">Click "New Episode" to create your first Sacred Greeks™ baby video</p>
               </CardContent>
             </Card>
           ) : (
@@ -478,7 +661,6 @@ HOOK: [hook text here]
 
                           {/* Action buttons based on pipeline stage */}
                           <div className="flex items-center gap-2 flex-wrap">
-                            {/* Step 1: Need script */}
                             {!ep.script && (
                               <Button size="sm" variant="outline" className="h-7 text-xs gap-1"
                                 onClick={() => {
@@ -490,7 +672,6 @@ HOOK: [hook text here]
                               </Button>
                             )}
 
-                            {/* Step 2: Need audio */}
                             {ep.script && !ep.audio_url && (
                               <Button size="sm" variant="outline" className="h-7 text-xs gap-1"
                                 disabled={generateAudio.isPending}
@@ -500,7 +681,6 @@ HOOK: [hook text here]
                               </Button>
                             )}
 
-                            {/* Step 3: Need video */}
                             {ep.audio_url && ep.baby_image_url && !ep.video_url && ep.status !== "generating" && (
                               <Button size="sm" className="h-7 text-xs gap-1 bg-pink-600 hover:bg-pink-700"
                                 disabled={generateVideo.isPending}
@@ -510,7 +690,6 @@ HOOK: [hook text here]
                               </Button>
                             )}
 
-                            {/* View video */}
                             {ep.video_url && (
                               <a href={ep.video_url} target="_blank" rel="noopener noreferrer">
                                 <Button size="sm" variant="outline" className="h-7 text-xs gap-1">
@@ -519,7 +698,6 @@ HOOK: [hook text here]
                               </a>
                             )}
 
-                            {/* Delete */}
                             <Button size="sm" variant="ghost" className="h-7 text-xs gap-1 text-red-400 hover:text-red-300"
                               onClick={() => {
                                 if (confirm("Delete this episode?")) deleteEpisode.mutate(ep.id);
@@ -530,7 +708,6 @@ HOOK: [hook text here]
                           </div>
                         </div>
 
-                        {/* Aspect ratio badge */}
                         <Badge variant="outline" className="text-[10px] flex-shrink-0">
                           {ep.aspect_ratio || "9:16"}
                         </Badge>
