@@ -37,6 +37,7 @@ const moduleLabels: Record<ERPModule, string> = {
   settings: "Admin & Settings",
   portal: "Client Portal",
   team: "Team Collaboration",
+  workflows: "Workflow Automations",
   apps: "All Apps",
 };
 
@@ -101,15 +102,20 @@ const ERPControlCenter = () => {
             <h1 className="text-lg font-heading font-bold text-foreground">
               {moduleLabels[activeModule]}
             </h1>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2 text-xs"
-              onClick={() => setAiPanelOpen(!aiPanelOpen)}
-            >
-              <Bot className="w-3.5 h-3.5" />
-              AI Assistant
-            </Button>
+            <div className="flex items-center gap-2">
+              <GlobalSearch />
+              <FavoritesPanel />
+              <NotificationCenter />
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 text-xs"
+                onClick={() => setAiPanelOpen(!aiPanelOpen)}
+              >
+                <Bot className="w-3.5 h-3.5" />
+                AI Assistant
+              </Button>
+            </div>
           </header>
 
           {/* Module content */}
