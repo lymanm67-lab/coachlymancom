@@ -44,6 +44,12 @@ export const BabyPodcastPipeline = () => {
     audio_track_id: "",
     aspect_ratio: "9:16",
   });
+  const [motionSettings, setMotionSettings] = useState({
+    motion_style: "natural",
+    expression: "engaging",
+    setting: "podcast_desk",
+    character_note: "",
+  });
 
   // Fetch episodes
   const { data: episodes = [], isLoading } = useQuery({
@@ -87,6 +93,46 @@ export const BabyPodcastPipeline = () => {
       });
     },
   });
+
+  // Hedra library state
+  const [hedraAssets, setHedraAssets] = useState<Array<{ id: string; name: string; url: string | null }>>([]);
+  const [importingAssets, setImportingAssets] = useState<Set<string>>(new Set());
+  const [loadingHedra, setLoadingHedra] = useState(false);
+
+  const fetchHedraLibrary = async () => {
+    setLoadingHedra(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("hedra-avatar", {
+        body: { action: "list_assets", asset_type: "image" },
+      });
+      if (error) throw error;
+      setHedraAssets(data?.assets || []);
+      toast.success(`Found ${data?.assets?.length || 0} images in Hedra library`);
+    } catch (e: any) {
+      toast.error("Could not fetch Hedra library: " + e.message);
+    } finally {
+      setLoadingHedra(false);
+    }
+  };
+
+  const importHedraAsset = async (asset: { id: string; name: string; url: string | null }) => {
+    setImportingAssets(prev => new Set([...prev, asset.id]));
+    try {
+      const { data, error } = await supabase.functions.invoke("hedra-avatar", {
+        body: { action: "import_asset", asset_id: asset.id, asset_url: asset.url, asset_name: asset.name },
+      });
+      if (error) throw error;
+      if (data?.url) {
+        setForm(f => ({ ...f, baby_image_url: data.url }));
+        toast.success(`Imported "${asset.name}" to your library!`);
+        refetchImages();
+      }
+    } catch (e: any) {
+      toast.error("Import failed: " + e.message);
+    } finally {
+      setImportingAssets(prev => { const n = new Set(prev); n.delete(asset.id); return n; });
+    }
+  };
 
   // Upload baby image to library
   const uploadImage = useMutation({
@@ -320,6 +366,11 @@ HOOK: [hook text here]
           audio_url: episode.audio_url,
           image_url: episode.baby_image_url,
           aspect_ratio: episode.aspect_ratio || "9:16",
+          resolution: "720p",
+          motion_style: motionSettings.motion_style,
+          expression: motionSettings.expression,
+          setting: motionSettings.setting,
+          character_note: motionSettings.character_note,
         },
       });
       if (error) throw error;
@@ -328,7 +379,7 @@ HOOK: [hook text here]
       return data;
     },
     onSuccess: () => {
-      toast.success("Baby avatar video generation started!");
+      toast.success("Baby avatar video started with lip-sync and motion!");
       queryClient.invalidateQueries({ queryKey: ["baby-podcast-episodes"] });
     },
     onError: (e) => toast.error("Video generation failed: " + (e as Error).message),
@@ -420,7 +471,37 @@ HOOK: [hook text here]
                           if (file) uploadImage.mutate(file);
                         }}
                       />
-                      <p className="text-[10px] text-muted-foreground mt-1">Upload baby avatar portraits from Hedra or HeyGen</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Upload baby avatar portraits for character consistency</p>
+                    </div>
+                    {/* Pull from Hedra Library */}
+                    <div className="border-t pt-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <Label className="text-xs font-semibold">Pull from Hedra Library</Label>
+                        <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={fetchHedraLibrary} disabled={loadingHedra}>
+                          {loadingHedra ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                          {loadingHedra ? "Loading..." : "Fetch Images"}
+                        </Button>
+                      </div>
+                      {hedraAssets.length > 0 && (
+                        <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto">
+                          {hedraAssets.filter(a => a.url).map((asset) => (
+                            <button
+                              key={asset.id}
+                              className="relative rounded-lg overflow-hidden border-2 border-transparent hover:border-pink-400 transition-all hover:scale-105"
+                              disabled={importingAssets.has(asset.id)}
+                              onClick={() => importHedraAsset(asset)}
+                            >
+                              <img src={asset.url!} alt={asset.name} className="w-full aspect-[3/4] object-cover" />
+                              {importingAssets.has(asset.id) && (
+                                <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
+                                  <RefreshCw className="w-4 h-4 animate-spin text-pink-400" />
+                                </div>
+                              )}
+                              <p className="text-[8px] text-center truncate px-1 py-0.5 bg-background/80">{asset.name}</p>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     {babyImages.length > 0 ? (
                       <div className="grid grid-cols-3 gap-2">
@@ -565,6 +646,63 @@ HOOK: [hook text here]
                         </SelectContent>
                       </Select>
                     </div>
+
+                    {/* Lip-Sync & Motion Controls */}
+                    <div className="border-t pt-3 space-y-3">
+                      <p className="text-xs font-semibold text-pink-300 flex items-center gap-1.5">
+                        <Video className="w-3.5 h-3.5" /> Lip-Sync and Motion Settings
+                      </p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-xs">Motion Style</Label>
+                          <Select value={motionSettings.motion_style} onValueChange={v => setMotionSettings(s => ({ ...s, motion_style: v }))}>
+                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="natural">Natural (fluid, realistic)</SelectItem>
+                              <SelectItem value="energetic">Energetic (animated, bouncy)</SelectItem>
+                              <SelectItem value="calm">Calm (gentle, serene)</SelectItem>
+                              <SelectItem value="dramatic">Dramatic (cinematic, bold)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs">Expression</Label>
+                          <Select value={motionSettings.expression} onValueChange={v => setMotionSettings(s => ({ ...s, expression: v }))}>
+                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="engaging">Engaging (smiles, blinks)</SelectItem>
+                              <SelectItem value="playful">Playful (giggly, cheeky)</SelectItem>
+                              <SelectItem value="serious">Serious (focused, wise)</SelectItem>
+                              <SelectItem value="emotional">Emotional (full range)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs">Setting / Background</Label>
+                        <Select value={motionSettings.setting} onValueChange={v => setMotionSettings(s => ({ ...s, setting: v }))}>
+                          <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="podcast_desk">Podcast Desk (studio mic)</SelectItem>
+                            <SelectItem value="greek_house">Greek Chapter Room</SelectItem>
+                            <SelectItem value="living_room">Cozy Living Room</SelectItem>
+                            <SelectItem value="studio">Professional Studio</SelectItem>
+                            <SelectItem value="outdoor">Outdoor / Natural</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs">Character Note (optional)</Label>
+                        <Input
+                          placeholder="e.g. Baby wearing blue polo shirt, smiling..."
+                          className="h-8 text-xs"
+                          value={motionSettings.character_note}
+                          onChange={e => setMotionSettings(s => ({ ...s, character_note: e.target.value }))}
+                        />
+                        <p className="text-[10px] text-muted-foreground mt-0.5">Helps maintain character consistency across episodes</p>
+                      </div>
+                    </div>
+
                     <Button
                       className="w-full gap-2"
                       disabled={!form.title || createEpisode.isPending}
