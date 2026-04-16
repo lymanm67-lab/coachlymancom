@@ -54,6 +54,7 @@ const ContentPlanTab = lazy(() => import("@/components/content-studio/ContentPla
 const RecordSection = lazy(() => import("@/components/content-studio/RecordSection").then(m => ({ default: m.RecordSection })));
 const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
 const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
+const VideoReelsSection = lazy(() => import("@/components/content-studio/VideoReelsSection"));
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
 const WeeklyContentReport = lazy(() => import("@/components/content-studio/WeeklyContentReport").then(m => ({ default: m.WeeklyContentReport })));
