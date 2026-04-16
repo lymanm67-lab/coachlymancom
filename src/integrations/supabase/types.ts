@@ -4242,6 +4242,72 @@ export type Database = {
         }
         Relationships: []
       }
+      financial_transactions: {
+        Row: {
+          amount_cents: number
+          category: string
+          client_id: string | null
+          created_at: string
+          description: string
+          id: string
+          invoice_id: string | null
+          notes: string | null
+          recurring: boolean | null
+          recurring_interval: string | null
+          transaction_date: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents?: number
+          category?: string
+          client_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          recurring?: boolean | null
+          recurring_interval?: string | null
+          transaction_date?: string
+          type?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          category?: string
+          client_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          recurring?: boolean | null
+          recurring_interval?: string | null
+          transaction_date?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_transactions_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_replies: {
         Row: {
           author_id: string
