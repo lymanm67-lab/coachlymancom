@@ -13,6 +13,7 @@ import FinanceModule from "@/components/erp/finance/FinanceModule";
 import ProjectsModule from "@/components/erp/projects/ProjectsModule";
 import DocumentsModule from "@/components/erp/documents/DocumentsModule";
 import MarketingModule from "@/components/erp/marketing/MarketingModule";
+import AIModule from "@/components/erp/ai/AIModule";
 import AIAssistantPanel from "@/components/erp/AIAssistantPanel";
 
 const moduleLabels: Record<ERPModule, string> = {
