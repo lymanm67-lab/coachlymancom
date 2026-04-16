@@ -50,7 +50,7 @@ const ERPControlCenter = () => {
       case "sales":
         return <SalesModule />;
       case "finance":
-        return <PlaceholderModule title="Finance Overview" />;
+        return <FinanceModule />;
       case "projects":
         return <PlaceholderModule title="Projects & Delivery" />;
       case "documents":
