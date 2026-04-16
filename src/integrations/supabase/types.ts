@@ -4923,6 +4923,74 @@ export type Database = {
         }
         Relationships: []
       }
+      invoices: {
+        Row: {
+          amount_cents: number
+          client_id: string | null
+          created_at: string
+          customer_email: string
+          customer_name: string | null
+          description: string
+          due_date: string | null
+          id: string
+          invoice_url: string | null
+          notes: string | null
+          paid_at: string | null
+          recurring: boolean | null
+          recurring_interval: string | null
+          status: string
+          stripe_invoice_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents?: number
+          client_id?: string | null
+          created_at?: string
+          customer_email: string
+          customer_name?: string | null
+          description?: string
+          due_date?: string | null
+          id?: string
+          invoice_url?: string | null
+          notes?: string | null
+          paid_at?: string | null
+          recurring?: boolean | null
+          recurring_interval?: string | null
+          status?: string
+          stripe_invoice_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          client_id?: string | null
+          created_at?: string
+          customer_email?: string
+          customer_name?: string | null
+          description?: string
+          due_date?: string | null
+          id?: string
+          invoice_url?: string | null
+          notes?: string | null
+          paid_at?: string | null
+          recurring?: boolean | null
+          recurring_interval?: string | null
+          status?: string
+          stripe_invoice_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_quality_feedback: {
         Row: {
           application_submitted: boolean
@@ -6561,6 +6629,56 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      sales_quotes: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          id: string
+          line_items: Json
+          notes: string | null
+          status: string
+          title: string
+          total_cents: number
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          line_items?: Json
+          notes?: string | null
+          status?: string
+          title: string
+          total_cents?: number
+          updated_at?: string
+          user_id: string
+          valid_until?: string | null
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          line_items?: Json
+          notes?: string | null
+          status?: string
+          title?: string
+          total_cents?: number
+          updated_at?: string
+          user_id?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_quotes_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sales_tax_rates: {
         Row: {
