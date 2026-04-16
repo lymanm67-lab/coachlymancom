@@ -20,6 +20,7 @@ export type ERPModule =
   | "settings"
   | "portal"
   | "team"
+  | "workflows"
   | "apps";
 
 interface ERPSidebarProps {
