@@ -88,13 +88,21 @@ export const VideoReelsSection = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const res = await supabase.functions.invoke("engagement-ai", {
-        body: {
-          type: "marketing-agent",
-          agentName: "Hook Writer",
-          agentRole: "social media copywriter",
-          agentTitle: "viral short-form video hooks",
-          prompt: `Generate 1 short, punchy hook/caption for a video reel based on this audio track:
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/engagement-ai`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({
+            type: "marketing-agent",
+            agentName: "Hook Writer",
+            agentRole: "social media copywriter",
+            agentTitle: "viral short-form video hooks",
+            prompt: `Generate 1 short, punchy hook/caption for a video reel based on this audio track:
 
 Title: "${trackTitle}"
 ${trackDescription ? `Description: "${trackDescription}"` : ""}
@@ -109,13 +117,40 @@ Rules:
 - Tone: motivating, direct, confident
 
 Return ONLY the hook text, nothing else.`,
-        },
-      });
+          }),
+        }
+      );
 
-      const hookText = res.data?.generatedText || res.data?.text || res.data?.content || "";
-      if (hookText) {
-        setForm((prev) => ({ ...prev, description: hookText.trim() }));
+      if (!response.ok) throw new Error("AI request failed");
+
+      // Parse SSE stream
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let fullText = "";
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split("\n");
+          for (const line of lines) {
+            if (line.startsWith("data: ") && line !== "data: [DONE]") {
+              try {
+                const json = JSON.parse(line.slice(6));
+                const delta = json.choices?.[0]?.delta?.content;
+                if (delta) fullText += delta;
+              } catch {}
+            }
+          }
+        }
+      }
+
+      if (fullText.trim()) {
+        setForm((prev) => ({ ...prev, description: fullText.trim() }));
         toast.success("Hook generated!");
+      } else {
+        toast.error("No hook text generated");
       }
     } catch (err: any) {
       console.error("Hook generation failed:", err);
