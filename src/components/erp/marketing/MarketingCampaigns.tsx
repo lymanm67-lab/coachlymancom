@@ -10,12 +10,12 @@ interface Campaign {
   id: string;
   name: string;
   status: string;
-  channel: string | null;
-  subject_line: string | null;
+  campaign_type: string | null;
+  subject: string | null;
   created_at: string;
   scheduled_at: string | null;
-  sent_count: number | null;
-  open_count: number | null;
+  total_sent: number | null;
+  total_opens: number | null;
 }
 
 const statusColors: Record<string, string> = {
@@ -37,7 +37,7 @@ const MarketingCampaigns = () => {
     (async () => {
       const { data } = await supabase
         .from("broadcast_campaigns")
-        .select("id, name, status, channel, subject_line, created_at, scheduled_at, sent_count, open_count")
+        .select("id, name, status, campaign_type, subject, created_at, scheduled_at, total_sent, total_opens")
         .order("created_at", { ascending: false })
         .limit(100);
       setCampaigns((data as Campaign[]) || []);
@@ -84,17 +84,17 @@ const MarketingCampaigns = () => {
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold text-sm truncate">{c.name}</h3>
                     <Badge className={`text-[10px] ${statusColors[c.status] || ""}`}>{c.status}</Badge>
-                    {c.channel && <Badge variant="outline" className="text-[10px]">{c.channel}</Badge>}
+                    {c.campaign_type && <Badge variant="outline" className="text-[10px]">{c.campaign_type}</Badge>}
                   </div>
-                  {c.subject_line && <p className="text-xs text-muted-foreground mt-1 truncate">{c.subject_line}</p>}
+                  {c.subject && <p className="text-xs text-muted-foreground mt-1 truncate">{c.subject}</p>}
                   <div className="flex gap-3 mt-1.5 text-[10px] text-muted-foreground">
                     <span>Created: {new Date(c.created_at).toLocaleDateString()}</span>
                     {c.scheduled_at && <span>Scheduled: {new Date(c.scheduled_at).toLocaleDateString()}</span>}
                   </div>
                 </div>
                 <div className="text-right shrink-0 space-y-0.5">
-                  {c.sent_count != null && <p className="text-xs text-muted-foreground">{c.sent_count} sent</p>}
-                  {c.open_count != null && <p className="text-xs text-muted-foreground">{c.open_count} opens</p>}
+                  {c.total_sent != null && <p className="text-xs text-muted-foreground">{c.total_sent} sent</p>}
+                  {c.total_opens != null && <p className="text-xs text-muted-foreground">{c.total_opens} opens</p>}
                 </div>
               </CardContent>
             </Card>
