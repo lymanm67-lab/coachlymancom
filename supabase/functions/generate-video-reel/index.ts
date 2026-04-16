@@ -8,166 +8,368 @@ const corsHeaders = {
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const falKey = Deno.env.get("FAL_KEY");
+const replicateApiToken = Deno.env.get("REPLICATE_API_TOKEN");
+const REPLICATE_API = "https://api.replicate.com/v1";
+const FAL_IMAGE_MODEL = "fal-ai/flux/dev";
 
-async function generateThumbnail(prompt: string): Promise<string | null> {
-  if (!falKey) return null;
-  try {
-    const res = await fetch("https://queue.fal.run/fal-ai/flux/dev", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Key ${falKey}` },
-      body: JSON.stringify({ prompt, image_size: { width: 1080, height: 1920 }, num_images: 1 }),
+type ReelRequestBody = {
+  reel_id?: string;
+  track_id?: string;
+  title?: string;
+  description?: string;
+  visual_style?: string;
+  platform?: string;
+  mode?: "batch";
+  track_ids?: string[];
+};
+
+type AudioTrack = {
+  id: string;
+  title: string;
+  description: string | null;
+  transcript: string | null;
+  audio_url: string | null;
+  cover_image_url?: string | null;
+};
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function extractFalImageUrl(payload: any): string | null {
+  return (
+    payload?.images?.[0]?.url ||
+    payload?.image?.url ||
+    payload?.data?.images?.[0]?.url ||
+    payload?.result?.images?.[0]?.url ||
+    payload?.response?.images?.[0]?.url ||
+    null
+  );
+}
+
+function extractVideoUrl(payload: any): string | null {
+  return typeof payload?.output === "string"
+    ? payload.output
+    : Array.isArray(payload?.output)
+      ? payload.output[0]
+      : payload?.output?.url || payload?.video?.url || payload?.response?.video?.url || null;
+}
+
+function getFileExtension(contentType: string | null, fallback: string) {
+  const normalized = contentType?.toLowerCase() || "";
+
+  if (normalized.includes("png")) return "png";
+  if (normalized.includes("jpeg") || normalized.includes("jpg")) return "jpg";
+  if (normalized.includes("webp")) return "webp";
+  if (normalized.includes("mp4")) return "mp4";
+  if (normalized.includes("quicktime")) return "mov";
+
+  return fallback;
+}
+
+async function pollFalResult(requestId: string, apiKey: string, maxWaitMs = 180000): Promise<any> {
+  const statusUrl = `https://queue.fal.run/${FAL_IMAGE_MODEL}/requests/${requestId}/status`;
+  const resultUrl = `https://queue.fal.run/${FAL_IMAGE_MODEL}/requests/${requestId}`;
+  const start = Date.now();
+
+  while (Date.now() - start < maxWaitMs) {
+    const statusRes = await fetch(statusUrl, {
+      headers: { Authorization: `Key ${apiKey}` },
     });
-    if (!res.ok) return null;
+
+    if (!statusRes.ok) {
+      throw new Error(`FAL status check failed with ${statusRes.status}`);
+    }
+
+    const statusData = await statusRes.json();
+    const status = statusData?.status;
+
+    if (status === "COMPLETED") {
+      const resultRes = await fetch(resultUrl, {
+        headers: { Authorization: `Key ${apiKey}` },
+      });
+
+      if (!resultRes.ok) {
+        throw new Error(`FAL result fetch failed with ${resultRes.status}`);
+      }
+
+      return await resultRes.json();
+    }
+
+    if (status === "FAILED") {
+      throw new Error(statusData?.error || "Thumbnail generation failed");
+    }
+
+    await sleep(3000);
+  }
+
+  throw new Error("Thumbnail generation timed out");
+}
+
+async function generateThumbnail(prompt: string, apiKey: string): Promise<string> {
+  const submitRes = await fetch(`https://queue.fal.run/${FAL_IMAGE_MODEL}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Key ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      prompt,
+      image_size: { width: 1080, height: 1920 },
+      num_images: 1,
+    }),
+  });
+
+  if (!submitRes.ok) {
+    const errorBody = await submitRes.text();
+    throw new Error(`Thumbnail submit failed [${submitRes.status}]: ${errorBody}`);
+  }
+
+  const submitData = await submitRes.json();
+  const immediateUrl = extractFalImageUrl(submitData);
+  if (immediateUrl) return immediateUrl;
+
+  if (!submitData?.request_id) {
+    throw new Error("No thumbnail request id returned from FAL");
+  }
+
+  const result = await pollFalResult(submitData.request_id, apiKey);
+  const imageUrl = extractFalImageUrl(result);
+
+  if (!imageUrl) {
+    throw new Error("No thumbnail image URL returned from FAL");
+  }
+
+  return imageUrl;
+}
+
+async function pollPrediction(predictionId: string, token: string, maxWaitMs = 180000): Promise<any> {
+  const start = Date.now();
+
+  while (Date.now() - start < maxWaitMs) {
+    const res = await fetch(`${REPLICATE_API}/predictions/${predictionId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Replicate poll failed with ${res.status}`);
+    }
+
     const data = await res.json();
-    return data?.images?.[0]?.url || null;
-  } catch { return null; }
+
+    if (data.status === "succeeded") return data;
+    if (data.status === "failed" || data.status === "canceled") {
+      throw new Error(data.error || "Video generation failed");
+    }
+
+    await sleep(3000);
+  }
+
+  throw new Error("Video generation timed out after 3 minutes");
 }
 
-async function generateVideoFromImage(imageUrl: string, prompt: string): Promise<string | null> {
-  if (!falKey) return null;
-  try {
-    // Submit video generation job using FAL's image-to-video (Kling)
-    const submitRes = await fetch("https://queue.fal.run/fal-ai/kling-video/v1/standard/image-to-video", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Key ${falKey}` },
-      body: JSON.stringify({
-        prompt: prompt,
-        image_url: imageUrl,
-        duration: "5",
+async function generateVideoClip(prompt: string, sourceImageUrl: string, token: string) {
+  const createRes = await fetch(`${REPLICATE_API}/models/luma/ray-2-720p/predictions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      input: {
+        prompt,
+        start_image_url: sourceImageUrl,
         aspect_ratio: "9:16",
-      }),
+        duration: 5,
+        loop: false,
+      },
+    }),
+  });
+
+  if (!createRes.ok) {
+    const errorBody = await createRes.text();
+    throw new Error(`Replicate submit failed [${createRes.status}]: ${errorBody}`);
+  }
+
+  const prediction = await createRes.json();
+  const result = await pollPrediction(prediction.id, token);
+  const videoUrl = extractVideoUrl(result);
+
+  if (!videoUrl) {
+    throw new Error("Replicate returned no video URL");
+  }
+
+  return { videoUrl, predictionId: prediction.id };
+}
+
+async function uploadRemoteFile(
+  adminClient: any,
+  sourceUrl: string,
+  basePath: string,
+  fallbackExt: string,
+  fallbackContentType: string,
+) {
+  const assetRes = await fetch(sourceUrl);
+
+  if (!assetRes.ok) {
+    throw new Error(`Could not download generated asset [${assetRes.status}]`);
+  }
+
+  const bytes = new Uint8Array(await assetRes.arrayBuffer());
+  const contentType = assetRes.headers.get("content-type") || fallbackContentType;
+  const extension = getFileExtension(contentType, fallbackExt);
+  const storagePath = `${basePath}.${extension}`;
+
+  const { error: uploadError } = await adminClient.storage
+    .from("ai-images")
+    .upload(storagePath, bytes, {
+      contentType,
+      upsert: true,
     });
 
-    if (!submitRes.ok) {
-      const errText = await submitRes.text();
-      console.error("FAL video submit failed:", submitRes.status, errText);
-      return null;
-    }
-
-    const submitData = await submitRes.json();
-    console.log("FAL video submit response:", JSON.stringify(submitData));
-
-    // If response has video directly (sync mode)
-    if (submitData?.video?.url) return submitData.video.url;
-
-    // If queued, poll for result
-    const requestId = submitData?.request_id;
-    if (!requestId) {
-      console.error("No request_id in FAL response");
-      return null;
-    }
-
-    // Poll for completion (max 5 minutes)
-    const statusUrl = `https://queue.fal.run/fal-ai/kling-video/v1/standard/image-to-video/requests/${requestId}/status`;
-    const resultUrl = `https://queue.fal.run/fal-ai/kling-video/v1/standard/image-to-video/requests/${requestId}`;
-
-    for (let i = 0; i < 60; i++) {
-      await new Promise((r) => setTimeout(r, 5000)); // Wait 5s between polls
-
-      const statusRes = await fetch(statusUrl, {
-        headers: { Authorization: `Key ${falKey}` },
-      });
-      if (!statusRes.ok) continue;
-
-      const statusData = await statusRes.json();
-      console.log(`FAL poll ${i + 1}:`, statusData.status);
-
-      if (statusData.status === "COMPLETED") {
-        // Fetch the result
-        const resultRes = await fetch(resultUrl, {
-          headers: { Authorization: `Key ${falKey}` },
-        });
-        if (!resultRes.ok) return null;
-        const resultData = await resultRes.json();
-        return resultData?.video?.url || null;
-      }
-
-      if (statusData.status === "FAILED") {
-        console.error("FAL video generation failed:", statusData);
-        return null;
-      }
-    }
-
-    console.error("FAL video generation timed out");
-    return null;
-  } catch (err) {
-    console.error("Video generation error:", err);
-    return null;
+  if (uploadError) {
+    throw uploadError;
   }
+
+  const { data: publicUrl } = adminClient.storage.from("ai-images").getPublicUrl(storagePath);
+  return publicUrl.publicUrl;
 }
 
-async function uploadVideoToStorage(
-  supabase: any,
-  videoUrl: string,
-  reelId: string,
-): Promise<string | null> {
-  try {
-    const videoRes = await fetch(videoUrl);
-    if (!videoRes.ok) return null;
-    const videoBlob = await videoRes.blob();
-    const videoBuffer = new Uint8Array(await videoBlob.arrayBuffer());
+function buildImagePrompt(track: AudioTrack, title: string, description: string, visualStyle: string) {
+  const styleDescription = visualStyle === "motion_graphics"
+    ? "motion-graphics-inspired but photorealistic visual"
+    : visualStyle === "ai_images"
+      ? "photorealistic social media visual"
+      : "hybrid photorealistic scene with subtle motion-graphics energy";
 
-    const filePath = `reels/${reelId}.mp4`;
-    const { error: uploadErr } = await supabase.storage
-      .from("ai-images")
-      .upload(filePath, videoBuffer, {
-        contentType: "video/mp4",
-        upsert: true,
-      });
+  const supportingText = [description, track.description || ""]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 
-    if (uploadErr) {
-      console.error("Storage upload error:", uploadErr);
-      return null;
-    }
+  const transcriptSnippet = track.transcript?.trim()
+    ? ` Context from the audio: ${track.transcript.slice(0, 500)}`
+    : "";
 
-    const { data: publicUrl } = supabase.storage
-      .from("ai-images")
-      .getPublicUrl(filePath);
-
-    return publicUrl?.publicUrl || null;
-  } catch (err) {
-    console.error("Upload error:", err);
-    return null;
-  }
+  return `Cinematic vertical 9:16 ${styleDescription} for a motivational reel titled "${title}". ${supportingText}.${transcriptSnippet} Dark navy background with golden accents, professional coaching aesthetic, dramatic lighting, high contrast, photorealistic, no text, no captions, no logos.`;
 }
 
-async function processReel(
-  supabase: any,
-  reelId: string,
-  title: string,
-  description: string,
-  imagePrompt: string,
+function buildVideoPrompt(track: AudioTrack, title: string, description: string) {
+  const supportingText = [description, track.description || ""]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  return `Animate this still image into a premium vertical social reel for "${title}". ${supportingText}. Slow cinematic camera push, subtle parallax, premium lighting changes, polished coaching energy, natural motion, photorealistic, no text, no captions, no logos, 9:16.`;
+}
+
+async function markReelFailure(adminClient: any, reelId: string, error: unknown) {
+  const message = error instanceof Error ? error.message : "Unknown reel generation error";
+
+  console.error(`generate-video-reel failed for ${reelId}:`, message);
+
+  await adminClient
+    .from("video_reels")
+    .update({
+      status: "failed",
+      error_message: message,
+    })
+    .eq("id", reelId);
+}
+
+async function processReelJob(
+  adminClient: any,
+  input: {
+    reelId: string;
+    trackId: string;
+    title?: string;
+    description?: string;
+    visualStyle?: string;
+  },
 ) {
-  // Step 1: Generate thumbnail
-  await supabase.from("video_reels").update({ status: "processing" }).eq("id", reelId);
+  const { reelId, trackId, title, description, visualStyle } = input;
 
-  const thumbnailUrl = await generateThumbnail(imagePrompt);
-  if (thumbnailUrl) {
-    await supabase.from("video_reels").update({ thumbnail_url: thumbnailUrl }).eq("id", reelId);
+  const { data: track, error: trackError } = await adminClient
+    .from("audio_tracks")
+    .select("id, title, description, transcript, audio_url, cover_image_url")
+    .eq("id", trackId)
+    .single();
+
+  if (trackError || !track) {
+    throw new Error("Track not found");
   }
 
-  // Step 2: Generate video from thumbnail
-  if (thumbnailUrl && falKey) {
-    const videoPrompt = `Subtle cinematic motion: slow zoom, gentle lighting shifts, floating particles. Motivational coaching aesthetic for "${title}". ${description || ""}`;
-    const videoUrl = await generateVideoFromImage(thumbnailUrl, videoPrompt);
+  const reelTitle = title?.trim() || `${track.title} - Reel`;
+  const reelDescription = description?.trim() || track.description?.trim() || "";
+  const reelVisualStyle = visualStyle || "hybrid";
 
-    if (videoUrl) {
-      // Upload to Supabase storage for persistence
-      const storedUrl = await uploadVideoToStorage(supabase, videoUrl, reelId);
-      await supabase.from("video_reels").update({
-        video_url: storedUrl || videoUrl,
-        status: "ready",
-        ai_prompt: imagePrompt,
-      }).eq("id", reelId);
-      return;
+  const imagePrompt = buildImagePrompt(track as AudioTrack, reelTitle, reelDescription, reelVisualStyle);
+  let thumbnailSourceUrl = (track as AudioTrack).cover_image_url || null;
+
+  if (!thumbnailSourceUrl) {
+    if (!falKey) {
+      throw new Error("FAL_KEY is not configured");
     }
+
+    thumbnailSourceUrl = await generateThumbnail(imagePrompt, falKey);
   }
 
-  // Fallback: mark ready with thumbnail only
-  await supabase.from("video_reels").update({
-    status: "ready",
-    ai_prompt: imagePrompt,
-  }).eq("id", reelId);
+  const storedThumbnailUrl = await uploadRemoteFile(
+    adminClient,
+    thumbnailSourceUrl,
+    `video-reels/${reelId}/thumbnail`,
+    "png",
+    "image/png",
+  );
+
+  if (!replicateApiToken) {
+    throw new Error("REPLICATE_API_TOKEN is not configured");
+  }
+
+  const videoPrompt = buildVideoPrompt(track as AudioTrack, reelTitle, reelDescription);
+  const { videoUrl, predictionId } = await generateVideoClip(videoPrompt, storedThumbnailUrl, replicateApiToken);
+
+  const storedVideoUrl = await uploadRemoteFile(
+    adminClient,
+    videoUrl,
+    `video-reels/${reelId}/video`,
+    "mp4",
+    "video/mp4",
+  );
+
+  const { error: updateError } = await adminClient
+    .from("video_reels")
+    .update({
+      title: reelTitle,
+      description: reelDescription,
+      thumbnail_url: storedThumbnailUrl,
+      video_url: storedVideoUrl,
+      status: "ready",
+      ai_prompt: `IMAGE PROMPT:\n${imagePrompt}\n\nVIDEO PROMPT:\n${videoPrompt}`,
+      error_message: null,
+    })
+    .eq("id", reelId);
+
+  if (updateError) {
+    throw updateError;
+  }
+
+  console.log(`generate-video-reel completed for ${reelId} with prediction ${predictionId}`);
+}
+
+function runInBackground(task: Promise<unknown>) {
+  const runtime = (globalThis as {
+    EdgeRuntime?: {
+      waitUntil?: (promise: Promise<unknown>) => void;
+    };
+  }).EdgeRuntime;
+
+  if (runtime?.waitUntil) {
+    runtime.waitUntil(task);
+    return;
+  }
+
+  task.catch((error) => {
+    console.error("Background task failed:", error);
+  });
 }
 
 Deno.serve(async (req) => {
@@ -181,25 +383,33 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, serviceKey);
     const token = authHeader.replace("Bearer ", "");
-    const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
+    const {
+      data: { user },
+      error: authErr,
+    } = await supabase.auth.getUser(token);
+
     if (authErr || !user) throw new Error("Unauthorized");
 
-    const body = await req.json();
+    const body = await req.json() as ReelRequestBody;
     const { reel_id, track_id, title, description, visual_style, platform, mode } = body;
 
-    // Batch mode
     if (mode === "batch" && body.track_ids?.length) {
-      const results = [];
+      const results: Array<{ track_id: string; reel_id?: string; status?: string; error?: string }> = [];
+      const jobs: Array<{ reelId: string; trackId: string; title?: string; description?: string; visualStyle?: string }> = [];
+
       for (const tid of body.track_ids) {
-        const { data: track } = await supabase
+        const { data: track, error: trackError } = await supabase
           .from("audio_tracks")
-          .select("id, title, description, transcript, audio_url")
+          .select("id, title, description")
           .eq("id", tid)
           .single();
 
-        if (!track) continue;
+        if (trackError || !track) {
+          results.push({ track_id: tid, error: "Track not found" });
+          continue;
+        }
 
-        const reelTitle = `${track.title} - Short`;
+        const reelTitle = `${track.title} - Reel`;
         const { data: reel, error: insertErr } = await supabase
           .from("video_reels")
           .insert({
@@ -213,52 +423,53 @@ Deno.serve(async (req) => {
           .select("id")
           .single();
 
-        if (insertErr) {
-          results.push({ track_id: tid, error: insertErr.message });
+        if (insertErr || !reel) {
+          results.push({ track_id: tid, error: insertErr?.message || "Could not create reel" });
           continue;
         }
 
-        const imagePrompt = `Cinematic vertical 9:16 thumbnail for a motivational reel titled "${track.title}". Dark navy background with golden accents, professional coaching aesthetic, dramatic lighting, no text overlay.`;
-
-        // Process async (don't await - let it run in background)
-        processReel(supabase, reel!.id, reelTitle, track.description || "", imagePrompt).catch(
-          (err) => {
-            console.error(`Batch reel ${reel!.id} failed:`, err);
-            supabase.from("video_reels").update({
-              status: "failed",
-              error_message: err.message,
-            }).eq("id", reel!.id);
-          }
-        );
-
-        results.push({ track_id: tid, reel_id: reel!.id, status: "processing" });
+        jobs.push({
+          reelId: reel.id,
+          trackId: tid,
+          title: reelTitle,
+          description: track.description || "",
+          visualStyle: visual_style || "hybrid",
+        });
+        results.push({ track_id: tid, reel_id: reel.id, status: "processing" });
       }
 
-      return new Response(JSON.stringify({ success: true, results }), {
+      runInBackground((async () => {
+        for (const job of jobs) {
+          try {
+            await processReelJob(supabase, job);
+          } catch (error) {
+            await markReelFailure(supabase, job.reelId, error);
+          }
+        }
+      })());
+
+      return new Response(JSON.stringify({ success: true, results, status: "processing" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Single track mode
-    const { data: track } = await supabase
-      .from("audio_tracks")
-      .select("id, title, description, transcript, audio_url")
-      .eq("id", track_id)
-      .single();
+    if (!reel_id || !track_id) {
+      throw new Error("reel_id and track_id are required");
+    }
 
-    if (!track) throw new Error("Track not found");
+    await supabase
+      .from("video_reels")
+      .update({ status: "processing", error_message: null })
+      .eq("id", reel_id);
 
-    const imagePrompt = `Cinematic vertical 9:16 visual for a motivational reel titled "${title || track.title}". ${description || track.description || ""}. Dark navy background with golden accents, professional coaching aesthetic, dramatic lighting, photorealistic, no text.`;
-
-    // Start processing (respond immediately, process in background)
-    processReel(supabase, reel_id, title || track.title, description || track.description || "", imagePrompt).catch(
-      (err) => {
-        console.error(`Reel ${reel_id} failed:`, err);
-        supabase.from("video_reels").update({
-          status: "failed",
-          error_message: err.message,
-        }).eq("id", reel_id);
-      }
+    runInBackground(
+      processReelJob(supabase, {
+        reelId: reel_id,
+        trackId: track_id,
+        title,
+        description,
+        visualStyle: visual_style,
+      }).catch((error) => markReelFailure(supabase, reel_id, error)),
     );
 
     return new Response(JSON.stringify({ success: true, reel_id, status: "processing" }), {
