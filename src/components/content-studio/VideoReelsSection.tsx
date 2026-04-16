@@ -344,11 +344,14 @@ Return ONLY the hook text, nothing else.`,
                     <Label>Audio Track</Label>
                     <Select value={form.track_id} onValueChange={(v) => {
                       const t = tracks?.find((t) => t.id === v);
+                      const newTitle = t ? `${t.title} - Reel` : form.title;
                       setForm({
                         ...form,
                         track_id: v,
-                        title: t ? `${t.title} - Reel` : form.title,
+                        title: newTitle,
                       });
+                      // Auto-generate hook text
+                      if (t) generateHookText(t.title, t.description ?? undefined);
                     }}>
                       <SelectTrigger><SelectValue placeholder="Select a track" /></SelectTrigger>
                       <SelectContent>
