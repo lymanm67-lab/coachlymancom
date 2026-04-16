@@ -1,0 +1,98 @@
+import { lazy } from "react";
+import { Navigate } from "react-router-dom";
+import PageTransition from "@/components/PageTransition";
+import type { RouteConfig } from "./publicRoutes";
+
+const ContentAdmin = lazy(() => import("@/pages/ContentAdmin"));
+const AIWorkers = lazy(() => import("@/pages/AIWorkers"));
+const WorkerPage = lazy(() => import("@/pages/WorkerPage"));
+const PlansStreaks = lazy(() => import("@/pages/PlansStreaks"));
+const WorkerHistory = lazy(() => import("@/pages/WorkerHistory"));
+const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const ImageGeneratorPage = lazy(() => import("@/pages/ImageGeneratorPage"));
+const VideoGeneratorPage = lazy(() => import("@/pages/VideoGeneratorPage"));
+const MediaGallery = lazy(() => import("@/pages/MediaGallery"));
+const TTSDemo = lazy(() => import("@/pages/TTSDemo"));
+const Invoices = lazy(() => import("@/pages/Invoices"));
+const Clients = lazy(() => import("@/pages/Clients"));
+const SEODashboard = lazy(() => import("@/pages/SEODashboard"));
+const AdminCourses = lazy(() => import("@/pages/AdminCourses"));
+const AdminEvents = lazy(() => import("@/pages/AdminEvents"));
+const AdminWebinarRegistrations = lazy(() => import("@/pages/AdminWebinarRegistrations"));
+const BroadcastAdmin = lazy(() => import("@/pages/BroadcastAdmin"));
+const FinancialCommandCenter = lazy(() => import("@/pages/FinancialCommandCenter"));
+const AdminAffiliatesPage = lazy(() => import("@/components/admin/AdminAffiliates"));
+const AdminProposals = lazy(() => import("@/pages/AdminProposals"));
+const ProposalView = lazy(() => import("@/pages/ProposalView"));
+const AdminAgreements = lazy(() => import("@/pages/AdminAgreements"));
+const AgreementView = lazy(() => import("@/pages/AgreementView"));
+const AdminDocuments = lazy(() => import("@/pages/AdminDocuments"));
+const PromissoryNoteView = lazy(() => import("@/pages/PromissoryNoteView"));
+const AdminFunnels = lazy(() => import("@/pages/AdminFunnels"));
+const MarketingMap = lazy(() => import("@/pages/MarketingMap"));
+const MarketingAnalytics = lazy(() => import("@/pages/MarketingAnalytics"));
+const ContentRetargeting = lazy(() => import("@/pages/ContentRetargeting"));
+const LifecycleCampaigns = lazy(() => import("@/pages/LifecycleCampaigns"));
+const ABTestingDashboard = lazy(() => import("@/pages/ABTestingDashboard"));
+const SEOLandingPagesAdmin = lazy(() => import("@/pages/SEOLandingPagesAdmin"));
+const UTMBuilder = lazy(() => import("@/pages/UTMBuilder"));
+const FunnelAnalytics = lazy(() => import("@/pages/FunnelAnalytics"));
+const SocialProofWidgets = lazy(() => import("@/pages/SocialProofWidgets"));
+const EmailTemplateLibrary = lazy(() => import("@/pages/EmailTemplateLibrary"));
+const CampaignPlaybook = lazy(() => import("@/pages/CampaignPlaybook"));
+const AudioLibraryAdmin = lazy(() => import("@/pages/AudioLibraryAdmin"));
+const ReputationManagement = lazy(() => import("@/pages/ReputationManagement"));
+const ERPControlCenter = lazy(() => import("@/pages/ERPControlCenter"));
+const PrismBudgetEmbed = lazy(() => import("@/pages/PrismBudgetEmbed"));
+const PrismDashboard = lazy(() => import("@/pages/PrismDashboard"));
+const Teleprompter = lazy(() => import("@/pages/Teleprompter"));
+
+const P = PageTransition;
+
+export const adminRoutes: RouteConfig[] = [
+  { path: "/content-admin", element: <P><ContentAdmin /></P> },
+  { path: "/admin/content", element: <Navigate to="/content-admin" replace /> },
+  { path: "/ai-workers", element: <P><AIWorkers /></P> },
+  { path: "/ai-workers/:slug", element: <P><WorkerPage /></P> },
+  { path: "/clarity-suite", element: <Navigate to="/ai-workers" replace /> },
+  { path: "/clarity-suite/:slug", element: <Navigate to="/ai-workers" replace /> },
+  { path: "/history", element: <P><WorkerHistory /></P> },
+  { path: "/admin", element: <P><AdminDashboard /></P> },
+  { path: "/image-generator", element: <P><ImageGeneratorPage /></P> },
+  { path: "/video-generator", element: <P><VideoGeneratorPage /></P> },
+  { path: "/media-gallery", element: <P><MediaGallery /></P> },
+  { path: "/tts-demo", element: <P><TTSDemo /></P> },
+  { path: "/invoices", element: <P><Invoices /></P> },
+  { path: "/clients", element: <P><Clients /></P> },
+  { path: "/seo-dashboard", element: <P><SEODashboard /></P> },
+  { path: "/admin/courses", element: <P><AdminCourses /></P> },
+  { path: "/admin/events", element: <P><AdminEvents /></P> },
+  { path: "/admin/webinar", element: <P><AdminWebinarRegistrations /></P> },
+  { path: "/admin/broadcasts", element: <P><BroadcastAdmin /></P> },
+  { path: "/financial-command-center", element: <P><FinancialCommandCenter /></P> },
+  { path: "/admin/proposals", element: <P><AdminProposals /></P> },
+  { path: "/admin/agreements", element: <P><AdminAgreements /></P> },
+  { path: "/admin/documents", element: <P><AdminDocuments /></P> },
+  { path: "/admin/affiliates", element: <P><AdminAffiliatesPage /></P> },
+  { path: "/proposal/:token", element: <P><ProposalView /></P> },
+  { path: "/agreement/:token", element: <P><AgreementView /></P> },
+  { path: "/promissory-note/:token", element: <P><PromissoryNoteView /></P> },
+  { path: "/admin/funnels", element: <P><AdminFunnels /></P> },
+  { path: "/admin/marketing-map", element: <P><MarketingMap /></P> },
+  { path: "/admin/marketing-analytics", element: <P><MarketingAnalytics /></P> },
+  { path: "/admin/content-retargeting", element: <P><ContentRetargeting /></P> },
+  { path: "/admin/lifecycle-campaigns", element: <P><LifecycleCampaigns /></P> },
+  { path: "/admin/ab-testing", element: <P><ABTestingDashboard /></P> },
+  { path: "/admin/seo-landing-pages", element: <P><SEOLandingPagesAdmin /></P> },
+  { path: "/admin/utm-builder", element: <P><UTMBuilder /></P> },
+  { path: "/admin/funnel-analytics", element: <P><FunnelAnalytics /></P> },
+  { path: "/admin/social-proof", element: <P><SocialProofWidgets /></P> },
+  { path: "/admin/email-templates", element: <P><EmailTemplateLibrary /></P> },
+  { path: "/admin/campaign-playbook", element: <P><CampaignPlaybook /></P> },
+  { path: "/admin/audio-library", element: <P><AudioLibraryAdmin /></P> },
+  { path: "/admin/reputation", element: <P><ReputationManagement /></P> },
+  { path: "/admin/erp", element: <P><ERPControlCenter /></P> },
+  { path: "/prism-budget", element: <P><PrismBudgetEmbed /></P> },
+  { path: "/prism-budget/dashboard", element: <P><PrismDashboard /></P> },
+  { path: "/teleprompter", element: <Teleprompter /> },
+];
