@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Upload, Image as ImageIcon, Sparkles, Wand2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ const SourceStep = ({
   const navigate = useNavigate();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [sourceMethod, setSourceMethod] = React.useState<"upload" | "url" | "generate">("upload");
+  const [sourceMethod, setSourceMethod] = useState<"upload" | "url" | "generate">("upload");
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -162,5 +162,4 @@ const SourceStep = ({
   );
 };
 
-import React from "react";
 export default SourceStep;
