@@ -93,7 +93,9 @@ const Teleprompter = () => {
     scrollRef: scroll.scrollRef,
     contentRef: scroll.contentRef,
     applyOffset: scroll.applyOffset,
+  });
   const pip = useTeleprompterPiP();
+
 
   // Remote command handler — applies incoming commands to local scroll/font
   const handleRemoteCommand = useCallback((cmd: RemoteCommand) => {
