@@ -46,6 +46,7 @@ const ERPControlCenter = lazy(() => import("@/pages/ERPControlCenter"));
 const PrismBudgetEmbed = lazy(() => import("@/pages/PrismBudgetEmbed"));
 const PrismDashboard = lazy(() => import("@/pages/PrismDashboard"));
 const Teleprompter = lazy(() => import("@/pages/Teleprompter"));
+const TeleprompterRemote = lazy(() => import("@/pages/TeleprompterRemote"));
 
 const P = PageTransition;
 
@@ -96,4 +97,5 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/prism-budget", element: <P><PrismBudgetEmbed /></P> },
   { path: "/prism-budget/dashboard", element: <P><PrismDashboard /></P> },
   { path: "/teleprompter", element: <Teleprompter /> },
+  { path: "/teleprompter/remote", element: <TeleprompterRemote /> },
 ];
