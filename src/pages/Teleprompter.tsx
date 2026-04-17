@@ -271,12 +271,30 @@ const Teleprompter = () => {
                       return;
                     }
                     pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor });
+                    toast({
+                      title: "Pop-out opened ✨",
+                      description: "It floats above ALL OS windows. If you don't see it over Skool, open Skool in a SEPARATE browser window (not the same tab as the teleprompter).",
+                      duration: 9000,
+                    });
                   }}
                   variant="outline" size="sm"
                   className="border-fuchsia-300/40 text-fuchsia-200 hover:bg-fuchsia-300/10 text-xs"
                   title="Float the teleprompter on top of any window (Zoom, Loom, Skool, OBS)"
                 >
                   <PictureInPicture2 className="w-3 h-3 mr-1" /> {pip.isOpen ? "Close Pop-Out" : "Pop Out (Float on Top)"}
+                </Button>
+                <Button
+                  onClick={() => {
+                    const w = window.open("/teleprompter?popout=1", "teleprompter_popup",
+                      "popup=yes,width=520,height=360,left=100,top=100,alwaysRaised=yes");
+                    if (!w) { toast({ title: "Popup blocked", description: "Allow popups for this site, then try again.", variant: "destructive" }); return; }
+                    toast({ title: "Popup window opened", description: "Drag it over your Skool/Zoom window. Tip: right-click the tab bar > 'Always on top' in Brave/Arc." });
+                  }}
+                  variant="outline" size="sm"
+                  className="border-cyan-300/40 text-cyan-200 hover:bg-cyan-300/10 text-xs"
+                  title="Opens teleprompter in a separate window you can drag over Skool"
+                >
+                  <Maximize className="w-3 h-3 mr-1" /> New Window
                 </Button>
               </div>
 
