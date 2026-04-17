@@ -1,6 +1,6 @@
 import { CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
-import drLymanPointing from "@/assets/dr-lyman-pointing.png";
+import drLymanPointing from "@/assets/dr-lyman-pointing.webp";
 
 const audiences = [
   "Pastors who want to understand and support Greek members in their congregation",

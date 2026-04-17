@@ -17,7 +17,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { staggerContainer, fadeUp, lineGrow } from "@/lib/motion";
-import drLyman from "@/assets/dr-lyman-headshot.png";
+import drLyman from "@/assets/dr-lyman-headshot.webp";
 
 const benefits = [
   { icon: BookOpen, title: "Leadership Courses", desc: "Self-paced training on coaching, compliance, and faith-driven leadership" },

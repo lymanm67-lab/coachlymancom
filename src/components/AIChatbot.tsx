@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import drLymanHeadshot from "@/assets/dr-lyman-headshot.png";
+import drLymanHeadshot from "@/assets/dr-lyman-headshot.webp";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
