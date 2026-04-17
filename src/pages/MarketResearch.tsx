@@ -10,24 +10,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid,
-  PolarAngleAxis, PolarRadiusAxis, Radar,
+  PolarAngleAxis, PolarRadiusAxis, Radar, ScatterChart, Scatter, ZAxis,
 } from "recharts";
-import { Download, FileSpreadsheet, FileText, TrendingUp, MapPin, Target, DollarSign } from "lucide-react";
-
-type Pillar = "Coaching" | "Compliance" | "Faith";
+import { Download, FileSpreadsheet, FileText, TrendingUp, MapPin, Target, DollarSign, Search, Wallet } from "lucide-react";
+import {
+  AFFORDABILITY, SEARCH_QUERIES, PAIN_PRODUCT_FIT, SERVICES_LIST, MSA_COSTS,
+  type Pillar,
+} from "@/data/marketIntent";
 
 interface Segment {
-  id: string;
-  name: string;
-  pillar: Pillar;
-  geography: string;
-  sizeUS: number;
-  medianHHI: number;
-  fit: number;
-  pain: number;
-  income: number;
-  reach: number;
-  urgency: number;
+  id: string; name: string; pillar: Pillar; geography: string;
+  sizeUS: number; medianHHI: number;
+  fit: number; pain: number; income: number; reach: number; urgency: number;
   pitch: string;
 }
 
@@ -88,25 +82,27 @@ const tierFor = (score: number) => {
   return { label: "C — Cold", color: "bg-slate-500/20 text-slate-400 border-slate-500/30" };
 };
 
+const INTENT_BADGE: Record<string, string> = {
+  Informational: "bg-sky-500/20 text-sky-400 border-sky-500/30",
+  Commercial: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+  Transactional: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+};
+
+const ttStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 };
+const axTick = { fill: "hsl(var(--muted-foreground))", fontSize: 11 };
+
 const MarketResearch = () => {
   const [pillarFilter, setPillarFilter] = useState<"all" | Pillar>("all");
   const [search, setSearch] = useState("");
+  const [intentPillar, setIntentPillar] = useState<"all" | Pillar>("all");
 
   const scored = useMemo(
-    () =>
-      SEGMENTS.map((s) => ({ ...s, total: s.fit + s.pain + s.income + s.reach + s.urgency })).sort(
-        (a, b) => b.total - a.total,
-      ),
+    () => SEGMENTS.map((s) => ({ ...s, total: s.fit + s.pain + s.income + s.reach + s.urgency })).sort((a, b) => b.total - a.total),
     [],
   );
 
   const filtered = useMemo(
-    () =>
-      scored.filter(
-        (s) =>
-          (pillarFilter === "all" || s.pillar === pillarFilter) &&
-          (!search || s.name.toLowerCase().includes(search.toLowerCase())),
-      ),
+    () => scored.filter((s) => (pillarFilter === "all" || s.pillar === pillarFilter) && (!search || s.name.toLowerCase().includes(search.toLowerCase()))),
     [scored, pillarFilter, search],
   );
 
@@ -116,66 +112,66 @@ const MarketResearch = () => {
     return (Object.keys(map) as Pillar[]).map((p) => ({ name: p, value: map[p] }));
   }, []);
 
-  const topRadar = useMemo(
-    () =>
-      [
-        { factor: "Fit", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.fit])) },
-        { factor: "Pain", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.pain])) },
-        { factor: "Income", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.income])) },
-        { factor: "Reach", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.reach])) },
-        { factor: "Urgency", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.urgency])) },
-      ],
-    [scored],
-  );
+  const topRadar = useMemo(() => [
+    { factor: "Fit", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.fit])) },
+    { factor: "Pain", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.pain])) },
+    { factor: "Income", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.income])) },
+    { factor: "Reach", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.reach])) },
+    { factor: "Urgency", ...Object.fromEntries(scored.slice(0, 3).map((s) => [s.name, s.urgency])) },
+  ], [scored]);
 
   const top3 = scored.slice(0, 3);
 
+  // Affordability scatter
+  const affordScatter = useMemo(() => SEGMENTS.map((s) => {
+    const a = AFFORDABILITY.find((r) => r.segmentId === s.id);
+    return { name: s.name, pillar: s.pillar, x: s.medianHHI / 1000, y: a?.discretionaryPct ?? 0, z: Math.min(s.sizeUS / 1000, 400), affordIdx: a?.affordabilityIndex ?? 0, spend: a?.categorySpendUSD ?? 0, cycle: a?.buyingCycle ?? "Considered" };
+  }), []);
+
+  // Search queries filtered
+  const filteredQueries = useMemo(
+    () => SEARCH_QUERIES.filter((q) => intentPillar === "all" || q.pillar === intentPillar).sort((a, b) => b.monthlyVolume - a.monthlyVolume),
+    [intentPillar],
+  );
+
+  // Top pain by volume chart
+  const topPainChart = useMemo(
+    () => filteredQueries.slice(0, 12).map((q) => ({ query: q.query.length > 35 ? q.query.slice(0, 32) + "..." : q.query, volume: q.monthlyVolume, difficulty: q.difficulty, matchScore: q.matchScore })),
+    [filteredQueries],
+  );
+
+  // MSA with cost data
+  const msaEnriched = useMemo(() => MSA_DATA.map((m) => {
+    const c = MSA_COSTS.find((mc) => mc.msa === m.msa);
+    return { ...m, col: c?.costOfLivingIndex ?? 100, disposable: c?.disposableIncomePerCapita ?? 0 };
+  }), []);
+
   const downloadCSV = () => {
-    const headers = ["Rank", "Segment", "Pillar", "Geography", "US Size", "Median HHI", "Fit", "Pain", "Income", "Reach", "Urgency", "Total", "Tier", "Pitch"];
-    const rows = scored.map((s, i) => [
-      i + 1, s.name, s.pillar, s.geography, s.sizeUS, s.medianHHI,
-      s.fit, s.pain, s.income, s.reach, s.urgency, s.total,
-      tierFor(s.total).label, `"${s.pitch.replace(/"/g, '""')}"`,
-    ].join(","));
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const headers = ["Rank","Segment","Pillar","Geography","US Size","Median HHI","Fit","Pain","Income","Reach","Urgency","Total","Tier","Afford. Index","Annual Spend","Buying Cycle","Pitch"];
+    const rows = scored.map((s, i) => {
+      const a = AFFORDABILITY.find((r) => r.segmentId === s.id);
+      return [i + 1, s.name, s.pillar, s.geography, s.sizeUS, s.medianHHI, s.fit, s.pain, s.income, s.reach, s.urgency, s.total, tierFor(s.total).label, a?.affordabilityIndex ?? "", a?.categorySpendUSD ?? "", a?.buyingCycle ?? "", `"${s.pitch.replace(/"/g, '""')}"`].join(",");
+    });
+    const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "CoachLyman_MarketResearch_Segments.csv";
-    a.click();
+    Object.assign(document.createElement("a"), { href: url, download: "CoachLyman_MarketResearch_v2.csv" }).click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <>
-      <Helmet>
-        <title>Market Research & Target Analysis | AI Marketing Dept</title>
-      </Helmet>
-
+      <Helmet><title>Market Research & Target Analysis | AI Marketing Dept</title></Helmet>
       <div className="p-6 max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-heading text-3xl font-bold text-foreground">Market Research & Target Analysis</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              US Census ACS 2022 + BLS + Ohio DODD data. 5-factor scoring across 20 ICP segments.
-            </p>
+            <p className="text-sm text-muted-foreground mt-1">US Census ACS 2022 + BLS CEX + Ohio DODD + Google Keyword Data. 5-factor + affordability + intent scoring.</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={downloadCSV} className="gap-2">
-              <Download className="w-4 h-4" /> CSV
-            </Button>
-            <Button variant="outline" size="sm" asChild className="gap-2">
-              <a href="/CoachLyman_MarketResearch.xlsx" download>
-                <FileSpreadsheet className="w-4 h-4" /> Excel
-              </a>
-            </Button>
-            <Button size="sm" asChild className="gap-2 bg-accent hover:bg-accent/90">
-              <a href="/CoachLyman_MarketResearch.pdf" download>
-                <FileText className="w-4 h-4" /> PDF Report
-              </a>
-            </Button>
+            <Button variant="outline" size="sm" onClick={downloadCSV} className="gap-2"><Download className="w-4 h-4" /> CSV</Button>
+            <Button variant="outline" size="sm" asChild className="gap-2"><a href="/CoachLyman_MarketResearch.xlsx" download><FileSpreadsheet className="w-4 h-4" /> Excel</a></Button>
+            <Button size="sm" asChild className="gap-2 bg-accent hover:bg-accent/90"><a href="/CoachLyman_MarketResearch.pdf" download><FileText className="w-4 h-4" /> PDF Report</a></Button>
           </div>
         </div>
 
@@ -184,56 +180,36 @@ const MarketResearch = () => {
           {[
             { label: "Total Segments", value: "20", icon: Target, color: "text-sky-400" },
             { label: "Tier A (Hot)", value: scored.filter((s) => s.total >= 42).length, icon: TrendingUp, color: "text-emerald-400" },
-            { label: "Top MSAs", value: "10", icon: MapPin, color: "text-amber-400" },
-            { label: "Avg HHI (Top 3)", value: `$${Math.round(top3.reduce((a, b) => a + b.medianHHI, 0) / 3 / 1000)}K`, icon: DollarSign, color: "text-violet-400" },
-          ].map((k) => {
-            const Icon = k.icon;
-            return (
-              <Card key={k.label}>
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground">{k.label}</p>
-                    <p className="text-2xl font-bold text-foreground mt-1">{k.value}</p>
-                  </div>
-                  <Icon className={`w-8 h-8 ${k.color}`} />
-                </CardContent>
-              </Card>
-            );
-          })}
+            { label: "Search Queries Tracked", value: SEARCH_QUERIES.length, icon: Search, color: "text-fuchsia-400" },
+            { label: "Avg Afford. Index (Top 3)", value: Math.round([...top3].reduce((a, s) => a + (AFFORDABILITY.find((r) => r.segmentId === s.id)?.affordabilityIndex ?? 0), 0) / 3), icon: Wallet, color: "text-violet-400" },
+          ].map((k) => { const Icon = k.icon; return (
+            <Card key={k.label}><CardContent className="p-4 flex items-center justify-between"><div><p className="text-xs text-muted-foreground">{k.label}</p><p className="text-2xl font-bold text-foreground mt-1">{k.value}</p></div><Icon className={`w-8 h-8 ${k.color}`} /></CardContent></Card>
+          ); })}
         </div>
 
         <Tabs defaultValue="segments" className="space-y-4">
-          <TabsList>
+          <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="segments">Segment Rankings</TabsTrigger>
+            <TabsTrigger value="affordability">💰 Affordability</TabsTrigger>
+            <TabsTrigger value="intent">🔍 Search Intent</TabsTrigger>
+            <TabsTrigger value="heatmap">🎯 Pain × Product</TabsTrigger>
             <TabsTrigger value="demographics">Demographics</TabsTrigger>
-            <TabsTrigger value="geography">Geography (MSAs)</TabsTrigger>
+            <TabsTrigger value="geography">Geography</TabsTrigger>
             <TabsTrigger value="strategy">Pitch Strategy</TabsTrigger>
           </TabsList>
 
-          {/* Segments */}
+          {/* ═══ TAB 1: Segments ═══ */}
           <TabsContent value="segments" className="space-y-4">
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Top 3 Segments — Factor Comparison</CardTitle>
-              </CardHeader>
+              <CardHeader className="pb-3"><CardTitle className="text-base">Top 3 Segments — Factor Comparison</CardTitle></CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={320}>
                   <RadarChart data={topRadar}>
                     <PolarGrid stroke="hsl(var(--border))" />
-                    <PolarAngleAxis dataKey="factor" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
-                    <PolarRadiusAxis domain={[0, 10]} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} />
-                    {top3.map((s, i) => (
-                      <Radar
-                        key={s.id}
-                        name={s.name}
-                        dataKey={s.name}
-                        stroke={["hsl(173 80% 40%)", "hsl(217 91% 60%)", "hsl(38 92% 50%)"][i]}
-                        fill={["hsl(173 80% 40%)", "hsl(217 91% 60%)", "hsl(38 92% 50%)"][i]}
-                        fillOpacity={0.25}
-                      />
-                    ))}
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }} />
+                    <PolarAngleAxis dataKey="factor" tick={axTick} />
+                    <PolarRadiusAxis domain={[0, 10]} tick={{ ...axTick, fontSize: 10 }} />
+                    {top3.map((s, i) => <Radar key={s.id} name={s.name} dataKey={s.name} stroke={[PILLAR_COLORS.Compliance, PILLAR_COLORS.Coaching, PILLAR_COLORS.Faith][i]} fill={[PILLAR_COLORS.Compliance, PILLAR_COLORS.Coaching, PILLAR_COLORS.Faith][i]} fillOpacity={0.25} />)}
+                    <Legend wrapperStyle={{ fontSize: 11 }} /><Tooltip contentStyle={ttStyle} />
                   </RadarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -243,16 +219,9 @@ const MarketResearch = () => {
               <CardHeader className="pb-3 flex-row items-center justify-between gap-3 flex-wrap">
                 <CardTitle className="text-base">All Segments (Ranked)</CardTitle>
                 <div className="flex gap-2">
-                  <Input
-                    placeholder="Search segments..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="w-48 h-8 text-xs"
-                  />
+                  <Input placeholder="Search segments..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48 h-8 text-xs" />
                   <Select value={pillarFilter} onValueChange={(v) => setPillarFilter(v as typeof pillarFilter)}>
-                    <SelectTrigger className="w-36 h-8 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
+                    <SelectTrigger className="w-36 h-8 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Pillars</SelectItem>
                       <SelectItem value="Coaching">Coaching</SelectItem>
@@ -264,44 +233,29 @@ const MarketResearch = () => {
               </CardHeader>
               <CardContent className="overflow-x-auto">
                 <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-10">#</TableHead>
-                      <TableHead>Segment</TableHead>
-                      <TableHead>Pillar</TableHead>
-                      <TableHead className="text-right">Fit</TableHead>
-                      <TableHead className="text-right">Pain</TableHead>
-                      <TableHead className="text-right">Income</TableHead>
-                      <TableHead className="text-right">Reach</TableHead>
-                      <TableHead className="text-right">Urgency</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                      <TableHead>Tier</TableHead>
-                    </TableRow>
-                  </TableHeader>
+                  <TableHeader><TableRow>
+                    <TableHead className="w-10">#</TableHead><TableHead>Segment</TableHead><TableHead>Pillar</TableHead>
+                    <TableHead className="text-right">Fit</TableHead><TableHead className="text-right">Pain</TableHead><TableHead className="text-right">Income</TableHead><TableHead className="text-right">Reach</TableHead><TableHead className="text-right">Urgency</TableHead><TableHead className="text-right">Total</TableHead>
+                    <TableHead className="text-right">Afford.</TableHead><TableHead>Cycle</TableHead><TableHead>Tier</TableHead>
+                  </TableRow></TableHeader>
                   <TableBody>
-                    {filtered.map((s, i) => {
+                    {filtered.map((s) => {
                       const t = tierFor(s.total);
+                      const a = AFFORDABILITY.find((r) => r.segmentId === s.id);
                       return (
                         <TableRow key={s.id}>
                           <TableCell className="text-muted-foreground text-xs">{scored.indexOf(s) + 1}</TableCell>
-                          <TableCell className="font-medium text-sm">
-                            {s.name}
-                            <div className="text-xs text-muted-foreground">{s.geography} · {s.sizeUS.toLocaleString()} US · ${(s.medianHHI / 1000).toFixed(0)}K HHI</div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[s.pillar], color: PILLAR_COLORS[s.pillar] }}>
-                              {s.pillar}
-                            </Badge>
-                          </TableCell>
+                          <TableCell className="font-medium text-sm">{s.name}<div className="text-xs text-muted-foreground">{s.geography} · {s.sizeUS.toLocaleString()} US · ${(s.medianHHI / 1000).toFixed(0)}K HHI</div></TableCell>
+                          <TableCell><Badge variant="outline" style={{ borderColor: PILLAR_COLORS[s.pillar], color: PILLAR_COLORS[s.pillar] }}>{s.pillar}</Badge></TableCell>
                           <TableCell className="text-right text-sm">{s.fit}</TableCell>
                           <TableCell className="text-right text-sm">{s.pain}</TableCell>
                           <TableCell className="text-right text-sm">{s.income}</TableCell>
                           <TableCell className="text-right text-sm">{s.reach}</TableCell>
                           <TableCell className="text-right text-sm">{s.urgency}</TableCell>
                           <TableCell className="text-right font-bold">{s.total}/50</TableCell>
-                          <TableCell>
-                            <Badge className={t.color} variant="outline">{t.label}</Badge>
-                          </TableCell>
+                          <TableCell className="text-right text-sm">{a?.affordabilityIndex ?? "—"}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{a?.buyingCycle ?? "—"}</TableCell>
+                          <TableCell><Badge className={t.color} variant="outline">{t.label}</Badge></TableCell>
                         </TableRow>
                       );
                     })}
@@ -311,7 +265,181 @@ const MarketResearch = () => {
             </Card>
           </TabsContent>
 
-          {/* Demographics */}
+          {/* ═══ TAB 2: Affordability Matrix (NEW) ═══ */}
+          <TabsContent value="affordability" className="space-y-4">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Affordability Quadrant — Income vs Discretionary Spend %</CardTitle>
+                <p className="text-xs text-muted-foreground">Bubble size = segment population. X = Median HHI ($K). Y = Discretionary % available for services.</p>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={420}>
+                  <ScatterChart margin={{ top: 10, right: 30, bottom: 20, left: 10 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis type="number" dataKey="x" name="Median HHI ($K)" tick={axTick} label={{ value: "Median HHI ($K)", position: "insideBottom", offset: -10, fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                    <YAxis type="number" dataKey="y" name="Discretionary %" tick={axTick} unit="%" label={{ value: "Discretionary %", angle: -90, position: "insideLeft", fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                    <ZAxis type="number" dataKey="z" range={[60, 400]} name="Population (K)" />
+                    <Tooltip contentStyle={ttStyle} formatter={(v: number, name: string) => [name === "Population (K)" ? `${v}K` : name.includes("HHI") ? `$${v}K` : `${v}%`, name]} />
+                    {/* quadrant reference lines */}
+                    <Scatter data={affordScatter.filter((d) => d.pillar === "Coaching")} fill={PILLAR_COLORS.Coaching} name="Coaching" />
+                    <Scatter data={affordScatter.filter((d) => d.pillar === "Compliance")} fill={PILLAR_COLORS.Compliance} name="Compliance" />
+                    <Scatter data={affordScatter.filter((d) => d.pillar === "Faith")} fill={PILLAR_COLORS.Faith} name="Faith" />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                  </ScatterChart>
+                </ResponsiveContainer>
+                <div className="flex gap-6 mt-3 text-xs text-muted-foreground justify-center flex-wrap">
+                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-emerald-500" /> Premium-Ready (HHI &gt;$120K + &gt;15%)</span>
+                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-amber-500" /> Value-Sensitive (High income, low disc.)</span>
+                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-orange-500" /> Aspirational (Lower income, high willingness)</span>
+                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-slate-500" /> Out-of-Budget (&lt;$70K &amp; &lt;10%)</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3"><CardTitle className="text-base">Affordability Index by Segment</CardTitle></CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={420}>
+                  <BarChart data={scored.map((s) => ({ name: s.name.length > 20 ? s.name.slice(0, 18) + "..." : s.name, idx: AFFORDABILITY.find((r) => r.segmentId === s.id)?.affordabilityIndex ?? 0, spend: AFFORDABILITY.find((r) => r.segmentId === s.id)?.categorySpendUSD ?? 0 }))} layout="vertical" margin={{ left: 140 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis type="number" domain={[0, 100]} tick={axTick} />
+                    <YAxis type="category" dataKey="name" tick={axTick} width={160} />
+                    <Tooltip contentStyle={ttStyle} formatter={(v: number, name: string) => [name === "Afford. Index" ? `${v}/100` : `$${v.toLocaleString()}/yr`, name]} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="idx" fill="hsl(var(--accent))" name="Afford. Index" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* ═══ TAB 3: Search Intent & Pain Points (NEW) ═══ */}
+          <TabsContent value="intent" className="space-y-4">
+            <Card>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3 flex-wrap">
+                <CardTitle className="text-base">Top Pain-Point Search Queries — Monthly Volume</CardTitle>
+                <Select value={intentPillar} onValueChange={(v) => setIntentPillar(v as typeof intentPillar)}>
+                  <SelectTrigger className="w-36 h-8 text-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Pillars</SelectItem>
+                    <SelectItem value="Coaching">Coaching</SelectItem>
+                    <SelectItem value="Compliance">Compliance</SelectItem>
+                    <SelectItem value="Faith">Faith</SelectItem>
+                  </SelectContent>
+                </Select>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={Math.max(300, topPainChart.length * 32)}>
+                  <BarChart data={topPainChart} layout="vertical" margin={{ left: 200 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis type="number" tick={axTick} />
+                    <YAxis type="category" dataKey="query" tick={axTick} width={220} />
+                    <Tooltip contentStyle={ttStyle} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="volume" fill="hsl(var(--accent))" name="Monthly Volume" />
+                    <Bar dataKey="matchScore" fill="hsl(173 80% 40%)" name="Service Match (0-10)" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3"><CardTitle className="text-base">Full Query Detail — {filteredQueries.length} Tracked Searches</CardTitle></CardHeader>
+              <CardContent className="overflow-x-auto">
+                <Table>
+                  <TableHeader><TableRow>
+                    <TableHead>Search Query</TableHead><TableHead>Pillar</TableHead><TableHead className="text-right">Vol/mo</TableHead><TableHead className="text-right">KD</TableHead><TableHead>Intent</TableHead><TableHead>Matched Service</TableHead><TableHead className="text-right">Match</TableHead><TableHead>Ad Hook</TableHead>
+                  </TableRow></TableHeader>
+                  <TableBody>
+                    {filteredQueries.map((q, i) => (
+                      <TableRow key={i}>
+                        <TableCell className="font-medium text-sm max-w-[240px] truncate">{q.query}</TableCell>
+                        <TableCell><Badge variant="outline" style={{ borderColor: PILLAR_COLORS[q.pillar], color: PILLAR_COLORS[q.pillar] }}>{q.pillar}</Badge></TableCell>
+                        <TableCell className="text-right text-sm font-mono">{q.monthlyVolume.toLocaleString()}</TableCell>
+                        <TableCell className="text-right text-sm">{q.difficulty}</TableCell>
+                        <TableCell><Badge className={INTENT_BADGE[q.intent]} variant="outline">{q.intent}</Badge></TableCell>
+                        <TableCell className="text-xs text-muted-foreground max-w-[180px] truncate">{q.matchedService}</TableCell>
+                        <TableCell className="text-right font-bold">{q.matchScore}/10</TableCell>
+                        <TableCell className="text-xs text-muted-foreground max-w-[220px] truncate italic">{q.adHook}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* ═══ TAB 4: Pain × Product Heatmap (NEW) ═══ */}
+          <TabsContent value="heatmap" className="space-y-4">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Pain × Product Fit Heatmap</CardTitle>
+                <p className="text-xs text-muted-foreground">Rows = top pain points. Columns = your services. Cell = fit strength (0-10). Dark green = strong fit, gray = no coverage (gap opportunity).</p>
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="sticky left-0 bg-card z-10">Pain Point</TableHead>
+                      <TableHead className="sticky left-0 bg-card z-10">Pillar</TableHead>
+                      {SERVICES_LIST.map((s) => <TableHead key={s} className="text-center text-xs px-2 min-w-[80px]"><div className="writing-mode-vertical">{s}</div></TableHead>)}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {PAIN_PRODUCT_FIT.map((row) => (
+                      <TableRow key={row.pain}>
+                        <TableCell className="font-medium text-sm sticky left-0 bg-card whitespace-nowrap">{row.pain}</TableCell>
+                        <TableCell className="sticky left-0 bg-card"><Badge variant="outline" style={{ borderColor: PILLAR_COLORS[row.pillar], color: PILLAR_COLORS[row.pillar] }}>{row.pillar}</Badge></TableCell>
+                        {SERVICES_LIST.map((svc) => {
+                          const val = row.fits[svc] ?? 0;
+                          const bg = val >= 9 ? "bg-emerald-500/40" : val >= 7 ? "bg-emerald-500/25" : val >= 4 ? "bg-amber-500/20" : val > 0 ? "bg-slate-500/15" : "";
+                          return <TableCell key={svc} className={`text-center text-sm font-mono ${bg}`}>{val > 0 ? val : <span className="text-muted-foreground/30">—</span>}</TableCell>;
+                        })}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <Card>
+                <CardHeader className="pb-3"><CardTitle className="text-base">Service Coverage Score</CardTitle></CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={SERVICES_LIST.map((svc) => ({ name: svc, coverage: PAIN_PRODUCT_FIT.reduce((sum, r) => sum + (r.fits[svc] ?? 0), 0) })).sort((a, b) => b.coverage - a.coverage)}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="name" tick={{ ...axTick, fontSize: 9 }} angle={-30} textAnchor="end" height={60} />
+                      <YAxis tick={axTick} />
+                      <Tooltip contentStyle={ttStyle} />
+                      <Bar dataKey="coverage" fill="hsl(var(--accent))" name="Total Fit Score" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3"><CardTitle className="text-base">Gap Opportunities</CardTitle></CardHeader>
+                <CardContent className="space-y-2">
+                  {PAIN_PRODUCT_FIT.filter((r) => Object.values(r.fits).every((v) => v < 7)).map((r) => (
+                    <div key={r.pain} className="border border-border rounded-lg p-3">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="bg-red-500/15 text-red-400 border-red-500/30">Gap</Badge>
+                        <span className="text-sm font-medium">{r.pain}</span>
+                        <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[r.pillar], color: PILLAR_COLORS[r.pillar] }}>{r.pillar}</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">No service scores 7+ for this pain. Consider building a dedicated product/module.</p>
+                    </div>
+                  ))}
+                  {PAIN_PRODUCT_FIT.every((r) => Object.values(r.fits).some((v) => v >= 7)) && (
+                    <p className="text-sm text-emerald-400">✓ All pain points have at least one strong service match (7+).</p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* ═══ TAB 5: Demographics ═══ */}
           <TabsContent value="demographics" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <Card>
@@ -320,30 +448,22 @@ const MarketResearch = () => {
                   <ResponsiveContainer width="100%" height={280}>
                     <PieChart>
                       <Pie data={pillarTotals} dataKey="value" nameKey="name" outerRadius={100} label>
-                        {pillarTotals.map((p) => (
-                          <Cell key={p.name} fill={PILLAR_COLORS[p.name as Pillar]} />
-                        ))}
+                        {pillarTotals.map((p) => <Cell key={p.name} fill={PILLAR_COLORS[p.name as Pillar]} />)}
                       </Pie>
-                      <Tooltip
-                        contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
-                        formatter={(v: number) => v.toLocaleString()}
-                      />
+                      <Tooltip contentStyle={ttStyle} formatter={(v: number) => v.toLocaleString()} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
-
               <Card>
                 <CardHeader className="pb-3"><CardTitle className="text-base">Household Income Distribution by Pillar</CardTitle></CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={INCOME_BANDS}>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                      <XAxis dataKey="band" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
-                      <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} unit="%" />
-                      <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }} />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <XAxis dataKey="band" tick={axTick} /><YAxis tick={axTick} unit="%" />
+                      <Tooltip contentStyle={ttStyle} /><Legend wrapperStyle={{ fontSize: 11 }} />
                       <Bar dataKey="coaching" fill={PILLAR_COLORS.Coaching} name="Coaching" />
                       <Bar dataKey="compliance" fill={PILLAR_COLORS.Compliance} name="Compliance" />
                       <Bar dataKey="faith" fill={PILLAR_COLORS.Faith} name="Faith" />
@@ -352,7 +472,6 @@ const MarketResearch = () => {
                 </CardContent>
               </Card>
             </div>
-
             <Card>
               <CardHeader className="pb-3"><CardTitle className="text-base">Psychographic Themes</CardTitle></CardHeader>
               <CardContent className="grid md:grid-cols-3 gap-4 text-sm">
@@ -362,60 +481,47 @@ const MarketResearch = () => {
                   { p: "Faith", themes: ["Service-oriented", "Community builder", "Legacy mindset", "Mission-driven", "Mentorship hungry"] },
                 ] as const).map((g) => (
                   <div key={g.p} className="space-y-2">
-                    <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[g.p as Pillar], color: PILLAR_COLORS[g.p as Pillar] }}>
-                      {g.p}
-                    </Badge>
-                    <ul className="space-y-1 text-muted-foreground text-xs">
-                      {g.themes.map((t) => <li key={t}>• {t}</li>)}
-                    </ul>
+                    <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[g.p as Pillar], color: PILLAR_COLORS[g.p as Pillar] }}>{g.p}</Badge>
+                    <ul className="space-y-1 text-muted-foreground text-xs">{g.themes.map((t) => <li key={t}>• {t}</li>)}</ul>
                   </div>
                 ))}
               </CardContent>
             </Card>
           </TabsContent>
 
-          {/* Geography */}
+          {/* ═══ TAB 6: Geography ═══ */}
           <TabsContent value="geography" className="space-y-4">
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Top 10 MSAs — ICP Density vs Median HHI</CardTitle></CardHeader>
+              <CardHeader className="pb-3"><CardTitle className="text-base">Top 10 MSAs — ICP Density vs SAM</CardTitle></CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={MSA_DATA} layout="vertical" margin={{ left: 90 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis type="number" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
-                    <YAxis type="category" dataKey="msa" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} width={120} />
-                    <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }} />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <XAxis type="number" tick={axTick} /><YAxis type="category" dataKey="msa" tick={axTick} width={120} />
+                    <Tooltip contentStyle={ttStyle} /><Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="icpDensity" fill="hsl(var(--accent))" name="ICP Density (0-100)" />
                     <Bar dataKey="sam" fill="hsl(173 80% 40%)" name="SAM (units)" />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
-
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">MSA Detail Table</CardTitle></CardHeader>
+              <CardHeader className="pb-3"><CardTitle className="text-base">MSA Detail — with Cost of Living & Disposable Income</CardTitle></CardHeader>
               <CardContent className="overflow-x-auto">
                 <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>MSA</TableHead>
-                      <TableHead className="text-right">ICP Density</TableHead>
-                      <TableHead className="text-right">Median HHI</TableHead>
-                      <TableHead className="text-right">SAM</TableHead>
-                      <TableHead>Recommended Channel</TableHead>
-                    </TableRow>
-                  </TableHeader>
+                  <TableHeader><TableRow>
+                    <TableHead>MSA</TableHead><TableHead className="text-right">ICP Density</TableHead><TableHead className="text-right">Median HHI</TableHead><TableHead className="text-right">COL Index</TableHead><TableHead className="text-right">Disposable/Cap</TableHead><TableHead className="text-right">SAM</TableHead><TableHead>Channel</TableHead>
+                  </TableRow></TableHeader>
                   <TableBody>
-                    {MSA_DATA.map((m) => (
+                    {msaEnriched.map((m) => (
                       <TableRow key={m.msa}>
                         <TableCell className="font-medium text-sm">{m.msa}</TableCell>
                         <TableCell className="text-right text-sm">{m.icpDensity}</TableCell>
                         <TableCell className="text-right text-sm">${(m.medianHHI / 1000).toFixed(0)}K</TableCell>
+                        <TableCell className="text-right text-sm">{m.col}</TableCell>
+                        <TableCell className="text-right text-sm">${(m.disposable / 1000).toFixed(1)}K</TableCell>
                         <TableCell className="text-right text-sm">{m.sam.toLocaleString()}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {m.msa.includes("OH") ? "Meta + LinkedIn DODD geo-fence" : m.msa.includes("Atlanta") || m.msa.includes("DC") ? "Meta + Sacred Greeks community" : "LinkedIn + Google Search"}
-                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{m.msa.includes("OH") ? "Meta + LinkedIn DODD geo-fence" : m.msa.includes("Atlanta") || m.msa.includes("DC") ? "Meta + Sacred Greeks community" : "LinkedIn + Google Search"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -424,27 +530,33 @@ const MarketResearch = () => {
             </Card>
           </TabsContent>
 
-          {/* Strategy */}
+          {/* ═══ TAB 7: Strategy ═══ */}
           <TabsContent value="strategy" className="space-y-4">
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Recommended Pitch by Segment</CardTitle></CardHeader>
+              <CardHeader className="pb-3"><CardTitle className="text-base">Recommended Pitch by Segment — with Top Search Queries</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 {scored.slice(0, 10).map((s, i) => {
                   const t = tierFor(s.total);
+                  const a = AFFORDABILITY.find((r) => r.segmentId === s.id);
+                  const matchedQueries = SEARCH_QUERIES.filter((q) => q.pillar === s.pillar).slice(0, 3);
                   return (
                     <div key={s.id} className="border border-border rounded-lg p-4 hover:bg-muted/30 transition-colors">
                       <div className="flex items-start justify-between gap-3 mb-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-muted-foreground text-xs font-mono">#{i + 1}</span>
                           <h3 className="font-semibold text-sm">{s.name}</h3>
-                          <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[s.pillar], color: PILLAR_COLORS[s.pillar] }}>
-                            {s.pillar}
-                          </Badge>
+                          <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[s.pillar], color: PILLAR_COLORS[s.pillar] }}>{s.pillar}</Badge>
                           <Badge className={t.color} variant="outline">{t.label}</Badge>
+                          <Badge variant="outline" className="text-xs">Afford: {a?.affordabilityIndex ?? "—"}/100</Badge>
                         </div>
                         <span className="text-sm font-bold text-accent">{s.total}/50</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">{s.pitch}</p>
+                      <p className="text-xs text-muted-foreground mb-2">{s.pitch}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {matchedQueries.map((q) => (
+                          <span key={q.query} className="text-[10px] bg-muted/50 text-muted-foreground px-2 py-0.5 rounded-full">🔍 {q.query} ({q.monthlyVolume.toLocaleString()}/mo)</span>
+                        ))}
+                      </div>
                     </div>
                   );
                 })}
