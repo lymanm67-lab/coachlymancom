@@ -14,6 +14,10 @@ import {
 import { useTeleprompterScroll } from "@/hooks/useTeleprompterScroll";
 import { useTeleprompterCamera } from "@/hooks/useTeleprompterCamera";
 import { useTeleprompterRecordings } from "@/hooks/useTeleprompterRecordings";
+import { useTeleprompterFlowMode } from "@/hooks/useTeleprompterFlowMode";
+import { useTeleprompterRemote, type RemoteCommand } from "@/hooks/useTeleprompterRemote";
+import { useTeleprompterLibrary, type ScriptItem } from "@/hooks/useTeleprompterLibrary";
+import { FlowModePanel, RemotePanel, LibraryPanel } from "@/components/teleprompter/TeleprompterPanels";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
 
@@ -70,12 +74,34 @@ const Teleprompter = () => {
   const [loadingScripts, setLoadingScripts] = useState(false);
   const [savedScripts, setSavedScripts] = useState<{ name: string; content: string; isUserSaved: boolean }[]>([]);
   const [pasteError, setPasteError] = useState<string | null>(null);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [selectedScript, setSelectedScript] = useState<ScriptItem | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scroll = useTeleprompterScroll();
   const camera = useTeleprompterCamera();
   const recordings = useTeleprompterRecordings();
+  const library = useTeleprompterLibrary();
+  const flow = useTeleprompterFlowMode({
+    script,
+    scrollRef: scroll.scrollRef,
+    contentRef: scroll.contentRef,
+    applyOffset: scroll.applyOffset,
+  });
+
+  // Remote command handler — applies incoming commands to local scroll/font
+  const handleRemoteCommand = useCallback((cmd: RemoteCommand) => {
+    switch (cmd.type) {
+      case "play": if (!scroll.isPlaying) scroll.handlePlayPause(); break;
+      case "pause": if (scroll.isPlaying) scroll.handlePlayPause(); break;
+      case "reset": scroll.resetScroll(); break;
+      case "scroll": scroll.nudgeScroll(cmd.direction); break;
+      case "speed": scroll.setSpeed(cmd.value); break;
+      case "fontSize": scroll.setFontSize(cmd.value); break;
+    }
+  }, [scroll]);
+  const remote = useTeleprompterRemote({ onCommand: handleRemoteCommand });
 
   // Re-align content when script/font changes
   useEffect(() => { scroll.stopScrolling(); scroll.applyOffset(0); }, [script, scroll.fontSize]);
@@ -205,6 +231,37 @@ const Teleprompter = () => {
                     <Button variant="outline" size="sm" onClick={saveScript} disabled={!script.trim() || script === DEFAULT_SCRIPT} className="border-green-400/40 text-green-400 hover:bg-green-400/10 text-xs"><Save className="w-3 h-3 mr-1" />Save</Button>
                   </div>
                 </div>
+              )}
+
+              {/* Flow mode + Remote control */}
+              <div className="flex items-center justify-center gap-3 flex-wrap">
+                <FlowModePanel
+                  isListening={flow.isListening} supported={flow.supported}
+                  matched={flow.matchedIndex} total={flow.totalWords}
+                  onToggle={flow.toggle} error={flow.error}
+                />
+                <RemotePanel
+                  pairCode={remote.pairCode} connected={remote.connected} role={remote.role}
+                  onStartHost={remote.startHost} onStop={remote.stop}
+                />
+                <Button onClick={() => setShowLibrary(s => !s)} variant="outline" size="sm"
+                  className="border-white/20 text-white hover:bg-white/10 text-xs">
+                  <FileText className="w-3 h-3 mr-1" /> Library
+                </Button>
+              </div>
+
+              {showLibrary && (
+                <LibraryPanel
+                  folders={library.folders} scripts={library.scripts}
+                  loading={library.loading} authed={library.authed}
+                  selectedScript={selectedScript}
+                  onSelect={(s) => { setScript(s.content); setSelectedScript(s); scroll.resetScroll(); flow.resetCursor(); library.touchUsed(s.id); toast({ title: `Loaded "${s.title}"` }); }}
+                  onCreateFolder={library.createFolder}
+                  onDeleteFolder={library.deleteFolder}
+                  onSaveCurrent={async (title, folderId) => { await library.saveScript({ title, content: script, folder_id: folderId }); }}
+                  onDeleteScript={async (id) => { await library.deleteScript(id); if (selectedScript?.id === id) setSelectedScript(null); }}
+                  onClose={() => setShowLibrary(false)}
+                />
               )}
 
               {/* Main controls */}
