@@ -189,7 +189,7 @@ const MarketResearch = () => {
         </div>
 
         <SettingsOverviewPanel
-          title="How to Use Market Research"
+          title="How to Use Market Intelligence"
           subtitle="Affordability, search intent, and pain-to-product fit — all in one cockpit"
           accentColor="text-violet-400"
           icon={<Compass className="w-5 h-5" />}
