@@ -17,7 +17,7 @@ const HeroBrand = () => {
   return (
     <section className="relative min-h-[90vh] md:min-h-screen flex items-center overflow-hidden" aria-label="Hero">
       <Helmet>
-        <link rel="preload" as="image" href={heroBackground} fetchpriority="high" />
+        <link rel="preload" as="image" href={heroBackground} fetchPriority="high" />
       </Helmet>
       <div className="absolute inset-0">
         {/* Video hero with image fallback */}
