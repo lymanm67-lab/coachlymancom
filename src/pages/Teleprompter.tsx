@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import {
   Play, Pause, RotateCcw, Camera, CameraOff, Type, Maximize, Minimize, FlipHorizontal,
   ChevronUp, ChevronDown, FileText, Settings, Clipboard, Circle, Square, Download,
-  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle, Download,
+  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle,
 } from "lucide-react";
 import { TeleprompterHowTo } from "@/components/teleprompter/TeleprompterHowTo";
 import { TeleprompterInstall } from "@/components/teleprompter/TeleprompterInstall";
