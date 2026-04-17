@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { Download, FileSpreadsheet, FileText, TrendingUp, MapPin, Target, DollarSign, Search, Wallet, Compass } from "lucide-react";
 import { SettingsOverviewPanel } from "@/components/content-studio/SettingsOverviewPanel";
+import { SectionTTSButton } from "@/components/marketing/SectionTTSButton";
 import {
   AFFORDABILITY, SEARCH_QUERIES, PAIN_PRODUCT_FIT, SERVICES_LIST, MSA_COSTS,
   type Pillar,
@@ -256,7 +257,10 @@ const MarketResearch = () => {
           {/* ═══ TAB 1: Segments ═══ */}
           <TabsContent value="segments" className="space-y-4">
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Top 3 Segments — Factor Comparison</CardTitle></CardHeader>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">Top 3 Segments — Factor Comparison</CardTitle>
+                <SectionTTSButton text="This radar chart compares your top 3 ranked segments across the five scoring factors: Fit, Pain, Income, Reach, and Urgency. Each axis is scored 0 to 10. The wider and more balanced the shape, the stronger the segment. Look for segments that score high on Pain and Urgency together, those are your fastest closers. Next step: pick the top scoring segment and build a 30 day Meta or LinkedIn campaign targeting that audience with the recommended pitch found in the Strategy tab." />
+              </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={320}>
                   <RadarChart data={topRadar}>
@@ -272,7 +276,10 @@ const MarketResearch = () => {
 
             <Card>
               <CardHeader className="pb-3 flex-row items-center justify-between gap-3 flex-wrap">
-                <CardTitle className="text-base">All Segments (Ranked)</CardTitle>
+                <div className="flex items-center gap-2">
+                  <CardTitle className="text-base">All Segments (Ranked)</CardTitle>
+                  <SectionTTSButton text="This is your master ranking of all 20 ideal customer segments. Each row shows the five factor scores and a Total out of 50. Tier A Hot means score 42 or higher, ready to pitch this week. Tier B Warm means 35 to 41, nurture with content. Tier C Cold means below 35, deprioritize. The Afford column shows their ability to pay, and Cycle shows the typical buying timeline. Next step: filter by your strongest pillar, export the top 5 Tier A segments, and assign each one to a campaign owner. Refresh scores quarterly as new data comes in." />
+                </div>
                 <div className="flex gap-2">
                   <Input placeholder="Search segments..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48 h-8 text-xs" />
                   <Select value={pillarFilter} onValueChange={(v) => setPillarFilter(v as typeof pillarFilter)}>
@@ -324,7 +331,10 @@ const MarketResearch = () => {
           <TabsContent value="affordability" className="space-y-4">
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Affordability Quadrant — Income vs Discretionary Spend %</CardTitle>
+                <div className="flex items-start justify-between gap-3 flex-wrap">
+                  <CardTitle className="text-base">Affordability Quadrant — Income vs Discretionary Spend %</CardTitle>
+                  <SectionTTSButton text="This bubble chart answers the critical question: can this segment actually afford your offer? The X axis is median household income in thousands. The Y axis is the percent of income they have available for discretionary services like coaching or compliance. Bubble size represents segment population. Look in the upper right quadrant for Premium Ready segments, high income with high willingness to spend, those tolerate $5,000 a month retainers and high ticket programs. Bottom right are Value Sensitive, high earners who guard discretionary spend, sell them ROI not lifestyle. Upper left are Aspirational, lower income but eager, offer them payment plans or low ticket entry products. Bottom left are Out of Budget, deprioritize or build a free funnel. Next step: match each Tier A segment to the right price tier before launching a campaign." />
+                </div>
                 <p className="text-xs text-muted-foreground">Bubble size = segment population. X = Median HHI ($K). Y = Discretionary % available for services.</p>
               </CardHeader>
               <CardContent>
@@ -352,7 +362,10 @@ const MarketResearch = () => {
             </Card>
 
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Affordability Index by Segment</CardTitle></CardHeader>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">Affordability Index by Segment</CardTitle>
+                <SectionTTSButton text="This bar chart ranks every segment by Affordability Index, a 0 to 100 score combining median income, discretionary spend percentage, and existing category spending. A score above 75 means premium pricing is on the table. 50 to 75 means mid tier offers fit best. Below 50 means you must lead with low ticket entry products or payment plans. Next step: align your offer ladder. Send Premium Ready segments to the $5K consulting page, send mid tier segments to the $97 to $497 course funnels, send low tier segments to the $9 to $37 audio products as the entry point." />
+              </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={420}>
                   <BarChart data={scored.map((s) => ({ name: s.name.length > 20 ? s.name.slice(0, 18) + "..." : s.name, idx: AFFORDABILITY.find((r) => r.segmentId === s.id)?.affordabilityIndex ?? 0, spend: AFFORDABILITY.find((r) => r.segmentId === s.id)?.categorySpendUSD ?? 0 }))} layout="vertical" margin={{ left: 140 }}>
@@ -372,7 +385,10 @@ const MarketResearch = () => {
           <TabsContent value="intent" className="space-y-4">
             <Card>
               <CardHeader className="pb-3 flex-row items-center justify-between gap-3 flex-wrap">
-                <CardTitle className="text-base">Top Pain-Point Search Queries — Monthly Volume</CardTitle>
+                <div className="flex items-center gap-2">
+                  <CardTitle className="text-base">Top Pain-Point Search Queries — Monthly Volume</CardTitle>
+                  <SectionTTSButton text="This chart shows the highest volume search queries your ideal customers are typing into Google every month, paired with how strongly your existing services match each query. Tall bars equal real demand. A high Service Match score above 7 means you can convert that traffic immediately with current offers. A low match score on a high volume query is a content gap to fill. Filter by pillar to see the queries most relevant to one audience. Next step: pick the top 5 high volume, high match queries and turn them into SEO blog posts, Google Ads keywords, and YouTube video titles within the next 30 days." />
+                </div>
                 <Select value={intentPillar} onValueChange={(v) => setIntentPillar(v as typeof intentPillar)}>
                   <SelectTrigger className="w-36 h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -399,7 +415,10 @@ const MarketResearch = () => {
             </Card>
 
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Full Query Detail — {filteredQueries.length} Tracked Searches</CardTitle></CardHeader>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">Full Query Detail — {filteredQueries.length} Tracked Searches</CardTitle>
+                <SectionTTSButton text="This is your full keyword intelligence table. Each row is a real search query with monthly volume, keyword difficulty or KD, search intent, the matched service, a fit score from 0 to 10, and a ready to use ad hook. Transactional intent means the searcher is ready to buy now, prioritize those for paid ads. Commercial intent means they are comparing solutions, target with case studies and comparison pages. Informational intent means they are still learning, capture them with blog content and email opt ins. Next step: copy the ad hooks for your top transactional queries directly into Google Ads or Meta Ads campaigns this week, and build a content calendar around the highest volume informational queries." />
+              </CardHeader>
               <CardContent className="overflow-x-auto">
                 <Table>
                   <TableHeader><TableRow>
@@ -428,7 +447,10 @@ const MarketResearch = () => {
           <TabsContent value="heatmap" className="space-y-4">
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Pain × Product Fit Heatmap</CardTitle>
+                <div className="flex items-start justify-between gap-3 flex-wrap">
+                  <CardTitle className="text-base">Pain × Product Fit Heatmap</CardTitle>
+                  <SectionTTSButton text="This heatmap is a visual diagnostic of how well your product line solves your audience's actual pain points. Each row is a top pain point. Each column is one of your services. Cells are color coded by fit strength on a 0 to 10 scale. Dark green cells mean strong fit, that pain has a clear product solution. Amber cells mean partial fit, your service helps but is not the perfect answer. Gray cells mean no coverage at all, that is a product gap. Next step: count the gray rows. Each one is either a new product opportunity, a positioning rewrite, or a partnership to acquire. If a single service column has many dark green cells, that is your hero product, double down on its marketing budget." />
+                </div>
                 <p className="text-xs text-muted-foreground">Rows = top pain points. Columns = your services. Cell = fit strength (0-10). Dark green = strong fit, gray = no coverage (gap opportunity).</p>
               </CardHeader>
               <CardContent className="overflow-x-auto">
@@ -459,7 +481,10 @@ const MarketResearch = () => {
 
             <div className="grid md:grid-cols-2 gap-4">
               <Card>
-                <CardHeader className="pb-3"><CardTitle className="text-base">Service Coverage Score</CardTitle></CardHeader>
+                <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                  <CardTitle className="text-base">Service Coverage Score</CardTitle>
+                  <SectionTTSButton text="This bar chart sums every fit score for each of your services across all tracked pain points. The taller the bar, the more pain points that service solves and the more leverage it has across your full audience. The top 3 services here should get the largest share of your marketing budget, sales scripts, and case study production. Services at the bottom of the chart are either niche specialists, which is fine, or underperformers that need repositioning. Next step: rebuild your homepage and main funnel hierarchy so the top scoring service is the lead offer, not a buried option." />
+                </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={SERVICES_LIST.map((svc) => ({ name: svc, coverage: PAIN_PRODUCT_FIT.reduce((sum, r) => sum + (r.fits[svc] ?? 0), 0) })).sort((a, b) => b.coverage - a.coverage)}>
@@ -474,7 +499,10 @@ const MarketResearch = () => {
               </Card>
 
               <Card>
-                <CardHeader className="pb-3"><CardTitle className="text-base">Gap Opportunities</CardTitle></CardHeader>
+                <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                  <CardTitle className="text-base">Gap Opportunities</CardTitle>
+                  <SectionTTSButton text="This list flags every pain point that does not have a strong service match scoring 7 or higher. Each gap is a real customer problem you are not solving today. Next step: for each gap, decide one of three paths. Build a new product or module to fill it, partner with an outside provider and earn affiliate revenue, or intentionally exit that audience because it is not a strategic fit. Do not let gaps sit unaddressed for more than one quarter, that is where competitors steal your audience." />
+                </CardHeader>
                 <CardContent className="space-y-2">
                   {PAIN_PRODUCT_FIT.filter((r) => Object.values(r.fits).every((v) => v < 7)).map((r) => (
                     <div key={r.pain} className="border border-border rounded-lg p-3">
@@ -498,7 +526,10 @@ const MarketResearch = () => {
           <TabsContent value="demographics" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <Card>
-                <CardHeader className="pb-3"><CardTitle className="text-base">SAM by Pillar (US)</CardTitle></CardHeader>
+                <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                  <CardTitle className="text-base">SAM by Pillar (US)</CardTitle>
+                  <SectionTTSButton text="This pie chart shows your Serviceable Addressable Market broken down by your three brand pillars: Coaching, Compliance, and Faith. Bigger slice equals bigger total opportunity in the United States. The largest slice is where the highest revenue ceiling lives, but the smallest slice may convert faster if pain and urgency are higher there. Next step: compare this against your current revenue mix. If your revenue is concentrated in your smallest market slice, you have major room to expand. If your revenue mirrors this chart, you are well diversified, focus on improving conversion within each pillar instead of expanding pillars." />
+                </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={280}>
                     <PieChart>
@@ -512,7 +543,10 @@ const MarketResearch = () => {
                 </CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-3"><CardTitle className="text-base">Household Income Distribution by Pillar</CardTitle></CardHeader>
+                <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                  <CardTitle className="text-base">Household Income Distribution by Pillar</CardTitle>
+                  <SectionTTSButton text="This grouped bar chart shows what percent of each pillar's audience falls into each income band. Use it to set price ceilings. If most of a pillar lives below $75K, do not lead with $5,000 retainers, lead with $97 starter products. If a pillar is concentrated above $150K, you can confidently lead with premium and enterprise offers. Next step: align your funnel pricing tiers to the income distribution of each pillar so your lead offer always sits inside the audience's affordable zone." />
+                </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={280}>
                     <BarChart data={INCOME_BANDS}>
@@ -528,7 +562,10 @@ const MarketResearch = () => {
               </Card>
             </div>
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Psychographic Themes</CardTitle></CardHeader>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">Psychographic Themes</CardTitle>
+                <SectionTTSButton text="These are the dominant emotional and behavioral patterns of each pillar audience. Coaching buyers are time poor and ROI driven, so your messaging must promise speed and measurable returns. Compliance buyers are risk averse with audit anxiety, so lead with safety, certifications, and protection language. Faith buyers are mission driven and legacy minded, so lead with purpose, community, and impact. Next step: rewrite your three top funnel headlines this week using the dominant theme for each pillar. Your conversion rate will lift within 14 days when language matches psychology." />
+              </CardHeader>
               <CardContent className="grid md:grid-cols-3 gap-4 text-sm">
                 {([
                   { p: "Coaching", themes: ["Time-poor", "Growth-seeking", "ROI-driven", "Tech-adopter", "Self-improvement consumer"] },
@@ -547,7 +584,10 @@ const MarketResearch = () => {
           {/* ═══ TAB 6: Geography ═══ */}
           <TabsContent value="geography" className="space-y-4">
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Top 10 MSAs — ICP Density vs SAM</CardTitle></CardHeader>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">Top 10 MSAs — ICP Density vs SAM</CardTitle>
+                <SectionTTSButton text="This chart pairs each major metropolitan area against two metrics. ICP Density is how concentrated your ideal customer is within that metro on a 0 to 100 scale. SAM is the raw count of addressable customers in that metro. The sweet spot is high on both: dense audience plus large total pool means efficient ad spend and large upside. A high density but low SAM metro is great for niche local domination. A high SAM but low density metro is great only for broad national digital campaigns, not geo targeted ads. Next step: pick your top 3 metros and set up dedicated geo fenced ad campaigns with localized landing pages, then track cost per lead by metro for 60 days." />
+              </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={340}>
                   <BarChart data={MSA_DATA} layout="vertical" margin={{ left: 90 }}>
@@ -561,7 +601,10 @@ const MarketResearch = () => {
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">MSA Detail — with Cost of Living & Disposable Income</CardTitle></CardHeader>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">MSA Detail — with Cost of Living & Disposable Income</CardTitle>
+                <SectionTTSButton text="This table layers cost of living and disposable income per capita on top of the metro chart. A metro can show a high median household income but a brutal cost of living index that crushes actual disposable income. The Disposable per Cap column is the truest signal of buying power. The Channel column tells you which paid platform performs best in that region based on platform usage data. Next step: prioritize metros with the highest disposable income per capita first, then deploy your campaigns on the recommended channel for each metro to maximize ROI on day one." />
+              </CardHeader>
               <CardContent className="overflow-x-auto">
                 <Table>
                   <TableHeader><TableRow>
@@ -588,7 +631,10 @@ const MarketResearch = () => {
           {/* ═══ TAB 7: Strategy ═══ */}
           <TabsContent value="strategy" className="space-y-4">
             <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Recommended Pitch by Segment — with Top Search Queries</CardTitle></CardHeader>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">Recommended Pitch by Segment — with Top Search Queries</CardTitle>
+                <SectionTTSButton text="This is your action playbook. Each card shows a top 10 segment with its tier badge, affordability score, recommended pitch, and the three highest volume search queries that audience is actively typing today. Read the pitch, take the queries, and you have everything needed to launch a complete campaign: the audience, the offer angle, the price tier, and the keyword targets. Next step: pick segment number one this week, copy the pitch into your ad creative brief, copy the search queries into your Google Ads keyword list, and launch a $20 to $30 per day test campaign for 14 days. After 14 days, scale the winners and kill the losers, then repeat with segment number two." />
+              </CardHeader>
               <CardContent className="space-y-3">
                 {scored.slice(0, 10).map((s, i) => {
                   const t = tierFor(s.total);
