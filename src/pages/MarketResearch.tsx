@@ -338,18 +338,17 @@ const MarketResearch = () => {
                 <p className="text-xs text-muted-foreground">Bubble size = segment population. X = Median HHI ($K). Y = Discretionary % available for services.</p>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={420}>
-                  <ScatterChart margin={{ top: 10, right: 30, bottom: 20, left: 10 }}>
+                <ResponsiveContainer width="100%" height={460}>
+                  <ScatterChart margin={{ top: 10, right: 30, bottom: 60, left: 20 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis type="number" dataKey="x" name="Median HHI ($K)" tick={axTick} label={{ value: "Median HHI ($K)", position: "insideBottom", offset: -10, fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
-                    <YAxis type="number" dataKey="y" name="Discretionary %" tick={axTick} unit="%" label={{ value: "Discretionary %", angle: -90, position: "insideLeft", fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                    <XAxis type="number" dataKey="x" name="Median HHI ($K)" tick={axTick} height={50} label={{ value: "Median HHI ($K)", position: "bottom", offset: 8, fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                    <YAxis type="number" dataKey="y" name="Discretionary %" tick={axTick} unit="%" label={{ value: "Discretionary %", angle: -90, position: "insideLeft", offset: 0, fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
                     <ZAxis type="number" dataKey="z" range={[60, 400]} name="Population (K)" />
                     <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} formatter={(v: number, name: string) => [name === "Population (K)" ? `${v}K` : name.includes("HHI") ? `$${v}K` : `${v}%`, name]} />
-                    {/* quadrant reference lines */}
+                    <Legend verticalAlign="top" align="right" wrapperStyle={{ fontSize: 11, paddingBottom: 8 }} />
                     <Scatter data={affordScatter.filter((d) => d.pillar === "Coaching")} fill={PILLAR_COLORS.Coaching} name="Coaching" />
                     <Scatter data={affordScatter.filter((d) => d.pillar === "Compliance")} fill={PILLAR_COLORS.Compliance} name="Compliance" />
                     <Scatter data={affordScatter.filter((d) => d.pillar === "Faith")} fill={PILLAR_COLORS.Faith} name="Faith" />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
                   </ScatterChart>
                 </ResponsiveContainer>
                 <div className="flex gap-6 mt-3 text-xs text-muted-foreground justify-center flex-wrap">
