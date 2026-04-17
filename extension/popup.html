@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CoachLyman Teleprompter</title>
+  <style>
+    :root {
+      --bg: #0a1628;
+      --card: #122036;
+      --border: #1f3556;
+      --text: #f5f7fa;
+      --muted: #8b9bb5;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --teal: #14b8a6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      width: 320px;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: var(--bg);
+    }
+    h1 { font-size: 14px; font-weight: 700; }
+    .sub { font-size: 11px; color: var(--muted); }
+    button.primary {
+      width: 100%;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background 0.15s;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.secondary {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: background 0.15s;
+      text-align: left;
+      display: flex; align-items: center; gap: 8px;
+    }
+    button.secondary:hover { background: var(--border); }
+    .icon { font-size: 14px; }
+    .footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .footer a { color: var(--teal); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">CL</div>
+    <div>
+      <h1>Teleprompter</h1>
+      <p class="sub">CoachLyman ERP</p>
+    </div>
+  </div>
+
+  <button class="primary" id="open-prompter">▶ Open Teleprompter</button>
+  <button class="secondary" id="open-remote"><span class="icon">📱</span> Phone Remote Control</button>
+  <button class="secondary" id="open-erp"><span class="icon">🏠</span> ERP Dashboard</button>
+
+  <div class="footer">
+    Powered by <a href="https://www.coachlyman.com" target="_blank">coachlyman.com</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
