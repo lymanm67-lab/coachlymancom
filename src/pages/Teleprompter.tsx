@@ -14,6 +14,10 @@ import {
 import { useTeleprompterScroll } from "@/hooks/useTeleprompterScroll";
 import { useTeleprompterCamera } from "@/hooks/useTeleprompterCamera";
 import { useTeleprompterRecordings } from "@/hooks/useTeleprompterRecordings";
+import { useTeleprompterFlowMode } from "@/hooks/useTeleprompterFlowMode";
+import { useTeleprompterRemote, type RemoteCommand } from "@/hooks/useTeleprompterRemote";
+import { useTeleprompterLibrary, type ScriptItem } from "@/hooks/useTeleprompterLibrary";
+import { FlowModePanel, RemotePanel, LibraryPanel } from "@/components/teleprompter/TeleprompterPanels";
 
 const DEFAULT_SCRIPT = `Welcome to the CoachLyman Teleprompter.
 
@@ -70,12 +74,34 @@ const Teleprompter = () => {
   const [loadingScripts, setLoadingScripts] = useState(false);
   const [savedScripts, setSavedScripts] = useState<{ name: string; content: string; isUserSaved: boolean }[]>([]);
   const [pasteError, setPasteError] = useState<string | null>(null);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [selectedScript, setSelectedScript] = useState<ScriptItem | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scroll = useTeleprompterScroll();
   const camera = useTeleprompterCamera();
   const recordings = useTeleprompterRecordings();
+  const library = useTeleprompterLibrary();
+  const flow = useTeleprompterFlowMode({
+    script,
+    scrollRef: scroll.scrollRef,
+    contentRef: scroll.contentRef,
+    applyOffset: scroll.applyOffset,
+  });
+
+  // Remote command handler — applies incoming commands to local scroll/font
+  const handleRemoteCommand = useCallback((cmd: RemoteCommand) => {
+    switch (cmd.type) {
+      case "play": if (!scroll.isPlaying) scroll.handlePlayPause(); break;
+      case "pause": if (scroll.isPlaying) scroll.handlePlayPause(); break;
+      case "reset": scroll.resetScroll(); break;
+      case "scroll": scroll.nudgeScroll(cmd.direction); break;
+      case "speed": scroll.setSpeed(cmd.value); break;
+      case "fontSize": scroll.setFontSize(cmd.value); break;
+    }
+  }, [scroll]);
+  const remote = useTeleprompterRemote({ onCommand: handleRemoteCommand });
 
   // Re-align content when script/font changes
   useEffect(() => { scroll.stopScrolling(); scroll.applyOffset(0); }, [script, scroll.fontSize]);
