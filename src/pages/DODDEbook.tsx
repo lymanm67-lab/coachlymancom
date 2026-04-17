@@ -10,9 +10,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { chapters, EBOOK_TITLE, EBOOK_SUBTITLE, EBOOK_AUTHOR } from "@/lib/doddEbookContent";
-import bookCover from "@/assets/book-dodd-5-systems.jpg";
+import bookCover from "@/assets/book-dodd-5-systems.webp";
 import mockup from "@/assets/dodd-book-mockup.jpg";
-import drLyman from "@/assets/dr-lyman-headshot.png";
+import drLyman from "@/assets/dr-lyman-headshot.webp";
 import { toast } from "@/hooks/use-toast";
 
 const DODDEbook = () => {

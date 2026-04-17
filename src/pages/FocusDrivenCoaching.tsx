@@ -11,7 +11,7 @@ import { motion } from "framer-motion";
 import { staggerContainer, fadeUp, textReveal, lineGrow, buttonSpring, scaleIn } from "@/lib/motion";
 import ScrollReveal from "@/components/ScrollReveal";
 import AnimatedCounter from "@/components/AnimatedCounter";
-import heroCoach from "@/assets/dr-lyman-coaching-hero.png";
+import heroCoach from "@/assets/dr-lyman-coaching-hero.webp";
 import drLymanHeadshot from "@/assets/dr-lyman-author.jpg";
 import CoachingTestimonials from "@/components/coaching/CoachingTestimonials";
 import IWillFramework, { type Scenario } from "@/components/coaching/IWillFramework";

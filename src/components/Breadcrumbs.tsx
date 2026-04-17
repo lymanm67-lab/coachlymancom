@@ -17,12 +17,12 @@ const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://coachlyman.com" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.coachlyman.com" },
       ...items.map((item, i) => ({
         "@type": "ListItem",
         position: i + 2,
         name: item.label,
-        ...(item.href ? { item: `https://coachlyman.com${item.href}` } : {}),
+        ...(item.href ? { item: `https://www.coachlyman.com${item.href}` } : {}),
       })),
     ],
   };
