@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import {
   Play, Pause, RotateCcw, Camera, CameraOff, Type, Maximize, Minimize, FlipHorizontal,
   ChevronUp, ChevronDown, FileText, Settings, Clipboard, Circle, Square, Download,
-  Upload, Cloud, Loader2, Eye, Save, Pencil, Check,
+  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle,
 } from "lucide-react";
+import { TeleprompterHowTo } from "@/components/teleprompter/TeleprompterHowTo";
 import { useTeleprompterScroll } from "@/hooks/useTeleprompterScroll";
 import { useTeleprompterCamera } from "@/hooks/useTeleprompterCamera";
 import { useTeleprompterRecordings } from "@/hooks/useTeleprompterRecordings";
@@ -75,6 +76,7 @@ const Teleprompter = () => {
   const [savedScripts, setSavedScripts] = useState<{ name: string; content: string; isUserSaved: boolean }[]>([]);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
+  const [showHowTo, setShowHowTo] = useState(false);
   const [selectedScript, setSelectedScript] = useState<ScriptItem | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -248,7 +250,13 @@ const Teleprompter = () => {
                   className="border-white/20 text-white hover:bg-white/10 text-xs">
                   <FileText className="w-3 h-3 mr-1" /> Library
                 </Button>
+                <Button onClick={() => setShowHowTo(s => !s)} variant="outline" size="sm"
+                  className="border-amber-300/40 text-amber-200 hover:bg-amber-300/10 text-xs">
+                  <HelpCircle className="w-3 h-3 mr-1" /> How to use
+                </Button>
               </div>
+
+              {showHowTo && <TeleprompterHowTo onClose={() => setShowHowTo(false)} />}
 
               {showLibrary && (
                 <LibraryPanel
