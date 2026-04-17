@@ -644,12 +644,12 @@ const MarketResearch = () => {
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-muted-foreground text-xs font-mono">#{i + 1}</span>
-                          <h3 className="font-semibold text-sm">{s.name}</h3>
+                          <h3 className="font-medium text-sm text-foreground tracking-tight antialiased">{s.name}</h3>
                           <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[s.pillar], color: PILLAR_COLORS[s.pillar] }}>{s.pillar}</Badge>
                           <Badge className={t.color} variant="outline">{t.label}</Badge>
                           <Badge variant="outline" className="text-xs">Afford: {a?.affordabilityIndex ?? "—"}/100</Badge>
                         </div>
-                        <span className="text-sm font-bold text-accent">{s.total}/50</span>
+                        <span className="text-sm font-semibold text-foreground tabular-nums tracking-tight antialiased">{s.total}/50</span>
                       </div>
                       <p className="text-xs text-muted-foreground mb-2">{s.pitch}</p>
                       <div className="flex flex-wrap gap-1.5">
