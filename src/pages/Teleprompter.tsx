@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import {
   Play, Pause, RotateCcw, Camera, CameraOff, Type, Maximize, Minimize, FlipHorizontal,
   ChevronUp, ChevronDown, FileText, Settings, Clipboard, Circle, Square, Download,
-  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle,
+  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle, PictureInPicture2,
 } from "lucide-react";
+import { useTeleprompterPiP } from "@/hooks/useTeleprompterPiP";
 import { TeleprompterHowTo } from "@/components/teleprompter/TeleprompterHowTo";
 import { TeleprompterInstall } from "@/components/teleprompter/TeleprompterInstall";
 import { useTeleprompterScroll } from "@/hooks/useTeleprompterScroll";
@@ -93,6 +94,8 @@ const Teleprompter = () => {
     contentRef: scroll.contentRef,
     applyOffset: scroll.applyOffset,
   });
+  const pip = useTeleprompterPiP();
+
 
   // Remote command handler — applies incoming commands to local scroll/font
   const handleRemoteCommand = useCallback((cmd: RemoteCommand) => {
@@ -259,6 +262,21 @@ const Teleprompter = () => {
                 <Button onClick={() => setShowInstall(s => !s)} variant="outline" size="sm"
                   className="border-teal-300/40 text-teal-200 hover:bg-teal-300/10 text-xs">
                   <Download className="w-3 h-3 mr-1" /> Install as App
+                </Button>
+                <Button
+                  onClick={() => {
+                    if (pip.isOpen) { pip.close(); return; }
+                    if (!pip.supported) {
+                      toast({ title: "Not supported", description: "Pop-out window needs Chrome, Edge, or Brave on desktop.", variant: "destructive" });
+                      return;
+                    }
+                    pip.open({ script, fontSize: scroll.fontSize, speed: scroll.speed, textColor });
+                  }}
+                  variant="outline" size="sm"
+                  className="border-fuchsia-300/40 text-fuchsia-200 hover:bg-fuchsia-300/10 text-xs"
+                  title="Float the teleprompter on top of any window (Zoom, Loom, Skool, OBS)"
+                >
+                  <PictureInPicture2 className="w-3 h-3 mr-1" /> {pip.isOpen ? "Close Pop-Out" : "Pop Out (Float on Top)"}
                 </Button>
               </div>
 
