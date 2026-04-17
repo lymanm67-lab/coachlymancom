@@ -22,7 +22,7 @@ const navItems = [
   { to: "/admin/marketing/prompts", icon: BookmarkPlus, label: "Prompt Vault", color: "text-orange-400" },
   { to: "/admin/marketing/social-workflows", icon: Share2, label: "Social Workflows", color: "text-indigo-400" },
   { to: "/admin/marketing/ai-toolbox", icon: Wrench, label: "AI Toolbox", color: "text-cyan-400" },
-  { to: "/admin/marketing/market-research", icon: BarChart3, label: "Market Research", color: "text-fuchsia-400" },
+  { to: "/admin/marketing/market-research", icon: BarChart3, label: "Market Intelligence", color: "text-fuchsia-400" },
   { to: "/admin/marketing/settings", icon: Settings, label: "Settings", color: "text-slate-400" },
 ];
 

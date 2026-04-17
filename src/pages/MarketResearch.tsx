@@ -161,12 +161,12 @@ const MarketResearch = () => {
 
   return (
     <>
-      <Helmet><title>Market Research & Target Analysis | AI Marketing Dept</title></Helmet>
+      <Helmet><title>Market Intelligence & Target Analysis | AI Marketing Dept</title></Helmet>
       <div className="p-6 max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="font-heading text-3xl font-bold text-foreground">Market Research & Target Analysis</h1>
+            <h1 className="font-heading text-3xl font-bold text-foreground">Market Intelligence & Target Analysis</h1>
             <p className="text-sm text-muted-foreground mt-1">US Census ACS 2022 + BLS CEX + Ohio DODD + Google Keyword Data. 5-factor + affordability + intent scoring.</p>
           </div>
           <div className="flex gap-2">
@@ -189,7 +189,7 @@ const MarketResearch = () => {
         </div>
 
         <SettingsOverviewPanel
-          title="How to Use Market Research"
+          title="How to Use Market Intelligence"
           subtitle="Affordability, search intent, and pain-to-product fit — all in one cockpit"
           accentColor="text-violet-400"
           icon={<Compass className="w-5 h-5" />}
