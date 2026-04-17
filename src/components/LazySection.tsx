@@ -17,7 +17,7 @@ interface LazySectionProps {
 const LazySection = ({
   children,
   className = "",
-  rootMargin = "300px",
+  rootMargin = "150px",
   minHeight = "200px",
 }: LazySectionProps) => {
   const [visible, setVisible] = useState(false);
