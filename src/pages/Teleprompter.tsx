@@ -233,6 +233,37 @@ const Teleprompter = () => {
                 </div>
               )}
 
+              {/* Flow mode + Remote control */}
+              <div className="flex items-center justify-center gap-3 flex-wrap">
+                <FlowModePanel
+                  isListening={flow.isListening} supported={flow.supported}
+                  matched={flow.matchedIndex} total={flow.totalWords}
+                  onToggle={flow.toggle} error={flow.error}
+                />
+                <RemotePanel
+                  pairCode={remote.pairCode} connected={remote.connected} role={remote.role}
+                  onStartHost={remote.startHost} onStop={remote.stop}
+                />
+                <Button onClick={() => setShowLibrary(s => !s)} variant="outline" size="sm"
+                  className="border-white/20 text-white hover:bg-white/10 text-xs">
+                  <FileText className="w-3 h-3 mr-1" /> Library
+                </Button>
+              </div>
+
+              {showLibrary && (
+                <LibraryPanel
+                  folders={library.folders} scripts={library.scripts}
+                  loading={library.loading} authed={library.authed}
+                  selectedScript={selectedScript}
+                  onSelect={(s) => { setScript(s.content); setSelectedScript(s); scroll.resetScroll(); flow.resetCursor(); library.touchUsed(s.id); toast({ title: `Loaded "${s.title}"` }); }}
+                  onCreateFolder={library.createFolder}
+                  onDeleteFolder={library.deleteFolder}
+                  onSaveCurrent={async (title, folderId) => { await library.saveScript({ title, content: script, folder_id: folderId }); }}
+                  onDeleteScript={async (id) => { await library.deleteScript(id); if (selectedScript?.id === id) setSelectedScript(null); }}
+                  onClose={() => setShowLibrary(false)}
+                />
+              )}
+
               {/* Main controls */}
               <div className="flex items-center justify-center gap-3 flex-wrap">
                 <Button onClick={scroll.handlePlayPause} size="sm" className="bg-accent hover:bg-accent/80 text-white min-w-[100px]">
