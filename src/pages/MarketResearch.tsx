@@ -89,7 +89,9 @@ const INTENT_BADGE: Record<string, string> = {
   Transactional: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
 };
 
-const ttStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 };
+const ttStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12, color: "hsl(var(--card-foreground))" };
+const ttLabelStyle = { color: "hsl(var(--card-foreground))", fontWeight: 600 };
+const ttItemStyle = { color: "hsl(var(--card-foreground))" };
 const axTick = { fill: "hsl(var(--muted-foreground))", fontSize: 11 };
 
 const MarketResearch = () => {
@@ -262,7 +264,7 @@ const MarketResearch = () => {
                     <PolarAngleAxis dataKey="factor" tick={axTick} />
                     <PolarRadiusAxis domain={[0, 10]} tick={{ ...axTick, fontSize: 10 }} />
                     {top3.map((s, i) => <Radar key={s.id} name={s.name} dataKey={s.name} stroke={[PILLAR_COLORS.Compliance, PILLAR_COLORS.Coaching, PILLAR_COLORS.Faith][i]} fill={[PILLAR_COLORS.Compliance, PILLAR_COLORS.Coaching, PILLAR_COLORS.Faith][i]} fillOpacity={0.25} />)}
-                    <Legend wrapperStyle={{ fontSize: 11 }} /><Tooltip contentStyle={ttStyle} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} /><Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} />
                   </RadarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -332,7 +334,7 @@ const MarketResearch = () => {
                     <XAxis type="number" dataKey="x" name="Median HHI ($K)" tick={axTick} label={{ value: "Median HHI ($K)", position: "insideBottom", offset: -10, fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
                     <YAxis type="number" dataKey="y" name="Discretionary %" tick={axTick} unit="%" label={{ value: "Discretionary %", angle: -90, position: "insideLeft", fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
                     <ZAxis type="number" dataKey="z" range={[60, 400]} name="Population (K)" />
-                    <Tooltip contentStyle={ttStyle} formatter={(v: number, name: string) => [name === "Population (K)" ? `${v}K` : name.includes("HHI") ? `$${v}K` : `${v}%`, name]} />
+                    <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} formatter={(v: number, name: string) => [name === "Population (K)" ? `${v}K` : name.includes("HHI") ? `$${v}K` : `${v}%`, name]} />
                     {/* quadrant reference lines */}
                     <Scatter data={affordScatter.filter((d) => d.pillar === "Coaching")} fill={PILLAR_COLORS.Coaching} name="Coaching" />
                     <Scatter data={affordScatter.filter((d) => d.pillar === "Compliance")} fill={PILLAR_COLORS.Compliance} name="Compliance" />
@@ -357,7 +359,7 @@ const MarketResearch = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis type="number" domain={[0, 100]} tick={axTick} />
                     <YAxis type="category" dataKey="name" tick={axTick} width={160} />
-                    <Tooltip contentStyle={ttStyle} formatter={(v: number, name: string) => [name === "Afford. Index" ? `${v}/100` : `$${v.toLocaleString()}/yr`, name]} />
+                    <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} formatter={(v: number, name: string) => [name === "Afford. Index" ? `${v}/100` : `$${v.toLocaleString()}/yr`, name]} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="idx" fill="hsl(var(--accent))" name="Afford. Index" />
                   </BarChart>
@@ -387,7 +389,7 @@ const MarketResearch = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis type="number" tick={axTick} />
                     <YAxis type="category" dataKey="query" tick={axTick} width={220} />
-                    <Tooltip contentStyle={ttStyle} />
+                    <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="volume" fill="hsl(var(--accent))" name="Monthly Volume" />
                     <Bar dataKey="matchScore" fill="hsl(173 80% 40%)" name="Service Match (0-10)" />
@@ -464,7 +466,7 @@ const MarketResearch = () => {
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                       <XAxis dataKey="name" tick={{ ...axTick, fontSize: 9 }} angle={-30} textAnchor="end" height={60} />
                       <YAxis tick={axTick} />
-                      <Tooltip contentStyle={ttStyle} />
+                      <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} />
                       <Bar dataKey="coverage" fill="hsl(var(--accent))" name="Total Fit Score" />
                     </BarChart>
                   </ResponsiveContainer>
@@ -503,7 +505,7 @@ const MarketResearch = () => {
                       <Pie data={pillarTotals} dataKey="value" nameKey="name" outerRadius={100} label>
                         {pillarTotals.map((p) => <Cell key={p.name} fill={PILLAR_COLORS[p.name as Pillar]} />)}
                       </Pie>
-                      <Tooltip contentStyle={ttStyle} formatter={(v: number) => v.toLocaleString()} />
+                      <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} formatter={(v: number) => v.toLocaleString()} />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
                     </PieChart>
                   </ResponsiveContainer>
@@ -516,7 +518,7 @@ const MarketResearch = () => {
                     <BarChart data={INCOME_BANDS}>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                       <XAxis dataKey="band" tick={axTick} /><YAxis tick={axTick} unit="%" />
-                      <Tooltip contentStyle={ttStyle} /><Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} /><Legend wrapperStyle={{ fontSize: 11 }} />
                       <Bar dataKey="coaching" fill={PILLAR_COLORS.Coaching} name="Coaching" />
                       <Bar dataKey="compliance" fill={PILLAR_COLORS.Compliance} name="Compliance" />
                       <Bar dataKey="faith" fill={PILLAR_COLORS.Faith} name="Faith" />
@@ -551,7 +553,7 @@ const MarketResearch = () => {
                   <BarChart data={MSA_DATA} layout="vertical" margin={{ left: 90 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis type="number" tick={axTick} /><YAxis type="category" dataKey="msa" tick={axTick} width={120} />
-                    <Tooltip contentStyle={ttStyle} /><Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} /><Legend wrapperStyle={{ fontSize: 11 }} />
                     <Bar dataKey="icpDensity" fill="hsl(var(--accent))" name="ICP Density (0-100)" />
                     <Bar dataKey="sam" fill="hsl(173 80% 40%)" name="SAM (units)" />
                   </BarChart>
