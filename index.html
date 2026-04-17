@@ -13,8 +13,10 @@
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="stylesheet" href="/fonts/fonts.css" />
-    
+    <!-- Non-blocking font CSS load -->
+    <link rel="preload" href="/fonts/fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="/fonts/fonts.css" /></noscript>
+
     <link rel="preconnect" href="https://www.youtube.com" />
     <link rel="preconnect" href="https://img.youtube.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

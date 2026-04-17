@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Helmet } from "react-helmet-async";
 import { staggerContainer, fadeUp, lineGrow, buttonSpring } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
 import { useAudienceSegment } from "@/hooks/useAudienceSegment";
@@ -15,6 +16,9 @@ const HeroBrand = () => {
 
   return (
     <section className="relative min-h-[90vh] md:min-h-screen flex items-center overflow-hidden" aria-label="Hero">
+      <Helmet>
+        <link rel="preload" as="image" href={heroBackground} fetchpriority="high" />
+      </Helmet>
       <div className="absolute inset-0">
         {/* Video hero with image fallback */}
         <video

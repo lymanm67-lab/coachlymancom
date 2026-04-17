@@ -32,10 +32,21 @@ const useRoutePrefetch = () => {
       });
     };
 
-    if ("requestIdleCallback" in window) {
-      (window as any).requestIdleCallback(prefetch, { timeout: 3000 });
+    // Wait until window load + 3s so prefetching never competes with LCP
+    const schedule = () => {
+      const delay = 3000;
+      if ("requestIdleCallback" in window) {
+        setTimeout(() => (window as any).requestIdleCallback(prefetch, { timeout: 2000 }), delay);
+      } else {
+        setTimeout(prefetch, delay);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      schedule();
     } else {
-      setTimeout(prefetch, 2000);
+      window.addEventListener("load", schedule, { once: true });
+      return () => window.removeEventListener("load", schedule);
     }
   }, [location.pathname]);
 };
