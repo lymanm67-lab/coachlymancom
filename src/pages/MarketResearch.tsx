@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { Download, FileSpreadsheet, FileText, TrendingUp, MapPin, Target, DollarSign, Search, Wallet, Compass } from "lucide-react";
 import { SettingsOverviewPanel } from "@/components/content-studio/SettingsOverviewPanel";
+import { SectionTTSButton } from "@/components/marketing/SectionTTSButton";
 import {
   AFFORDABILITY, SEARCH_QUERIES, PAIN_PRODUCT_FIT, SERVICES_LIST, MSA_COSTS,
   type Pillar,
