@@ -89,7 +89,9 @@ const INTENT_BADGE: Record<string, string> = {
   Transactional: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
 };
 
-const ttStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 };
+const ttStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12, color: "hsl(var(--card-foreground))" };
+const ttLabelStyle = { color: "hsl(var(--card-foreground))", fontWeight: 600 };
+const ttItemStyle = { color: "hsl(var(--card-foreground))" };
 const axTick = { fill: "hsl(var(--muted-foreground))", fontSize: 11 };
 
 const MarketResearch = () => {
