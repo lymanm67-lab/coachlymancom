@@ -188,6 +188,58 @@ const MarketResearch = () => {
           ); })}
         </div>
 
+        <SettingsOverviewPanel
+          title="How to Use Market Research"
+          subtitle="Affordability, search intent, and pain-to-product fit — all in one cockpit"
+          accentColor="text-violet-400"
+          icon={<Compass className="w-5 h-5" />}
+          overview="This dashboard ranks 20 ICP segments across all 3 pillars (Coaching, Compliance, Faith) using a 5-factor score (Fit, Pain, Income, Reach, Urgency). The Affordability tab plots ability vs willingness to pay. The Search Intent tab shows what your buyers Google right now, mapped to your services. Use the Pain x Product heatmap to spot gaps where no offer covers a high-pain query — those are your next product ideas."
+          ttsText="Welcome to Market Research. This cockpit ranks twenty ideal customer segments across coaching, compliance, and faith pillars. Start with Segment Rankings to see which audiences score highest on fit, pain, income, reach, and urgency. The affordability matrix shows you who can actually afford your offer. The search intent tab reveals exactly what your buyers are Googling right now. The pain to product heatmap shows which services solve which pains, and where your gaps are. Use the strategy tab to copy ready-made pitches and ad hooks for each top segment."
+          steps={[
+            { title: "Step 1 — Scan Tier A segments", description: "Open Segment Rankings. Filter by pillar. Tier A (score 42 plus) are your hot list. Lock in your top 3 before doing anything else." },
+            { title: "Step 2 — Validate affordability", description: "Switch to the Affordability Matrix. Confirm your top 3 sit in the Premium-Ready or Aspirational quadrants. If they land in Out-of-Budget, drop them or lower your price tier." },
+            { title: "Step 3 — Check live search demand", description: "Open Search Intent. Sort by Buyer Intent = Transactional or Commercial. High volume + high match score = your first ad campaign keywords." },
+            { title: "Step 4 — Find product gaps", description: "Use the Pain x Product Heatmap. Empty rows (high-pain queries with no strong service match) are your next productized offer opportunities." },
+            { title: "Step 5 — Geo-target with MSA tab", description: "Cross-reference Geography. Ohio first for DODD and Compliance. Atlanta, DC, Houston for Faith and Greek alumni. Top 10 MSAs for premium coaching." },
+            { title: "Step 6 — Launch with Strategy tab", description: "Copy the recommended pitch plus matched search queries straight into your Meta Ads, LinkedIn, or email outreach. Each pitch is pillar-aware and pre-aligned to a funnel." },
+          ]}
+        />
+
+        <Card className="border-amber-500/30 bg-amber-500/5">
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-base">⚠️</span>
+              <h3 className="font-semibold text-sm text-amber-300">Common Scenarios & Pitfalls to Avoid</h3>
+            </div>
+            <div className="grid md:grid-cols-2 gap-3 text-xs">
+              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                <p className="font-semibold text-emerald-400 mb-1">✅ Scenario: Launching a new $97 offer</p>
+                <p className="text-muted-foreground leading-relaxed">Filter Search Intent for Commercial intent + volume above 1,000. Cross-check the Affordability tab to ensure the segment sits at $75K+ HHI. Use the matched ad hook from the Strategy tab.</p>
+              </div>
+              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                <p className="font-semibold text-emerald-400 mb-1">✅ Scenario: Choosing a niche to dominate</p>
+                <p className="text-muted-foreground leading-relaxed">Stack rank by total score, then filter Affordability above 70. Pick one Tier A segment in Ohio (low CAC) before going national. DODD agency owners are usually the right first bet.</p>
+              </div>
+              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Chasing high-pain, low-income segments</p>
+                <p className="text-muted-foreground leading-relaxed">Youth pastors and Title I principals score high on pain and urgency but low on income. Sell them $9-$37 audio products, not $5K retainers. Match price to wallet.</p>
+              </div>
+              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Ignoring buyer intent</p>
+                <p className="text-muted-foreground leading-relaxed">A keyword with 10,000 monthly searches but Informational intent will drain ad spend. Always weight Transactional and Commercial queries first when allocating budget.</p>
+              </div>
+              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Going national too early</p>
+                <p className="text-muted-foreground leading-relaxed">Top 10 MSA targeting without first validating in Ohio burns budget. Prove the funnel locally where ICP density is 88-98, then scale to Atlanta, Dallas, and Houston.</p>
+              </div>
+              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Treating pillars as one audience</p>
+                <p className="text-muted-foreground leading-relaxed">Faith buyers respond to mission language. Compliance buyers respond to risk reduction. Coaching buyers respond to ROI. Never run the same ad creative across all three.</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Tabs defaultValue="segments" className="space-y-4">
           <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="segments">Segment Rankings</TabsTrigger>
