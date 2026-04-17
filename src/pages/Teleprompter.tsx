@@ -9,9 +9,10 @@ import { Input } from "@/components/ui/input";
 import {
   Play, Pause, RotateCcw, Camera, CameraOff, Type, Maximize, Minimize, FlipHorizontal,
   ChevronUp, ChevronDown, FileText, Settings, Clipboard, Circle, Square, Download,
-  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle,
+  Upload, Cloud, Loader2, Eye, Save, Pencil, Check, HelpCircle, Download,
 } from "lucide-react";
 import { TeleprompterHowTo } from "@/components/teleprompter/TeleprompterHowTo";
+import { TeleprompterInstall } from "@/components/teleprompter/TeleprompterInstall";
 import { useTeleprompterScroll } from "@/hooks/useTeleprompterScroll";
 import { useTeleprompterCamera } from "@/hooks/useTeleprompterCamera";
 import { useTeleprompterRecordings } from "@/hooks/useTeleprompterRecordings";
@@ -77,6 +78,7 @@ const Teleprompter = () => {
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
   const [showHowTo, setShowHowTo] = useState(false);
+  const [showInstall, setShowInstall] = useState(false);
   const [selectedScript, setSelectedScript] = useState<ScriptItem | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -254,9 +256,14 @@ const Teleprompter = () => {
                   className="border-amber-300/40 text-amber-200 hover:bg-amber-300/10 text-xs">
                   <HelpCircle className="w-3 h-3 mr-1" /> How to use
                 </Button>
+                <Button onClick={() => setShowInstall(s => !s)} variant="outline" size="sm"
+                  className="border-teal-300/40 text-teal-200 hover:bg-teal-300/10 text-xs">
+                  <Download className="w-3 h-3 mr-1" /> Install as App
+                </Button>
               </div>
 
               {showHowTo && <TeleprompterHowTo onClose={() => setShowHowTo(false)} />}
+              {showInstall && <TeleprompterInstall onClose={() => setShowInstall(false)} />}
 
               {showLibrary && (
                 <LibraryPanel
