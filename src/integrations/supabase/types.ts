@@ -1351,6 +1351,72 @@ export type Database = {
         }
         Relationships: []
       }
+      audience_personas: {
+        Row: {
+          ai_summary: string | null
+          aspirations: Json
+          buying_triggers: Json
+          content_consumption: Json
+          created_at: string
+          demographics: Json
+          fears: Json
+          id: string
+          name: string
+          niche: string | null
+          offer_type: string | null
+          pain_points: Json
+          psychographics: Json
+          search_behavior: Json
+          socialgraphics: Json
+          source_url: string | null
+          trusted_sources: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_summary?: string | null
+          aspirations?: Json
+          buying_triggers?: Json
+          content_consumption?: Json
+          created_at?: string
+          demographics?: Json
+          fears?: Json
+          id?: string
+          name: string
+          niche?: string | null
+          offer_type?: string | null
+          pain_points?: Json
+          psychographics?: Json
+          search_behavior?: Json
+          socialgraphics?: Json
+          source_url?: string | null
+          trusted_sources?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_summary?: string | null
+          aspirations?: Json
+          buying_triggers?: Json
+          content_consumption?: Json
+          created_at?: string
+          demographics?: Json
+          fears?: Json
+          id?: string
+          name?: string
+          niche?: string | null
+          offer_type?: string | null
+          pain_points?: Json
+          psychographics?: Json
+          search_behavior?: Json
+          socialgraphics?: Json
+          source_url?: string | null
+          trusted_sources?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audio_bookmarks: {
         Row: {
           created_at: string | null
