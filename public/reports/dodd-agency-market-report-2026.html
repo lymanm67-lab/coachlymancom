@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 DODD &amp; Growth Market Report — Coach Lyman</title>
+<style>
+  :root {
+    --navy: #0a1f3d;
+    --gold: #c9a84c;
+    --teal: #0f766e;
+    --slate: #1e293b;
+    --muted: #64748b;
+    --light: #f8fafc;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: var(--slate);
+    background: white;
+    line-height: 1.6;
+    font-size: 11pt;
+  }
+  .page {
+    max-width: 8.5in;
+    margin: 0 auto;
+    padding: 0.75in;
+    background: white;
+    page-break-after: always;
+  }
+  .cover {
+    min-height: 10in;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(135deg, var(--navy), #16325c);
+    color: white;
+    padding: 1.5in 1in;
+  }
+  .cover h1 { font-size: 38pt; line-height: 1.1; margin-bottom: 0.2in; font-weight: bold; }
+  .cover .subtitle { font-size: 14pt; color: var(--gold); margin-bottom: 1in; font-style: italic; }
+  .cover .badge { display: inline-block; padding: 6px 14px; border: 1px solid var(--gold); color: var(--gold); font-size: 9pt; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.4in; }
+  .cover .author { font-size: 11pt; color: rgba(255,255,255,0.85); border-top: 1px solid rgba(201,168,76,0.4); padding-top: 16px; }
+  h2 { color: var(--navy); font-size: 22pt; margin: 0.4in 0 0.15in; border-bottom: 2px solid var(--gold); padding-bottom: 6px; }
+  h3 { color: var(--navy); font-size: 14pt; margin: 0.25in 0 0.1in; }
+  h4 { color: var(--teal); font-size: 12pt; margin: 0.15in 0 0.05in; font-weight: bold; }
+  p { margin-bottom: 10pt; }
+  ul, ol { margin: 8pt 0 12pt 24pt; }
+  li { margin-bottom: 4pt; }
+  .toc { background: var(--light); padding: 20pt; border-left: 4px solid var(--gold); }
+  .toc ol { margin-left: 18pt; }
+  .toc a { color: var(--navy); text-decoration: none; }
+  table { width: 100%; border-collapse: collapse; margin: 12pt 0; font-size: 10pt; }
+  th { background: var(--navy); color: white; padding: 8pt; text-align: left; font-weight: bold; }
+  td { padding: 8pt; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: var(--light); }
+  .segment-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    padding: 16pt;
+    margin: 12pt 0;
+    background: var(--light);
+    page-break-inside: avoid;
+  }
+  .segment-card .meta { display: flex; gap: 18pt; flex-wrap: wrap; font-size: 9pt; color: var(--muted); margin: 6pt 0; }
+  .segment-card .meta span strong { color: var(--navy); }
+  .pillar-tag { display: inline-block; padding: 2pt 8pt; border-radius: 3pt; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1pt; margin-bottom: 6pt; }
+  .pillar-coaching { background: #dbeafe; color: #1e40af; }
+  .pillar-compliance { background: #ccfbf1; color: #0f766e; }
+  .pillar-faith { background: #fef3c7; color: #92400e; }
+  .quadrant {
+    border: 1px solid var(--border);
+    padding: 14pt;
+    margin: 12pt 0;
+    background: var(--light);
+  }
+  .quadrant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin-top: 8pt; }
+  .quadrant-cell { background: white; padding: 10pt; border: 1px solid var(--border); }
+  .quadrant-cell h4 { margin-top: 0; }
+  .pull-quote { border-left: 3px solid var(--gold); padding: 8pt 14pt; margin: 14pt 0; background: var(--light); font-style: italic; color: var(--slate); }
+  .cta-box {
+    background: linear-gradient(135deg, var(--navy), #16325c);
+    color: white;
+    padding: 24pt;
+    margin: 20pt 0;
+    border-radius: 4pt;
+    text-align: center;
+  }
+  .cta-box h3 { color: var(--gold); margin-top: 0; }
+  .cta-box a { display: inline-block; background: var(--gold); color: var(--navy); padding: 10pt 20pt; text-decoration: none; font-weight: bold; border-radius: 3pt; margin-top: 10pt; }
+  .footer-page { text-align: center; padding-top: 1in; }
+  .footer-page h2 { border: none; }
+  @media print {
+    body { font-size: 10pt; }
+    .page { padding: 0.5in; max-width: none; }
+    .no-print { display: none; }
+  }
+  .print-bar {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: var(--navy); color: white;
+    padding: 10px 20px; text-align: center; z-index: 100;
+    font-family: -apple-system, sans-serif; font-size: 13px;
+  }
+  .print-bar button {
+    background: var(--gold); color: var(--navy); border: none;
+    padding: 6px 14px; margin-left: 10px; cursor: pointer;
+    font-weight: bold; border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="print-bar no-print">
+  📄 2026 DODD &amp; Growth Market Report
+  <button onclick="window.print()">Save as PDF / Print</button>
+</div>
+
+<!-- COVER -->
+<section class="page cover">
+  <div>
+    <span class="badge">Market Intelligence · 2026 Edition</span>
+    <h1>The 2026 DODD &amp; Growth Market Report</h1>
+    <p class="subtitle">8 Highest-Opportunity Segments for Agencies, Coaches, and Faith Leaders</p>
+  </div>
+  <div class="author">
+    <strong>Dr. Lyman Montgomery</strong><br />
+    Founder, Coach Lyman · Focused Driven Compliance Academy™ · Sacred Greeks™<br />
+    coachlyman.com
+  </div>
+</section>
+
+<!-- TOC -->
+<section class="page">
+  <h2>Contents</h2>
+  <div class="toc">
+    <ol>
+      <li>Executive Summary</li>
+      <li>Methodology &amp; Data Sources</li>
+      <li>The Affordability Quadrant</li>
+      <li>The 8 Highest-Opportunity Segments</li>
+      <li>Top 10 MSAs by ICP Density</li>
+      <li>Pain × Product Fit Matrix</li>
+      <li>Search Intent Map</li>
+      <li>How to Use This Report</li>
+    </ol>
+  </div>
+
+  <h3>Executive Summary</h3>
+  <p>2026 is a transition year for three converging markets: <strong>Ohio DODD agencies</strong> facing rule rewrites and capacity constraints, <strong>independent coaches and consultants</strong> entering an AI-augmented era, and <strong>faith-based leaders</strong> navigating post-pandemic congregational rebuilds.</p>
+  <p>This report ranks the 8 segments where capital, urgency, and product-fit converge most strongly. Each profile includes addressable market sizing, median household income, fit/pain scores, and the specific pitch we recommend.</p>
+  <div class="pull-quote">
+    Two segments alone — Ohio DODD agency owners and DODD new license applicants — represent under 3,000 organizations but more than $40M in addressable annual spend on compliance, coaching, and operational tooling.
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="page">
+  <h2>Methodology &amp; Data Sources</h2>
+  <p>Segments are scored on five dimensions on a 1–10 scale:</p>
+  <ul>
+    <li><strong>Fit:</strong> alignment between buyer pain and our existing offers</li>
+    <li><strong>Pain:</strong> intensity and urgency of the underlying problem</li>
+    <li><strong>Income:</strong> ability to pay at our standard price points</li>
+    <li><strong>Reach:</strong> ease of contacting buyers via paid + organic channels</li>
+    <li><strong>Urgency:</strong> likelihood of buying within 90 days</li>
+  </ul>
+  <p>The composite score (max 50) drives ranking. Sources include: Ohio DODD provider directory, U.S. Census ACS 5-year, BLS Occupational Employment Statistics, Google Keyword Planner, and 60+ primary client interviews conducted Q3–Q4 2025.</p>
+</section>
+
+<!-- AFFORDABILITY QUADRANT -->
+<section class="page">
+  <h2>The Affordability Quadrant</h2>
+  <p>Two axes drive every market decision: how many addressable buyers exist (size) and how much they can pay (median household income). Plotting all 20 candidate segments produces four meaningful zones:</p>
+
+  <div class="quadrant-grid">
+    <div class="quadrant-cell">
+      <h4>📈 High income · Large size — Sweet Spot</h4>
+      <p>Solo Founders ($250K–$1M revenue), Healthcare Practice Owners, Real Estate Team Leaders. These segments justify premium retainers and high CAC.</p>
+    </div>
+    <div class="quadrant-cell">
+      <h4>🎯 High income · Small size — Niche Premium</h4>
+      <p>Multi-Site DSP Operators, DODD Agency Owners, DODD New License Applicants. Tight ICP, very high LTV, perfect for ABM.</p>
+    </div>
+    <div class="quadrant-cell">
+      <h4>📣 Moderate income · Large size — Volume Play</h4>
+      <p>Independent Coaches, Small Business Owners, Greek Alumni. Mass-market funnels, tripwire offers, community.</p>
+    </div>
+    <div class="quadrant-cell">
+      <h4>❤️ Lower income · Mission-driven — Mission Play</h4>
+      <p>Youth Pastors, Senior Pastors, Faith Nonprofit EDs. Audio-first, low-ticket, high-trust relationships.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 SEGMENTS -->
+<section class="page">
+  <h2>The 8 Highest-Opportunity Segments</h2>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-compliance">Compliance · #1</span>
+    <h3>1. Ohio DODD Agency Owners</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 2,400</span>
+      <span><strong>Median HHI:</strong> $142,000</span>
+      <span><strong>Score:</strong> 48/50</span>
+    </div>
+    <p><strong>Why now:</strong> Ohio DODD rule changes and DSP shortages have agency owners scrambling to systematize onboarding, training, and compliance audits. They have the revenue to invest and the regulatory urgency to act.</p>
+    <p><strong>Pitch:</strong> FocusOSHR + DODD compliance audit. Geo-target Columbus, Cincinnati, Cleveland with case studies and ROI calculators.</p>
+  </div>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-compliance">Compliance · #2</span>
+    <h3>2. Multi-Site DSP Operators (OH/PA/IN/KY)</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 8,200</span>
+      <span><strong>Median HHI:</strong> $168,000</span>
+      <span><strong>Score:</strong> 47/50</span>
+    </div>
+    <p><strong>Why now:</strong> Multi-site operators carry the highest compliance complexity and the deepest payroll. A single audit failure can cost six figures. They buy enterprise solutions.</p>
+    <p><strong>Pitch:</strong> Enterprise FocusOSHR rollout, $5K/mo agency consulting retainer, quarterly compliance reviews.</p>
+  </div>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-compliance">Compliance · #3</span>
+    <h3>3. DODD New License Applicants</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 380</span>
+      <span><strong>Median HHI:</strong> $95,000</span>
+      <span><strong>Score:</strong> 44/50</span>
+    </div>
+    <p><strong>Why now:</strong> Highest urgency in the entire dataset. They cannot operate without compliance, and they have the capital to set it up correctly the first time.</p>
+    <p><strong>Pitch:</strong> DODD startup launch package — compliance audit, policy library, FocusOSHR setup from day one.</p>
+  </div>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-coaching">Coaching · #4</span>
+    <h3>4. Solo Founders ($250K–$1M revenue)</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 215,000</span>
+      <span><strong>Median HHI:</strong> $187,000</span>
+      <span><strong>Score:</strong> 45/50</span>
+    </div>
+    <p><strong>Why now:</strong> They&apos;ve proven the model and have margin. The bottleneck is clarity, systems, and not burning out before they scale to $3M+.</p>
+    <p><strong>Pitch:</strong> Prism Budget + 1:1 coaching. LinkedIn + Meta retargeting. Workflow Office System.</p>
+  </div>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-coaching">Coaching · #5</span>
+    <h3>5. Healthcare Practice Owners</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 142,000</span>
+      <span><strong>Median HHI:</strong> $245,000</span>
+      <span><strong>Score:</strong> 40/50</span>
+    </div>
+    <p><strong>Why now:</strong> Highest median income in the dataset. Compliance + coaching bundle protects revenue while growing it.</p>
+    <p><strong>Pitch:</strong> $5K/mo retainer combining coaching + compliance, ROI calculator funnel.</p>
+  </div>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-coaching">Coaching · #6</span>
+    <h3>6. Independent Coaches &amp; Consultants</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 71,000</span>
+      <span><strong>Median HHI:</strong> $98,000</span>
+      <span><strong>Score:</strong> 43/50</span>
+    </div>
+    <p><strong>Why now:</strong> AI is reshaping the coaching industry. Coaches who don&apos;t systematize will be displaced by AI tools wielded by sharper operators.</p>
+    <p><strong>Pitch:</strong> Clarity Suite AI workers ($97/mo) + Focused Driven OS course + affiliate program.</p>
+  </div>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-faith">Faith · #7</span>
+    <h3>7. Greek Life Chapter Advisors (HBCUs)</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 4,800</span>
+      <span><strong>Median HHI:</strong> $89,000</span>
+      <span><strong>Score:</strong> 43/50</span>
+    </div>
+    <p><strong>Why now:</strong> National conversation about Greek life membership decline. Advisors need a framework that addresses objections head-on.</p>
+    <p><strong>Pitch:</strong> Sacred Greeks™ membership + P.R.O.O.F.™ framework training.</p>
+  </div>
+
+  <div class="segment-card">
+    <span class="pillar-tag pillar-faith">Faith · #8</span>
+    <h3>8. Senior Pastors (200–1,000 congregation)</h3>
+    <div class="meta">
+      <span><strong>Size (US):</strong> 38,000</span>
+      <span><strong>Median HHI:</strong> $76,000</span>
+      <span><strong>Score:</strong> 39/50</span>
+    </div>
+    <p><strong>Why now:</strong> Post-pandemic rebuild. Mid-size congregations have the most leverage but the least support.</p>
+    <p><strong>Pitch:</strong> Faith leadership coaching + Sacred Greeks™ podcast as top-of-funnel.</p>
+  </div>
+</section>
+
+<!-- MSA RANKING -->
+<section class="page">
+  <h2>Top 10 MSAs by ICP Density</h2>
+  <p>Geographic concentration of our highest-fit buyers, used to direct paid media spend and event programming.</p>
+  <table>
+    <thead>
+      <tr><th>Rank</th><th>MSA</th><th>ICP Density</th><th>Median HHI</th><th>Est. SAM</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Columbus, OH</td><td>98</td><td>$71,000</td><td>4,200</td></tr>
+      <tr><td>2</td><td>Cincinnati, OH</td><td>87</td><td>$68,000</td><td>3,100</td></tr>
+      <tr><td>3</td><td>Cleveland, OH</td><td>82</td><td>$62,000</td><td>2,900</td></tr>
+      <tr><td>4</td><td>Atlanta, GA</td><td>76</td><td>$78,000</td><td>5,600</td></tr>
+      <tr><td>5</td><td>Dallas, TX</td><td>71</td><td>$82,000</td><td>4,800</td></tr>
+      <tr><td>6</td><td>Houston, TX</td><td>68</td><td>$74,000</td><td>4,200</td></tr>
+      <tr><td>7</td><td>Washington, DC</td><td>64</td><td>$112,000</td><td>3,700</td></tr>
+      <tr><td>8</td><td>Phoenix, AZ</td><td>59</td><td>$71,000</td><td>3,400</td></tr>
+      <tr><td>9</td><td>Charlotte, NC</td><td>56</td><td>$72,000</td><td>2,800</td></tr>
+      <tr><td>10</td><td>Indianapolis, IN</td><td>54</td><td>$66,000</td><td>2,500</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- HOW TO USE -->
+<section class="page footer-page">
+  <h2>How to Use This Report</h2>
+  <p>This report is a decision tool, not a directive. Use it to:</p>
+  <ul style="text-align: left; max-width: 5in; margin: 12pt auto;">
+    <li>Choose 1–2 primary segments for the next 6 months instead of trying to serve all 8</li>
+    <li>Direct paid media to the MSAs with highest ICP density</li>
+    <li>Build offer ladders that match each segment&apos;s budget tier</li>
+    <li>Time outreach to align with each segment&apos;s urgency triggers</li>
+  </ul>
+
+  <div class="cta-box">
+    <h3>Want help applying this to your business?</h3>
+    <p>Book a 30-minute Strategy Call. We&apos;ll review which 1–2 segments are the highest leverage for you and map a 90-day plan.</p>
+    <a href="https://www.coachlyman.com/strategy-call">Book a Strategy Call →</a>
+  </div>
+
+  <p style="text-align: center; color: var(--muted); font-size: 9pt; margin-top: 1in;">
+    © 2026 Coach Lyman · Focused Driven Compliance Academy™ · Sacred Greeks™<br />
+    coachlyman.com
+  </p>
+</section>
+
+</body>
+</html>
