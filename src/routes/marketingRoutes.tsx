@@ -20,6 +20,7 @@ const AssetBriefBuilder = lazy(() => import("@/components/marketing/AssetBriefBu
 const PromptVault = lazy(() => import("@/components/marketing/PromptVault"));
 const AIToolbox = lazy(() => import("@/pages/AIToolbox"));
 const MarketResearch = lazy(() => import("@/pages/MarketResearch"));
+const ContentOpportunityEngine = lazy(() => import("@/pages/ContentOpportunityEngine"));
 
 export const MarketingRoutes = () => (
   <Route path="/admin/marketing" element={<MarketingLayout />}>
@@ -41,5 +42,6 @@ export const MarketingRoutes = () => (
     <Route path="social-workflows" element={<SocialWorkflows />} />
      <Route path="ai-toolbox" element={<AIToolbox />} />
     <Route path="market-research" element={<MarketResearch />} />
+    <Route path="opportunity-engine" element={<ContentOpportunityEngine />} />
   </Route>
 );

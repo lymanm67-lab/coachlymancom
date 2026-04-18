@@ -1,0 +1,312 @@
+import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare } from "lucide-react";
+
+type Result = {
+  video_id: string;
+  title: string;
+  channel: string;
+  published_at: string;
+  thumbnail: string;
+  views: number;
+  comments: number;
+  likes: number;
+  emotional_score: number;
+  audience_score: number;
+  response_score: number;
+  priority: number;
+  priority_label: string;
+  segment: string;
+  response_format: string;
+  why_it_matters: string;
+  suggested_angle: string;
+  auto_triggers: string[];
+  high_alert: boolean;
+  url: string;
+};
+
+const scoreColor = (s: number) => {
+  if (s >= 9) return "bg-red-500/20 text-red-300 border-red-500/40";
+  if (s >= 7) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+  if (s >= 5) return "bg-sky-500/20 text-sky-300 border-sky-500/40";
+  return "bg-muted text-muted-foreground border-border";
+};
+
+const labelColor = (label: string) => {
+  switch (label) {
+    case "Immediate Response": return "bg-red-500 text-white";
+    case "Respond Soon": return "bg-orange-500 text-white";
+    case "Strong Opportunity": return "bg-amber-500 text-black";
+    case "Worth Testing": return "bg-sky-500 text-white";
+    case "Watchlist": return "bg-slate-500 text-white";
+    default: return "bg-muted text-muted-foreground";
+  }
+};
+
+export default function ContentOpportunityEngine() {
+  const [profile, setProfile] = useState<"dodd" | "sacred_greeks" | "custom">("sacred_greeks");
+  const [query, setQuery] = useState("");
+  const [days, setDays] = useState(30);
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState<Result[]>([]);
+  const [filterTriggers, setFilterTriggers] = useState(false);
+  const [filterHighOpp, setFilterHighOpp] = useState(false);
+  const [editing, setEditing] = useState<Result | null>(null);
+
+  const runSearch = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("youtube-opportunity-engine", {
+        body: { profile, query: profile === "custom" ? query : undefined, days },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setResults(data.results || []);
+      if (!data.results?.length) toast.info("No videos found for that search.");
+    } catch (e: any) {
+      const msg = e?.message || "Search failed";
+      if (msg.includes("RATE_LIMIT")) toast.error("AI rate limit hit. Try again in a moment.");
+      else if (msg.includes("PAYMENT_REQUIRED")) toast.error("Add AI credits in Workspace Settings → Usage.");
+      else toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveOverride = async () => {
+    if (!editing) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { toast.error("Sign in required"); return; }
+    const { error } = await supabase.from("yt_opportunity_overrides").upsert({
+      user_id: user.id,
+      video_id: editing.video_id,
+      video_title: editing.title,
+      channel_title: editing.channel,
+      emotional_score: editing.emotional_score,
+      audience_score: editing.audience_score,
+      response_score: editing.response_score,
+      segment: editing.segment,
+      response_format: editing.response_format,
+      notes: (editing as any).notes || null,
+    }, { onConflict: "user_id,video_id" });
+    if (error) { toast.error(error.message); return; }
+    setResults(prev => prev.map(r => r.video_id === editing.video_id ? editing : r));
+    setEditing(null);
+    toast.success("Override saved");
+  };
+
+  const exportCSV = () => {
+    const headers = ["Title", "Channel", "Published", "Emotional", "Audience", "Response", "Priority", "Label", "Segment", "Format", "Why", "Angle", "URL"];
+    const rows = filtered.map(r => [r.title, r.channel, r.published_at, r.emotional_score, r.audience_score, r.response_score, r.priority, r.priority_label, r.segment, r.response_format, r.why_it_matters, r.suggested_angle, r.url]);
+    const csv = [headers, ...rows].map(row => row.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `content-opportunities-${profile}-${Date.now()}.csv`;
+    a.click();
+  };
+
+  const filtered = results.filter(r => {
+    if (filterTriggers && !r.high_alert) return false;
+    if (filterHighOpp && r.response_score < 8) return false;
+    return true;
+  });
+
+  return (
+    <div className="min-h-screen bg-background p-6">
+      <Helmet>
+        <title>Content Opportunity Engine | AI Marketing</title>
+        <meta name="description" content="Strategic YouTube content decision dashboard for DODD compliance and Sacred Greeks lanes." />
+      </Helmet>
+
+      <header className="mb-6">
+        <h1 className="font-heading text-3xl font-bold text-foreground">Content Opportunity Engine</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Score YouTube stories on emotional shift, audience value, and response opportunity. Decide what to respond to this week.
+        </p>
+      </header>
+
+      {/* Search bar */}
+      <Card className="p-4 mb-4 bg-card/60 border-border">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="md:col-span-3">
+            <label className="text-xs text-muted-foreground mb-1 block">Profile</label>
+            <Select value={profile} onValueChange={(v: any) => setProfile(v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="sacred_greeks">Sacred Greeks</SelectItem>
+                <SelectItem value="dodd">DODD Compliance</SelectItem>
+                <SelectItem value="custom">Custom Query</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="md:col-span-5">
+            <label className="text-xs text-muted-foreground mb-1 block">
+              {profile === "custom" ? "Search query" : "Override query (optional)"}
+            </label>
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={profile === "custom" ? "e.g. left my fraternity testimony" : "Leave blank to use preset queries"}
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="text-xs text-muted-foreground mb-1 block">Window</label>
+            <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7">Last 7 days</SelectItem>
+                <SelectItem value="30">Last 30 days</SelectItem>
+                <SelectItem value="90">Last 90 days</SelectItem>
+                <SelectItem value="180">Last 180 days</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="md:col-span-2">
+            <Button onClick={runSearch} disabled={loading} className="w-full gap-2">
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+              {loading ? "Scoring..." : "Run Engine"}
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border">
+          <Button size="sm" variant={filterTriggers ? "default" : "outline"} onClick={() => setFilterTriggers(v => !v)} className="gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5" /> High Alert only
+          </Button>
+          <Button size="sm" variant={filterHighOpp ? "default" : "outline"} onClick={() => setFilterHighOpp(v => !v)}>
+            Response Score 8+
+          </Button>
+          {results.length > 0 && (
+            <Button size="sm" variant="outline" onClick={exportCSV} className="gap-1.5 ml-auto">
+              <Download className="w-3.5 h-3.5" /> Export CSV
+            </Button>
+          )}
+        </div>
+      </Card>
+
+      {/* Results */}
+      {filtered.length === 0 && !loading && (
+        <Card className="p-12 text-center text-muted-foreground border-dashed">
+          Run the engine to see scored opportunities.
+        </Card>
+      )}
+
+      <div className="space-y-3">
+        {filtered.map((r) => (
+          <Card key={r.video_id} className={`p-4 border-border ${r.high_alert ? "ring-1 ring-red-500/40 bg-red-500/5" : "bg-card/60"}`}>
+            <div className="flex gap-4">
+              {r.thumbnail && (
+                <img src={r.thumbnail} alt="" className="w-32 h-20 rounded object-cover shrink-0" loading="lazy" />
+              )}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-foreground line-clamp-2">{r.title}</h3>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {r.channel} · {new Date(r.published_at).toLocaleDateString()} · 
+                      <Eye className="inline w-3 h-3 mx-1" />{r.views.toLocaleString()} · 
+                      <MessageSquare className="inline w-3 h-3 mx-1" />{r.comments.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {r.high_alert && (
+                      <Badge className="bg-red-500 text-white gap-1"><Flame className="w-3 h-3" />HIGH ALERT</Badge>
+                    )}
+                    <Badge className={labelColor(r.priority_label)}>{r.priority_label}</Badge>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 mb-2">
+                  <Badge variant="outline" className={scoreColor(r.emotional_score)}>Emotional {r.emotional_score}</Badge>
+                  <Badge variant="outline" className={scoreColor(r.audience_score)}>Value {r.audience_score}</Badge>
+                  <Badge variant="outline" className={scoreColor(r.response_score)}>Response {r.response_score}</Badge>
+                  <Badge variant="outline" className="border-fuchsia-500/40 text-fuchsia-300">Priority {r.priority}</Badge>
+                  <Badge variant="secondary">{r.segment}</Badge>
+                  <Badge variant="secondary" className="bg-accent/10 text-accent">{r.response_format}</Badge>
+                </div>
+
+                {r.why_it_matters && (
+                  <p className="text-sm text-foreground/80 mb-1"><span className="text-muted-foreground">Why it matters:</span> {r.why_it_matters}</p>
+                )}
+                {r.suggested_angle && (
+                  <p className="text-sm text-foreground/80"><span className="text-muted-foreground">Angle:</span> {r.suggested_angle}</p>
+                )}
+
+                {r.auto_triggers.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {r.auto_triggers.slice(0, 6).map(t => (
+                      <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">{t}</span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex gap-2 mt-3">
+                  <a href={r.url} target="_blank" rel="noreferrer">
+                    <Button size="sm" variant="outline" className="gap-1.5"><ExternalLink className="w-3 h-3" />Watch</Button>
+                  </a>
+                  <Button size="sm" variant="ghost" onClick={() => setEditing({ ...r })} className="gap-1.5">
+                    <Edit3 className="w-3 h-3" /> Adjust
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      {/* Edit dialog */}
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Adjust scores</DialogTitle></DialogHeader>
+          {editing && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground line-clamp-2">{editing.title}</p>
+              {(["emotional_score", "audience_score", "response_score"] as const).map(key => (
+                <div key={key}>
+                  <label className="text-xs uppercase text-muted-foreground">{key.replace("_score", "")} (1-10)</label>
+                  <Input type="number" min={1} max={10} value={editing[key]}
+                    onChange={(e) => setEditing({ ...editing, [key]: Number(e.target.value) })} />
+                </div>
+              ))}
+              <div>
+                <label className="text-xs uppercase text-muted-foreground">Segment</label>
+                <Input value={editing.segment} onChange={(e) => setEditing({ ...editing, segment: e.target.value })} />
+              </div>
+              <div>
+                <label className="text-xs uppercase text-muted-foreground">Response format</label>
+                <Select value={editing.response_format} onValueChange={(v) => setEditing({ ...editing, response_format: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {["Quick Hit", "Standard Response", "Deep Dive", "Livestream Discussion", "YouTube Short", "Community Post", "Podcast Topic", "Ignore"].map(f => (
+                      <SelectItem key={f} value={f}>{f}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-xs uppercase text-muted-foreground">Notes</label>
+                <Textarea placeholder="great for podcast, too weak for YouTube, etc."
+                  value={(editing as any).notes || ""}
+                  onChange={(e) => setEditing({ ...editing, notes: e.target.value } as any)} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+            <Button onClick={saveOverride}>Save Override</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
