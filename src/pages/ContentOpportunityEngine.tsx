@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare } from "lucide-react";
+import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2 } from "lucide-react";
+import ResponseBriefDialog from "@/components/marketing/ResponseBriefDialog";
 
 type Result = {
   video_id: string;
@@ -61,6 +62,7 @@ export default function ContentOpportunityEngine() {
   const [filterTriggers, setFilterTriggers] = useState(false);
   const [filterHighOpp, setFilterHighOpp] = useState(false);
   const [editing, setEditing] = useState<Result | null>(null);
+  const [briefFor, setBriefFor] = useState<Result | null>(null);
 
   const runSearch = async () => {
     setLoading(true);
@@ -250,7 +252,10 @@ export default function ContentOpportunityEngine() {
                   </div>
                 )}
 
-                <div className="flex gap-2 mt-3">
+                <div className="flex gap-2 mt-3 flex-wrap">
+                  <Button size="sm" onClick={() => setBriefFor(r)} className="gap-1.5 bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:opacity-90">
+                    <Wand2 className="w-3 h-3" /> Generate Response Brief
+                  </Button>
                   <a href={r.url} target="_blank" rel="noreferrer">
                     <Button size="sm" variant="outline" className="gap-1.5"><ExternalLink className="w-3 h-3" />Watch</Button>
                   </a>
@@ -307,6 +312,17 @@ export default function ContentOpportunityEngine() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {briefFor && (
+        <ResponseBriefDialog
+          open={!!briefFor}
+          onClose={() => setBriefFor(null)}
+          videoId={briefFor.video_id}
+          videoTitle={briefFor.title}
+          channel={briefFor.channel}
+          profile={profile}
+        />
+      )}
     </div>
   );
 }
