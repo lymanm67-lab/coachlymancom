@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import AudienceIntelligence from "@/components/marketing/AudienceIntelligence";
+import { AudienceIntelligence } from "@/components/marketing/AudienceIntelligence";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useToast } from "@/hooks/use-toast";
