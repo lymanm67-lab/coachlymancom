@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import {
   Users, Brain, Share2, AlertTriangle, ShieldAlert, Sparkles,
@@ -75,6 +76,7 @@ export const AudienceIntelligence = () => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [authed, setAuthed] = useState<boolean | null>(null);
 
   const [niche, setNiche] = useState("");
@@ -114,6 +116,16 @@ export const AudienceIntelligence = () => {
     if (!userData.user) { toast({ title: "Sign in required", description: "Log in to save personas.", variant: "destructive" }); return; }
 
     setGenerating(true);
+    setProgress(5);
+    // Simulate progress: ramps to ~90% over ~50s, then completes when done
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      const elapsed = (Date.now() - startedAt) / 1000;
+      // asymptotic curve toward 90
+      const next = Math.min(90, 5 + 85 * (1 - Math.exp(-elapsed / 18)));
+      setProgress(next);
+    }, 400);
+
     try {
       const { data, error } = await supabase.functions.invoke("audience-intelligence", {
         body: { niche, offer_type: offerType, audience_notes: notes, source_url: sourceUrl || undefined },
@@ -121,6 +133,7 @@ export const AudienceIntelligence = () => {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
+      setProgress(95);
       const persona = data.persona;
       const insertName = name.trim() || `${niche.slice(0, 40)} — ${new Date().toLocaleDateString()}`;
 
@@ -146,6 +159,7 @@ export const AudienceIntelligence = () => {
         .single();
       if (insErr) throw insErr;
 
+      setProgress(100);
       toast({ title: "Persona built", description: "Saved to your audience library." });
       setPersonas((p) => [inserted as any, ...p]);
       setActiveId((inserted as any).id);
@@ -153,7 +167,9 @@ export const AudienceIntelligence = () => {
     } catch (e: any) {
       toast({ title: "Generation failed", description: e.message || "Try again", variant: "destructive" });
     } finally {
+      clearInterval(timer);
       setGenerating(false);
+      setTimeout(() => setProgress(0), 600);
     }
   };
 
@@ -200,9 +216,17 @@ export const AudienceIntelligence = () => {
           <Textarea placeholder="Niche / who you serve (required)" value={niche} onChange={(e) => setNiche(e.target.value)} rows={2} />
           <Textarea placeholder="Notes (optional): price point, geography, transformation promise" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           <Input placeholder="Optional competitor URL to scrape for real language" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
-          <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
-            {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Building dossier…</> : <><Sparkle className="w-4 h-4" /> Generate Persona</>}
-          </Button>
+          <div className="flex items-center gap-3 flex-wrap">
+            <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
+              {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Building dossier…</> : <><Sparkle className="w-4 h-4" /> Generate Persona</>}
+            </Button>
+            {generating && (
+              <div className="flex-1 min-w-[200px] flex items-center gap-2">
+                <Progress value={progress} className="h-2" />
+                <span className="text-xs text-muted-foreground tabular-nums w-10 text-right">{Math.round(progress)}%</span>
+              </div>
+            )}
+          </div>
           {authed === false && (
             <p className="text-xs text-amber-400">Sign in to save personas to your library.</p>
           )}
