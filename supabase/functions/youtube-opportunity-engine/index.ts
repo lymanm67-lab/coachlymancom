@@ -1,0 +1,302 @@
+// YouTube Content Opportunity Engine
+// Searches YouTube, scores videos via Lovable AI, applies auto 9/10 triggers.
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const YT_KEY = Deno.env.get("YOUTUBE_API_KEY");
+const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+
+type Profile = "dodd" | "sacred_greeks" | "custom";
+
+const PROFILE_QUERIES: Record<string, string[]> = {
+  dodd: [
+    "Ohio DODD compliance",
+    "DODD provider agency citation",
+    "EVV billing problems",
+    "DSP staff training failure",
+    "Medicaid waiver documentation",
+    "provider plan of correction",
+  ],
+  sacred_greeks: [
+    "I left my fraternity testimony",
+    "I left my sorority Christian",
+    "Black Greek life is demonic",
+    "renounce fraternity oaths",
+    "pastor on BGLO fraternity",
+    "Divine Nine ritual exposed",
+    "ex Alpha Phi Alpha testimony",
+    "ex AKA renounce sorority",
+  ],
+};
+
+const SACRED_GREEKS_TRIGGERS = [
+  "i left my fraternity", "i left my sorority", "renounce", "renounced",
+  "denounce", "denounced", "demonic", "occult", "ritual", "oath",
+  "covenant", "idolatry", "ex-member", "ex member", "former member",
+  "anti-bglo", "divine nine exposed", "greek life testimony",
+];
+
+const DODD_TRIGGERS = [
+  "citation", "audit", "compliance failure", "plan of correction",
+  "evv", "documentation error", "shutdown", "dodd", "medicaid waiver",
+  "provider", "dsp training", "staff training failure", "billing error",
+  "lost revenue", "investigation",
+];
+
+function detectAutoTriggers(text: string, profile: Profile): string[] {
+  const lower = text.toLowerCase();
+  const list = profile === "sacred_greeks" ? SACRED_GREEKS_TRIGGERS
+    : profile === "dodd" ? DODD_TRIGGERS
+    : [...SACRED_GREEKS_TRIGGERS, ...DODD_TRIGGERS];
+  return list.filter((t) => lower.includes(t));
+}
+
+async function ytSearch(query: string, publishedAfter?: string) {
+  const url = new URL("https://www.googleapis.com/youtube/v3/search");
+  url.searchParams.set("part", "snippet");
+  url.searchParams.set("q", query);
+  url.searchParams.set("type", "video");
+  url.searchParams.set("maxResults", "10");
+  url.searchParams.set("order", "relevance");
+  url.searchParams.set("key", YT_KEY!);
+  if (publishedAfter) url.searchParams.set("publishedAfter", publishedAfter);
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`YouTube search failed: ${await res.text()}`);
+  return await res.json();
+}
+
+async function ytVideoStats(ids: string[]) {
+  if (!ids.length) return { items: [] };
+  const url = new URL("https://www.googleapis.com/youtube/v3/videos");
+  url.searchParams.set("part", "statistics,contentDetails,snippet");
+  url.searchParams.set("id", ids.join(","));
+  url.searchParams.set("key", YT_KEY!);
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`YouTube stats failed: ${await res.text()}`);
+  return await res.json();
+}
+
+async function aiScoreBatch(videos: any[], profile: Profile) {
+  const profileContext = profile === "dodd"
+    ? "DODD compliance and Ohio provider agency owners. Audience cares about audits, EVV, documentation, citations, staff training, lost revenue."
+    : profile === "sacred_greeks"
+    ? "Sacred Greeks: Christian audience debating Black Greek-letter organizations, renouncement testimony, oaths, rituals, faith-vs-fraternity identity tension."
+    : "Mixed creator audience covering DODD compliance and Sacred Greeks faith content.";
+
+  const systemPrompt = `You are a content strategist scoring YouTube videos for a creator. Audience: ${profileContext}
+
+For each video, return three 1-10 integer scores and qualitative fields:
+
+1. emotional_score (1-10): How likely to fundamentally shift how the audience feels/reacts (surprise, anger, conviction, urgency, identity tension).
+2. audience_score (1-10): How valuable to THIS specific audience (relevance, practical lesson, pain-point frequency).
+3. response_score (1-10): How strong the opportunity is to respond with a unique angle, correction, or testimony.
+
+Also classify:
+- segment: a short segment label (e.g. "Denouncement Testimony", "Audit Readiness", "EVV and Billing", "Pastor Critique", "Documentation Failure", etc.)
+- response_format: one of "Quick Hit", "Standard Response", "Deep Dive", "Livestream Discussion", "YouTube Short", "Community Post", "Podcast Topic", "Ignore"
+- why_it_matters: one short sentence
+- suggested_angle: one short imperative sentence (e.g. "Give the biblical counterpoint", "Teach the compliance lesson")
+
+Be honest with low scores when warranted. Differentiate the three scores; do not just copy one number across.`;
+
+  const userPayload = videos.map((v, i) => ({
+    idx: i,
+    title: v.snippet?.title,
+    channel: v.snippet?.channelTitle,
+    description: (v.snippet?.description || "").slice(0, 400),
+    views: v.statistics?.viewCount,
+    comments: v.statistics?.commentCount,
+    likes: v.statistics?.likeCount,
+  }));
+
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${LOVABLE_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-3-flash-preview",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Score these ${videos.length} videos:\n${JSON.stringify(userPayload)}` },
+      ],
+      tools: [{
+        type: "function",
+        function: {
+          name: "submit_scores",
+          description: "Return scores for each video by idx",
+          parameters: {
+            type: "object",
+            properties: {
+              scores: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    idx: { type: "integer" },
+                    emotional_score: { type: "integer" },
+                    audience_score: { type: "integer" },
+                    response_score: { type: "integer" },
+                    segment: { type: "string" },
+                    response_format: { type: "string" },
+                    why_it_matters: { type: "string" },
+                    suggested_angle: { type: "string" },
+                  },
+                  required: ["idx", "emotional_score", "audience_score", "response_score", "segment", "response_format", "why_it_matters", "suggested_angle"],
+                },
+              },
+            },
+            required: ["scores"],
+          },
+        },
+      }],
+      tool_choice: { type: "function", function: { name: "submit_scores" } },
+    }),
+  });
+
+  if (!res.ok) {
+    const t = await res.text();
+    console.error("AI gateway error:", res.status, t);
+    if (res.status === 429) throw new Error("RATE_LIMIT");
+    if (res.status === 402) throw new Error("PAYMENT_REQUIRED");
+    throw new Error(`AI scoring failed: ${t}`);
+  }
+
+  const data = await res.json();
+  const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+  if (!args) return [];
+  return JSON.parse(args).scores || [];
+}
+
+function finalLabel(priority: number, hasTrigger: boolean): string {
+  if (hasTrigger && priority >= 8) return "Immediate Response";
+  if (priority >= 9) return "Immediate Response";
+  if (priority >= 7.5) return "Respond Soon";
+  if (priority >= 6) return "Strong Opportunity";
+  if (priority >= 4.5) return "Worth Testing";
+  if (priority >= 3) return "Watchlist";
+  return "Ignore";
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    if (!YT_KEY) throw new Error("YOUTUBE_API_KEY not configured");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+
+    const body = await req.json();
+    const profile: Profile = body.profile || "sacred_greeks";
+    const customQuery: string | undefined = body.query;
+    const days: number = body.days || 30;
+
+    const queries = customQuery ? [customQuery] : (PROFILE_QUERIES[profile] || PROFILE_QUERIES.sacred_greeks);
+    const publishedAfter = new Date(Date.now() - days * 86400000).toISOString();
+
+    // Run searches in parallel
+    const searchResults = await Promise.all(
+      queries.slice(0, 4).map((q) => ytSearch(q, publishedAfter).catch((e) => {
+        console.error("search err:", q, e.message);
+        return { items: [] };
+      }))
+    );
+
+    // Dedupe video IDs
+    const seen = new Set<string>();
+    const allItems: any[] = [];
+    for (const r of searchResults) {
+      for (const item of (r.items || [])) {
+        const id = item.id?.videoId;
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          allItems.push(item);
+        }
+      }
+    }
+    if (allItems.length === 0) {
+      return new Response(JSON.stringify({ results: [] }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const ids = allItems.map((i) => i.id.videoId).slice(0, 30);
+    const stats = await ytVideoStats(ids);
+    const videos = stats.items || [];
+
+    // Score in batches of 10 to stay under model context
+    const scoreMap = new Map<number, any>();
+    for (let i = 0; i < videos.length; i += 10) {
+      const batch = videos.slice(i, i + 10);
+      const scores = await aiScoreBatch(batch, profile);
+      for (const s of scores) {
+        scoreMap.set(i + s.idx, s);
+      }
+    }
+
+    const results = videos.map((v: any, i: number) => {
+      const score = scoreMap.get(i) || {
+        emotional_score: 5, audience_score: 5, response_score: 5,
+        segment: "Uncategorized", response_format: "Standard Response",
+        why_it_matters: "", suggested_angle: "",
+      };
+      const text = `${v.snippet?.title || ""} ${v.snippet?.description || ""}`;
+      const triggers = detectAutoTriggers(text, profile);
+      const hasTrigger = triggers.length > 0;
+
+      // Modifier logic
+      const views = parseInt(v.statistics?.viewCount || "0");
+      const comments = parseInt(v.statistics?.commentCount || "0");
+      const engagementBoost = comments > 500 ? 0.5 : comments > 100 ? 0.25 : 0;
+      const freshDate = new Date(v.snippet?.publishedAt || 0).getTime();
+      const ageDays = (Date.now() - freshDate) / 86400000;
+      const freshnessBoost = ageDays < 7 ? 0.5 : ageDays < 30 ? 0.25 : 0;
+      const triggerBoost = hasTrigger ? 1.0 : 0;
+
+      let priority = (score.emotional_score * 0.45 + score.audience_score * 0.30 + score.response_score * 0.25)
+        + engagementBoost + freshnessBoost + triggerBoost;
+      priority = Math.min(10, Math.max(1, priority));
+
+      return {
+        video_id: v.id,
+        title: v.snippet?.title,
+        channel: v.snippet?.channelTitle,
+        published_at: v.snippet?.publishedAt,
+        thumbnail: v.snippet?.thumbnails?.medium?.url,
+        views, comments,
+        likes: parseInt(v.statistics?.likeCount || "0"),
+        emotional_score: score.emotional_score,
+        audience_score: score.audience_score,
+        response_score: score.response_score,
+        priority: Math.round(priority * 10) / 10,
+        priority_label: finalLabel(priority, hasTrigger),
+        segment: score.segment,
+        response_format: score.response_format,
+        why_it_matters: score.why_it_matters,
+        suggested_angle: score.suggested_angle,
+        auto_triggers: triggers,
+        high_alert: hasTrigger && (score.emotional_score >= 7 || priority >= 8),
+        url: `https://youtube.com/watch?v=${v.id}`,
+      };
+    });
+
+    // Sort by priority desc
+    results.sort((a, b) => b.priority - a.priority);
+
+    return new Response(JSON.stringify({ results }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e: any) {
+    const msg = e?.message || "Unknown error";
+    console.error("opportunity engine error:", msg);
+    const status = msg === "RATE_LIMIT" ? 429 : msg === "PAYMENT_REQUIRED" ? 402 : 500;
+    return new Response(JSON.stringify({ error: msg }), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

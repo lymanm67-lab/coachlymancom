@@ -8324,6 +8324,54 @@ export type Database = {
         }
         Relationships: []
       }
+      yt_opportunity_overrides: {
+        Row: {
+          audience_score: number | null
+          channel_title: string | null
+          created_at: string
+          emotional_score: number | null
+          id: string
+          notes: string | null
+          response_format: string | null
+          response_score: number | null
+          segment: string | null
+          updated_at: string
+          user_id: string
+          video_id: string
+          video_title: string | null
+        }
+        Insert: {
+          audience_score?: number | null
+          channel_title?: string | null
+          created_at?: string
+          emotional_score?: number | null
+          id?: string
+          notes?: string | null
+          response_format?: string | null
+          response_score?: number | null
+          segment?: string | null
+          updated_at?: string
+          user_id: string
+          video_id: string
+          video_title?: string | null
+        }
+        Update: {
+          audience_score?: number | null
+          channel_title?: string | null
+          created_at?: string
+          emotional_score?: number | null
+          id?: string
+          notes?: string | null
+          response_format?: string | null
+          response_score?: number | null
+          segment?: string | null
+          updated_at?: string
+          user_id?: string
+          video_id?: string
+          video_title?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       courage_leaderboard: {
