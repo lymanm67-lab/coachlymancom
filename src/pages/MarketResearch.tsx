@@ -17,6 +17,7 @@ import { SettingsOverviewPanel } from "@/components/content-studio/SettingsOverv
 import { SectionTTSButton } from "@/components/marketing/SectionTTSButton";
 import {
   AFFORDABILITY, SEARCH_QUERIES, PAIN_PRODUCT_FIT, SERVICES_LIST, MSA_COSTS,
+  ACS_METROS, ACS_EDUCATION_US, ACS_INCOME_DISTRIBUTION_US, ACS_PILLAR_COHORTS, ACS_AGE_DISTRIBUTION_US,
   type Pillar,
 } from "@/data/marketIntent";
 
@@ -170,7 +171,7 @@ const MarketResearch = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-heading text-3xl font-bold text-foreground">Market Intelligence & Target Analysis</h1>
-            <p className="text-sm text-muted-foreground mt-1">US Census ACS 2022 + BLS CEX + Ohio DODD + Google Keyword Data. 5-factor + affordability + intent scoring.</p>
+            <p className="text-sm text-muted-foreground mt-1">US Census ACS 2022 5-yr + BLS CEX + Ohio DODD + Google Keyword Data. 5-factor + affordability + intent scoring.</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={downloadCSV} className="gap-2"><Download className="w-4 h-4" /> CSV</Button>
@@ -251,6 +252,7 @@ const MarketResearch = () => {
             <TabsTrigger value="heatmap">🎯 Pain × Product</TabsTrigger>
             <TabsTrigger value="demographics">Demographics</TabsTrigger>
             <TabsTrigger value="geography">Geography</TabsTrigger>
+            <TabsTrigger value="acs">🇺🇸 ACS Census</TabsTrigger>
             <TabsTrigger value="strategy">Pitch Strategy</TabsTrigger>
           </TabsList>
 
@@ -623,6 +625,147 @@ const MarketResearch = () => {
                     ))}
                   </TableBody>
                 </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* ═══ TAB: ACS Census ═══ */}
+          <TabsContent value="acs" className="space-y-4">
+            <Card className="border-sky-500/30 bg-sky-500/5">
+              <CardContent className="p-4 text-xs text-muted-foreground">
+                <span className="font-semibold text-sky-300">Source:</span> US Census Bureau — American Community Survey (ACS) 2022 5-Year Estimates. Tables S0101, S1501, S1901, S2301, S2406, DP04, DP05. Pillar cohorts cross-tabulated against Coach Lyman ICP definitions.
+              </CardContent>
+            </Card>
+
+            <div className="grid lg:grid-cols-2 gap-4">
+              <Card>
+                <CardHeader className="pb-3"><CardTitle className="text-base">US Household Income Distribution (ACS S1901)</CardTitle></CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={ACS_INCOME_DISTRIBUTION_US}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="band" tick={axTick} />
+                      <YAxis tick={axTick} label={{ value: "% of US households", angle: -90, position: "insideLeft", fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                      <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} />
+                      <Bar dataKey="pct" fill="hsl(217 91% 60%)" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3"><CardTitle className="text-base">US Educational Attainment, Age 25+ (ACS S1501)</CardTitle></CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={ACS_EDUCATION_US} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis type="number" tick={axTick} />
+                      <YAxis type="category" dataKey="band" tick={axTick} width={140} />
+                      <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} />
+                      <Bar dataKey="pct" fill="hsl(173 80% 40%)" radius={[0, 4, 4, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3"><CardTitle className="text-base">US Age Distribution (ACS S0101)</CardTitle></CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={ACS_AGE_DISTRIBUTION_US}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="band" tick={axTick} />
+                      <YAxis tick={axTick} />
+                      <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} />
+                      <Bar dataKey="pct" fill="hsl(38 92% 50%)" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3"><CardTitle className="text-base">MSA Bachelor's+ vs Median HHI (ACS S1501 × S1901)</CardTitle></CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <ScatterChart>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis type="number" dataKey="bachelorsOrHigherPct" name="Bachelor's+" unit="%" tick={axTick} />
+                      <YAxis type="number" dataKey="medianHHI" name="Median HHI" tick={axTick} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}K`} />
+                      <ZAxis dataKey="population" range={[60, 400]} name="Population" />
+                      <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} cursor={{ strokeDasharray: "3 3" }} />
+                      <Scatter data={ACS_METROS} fill="hsl(280 80% 60%)" />
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                  <p className="text-[10px] text-muted-foreground mt-2">Bubble size = population. Top-right quadrant = premium ICP density (DC, Atlanta, Dallas).</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <CardTitle className="text-base">ACS Metro Profile — 10 Target MSAs</CardTitle>
+                <SectionTTSButton text="This table pulls American Community Survey 2022 5-year estimates for the ten metro areas Coach Lyman targets. Use median household income and bachelor's plus percentage to validate your premium pricing power. Use Black or African American percentage to size Sacred Greeks alumni density. Use self-employed percentage to estimate the coaching ICP pool. Washington DC, Atlanta, and Dallas are the three highest-leverage metros for premium offers." />
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>MSA</TableHead>
+                      <TableHead className="text-right">Population</TableHead>
+                      <TableHead className="text-right">Median Age</TableHead>
+                      <TableHead className="text-right">Median HHI</TableHead>
+                      <TableHead className="text-right">Bach.+</TableHead>
+                      <TableHead className="text-right">Poverty</TableHead>
+                      <TableHead className="text-right">Self-Empl.</TableHead>
+                      <TableHead className="text-right">Black/AA</TableHead>
+                      <TableHead className="text-right">Owner-Occ.</TableHead>
+                      <TableHead className="text-right">Med Home $</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {ACS_METROS.map((m) => (
+                      <TableRow key={m.msa}>
+                        <TableCell className="font-medium">{m.msa}</TableCell>
+                        <TableCell className="text-right tabular-nums">{(m.population / 1_000_000).toFixed(2)}M</TableCell>
+                        <TableCell className="text-right tabular-nums">{m.medianAge}</TableCell>
+                        <TableCell className="text-right tabular-nums">${(m.medianHHI / 1000).toFixed(1)}K</TableCell>
+                        <TableCell className="text-right tabular-nums">{m.bachelorsOrHigherPct}%</TableCell>
+                        <TableCell className="text-right tabular-nums">{m.povertyRatePct}%</TableCell>
+                        <TableCell className="text-right tabular-nums">{m.selfEmployedPct}%</TableCell>
+                        <TableCell className="text-right tabular-nums">{m.blackOrAfricanAmericanPct}%</TableCell>
+                        <TableCell className="text-right tabular-nums">{m.ownerOccupiedHousingPct}%</TableCell>
+                        <TableCell className="text-right tabular-nums">${(m.medianHomeValueUSD / 1000).toFixed(0)}K</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3"><CardTitle className="text-base">Pillar-Aligned ACS Cohorts — Sized for Targeting</CardTitle></CardHeader>
+              <CardContent className="space-y-2">
+                {(["Compliance", "Coaching", "Faith"] as Pillar[]).map((p) => (
+                  <div key={p} className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" style={{ borderColor: PILLAR_COLORS[p], color: PILLAR_COLORS[p] }}>{p}</Badge>
+                      <span className="text-xs text-muted-foreground">{ACS_PILLAR_COHORTS.filter((c) => c.pillar === p).length} cohorts</span>
+                    </div>
+                    <div className="grid md:grid-cols-3 gap-2">
+                      {ACS_PILLAR_COHORTS.filter((c) => c.pillar === p).map((c) => (
+                        <div key={c.cohort} className="border border-border rounded-lg p-3 hover:bg-muted/30 transition-colors">
+                          <p className="text-xs font-semibold text-foreground mb-1">{c.cohort}</p>
+                          <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
+                            <span>≈ {(c.estimatedUSCount / 1_000_000).toFixed(2)}M people</span>
+                            <span className="tabular-nums">${(c.medianHHI / 1000).toFixed(0)}K HHI</span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground/80 leading-snug mb-1">{c.notes}</p>
+                          <span className="text-[9px] font-mono text-sky-400/70">ACS {c.acsTable}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </CardContent>
             </Card>
           </TabsContent>
