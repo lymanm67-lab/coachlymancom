@@ -284,10 +284,29 @@ Deno.serve(async (req: Request) => {
       };
     });
 
-    // Sort by priority desc
-    results.sort((a, b) => b.priority - a.priority);
+    // View-based tiering: exclude <450 views, then group viral → large → second tier
+    // Tier 1 (viral): 10,000+ views
+    // Tier 2 (large): 1,000–9,999 views
+    // Tier 3 (second): 450–999 views
+    const tierOf = (views: number) => {
+      if (views >= 10000) return 1;
+      if (views >= 1000) return 2;
+      if (views >= 450) return 3;
+      return 99; // excluded
+    };
 
-    return new Response(JSON.stringify({ results }), {
+    const filtered = results
+      .filter((r) => r.views >= 450)
+      .map((r) => ({ ...r, view_tier: tierOf(r.views), tier_label:
+        tierOf(r.views) === 1 ? "Viral" : tierOf(r.views) === 2 ? "High Views" : "Emerging" }))
+      .sort((a, b) => {
+        if (a.view_tier !== b.view_tier) return a.view_tier - b.view_tier;
+        // Within tier: viral tier sorts by views desc; others by priority desc
+        if (a.view_tier === 1) return b.views - a.views;
+        return b.priority - a.priority;
+      });
+
+    return new Response(JSON.stringify({ results: filtered }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e: any) {
