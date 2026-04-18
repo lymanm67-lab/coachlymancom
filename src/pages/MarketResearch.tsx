@@ -12,9 +12,10 @@ import {
   Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid,
   PolarAngleAxis, PolarRadiusAxis, Radar, ScatterChart, Scatter, ZAxis,
 } from "recharts";
-import { Download, FileSpreadsheet, FileText, TrendingUp, MapPin, Target, DollarSign, Search, Wallet, Compass } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, TrendingUp, MapPin, Target, DollarSign, Search, Wallet, Compass, UserSearch } from "lucide-react";
 import { SettingsOverviewPanel } from "@/components/content-studio/SettingsOverviewPanel";
 import { SectionTTSButton } from "@/components/marketing/SectionTTSButton";
+import { AudienceIntelligence } from "@/components/marketing/AudienceIntelligence";
 import {
   AFFORDABILITY, SEARCH_QUERIES, PAIN_PRODUCT_FIT, SERVICES_LIST, MSA_COSTS,
   ACS_METROS, ACS_EDUCATION_US, ACS_INCOME_DISTRIBUTION_US, ACS_PILLAR_COHORTS, ACS_AGE_DISTRIBUTION_US,
@@ -247,6 +248,7 @@ const MarketResearch = () => {
 
         <Tabs defaultValue="segments" className="space-y-4">
           <TabsList className="flex-wrap h-auto gap-1">
+            <TabsTrigger value="audience" className="bg-violet-500/10 data-[state=active]:bg-violet-500/30"><UserSearch className="w-3 h-3 mr-1" /> Audience Intel</TabsTrigger>
             <TabsTrigger value="segments">Segment Rankings</TabsTrigger>
             <TabsTrigger value="affordability">💰 Affordability</TabsTrigger>
             <TabsTrigger value="intent">🔍 Search Intent</TabsTrigger>
