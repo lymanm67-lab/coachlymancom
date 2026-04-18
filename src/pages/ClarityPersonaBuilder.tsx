@@ -102,7 +102,7 @@ const ClarityPersonaBuilder = () => {
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <Button size="lg" onClick={() => navigate("/auth")} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                  <Button size="lg" onClick={() => navigate("/login")} className="bg-accent hover:bg-accent/90 text-accent-foreground">
                     Sign In or Sign Up <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
                 </div>
