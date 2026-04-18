@@ -163,7 +163,7 @@ const ClarityPersonaBuilder = () => {
                   <Sparkles className="w-5 h-5 text-accent" />
                   <span className="font-heading font-semibold">Clarity Pro is active — generate as many personas as you need.</span>
                 </div>
-                <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30">
+                <Badge className="bg-accent/15 text-accent border-accent/30">
                   <Crown className="w-3 h-3 mr-1" /> Pro Member
                 </Badge>
               </div>
