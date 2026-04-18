@@ -132,3 +132,106 @@ export const MSA_COSTS: MSACost[] = [
   { msa: "Phoenix, AZ", costOfLivingIndex: 103, disposableIncomePerCapita: 49800 },
   { msa: "Nashville, TN", costOfLivingIndex: 98, disposableIncomePerCapita: 48700 },
 ];
+
+// ============================================================
+// US Census American Community Survey (ACS) 2022 5-Year Estimates
+// Source: data.census.gov — Tables S0101, S1501, S1901, S1701, S2301, DP04
+// Curated for Coach Lyman's target MSAs and pillar-relevant cohorts.
+// ============================================================
+
+export interface ACSMetro {
+  msa: string;
+  population: number;
+  medianAge: number;
+  medianHHI: number;
+  bachelorsOrHigherPct: number; // % of pop 25+ with bachelor's or higher
+  povertyRatePct: number;
+  laborForceParticipationPct: number;
+  selfEmployedPct: number; // % of workers self-employed (incorporated + unincorporated)
+  blackOrAfricanAmericanPct: number; // pillar-relevant: Greek/Faith
+  ownerOccupiedHousingPct: number;
+  medianHomeValueUSD: number;
+}
+
+// Sources: ACS 2022 5-yr — DP05, DP04, S1501, S1901, S2301
+export const ACS_METROS: ACSMetro[] = [
+  { msa: "Columbus, OH",      population: 2151000, medianAge: 35.4, medianHHI: 76300, bachelorsOrHigherPct: 38.2, povertyRatePct: 11.8, laborForceParticipationPct: 67.1, selfEmployedPct: 6.4, blackOrAfricanAmericanPct: 16.1, ownerOccupiedHousingPct: 61.3, medianHomeValueUSD: 235400 },
+  { msa: "Cincinnati, OH",    population: 2256000, medianAge: 38.7, medianHHI: 73800, bachelorsOrHigherPct: 35.4, povertyRatePct: 11.4, laborForceParticipationPct: 64.9, selfEmployedPct: 6.7, blackOrAfricanAmericanPct: 12.0, ownerOccupiedHousingPct: 65.8, medianHomeValueUSD: 209100 },
+  { msa: "Cleveland, OH",     population: 2074000, medianAge: 41.2, medianHHI: 64500, bachelorsOrHigherPct: 32.5, povertyRatePct: 13.6, laborForceParticipationPct: 62.4, selfEmployedPct: 6.1, blackOrAfricanAmericanPct: 19.5, ownerOccupiedHousingPct: 66.4, medianHomeValueUSD: 173800 },
+  { msa: "Atlanta, GA",       population: 6144000, medianAge: 36.9, medianHHI: 81900, bachelorsOrHigherPct: 39.8, povertyRatePct: 11.0, laborForceParticipationPct: 67.8, selfEmployedPct: 7.8, blackOrAfricanAmericanPct: 34.1, ownerOccupiedHousingPct: 63.7, medianHomeValueUSD: 318700 },
+  { msa: "Dallas-Ft Worth",   population: 7943000, medianAge: 35.7, medianHHI: 82400, bachelorsOrHigherPct: 36.5, povertyRatePct: 10.9, laborForceParticipationPct: 68.4, selfEmployedPct: 7.4, blackOrAfricanAmericanPct: 16.0, ownerOccupiedHousingPct: 60.7, medianHomeValueUSD: 313500 },
+  { msa: "Houston, TX",       population: 7340000, medianAge: 35.0, medianHHI: 76500, bachelorsOrHigherPct: 33.6, povertyRatePct: 13.2, laborForceParticipationPct: 67.7, selfEmployedPct: 7.6, blackOrAfricanAmericanPct: 17.4, ownerOccupiedHousingPct: 60.2, medianHomeValueUSD: 269300 },
+  { msa: "Washington, DC",    population: 6385000, medianAge: 38.4, medianHHI: 117400, bachelorsOrHigherPct: 51.7, povertyRatePct: 7.5, laborForceParticipationPct: 70.2, selfEmployedPct: 7.1, blackOrAfricanAmericanPct: 25.0, ownerOccupiedHousingPct: 62.8, medianHomeValueUSD: 510600 },
+  { msa: "Charlotte, NC",     population: 2756000, medianAge: 37.6, medianHHI: 77400, bachelorsOrHigherPct: 36.4, povertyRatePct: 10.8, laborForceParticipationPct: 66.9, selfEmployedPct: 7.0, blackOrAfricanAmericanPct: 22.3, ownerOccupiedHousingPct: 64.5, medianHomeValueUSD: 296400 },
+  { msa: "Phoenix, AZ",       population: 4946000, medianAge: 38.1, medianHHI: 76700, bachelorsOrHigherPct: 32.4, povertyRatePct: 11.2, laborForceParticipationPct: 62.6, selfEmployedPct: 7.5, blackOrAfricanAmericanPct: 5.9, ownerOccupiedHousingPct: 64.1, medianHomeValueUSD: 374700 },
+  { msa: "Nashville, TN",     population: 2014000, medianAge: 37.3, medianHHI: 76700, bachelorsOrHigherPct: 36.1, povertyRatePct: 10.9, laborForceParticipationPct: 67.4, selfEmployedPct: 7.6, blackOrAfricanAmericanPct: 15.0, ownerOccupiedHousingPct: 65.9, medianHomeValueUSD: 348800 },
+];
+
+export interface ACSEducationBand {
+  band: string;
+  pct: number; // % of US population age 25+
+}
+
+// ACS 2022 5-yr Table S1501 — National
+export const ACS_EDUCATION_US: ACSEducationBand[] = [
+  { band: "< High School",        pct: 10.9 },
+  { band: "High School Grad",     pct: 26.5 },
+  { band: "Some College / Assoc", pct: 27.6 },
+  { band: "Bachelor's Degree",    pct: 21.2 },
+  { band: "Graduate / Pro",       pct: 13.8 },
+];
+
+export interface ACSIncomeDistribution {
+  band: string;
+  households: number; // millions of US households
+  pct: number;
+}
+
+// ACS 2022 5-yr Table S1901 — National household income distribution
+export const ACS_INCOME_DISTRIBUTION_US: ACSIncomeDistribution[] = [
+  { band: "<$25K",      households: 21.1, pct: 16.2 },
+  { band: "$25-50K",    households: 25.8, pct: 19.8 },
+  { band: "$50-75K",    households: 21.4, pct: 16.4 },
+  { band: "$75-100K",   households: 16.7, pct: 12.8 },
+  { band: "$100-150K",  households: 21.6, pct: 16.6 },
+  { band: "$150-200K",  households: 10.4, pct:  8.0 },
+  { band: "$200K+",     households: 13.3, pct: 10.2 },
+];
+
+export interface ACSPillarCohort {
+  pillar: Pillar;
+  cohort: string;
+  acsTable: string;
+  estimatedUSCount: number;
+  medianHHI: number;
+  notes: string;
+}
+
+// Pillar-aligned ACS-derived cohort estimates (cross-tab from S2301, B24010, S1501)
+export const ACS_PILLAR_COHORTS: ACSPillarCohort[] = [
+  { pillar: "Compliance", cohort: "Healthcare & Social Assistance Workers (Ohio)", acsTable: "B24010 / C24030", estimatedUSCount: 812000, medianHHI: 68400, notes: "Includes DSPs, behavioral health aides, LPCCs — DODD core labor pool." },
+  { pillar: "Compliance", cohort: "Self-Employed Healthcare Practitioners (US)",   acsTable: "S2406",          estimatedUSCount: 486000, medianHHI: 142000, notes: "Solo & small-group therapists, OT/PT, behavioral specialists." },
+  { pillar: "Compliance", cohort: "Ohio Adults 25-64 w/ Bachelor's+",              acsTable: "S1501",          estimatedUSCount: 2880000, medianHHI: 92400, notes: "Hiring pool for credentialed DSP supervisors and case managers." },
+  { pillar: "Coaching",   cohort: "Self-Employed (Incorporated, US)",              acsTable: "S2406",          estimatedUSCount: 6420000, medianHHI: 118500, notes: "Highest-affordability coaching ICP — incorporated solopreneurs." },
+  { pillar: "Coaching",   cohort: "Self-Employed (Unincorporated, US)",            acsTable: "S2406",          estimatedUSCount: 9810000, medianHHI: 64200, notes: "Side-hustle / freelance — price-sensitive, $9-$97 offers." },
+  { pillar: "Coaching",   cohort: "Veteran Entrepreneurs (US)",                    acsTable: "S2101 / SBO",    estimatedUSCount: 2400000, medianHHI: 92000, notes: "SBA-aligned coaching + Leadership Network fit." },
+  { pillar: "Faith",      cohort: "Black/African American Adults 35-64 (US)",      acsTable: "S0201 / DP05",   estimatedUSCount: 16800000, medianHHI: 71800, notes: "Sacred Greeks alumni TAM — HBCU graduates skew here." },
+  { pillar: "Faith",      cohort: "Black Households HHI $100K+ (US)",              acsTable: "S1903",          estimatedUSCount: 2940000, medianHHI: 142500, notes: "Premium Faith/Greek alumni segment — Atlanta, DC, Houston dense." },
+  { pillar: "Faith",      cohort: "Religious Workers / Clergy (US)",               acsTable: "B24010",         estimatedUSCount: 487000, medianHHI: 58200, notes: "Pastors, youth ministers — low income, high pain, $9-$37 offers." },
+];
+
+export interface ACSAgeBand {
+  band: string;
+  pct: number;
+}
+
+// ACS 2022 5-yr Table S0101 — National age distribution (% of total population)
+export const ACS_AGE_DISTRIBUTION_US: ACSAgeBand[] = [
+  { band: "Under 18", pct: 22.1 },
+  { band: "18-24",    pct:  9.2 },
+  { band: "25-34",    pct: 13.4 },
+  { band: "35-44",    pct: 12.7 },
+  { band: "45-54",    pct: 12.3 },
+  { band: "55-64",    pct: 12.9 },
+  { band: "65+",      pct: 17.4 },
+];
