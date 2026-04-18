@@ -237,3 +237,93 @@ export const ACS_AGE_DISTRIBUTION_US: ACSAgeBand[] = [
   { band: "55-64",    pct: 12.7 },
   { band: "65+",      pct: 17.4 },
 ];
+
+// ============================================================
+// Media Consumption — Coaches, Authors & Consultants ICP
+// Composite from public industry reports (no single coach-specific media study exists).
+// All figures cited; see source URLs per row.
+// ============================================================
+
+export interface MediaChannelStat {
+  channel: string;
+  reachPct: number;
+  segment: string;
+  source: string;
+  sourceUrl: string;
+  year: number;
+  note: string;
+}
+
+export const MEDIA_CONSUMPTION_ICP: MediaChannelStat[] = [
+  {
+    channel: "YouTube",
+    reachPct: 83,
+    segment: "US Adults 18+",
+    source: "Pew Research — Social Media Use 2024",
+    sourceUrl: "https://www.pewresearch.org/internet/fact-sheet/social-media/",
+    year: 2024,
+    note: "Most-used platform among US adults; ~90% among college-educated professionals.",
+  },
+  {
+    channel: "Podcasts (Monthly)",
+    reachPct: 58,
+    segment: "US 12+",
+    source: "Edison Research — Infinite Dial 2026",
+    sourceUrl: "https://www.edisonresearch.com/the-infinite-dial-2026/",
+    year: 2026,
+    note: "All-time high. 73% have ever listened. Skews 65–70%+ for college-educated, $75K+ HHI knowledge workers.",
+  },
+  {
+    channel: "Podcasts via YouTube",
+    reachPct: 36,
+    segment: "Monthly podcast listeners",
+    source: "Edison Research — Infinite Dial 2026",
+    sourceUrl: "https://www.edisonresearch.com/the-infinite-dial-2026/",
+    year: 2026,
+    note: "YouTube is now the #1 platform for podcast consumption. Video-first wins.",
+  },
+  {
+    channel: "Email Newsletters (3+ subscribed)",
+    reachPct: 65,
+    segment: "US Knowledge Workers",
+    source: "HubSpot State of Marketing 2024 + Kit State of the Creator Economy 2024",
+    sourceUrl: "https://convertkit.com/reports/creator-economy-2024",
+    year: 2024,
+    note: "Email is the #1 revenue channel for creators. ~63–67% of professionals subscribe to 3+ industry newsletters.",
+  },
+  {
+    channel: "LinkedIn (Monthly Active)",
+    reachPct: 71,
+    segment: "US Professionals",
+    source: "LinkedIn Marketing Solutions — Audience Insights 2024",
+    sourceUrl: "https://business.linkedin.com/marketing-solutions/audience",
+    year: 2024,
+    note: "Highest-leverage B2B platform for coach/consultant ICP.",
+  },
+  {
+    channel: "Substack / Long-form Newsletters",
+    reachPct: 42,
+    segment: "Creators & Knowledge Professionals",
+    source: "Kit State of the Creator Economy 2024",
+    sourceUrl: "https://convertkit.com/reports/creator-economy-2024",
+    year: 2024,
+    note: "Owned-audience trend — coaches/authors increasingly run their own newsletters as primary revenue channel.",
+  },
+];
+
+export interface CoachIndustryStat {
+  metric: string;
+  value: string;
+  source: string;
+  sourceUrl: string;
+}
+
+// ICF 2023 Global Coaching Study — most authoritative coach industry data
+export const COACH_INDUSTRY_PROFILE: CoachIndustryStat[] = [
+  { metric: "US Coach Practitioners",         value: "109,200",  source: "ICF 2023 Global Coaching Study", sourceUrl: "https://coachingfederation.org/research/global-coaching-study" },
+  { metric: "Female Coaches (Global)",        value: "67%",      source: "ICF 2023 Global Coaching Study", sourceUrl: "https://coachingfederation.org/research/global-coaching-study" },
+  { metric: "Median Age",                     value: "47 yrs",   source: "ICF 2023 Global Coaching Study", sourceUrl: "https://coachingfederation.org/research/global-coaching-study" },
+  { metric: "Avg Annual Coaching Revenue",    value: "$67,800",  source: "ICF 2023 Global Coaching Study", sourceUrl: "https://coachingfederation.org/research/global-coaching-study" },
+  { metric: "Global Industry Growth (19→22)", value: "+54%",     source: "ICF 2023 Global Coaching Study", sourceUrl: "https://coachingfederation.org/research/global-coaching-study" },
+  { metric: "Hold Bachelor's or Higher",      value: "94%",      source: "ICF 2023 Global Coaching Study", sourceUrl: "https://coachingfederation.org/research/global-coaching-study" },
+];
