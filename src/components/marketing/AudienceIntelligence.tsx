@@ -128,9 +128,17 @@ export const AudienceIntelligence = () => {
       setProgress(next);
     }, 400);
 
+    const locationStr = locationScope === "national"
+      ? "National (United States)"
+      : locationScope === "international"
+        ? `International${locationDetail ? `: ${locationDetail}` : " (global, multi-country)"}`
+        : locationScope === "states"
+          ? `US States${locationDetail ? `: ${locationDetail}` : " (specify states)"}`
+          : `Cities/Metros${locationDetail ? `: ${locationDetail}` : ""}`;
+
     try {
       const { data, error } = await supabase.functions.invoke("audience-intelligence", {
-        body: { niche, offer_type: offerType, audience_notes: notes, source_url: sourceUrl || undefined },
+        body: { niche, offer_type: offerType, audience_notes: notes, source_url: sourceUrl || undefined, location: locationStr },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
