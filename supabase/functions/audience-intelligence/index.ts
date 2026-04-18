@@ -151,7 +151,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { niche, offer_type, audience_notes, source_url } = await req.json();
+    const { niche, offer_type, audience_notes, source_url, location } = await req.json();
 
     if (!niche || typeof niche !== "string") {
       return new Response(JSON.stringify({ error: "niche is required" }), {
