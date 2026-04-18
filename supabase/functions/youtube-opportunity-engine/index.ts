@@ -306,7 +306,10 @@ Deno.serve(async (req: Request) => {
         return b.priority - a.priority;
       });
 
-    return new Response(JSON.stringify({ results: filtered }), {
+    // Cap at top 7 (minimum 5 if available) to save credits and reduce noise
+    const topResults = filtered.slice(0, 7);
+
+    return new Response(JSON.stringify({ results: topResults }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e: any) {
