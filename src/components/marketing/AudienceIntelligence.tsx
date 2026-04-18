@@ -216,9 +216,17 @@ export const AudienceIntelligence = () => {
           <Textarea placeholder="Niche / who you serve (required)" value={niche} onChange={(e) => setNiche(e.target.value)} rows={2} />
           <Textarea placeholder="Notes (optional): price point, geography, transformation promise" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           <Input placeholder="Optional competitor URL to scrape for real language" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
-          <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
-            {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Building dossier…</> : <><Sparkle className="w-4 h-4" /> Generate Persona</>}
-          </Button>
+          <div className="flex items-center gap-3 flex-wrap">
+            <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
+              {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Building dossier…</> : <><Sparkle className="w-4 h-4" /> Generate Persona</>}
+            </Button>
+            {generating && (
+              <div className="flex-1 min-w-[200px] flex items-center gap-2">
+                <Progress value={progress} className="h-2" />
+                <span className="text-xs text-muted-foreground tabular-nums w-10 text-right">{Math.round(progress)}%</span>
+              </div>
+            )}
+          </div>
           {authed === false && (
             <p className="text-xs text-amber-400">Sign in to save personas to your library.</p>
           )}
