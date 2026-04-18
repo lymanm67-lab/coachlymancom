@@ -30,6 +30,8 @@ const STATIC_URLS = [
   "/ebook/proof-pastoral-guide", "/faq",
   "/why-coach-lyman", "/case-studies", "/free-tools",
   "/enterprise", "/certification", "/success", "/price-sheet",
+  "/find-your-market", "/market-report-2026",
+  "/blog/8-highest-opportunity-agency-markets-2026",
 ].map(p => `https://${HOST}${p}`);
 
 serve(async (req) => {

@@ -34,6 +34,8 @@ const STATIC_PAGES = [
   { loc: "/press", priority: "0.7", changefreq: "monthly" },
   { loc: "/roi-calculator", priority: "0.7", changefreq: "monthly" },
   { loc: "/example-articles", priority: "0.7", changefreq: "monthly" },
+  { loc: "/find-your-market", priority: "0.8", changefreq: "monthly" },
+  { loc: "/market-report-2026", priority: "0.8", changefreq: "monthly" },
   { loc: "/reviews/submit", priority: "0.6", changefreq: "monthly" },
   { loc: "/audio-library", priority: "0.7", changefreq: "weekly" },
   { loc: "/webinar", priority: "0.7", changefreq: "monthly" },

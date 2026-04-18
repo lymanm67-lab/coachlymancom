@@ -80,6 +80,8 @@ const Results = lazy(() => import("@/pages/Results"));
 const JoinCommunity = lazy(() => import("@/pages/JoinCommunity"));
 const AdLaunchPlaybook = lazy(() => import("@/pages/AdLaunchPlaybook"));
 const ClaritySuite = lazy(() => import("@/pages/ClaritySuite"));
+const FindYourMarket = lazy(() => import("@/pages/FindYourMarket"));
+const MarketReport2026 = lazy(() => import("@/pages/MarketReport2026"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const P = PageTransition;
@@ -166,6 +168,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/results", element: <P><Results /></P> },
   { path: "/join", element: <P><JoinCommunity /></P> },
   { path: "/ad-launch-playbook", element: <P><AdLaunchPlaybook /></P> },
+  { path: "/find-your-market", element: <P><FindYourMarket /></P> },
+  { path: "/market-report-2026", element: <P><MarketReport2026 /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {
