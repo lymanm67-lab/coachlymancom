@@ -8372,6 +8372,48 @@ export type Database = {
         }
         Relationships: []
       }
+      yt_response_briefs: {
+        Row: {
+          brand_mode: string | null
+          brief_json: Json
+          created_at: string
+          id: string
+          profile: string
+          thumbnail_hook: string | null
+          thumbnail_prompt: string | null
+          thumbnail_url: string | null
+          updated_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          brand_mode?: string | null
+          brief_json: Json
+          created_at?: string
+          id?: string
+          profile: string
+          thumbnail_hook?: string | null
+          thumbnail_prompt?: string | null
+          thumbnail_url?: string | null
+          updated_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          brand_mode?: string | null
+          brief_json?: Json
+          created_at?: string
+          id?: string
+          profile?: string
+          thumbnail_hook?: string | null
+          thumbnail_prompt?: string | null
+          thumbnail_url?: string | null
+          updated_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       courage_leaderboard: {
