@@ -246,7 +246,7 @@ const MarketResearch = () => {
           </CardContent>
         </Card>
 
-        <Tabs defaultValue="segments" className="space-y-4">
+        <Tabs defaultValue="audience" className="space-y-4">
           <TabsList className="flex-wrap h-auto gap-1">
             <TabsTrigger value="audience" className="bg-violet-500/10 data-[state=active]:bg-violet-500/30"><UserSearch className="w-3 h-3 mr-1" /> Audience Intel</TabsTrigger>
             <TabsTrigger value="segments">Segment Rankings</TabsTrigger>
