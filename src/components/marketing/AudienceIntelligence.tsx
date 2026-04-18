@@ -76,6 +76,7 @@ export const AudienceIntelligence = () => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [authed, setAuthed] = useState<boolean | null>(null);
 
   const [niche, setNiche] = useState("");
