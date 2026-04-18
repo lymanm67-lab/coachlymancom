@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
   BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid,
@@ -212,37 +213,45 @@ const MarketResearch = () => {
         />
 
         <Card className="border-amber-500/30 bg-amber-500/5">
-          <CardContent className="p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="text-base">⚠️</span>
-              <h3 className="font-semibold text-sm text-amber-300">Common Scenarios & Pitfalls to Avoid</h3>
-            </div>
-            <div className="grid md:grid-cols-2 gap-3 text-xs">
-              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
-                <p className="font-semibold text-emerald-400 mb-1">✅ Scenario: Launching a new $97 offer</p>
-                <p className="text-muted-foreground leading-relaxed">Filter Search Intent for Commercial intent + volume above 1,000. Cross-check the Affordability tab to ensure the segment sits at $75K+ HHI. Use the matched ad hook from the Strategy tab.</p>
-              </div>
-              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
-                <p className="font-semibold text-emerald-400 mb-1">✅ Scenario: Choosing a niche to dominate</p>
-                <p className="text-muted-foreground leading-relaxed">Stack rank by total score, then filter Affordability above 70. Pick one Tier A segment in Ohio (low CAC) before going national. DODD agency owners are usually the right first bet.</p>
-              </div>
-              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
-                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Chasing high-pain, low-income segments</p>
-                <p className="text-muted-foreground leading-relaxed">Youth pastors and Title I principals score high on pain and urgency but low on income. Sell them $9-$37 audio products, not $5K retainers. Match price to wallet.</p>
-              </div>
-              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
-                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Ignoring buyer intent</p>
-                <p className="text-muted-foreground leading-relaxed">A keyword with 10,000 monthly searches but Informational intent will drain ad spend. Always weight Transactional and Commercial queries first when allocating budget.</p>
-              </div>
-              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
-                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Going national too early</p>
-                <p className="text-muted-foreground leading-relaxed">Top 10 MSA targeting without first validating in Ohio burns budget. Prove the funnel locally where ICP density is 88-98, then scale to Atlanta, Dallas, and Houston.</p>
-              </div>
-              <div className="rounded-lg bg-background/40 border border-border/50 p-3">
-                <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Treating pillars as one audience</p>
-                <p className="text-muted-foreground leading-relaxed">Faith buyers respond to mission language. Compliance buyers respond to risk reduction. Coaching buyers respond to ROI. Never run the same ad creative across all three.</p>
-              </div>
-            </div>
+          <CardContent className="p-0">
+            <Accordion type="single" collapsible>
+              <AccordionItem value="scenarios" className="border-0">
+                <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">⚠️</span>
+                    <h3 className="font-semibold text-sm text-amber-300">Common Scenarios & Pitfalls to Avoid</h3>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="px-4 pb-4">
+                  <div className="grid md:grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                      <p className="font-semibold text-emerald-400 mb-1">✅ Scenario: Launching a new $97 offer</p>
+                      <p className="text-muted-foreground leading-relaxed">Filter Search Intent for Commercial intent + volume above 1,000. Cross-check the Affordability tab to ensure the segment sits at $75K+ HHI. Use the matched ad hook from the Strategy tab.</p>
+                    </div>
+                    <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                      <p className="font-semibold text-emerald-400 mb-1">✅ Scenario: Choosing a niche to dominate</p>
+                      <p className="text-muted-foreground leading-relaxed">Stack rank by total score, then filter Affordability above 70. Pick one Tier A segment in Ohio (low CAC) before going national. DODD agency owners are usually the right first bet.</p>
+                    </div>
+                    <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                      <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Chasing high-pain, low-income segments</p>
+                      <p className="text-muted-foreground leading-relaxed">Youth pastors and Title I principals score high on pain and urgency but low on income. Sell them $9-$37 audio products, not $5K retainers. Match price to wallet.</p>
+                    </div>
+                    <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                      <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Ignoring buyer intent</p>
+                      <p className="text-muted-foreground leading-relaxed">A keyword with 10,000 monthly searches but Informational intent will drain ad spend. Always weight Transactional and Commercial queries first when allocating budget.</p>
+                    </div>
+                    <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                      <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Going national too early</p>
+                      <p className="text-muted-foreground leading-relaxed">Top 10 MSA targeting without first validating in Ohio burns budget. Prove the funnel locally where ICP density is 88-98, then scale to Atlanta, Dallas, and Houston.</p>
+                    </div>
+                    <div className="rounded-lg bg-background/40 border border-border/50 p-3">
+                      <p className="font-semibold text-rose-400 mb-1">❌ Pitfall: Treating pillars as one audience</p>
+                      <p className="text-muted-foreground leading-relaxed">Faith buyers respond to mission language. Compliance buyers respond to risk reduction. Coaching buyers respond to ROI. Never run the same ad creative across all three.</p>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </CardContent>
         </Card>
 
