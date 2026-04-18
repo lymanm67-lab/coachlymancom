@@ -173,7 +173,7 @@ export const AudienceIntelligence = () => {
       toast({ title: "Persona built", description: "Saved to your audience library." });
       setPersonas((p) => [inserted as any, ...p]);
       setActiveId((inserted as any).id);
-      setNiche(""); setOfferType(""); setNotes(""); setSourceUrl(""); setName("");
+      setNiche(""); setOfferType(""); setNotes(""); setSourceUrl(""); setName(""); setLocationDetail("");
     } catch (e: any) {
       toast({ title: "Generation failed", description: e.message || "Try again", variant: "destructive" });
     } finally {
