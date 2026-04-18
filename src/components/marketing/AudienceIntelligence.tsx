@@ -84,6 +84,8 @@ export const AudienceIntelligence = () => {
   const [notes, setNotes] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [name, setName] = useState("");
+  const [locationScope, setLocationScope] = useState<"national" | "international" | "states" | "cities">("national");
+  const [locationDetail, setLocationDetail] = useState("");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -126,9 +128,17 @@ export const AudienceIntelligence = () => {
       setProgress(next);
     }, 400);
 
+    const locationStr = locationScope === "national"
+      ? "National (United States)"
+      : locationScope === "international"
+        ? `International${locationDetail ? `: ${locationDetail}` : " (global, multi-country)"}`
+        : locationScope === "states"
+          ? `US States${locationDetail ? `: ${locationDetail}` : " (specify states)"}`
+          : `Cities/Metros${locationDetail ? `: ${locationDetail}` : ""}`;
+
     try {
       const { data, error } = await supabase.functions.invoke("audience-intelligence", {
-        body: { niche, offer_type: offerType, audience_notes: notes, source_url: sourceUrl || undefined },
+        body: { niche, offer_type: offerType, audience_notes: notes, source_url: sourceUrl || undefined, location: locationStr },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -163,7 +173,7 @@ export const AudienceIntelligence = () => {
       toast({ title: "Persona built", description: "Saved to your audience library." });
       setPersonas((p) => [inserted as any, ...p]);
       setActiveId((inserted as any).id);
-      setNiche(""); setOfferType(""); setNotes(""); setSourceUrl(""); setName("");
+      setNiche(""); setOfferType(""); setNotes(""); setSourceUrl(""); setName(""); setLocationDetail("");
     } catch (e: any) {
       toast({ title: "Generation failed", description: e.message || "Try again", variant: "destructive" });
     } finally {
@@ -215,6 +225,28 @@ export const AudienceIntelligence = () => {
           </div>
           <Textarea placeholder="Niche / who you serve (required)" value={niche} onChange={(e) => setNiche(e.target.value)} rows={2} />
           <Textarea placeholder="Notes (optional): price point, geography, transformation promise" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+          <div className="grid md:grid-cols-[180px_1fr] gap-3">
+            <Select value={locationScope} onValueChange={(v: any) => { setLocationScope(v); setLocationDetail(""); }}>
+              <SelectTrigger><SelectValue placeholder="Location scope" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="national">National (US)</SelectItem>
+                <SelectItem value="international">International</SelectItem>
+                <SelectItem value="states">US States</SelectItem>
+                <SelectItem value="cities">Cities / Metros</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input
+              placeholder={
+                locationScope === "national" ? "All US (no detail needed)" :
+                locationScope === "international" ? "e.g. UK, Canada, Australia, EU" :
+                locationScope === "states" ? "e.g. California, Texas, New York" :
+                "e.g. Atlanta, Dallas, NYC metro"
+              }
+              value={locationDetail}
+              onChange={(e) => setLocationDetail(e.target.value)}
+              disabled={locationScope === "national"}
+            />
+          </div>
           <Input placeholder="Optional competitor URL to scrape for real language" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
           <div className="flex items-center gap-3 flex-wrap">
             <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
