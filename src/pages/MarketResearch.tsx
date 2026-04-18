@@ -252,6 +252,7 @@ const MarketResearch = () => {
             <TabsTrigger value="heatmap">🎯 Pain × Product</TabsTrigger>
             <TabsTrigger value="demographics">Demographics</TabsTrigger>
             <TabsTrigger value="geography">Geography</TabsTrigger>
+            <TabsTrigger value="acs">🇺🇸 ACS Census</TabsTrigger>
             <TabsTrigger value="strategy">Pitch Strategy</TabsTrigger>
           </TabsList>
 
