@@ -225,6 +225,28 @@ export const AudienceIntelligence = () => {
           </div>
           <Textarea placeholder="Niche / who you serve (required)" value={niche} onChange={(e) => setNiche(e.target.value)} rows={2} />
           <Textarea placeholder="Notes (optional): price point, geography, transformation promise" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+          <div className="grid md:grid-cols-[180px_1fr] gap-3">
+            <Select value={locationScope} onValueChange={(v: any) => { setLocationScope(v); setLocationDetail(""); }}>
+              <SelectTrigger><SelectValue placeholder="Location scope" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="national">National (US)</SelectItem>
+                <SelectItem value="international">International</SelectItem>
+                <SelectItem value="states">US States</SelectItem>
+                <SelectItem value="cities">Cities / Metros</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input
+              placeholder={
+                locationScope === "national" ? "All US (no detail needed)" :
+                locationScope === "international" ? "e.g. UK, Canada, Australia, EU" :
+                locationScope === "states" ? "e.g. California, Texas, New York" :
+                "e.g. Atlanta, Dallas, NYC metro"
+              }
+              value={locationDetail}
+              onChange={(e) => setLocationDetail(e.target.value)}
+              disabled={locationScope === "national"}
+            />
+          </div>
           <Input placeholder="Optional competitor URL to scrape for real language" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
           <div className="flex items-center gap-3 flex-wrap">
             <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
