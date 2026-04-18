@@ -328,6 +328,66 @@ const ClarityAppEmbed = () => {
         </div>
       </section>
 
+      {/* ── Featured Pro Tool: AI Persona Builder ── */}
+      <section className="py-20 md:py-24 bg-background">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="rounded-3xl bg-gradient-to-br from-[hsl(225,30%,12%)] via-[hsl(250,30%,14%)] to-[hsl(225,30%,10%)] border border-accent/20 p-8 md:p-12 shadow-2xl"
+          >
+            <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
+              <div>
+                <span className="inline-flex items-center gap-2 bg-accent/15 border border-accent/30 text-accent font-semibold px-4 py-1.5 rounded-full text-xs mb-5">
+                  <Sparkles className="w-3.5 h-3.5" /> New • Clarity Pro Exclusive
+                </span>
+                <h2 className="font-heading text-3xl md:text-4xl font-bold text-dark-section-foreground mb-4 leading-tight">
+                  AI Persona Builder — Your Always-On Market Researcher
+                </h2>
+                <p className="text-dark-section-foreground/70 font-body text-lg mb-6">
+                  Generate research-grade audience dossiers in 90 seconds. Demographics, psychographics, fears, aspirations, buying triggers — synthesized by AI and grounded with live web data.
+                </p>
+                <ul className="space-y-2 mb-8">
+                  {[
+                    "Replaces $500 to $2,000 market research engagements",
+                    "Geographic targeting: National, International, States, Cities",
+                    "Save unlimited personas, refresh anytime",
+                  ].map((f) => (
+                    <li key={f} className="flex items-start gap-2 text-dark-section-foreground/80 font-body">
+                      <CheckCircle2 className="w-4 h-4 text-accent mt-1 shrink-0" /> {f}
+                    </li>
+                  ))}
+                </ul>
+                <a href="/clarity-app/persona-builder">
+                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
+                    Try the Persona Builder <ArrowRight className="ml-2 w-4 h-4" />
+                  </Button>
+                </a>
+              </div>
+              <div className="hidden lg:block">
+                <div className="rounded-2xl bg-dark-section-foreground/5 border border-dark-section-foreground/10 p-6 backdrop-blur-sm">
+                  <div className="flex items-center gap-2 mb-4 text-accent text-xs font-semibold uppercase tracking-wider">
+                    <Brain className="w-4 h-4" /> Sample Persona
+                  </div>
+                  <div className="text-dark-section-foreground font-heading text-xl font-bold mb-2">
+                    Sarah, the Scaling Coach
+                  </div>
+                  <div className="text-dark-section-foreground/60 text-sm mb-4 font-body">
+                    Female, 34 to 48 • $95K to $180K revenue • US and UK metros
+                  </div>
+                  <div className="space-y-2 text-sm font-body">
+                    <div className="text-dark-section-foreground/80"><span className="text-accent font-semibold">Pain:</span> Trading time for money, plateauing solo</div>
+                    <div className="text-dark-section-foreground/80"><span className="text-accent font-semibold">Aspiration:</span> Build a leveraged group program</div>
+                    <div className="text-dark-section-foreground/80"><span className="text-accent font-semibold">Trigger:</span> Burnout after a fully booked quarter</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ── Services ── */}
       <section className="py-20 md:py-28 bg-muted/30">
         <div className="container mx-auto px-4">
