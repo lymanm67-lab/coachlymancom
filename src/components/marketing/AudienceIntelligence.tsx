@@ -426,6 +426,21 @@ export const AudienceIntelligence = () => {
                     ); })()}
                   </TabsContent>
                 </Tabs>
+
+                <div className="mt-6 pt-4 border-t border-border">
+                  <p className="text-xs font-semibold text-foreground mb-1.5">Sources & Methodology</p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    This dossier is synthesized by Google Gemini 2.5 Pro using your niche, offer type, geographic scope, and notes as input.
+                    The model draws on its pretraining corpus (public web pages, forums, podcasts, books, news, social platforms, and review sites indexed through its training cutoff)
+                    to surface representative platforms, communities, influencers, search queries, and trust signals.
+                    {active.source_url && <> When a competitor or reference URL is supplied, that page is fetched live via Firecrawl and injected as additional grounding context.</>}
+                    {" "}Outputs are pattern-based estimates, not measured analytics. Validate critical claims (specific subreddits, group sizes, influencer reach, pricing) against
+                    primary sources such as Meta Ad Library, Google Trends, SparkToro, Reddit search, YouTube analytics, Apple/Spotify podcast charts, and direct customer interviews before committing budget.
+                  </p>
+                  <p className="text-[10px] text-muted-foreground/70 mt-2">
+                    Generated {new Date(active.updated_at).toLocaleString()} • Model: google/gemini-2.5-pro • Scope: {active.niche || "n/a"}
+                  </p>
+                </div>
               </CardContent>
             </Card>
           )}
