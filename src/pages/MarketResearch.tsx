@@ -634,7 +634,7 @@ const MarketResearch = () => {
           <TabsContent value="acs" className="space-y-4">
             <Card className="border-sky-500/30 bg-sky-500/5">
               <CardContent className="p-4 text-xs text-muted-foreground">
-                <span className="font-semibold text-sky-300">Source:</span> US Census Bureau — American Community Survey (ACS) 2022 5-Year Estimates. Tables S0101, S1501, S1901, S2301, S2406, DP04, DP05. Pillar cohorts cross-tabulated against Coach Lyman ICP definitions.
+                <span className="font-semibold text-sky-300">Source:</span> US Census Bureau — American Community Survey (ACS) <span className="text-foreground font-medium">2020–2024 5-Year Estimates</span> (released January 29, 2026 — current latest). Tables S0101, S1501, S1901, S2301, S2406, DP04, DP05. Pillar cohorts cross-tabulated against Coach Lyman ICP definitions.
               </CardContent>
             </Card>
 
@@ -705,7 +705,7 @@ const MarketResearch = () => {
             <Card>
               <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
                 <CardTitle className="text-base">ACS Metro Profile — 10 Target MSAs</CardTitle>
-                <SectionTTSButton text="This table pulls American Community Survey 2022 5-year estimates for the ten metro areas Coach Lyman targets. Use median household income and bachelor's plus percentage to validate your premium pricing power. Use Black or African American percentage to size Sacred Greeks alumni density. Use self-employed percentage to estimate the coaching ICP pool. Washington DC, Atlanta, and Dallas are the three highest-leverage metros for premium offers." />
+                <SectionTTSButton text="This table pulls American Community Survey 2020 to 2024 five-year estimates for the ten metro areas Coach Lyman targets. Use median household income and bachelor's plus percentage to validate your premium pricing power. Use Black or African American percentage to size Sacred Greeks alumni density. Use self-employed percentage to estimate the coaching ICP pool. Washington DC, Atlanta, and Dallas are the three highest-leverage metros for premium offers." />
               </CardHeader>
               <CardContent className="overflow-x-auto">
                 <Table>
