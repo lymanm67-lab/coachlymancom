@@ -116,6 +116,16 @@ export const AudienceIntelligence = () => {
     if (!userData.user) { toast({ title: "Sign in required", description: "Log in to save personas.", variant: "destructive" }); return; }
 
     setGenerating(true);
+    setProgress(5);
+    // Simulate progress: ramps to ~90% over ~50s, then completes when done
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      const elapsed = (Date.now() - startedAt) / 1000;
+      // asymptotic curve toward 90
+      const next = Math.min(90, 5 + 85 * (1 - Math.exp(-elapsed / 18)));
+      setProgress(next);
+    }, 400);
+
     try {
       const { data, error } = await supabase.functions.invoke("audience-intelligence", {
         body: { niche, offer_type: offerType, audience_notes: notes, source_url: sourceUrl || undefined },
@@ -123,6 +133,7 @@ export const AudienceIntelligence = () => {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
+      setProgress(95);
       const persona = data.persona;
       const insertName = name.trim() || `${niche.slice(0, 40)} — ${new Date().toLocaleDateString()}`;
 
@@ -148,6 +159,7 @@ export const AudienceIntelligence = () => {
         .single();
       if (insErr) throw insErr;
 
+      setProgress(100);
       toast({ title: "Persona built", description: "Saved to your audience library." });
       setPersonas((p) => [inserted as any, ...p]);
       setActiveId((inserted as any).id);
@@ -155,7 +167,9 @@ export const AudienceIntelligence = () => {
     } catch (e: any) {
       toast({ title: "Generation failed", description: e.message || "Try again", variant: "destructive" });
     } finally {
+      clearInterval(timer);
       setGenerating(false);
+      setTimeout(() => setProgress(0), 600);
     }
   };
 
