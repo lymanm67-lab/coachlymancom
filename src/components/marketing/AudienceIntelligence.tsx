@@ -84,6 +84,8 @@ export const AudienceIntelligence = () => {
   const [notes, setNotes] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [name, setName] = useState("");
+  const [locationScope, setLocationScope] = useState<"national" | "international" | "states" | "cities">("national");
+  const [locationDetail, setLocationDetail] = useState("");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
