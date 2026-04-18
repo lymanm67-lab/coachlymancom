@@ -187,11 +187,12 @@ serve(async (req) => {
 
 Niche: ${niche}
 Offer Type: ${offer_type || "Not specified"}
+Geographic Scope: ${location || "National (United States)"}
 Notes: ${audience_notes || "None"}
 
 ${scrapedContext ? `Reference content from competitor/source URL:\n${scrapedContext}` : ""}
 
-Build the persona for COACHES, AUTHORS, OR CONSULTANTS serving this niche. Be specific. Name real platforms, real communities, real influencers, real podcasts, real search queries. No vague answers.`;
+Build the persona for COACHES, AUTHORS, OR CONSULTANTS serving this niche. Tailor demographics, communities, influencers, search behavior, and trusted sources to the geographic scope above (e.g. for international, use country-specific platforms and language; for states/cities, name local meetups, chambers, regional media). Be specific. Name real platforms, real communities, real influencers, real podcasts, real search queries. No vague answers.`;
 
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
