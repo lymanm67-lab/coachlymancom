@@ -18,6 +18,7 @@ import { SectionTTSButton } from "@/components/marketing/SectionTTSButton";
 import {
   AFFORDABILITY, SEARCH_QUERIES, PAIN_PRODUCT_FIT, SERVICES_LIST, MSA_COSTS,
   ACS_METROS, ACS_EDUCATION_US, ACS_INCOME_DISTRIBUTION_US, ACS_PILLAR_COHORTS, ACS_AGE_DISTRIBUTION_US,
+  MEDIA_CONSUMPTION_ICP, COACH_INDUSTRY_PROFILE,
   type Pillar,
 } from "@/data/marketIntent";
 
@@ -633,7 +634,7 @@ const MarketResearch = () => {
           <TabsContent value="acs" className="space-y-4">
             <Card className="border-sky-500/30 bg-sky-500/5">
               <CardContent className="p-4 text-xs text-muted-foreground">
-                <span className="font-semibold text-sky-300">Source:</span> US Census Bureau — American Community Survey (ACS) 2022 5-Year Estimates. Tables S0101, S1501, S1901, S2301, S2406, DP04, DP05. Pillar cohorts cross-tabulated against Coach Lyman ICP definitions.
+                <span className="font-semibold text-sky-300">Source:</span> US Census Bureau — American Community Survey (ACS) <span className="text-foreground font-medium">2020–2024 5-Year Estimates</span> (released January 29, 2026 — current latest). Tables S0101, S1501, S1901, S2301, S2406, DP04, DP05. Pillar cohorts cross-tabulated against Coach Lyman ICP definitions.
               </CardContent>
             </Card>
 
@@ -704,7 +705,7 @@ const MarketResearch = () => {
             <Card>
               <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
                 <CardTitle className="text-base">ACS Metro Profile — 10 Target MSAs</CardTitle>
-                <SectionTTSButton text="This table pulls American Community Survey 2022 5-year estimates for the ten metro areas Coach Lyman targets. Use median household income and bachelor's plus percentage to validate your premium pricing power. Use Black or African American percentage to size Sacred Greeks alumni density. Use self-employed percentage to estimate the coaching ICP pool. Washington DC, Atlanta, and Dallas are the three highest-leverage metros for premium offers." />
+                <SectionTTSButton text="This table pulls American Community Survey 2020 to 2024 five-year estimates for the ten metro areas Coach Lyman targets. Use median household income and bachelor's plus percentage to validate your premium pricing power. Use Black or African American percentage to size Sacred Greeks alumni density. Use self-employed percentage to estimate the coaching ICP pool. Washington DC, Atlanta, and Dallas are the three highest-leverage metros for premium offers." />
               </CardHeader>
               <CardContent className="overflow-x-auto">
                 <Table>
@@ -766,6 +767,86 @@ const MarketResearch = () => {
                     </div>
                   </div>
                 ))}
+              </CardContent>
+            </Card>
+
+            {/* ── Coach / Author / Consultant Industry Profile ── */}
+            <Card className="border-amber-500/30 bg-amber-500/5">
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base">Coach / Author / Consultant — Industry Profile</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">ICF 2023 Global Coaching Study (most authoritative coach-industry benchmark).</p>
+                </div>
+                <SectionTTSButton text="This card profiles the global coaching industry per the International Coaching Federation 2023 Global Study. There are 109,200 coach practitioners in the United States with a median age of 47 and average annual coaching revenue of $67,800. The industry grew 54% between 2019 and 2022. 67% of coaches are female and 94% hold a bachelor's degree or higher — meaning your audience is highly educated and largely women. Build creative for that profile." />
+              </CardHeader>
+              <CardContent>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {COACH_INDUSTRY_PROFILE.map((s) => (
+                    <div key={s.metric} className="border border-border rounded-lg p-3 bg-background/40">
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{s.metric}</p>
+                      <p className="text-lg font-semibold text-foreground tabular-nums">{s.value}</p>
+                      <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-amber-400/80 hover:text-amber-300 underline-offset-2 hover:underline">{s.source} ↗</a>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* ── Media Consumption — Coach/Author/Consultant ICP ── */}
+            <Card>
+              <CardHeader className="pb-3 flex-row items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base">Media Consumption — Coach / Author / Consultant ICP</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Composite from Edison Research Infinite Dial 2026, Pew Research 2024, Kit (ConvertKit), HubSpot, and LinkedIn Marketing Solutions. No single coach-specific media study exists publicly — each row is sourced and linked.
+                  </p>
+                </div>
+                <SectionTTSButton text="This is your media consumption playbook for coaches, authors, and consultants. YouTube reaches 83% of US adults and skews to 90% for college-educated professionals. Monthly podcast listening hit an all-time high of 58% in 2026, and 36% of those listeners now consume podcasts on YouTube — meaning video-first podcasts win. Email newsletters reach 65% of knowledge workers, and email remains the number one revenue channel for creators. LinkedIn reaches 71% of US professionals monthly. Substack and long-form newsletters reach 42% of creators and knowledge workers. Build for video-first YouTube and podcasts, capture leads with email newsletters, and distribute on LinkedIn." />
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <ResponsiveContainer width="100%" height={260}>
+                  <BarChart data={MEDIA_CONSUMPTION_ICP} layout="vertical" margin={{ left: 8 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis type="number" domain={[0, 100]} unit="%" tick={axTick} />
+                    <YAxis type="category" dataKey="channel" tick={axTick} width={180} />
+                    <Tooltip contentStyle={ttStyle} labelStyle={ttLabelStyle} itemStyle={ttItemStyle} formatter={(v: number) => `${v}%`} />
+                    <Bar dataKey="reachPct" fill="hsl(38 92% 55%)" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Channel</TableHead>
+                        <TableHead className="text-right">Reach</TableHead>
+                        <TableHead>Segment</TableHead>
+                        <TableHead>Insight</TableHead>
+                        <TableHead>Source</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {MEDIA_CONSUMPTION_ICP.map((m) => (
+                        <TableRow key={m.channel}>
+                          <TableCell className="font-medium text-sm">{m.channel}</TableCell>
+                          <TableCell className="text-right tabular-nums font-semibold text-amber-300">{m.reachPct}%</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{m.segment}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground max-w-md">{m.note}</TableCell>
+                          <TableCell className="text-xs">
+                            <a href={m.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline">
+                              {m.source} ({m.year}) ↗
+                            </a>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                <div className="mt-4 p-3 rounded-lg border border-border bg-muted/20 text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="font-semibold text-foreground mb-1">📌 Methodology Note</p>
+                  No single public study isolates media consumption for "coaches, authors, and consultants" as a discrete segment. The figures above triangulate the closest authoritative proxies: <span className="text-foreground">Edison Research Infinite Dial</span> (US 12+ podcast/audio), <span className="text-foreground">Pew Research</span> (US adults social media), <span className="text-foreground">Kit / ConvertKit Creator Economy Report</span> (creators &amp; knowledge professionals), <span className="text-foreground">HubSpot State of Marketing</span> (B2B knowledge workers), and <span className="text-foreground">ICF Global Coaching Study</span> (coach demographics). Where the ICP skews college-educated and $75K+ HHI, podcast/YouTube reach trends 10–15 points higher than the US 12+ baseline.
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
