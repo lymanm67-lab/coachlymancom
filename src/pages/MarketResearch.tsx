@@ -259,6 +259,11 @@ const MarketResearch = () => {
             <TabsTrigger value="strategy">Pitch Strategy</TabsTrigger>
           </TabsList>
 
+          {/* ═══ TAB 0: Audience Intelligence (Persona Builder) ═══ */}
+          <TabsContent value="audience" className="space-y-4">
+            <AudienceIntelligence />
+          </TabsContent>
+
           {/* ═══ TAB 1: Segments ═══ */}
           <TabsContent value="segments" className="space-y-4">
             <Card>
