@@ -73,6 +73,7 @@ const Pay = lazy(() => import("@/pages/Pay"));
 const SEOLandingPage = lazy(() => import("@/pages/SEOLandingPage"));
 const ExampleArticles = lazy(() => import("@/pages/ExampleArticles"));
 const ClarityAppEmbed = lazy(() => import("@/pages/ClarityAppEmbed"));
+const ClarityPersonaBuilder = lazy(() => import("@/pages/ClarityPersonaBuilder"));
 const FocusOSEmbed = lazy(() => import("@/pages/FocusOSEmbed"));
 const FocusOSHREmbed = lazy(() => import("@/pages/FocusOSHREmbed"));
 const StartHere = lazy(() => import("@/pages/StartHere"));
@@ -118,6 +119,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/compliance-training", element: <P><ComplianceTrainingPillar /></P> },
   { path: "/rejection-resilience", element: <P><RejectionResiliencePillar /></P> },
   { path: "/clarity-app", element: <P><ClarityAppEmbed /></P> },
+  { path: "/clarity-app/persona-builder", element: <P><ClarityPersonaBuilder /></P> },
   { path: "/example-articles", element: <P><ExampleArticles /></P> },
   { path: "/podcast", element: <P><PodcastPromo /></P> },
   { path: "/roi-calculator", element: <P><ROICalculatorPage /></P> },
