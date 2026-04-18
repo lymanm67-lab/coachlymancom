@@ -17,6 +17,7 @@ import { SettingsOverviewPanel } from "@/components/content-studio/SettingsOverv
 import { SectionTTSButton } from "@/components/marketing/SectionTTSButton";
 import {
   AFFORDABILITY, SEARCH_QUERIES, PAIN_PRODUCT_FIT, SERVICES_LIST, MSA_COSTS,
+  ACS_METROS, ACS_EDUCATION_US, ACS_INCOME_DISTRIBUTION_US, ACS_PILLAR_COHORTS, ACS_AGE_DISTRIBUTION_US,
   type Pillar,
 } from "@/data/marketIntent";
 
