@@ -225,6 +225,9 @@ serve(async (req) => {
       "https://www.coachlyman.com/certification",
       "https://www.coachlyman.com/success",
       "https://www.coachlyman.com/price-sheet",
+      "https://www.coachlyman.com/find-your-market",
+      "https://www.coachlyman.com/market-report-2026",
+      "https://www.coachlyman.com/blog/8-highest-opportunity-agency-markets-2026",
     ];
 
     const urlsToPing = [...sitePages, ...blogUrls];
