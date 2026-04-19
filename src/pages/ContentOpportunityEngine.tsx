@@ -64,6 +64,76 @@ export default function ContentOpportunityEngine() {
   const [filterHighOpp, setFilterHighOpp] = useState(false);
   const [editing, setEditing] = useState<Result | null>(null);
   const [briefFor, setBriefFor] = useState<Result | null>(null);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  // Load which video IDs the user has already saved
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("yt_opportunity_library")
+        .select("video_id")
+        .eq("user_id", user.id);
+      if (data) setSavedIds(new Set(data.map((r: any) => r.video_id)));
+    })();
+  }, []);
+
+  const saveToLibrary = async (r: Result) => {
+    setSavingId(r.video_id);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { toast.error("Sign in required"); return; }
+      const { error } = await supabase.from("yt_opportunity_library").upsert({
+        user_id: user.id,
+        video_id: r.video_id,
+        profile,
+        title: r.title,
+        channel: r.channel,
+        thumbnail: r.thumbnail,
+        url: r.url,
+        published_at: r.published_at,
+        views: r.views,
+        comments: r.comments,
+        likes: r.likes,
+        emotional_score: r.emotional_score,
+        audience_score: r.audience_score,
+        response_score: r.response_score,
+        priority: r.priority,
+        priority_label: r.priority_label,
+        segment: r.segment,
+        response_format: r.response_format,
+        why_it_matters: r.why_it_matters,
+        suggested_angle: r.suggested_angle,
+        auto_triggers: r.auto_triggers,
+        high_alert: r.high_alert,
+      }, { onConflict: "user_id,video_id" });
+      if (error) throw error;
+      setSavedIds(prev => new Set(prev).add(r.video_id));
+      toast.success("Saved to library");
+    } catch (e: any) {
+      toast.error(e?.message || "Save failed");
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const removeFromList = async (r: Result) => {
+    // Remove from current results view; if also saved, delete from library
+    setResults(prev => prev.filter(x => x.video_id !== r.video_id));
+    if (savedIds.has(r.video_id)) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from("yt_opportunity_library")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("video_id", r.video_id);
+        setSavedIds(prev => { const n = new Set(prev); n.delete(r.video_id); return n; });
+      }
+    }
+    toast.success("Removed");
+  };
 
   const runSearch = async () => {
     setLoading(true);
