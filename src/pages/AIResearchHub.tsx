@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useAIRouter, AI_PROVIDERS } from "@/hooks/useAIRouter";
 import ReactMarkdown from "react-markdown";
+import { QuerySuggestionsDropdown } from "@/components/marketing/research/QuerySuggestionsDropdown";
 
 const ResearchPanel = ({
   title,
@@ -152,7 +153,14 @@ export default function AIResearchHub() {
       </div>
 
       <Card className="p-4">
-        <label className="text-sm font-medium mb-2 block">Research question or prompt</label>
+        <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
+          <label className="text-sm font-medium">Research question or prompt</label>
+          <QuerySuggestionsDropdown
+            context="ai_research"
+            topic="business coaching, leadership, faith-based content, and DODD compliance"
+            onPick={(q) => setPrompt(q)}
+          />
+        </div>
         <Textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}

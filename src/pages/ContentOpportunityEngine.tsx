@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2, Bookmark, BookmarkCheck, Trash2 } from "lucide-react";
 import ResponseBriefDialog from "@/components/marketing/ResponseBriefDialog";
 import { LiveTrendsDialog } from "@/components/ai/LiveTrendsDialog";
+import { QuerySuggestionsDropdown } from "@/components/marketing/research/QuerySuggestionsDropdown";
 
 type Result = {
   video_id: string;
@@ -223,9 +224,17 @@ export default function ContentOpportunityEngine() {
             </Select>
           </div>
           <div className="md:col-span-5">
-            <label className="text-xs text-muted-foreground mb-1 block">
-              {profile === "custom" ? "Search query" : "Override query (optional)"}
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs text-muted-foreground">
+                {profile === "custom" ? "Search query" : "Override query (optional)"}
+              </label>
+              <QuerySuggestionsDropdown
+                context="opportunity_engine"
+                profile={profile}
+                onPick={(q) => setQuery(q)}
+                compact
+              />
+            </div>
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
