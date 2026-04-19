@@ -2,48 +2,70 @@ import { lazy } from "react";
 import { Route } from "react-router-dom";
 
 const MarketingLayout = lazy(() => import("@/components/marketing/MarketingLayout"));
-const SocialWorkflows = lazy(() => import("@/pages/SocialWorkflows"));
 const MarketingDashboard = lazy(() => import("@/components/marketing/MarketingDashboard"));
-const CampaignsList = lazy(() => import("@/components/marketing/CampaignsList"));
+const MarketingTeam = lazy(() => import("@/components/marketing/MarketingTeam"));
+const MarketingFeedback = lazy(() => import("@/components/marketing/MarketingFeedback"));
+const MarketingSettings = lazy(() => import("@/components/marketing/MarketingSettings"));
 const NewCampaign = lazy(() => import("@/components/marketing/NewCampaign"));
 const CampaignDetail = lazy(() => import("@/components/marketing/CampaignDetail"));
-const MarketingAutomation = lazy(() => import("@/components/marketing/MarketingAutomation"));
-const MarketingFeedback = lazy(() => import("@/components/marketing/MarketingFeedback"));
-const MarketingWeekly = lazy(() => import("@/components/marketing/MarketingWeekly"));
-const MarketingTeam = lazy(() => import("@/components/marketing/MarketingTeam"));
-const MarketingSettings = lazy(() => import("@/components/marketing/MarketingSettings"));
 const AgentWorkspace = lazy(() => import("@/components/marketing/AgentWorkspace"));
-const ContentStudio = lazy(() => import("@/components/marketing/ContentStudio"));
+const AIToolbox = lazy(() => import("@/pages/AIToolbox"));
+
+// Hubs (consolidated)
+const CampaignsHub = lazy(() => import("@/components/marketing/hubs/CampaignsHub"));
+const CreationHub = lazy(() => import("@/components/marketing/hubs/CreationHub"));
+const ResearchHub = lazy(() => import("@/components/marketing/hubs/ResearchHub"));
+const AutomationHub = lazy(() => import("@/components/marketing/hubs/AutomationHub"));
+
+// Legacy components kept reachable via deep links / bookmarks
+const CampaignsList = lazy(() => import("@/components/marketing/CampaignsList"));
 const LaunchCenter = lazy(() => import("@/components/marketing/LaunchCenter"));
+const MarketingWeekly = lazy(() => import("@/components/marketing/MarketingWeekly"));
+const MarketingAutomation = lazy(() => import("@/components/marketing/MarketingAutomation"));
+const ContentStudio = lazy(() => import("@/components/marketing/ContentStudio"));
 const TranslationHub = lazy(() => import("@/components/marketing/TranslationHub"));
 const AssetBriefBuilder = lazy(() => import("@/components/marketing/AssetBriefBuilder"));
 const PromptVault = lazy(() => import("@/components/marketing/PromptVault"));
-const AIToolbox = lazy(() => import("@/pages/AIToolbox"));
+const SocialWorkflows = lazy(() => import("@/pages/SocialWorkflows"));
 const MarketResearch = lazy(() => import("@/pages/MarketResearch"));
 const ContentOpportunityEngine = lazy(() => import("@/pages/ContentOpportunityEngine"));
 const AIResearchHub = lazy(() => import("@/pages/AIResearchHub"));
+const AIAvatarStudio = lazy(() => import("@/pages/AIAvatarStudio"));
 
 export const MarketingRoutes = () => (
   <Route path="/admin/marketing" element={<MarketingLayout />}>
     <Route index element={<MarketingDashboard />} />
-    <Route path="campaigns" element={<CampaignsList />} />
+    <Route path="team" element={<MarketingTeam />} />
+
+    {/* Consolidated hubs */}
+    <Route path="campaigns" element={<CampaignsHub />} />
+    <Route path="creation" element={<CreationHub />} />
+    <Route path="research" element={<ResearchHub />} />
+    <Route path="automation" element={<AutomationHub />} />
+
+    {/* Campaign detail / new still standalone */}
     <Route path="campaigns/new" element={<NewCampaign />} />
     <Route path="campaigns/:id" element={<CampaignDetail />} />
-    <Route path="automation" element={<MarketingAutomation />} />
-    <Route path="feedback" element={<MarketingFeedback />} />
-    <Route path="weekly" element={<MarketingWeekly />} />
-    <Route path="team" element={<MarketingTeam />} />
-    <Route path="settings" element={<MarketingSettings />} />
     <Route path="agent/:agentId" element={<AgentWorkspace />} />
-    <Route path="content-studio" element={<ContentStudio />} />
+
+    {/* Standalone tools */}
+    <Route path="ai-toolbox" element={<AIToolbox />} />
+    <Route path="feedback" element={<MarketingFeedback />} />
+    <Route path="settings" element={<MarketingSettings />} />
+
+    {/* Legacy direct routes (kept for bookmarks / deep links) */}
+    <Route path="campaigns-list" element={<CampaignsList />} />
     <Route path="launch-center" element={<LaunchCenter />} />
+    <Route path="weekly" element={<MarketingWeekly />} />
+    <Route path="content-studio" element={<ContentStudio />} />
     <Route path="translation" element={<TranslationHub />} />
     <Route path="assets" element={<AssetBriefBuilder />} />
     <Route path="prompts" element={<PromptVault />} />
+    <Route path="avatar-studio" element={<AIAvatarStudio />} />
+    <Route path="agent-pipelines" element={<MarketingAutomation />} />
     <Route path="social-workflows" element={<SocialWorkflows />} />
-     <Route path="ai-toolbox" element={<AIToolbox />} />
     <Route path="market-research" element={<MarketResearch />} />
     <Route path="opportunity-engine" element={<ContentOpportunityEngine />} />
-    <Route path="research" element={<AIResearchHub />} />
+    <Route path="ai-research" element={<AIResearchHub />} />
   </Route>
 );
