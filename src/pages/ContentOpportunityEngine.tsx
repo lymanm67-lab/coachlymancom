@@ -124,6 +124,7 @@ export default function ContentOpportunityEngine() {
       if (error) throw error;
       setSavedIds(prev => new Set(prev).add(r.video_id));
       toast.success("Saved to library");
+      loadLibrary();
     } catch (e: any) {
       toast.error(e?.message || "Save failed");
     } finally {
