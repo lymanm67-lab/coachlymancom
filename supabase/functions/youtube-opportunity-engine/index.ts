@@ -288,26 +288,47 @@ Deno.serve(async (req: Request) => {
       };
     });
 
-    // View-based tiering: exclude <450 views, then group viral → large → second tier
-    // Tier 1 (viral): 10,000+ views
-    // Tier 2 (large): 1,000–9,999 views
-    // Tier 3 (second): 450–999 views
+    // View-based tiering: exclude <450 views
     const tierOf = (views: number) => {
       if (views >= 10000) return 1;
       if (views >= 1000) return 2;
       if (views >= 450) return 3;
-      return 99; // excluded
+      return 99;
+    };
+
+    // Topical relevance gate (per profile) — drops off-topic videos even if they have high views.
+    const SACRED_GREEKS_TOPIC_TERMS = [
+      "fraternity", "fraternities", "sorority", "sororities", "bglo",
+      "divine nine", "greek life", "greek letter", "alpha phi alpha",
+      "kappa alpha psi", "omega psi phi", "phi beta sigma", "iota phi theta",
+      "alpha kappa alpha", "delta sigma theta", "zeta phi beta", "sigma gamma rho",
+      "aka", "ques", "deltas", "pledge", "hazing", "renounce", "denounce",
+      "christian fraternity", "christian sorority", "leaving my", "i left my",
+    ];
+    const DODD_TOPIC_TERMS = [
+      "dodd", "medicaid", "waiver", "evv", "compliance", "audit", "citation",
+      "provider", "dsp", "ohio", "agency",
+    ];
+    const isTopicallyRelevant = (r: any) => {
+      const text = `${r.title || ""} ${r.segment || ""}`.toLowerCase();
+      const terms = profile === "sacred_greeks" ? SACRED_GREEKS_TOPIC_TERMS
+        : profile === "dodd" ? DODD_TOPIC_TERMS
+        : [...SACRED_GREEKS_TOPIC_TERMS, ...DODD_TOPIC_TERMS];
+      const hasTopicWord = terms.some((t) => text.includes(t));
+      const hasTrigger = (r.auto_triggers || []).length > 0;
+      // Keep if: has a topic word, OR has an auto-trigger, OR AI rated audience fit >= 6
+      return hasTopicWord || hasTrigger || r.audience_score >= 6;
     };
 
     const filtered = results
       .filter((r) => r.views >= 450)
+      .filter(isTopicallyRelevant)
       .map((r) => ({ ...r, view_tier: tierOf(r.views), tier_label:
         tierOf(r.views) === 1 ? "Viral" : tierOf(r.views) === 2 ? "High Views" : "Emerging" }))
+      // Sort by relevance/priority first; views are a tiebreaker, NOT the primary axis.
       .sort((a, b) => {
-        if (a.view_tier !== b.view_tier) return a.view_tier - b.view_tier;
-        // Within tier: viral tier sorts by views desc; others by priority desc
-        if (a.view_tier === 1) return b.views - a.views;
-        return b.priority - a.priority;
+        if (b.priority !== a.priority) return b.priority - a.priority;
+        return b.views - a.views;
       });
 
     // Cap at top 7 (minimum 5 if available) to save credits and reduce noise
