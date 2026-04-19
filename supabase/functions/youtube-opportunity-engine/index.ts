@@ -399,7 +399,34 @@ Deno.serve(async (req: Request) => {
 
     const ids = allItems.map((i) => i.id.videoId).slice(0, 30);
     const stats = await ytVideoStats(ids);
-    const videos = stats.items || [];
+    const allVideos = stats.items || [];
+
+    // Pre-AI snippet filter: drop videos whose title/description don't match profile parameters.
+    // Saves AI credits and prevents off-topic results from ever reaching the UI.
+    const passesSnippetFilter = (v: any): boolean => {
+      const text = `${v.snippet?.title || ""} ${v.snippet?.description || ""} ${(v.snippet?.tags || []).join(" ")}`.toLowerCase();
+      if (customQuery) {
+        // Custom query: require at least one meaningful query word in the snippet.
+        const words = customQuery.toLowerCase().split(/\s+/).filter((w) => w.length > 3);
+        return words.length === 0 || words.some((w) => text.includes(w));
+      }
+      if (profile === "sacred_greeks") {
+        const hasBgloContext = hasAnyTerm(text, SACRED_GREEKS_BGLO_TERMS);
+        const hasDenouncementLanguage = hasAnyTerm(text, SACRED_GREEKS_DENOUNCEMENT_TERMS);
+        const hasStrongTrigger = SACRED_GREEKS_STRONG_TRIGGERS.some((t) => text.includes(t));
+        return (hasBgloContext && hasDenouncementLanguage) || hasStrongTrigger;
+      }
+      if (profile === "dodd") {
+        return DODD_TRIGGERS.some((t) => text.includes(t));
+      }
+      return true;
+    };
+    const videos = allVideos.filter(passesSnippetFilter);
+    if (videos.length === 0) {
+      return new Response(JSON.stringify({ results: [] }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Score in batches of 10 to stay under model context
     const scoreMap = new Map<number, any>();
