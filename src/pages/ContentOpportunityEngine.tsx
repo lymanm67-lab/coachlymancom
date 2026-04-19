@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2, Bookmark, BookmarkCheck, Trash2 } from "lucide-react";
+import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2, Bookmark, BookmarkCheck, Trash2, Library } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import ResponseBriefDialog from "@/components/marketing/ResponseBriefDialog";
 import { LiveTrendsDialog } from "@/components/ai/LiveTrendsDialog";
 import { QuerySuggestionsDropdown } from "@/components/marketing/research/QuerySuggestionsDropdown";
