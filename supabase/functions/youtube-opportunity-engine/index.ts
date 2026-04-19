@@ -45,9 +45,25 @@ const SACRED_GREEKS_CONTEXT_TERMS = [
   "aka", "ques", "deltas", "pledge", "hazing",
 ];
 
+const SACRED_GREEKS_BGLO_TERMS = [
+  "bglo", "divine nine", "greek life", "greek letter", "black greek",
+  "fraternity", "fraternities", "sorority", "sororities", "pledge", "pledging",
+  "alpha phi alpha", "kappa alpha psi", "omega psi phi", "phi beta sigma", "iota phi theta",
+  "alpha kappa alpha", "delta sigma theta", "zeta phi beta", "sigma gamma rho",
+  "aka", "delta", "deltas", "ques", "omega psi phi", "alpha",
+];
+
+const SACRED_GREEKS_DENOUNCEMENT_TERMS = [
+  "renounce", "renounced", "denounce", "denounced", "left my fraternity", "left my sorority",
+  "leave the fraternity", "leave the sorority", "former member", "ex-member", "ex member",
+  "testimony", "warning", "exposed", "demonic", "occult", "ritual", "oath", "idolatry", "covenant",
+];
+
 const SACRED_GREEKS_STRONG_TRIGGERS = [
-  "i left my fraternity", "i left my sorority", "ex-member", "ex member",
-  "former member", "anti-bglo", "divine nine exposed", "greek life testimony",
+  "i left my fraternity", "i left my sorority", "renounce fraternity", "renounce sorority",
+  "renounce divine nine", "bglo renounce", "denounce fraternity", "denounce sorority",
+  "divine nine exposed", "greek life testimony", "former fraternity member", "former sorority member",
+  "ex alpha phi alpha", "ex aka", "ex delta", "ex omega", "ex ques",
 ];
 
 const SACRED_GREEKS_CONTEXTUAL_TRIGGERS = [
@@ -62,13 +78,23 @@ const DODD_TRIGGERS = [
   "lost revenue", "investigation",
 ];
 
+function hasAnyTerm(text: string, terms: string[]) {
+  return terms.some((term) => text.includes(term));
+}
+
+function isSacredGreeksDenouncementCandidate(text: string) {
+  const lower = text.toLowerCase();
+  const hasBgloContext = hasAnyTerm(lower, SACRED_GREEKS_BGLO_TERMS);
+  const hasDenouncementLanguage = hasAnyTerm(lower, SACRED_GREEKS_DENOUNCEMENT_TERMS);
+  return hasBgloContext && hasDenouncementLanguage;
+}
+
 function detectAutoTriggers(text: string, profile: Profile): string[] {
   const lower = text.toLowerCase();
 
   if (profile === "sacred_greeks") {
-    const hasGreekContext = SACRED_GREEKS_CONTEXT_TERMS.some((term) => lower.includes(term));
     const strongHits = SACRED_GREEKS_STRONG_TRIGGERS.filter((trigger) => lower.includes(trigger));
-    const contextualHits = hasGreekContext
+    const contextualHits = isSacredGreeksDenouncementCandidate(lower)
       ? SACRED_GREEKS_CONTEXTUAL_TRIGGERS.filter((trigger) => lower.includes(trigger))
       : [];
 
@@ -330,14 +356,17 @@ Deno.serve(async (req: Request) => {
       "provider", "dsp", "ohio", "agency",
     ];
     const isTopicallyRelevant = (r: any) => {
-      const text = `${r.title || ""} ${r.segment || ""}`.toLowerCase();
-      const terms = profile === "sacred_greeks" ? SACRED_GREEKS_TOPIC_TERMS
-        : profile === "dodd" ? DODD_TOPIC_TERMS
-        : [...SACRED_GREEKS_TOPIC_TERMS, ...DODD_TOPIC_TERMS];
+      const text = `${r.title || ""} ${r.segment || ""} ${r.why_it_matters || ""} ${r.suggested_angle || ""}`.toLowerCase();
+      if (profile === "sacred_greeks") {
+        const hasBgloContext = hasAnyTerm(text, SACRED_GREEKS_BGLO_TERMS);
+        const hasDenouncementLanguage = hasAnyTerm(text, SACRED_GREEKS_DENOUNCEMENT_TERMS);
+        const hasStrongTrigger = (r.auto_triggers || []).some((trigger: string) => SACRED_GREEKS_STRONG_TRIGGERS.includes(trigger));
+        return (hasBgloContext && hasDenouncementLanguage) || hasStrongTrigger;
+      }
+
+      const terms = profile === "dodd" ? DODD_TOPIC_TERMS : [...SACRED_GREEKS_TOPIC_TERMS, ...DODD_TOPIC_TERMS];
       const hasTopicWord = terms.some((t) => text.includes(t));
       const hasTrigger = (r.auto_triggers || []).length > 0;
-      // Strict gate: must have a profile-specific topic word OR an auto-trigger.
-      // AI audience_score alone is NOT enough — it hallucinates relevance on viral off-topic videos.
       return hasTopicWord || hasTrigger;
     };
 
