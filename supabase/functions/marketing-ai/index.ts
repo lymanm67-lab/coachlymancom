@@ -1,9 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+const DAILY_QUOTA_DEFAULT = 100; // calls per user per day
+const CACHE_TTL_HOURS = 24;
 
 const AGENT_PROMPTS: Record<string, string> = {
   "Dr. Atlas Grant": `You are Dr. Atlas Grant, a Business Coach and strategist. Analyze the campaign idea and provide:
@@ -66,15 +70,55 @@ Be constructively critical. No em dashes.`,
 Maintain the original tone and intent. No em dashes.`,
 };
 
+// SHA-256 hash for cache keys
+async function hashKey(input: string): Promise<string> {
+  const buf = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { campaign, agent, previousOutputs, stepId } = await req.json();
+    const { campaign, agent, previousOutputs, stepId, forceRefresh } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
+    // Identify user from JWT (optional — function may be called server-side)
+    const authHeader = req.headers.get("Authorization");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const admin = createClient(supabaseUrl, serviceRoleKey);
+
+    let userId: string | null = null;
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.slice(7);
+      const { data } = await admin.auth.getUser(token);
+      userId = data.user?.id ?? null;
+    }
+
+    // QUOTA CHECK
+    if (userId) {
+      const { data: usage } = await admin.rpc("get_daily_ai_usage", { _user_id: userId });
+      const used = (usage as number) ?? 0;
+      if (used >= DAILY_QUOTA_DEFAULT) {
+        return new Response(
+          JSON.stringify({
+            error: `Daily AI quota reached (${DAILY_QUOTA_DEFAULT} calls). Resets at 00:00 UTC.`,
+            quota_exceeded: true,
+            used,
+            limit: DAILY_QUOTA_DEFAULT,
+          }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     const systemPrompt = AGENT_PROMPTS[agent.name] || "You are a marketing AI assistant.";
+    const model = "google/gemini-3-flash-preview";
 
     const userMessage = `
 **Campaign: ${campaign.campaign_name}**
@@ -89,6 +133,51 @@ ${Object.keys(previousOutputs || {}).length > 0 ? `**Previous Agent Outputs:**\n
 
 Now complete your role as ${agent.name} (${agent.role}).`;
 
+    // CACHE LOOKUP
+    const cacheInput = `${model}|${agent.name}|${systemPrompt}|${userMessage}`;
+    const cacheKey = await hashKey(cacheInput);
+
+    if (!forceRefresh) {
+      const { data: cached } = await admin
+        .from("ai_response_cache")
+        .select("response, id, hit_count")
+        .eq("cache_key", cacheKey)
+        .gt("expires_at", new Date().toISOString())
+        .maybeSingle();
+
+      if (cached?.response) {
+        // log cache hit (free)
+        if (userId) {
+          await admin.from("ai_usage_log").insert({
+            user_id: userId,
+            function_name: "marketing-ai",
+            model,
+            cache_hit: true,
+          });
+        }
+        await admin
+          .from("ai_response_cache")
+          .update({ hit_count: (cached.hit_count ?? 0) + 1 })
+          .eq("id", cached.id);
+
+        // Replay cached content as SSE so client streaming code still works
+        const content = (cached.response as any)?.content ?? "";
+        const stream = new ReadableStream({
+          start(controller) {
+            const enc = new TextEncoder();
+            const chunk = { choices: [{ delta: { content } }] };
+            controller.enqueue(enc.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+            controller.enqueue(enc.encode(`data: [DONE]\n\n`));
+            controller.close();
+          },
+        });
+        return new Response(stream, {
+          headers: { ...corsHeaders, "Content-Type": "text/event-stream", "X-Cache": "HIT" },
+        });
+      }
+    }
+
+    // CALL AI
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -96,7 +185,7 @@ Now complete your role as ${agent.name} (${agent.role}).`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userMessage },
@@ -121,8 +210,61 @@ Now complete your role as ${agent.name} (${agent.role}).`;
       throw new Error("AI gateway error");
     }
 
-    return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+    // log paid call
+    if (userId) {
+      await admin.from("ai_usage_log").insert({
+        user_id: userId,
+        function_name: "marketing-ai",
+        model,
+        cache_hit: false,
+      });
+    }
+
+    // Tee the stream: forward to client AND accumulate for cache write
+    const [clientStream, cacheStream] = response.body!.tee();
+
+    // Background: parse cacheStream, store result
+    (async () => {
+      try {
+        const reader = cacheStream.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        let acc = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          let idx: number;
+          while ((idx = buf.indexOf("\n")) !== -1) {
+            const line = buf.slice(0, idx).trim();
+            buf = buf.slice(idx + 1);
+            if (!line.startsWith("data: ")) continue;
+            const json = line.slice(6);
+            if (json === "[DONE]") continue;
+            try {
+              const p = JSON.parse(json);
+              const c = p.choices?.[0]?.delta?.content;
+              if (c) acc += c;
+            } catch {}
+          }
+        }
+        if (acc.length > 50) {
+          const expires = new Date(Date.now() + CACHE_TTL_HOURS * 3600 * 1000).toISOString();
+          await admin.from("ai_response_cache").upsert({
+            cache_key: cacheKey,
+            function_name: "marketing-ai",
+            model,
+            response: { content: acc },
+            expires_at: expires,
+          }, { onConflict: "cache_key" });
+        }
+      } catch (e) {
+        console.error("cache write failed:", e);
+      }
+    })();
+
+    return new Response(clientStream, {
+      headers: { ...corsHeaders, "Content-Type": "text/event-stream", "X-Cache": "MISS" },
     });
   } catch (e) {
     console.error("marketing-ai error:", e);
