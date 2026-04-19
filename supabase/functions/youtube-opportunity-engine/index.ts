@@ -75,7 +75,7 @@ function detectAutoTriggers(text: string, profile: Profile): string[] {
     return [...new Set([...strongHits, ...contextualHits])];
   }
 
-  const list = profile === "dodd" ? DODD_TRIGGERS : [...SACRED_GREEKS_STRONG_TRIGGERS, ...SACRED_GREEKS_CONTEXTUAL_TRIGGERS, ...DODD_TRIGGERS];
+  const list = profile === "dodd" ? DODD_TRIGGERS : [...SACRED_GREEKS_CONTEXT_TERMS, ...SACRED_GREEKS_STRONG_TRIGGERS, ...SACRED_GREEKS_CONTEXTUAL_TRIGGERS, ...DODD_TRIGGERS];
   return list.filter((t) => lower.includes(t));
 }
 
