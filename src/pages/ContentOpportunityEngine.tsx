@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2, Bookmark, BookmarkCheck, Trash2 } from "lucide-react";
+import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2, Bookmark, BookmarkCheck, Trash2, Library } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import ResponseBriefDialog from "@/components/marketing/ResponseBriefDialog";
 import { LiveTrendsDialog } from "@/components/ai/LiveTrendsDialog";
 import { QuerySuggestionsDropdown } from "@/components/marketing/research/QuerySuggestionsDropdown";
@@ -67,19 +68,29 @@ export default function ContentOpportunityEngine() {
   const [briefFor, setBriefFor] = useState<Result | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [view, setView] = useState<"live" | "library">("live");
+  const [library, setLibrary] = useState<Result[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
 
-  // Load which video IDs the user has already saved
-  useEffect(() => {
-    (async () => {
+  const loadLibrary = async () => {
+    setLibraryLoading(true);
+    try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { setLibrary([]); return; }
       const { data } = await supabase
         .from("yt_opportunity_library")
-        .select("video_id")
-        .eq("user_id", user.id);
-      if (data) setSavedIds(new Set(data.map((r: any) => r.video_id)));
-    })();
-  }, []);
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      setLibrary((data as any[]) || []);
+      setSavedIds(new Set((data || []).map((r: any) => r.video_id)));
+    } finally {
+      setLibraryLoading(false);
+    }
+  };
+
+  // Initial load of saved IDs + library
+  useEffect(() => { loadLibrary(); }, []);
 
   const saveToLibrary = async (r: Result) => {
     setSavingId(r.video_id);
@@ -113,6 +124,7 @@ export default function ContentOpportunityEngine() {
       if (error) throw error;
       setSavedIds(prev => new Set(prev).add(r.video_id));
       toast.success("Saved to library");
+      loadLibrary();
     } catch (e: any) {
       toast.error(e?.message || "Save failed");
     } finally {
@@ -194,6 +206,107 @@ export default function ContentOpportunityEngine() {
     if (filterHighOpp && r.response_score < 8) return false;
     return true;
   });
+
+  const removeFromLibrary = async (videoId: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("yt_opportunity_library")
+      .delete().eq("user_id", user.id).eq("video_id", videoId);
+    if (error) { toast.error(error.message); return; }
+    setLibrary(prev => prev.filter(x => x.video_id !== videoId));
+    setSavedIds(prev => { const n = new Set(prev); n.delete(videoId); return n; });
+    toast.success("Removed from library");
+  };
+
+  const renderCard = (r: Result, source: "live" | "library") => (
+    <Card key={r.video_id} className={`p-4 border-border ${r.high_alert ? "ring-1 ring-red-500/40 bg-red-500/5" : "bg-card/60"}`}>
+      <div className="flex gap-4">
+        {r.thumbnail && (
+          <img src={r.thumbnail} alt="" className="w-32 h-20 rounded object-cover shrink-0" loading="lazy" />
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <div className="min-w-0">
+              <h3 className="font-semibold text-foreground line-clamp-2">{r.title}</h3>
+              <div className="text-xs text-muted-foreground mt-0.5">
+                {r.channel} · {new Date(r.published_at).toLocaleDateString()} ·
+                <Eye className="inline w-3 h-3 mx-1" />{(r.views || 0).toLocaleString()} ·
+                <MessageSquare className="inline w-3 h-3 mx-1" />{(r.comments || 0).toLocaleString()}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {r.high_alert && (
+                <Badge className="bg-red-500 text-white gap-1"><Flame className="w-3 h-3" />HIGH ALERT</Badge>
+              )}
+              <Badge className={labelColor(r.priority_label)}>{r.priority_label}</Badge>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-2">
+            <Badge variant="outline" className={scoreColor(r.emotional_score)}>Emotional {r.emotional_score}</Badge>
+            <Badge variant="outline" className={scoreColor(r.audience_score)}>Value {r.audience_score}</Badge>
+            <Badge variant="outline" className={scoreColor(r.response_score)}>Response {r.response_score}</Badge>
+            <Badge variant="outline" className="border-fuchsia-500/40 text-fuchsia-300">Priority {r.priority}</Badge>
+            <Badge variant="secondary">{r.segment}</Badge>
+            <Badge variant="secondary" className="bg-accent/10 text-accent">{r.response_format}</Badge>
+          </div>
+
+          {r.why_it_matters && (
+            <p className="text-sm text-foreground/80 mb-1"><span className="text-muted-foreground">Why it matters:</span> {r.why_it_matters}</p>
+          )}
+          {r.suggested_angle && (
+            <p className="text-sm text-foreground/80"><span className="text-muted-foreground">Angle:</span> {r.suggested_angle}</p>
+          )}
+
+          {(r.auto_triggers?.length ?? 0) > 0 && (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {r.auto_triggers.slice(0, 6).map(t => (
+                <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">{t}</span>
+              ))}
+            </div>
+          )}
+
+          <div className="flex gap-2 mt-3 flex-wrap">
+            <Button size="sm" onClick={() => setBriefFor(r)} className="gap-1.5 bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:opacity-90">
+              <Wand2 className="w-3 h-3" /> Generate Response Brief
+            </Button>
+            <a href={r.url} target="_blank" rel="noreferrer">
+              <Button size="sm" variant="outline" className="gap-1.5"><ExternalLink className="w-3 h-3" />Watch</Button>
+            </a>
+            {source === "live" ? (
+              <Button
+                size="sm"
+                variant={savedIds.has(r.video_id) ? "secondary" : "outline"}
+                onClick={() => saveToLibrary(r)}
+                disabled={savingId === r.video_id || savedIds.has(r.video_id)}
+                className="gap-1.5"
+              >
+                {savedIds.has(r.video_id)
+                  ? <><BookmarkCheck className="w-3 h-3" /> Saved</>
+                  : savingId === r.video_id
+                    ? <><Loader2 className="w-3 h-3 animate-spin" /> Saving</>
+                    : <><Bookmark className="w-3 h-3" /> Save to Library</>}
+              </Button>
+            ) : (
+              <Badge variant="secondary" className="gap-1.5"><BookmarkCheck className="w-3 h-3" /> In Library</Badge>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => setEditing({ ...r })} className="gap-1.5">
+              <Edit3 className="w-3 h-3" /> Adjust
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => source === "library" ? removeFromLibrary(r.video_id) : removeFromList(r)}
+              className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10 ml-auto"
+            >
+              <Trash2 className="w-3 h-3" /> {source === "library" ? "Remove" : "Delete"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -279,99 +392,44 @@ export default function ContentOpportunityEngine() {
         </div>
       </Card>
 
-      {/* Results */}
-      {filtered.length === 0 && !loading && (
-        <Card className="p-12 text-center text-muted-foreground border-dashed">
-          Run the engine to see scored opportunities.
-        </Card>
-      )}
+      {/* View tabs: Live results vs Saved Library */}
+      <Tabs value={view} onValueChange={(v) => setView(v as "live" | "library")} className="w-full">
+        <TabsList className="mb-3">
+          <TabsTrigger value="live" className="gap-1.5">
+            <Search className="w-3.5 h-3.5" /> Live Results {results.length > 0 && `(${filtered.length})`}
+          </TabsTrigger>
+          <TabsTrigger value="library" className="gap-1.5">
+            <Library className="w-3.5 h-3.5" /> Saved Library ({library.length})
+          </TabsTrigger>
+        </TabsList>
 
-      <div className="space-y-3">
-        {filtered.map((r) => (
-          <Card key={r.video_id} className={`p-4 border-border ${r.high_alert ? "ring-1 ring-red-500/40 bg-red-500/5" : "bg-card/60"}`}>
-            <div className="flex gap-4">
-              {r.thumbnail && (
-                <img src={r.thumbnail} alt="" className="w-32 h-20 rounded object-cover shrink-0" loading="lazy" />
-              )}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-foreground line-clamp-2">{r.title}</h3>
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                      {r.channel} · {new Date(r.published_at).toLocaleDateString()} · 
-                      <Eye className="inline w-3 h-3 mx-1" />{r.views.toLocaleString()} · 
-                      <MessageSquare className="inline w-3 h-3 mx-1" />{r.comments.toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {r.high_alert && (
-                      <Badge className="bg-red-500 text-white gap-1"><Flame className="w-3 h-3" />HIGH ALERT</Badge>
-                    )}
-                    <Badge className={labelColor(r.priority_label)}>{r.priority_label}</Badge>
-                  </div>
-                </div>
+        <TabsContent value="live" className="mt-0">
+          {filtered.length === 0 && !loading && (
+            <Card className="p-12 text-center text-muted-foreground border-dashed">
+              Run the engine to see scored opportunities.
+            </Card>
+          )}
+          <div className="space-y-3">
+            {filtered.map((r) => renderCard(r, "live"))}
+          </div>
+        </TabsContent>
 
-                <div className="flex flex-wrap gap-2 mb-2">
-                  <Badge variant="outline" className={scoreColor(r.emotional_score)}>Emotional {r.emotional_score}</Badge>
-                  <Badge variant="outline" className={scoreColor(r.audience_score)}>Value {r.audience_score}</Badge>
-                  <Badge variant="outline" className={scoreColor(r.response_score)}>Response {r.response_score}</Badge>
-                  <Badge variant="outline" className="border-fuchsia-500/40 text-fuchsia-300">Priority {r.priority}</Badge>
-                  <Badge variant="secondary">{r.segment}</Badge>
-                  <Badge variant="secondary" className="bg-accent/10 text-accent">{r.response_format}</Badge>
-                </div>
-
-                {r.why_it_matters && (
-                  <p className="text-sm text-foreground/80 mb-1"><span className="text-muted-foreground">Why it matters:</span> {r.why_it_matters}</p>
-                )}
-                {r.suggested_angle && (
-                  <p className="text-sm text-foreground/80"><span className="text-muted-foreground">Angle:</span> {r.suggested_angle}</p>
-                )}
-
-                {r.auto_triggers.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {r.auto_triggers.slice(0, 6).map(t => (
-                      <span key={t} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500/10 text-red-300 border border-red-500/30">{t}</span>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex gap-2 mt-3 flex-wrap">
-                  <Button size="sm" onClick={() => setBriefFor(r)} className="gap-1.5 bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:opacity-90">
-                    <Wand2 className="w-3 h-3" /> Generate Response Brief
-                  </Button>
-                  <a href={r.url} target="_blank" rel="noreferrer">
-                    <Button size="sm" variant="outline" className="gap-1.5"><ExternalLink className="w-3 h-3" />Watch</Button>
-                  </a>
-                  <Button
-                    size="sm"
-                    variant={savedIds.has(r.video_id) ? "secondary" : "outline"}
-                    onClick={() => saveToLibrary(r)}
-                    disabled={savingId === r.video_id || savedIds.has(r.video_id)}
-                    className="gap-1.5"
-                  >
-                    {savedIds.has(r.video_id)
-                      ? <><BookmarkCheck className="w-3 h-3" /> Saved</>
-                      : savingId === r.video_id
-                        ? <><Loader2 className="w-3 h-3 animate-spin" /> Saving</>
-                        : <><Bookmark className="w-3 h-3" /> Save to Library</>}
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setEditing({ ...r })} className="gap-1.5">
-                    <Edit3 className="w-3 h-3" /> Adjust
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => removeFromList(r)}
-                    className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10 ml-auto"
-                  >
-                    <Trash2 className="w-3 h-3" /> Delete
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
+        <TabsContent value="library" className="mt-0">
+          {libraryLoading && (
+            <Card className="p-12 text-center text-muted-foreground border-dashed">
+              <Loader2 className="w-5 h-5 animate-spin inline mr-2" /> Loading saved videos...
+            </Card>
+          )}
+          {!libraryLoading && library.length === 0 && (
+            <Card className="p-12 text-center text-muted-foreground border-dashed">
+              No saved videos yet. Click "Save to Library" on any result to add it here.
+            </Card>
+          )}
+          <div className="space-y-3">
+            {library.map((r) => renderCard(r, "library"))}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Edit dialog */}
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
