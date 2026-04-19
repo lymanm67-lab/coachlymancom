@@ -333,8 +333,29 @@ export default function ContentOpportunityEngine() {
                   <a href={r.url} target="_blank" rel="noreferrer">
                     <Button size="sm" variant="outline" className="gap-1.5"><ExternalLink className="w-3 h-3" />Watch</Button>
                   </a>
+                  <Button
+                    size="sm"
+                    variant={savedIds.has(r.video_id) ? "secondary" : "outline"}
+                    onClick={() => saveToLibrary(r)}
+                    disabled={savingId === r.video_id || savedIds.has(r.video_id)}
+                    className="gap-1.5"
+                  >
+                    {savedIds.has(r.video_id)
+                      ? <><BookmarkCheck className="w-3 h-3" /> Saved</>
+                      : savingId === r.video_id
+                        ? <><Loader2 className="w-3 h-3 animate-spin" /> Saving</>
+                        : <><Bookmark className="w-3 h-3" /> Save to Library</>}
+                  </Button>
                   <Button size="sm" variant="ghost" onClick={() => setEditing({ ...r })} className="gap-1.5">
                     <Edit3 className="w-3 h-3" /> Adjust
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => removeFromList(r)}
+                    className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10 ml-auto"
+                  >
+                    <Trash2 className="w-3 h-3" /> Delete
                   </Button>
                 </div>
               </div>
