@@ -123,14 +123,32 @@ const CampaignDetail = () => {
 
       queryClient.invalidateQueries({ queryKey: ["marketing-campaign-steps", id] });
       queryClient.invalidateQueries({ queryKey: ["marketing-campaign", id] });
+      refreshUsage();
       toast.success(`${agent?.name} completed!`);
     } catch (err: any) {
       await supabase.from("marketing_campaign_steps").update({ status: "failed" }).eq("id", step.id);
-      toast.error(err.message || "Step failed");
+      if (!err.message?.includes("quota") && !err.message?.includes("AI request failed")) {
+        toast.error(err.message || "Step failed");
+      }
     } finally {
       setRunningStep(null);
     }
   };
+
+  const runAllPending = async () => {
+    if (!steps) return;
+    setRunningAll(true);
+    setConfirmRunAll(false);
+    const pending = steps
+      .filter((s) => s.status === "pending" || s.status === "failed")
+      .sort((a, b) => a.step_number - b.step_number);
+    for (const s of pending) {
+      await runStep(s.step_number);
+    }
+    setRunningAll(false);
+  };
+
+  const pendingCount = steps?.filter((s) => s.status === "pending" || s.status === "failed").length ?? 0;
 
   const copyOutput = (content: string) => {
     navigator.clipboard.writeText(content);
