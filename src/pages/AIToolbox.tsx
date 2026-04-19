@@ -169,7 +169,7 @@ const AIToolbox = () => {
             <div className="p-2.5 rounded-xl bg-gradient-to-br from-accent/30 to-primary/20 ring-1 ring-accent/40 shadow-lg shadow-accent/10">
               <Wrench className="w-6 h-6 text-accent" />
             </div>
-            <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">AI Toolbox</span>
+            <span className="text-foreground tracking-tight antialiased">AI Toolbox</span>
           </h1>
           <p className="text-sm text-muted-foreground mt-1.5 ml-14">Quick-access your favorite AI tools — internal or external</p>
         </div>
@@ -238,7 +238,7 @@ const AIToolbox = () => {
                     {tool.icon_emoji}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
+                    <p className="text-sm font-semibold text-foreground flex items-center gap-1.5 antialiased tracking-tight">
                       {tool.name}
                       <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </p>
@@ -279,7 +279,7 @@ const AIToolbox = () => {
                   {tool.icon_emoji}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-heading text-sm font-bold text-foreground flex items-center gap-1.5">
+                  <p className="text-sm font-semibold text-foreground flex items-center gap-1.5 antialiased tracking-tight">
                     {tool.name}
                     <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                   </p>
