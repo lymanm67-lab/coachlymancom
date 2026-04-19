@@ -1,9 +1,8 @@
 import { Link, useLocation, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
-  LayoutDashboard, Rocket, Zap, MessageSquare, Calendar,
-  Users, Settings, ChevronLeft, Plus, FileText, Globe,
-  Palette, BookmarkPlus, Target, Share2, Wrench, BarChart3, Flame, Brain, Video
+  LayoutDashboard, Rocket, Sparkles, Zap, MessageSquare,
+  Users, Settings, ChevronLeft, Plus, Wrench, Brain,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -12,20 +11,11 @@ const navItems = [
   { to: "/admin/marketing", icon: LayoutDashboard, label: "Dashboard", color: "text-sky-400" },
   { to: "/admin/marketing/team", icon: Users, label: "Team", color: "text-violet-400" },
   { to: "/admin/marketing/campaigns", icon: Rocket, label: "Campaigns", color: "text-rose-400" },
-  { to: "/admin/marketing/content-studio", icon: FileText, label: "Content Studio", color: "text-amber-400" },
-  { to: "/admin/marketing/launch-center", icon: Target, label: "Launch Center", color: "text-red-400" },
+  { to: "/admin/marketing/creation", icon: Sparkles, label: "Creation Studio", color: "text-amber-400" },
+  { to: "/admin/marketing/research", icon: Brain, label: "Research & Intel", color: "text-fuchsia-400" },
   { to: "/admin/marketing/automation", icon: Zap, label: "Automation", color: "text-yellow-400" },
-  { to: "/admin/marketing/feedback", icon: MessageSquare, label: "Feedback", color: "text-emerald-400" },
-  { to: "/admin/marketing/weekly", icon: Calendar, label: "Weekly Plan", color: "text-blue-400" },
-  { to: "/admin/marketing/translation", icon: Globe, label: "Translation", color: "text-teal-400" },
-  { to: "/admin/marketing/assets", icon: Palette, label: "Assets", color: "text-pink-400" },
-  { to: "/admin/marketing/prompts", icon: BookmarkPlus, label: "Prompt Vault", color: "text-orange-400" },
-  { to: "/admin/marketing/social-workflows", icon: Share2, label: "Social Workflows", color: "text-indigo-400" },
   { to: "/admin/marketing/ai-toolbox", icon: Wrench, label: "AI Toolbox", color: "text-cyan-400" },
-  { to: "/admin/marketing/market-research", icon: BarChart3, label: "Market Intelligence", color: "text-fuchsia-400" },
-  { to: "/admin/marketing/opportunity-engine", icon: Flame, label: "Opportunity Engine", color: "text-red-400" },
-  { to: "/admin/marketing/research", icon: Brain, label: "AI Research Hub", color: "text-emerald-400" },
-  { to: "/admin/marketing/avatar-studio", icon: Video, label: "AI Avatar Studio", color: "text-purple-400" },
+  { to: "/admin/marketing/feedback", icon: MessageSquare, label: "Feedback", color: "text-emerald-400" },
   { to: "/admin/marketing/settings", icon: Settings, label: "Settings", color: "text-slate-400" },
 ];
 

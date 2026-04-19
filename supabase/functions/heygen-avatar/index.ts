@@ -1,178 +1,111 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
+// HeyGen avatar video generator
+// deno-lint-ignore-file no-explicit-any
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const HEYGEN_API = "https://api.heygen.com";
+const HEYGEN = "https://api.heygen.com";
 
-async function pollVideo(videoId: string, apiKey: string, maxWaitMs = 480000): Promise<any> {
-  const start = Date.now();
-  while (Date.now() - start < maxWaitMs) {
-    const res = await fetch(`${HEYGEN_API}/v1/video_status.get?video_id=${videoId}`, {
-      headers: { "X-Api-Key": apiKey },
-    });
-    const data = await res.json();
-    const status = data?.data?.status;
-    if (status === "completed") return data.data;
-    if (status === "failed") throw new Error(data?.data?.error?.message || "HeyGen render failed");
-    await new Promise((r) => setTimeout(r, 5000));
-  }
-  throw new Error("HeyGen render timed out after 8 minutes");
+async function listAvatars(key: string) {
+  const r = await fetch(`${HEYGEN}/v2/avatars`, { headers: { "X-Api-Key": key } });
+  const j = await r.json();
+  return j?.data?.avatars || [];
+}
+async function listVoices(key: string) {
+  const r = await fetch(`${HEYGEN}/v2/voices`, { headers: { "X-Api-Key": key } });
+  const j = await r.json();
+  return j?.data?.voices || [];
 }
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+async function generate(key: string, avatar_id: string, voice_id: string, script: string) {
+  const r = await fetch(`${HEYGEN}/v2/video/generate`, {
+    method: "POST",
+    headers: { "X-Api-Key": key, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      video_inputs: [{
+        character: { type: "avatar", avatar_id, avatar_style: "normal" },
+        voice: { type: "text", input_text: script, voice_id },
+      }],
+      dimension: { width: 1280, height: 720 },
+    }),
+  });
+  const j = await r.json();
+  if (!r.ok || j?.error) throw new Error(j?.error?.message || j?.message || "HeyGen generate failed");
+  return j?.data?.video_id;
+}
 
+async function pollVideo(videoId: string, key: string) {
+  for (let i = 0; i < 60; i++) {
+    await new Promise((res) => setTimeout(res, 5000));
+    const r = await fetch(`${HEYGEN}/v1/video_status.get?video_id=${videoId}`, {
+      headers: { "X-Api-Key": key },
+    });
+    const j = await r.json();
+    const status = j?.data?.status;
+    if (status === "completed") return j.data.video_url as string;
+    if (status === "failed") throw new Error(j?.data?.error?.message || "HeyGen render failed");
+  }
+  throw new Error("HeyGen render timed out after 5 minutes");
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
     const HEYGEN_API_KEY = Deno.env.get("HEYGEN_API_KEY");
-    if (!HEYGEN_API_KEY) throw new Error("HEYGEN_API_KEY is not configured");
+    if (!HEYGEN_API_KEY) throw new Error("HEYGEN_API_KEY not configured");
 
-    const body = await req.json();
-    const action = body.action || "generate";
+    const { action, avatar_id, voice_id, script } = await req.json();
 
-    // List avatars
     if (action === "list_avatars") {
-      const res = await fetch(`${HEYGEN_API}/v2/avatars`, {
-        headers: { "X-Api-Key": HEYGEN_API_KEY },
-      });
-      const data = await res.json();
-      return new Response(JSON.stringify(data), {
+      const avatars = await listAvatars(HEYGEN_API_KEY);
+      return new Response(JSON.stringify({ avatars }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    // List voices
     if (action === "list_voices") {
-      const res = await fetch(`${HEYGEN_API}/v2/voices`, {
-        headers: { "X-Api-Key": HEYGEN_API_KEY },
+      const voices = await listVoices(HEYGEN_API_KEY);
+      return new Response(JSON.stringify({ voices }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-      const data = await res.json();
-      return new Response(JSON.stringify(data), {
+    }
+    if (action === "generate") {
+      if (!avatar_id || !voice_id || !script) throw new Error("avatar_id, voice_id, script required");
+      const videoId = await generate(HEYGEN_API_KEY, avatar_id, voice_id, script);
+      const heygenUrl = await pollVideo(videoId, HEYGEN_API_KEY);
+
+      // Mirror to Supabase storage for stable hosting
+      let publicUrl = heygenUrl;
+      try {
+        const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+        const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const admin = createClient(SUPABASE_URL, SERVICE);
+        const mp4 = await fetch(heygenUrl).then((r) => r.arrayBuffer());
+        const path = `heygen-avatar-${videoId}.mp4`;
+        const { error: upErr } = await admin.storage.from("ai-images").upload(path, mp4, {
+          contentType: "video/mp4",
+          upsert: true,
+        });
+        if (!upErr) {
+          publicUrl = admin.storage.from("ai-images").getPublicUrl(path).data.publicUrl;
+        }
+      } catch (e) {
+        console.error("Storage mirror failed, using HeyGen URL:", e);
+      }
+
+      return new Response(JSON.stringify({ video_url: publicUrl, video_id: videoId }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Generate video
-    const { avatar_id, voice_id, script, background_color, async: asyncMode, dimension } = body;
-
-    if (!avatar_id || !voice_id || !script) {
-      return new Response(
-        JSON.stringify({ error: "avatar_id, voice_id, and script are required" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    if (typeof script !== "string" || script.length > 5000) {
-      return new Response(
-        JSON.stringify({ error: "script must be under 5000 characters" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const payload = {
-      video_inputs: [
-        {
-          character: {
-            type: "avatar",
-            avatar_id,
-            avatar_style: "normal",
-          },
-          voice: {
-            type: "text",
-            input_text: script,
-            voice_id,
-          },
-          background: {
-            type: "color",
-            value: background_color || "#0F172A",
-          },
-        },
-      ],
-      dimension: dimension || { width: 1280, height: 720 },
-    };
-
-    console.log(`HeyGen generate: avatar=${avatar_id}, voice=${voice_id}, script length=${script.length}`);
-
-    const createRes = await fetch(`${HEYGEN_API}/v2/video/generate`, {
-      method: "POST",
-      headers: {
-        "X-Api-Key": HEYGEN_API_KEY,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!createRes.ok) {
-      const errText = await createRes.text();
-      console.error("HeyGen error:", createRes.status, errText);
-      if (createRes.status === 401) {
-        return new Response(JSON.stringify({ error: "Invalid HeyGen API key" }), {
-          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      return new Response(JSON.stringify({ error: `HeyGen API error: ${createRes.status} - ${errText}` }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const created = await createRes.json();
-    const videoId = created?.data?.video_id;
-    if (!videoId) throw new Error("No video_id returned from HeyGen");
-
-    console.log(`HeyGen video queued: ${videoId}`);
-
-    if (asyncMode) {
-      return new Response(
-        JSON.stringify({ video_id: videoId, status: "queued" }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const result = await pollVideo(videoId, HEYGEN_API_KEY);
-    const videoUrl = result.video_url;
-    if (!videoUrl) throw new Error("No video URL from HeyGen");
-
-    // Store in Supabase
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const adminClient = createClient(supabaseUrl, serviceKey);
-
-    try {
-      const videoRes = await fetch(videoUrl);
-      if (videoRes.ok) {
-        const videoBytes = new Uint8Array(await videoRes.arrayBuffer());
-        const fileName = `heygen-avatar-${videoId}.mp4`;
-        const { error: uploadError } = await adminClient.storage
-          .from("ai-images")
-          .upload(fileName, videoBytes, { contentType: "video/mp4", upsert: true });
-
-        if (!uploadError) {
-          const { data: publicUrl } = adminClient.storage.from("ai-images").getPublicUrl(fileName);
-          return new Response(JSON.stringify({
-            video_url: publicUrl.publicUrl,
-            heygen_url: videoUrl,
-            video_id: videoId,
-            duration: result.duration,
-            stored: true,
-          }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        }
-        console.error("Storage upload error:", uploadError);
-      }
-    } catch (storeErr) {
-      console.error("Failed to store HeyGen video:", storeErr);
-    }
-
-    return new Response(JSON.stringify({
-      video_url: videoUrl, video_id: videoId, duration: result.duration, stored: false,
-    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-  } catch (e) {
+    throw new Error("Unknown action");
+  } catch (e: any) {
     console.error("heygen-avatar error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return new Response(JSON.stringify({ error: e.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
