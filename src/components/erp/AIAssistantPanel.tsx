@@ -175,7 +175,7 @@ const AIAssistantPanel = ({ open, onClose }: { open: boolean; onClose: () => voi
     } finally {
       setStreaming(false);
     }
-  }, [input, messages, mode, streaming]);
+  }, [input, messages, mode, streaming, provider, model]);
 
   const activeMode = MODES.find((m) => m.key === mode)!;
 
@@ -205,6 +205,17 @@ const AIAssistantPanel = ({ open, onClose }: { open: boolean; onClose: () => voi
             <X className="w-4 h-4" />
           </Button>
         </div>
+      </div>
+
+      {/* Provider picker */}
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-border/20 bg-muted/20">
+        <span className="text-[10px] text-muted-foreground font-medium">Model:</span>
+        <ProviderPicker
+          provider={provider}
+          model={model}
+          onChange={(p, m) => { setProvider(p); setModel(m); }}
+          compact
+        />
       </div>
 
       {/* Mode tabs */}
