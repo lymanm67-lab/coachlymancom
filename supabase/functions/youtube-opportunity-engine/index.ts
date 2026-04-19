@@ -38,44 +38,169 @@ const PROFILE_QUERIES: Record<string, string[]> = {
 };
 
 const SACRED_GREEKS_CONTEXT_TERMS = [
-  "fraternity", "fraternities", "sorority", "sororities", "bglo",
-  "divine nine", "greek life", "greek letter", "alpha phi alpha",
-  "kappa alpha psi", "omega psi phi", "phi beta sigma", "iota phi theta",
-  "alpha kappa alpha", "delta sigma theta", "zeta phi beta", "sigma gamma rho",
-  "aka", "ques", "deltas", "pledge", "hazing",
+  "fraternity",
+  "fraternities",
+  "sorority",
+  "sororities",
+  "bglo",
+  "divine nine",
+  "greek life",
+  "greek letter",
+  "alpha phi alpha",
+  "kappa alpha psi",
+  "omega psi phi",
+  "phi beta sigma",
+  "iota phi theta",
+  "alpha kappa alpha",
+  "delta sigma theta",
+  "zeta phi beta",
+  "sigma gamma rho",
+  "aka",
+  "ques",
+  "deltas",
+  "pledge",
+  "hazing",
+];
+
+const SACRED_GREEKS_BGLO_TERMS = [
+  "bglo",
+  "divine nine",
+  "greek life",
+  "greek letter",
+  "black greek",
+  "fraternity",
+  "fraternities",
+  "sorority",
+  "sororities",
+  "pledge",
+  "pledging",
+  "alpha phi alpha",
+  "kappa alpha psi",
+  "omega psi phi",
+  "phi beta sigma",
+  "iota phi theta",
+  "alpha kappa alpha",
+  "delta sigma theta",
+  "zeta phi beta",
+  "sigma gamma rho",
+  "aka",
+  "delta",
+  "deltas",
+  "ques",
+  "omega psi phi",
+  "alpha",
+];
+
+const SACRED_GREEKS_DENOUNCEMENT_TERMS = [
+  "renounce",
+  "renounced",
+  "denounce",
+  "denounced",
+  "left my fraternity",
+  "left my sorority",
+  "leave the fraternity",
+  "leave the sorority",
+  "former member",
+  "ex-member",
+  "ex member",
+  "testimony",
+  "warning",
+  "exposed",
+  "demonic",
+  "occult",
+  "ritual",
+  "oath",
+  "idolatry",
+  "covenant",
 ];
 
 const SACRED_GREEKS_STRONG_TRIGGERS = [
-  "i left my fraternity", "i left my sorority", "ex-member", "ex member",
-  "former member", "anti-bglo", "divine nine exposed", "greek life testimony",
+  "i left my fraternity",
+  "i left my sorority",
+  "renounce fraternity",
+  "renounce sorority",
+  "renounce divine nine",
+  "bglo renounce",
+  "denounce fraternity",
+  "denounce sorority",
+  "divine nine exposed",
+  "greek life testimony",
+  "former fraternity member",
+  "former sorority member",
+  "ex alpha phi alpha",
+  "ex aka",
+  "ex delta",
+  "ex omega",
+  "ex ques",
 ];
 
 const SACRED_GREEKS_CONTEXTUAL_TRIGGERS = [
-  "renounce", "renounced", "denounce", "denounced", "demonic",
-  "occult", "ritual", "oath", "covenant", "idolatry",
+  "renounce",
+  "renounced",
+  "denounce",
+  "denounced",
+  "demonic",
+  "occult",
+  "ritual",
+  "oath",
+  "covenant",
+  "idolatry",
 ];
 
 const DODD_TRIGGERS = [
-  "citation", "audit", "compliance failure", "plan of correction",
-  "evv", "documentation error", "shutdown", "dodd", "medicaid waiver",
-  "provider", "dsp training", "staff training failure", "billing error",
-  "lost revenue", "investigation",
+  "citation",
+  "audit",
+  "compliance failure",
+  "plan of correction",
+  "evv",
+  "documentation error",
+  "shutdown",
+  "dodd",
+  "medicaid waiver",
+  "provider",
+  "dsp training",
+  "staff training failure",
+  "billing error",
+  "lost revenue",
+  "investigation",
 ];
+
+function hasAnyTerm(text: string, terms: string[]) {
+  return terms.some((term) => text.includes(term));
+}
+
+function isSacredGreeksDenouncementCandidate(text: string) {
+  const lower = text.toLowerCase();
+  const hasBgloContext = hasAnyTerm(lower, SACRED_GREEKS_BGLO_TERMS);
+  const hasDenouncementLanguage = hasAnyTerm(
+    lower,
+    SACRED_GREEKS_DENOUNCEMENT_TERMS,
+  );
+  return hasBgloContext && hasDenouncementLanguage;
+}
 
 function detectAutoTriggers(text: string, profile: Profile): string[] {
   const lower = text.toLowerCase();
 
   if (profile === "sacred_greeks") {
-    const hasGreekContext = SACRED_GREEKS_CONTEXT_TERMS.some((term) => lower.includes(term));
-    const strongHits = SACRED_GREEKS_STRONG_TRIGGERS.filter((trigger) => lower.includes(trigger));
-    const contextualHits = hasGreekContext
-      ? SACRED_GREEKS_CONTEXTUAL_TRIGGERS.filter((trigger) => lower.includes(trigger))
+    const strongHits = SACRED_GREEKS_STRONG_TRIGGERS.filter((trigger) =>
+      lower.includes(trigger)
+    );
+    const contextualHits = isSacredGreeksDenouncementCandidate(lower)
+      ? SACRED_GREEKS_CONTEXTUAL_TRIGGERS.filter((trigger) =>
+        lower.includes(trigger)
+      )
       : [];
 
     return [...new Set([...strongHits, ...contextualHits])];
   }
 
-  const list = profile === "dodd" ? DODD_TRIGGERS : [...SACRED_GREEKS_CONTEXT_TERMS, ...SACRED_GREEKS_STRONG_TRIGGERS, ...SACRED_GREEKS_CONTEXTUAL_TRIGGERS, ...DODD_TRIGGERS];
+  const list = profile === "dodd" ? DODD_TRIGGERS : [
+    ...SACRED_GREEKS_CONTEXT_TERMS,
+    ...SACRED_GREEKS_STRONG_TRIGGERS,
+    ...SACRED_GREEKS_CONTEXTUAL_TRIGGERS,
+    ...DODD_TRIGGERS,
+  ];
   return list.filter((t) => lower.includes(t));
 }
 
@@ -111,7 +236,8 @@ async function aiScoreBatch(videos: any[], profile: Profile) {
     ? "Sacred Greeks: Christian audience debating Black Greek-letter organizations, renouncement testimony, oaths, rituals, faith-vs-fraternity identity tension."
     : "Mixed creator audience covering DODD compliance and Sacred Greeks faith content.";
 
-  const systemPrompt = `You are a content strategist scoring YouTube videos for a creator. Audience: ${profileContext}
+  const systemPrompt =
+    `You are a content strategist scoring YouTube videos for a creator. Audience: ${profileContext}
 
 For each video, return three 1-10 integer scores and qualitative fields:
 
@@ -137,51 +263,68 @@ Be honest with low scores when warranted. Differentiate the three scores; do not
     likes: v.statistics?.likeCount,
   }));
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${LOVABLE_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: `Score these ${videos.length} videos:\n${JSON.stringify(userPayload)}` },
-      ],
-      tools: [{
-        type: "function",
-        function: {
-          name: "submit_scores",
-          description: "Return scores for each video by idx",
-          parameters: {
-            type: "object",
-            properties: {
-              scores: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    idx: { type: "integer" },
-                    emotional_score: { type: "integer" },
-                    audience_score: { type: "integer" },
-                    response_score: { type: "integer" },
-                    segment: { type: "string" },
-                    response_format: { type: "string" },
-                    why_it_matters: { type: "string" },
-                    suggested_angle: { type: "string" },
+  const res = await fetch(
+    "https://ai.gateway.lovable.dev/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-3-flash-preview",
+        messages: [
+          { role: "system", content: systemPrompt },
+          {
+            role: "user",
+            content: `Score these ${videos.length} videos:\n${
+              JSON.stringify(userPayload)
+            }`,
+          },
+        ],
+        tools: [{
+          type: "function",
+          function: {
+            name: "submit_scores",
+            description: "Return scores for each video by idx",
+            parameters: {
+              type: "object",
+              properties: {
+                scores: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      idx: { type: "integer" },
+                      emotional_score: { type: "integer" },
+                      audience_score: { type: "integer" },
+                      response_score: { type: "integer" },
+                      segment: { type: "string" },
+                      response_format: { type: "string" },
+                      why_it_matters: { type: "string" },
+                      suggested_angle: { type: "string" },
+                    },
+                    required: [
+                      "idx",
+                      "emotional_score",
+                      "audience_score",
+                      "response_score",
+                      "segment",
+                      "response_format",
+                      "why_it_matters",
+                      "suggested_angle",
+                    ],
                   },
-                  required: ["idx", "emotional_score", "audience_score", "response_score", "segment", "response_format", "why_it_matters", "suggested_angle"],
                 },
               },
+              required: ["scores"],
             },
-            required: ["scores"],
           },
-        },
-      }],
-      tool_choice: { type: "function", function: { name: "submit_scores" } },
-    }),
-  });
+        }],
+        tool_choice: { type: "function", function: { name: "submit_scores" } },
+      }),
+    },
+  );
 
   if (!res.ok) {
     const t = await res.text();
@@ -208,7 +351,9 @@ function finalLabel(priority: number, hasTrigger: boolean): string {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
 
   try {
     if (!YT_KEY) throw new Error("YOUTUBE_API_KEY not configured");
@@ -219,15 +364,19 @@ Deno.serve(async (req: Request) => {
     const customQuery: string | undefined = body.query;
     const days: number = body.days || 30;
 
-    const queries = customQuery ? [customQuery] : (PROFILE_QUERIES[profile] || PROFILE_QUERIES.sacred_greeks);
+    const queries = customQuery
+      ? [customQuery]
+      : (PROFILE_QUERIES[profile] || PROFILE_QUERIES.sacred_greeks);
     const publishedAfter = new Date(Date.now() - days * 86400000).toISOString();
 
     // Run searches in parallel (cap at 8 to balance coverage vs. quota)
     const searchResults = await Promise.all(
-      queries.slice(0, 8).map((q) => ytSearch(q, publishedAfter).catch((e) => {
-        console.error("search err:", q, e.message);
-        return { items: [] };
-      }))
+      queries.slice(0, 8).map((q) =>
+        ytSearch(q, publishedAfter).catch((e) => {
+          console.error("search err:", q, e.message);
+          return { items: [] };
+        })
+      ),
     );
 
     // Dedupe video IDs
@@ -264,9 +413,13 @@ Deno.serve(async (req: Request) => {
 
     const results = videos.map((v: any, i: number) => {
       const score = scoreMap.get(i) || {
-        emotional_score: 5, audience_score: 5, response_score: 5,
-        segment: "Uncategorized", response_format: "Standard Response",
-        why_it_matters: "", suggested_angle: "",
+        emotional_score: 5,
+        audience_score: 5,
+        response_score: 5,
+        segment: "Uncategorized",
+        response_format: "Standard Response",
+        why_it_matters: "",
+        suggested_angle: "",
       };
       const text = `${v.snippet?.title || ""} ${v.snippet?.description || ""}`;
       const triggers = detectAutoTriggers(text, profile);
@@ -281,8 +434,10 @@ Deno.serve(async (req: Request) => {
       const freshnessBoost = ageDays < 7 ? 0.5 : ageDays < 30 ? 0.25 : 0;
       const triggerBoost = hasTrigger ? 1.0 : 0;
 
-      let priority = (score.emotional_score * 0.45 + score.audience_score * 0.30 + score.response_score * 0.25)
-        + engagementBoost + freshnessBoost + triggerBoost;
+      let priority =
+        (score.emotional_score * 0.45 + score.audience_score * 0.30 +
+          score.response_score * 0.25) +
+        engagementBoost + freshnessBoost + triggerBoost;
       priority = Math.min(10, Math.max(1, priority));
 
       return {
@@ -291,7 +446,8 @@ Deno.serve(async (req: Request) => {
         channel: v.snippet?.channelTitle,
         published_at: v.snippet?.publishedAt,
         thumbnail: v.snippet?.thumbnails?.medium?.url,
-        views, comments,
+        views,
+        comments,
         likes: parseInt(v.statistics?.likeCount || "0"),
         emotional_score: score.emotional_score,
         audience_score: score.audience_score,
@@ -318,34 +474,84 @@ Deno.serve(async (req: Request) => {
 
     // Topical relevance gate (per profile) — drops off-topic videos even if they have high views.
     const SACRED_GREEKS_TOPIC_TERMS = [
-      "fraternity", "fraternities", "sorority", "sororities", "bglo",
-      "divine nine", "greek life", "greek letter", "alpha phi alpha",
-      "kappa alpha psi", "omega psi phi", "phi beta sigma", "iota phi theta",
-      "alpha kappa alpha", "delta sigma theta", "zeta phi beta", "sigma gamma rho",
-      "aka", "ques", "deltas", "pledge", "hazing", "renounce", "denounce",
-      "christian fraternity", "christian sorority", "leaving my", "i left my",
+      "fraternity",
+      "fraternities",
+      "sorority",
+      "sororities",
+      "bglo",
+      "divine nine",
+      "greek life",
+      "greek letter",
+      "alpha phi alpha",
+      "kappa alpha psi",
+      "omega psi phi",
+      "phi beta sigma",
+      "iota phi theta",
+      "alpha kappa alpha",
+      "delta sigma theta",
+      "zeta phi beta",
+      "sigma gamma rho",
+      "aka",
+      "ques",
+      "deltas",
+      "pledge",
+      "hazing",
+      "renounce",
+      "denounce",
+      "christian fraternity",
+      "christian sorority",
+      "leaving my",
+      "i left my",
     ];
     const DODD_TOPIC_TERMS = [
-      "dodd", "medicaid", "waiver", "evv", "compliance", "audit", "citation",
-      "provider", "dsp", "ohio", "agency",
+      "dodd",
+      "medicaid",
+      "waiver",
+      "evv",
+      "compliance",
+      "audit",
+      "citation",
+      "provider",
+      "dsp",
+      "ohio",
+      "agency",
     ];
     const isTopicallyRelevant = (r: any) => {
-      const text = `${r.title || ""} ${r.segment || ""}`.toLowerCase();
-      const terms = profile === "sacred_greeks" ? SACRED_GREEKS_TOPIC_TERMS
-        : profile === "dodd" ? DODD_TOPIC_TERMS
+      const text = `${r.title || ""} ${r.segment || ""} ${
+        r.why_it_matters || ""
+      } ${r.suggested_angle || ""}`.toLowerCase();
+      if (profile === "sacred_greeks") {
+        const hasBgloContext = hasAnyTerm(text, SACRED_GREEKS_BGLO_TERMS);
+        const hasDenouncementLanguage = hasAnyTerm(
+          text,
+          SACRED_GREEKS_DENOUNCEMENT_TERMS,
+        );
+        const hasStrongTrigger = (r.auto_triggers || []).some((
+          trigger: string,
+        ) => SACRED_GREEKS_STRONG_TRIGGERS.includes(trigger));
+        return (hasBgloContext && hasDenouncementLanguage) || hasStrongTrigger;
+      }
+
+      const terms = profile === "dodd"
+        ? DODD_TOPIC_TERMS
         : [...SACRED_GREEKS_TOPIC_TERMS, ...DODD_TOPIC_TERMS];
       const hasTopicWord = terms.some((t) => text.includes(t));
       const hasTrigger = (r.auto_triggers || []).length > 0;
-      // Strict gate: must have a profile-specific topic word OR an auto-trigger.
-      // AI audience_score alone is NOT enough — it hallucinates relevance on viral off-topic videos.
       return hasTopicWord || hasTrigger;
     };
 
     const filtered = results
       .filter((r) => r.views >= 450)
       .filter(isTopicallyRelevant)
-      .map((r) => ({ ...r, view_tier: tierOf(r.views), tier_label:
-        tierOf(r.views) === 1 ? "Viral" : tierOf(r.views) === 2 ? "High Views" : "Emerging" }))
+      .map((r) => ({
+        ...r,
+        view_tier: tierOf(r.views),
+        tier_label: tierOf(r.views) === 1
+          ? "Viral"
+          : tierOf(r.views) === 2
+          ? "High Views"
+          : "Emerging",
+      }))
       // Sort by relevance/priority first; views are a tiebreaker, NOT the primary axis.
       .sort((a, b) => {
         if (b.priority !== a.priority) return b.priority - a.priority;
@@ -361,7 +567,11 @@ Deno.serve(async (req: Request) => {
   } catch (e: any) {
     const msg = e?.message || "Unknown error";
     console.error("opportunity engine error:", msg);
-    const status = msg === "RATE_LIMIT" ? 429 : msg === "PAYMENT_REQUIRED" ? 402 : 500;
+    const status = msg === "RATE_LIMIT"
+      ? 429
+      : msg === "PAYMENT_REQUIRED"
+      ? 402
+      : 500;
     return new Response(JSON.stringify({ error: msg }), {
       status,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
