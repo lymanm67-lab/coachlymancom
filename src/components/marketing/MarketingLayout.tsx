@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import AIUsageBadge from "./AIUsageBadge";
 
 const navItems = [
   { to: "/admin/marketing", icon: LayoutDashboard, label: "Dashboard", color: "text-sky-400" },
