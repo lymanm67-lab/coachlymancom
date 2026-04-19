@@ -64,7 +64,19 @@ const CampaignDetail = () => {
         }
       );
 
-      if (!resp.ok) throw new Error("AI request failed");
+      if (!resp.ok) {
+        const errBody = await resp.json().catch(() => ({}));
+        if (errBody.quota_exceeded) {
+          toast.error(`Daily AI quota reached (${errBody.used}/${errBody.limit}). Resets at 00:00 UTC.`);
+        } else {
+          toast.error(errBody.error || "AI request failed");
+        }
+        await supabase.from("marketing_campaign_steps").update({ status: "pending" }).eq("id", step.id);
+        throw new Error(errBody.error || "AI request failed");
+      }
+
+      const cacheStatus = resp.headers.get("X-Cache");
+      if (cacheStatus === "HIT") toast.info("Loaded from cache (free)");
 
       // Stream response
       const reader = resp.body?.getReader();
