@@ -21,6 +21,7 @@ const PromptVault = lazy(() => import("@/components/marketing/PromptVault"));
 const AIToolbox = lazy(() => import("@/pages/AIToolbox"));
 const MarketResearch = lazy(() => import("@/pages/MarketResearch"));
 const ContentOpportunityEngine = lazy(() => import("@/pages/ContentOpportunityEngine"));
+const AIResearchHub = lazy(() => import("@/pages/AIResearchHub"));
 
 export const MarketingRoutes = () => (
   <Route path="/admin/marketing" element={<MarketingLayout />}>
@@ -43,5 +44,6 @@ export const MarketingRoutes = () => (
      <Route path="ai-toolbox" element={<AIToolbox />} />
     <Route path="market-research" element={<MarketResearch />} />
     <Route path="opportunity-engine" element={<ContentOpportunityEngine />} />
+    <Route path="research" element={<AIResearchHub />} />
   </Route>
 );
