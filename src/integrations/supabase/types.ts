@@ -1318,6 +1318,39 @@ export type Database = {
           },
         ]
       }
+      ai_response_cache: {
+        Row: {
+          cache_key: string
+          created_at: string
+          expires_at: string
+          function_name: string
+          hit_count: number
+          id: string
+          model: string | null
+          response: Json
+        }
+        Insert: {
+          cache_key: string
+          created_at?: string
+          expires_at?: string
+          function_name: string
+          hit_count?: number
+          id?: string
+          model?: string | null
+          response: Json
+        }
+        Update: {
+          cache_key?: string
+          created_at?: string
+          expires_at?: string
+          function_name?: string
+          hit_count?: number
+          id?: string
+          model?: string | null
+          response?: Json
+        }
+        Relationships: []
+      }
       ai_toolbox_links: {
         Row: {
           created_at: string | null
@@ -1348,6 +1381,39 @@ export type Database = {
           sort_order?: number | null
           url?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      ai_usage_log: {
+        Row: {
+          cache_hit: boolean
+          call_count: number
+          created_at: string
+          function_name: string
+          id: string
+          model: string | null
+          usage_date: string
+          user_id: string | null
+        }
+        Insert: {
+          cache_hit?: boolean
+          call_count?: number
+          created_at?: string
+          function_name: string
+          id?: string
+          model?: string | null
+          usage_date?: string
+          user_id?: string | null
+        }
+        Update: {
+          cache_hit?: boolean
+          call_count?: number
+          created_at?: string
+          function_name?: string
+          id?: string
+          model?: string | null
+          usage_date?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -8429,7 +8495,9 @@ export type Database = {
       }
     }
     Functions: {
+      cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
+      get_daily_ai_usage: { Args: { _user_id: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
