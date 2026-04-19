@@ -4,12 +4,18 @@ import { AI_AGENTS } from "../marketing/constants";
 import AgentCard from "./AgentCard";
 import WorkflowTracker from "./WorkflowTracker";
 import { Button } from "@/components/ui/button";
-import { Play, RefreshCw, Loader2, Copy, Download } from "lucide-react";
+import { Play, RefreshCw, Loader2, Copy, Download, PlayCircle } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
+import AIUsageBadge from "./AIUsageBadge";
+import { useAIUsage } from "@/hooks/useAIUsage";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const CampaignDetail = () => {
   const { id } = useParams();
@@ -17,7 +23,10 @@ const CampaignDetail = () => {
   const { data: steps, isLoading: stepsLoading } = useCampaignSteps(id);
   const [runningStep, setRunningStep] = useState<number | null>(null);
   const [streamOutput, setStreamOutput] = useState("");
+  const [confirmRunAll, setConfirmRunAll] = useState(false);
+  const [runningAll, setRunningAll] = useState(false);
   const queryClient = useQueryClient();
+  const { refresh: refreshUsage, remaining } = useAIUsage();
 
   const runStep = async (stepNumber: number) => {
     if (!campaign || !steps) return;
