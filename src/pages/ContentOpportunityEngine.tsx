@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "sonner";
 import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2 } from "lucide-react";
 import ResponseBriefDialog from "@/components/marketing/ResponseBriefDialog";
+import { LiveTrendsDialog } from "@/components/ai/LiveTrendsDialog";
 
 type Result = {
   video_id: string;
@@ -188,6 +189,9 @@ export default function ContentOpportunityEngine() {
           <Button size="sm" variant={filterHighOpp ? "default" : "outline"} onClick={() => setFilterHighOpp(v => !v)}>
             Response Score 8+
           </Button>
+          <LiveTrendsDialog
+            topic={profile === "custom" ? (query || "general business coaching") : profile === "dodd" ? "DODD HCBS compliance, Ohio waiver providers" : "Sacred Greeks, Black Greek Letter Organizations and Christian faith"}
+          />
           {results.length > 0 && (
             <Button size="sm" variant="outline" onClick={exportCSV} className="gap-1.5 ml-auto">
               <Download className="w-3.5 h-3.5" /> Export CSV
