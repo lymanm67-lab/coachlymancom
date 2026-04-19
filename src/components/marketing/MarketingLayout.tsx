@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Rocket, Zap, MessageSquare, Calendar,
   Users, Settings, ChevronLeft, Plus, FileText, Globe,
-  Palette, BookmarkPlus, Target, Share2, Wrench, BarChart3, Flame
+  Palette, BookmarkPlus, Target, Share2, Wrench, BarChart3, Flame, Brain
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -24,6 +24,7 @@ const navItems = [
   { to: "/admin/marketing/ai-toolbox", icon: Wrench, label: "AI Toolbox", color: "text-cyan-400" },
   { to: "/admin/marketing/market-research", icon: BarChart3, label: "Market Intelligence", color: "text-fuchsia-400" },
   { to: "/admin/marketing/opportunity-engine", icon: Flame, label: "Opportunity Engine", color: "text-red-400" },
+  { to: "/admin/marketing/research", icon: Brain, label: "AI Research Hub", color: "text-emerald-400" },
   { to: "/admin/marketing/settings", icon: Settings, label: "Settings", color: "text-slate-400" },
 ];
 
