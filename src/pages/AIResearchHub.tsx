@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useAIRouter, AI_PROVIDERS } from "@/hooks/useAIRouter";
 import ReactMarkdown from "react-markdown";
+import { QuerySuggestionsDropdown } from "@/components/marketing/research/QuerySuggestionsDropdown";
 
 const ResearchPanel = ({
   title,
