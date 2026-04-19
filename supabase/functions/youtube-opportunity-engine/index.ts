@@ -37,11 +37,22 @@ const PROFILE_QUERIES: Record<string, string[]> = {
   ],
 };
 
-const SACRED_GREEKS_TRIGGERS = [
-  "i left my fraternity", "i left my sorority", "renounce", "renounced",
-  "denounce", "denounced", "demonic", "occult", "ritual", "oath",
-  "covenant", "idolatry", "ex-member", "ex member", "former member",
-  "anti-bglo", "divine nine exposed", "greek life testimony",
+const SACRED_GREEKS_CONTEXT_TERMS = [
+  "fraternity", "fraternities", "sorority", "sororities", "bglo",
+  "divine nine", "greek life", "greek letter", "alpha phi alpha",
+  "kappa alpha psi", "omega psi phi", "phi beta sigma", "iota phi theta",
+  "alpha kappa alpha", "delta sigma theta", "zeta phi beta", "sigma gamma rho",
+  "aka", "ques", "deltas", "pledge", "hazing",
+];
+
+const SACRED_GREEKS_STRONG_TRIGGERS = [
+  "i left my fraternity", "i left my sorority", "ex-member", "ex member",
+  "former member", "anti-bglo", "divine nine exposed", "greek life testimony",
+];
+
+const SACRED_GREEKS_CONTEXTUAL_TRIGGERS = [
+  "renounce", "renounced", "denounce", "denounced", "demonic",
+  "occult", "ritual", "oath", "covenant", "idolatry",
 ];
 
 const DODD_TRIGGERS = [
@@ -53,9 +64,18 @@ const DODD_TRIGGERS = [
 
 function detectAutoTriggers(text: string, profile: Profile): string[] {
   const lower = text.toLowerCase();
-  const list = profile === "sacred_greeks" ? SACRED_GREEKS_TRIGGERS
-    : profile === "dodd" ? DODD_TRIGGERS
-    : [...SACRED_GREEKS_TRIGGERS, ...DODD_TRIGGERS];
+
+  if (profile === "sacred_greeks") {
+    const hasGreekContext = SACRED_GREEKS_CONTEXT_TERMS.some((term) => lower.includes(term));
+    const strongHits = SACRED_GREEKS_STRONG_TRIGGERS.filter((trigger) => lower.includes(trigger));
+    const contextualHits = hasGreekContext
+      ? SACRED_GREEKS_CONTEXTUAL_TRIGGERS.filter((trigger) => lower.includes(trigger))
+      : [];
+
+    return [...new Set([...strongHits, ...contextualHits])];
+  }
+
+  const list = profile === "dodd" ? DODD_TRIGGERS : [...SACRED_GREEKS_STRONG_TRIGGERS, ...SACRED_GREEKS_CONTEXTUAL_TRIGGERS, ...DODD_TRIGGERS];
   return list.filter((t) => lower.includes(t));
 }
 
