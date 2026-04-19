@@ -66,7 +66,7 @@ export function TabIntroNarration({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-3 mb-1">
-            <h2 className="text-sm font-bold text-foreground tracking-tight antialiased subpixel-antialiased">{title}</h2>
+            <h2 className="text-sm font-bold text-foreground tracking-tight antialiased subpixel-antialiased font-serif">{title}</h2>
             <Button
               type="button"
               size="sm"
