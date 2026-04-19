@@ -202,9 +202,9 @@ Deno.serve(async (req: Request) => {
     const queries = customQuery ? [customQuery] : (PROFILE_QUERIES[profile] || PROFILE_QUERIES.sacred_greeks);
     const publishedAfter = new Date(Date.now() - days * 86400000).toISOString();
 
-    // Run searches in parallel
+    // Run searches in parallel (cap at 8 to balance coverage vs. quota)
     const searchResults = await Promise.all(
-      queries.slice(0, 4).map((q) => ytSearch(q, publishedAfter).catch((e) => {
+      queries.slice(0, 8).map((q) => ytSearch(q, publishedAfter).catch((e) => {
         console.error("search err:", q, e.message);
         return { items: [] };
       }))
