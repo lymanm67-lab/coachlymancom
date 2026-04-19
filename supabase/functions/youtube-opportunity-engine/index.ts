@@ -316,8 +316,9 @@ Deno.serve(async (req: Request) => {
         : [...SACRED_GREEKS_TOPIC_TERMS, ...DODD_TOPIC_TERMS];
       const hasTopicWord = terms.some((t) => text.includes(t));
       const hasTrigger = (r.auto_triggers || []).length > 0;
-      // Keep if: has a topic word, OR has an auto-trigger, OR AI rated audience fit >= 6
-      return hasTopicWord || hasTrigger || r.audience_score >= 6;
+      // Strict gate: must have a profile-specific topic word OR an auto-trigger.
+      // AI audience_score alone is NOT enough — it hallucinates relevance on viral off-topic videos.
+      return hasTopicWord || hasTrigger;
     };
 
     const filtered = results
