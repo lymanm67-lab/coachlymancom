@@ -68,19 +68,29 @@ export default function ContentOpportunityEngine() {
   const [briefFor, setBriefFor] = useState<Result | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [view, setView] = useState<"live" | "library">("live");
+  const [library, setLibrary] = useState<Result[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
 
-  // Load which video IDs the user has already saved
-  useEffect(() => {
-    (async () => {
+  const loadLibrary = async () => {
+    setLibraryLoading(true);
+    try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { setLibrary([]); return; }
       const { data } = await supabase
         .from("yt_opportunity_library")
-        .select("video_id")
-        .eq("user_id", user.id);
-      if (data) setSavedIds(new Set(data.map((r: any) => r.video_id)));
-    })();
-  }, []);
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      setLibrary((data as any[]) || []);
+      setSavedIds(new Set((data || []).map((r: any) => r.video_id)));
+    } finally {
+      setLibraryLoading(false);
+    }
+  };
+
+  // Initial load of saved IDs + library
+  useEffect(() => { loadLibrary(); }, []);
 
   const saveToLibrary = async (r: Result) => {
     setSavingId(r.video_id);
