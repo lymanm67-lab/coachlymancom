@@ -37,6 +37,7 @@ const MarketingLayout = () => {
             AI Marketing Dept
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">Dr. Lyman Montgomery</p>
+          <div className="mt-3"><AIUsageBadge /></div>
         </div>
 
         <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
