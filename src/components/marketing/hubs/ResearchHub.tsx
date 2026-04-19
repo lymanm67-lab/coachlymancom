@@ -14,7 +14,7 @@ const TAB_OVERVIEWS: Record<string, { title: string; overview: string; accent: s
       "Market Intelligence ranks twenty ideal customer segments across the three pillars: Coaching, Compliance, and Faith. You'll see fit, pain, income, reach, and urgency scores, an affordability map, and the live search queries your buyers type into Google every month. Use the Pain by Product heatmap to spot gaps where no offer covers a high-pain query — those are your next product ideas. Start by filtering to your strongest pillar, export the top five Tier A segments, and turn the highest-volume transactional queries into ad campaigns this week.",
   },
   opportunity: {
-    title: "Opportunity Engine — what this tab does",
+    title: "YT Opportunity Engine — what this tab does",
     accent: "text-fuchsia-400",
     overview:
       "The Opportunity Engine searches YouTube for stories your audience is talking about right now, then scores each video on emotional shift, audience value, and response opportunity. Sacred Greeks pulls Black Greek-Letter denouncement and Christian fraternity testimony content. DODD pulls Ohio compliance and audit content. Use the Override Query field with the AI suggestion dropdown to chase a specific angle. Save winners to your library, generate a response brief, and turn the top five into your next week of videos and shorts.",
@@ -39,7 +39,7 @@ const ResearchHub = () => {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="mb-4">
           <TabsTrigger value="market" className="gap-2"><BarChart3 className="w-4 h-4" /> Market Intelligence</TabsTrigger>
-          <TabsTrigger value="opportunity" className="gap-2"><Flame className="w-4 h-4" /> Opportunity Engine</TabsTrigger>
+          <TabsTrigger value="opportunity" className="gap-2"><Flame className="w-4 h-4" /> YT Opportunity Engine</TabsTrigger>
           <TabsTrigger value="ai" className="gap-2"><Brain className="w-4 h-4" /> AI Research</TabsTrigger>
         </TabsList>
 
