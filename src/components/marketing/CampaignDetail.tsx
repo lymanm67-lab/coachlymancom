@@ -4,12 +4,18 @@ import { AI_AGENTS } from "../marketing/constants";
 import AgentCard from "./AgentCard";
 import WorkflowTracker from "./WorkflowTracker";
 import { Button } from "@/components/ui/button";
-import { Play, RefreshCw, Loader2, Copy, Download } from "lucide-react";
+import { Play, RefreshCw, Loader2, Copy, Download, PlayCircle } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
+import AIUsageBadge from "./AIUsageBadge";
+import { useAIUsage } from "@/hooks/useAIUsage";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const CampaignDetail = () => {
   const { id } = useParams();
@@ -17,7 +23,10 @@ const CampaignDetail = () => {
   const { data: steps, isLoading: stepsLoading } = useCampaignSteps(id);
   const [runningStep, setRunningStep] = useState<number | null>(null);
   const [streamOutput, setStreamOutput] = useState("");
+  const [confirmRunAll, setConfirmRunAll] = useState(false);
+  const [runningAll, setRunningAll] = useState(false);
   const queryClient = useQueryClient();
+  const { refresh: refreshUsage, remaining } = useAIUsage();
 
   const runStep = async (stepNumber: number) => {
     if (!campaign || !steps) return;
@@ -55,7 +64,19 @@ const CampaignDetail = () => {
         }
       );
 
-      if (!resp.ok) throw new Error("AI request failed");
+      if (!resp.ok) {
+        const errBody = await resp.json().catch(() => ({}));
+        if (errBody.quota_exceeded) {
+          toast.error(`Daily AI quota reached (${errBody.used}/${errBody.limit}). Resets at 00:00 UTC.`);
+        } else {
+          toast.error(errBody.error || "AI request failed");
+        }
+        await supabase.from("marketing_campaign_steps").update({ status: "pending" }).eq("id", step.id);
+        throw new Error(errBody.error || "AI request failed");
+      }
+
+      const cacheStatus = resp.headers.get("X-Cache");
+      if (cacheStatus === "HIT") toast.info("Loaded from cache (free)");
 
       // Stream response
       const reader = resp.body?.getReader();
@@ -102,14 +123,32 @@ const CampaignDetail = () => {
 
       queryClient.invalidateQueries({ queryKey: ["marketing-campaign-steps", id] });
       queryClient.invalidateQueries({ queryKey: ["marketing-campaign", id] });
+      refreshUsage();
       toast.success(`${agent?.name} completed!`);
     } catch (err: any) {
       await supabase.from("marketing_campaign_steps").update({ status: "failed" }).eq("id", step.id);
-      toast.error(err.message || "Step failed");
+      if (!err.message?.includes("quota") && !err.message?.includes("AI request failed")) {
+        toast.error(err.message || "Step failed");
+      }
     } finally {
       setRunningStep(null);
     }
   };
+
+  const runAllPending = async () => {
+    if (!steps) return;
+    setRunningAll(true);
+    setConfirmRunAll(false);
+    const pending = steps
+      .filter((s) => s.status === "pending" || s.status === "failed")
+      .sort((a, b) => a.step_number - b.step_number);
+    for (const s of pending) {
+      await runStep(s.step_number);
+    }
+    setRunningAll(false);
+  };
+
+  const pendingCount = steps?.filter((s) => s.status === "pending" || s.status === "failed").length ?? 0;
 
   const copyOutput = (content: string) => {
     navigator.clipboard.writeText(content);
@@ -127,15 +166,56 @@ const CampaignDetail = () => {
   return (
     <div className="p-6 lg:p-8 space-y-6">
       {/* Header */}
-      <div>
-        <p className="text-xs text-muted-foreground font-medium">{campaign.brand}</p>
-        <h1 className="font-heading text-2xl font-bold text-foreground">{campaign.campaign_name}</h1>
-        <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
-          {campaign.offer_type && <span>Offer: {campaign.offer_type}</span>}
-          {campaign.audience && <span>· Audience: {campaign.audience}</span>}
-          {campaign.goal && <span>· Goal: {campaign.goal}</span>}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <p className="text-xs text-muted-foreground font-medium">{campaign.brand}</p>
+          <h1 className="font-heading text-2xl font-bold text-foreground">{campaign.campaign_name}</h1>
+          <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
+            {campaign.offer_type && <span>Offer: {campaign.offer_type}</span>}
+            {campaign.audience && <span>· Audience: {campaign.audience}</span>}
+            {campaign.goal && <span>· Goal: {campaign.goal}</span>}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <AIUsageBadge />
+          {pendingCount > 0 && (
+            <Button
+              size="sm"
+              onClick={() => setConfirmRunAll(true)}
+              disabled={runningAll || runningStep !== null}
+              className="bg-accent hover:bg-accent/90 text-accent-foreground gap-1.5"
+            >
+              {runningAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PlayCircle className="w-3.5 h-3.5" />}
+              Run All ({pendingCount})
+            </Button>
+          )}
         </div>
       </div>
+
+      <AlertDialog open={confirmRunAll} onOpenChange={setConfirmRunAll}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Run {pendingCount} agents in sequence?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will use approximately <strong>{pendingCount} AI calls</strong> from your daily quota.
+              You currently have <strong>{remaining} remaining</strong> today.
+              Cached responses are free and won't count.
+              {remaining < pendingCount && (
+                <span className="block mt-2 text-destructive font-medium">
+                  Warning: you may hit your daily quota before all agents finish.
+                </span>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={runAllPending} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+              Run All
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
 
       {/* Progress tracker */}
       {steps && (
