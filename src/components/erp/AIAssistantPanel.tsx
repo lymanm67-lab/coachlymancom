@@ -9,7 +9,11 @@ import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-assistant-center`;
+import { ProviderPicker } from "@/components/ai/ProviderPicker";
+import { AIProvider, AI_PROVIDERS } from "@/hooks/useAIRouter";
+
+const ASSISTANT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-assistant-center`;
+const ROUTER_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-router`;
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Mode = "chat" | "tasks" | "content" | "insights";
@@ -53,6 +57,8 @@ const WELCOME_MSG: Record<Mode, string> = {
 
 const AIAssistantPanel = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const [mode, setMode] = useState<Mode>("chat");
+  const [provider, setProvider] = useState<AIProvider>("lovable");
+  const [model, setModel] = useState<string>(AI_PROVIDERS[0].defaultModel);
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: WELCOME_MSG.chat },
   ]);
@@ -94,16 +100,27 @@ const AIAssistantPanel = ({ open, onClose }: { open: boolean; onClose: () => voi
     let accumulated = "";
 
     try {
-      const resp = await fetch(CHAT_URL, {
+      // Lovable provider with chat/tasks/content/insights uses the data-aware assistant.
+      // Other providers (OpenAI/Perplexity) go through the universal router.
+      const useAssistant = provider === "lovable";
+      const url = useAssistant ? ASSISTANT_URL : ROUTER_URL;
+      const body = useAssistant
+        ? { messages: allMsgs.map((m) => ({ role: m.role, content: m.content })), mode }
+        : {
+            provider,
+            model,
+            stream: true,
+            system: WELCOME_MSG[mode],
+            messages: allMsgs.map((m) => ({ role: m.role, content: m.content })),
+          };
+
+      const resp = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({
-          messages: allMsgs.map((m) => ({ role: m.role, content: m.content })),
-          mode,
-        }),
+        body: JSON.stringify(body),
       });
 
       if (!resp.ok) {
