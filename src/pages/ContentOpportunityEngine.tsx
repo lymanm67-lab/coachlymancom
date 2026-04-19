@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2, Bookmark, BookmarkCheck, Trash2 } from "lucide-react";
 import ResponseBriefDialog from "@/components/marketing/ResponseBriefDialog";
 import { LiveTrendsDialog } from "@/components/ai/LiveTrendsDialog";
+import { QuerySuggestionsDropdown } from "@/components/marketing/research/QuerySuggestionsDropdown";
 
 type Result = {
   video_id: string;
