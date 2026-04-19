@@ -8390,6 +8390,93 @@ export type Database = {
         }
         Relationships: []
       }
+      yt_opportunity_library: {
+        Row: {
+          audience_score: number | null
+          auto_triggers: string[] | null
+          channel: string | null
+          comments: number | null
+          created_at: string
+          emotional_score: number | null
+          high_alert: boolean | null
+          id: string
+          likes: number | null
+          notes: string | null
+          priority: number | null
+          priority_label: string | null
+          profile: string
+          published_at: string | null
+          response_format: string | null
+          response_score: number | null
+          segment: string | null
+          suggested_angle: string | null
+          thumbnail: string | null
+          title: string
+          updated_at: string
+          url: string | null
+          user_id: string
+          video_id: string
+          views: number | null
+          why_it_matters: string | null
+        }
+        Insert: {
+          audience_score?: number | null
+          auto_triggers?: string[] | null
+          channel?: string | null
+          comments?: number | null
+          created_at?: string
+          emotional_score?: number | null
+          high_alert?: boolean | null
+          id?: string
+          likes?: number | null
+          notes?: string | null
+          priority?: number | null
+          priority_label?: string | null
+          profile?: string
+          published_at?: string | null
+          response_format?: string | null
+          response_score?: number | null
+          segment?: string | null
+          suggested_angle?: string | null
+          thumbnail?: string | null
+          title: string
+          updated_at?: string
+          url?: string | null
+          user_id: string
+          video_id: string
+          views?: number | null
+          why_it_matters?: string | null
+        }
+        Update: {
+          audience_score?: number | null
+          auto_triggers?: string[] | null
+          channel?: string | null
+          comments?: number | null
+          created_at?: string
+          emotional_score?: number | null
+          high_alert?: boolean | null
+          id?: string
+          likes?: number | null
+          notes?: string | null
+          priority?: number | null
+          priority_label?: string | null
+          profile?: string
+          published_at?: string | null
+          response_format?: string | null
+          response_score?: number | null
+          segment?: string | null
+          suggested_angle?: string | null
+          thumbnail?: string | null
+          title?: string
+          updated_at?: string
+          url?: string | null
+          user_id?: string
+          video_id?: string
+          views?: number | null
+          why_it_matters?: string | null
+        }
+        Relationships: []
+      }
       yt_opportunity_overrides: {
         Row: {
           audience_score: number | null

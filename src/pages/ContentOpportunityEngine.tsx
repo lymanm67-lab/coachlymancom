@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2 } from "lucide-react";
+import { Loader2, Search, AlertTriangle, ExternalLink, Edit3, Download, Flame, Eye, MessageSquare, Wand2, Bookmark, BookmarkCheck, Trash2 } from "lucide-react";
 import ResponseBriefDialog from "@/components/marketing/ResponseBriefDialog";
 import { LiveTrendsDialog } from "@/components/ai/LiveTrendsDialog";
 
@@ -64,6 +64,76 @@ export default function ContentOpportunityEngine() {
   const [filterHighOpp, setFilterHighOpp] = useState(false);
   const [editing, setEditing] = useState<Result | null>(null);
   const [briefFor, setBriefFor] = useState<Result | null>(null);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  // Load which video IDs the user has already saved
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("yt_opportunity_library")
+        .select("video_id")
+        .eq("user_id", user.id);
+      if (data) setSavedIds(new Set(data.map((r: any) => r.video_id)));
+    })();
+  }, []);
+
+  const saveToLibrary = async (r: Result) => {
+    setSavingId(r.video_id);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { toast.error("Sign in required"); return; }
+      const { error } = await supabase.from("yt_opportunity_library").upsert({
+        user_id: user.id,
+        video_id: r.video_id,
+        profile,
+        title: r.title,
+        channel: r.channel,
+        thumbnail: r.thumbnail,
+        url: r.url,
+        published_at: r.published_at,
+        views: r.views,
+        comments: r.comments,
+        likes: r.likes,
+        emotional_score: r.emotional_score,
+        audience_score: r.audience_score,
+        response_score: r.response_score,
+        priority: r.priority,
+        priority_label: r.priority_label,
+        segment: r.segment,
+        response_format: r.response_format,
+        why_it_matters: r.why_it_matters,
+        suggested_angle: r.suggested_angle,
+        auto_triggers: r.auto_triggers,
+        high_alert: r.high_alert,
+      }, { onConflict: "user_id,video_id" });
+      if (error) throw error;
+      setSavedIds(prev => new Set(prev).add(r.video_id));
+      toast.success("Saved to library");
+    } catch (e: any) {
+      toast.error(e?.message || "Save failed");
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const removeFromList = async (r: Result) => {
+    // Remove from current results view; if also saved, delete from library
+    setResults(prev => prev.filter(x => x.video_id !== r.video_id));
+    if (savedIds.has(r.video_id)) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from("yt_opportunity_library")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("video_id", r.video_id);
+        setSavedIds(prev => { const n = new Set(prev); n.delete(r.video_id); return n; });
+      }
+    }
+    toast.success("Removed");
+  };
 
   const runSearch = async () => {
     setLoading(true);
@@ -263,8 +333,29 @@ export default function ContentOpportunityEngine() {
                   <a href={r.url} target="_blank" rel="noreferrer">
                     <Button size="sm" variant="outline" className="gap-1.5"><ExternalLink className="w-3 h-3" />Watch</Button>
                   </a>
+                  <Button
+                    size="sm"
+                    variant={savedIds.has(r.video_id) ? "secondary" : "outline"}
+                    onClick={() => saveToLibrary(r)}
+                    disabled={savingId === r.video_id || savedIds.has(r.video_id)}
+                    className="gap-1.5"
+                  >
+                    {savedIds.has(r.video_id)
+                      ? <><BookmarkCheck className="w-3 h-3" /> Saved</>
+                      : savingId === r.video_id
+                        ? <><Loader2 className="w-3 h-3 animate-spin" /> Saving</>
+                        : <><Bookmark className="w-3 h-3" /> Save to Library</>}
+                  </Button>
                   <Button size="sm" variant="ghost" onClick={() => setEditing({ ...r })} className="gap-1.5">
                     <Edit3 className="w-3 h-3" /> Adjust
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => removeFromList(r)}
+                    className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10 ml-auto"
+                  >
+                    <Trash2 className="w-3 h-3" /> Delete
                   </Button>
                 </div>
               </div>
