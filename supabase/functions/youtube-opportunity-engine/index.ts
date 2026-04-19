@@ -22,14 +22,18 @@ const PROFILE_QUERIES: Record<string, string[]> = {
     "provider plan of correction",
   ],
   sacred_greeks: [
-    "I left my fraternity testimony",
-    "I left my sorority Christian",
-    "Black Greek life is demonic",
-    "renounce fraternity oaths",
-    "pastor on BGLO fraternity",
-    "Divine Nine ritual exposed",
-    "ex Alpha Phi Alpha testimony",
-    "ex AKA renounce sorority",
+    "should Christians join fraternities sororities",
+    "I left my fraternity Christian testimony",
+    "I left my sorority renounced",
+    "BGLO renounce Divine Nine Christian",
+    "Black Greek letter organizations demonic",
+    "renounce fraternity oaths Christian",
+    "pastor on BGLO Divine Nine",
+    "Divine Nine ritual exposed Christian",
+    "ex Alpha Phi Alpha testimony Christian",
+    "ex AKA Delta renounce sorority faith",
+    "leaving Divine Nine fraternity faith",
+    "Christian fraternity sorority warning",
   ],
 };
 
@@ -198,9 +202,9 @@ Deno.serve(async (req: Request) => {
     const queries = customQuery ? [customQuery] : (PROFILE_QUERIES[profile] || PROFILE_QUERIES.sacred_greeks);
     const publishedAfter = new Date(Date.now() - days * 86400000).toISOString();
 
-    // Run searches in parallel
+    // Run searches in parallel (cap at 8 to balance coverage vs. quota)
     const searchResults = await Promise.all(
-      queries.slice(0, 4).map((q) => ytSearch(q, publishedAfter).catch((e) => {
+      queries.slice(0, 8).map((q) => ytSearch(q, publishedAfter).catch((e) => {
         console.error("search err:", q, e.message);
         return { items: [] };
       }))
