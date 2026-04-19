@@ -166,15 +166,56 @@ const CampaignDetail = () => {
   return (
     <div className="p-6 lg:p-8 space-y-6">
       {/* Header */}
-      <div>
-        <p className="text-xs text-muted-foreground font-medium">{campaign.brand}</p>
-        <h1 className="font-heading text-2xl font-bold text-foreground">{campaign.campaign_name}</h1>
-        <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
-          {campaign.offer_type && <span>Offer: {campaign.offer_type}</span>}
-          {campaign.audience && <span>· Audience: {campaign.audience}</span>}
-          {campaign.goal && <span>· Goal: {campaign.goal}</span>}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <p className="text-xs text-muted-foreground font-medium">{campaign.brand}</p>
+          <h1 className="font-heading text-2xl font-bold text-foreground">{campaign.campaign_name}</h1>
+          <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
+            {campaign.offer_type && <span>Offer: {campaign.offer_type}</span>}
+            {campaign.audience && <span>· Audience: {campaign.audience}</span>}
+            {campaign.goal && <span>· Goal: {campaign.goal}</span>}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <AIUsageBadge />
+          {pendingCount > 0 && (
+            <Button
+              size="sm"
+              onClick={() => setConfirmRunAll(true)}
+              disabled={runningAll || runningStep !== null}
+              className="bg-accent hover:bg-accent/90 text-accent-foreground gap-1.5"
+            >
+              {runningAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PlayCircle className="w-3.5 h-3.5" />}
+              Run All ({pendingCount})
+            </Button>
+          )}
         </div>
       </div>
+
+      <AlertDialog open={confirmRunAll} onOpenChange={setConfirmRunAll}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Run {pendingCount} agents in sequence?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will use approximately <strong>{pendingCount} AI calls</strong> from your daily quota.
+              You currently have <strong>{remaining} remaining</strong> today.
+              Cached responses are free and won't count.
+              {remaining < pendingCount && (
+                <span className="block mt-2 text-destructive font-medium">
+                  Warning: you may hit your daily quota before all agents finish.
+                </span>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={runAllPending} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+              Run All
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
 
       {/* Progress tracker */}
       {steps && (
