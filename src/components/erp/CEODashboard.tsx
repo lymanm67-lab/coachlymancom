@@ -142,13 +142,28 @@ const CEODashboard = () => {
         target="_blank"
         rel="noopener noreferrer"
         className="block group"
-        onClick={(e) => {
+        onClick={async (e) => {
           if (funnelLoading) {
             e.preventDefault();
             return;
           }
           setFunnelLoading(true);
           setTimeout(() => setFunnelLoading(false), 2000);
+          try {
+            const { data: { user } } = await supabase.auth.getUser();
+            await supabase.from("audit_log").insert({
+              actor_id: user?.id ?? null,
+              event_type: "dashboard_cta_click",
+              metadata_json: {
+                cta_key: "ceo_primary",
+                title: cta.title,
+                url: cta.url,
+                clicked_at: new Date().toISOString(),
+              },
+            });
+          } catch (err) {
+            console.error("CTA analytics log failed:", err);
+          }
         }}
       >
         <Card className="bg-gradient-to-r from-primary/15 via-amber-500/10 to-primary/15 border-primary/40 hover:border-primary transition-all hover:shadow-lg hover:shadow-primary/10">
