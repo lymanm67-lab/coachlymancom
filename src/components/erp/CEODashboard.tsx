@@ -199,13 +199,8 @@ const CEODashboard = () => {
                 u.searchParams.set("utm_source", "admin_dashboard");
                 u.searchParams.set("utm_medium", "internal_cta");
                 u.searchParams.set("utm_campaign", "ceo_primary");
-                // Role-based utm_content for segmentation
-                const roleBasedContent = userRole === "admin" 
-                  ? "5s_growth_accelerator_admin" 
-                  : userRole === "moderator"
-                    ? "5s_growth_accelerator_moderator"
-                    : "5s_growth_accelerator_ceo";
-                u.searchParams.set("utm_content", roleBasedContent);
+                // Role-based utm_content for segmentation (see ROLE_UTM_CONTENT map)
+                u.searchParams.set("utm_content", getUtmContentForRole(userRole));
                 return u.toString();
               } catch {
                 // Fallback: append query string manually if URL is malformed
