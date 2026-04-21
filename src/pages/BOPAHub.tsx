@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Button } from "@/components/ui/button";
-import { Plus, Radar, Target, Send, TrendingUp, BarChart3, KanbanSquare, Table2, Compass, Sparkles } from "lucide-react";
+import { Plus, Radar, Target, Send, TrendingUp, BarChart3, KanbanSquare, Table2, Compass, Sparkles, ShieldCheck } from "lucide-react";
 import { useBOPAData } from "@/components/bopa/useBOPA";
 import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
 import { BOPAScoreBadge } from "@/components/bopa/BOPAScoreBadge";
@@ -41,6 +41,7 @@ const BOPAHub = () => {
               <Button variant="outline" asChild><Link to="/admin/pass/opportunities"><Table2 className="w-4 h-4 mr-1.5" /> Opportunities</Link></Button>
               <Button variant="outline" asChild><Link to="/admin/pass/pipeline"><KanbanSquare className="w-4 h-4 mr-1.5" /> Pipeline</Link></Button>
               <Button variant="outline" asChild><Link to="/admin/pass/reports"><BarChart3 className="w-4 h-4 mr-1.5" /> Reports</Link></Button>
+              <Button variant="outline" asChild><Link to="/admin/pass/branding-audit"><ShieldCheck className="w-4 h-4 mr-1.5" /> Brand Audit</Link></Button>
               <Button onClick={() => setFormOpen(true)}><Plus className="w-4 h-4 mr-1.5" /> Add</Button>
             </div>
           </header>
