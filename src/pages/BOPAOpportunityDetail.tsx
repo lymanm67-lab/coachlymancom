@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin, CalendarPlus, CalendarCheck, MessageSquare } from "lucide-react";
+import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin, CalendarPlus, CalendarCheck, MessageSquare, RefreshCw } from "lucide-react";
 import { buildMailtoUrl, buildSmsUrl, buildSubject, openInNewTab, splitSubjectAndBody } from "@/components/bopa/sendActions";
 import { logActivity } from "@/components/bopa/activityLog";
 import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
@@ -14,6 +14,7 @@ import { BOPACRMSync } from "@/components/bopa/BOPACRMSync";
 import { BOPAActivityTimeline } from "@/components/bopa/BOPAActivityTimeline";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 import { BOPABookingStatus } from "@/components/bopa/BOPABookingStatus";
+import { BOPARescheduleDialog } from "@/components/bopa/BOPARescheduleDialog";
 import { buildGoogleCalendarUrl } from "@/components/bopa/calendar";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
@@ -26,6 +27,7 @@ const BOPAOpportunityDetail = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [drafts, setDrafts] = useState<any[]>([]);
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
 
   const load = async () => {
     if (!id) return;
@@ -146,11 +148,21 @@ const BOPAOpportunityDetail = () => {
                   <h3 className="font-heading text-lg">Booking</h3>
                 </div>
                 {opp.booked_date ? (
-                  <p className="text-xs text-muted-foreground">
-                    Booked <strong className="text-foreground">{new Date(opp.booked_date).toLocaleString()}</strong>
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">
+                      Booked <strong className="text-foreground">{new Date(opp.booked_date).toLocaleString()}</strong>
+                    </p>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setRescheduleOpen(true)}>
+                      <RefreshCw className="w-3 h-3 mr-1" /> Reschedule
+                    </Button>
+                  </div>
                 ) : (
-                  <p className="text-xs text-muted-foreground">Not yet booked. Move to <strong>Booked</strong> on the pipeline to log automatically.</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">Not yet booked. Move to <strong>Booked</strong> on the pipeline to log automatically.</p>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setRescheduleOpen(true)}>
+                      <CalendarPlus className="w-3 h-3 mr-1" /> Set time
+                    </Button>
+                  </div>
                 )}
                 <div className="flex flex-col gap-1.5">
                   <a
@@ -223,6 +235,7 @@ const BOPAOpportunityDetail = () => {
       </div>
 
       {userId && <BOPAOpportunityForm open={editOpen} onClose={() => setEditOpen(false)} onSaved={load} userId={userId} lanes={lanes} editing={opp} />}
+      <BOPARescheduleDialog opp={opp} open={rescheduleOpen} onOpenChange={setRescheduleOpen} onUpdated={load} />
       <BackToERPButton />
     </>
   );
