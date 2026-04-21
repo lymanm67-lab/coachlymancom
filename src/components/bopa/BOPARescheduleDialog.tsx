@@ -27,6 +27,27 @@ const isoToWallInTz = (iso: string | null, tz: string): string => {
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 const TZ_STORAGE_KEY = "pass.booking.timezone";
+const TZ_PER_OPP_STORAGE_KEY = "pass.booking.timezone.byOpportunity";
+
+const readPerOppTz = (oppId: string | undefined): string | null => {
+  if (!oppId || typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(TZ_PER_OPP_STORAGE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, string>;
+    return map?.[oppId] ?? null;
+  } catch { return null; }
+};
+
+const writePerOppTz = (oppId: string, tz: string) => {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = localStorage.getItem(TZ_PER_OPP_STORAGE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    map[oppId] = tz;
+    localStorage.setItem(TZ_PER_OPP_STORAGE_KEY, JSON.stringify(map));
+  } catch { /* ignore */ }
+};
 
 export const BOPARescheduleDialog = ({
   opp,
@@ -97,7 +118,11 @@ export const BOPARescheduleDialog = ({
 
   useEffect(() => {
     if (open && opp) {
-      setValue(isoToWallInTz(opp.booked_date, timezone));
+      // Prefer a per-opportunity saved tz; fall back to current state (global default).
+      const perOppTz = readPerOppTz(opp.id);
+      const effectiveTz = perOppTz || timezone;
+      if (perOppTz && perOppTz !== timezone) setTimezone(perOppTz);
+      setValue(isoToWallInTz(opp.booked_date, effectiveTz));
       setDuration(60);
       setLocation(opp.location ?? "");
     }
@@ -120,6 +145,7 @@ export const BOPARescheduleDialog = ({
   const onTzChange = (tz: string) => {
     setTimezone(tz);
     try { localStorage.setItem(TZ_STORAGE_KEY, tz); } catch { /* ignore */ }
+    if (opp?.id) writePerOppTz(opp.id, tz);
   };
 
   const save = async (openCalendar: boolean) => {
@@ -143,6 +169,9 @@ export const BOPARescheduleDialog = ({
       toast({ title: "Save failed", description: error.message, variant: "destructive" });
       return;
     }
+
+    // Persist the tz used for this opportunity so reopening reuses it.
+    writePerOppTz(opp.id, timezone);
 
     const tzLabel = timezone;
     const displayWhen = `${value.replace("T", " ")} ${tzLabel}`;
