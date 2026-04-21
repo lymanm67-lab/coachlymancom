@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, DollarSign, FolderKanban, FileText,
   Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
   ChevronRight, Layers, UserCircle, UsersRound, Briefcase,
-  Package, LineChart, Calendar, BookOpen, Radio,
+  Package, LineChart, Calendar, BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
