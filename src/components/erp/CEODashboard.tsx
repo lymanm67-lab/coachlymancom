@@ -156,7 +156,18 @@ const CEODashboard = () => {
             <X className="w-3.5 h-3.5" />
           </button>
           <a
-            href={cta.url}
+            href={(() => {
+              try {
+                const u = new URL(cta.url);
+                u.searchParams.set("utm_source", "admin_dashboard");
+                u.searchParams.set("utm_medium", "internal_cta");
+                u.searchParams.set("utm_campaign", "ceo_primary");
+                u.searchParams.set("utm_content", "5s_growth_accelerator");
+                return u.toString();
+              } catch {
+                return cta.url;
+              }
+            })()}
             target="_blank"
             rel="noopener noreferrer"
             className="block"
