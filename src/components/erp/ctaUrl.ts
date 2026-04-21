@@ -1,0 +1,49 @@
+/**
+ * CTA URL building utilities for the CEO Dashboard.
+ * Extracted to a standalone module so the UTM merge + role mapping
+ * logic can be unit-tested independently of React.
+ */
+
+/* ── Role → utm_content mapping (single source of truth) ── */
+export const ROLE_UTM_CONTENT: Record<string, string> = {
+  ceo: "5s_growth_accelerator_ceo",
+  admin: "5s_growth_accelerator_admin",
+  moderator: "5s_growth_accelerator_moderator",
+  user: "5s_growth_accelerator_user",
+};
+
+export const DEFAULT_UTM_CONTENT = "5s_growth_accelerator_ceo";
+
+export const getUtmContentForRole = (role: string | null | undefined): string =>
+  (role && ROLE_UTM_CONTENT[role.toLowerCase()]) || DEFAULT_UTM_CONTENT;
+
+/**
+ * Build the final CTA URL with UTM params merged.
+ * - Normalizes missing protocol (adds https://)
+ * - Preserves any existing query params on the source URL
+ * - Overrides utm_* params with our admin-dashboard tracking values
+ * - Falls back to manual concatenation if URL parsing fails
+ */
+export const buildCtaUrl = (
+  rawUrl: string | null | undefined,
+  role: string | null | undefined,
+): string => {
+  const utmContent = getUtmContentForRole(role);
+  try {
+    let normalizedUrl = (rawUrl ?? "").trim();
+    if (!normalizedUrl) return "#";
+    if (!/^https?:\/\//i.test(normalizedUrl)) {
+      normalizedUrl = `https://${normalizedUrl}`;
+    }
+    const u = new URL(normalizedUrl);
+    u.searchParams.set("utm_source", "admin_dashboard");
+    u.searchParams.set("utm_medium", "internal_cta");
+    u.searchParams.set("utm_campaign", "ceo_primary");
+    u.searchParams.set("utm_content", utmContent);
+    return u.toString();
+  } catch {
+    if (!rawUrl || typeof rawUrl !== "string") return "#";
+    const separator = rawUrl.includes("?") ? "&" : "?";
+    return `${rawUrl}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${utmContent}`;
+  }
+};
