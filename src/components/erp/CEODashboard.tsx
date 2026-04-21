@@ -141,69 +141,97 @@ const CEODashboard = () => {
       </div>
 
       {/* 5S Growth Accelerator CTA */}
-      <a
-        href={cta.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block group"
-        onClick={async (e) => {
-          if (funnelLoading) {
-            e.preventDefault();
-            return;
-          }
-          setFunnelLoading(true);
-          setTimeout(() => setFunnelLoading(false), 2000);
-          try {
-            const { data: { user } } = await supabase.auth.getUser();
-            await supabase.from("audit_log").insert({
-              actor_id: user?.id ?? null,
-              event_type: "dashboard_cta_click",
-              metadata_json: {
-                cta_key: "ceo_primary",
-                title: cta.title,
-                url: cta.url,
-                clicked_at: new Date().toISOString(),
-              },
-            });
-          } catch (err) {
-            console.error("CTA analytics log failed:", err);
-          }
-        }}
-      >
-        <Card className="bg-gradient-to-r from-primary/15 via-amber-500/10 to-primary/15 border-primary/40 hover:border-primary transition-all hover:shadow-lg hover:shadow-primary/10">
-          <CardContent className="p-5 flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0">
-                <Sparkles className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-base font-heading font-bold text-foreground">
-                  {cta.title}
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {cta.description}
-                </p>
-              </div>
-            </div>
-            <Button 
-              className="gap-2 shrink-0 group-hover:translate-x-0.5 transition-transform"
-              disabled={funnelLoading}
-            >
-              {funnelLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  Opening...
-                </>
-              ) : (
-                <>
-                  {cta.button_text}
-                  <ArrowUpRight className="w-4 h-4" />
-                </>
-              )}
-            </Button>
-          </CardContent>
-        </Card>
-      </a>
+      {!ctaDismissed && (
+        <div className="relative group">
+          <button
+            type="button"
+            aria-label="Dismiss CTA"
+            onClick={(e) => {
+              e.stopPropagation();
+              localStorage.setItem("ceo_cta_dismissed", "1");
+              setCtaDismissed(true);
+            }}
+            className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-background/60 hover:bg-background border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground transition"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+          <a
+            href={cta.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block"
+            onClick={async (e) => {
+              if (funnelLoading) {
+                e.preventDefault();
+                return;
+              }
+              setFunnelLoading(true);
+              setTimeout(() => setFunnelLoading(false), 2000);
+              try {
+                const { data: { user } } = await supabase.auth.getUser();
+                await supabase.from("audit_log").insert({
+                  actor_id: user?.id ?? null,
+                  event_type: "dashboard_cta_click",
+                  metadata_json: {
+                    cta_key: "ceo_primary",
+                    title: cta.title,
+                    url: cta.url,
+                    clicked_at: new Date().toISOString(),
+                  },
+                });
+              } catch (err) {
+                console.error("CTA analytics log failed:", err);
+              }
+            }}
+          >
+            <Card className="bg-gradient-to-r from-primary/15 via-amber-500/10 to-primary/15 border-primary/40 hover:border-primary transition-all hover:shadow-lg hover:shadow-primary/10">
+              <CardContent className="p-5 flex items-center justify-between gap-4 flex-wrap">
+                <div className="flex items-center gap-4">
+                  <div className="w-11 h-11 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-base font-heading font-bold text-foreground">
+                      {cta.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {cta.description}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  className="gap-2 shrink-0 transition-transform"
+                  disabled={funnelLoading}
+                >
+                  {funnelLoading ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      Opening...
+                    </>
+                  ) : (
+                    <>
+                      {cta.button_text}
+                      <ArrowUpRight className="w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+          </a>
+        </div>
+      )}
+      {ctaDismissed && (
+        <button
+          type="button"
+          onClick={() => {
+            localStorage.removeItem("ceo_cta_dismissed");
+            setCtaDismissed(false);
+          }}
+          className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
+        >
+          Show featured CTA
+        </button>
+      )}
 
       {/* KPI Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
