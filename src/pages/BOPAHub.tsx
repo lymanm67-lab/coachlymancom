@@ -81,7 +81,7 @@ const BOPAHub = () => {
               <ul className="divide-y divide-border/30">
                 {top.map((o) => (
                   <li key={o.id} className="py-2 flex items-center justify-between">
-                    <Link to={`/admin/bopa/opportunity/${o.id}`} className="text-sm hover:text-primary font-medium">{o.name}</Link>
+                    <Link to={`/admin/pass/opportunity/${o.id}`} className="text-sm hover:text-primary font-medium">{o.name}</Link>
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-muted-foreground capitalize">{o.platform_type.replace(/_/g," ")}</span>
                       <BOPAScoreBadge total={scores[o.id]?.total ?? 0} />
