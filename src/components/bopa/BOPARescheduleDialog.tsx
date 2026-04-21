@@ -96,6 +96,7 @@ export const BOPARescheduleDialog = ({
     return localStorage.getItem(TZ_STORAGE_KEY) || detectBrowserTimezone();
   });
   const [saving, setSaving] = useState(false);
+  const [originalTz, setOriginalTz] = useState<string | null>(null);
 
   const browserTz = useMemo(() => detectBrowserTimezone(), []);
 
