@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   DollarSign, Users, FileText, AlertTriangle, TrendingUp,
   Clock, Zap, ArrowUpRight, ArrowDownRight, CheckCircle2,
-  CalendarDays, Target, Sparkles,
+  CalendarDays, Target, Sparkles, X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,10 @@ const fmt = (n: number) =>
 const CEODashboard = () => {
   const navigate = useNavigate();
   const [funnelLoading, setFunnelLoading] = useState(false);
+  const [ctaDismissed, setCtaDismissed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("ceo_cta_dismissed") === "1";
+  });
   const [cta, setCta] = useState({
     title: "5S Growth Accelerator™ Diagnostic",
     description: "Launch the $37 diagnostic starter — entry point for the flagship compliance program.",
