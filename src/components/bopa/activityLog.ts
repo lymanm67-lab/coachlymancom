@@ -24,6 +24,6 @@ export const logActivity = async (params: {
     actor_id: params.userId,
     activity_type: params.type,
     summary: params.summary,
-    metadata: params.metadata ?? {},
+    metadata: (params.metadata ?? {}) as any,
   }]);
 };
