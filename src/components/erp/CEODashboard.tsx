@@ -18,6 +18,7 @@ const fmt = (n: number) =>
 const CEODashboard = () => {
   const navigate = useNavigate();
   const [funnelLoading, setFunnelLoading] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [ctaDismissed, setCtaDismissed] = useState(() => {
     if (typeof window === "undefined") return false;
     return localStorage.getItem("ceo_cta_dismissed") === "1";
