@@ -15,6 +15,7 @@ import { BOPAActivityTimeline } from "@/components/bopa/BOPAActivityTimeline";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 import { BOPABookingStatus } from "@/components/bopa/BOPABookingStatus";
 import { BOPAFollowUp } from "@/components/bopa/BOPAFollowUp";
+import { BOPAInvitePreview } from "@/components/bopa/BOPAInvitePreview";
 import { buildGoogleCalendarUrl } from "@/components/bopa/calendar";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
