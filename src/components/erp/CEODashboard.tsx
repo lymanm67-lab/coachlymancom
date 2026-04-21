@@ -158,14 +158,24 @@ const CEODashboard = () => {
           <a
             href={(() => {
               try {
-                const u = new URL(cta.url);
+                // Normalize URL: add https:// if protocol is missing
+                let normalizedUrl = cta.url?.trim() || "";
+                if (!normalizedUrl) return "#";
+                if (!/^https?:\/\//i.test(normalizedUrl)) {
+                  normalizedUrl = `https://${normalizedUrl}`;
+                }
+                const u = new URL(normalizedUrl);
+                // Merge UTM parameters (preserve existing, override with our values)
                 u.searchParams.set("utm_source", "admin_dashboard");
                 u.searchParams.set("utm_medium", "internal_cta");
                 u.searchParams.set("utm_campaign", "ceo_primary");
                 u.searchParams.set("utm_content", "5s_growth_accelerator");
                 return u.toString();
               } catch {
-                return cta.url;
+                // Fallback: append query string manually if URL is malformed
+                if (!cta.url || typeof cta.url !== "string") return "#";
+                const separator = cta.url.includes("?") ? "&" : "?";
+                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=5s_growth_accelerator`;
               }
             })()}
             target="_blank"
