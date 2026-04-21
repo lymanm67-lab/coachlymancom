@@ -121,6 +121,36 @@ const CEODashboard = () => {
         </p>
       </div>
 
+      {/* 5S Growth Accelerator CTA */}
+      <a
+        href="https://www.coachlyman.com/funnel/5s-diagnostic-starter"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block group"
+      >
+        <Card className="bg-gradient-to-r from-primary/15 via-amber-500/10 to-primary/15 border-primary/40 hover:border-primary transition-all hover:shadow-lg hover:shadow-primary/10">
+          <CardContent className="p-5 flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-base font-heading font-bold text-foreground">
+                  5S Growth Accelerator™ Diagnostic
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Launch the $37 diagnostic starter — entry point for the flagship compliance program.
+                </p>
+              </div>
+            </div>
+            <Button className="gap-2 shrink-0 group-hover:translate-x-0.5 transition-transform">
+              Open Funnel
+              <ArrowUpRight className="w-4 h-4" />
+            </Button>
+          </CardContent>
+        </Card>
+      </a>
+
       {/* KPI Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {kpis.map((kpi) => (
