@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Activity, Sparkles, Target, Send, ArrowRight, UserPlus, FileText, Plus, Pencil, CalendarCheck } from "lucide-react";
+import { Activity, Sparkles, Target, Send, ArrowRight, UserPlus, FileText, Plus, Pencil, CalendarCheck, BellRing, CheckCircle2 } from "lucide-react";
 import type { ActivityType } from "./activityLog";
 
 type Entry = {
@@ -23,6 +23,8 @@ const ICONS: Record<ActivityType, typeof Activity> = {
   opportunity_created: Plus,
   opportunity_updated: Pencil,
   booking_reminder: CalendarCheck,
+  follow_up_scheduled: BellRing,
+  follow_up_completed: CheckCircle2,
 };
 
 const COLORS: Record<ActivityType, string> = {
@@ -37,6 +39,8 @@ const COLORS: Record<ActivityType, string> = {
   opportunity_created: "text-muted-foreground",
   opportunity_updated: "text-muted-foreground",
   booking_reminder: "text-emerald-400",
+  follow_up_scheduled: "text-primary",
+  follow_up_completed: "text-emerald-400",
 };
 
 export const BOPAActivityTimeline = ({ opportunityId, refreshKey = 0 }: {

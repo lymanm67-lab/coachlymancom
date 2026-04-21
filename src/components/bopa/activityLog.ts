@@ -11,7 +11,9 @@ export type ActivityType =
   | "note_added"
   | "opportunity_created"
   | "opportunity_updated"
-  | "booking_reminder";
+  | "booking_reminder"
+  | "follow_up_scheduled"
+  | "follow_up_completed";
 
 export const logActivity = async (params: {
   opportunityId: string;
