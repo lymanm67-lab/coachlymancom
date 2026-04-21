@@ -188,13 +188,24 @@ const CEODashboard = () => {
                 u.searchParams.set("utm_source", "admin_dashboard");
                 u.searchParams.set("utm_medium", "internal_cta");
                 u.searchParams.set("utm_campaign", "ceo_primary");
-                u.searchParams.set("utm_content", "5s_growth_accelerator");
+                // Role-based utm_content for segmentation
+                const roleBasedContent = userRole === "admin" 
+                  ? "5s_growth_accelerator_admin" 
+                  : userRole === "moderator"
+                    ? "5s_growth_accelerator_moderator"
+                    : "5s_growth_accelerator_ceo";
+                u.searchParams.set("utm_content", roleBasedContent);
                 return u.toString();
               } catch {
                 // Fallback: append query string manually if URL is malformed
                 if (!cta.url || typeof cta.url !== "string") return "#";
                 const separator = cta.url.includes("?") ? "&" : "?";
-                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=5s_growth_accelerator`;
+                const roleBasedContent = userRole === "admin" 
+                  ? "5s_growth_accelerator_admin" 
+                  : userRole === "moderator"
+                    ? "5s_growth_accelerator_moderator"
+                    : "5s_growth_accelerator_ceo";
+                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${roleBasedContent}`;
               }
             })()}
             target="_blank"
