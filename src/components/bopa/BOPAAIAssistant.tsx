@@ -62,6 +62,38 @@ export const BOPAAIAssistant = ({ opportunity, lanes, userId }: {
     toast({ title: "Draft saved" });
   };
 
+  const sendVia = async (channel: "email" | "sms") => {
+    if (!content) return;
+    const fallbackSubject = buildSubject(type, opportunity.name);
+    const { subject, body } = splitSubjectAndBody(content, fallbackSubject);
+    const typeLabel = TYPES.find((t) => t.value === type)?.label ?? type;
+
+    if (channel === "email") {
+      if (!opportunity.contact_email) {
+        toast({ title: "No email on file", description: "Add a contact email to send directly.", variant: "destructive" });
+        return;
+      }
+      openInNewTab(buildMailtoUrl(opportunity.contact_email, subject, body));
+    } else {
+      if (!opportunity.contact_phone) {
+        toast({ title: "No phone on file", description: "Add a contact phone to send via SMS.", variant: "destructive" });
+        return;
+      }
+      openInNewTab(buildSmsUrl(opportunity.contact_phone, body));
+    }
+
+    // Auto-save the draft so it's logged in Saved Drafts as well.
+    await supabase.from("bopa_outreach_drafts").insert({
+      user_id: userId, opportunity_id: opportunity.id, draft_type: type, content, brand_lane_id: laneId || null,
+    });
+    await logActivity({
+      opportunityId: opportunity.id, userId, type: "pitch_sent",
+      summary: `Sent ${typeLabel} via ${channel === "email" ? "email" : "SMS"}`,
+      metadata: { draft_type: type, channel, brand_lane_id: laneId || null },
+    });
+    toast({ title: channel === "email" ? "Opening email client..." : "Opening SMS app..." });
+  };
+
   return (
     <div className="bg-card/30 border border-border/40 rounded-lg p-4 space-y-3">
       <div className="flex items-center gap-2">
@@ -84,12 +116,23 @@ export const BOPAAIAssistant = ({ opportunity, lanes, userId }: {
       {content && (
         <>
           <Textarea value={content} onChange={(e) => setContent(e.target.value)} rows={10} className="font-mono text-xs" />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={() => sendVia("email")} disabled={!opportunity.contact_email} title={opportunity.contact_email ? `Email ${opportunity.contact_email}` : "No contact email on file"}>
+              <Mail className="w-3.5 h-3.5 mr-1" /> Send email
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => sendVia("sms")} disabled={!opportunity.contact_phone} title={opportunity.contact_phone ? `SMS ${opportunity.contact_phone}` : "No contact phone on file"}>
+              <MessageSquare className="w-3.5 h-3.5 mr-1" /> Send SMS
+            </Button>
             <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(content); toast({ title: "Copied" }); }}><Copy className="w-3.5 h-3.5 mr-1" /> Copy</Button>
             <Button size="sm" variant="outline" onClick={saveDraft}><Save className="w-3.5 h-3.5 mr-1" /> Save draft</Button>
           </div>
+          {!opportunity.contact_email && !opportunity.contact_phone && (
+            <p className="text-[11px] text-muted-foreground">Add a contact email or phone to enable one-click send.</p>
+          )}
         </>
       )}
     </div>
   );
 };
+// Unused import shim to keep Send icon available if referenced elsewhere
+void Send;
