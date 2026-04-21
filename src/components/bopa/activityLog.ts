@@ -18,12 +18,12 @@ export const logActivity = async (params: {
   summary: string;
   metadata?: Record<string, unknown>;
 }) => {
-  await supabase.from("bopa_activity_log").insert({
+  await supabase.from("bopa_activity_log").insert([{
     opportunity_id: params.opportunityId,
     user_id: params.userId,
     actor_id: params.userId,
     activity_type: params.type,
     summary: params.summary,
     metadata: params.metadata ?? {},
-  });
+  }]);
 };
