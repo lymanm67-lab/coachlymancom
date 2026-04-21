@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   DollarSign, Users, FileText, AlertTriangle, TrendingUp,
   Clock, Zap, ArrowUpRight, ArrowDownRight, CheckCircle2,
-  CalendarDays, Target, Sparkles, X,
+  CalendarDays, Target, Sparkles, X, Eye, EyeOff, Copy, Check,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,8 @@ const CEODashboard = () => {
   const navigate = useNavigate();
   const [funnelLoading, setFunnelLoading] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [showUrlPreview, setShowUrlPreview] = useState(false);
+  const [urlCopied, setUrlCopied] = useState(false);
   const [ctaDismissed, setCtaDismissed] = useState(() => {
     if (typeof window === "undefined") return false;
     return localStorage.getItem("ceo_cta_dismissed") === "1";
@@ -140,6 +142,37 @@ const CEODashboard = () => {
     }
   };
 
+  // Build the final CTA URL with UTM parameters (memoized)
+  const finalCtaUrl = useMemo(() => {
+    try {
+      let normalizedUrl = cta.url?.trim() || "";
+      if (!normalizedUrl) return "#";
+      if (!/^https?:\/\//i.test(normalizedUrl)) {
+        normalizedUrl = `https://${normalizedUrl}`;
+      }
+      const u = new URL(normalizedUrl);
+      u.searchParams.set("utm_source", "admin_dashboard");
+      u.searchParams.set("utm_medium", "internal_cta");
+      u.searchParams.set("utm_campaign", "ceo_primary");
+      u.searchParams.set("utm_content", getUtmContentForRole(userRole));
+      return u.toString();
+    } catch {
+      if (!cta.url || typeof cta.url !== "string") return "#";
+      const separator = cta.url.includes("?") ? "&" : "?";
+      return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${getUtmContentForRole(userRole)}`;
+    }
+  }, [cta.url, userRole]);
+
+  const copyFinalUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(finalCtaUrl);
+      setUrlCopied(true);
+      setTimeout(() => setUrlCopied(false), 1500);
+    } catch (err) {
+      console.error("Copy failed:", err);
+    }
+  };
+
   const kpis = [
     { label: "Total Clients", value: stats.totalClients, icon: Users, color: "text-sky-400", trend: "+3 this month" },
     { label: "Active Proposals", value: stats.activeProposals, icon: FileText, color: "text-amber-400", trend: "Awaiting response" },
@@ -186,29 +219,7 @@ const CEODashboard = () => {
             <X className="w-3.5 h-3.5" />
           </button>
           <a
-            href={(() => {
-              try {
-                // Normalize URL: add https:// if protocol is missing
-                let normalizedUrl = cta.url?.trim() || "";
-                if (!normalizedUrl) return "#";
-                if (!/^https?:\/\//i.test(normalizedUrl)) {
-                  normalizedUrl = `https://${normalizedUrl}`;
-                }
-                const u = new URL(normalizedUrl);
-                // Merge UTM parameters (preserve existing, override with our values)
-                u.searchParams.set("utm_source", "admin_dashboard");
-                u.searchParams.set("utm_medium", "internal_cta");
-                u.searchParams.set("utm_campaign", "ceo_primary");
-                // Role-based utm_content for segmentation (see ROLE_UTM_CONTENT map)
-                u.searchParams.set("utm_content", getUtmContentForRole(userRole));
-                return u.toString();
-              } catch {
-                // Fallback: append query string manually if URL is malformed
-                if (!cta.url || typeof cta.url !== "string") return "#";
-                const separator = cta.url.includes("?") ? "&" : "?";
-                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${getUtmContentForRole(userRole)}`;
-              }
-            })()}
+            href={finalCtaUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="block"
@@ -270,6 +281,32 @@ const CEODashboard = () => {
               </CardContent>
             </Card>
           </a>
+          {/* URL preview toggle */}
+          <div className="mt-2 flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowUrlPreview((v) => !v)}
+              className="self-start inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition"
+            >
+              {showUrlPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+              {showUrlPreview ? "Hide" : "Preview"} final URL
+            </button>
+            {showUrlPreview && (
+              <div className="flex items-start gap-2 p-2.5 rounded-md bg-muted/30 border border-border/40">
+                <code className="flex-1 text-[10.5px] text-foreground/80 font-mono break-all leading-relaxed">
+                  {finalCtaUrl}
+                </code>
+                <button
+                  type="button"
+                  onClick={copyFinalUrl}
+                  aria-label="Copy URL"
+                  className="shrink-0 w-6 h-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background/60 transition"
+                >
+                  {urlCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
       {ctaDismissed && (
