@@ -3,6 +3,7 @@ import { Check, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/hooks/use-toast";
+import { getUtmContentForRole, DEFAULT_UTM_CONTENT } from "@/components/erp/ctaUrl";
 
 interface CtaUrlPreviewProps {
   url: string;
@@ -57,9 +58,33 @@ export function CtaUrlPreview({ url, role = "admin", ariaLabel, describedById }:
         aria-label="Final CTA URL preview"
       >
         <div className="space-y-2 min-w-0">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-            Final CTA URL (role: {role})
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+              Final CTA URL
+            </p>
+            {(() => {
+              const utmContent = getUtmContentForRole(role);
+              const isFallback = utmContent === DEFAULT_UTM_CONTENT && role?.toLowerCase() !== "unknown_role";
+              return (
+                <span
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                    isFallback
+                      ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                      : "border-border/40 bg-muted/40 text-muted-foreground"
+                  }`}
+                  title={isFallback ? "Role not in mapping — using fallback" : "Role mapped to utm_content"}
+                >
+                  {isFallback ? "fallback" : "mapped"}
+                </span>
+              );
+            })()}
+          </div>
+          <dl className="grid grid-cols-[auto,1fr] gap-x-2 gap-y-0.5 text-[11px]">
+            <dt className="text-muted-foreground">role</dt>
+            <dd className="font-mono text-foreground/90 break-all">{role || "(none)"}</dd>
+            <dt className="text-muted-foreground">utm_content</dt>
+            <dd className="font-mono text-foreground/90 break-all">{getUtmContentForRole(role)}</dd>
+          </dl>
           <code className="block w-full max-w-full text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all overflow-hidden rounded bg-muted/40 p-2 border border-border/40">
             {url}
           </code>
