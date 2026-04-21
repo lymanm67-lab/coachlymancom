@@ -8,6 +8,7 @@ import { CalendarPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { buildGoogleCalendarUrl, COMMON_TIMEZONES, detectBrowserTimezone, wallTimeToUtcIso } from "./calendar";
+import { clampDuration, validateStart, MIN_DURATION_MINUTES } from "./bookingValidation";
 import { logActivity } from "./activityLog";
 import type { Opportunity } from "./types";
 
@@ -129,25 +130,8 @@ export const BOPARescheduleDialog = ({
     };
   }, [value, timezone, browserTz]);
 
-  // Inline validation for the datetime-local input.
-  // Treats anything not matching YYYY-MM-DDTHH:mm, unparseable, or > 5 min in the past as invalid.
-  const validation = useMemo<{ ok: boolean; message: string | null; tone: "error" | "warn" | "info" }>(() => {
-    if (!value) return { ok: false, message: "Pick a start date and time.", tone: "info" };
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
-      return { ok: false, message: "Date/time looks incomplete. Use the format YYYY-MM-DD HH:MM.", tone: "error" };
-    }
-    let utcIso: string;
-    try { utcIso = wallTimeToUtcIso(value, timezone); }
-    catch { return { ok: false, message: "Could not interpret that date/time in the selected timezone.", tone: "error" }; }
-    const d = new Date(utcIso);
-    if (Number.isNaN(d.getTime())) return { ok: false, message: "That date/time is not valid.", tone: "error" };
-    const year = Number(value.slice(0, 4));
-    if (year < 1970 || year > 2100) return { ok: false, message: "Year must be between 1970 and 2100.", tone: "error" };
-    const diffMin = (d.getTime() - Date.now()) / 60000;
-    if (diffMin < -5) return { ok: false, message: `That start time is in the past for ${timezone}. Pick a future time.`, tone: "error" };
-    if (diffMin < 15) return { ok: true, message: "Heads up: this start time is less than 15 minutes from now.", tone: "warn" };
-    return { ok: true, message: null, tone: "info" };
-  }, [value, timezone]);
+  // Validation extracted to ./bookingValidation for unit-testability.
+  const validation = useMemo(() => validateStart(value, timezone), [value, timezone]);
 
   // Ensure browser-detected tz appears in the dropdown if it's not already in the curated list.
   const tzOptions = useMemo(() => {
@@ -368,10 +352,10 @@ export const BOPARescheduleDialog = ({
               <Input
                 id="duration"
                 type="number"
-                min={5}
+                min={MIN_DURATION_MINUTES}
                 step={5}
                 value={duration}
-                onChange={(e) => setDuration(Math.max(5, Number(e.target.value) || 60))}
+                onChange={(e) => setDuration(clampDuration(e.target.value, 60))}
                 className="h-8 w-20 text-xs"
               />
             </div>
