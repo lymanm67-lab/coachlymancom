@@ -10,9 +10,39 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
   const { toast } = useToast();
 
   const move = async (oppId: string, stage: string) => {
+    const opp = opps.find((o) => o.id === oppId);
     const { error } = await supabase.from("bopa_opportunities").update({ stage }).eq("id", oppId);
-    if (error) toast({ title: "Move failed", description: error.message, variant: "destructive" });
-    else onChange();
+    if (error) { toast({ title: "Move failed", description: error.message, variant: "destructive" }); return; }
+
+    // Auto-sync to CRM when reaching "converted" if enabled and not already synced
+    if (stage === "converted" && opp?.auto_sync_on_convert && !opp.synced_client_id && opp.contact_email) {
+      const tags = ["bopa", `platform:${opp.platform_type}`];
+      if (opp.is_warm) tags.push("warm-lead");
+      const { data: existing } = await supabase.from("clients").select("id").eq("email", opp.contact_email).maybeSingle();
+      const payload = {
+        name: opp.contact_name || opp.name,
+        email: opp.contact_email,
+        company: opp.name,
+        phone: opp.contact_phone,
+        state: opp.location,
+        notes: `Source: BOPA Finder\nPlatform: ${opp.platform_type}\nAuto-synced on conversion.${opp.notes ? `\n\n${opp.notes}` : ""}`,
+        lead_source: "bopa",
+        pipeline_stage: "client",
+        tags,
+      };
+      let clientId = existing?.id;
+      if (existing) {
+        await supabase.from("clients").update(payload).eq("id", existing.id);
+      } else {
+        const { data } = await supabase.from("clients").insert(payload).select("id").single();
+        clientId = data?.id;
+      }
+      if (clientId) {
+        await supabase.from("bopa_opportunities").update({ synced_client_id: clientId, synced_at: new Date().toISOString() }).eq("id", oppId);
+        toast({ title: "Auto-synced to CRM", description: `${opp.name} pushed to clients.` });
+      }
+    }
+    onChange();
   };
 
   return (
