@@ -2173,6 +2173,371 @@ export type Database = {
           },
         ]
       }
+      bopa_brand_lanes: {
+        Row: {
+          color: string
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          slug: string
+          user_id: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          slug: string
+          user_id: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bopa_offers: {
+        Row: {
+          brand_lane_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          link: string | null
+          name: string
+          offer_type: string
+          user_id: string
+        }
+        Insert: {
+          brand_lane_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          link?: string | null
+          name: string
+          offer_type?: string
+          user_id: string
+        }
+        Update: {
+          brand_lane_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          link?: string | null
+          name?: string
+          offer_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bopa_offers_brand_lane_id_fkey"
+            columns: ["brand_lane_id"]
+            isOneToOne: false
+            referencedRelation: "bopa_brand_lanes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bopa_opportunities: {
+        Row: {
+          audience_description: string | null
+          audience_size: number | null
+          booked_date: string | null
+          brand_lane_ids: string[] | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          date_contacted: string | null
+          external_ids: Json | null
+          follow_up_date: string | null
+          id: string
+          is_warm: boolean | null
+          location: string | null
+          name: string
+          niche: string | null
+          notes: string | null
+          outcome: string | null
+          platform_type: string
+          stage: string
+          updated_at: string
+          user_id: string
+          website: string | null
+        }
+        Insert: {
+          audience_description?: string | null
+          audience_size?: number | null
+          booked_date?: string | null
+          brand_lane_ids?: string[] | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          date_contacted?: string | null
+          external_ids?: Json | null
+          follow_up_date?: string | null
+          id?: string
+          is_warm?: boolean | null
+          location?: string | null
+          name: string
+          niche?: string | null
+          notes?: string | null
+          outcome?: string | null
+          platform_type?: string
+          stage?: string
+          updated_at?: string
+          user_id: string
+          website?: string | null
+        }
+        Update: {
+          audience_description?: string | null
+          audience_size?: number | null
+          booked_date?: string | null
+          brand_lane_ids?: string[] | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          date_contacted?: string | null
+          external_ids?: Json | null
+          follow_up_date?: string | null
+          id?: string
+          is_warm?: boolean | null
+          location?: string | null
+          name?: string
+          niche?: string | null
+          notes?: string | null
+          outcome?: string | null
+          platform_type?: string
+          stage?: string
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      bopa_outreach_drafts: {
+        Row: {
+          brand_lane_id: string | null
+          content: string
+          created_at: string
+          draft_type: string
+          id: string
+          opportunity_id: string | null
+          user_id: string
+        }
+        Insert: {
+          brand_lane_id?: string | null
+          content: string
+          created_at?: string
+          draft_type: string
+          id?: string
+          opportunity_id?: string | null
+          user_id: string
+        }
+        Update: {
+          brand_lane_id?: string | null
+          content?: string
+          created_at?: string
+          draft_type?: string
+          id?: string
+          opportunity_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bopa_outreach_drafts_brand_lane_id_fkey"
+            columns: ["brand_lane_id"]
+            isOneToOne: false
+            referencedRelation: "bopa_brand_lanes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bopa_outreach_drafts_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "bopa_opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bopa_pitches: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          message: string | null
+          opportunity_id: string
+          outcome: string | null
+          responded_at: string | null
+          response: string | null
+          sent_at: string | null
+          subject: string | null
+          user_id: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          opportunity_id: string
+          outcome?: string | null
+          responded_at?: string | null
+          response?: string | null
+          sent_at?: string | null
+          subject?: string | null
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          opportunity_id?: string
+          outcome?: string | null
+          responded_at?: string | null
+          response?: string | null
+          sent_at?: string | null
+          subject?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bopa_pitches_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "bopa_opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bopa_results: {
+        Row: {
+          appearance_date: string | null
+          appearance_url: string | null
+          clients_generated: number | null
+          created_at: string
+          id: string
+          leads_generated: number | null
+          notes: string | null
+          opportunity_id: string
+          revenue_cents: number | null
+          user_id: string
+        }
+        Insert: {
+          appearance_date?: string | null
+          appearance_url?: string | null
+          clients_generated?: number | null
+          created_at?: string
+          id?: string
+          leads_generated?: number | null
+          notes?: string | null
+          opportunity_id: string
+          revenue_cents?: number | null
+          user_id: string
+        }
+        Update: {
+          appearance_date?: string | null
+          appearance_url?: string | null
+          clients_generated?: number | null
+          created_at?: string
+          id?: string
+          leads_generated?: number | null
+          notes?: string | null
+          opportunity_id?: string
+          revenue_cents?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bopa_results_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "bopa_opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bopa_saved_views: {
+        Row: {
+          created_at: string
+          filters: Json
+          id: string
+          is_seeded: boolean | null
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          is_seeded?: boolean | null
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          is_seeded?: boolean | null
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bopa_scores: {
+        Row: {
+          accessibility: number
+          id: string
+          monetization: number
+          opportunity_id: string
+          relevance: number
+          total: number | null
+          trust_transfer: number
+          updated_at: string
+          user_id: string
+          visibility: number
+        }
+        Insert: {
+          accessibility?: number
+          id?: string
+          monetization?: number
+          opportunity_id: string
+          relevance?: number
+          total?: number | null
+          trust_transfer?: number
+          updated_at?: string
+          user_id: string
+          visibility?: number
+        }
+        Update: {
+          accessibility?: number
+          id?: string
+          monetization?: number
+          opportunity_id?: string
+          relevance?: number
+          total?: number | null
+          trust_transfer?: number
+          updated_at?: string
+          user_id?: string
+          visibility?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bopa_scores_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: true
+            referencedRelation: "bopa_opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_voice_profiles: {
         Row: {
           audience_description: string | null

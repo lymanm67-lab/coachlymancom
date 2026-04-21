@@ -50,6 +50,11 @@ const TeleprompterRemote = lazy(() => import("@/pages/TeleprompterRemote"));
 const EngagementHub = lazy(() => import("@/pages/EngagementHub"));
 const EngagementSessionEdit = lazy(() => import("@/pages/EngagementSessionEdit"));
 const EngagementSessionControl = lazy(() => import("@/pages/EngagementSessionControl"));
+const BOPAHub = lazy(() => import("@/pages/BOPAHub"));
+const BOPAOpportunities = lazy(() => import("@/pages/BOPAOpportunities"));
+const BOPAPipelinePage = lazy(() => import("@/pages/BOPAPipelinePage"));
+const BOPAOpportunityDetail = lazy(() => import("@/pages/BOPAOpportunityDetail"));
+const BOPAReports = lazy(() => import("@/pages/BOPAReports"));
 
 const P = PageTransition;
 
@@ -104,4 +109,9 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/engagement", element: <P><EngagementHub /></P> },
   { path: "/admin/engagement/:id/edit", element: <P><EngagementSessionEdit /></P> },
   { path: "/admin/engagement/:id/control", element: <P><EngagementSessionControl /></P> },
+  { path: "/admin/bopa", element: <P><BOPAHub /></P> },
+  { path: "/admin/bopa/opportunities", element: <P><BOPAOpportunities /></P> },
+  { path: "/admin/bopa/pipeline", element: <P><BOPAPipelinePage /></P> },
+  { path: "/admin/bopa/opportunity/:id", element: <P><BOPAOpportunityDetail /></P> },
+  { path: "/admin/bopa/reports", element: <P><BOPAReports /></P> },
 ];
