@@ -235,6 +235,7 @@ const BOPAOpportunityDetail = () => {
       </div>
 
       {userId && <BOPAOpportunityForm open={editOpen} onClose={() => setEditOpen(false)} onSaved={load} userId={userId} lanes={lanes} editing={opp} />}
+      <BOPARescheduleDialog opp={opp} open={rescheduleOpen} onOpenChange={setRescheduleOpen} onUpdated={load} />
       <BackToERPButton />
     </>
   );
