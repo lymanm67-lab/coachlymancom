@@ -189,7 +189,7 @@ export const BOPAImportWizard = ({
           opportunity_id: d.id, user_id: userId, actor_id: userId,
           activity_type: "opportunity_created",
           summary: "Created via Import Wizard",
-          metadata: { source: "import_wizard", format } as Record<string, unknown>,
+          metadata: { source: "import_wizard", format } as any,
         }))
       );
     }
