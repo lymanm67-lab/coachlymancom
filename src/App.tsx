@@ -66,12 +66,18 @@ const AppShell = () => {
   return (
     <Suspense fallback={null}>
       <SkipToContent />
-      <AppLayout>
-        <BackToERP />
+      {isFullscreenRoute ? (
         <main id="main-content" role="main" aria-label="Page content">
           <AnimatedRoutes />
         </main>
-      </AppLayout>
+      ) : (
+        <AppLayout>
+          <BackToERP />
+          <main id="main-content" role="main" aria-label="Page content">
+            <AnimatedRoutes />
+          </main>
+        </AppLayout>
+      )}
       {!isFullscreenRoute && (
         <>
           <TawkToChat />
