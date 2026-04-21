@@ -62,6 +62,20 @@ export const buildCtaUrl = (
   try {
     let normalizedUrl = (rawUrl ?? "").trim();
     if (!normalizedUrl) return "#";
+
+    // Relative URLs (e.g. "/funnel/slug") — parse against a placeholder
+    // origin, mutate searchParams, then strip origin back off so the
+    // returned href stays relative.
+    const isRelative = normalizedUrl.startsWith("/") || normalizedUrl.startsWith("?") || normalizedUrl.startsWith("#");
+    if (isRelative) {
+      const u = new URL(normalizedUrl, "https://placeholder.local");
+      u.searchParams.set("utm_source", utmSource);
+      u.searchParams.set("utm_medium", utmMedium);
+      u.searchParams.set("utm_campaign", utmCampaign);
+      u.searchParams.set("utm_content", utmContent);
+      return u.pathname + u.search + u.hash;
+    }
+
     if (!/^https?:\/\//i.test(normalizedUrl)) {
       normalizedUrl = `https://${normalizedUrl}`;
     }
