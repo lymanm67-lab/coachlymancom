@@ -169,8 +169,12 @@ export const BOPARescheduleDialog = ({
   };
 
   const save = async (openCalendar: boolean) => {
-    if (!value) {
-      toast({ title: "Pick a date and time", variant: "destructive" });
+    if (!validation.ok) {
+      toast({
+        title: "Fix the start time",
+        description: validation.message ?? "Please pick a valid future date and time.",
+        variant: "destructive",
+      });
       return;
     }
     setSaving(true);
@@ -253,7 +257,26 @@ export const BOPARescheduleDialog = ({
                 type="datetime-local"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
+                min="1970-01-01T00:00"
+                max="2100-12-31T23:59"
+                aria-invalid={!validation.ok}
+                aria-describedby="booked-at-help"
+                className={!validation.ok ? "border-destructive focus-visible:ring-destructive" : undefined}
               />
+              {validation.message && (
+                <p
+                  id="booked-at-help"
+                  className={`text-[11px] ${
+                    validation.tone === "error"
+                      ? "text-destructive"
+                      : validation.tone === "warn"
+                      ? "text-amber-500"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {validation.message}
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="timezone">Timezone</Label>
@@ -326,8 +349,8 @@ export const BOPARescheduleDialog = ({
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button variant="outline" onClick={() => save(false)} disabled={saving}>Save only</Button>
-          <Button onClick={() => save(true)} disabled={saving}>
+          <Button variant="outline" onClick={() => save(false)} disabled={saving || !validation.ok}>Save only</Button>
+          <Button onClick={() => save(true)} disabled={saving || !validation.ok}>
             <CalendarPlus className="w-4 h-4 mr-1.5" />
             {isReschedule ? "Save & refresh calendar" : "Save & open calendar"}
           </Button>
