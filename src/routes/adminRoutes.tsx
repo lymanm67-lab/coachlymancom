@@ -55,6 +55,7 @@ const BOPAOpportunities = lazy(() => import("@/pages/BOPAOpportunities"));
 const BOPAPipelinePage = lazy(() => import("@/pages/BOPAPipelinePage"));
 const BOPAOpportunityDetail = lazy(() => import("@/pages/BOPAOpportunityDetail"));
 const BOPAReports = lazy(() => import("@/pages/BOPAReports"));
+const BOPABrandingAudit = lazy(() => import("@/pages/BOPABrandingAudit"));
 
 const P = PageTransition;
 
@@ -114,6 +115,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/pass/pipeline", element: <P><BOPAPipelinePage /></P> },
   { path: "/admin/pass/opportunity/:id", element: <P><BOPAOpportunityDetail /></P> },
   { path: "/admin/pass/reports", element: <P><BOPAReports /></P> },
+  { path: "/admin/pass/branding-audit", element: <P><BOPABrandingAudit /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
