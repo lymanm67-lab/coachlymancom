@@ -118,6 +118,6 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
   { path: "/admin/bopa/pipeline", element: <Navigate to="/admin/pass/pipeline" replace /> },
-  { path: "/admin/bopa/opportunity/:id", element: <LegacyBopaOppRedirect /> },
+  { path: "/admin/bopa/opportunity/:id", element: <Navigate to="/admin/pass/opportunities" replace /> },
   { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
 ];
