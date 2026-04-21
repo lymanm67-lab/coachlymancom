@@ -164,7 +164,12 @@ const BOPABrandingAudit = () => {
             <Stat label="Attributes" value={byContext["attribute"]} icon={<AlertTriangle className="w-4 h-4 text-amber-400" />} />
           </div>
 
-          {allClean ? (
+          {scanning ? (
+            <section className="bg-card/30 border border-border/40 rounded-lg p-6 flex items-center gap-3">
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+              <p className="text-sm text-muted-foreground">Scanning {filesScanned} source files...</p>
+            </section>
+          ) : allClean ? (
             <section className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-6 flex items-start gap-3">
               <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
               <div>
