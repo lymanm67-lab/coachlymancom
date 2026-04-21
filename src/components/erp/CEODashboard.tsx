@@ -206,12 +206,7 @@ const CEODashboard = () => {
                 // Fallback: append query string manually if URL is malformed
                 if (!cta.url || typeof cta.url !== "string") return "#";
                 const separator = cta.url.includes("?") ? "&" : "?";
-                const roleBasedContent = userRole === "admin" 
-                  ? "5s_growth_accelerator_admin" 
-                  : userRole === "moderator"
-                    ? "5s_growth_accelerator_moderator"
-                    : "5s_growth_accelerator_ceo";
-                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${roleBasedContent}`;
+                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${getUtmContentForRole(userRole)}`;
               }
             })()}
             target="_blank"
