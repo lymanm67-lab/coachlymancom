@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { CalendarCheck, Check, X, Bell, Clock } from "lucide-react";
 import { logActivity } from "./activityLog";
 import { useToast } from "@/hooks/use-toast";
@@ -40,6 +44,7 @@ export const BOPABookingStatus = ({ opportunityId, opportunityName, userId, isBo
 }) => {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [confirm, setConfirm] = useState<"accepted" | "declined" | null>(null);
   const { toast } = useToast();
 
   const load = async () => {
@@ -66,6 +71,13 @@ export const BOPABookingStatus = ({ opportunityId, opportunityName, userId, isBo
     });
     toast({ title: "Logged", description: STATUS_LABEL[status] });
     void load();
+  };
+
+  const requestRsvp = (status: "accepted" | "declined") => setConfirm(status);
+  const confirmRsvp = async () => {
+    if (!confirm) return;
+    await log(confirm);
+    setConfirm(null);
   };
 
   const latestStatus = (entries[0]?.metadata?.status as ReminderStatus | undefined) ?? null;
@@ -97,10 +109,10 @@ export const BOPABookingStatus = ({ opportunityId, opportunityName, userId, isBo
         <Button size="sm" variant="outline" onClick={() => log("no_response")}>
           <Clock className="w-3.5 h-3.5 mr-1" /> No response
         </Button>
-        <Button size="sm" variant="outline" onClick={() => log("accepted")} className="text-emerald-400 hover:text-emerald-300">
+        <Button size="sm" variant="outline" onClick={() => requestRsvp("accepted")} className="text-emerald-400 hover:text-emerald-300">
           <Check className="w-3.5 h-3.5 mr-1" /> Accepted
         </Button>
-        <Button size="sm" variant="outline" onClick={() => log("declined")} className="text-destructive hover:text-destructive">
+        <Button size="sm" variant="outline" onClick={() => requestRsvp("declined")} className="text-destructive hover:text-destructive">
           <X className="w-3.5 h-3.5 mr-1" /> Declined
         </Button>
       </div>
@@ -129,6 +141,29 @@ export const BOPABookingStatus = ({ opportunityId, opportunityName, userId, isBo
           </ol>
         )}
       </div>
+
+      <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Confirm RSVP: {confirm === "accepted" ? "Accepted" : "Declined"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              You're about to log <strong>{confirm === "accepted" ? "Accepted invite" : "Declined invite"}</strong> for <strong>{opportunityName}</strong>.
+              This appears in the activity timeline and can affect downstream reporting. Continue?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmRsvp}
+              className={confirm === "declined" ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : ""}
+            >
+              Yes, log {confirm === "accepted" ? "Accepted" : "Declined"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 };
