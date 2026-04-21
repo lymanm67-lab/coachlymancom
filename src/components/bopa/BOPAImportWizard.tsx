@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -7,7 +7,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Upload, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Upload, ArrowRight, ArrowLeft, Loader2, CheckCircle2, AlertCircle, Wand2 } from "lucide-react";
 import { PLATFORM_TYPES, type BrandLane } from "./types";
 
 type ParsedRow = {
@@ -23,6 +23,41 @@ type ParsedRow = {
   notes: string | null;
   __valid: boolean;
   __issue?: string;
+};
+
+type FieldKey =
+  | "name" | "platform_type" | "niche" | "audience_size" | "website"
+  | "contact_name" | "contact_email" | "contact_phone" | "location" | "notes";
+
+type ColumnMap = Partial<Record<FieldKey, number>>; // field -> column index, -1 = ignore
+
+const FIELD_LABELS: Record<FieldKey, string> = {
+  name: "Name *",
+  platform_type: "Platform",
+  niche: "Niche / topic",
+  audience_size: "Audience size",
+  website: "Website / URL",
+  contact_name: "Contact name",
+  contact_email: "Contact email",
+  contact_phone: "Contact phone",
+  location: "Location",
+  notes: "Notes",
+};
+
+const FIELD_KEYS: FieldKey[] = Object.keys(FIELD_LABELS) as FieldKey[];
+
+// Heuristic header → field guesses (lowercased substring matches)
+const HEADER_HINTS: Record<FieldKey, string[]> = {
+  name: ["name", "title", "podcast", "show", "company", "organization"],
+  platform_type: ["platform", "type", "channel", "category"],
+  niche: ["niche", "topic", "industry", "vertical"],
+  audience_size: ["audience", "subscribers", "listeners", "followers", "size", "reach"],
+  website: ["website", "url", "link", "site"],
+  contact_name: ["contact", "host", "owner", "first name", "last name", "person"],
+  contact_email: ["email", "e-mail", "mail"],
+  contact_phone: ["phone", "tel", "mobile", "cell"],
+  location: ["location", "city", "state", "country", "region"],
+  notes: ["notes", "description", "summary", "bio", "about"],
 };
 
 const PLATFORMS = new Set<string>(PLATFORM_TYPES as readonly string[]);
@@ -51,47 +86,83 @@ const guessPlatform = (raw: string | undefined, fallback: string): string => {
   return fallback;
 };
 
-const parseCSV = (text: string, defaultPlatform: string): ParsedRow[] => {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (!lines.length) return [];
-  // Detect header
-  const first = lines[0].toLowerCase();
-  const hasHeader = /name|title|podcast|email|website/.test(first) && first.includes(",");
-  const rows = hasHeader ? lines.slice(1) : lines;
-  const headers = hasHeader ? lines[0].split(",").map((h) => h.trim().toLowerCase()) : [];
-  const idx = (k: string) => headers.indexOf(k);
+// Split a CSV line, respecting double-quoted fields with embedded commas.
+const splitCsvLine = (line: string): string[] => {
+  const out: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cur += ch;
+    } else {
+      if (ch === ",") { out.push(cur.trim()); cur = ""; }
+      else if (ch === '"') inQuotes = true;
+      else cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+};
 
-  return rows.map<ParsedRow>((line) => {
-    // naive CSV split (no quoted commas) — sufficient for paste-from-sheets
-    const cells = line.split(",").map((c) => c.trim());
-    const get = (...keys: string[]): string | undefined => {
-      for (const k of keys) {
-        const i = idx(k);
-        if (i >= 0 && cells[i]) return cells[i];
-      }
-      return undefined;
-    };
+type CsvShape = { headers: string[]; rows: string[][] };
 
-    const name = hasHeader
-      ? trim(get("name", "title", "podcast", "show"))
-      : trim(cells[0]);
-    const platform = guessPlatform(get("platform", "type", "category"), defaultPlatform);
-    const audience = num(get("audience", "audience_size", "subscribers", "listeners", "size"));
-    const website = trim(get("website", "url", "link"));
-    const email = trim(get("email", "contact_email"));
-    const phone = trim(get("phone", "contact_phone"));
-    const contact = trim(get("contact", "contact_name", "host"));
-    const niche = trim(get("niche", "category", "topic"));
-    const location = trim(get("location", "city", "state", "country"));
-    const notes = trim(get("notes", "description", "summary"));
+const inspectCsv = (text: string): CsvShape => {
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/\s+$/, "")).filter((l) => l.length);
+  if (!lines.length) return { headers: [], rows: [] };
+  const first = splitCsvLine(lines[0]);
+  // Header heuristic: at least one cell looks like a label, not a URL/number
+  const looksLikeHeader = first.some((c) => /^[a-zA-Z][\w\s\-/]*$/.test(c) && !/^https?:/i.test(c));
+  if (looksLikeHeader) {
+    const headers = first.map((h) => h.trim());
+    const rows = lines.slice(1).map(splitCsvLine);
+    return { headers, rows };
+  }
+  // Headerless: synthesize Column 1..N
+  const width = first.length;
+  const headers = Array.from({ length: width }, (_, i) => `Column ${i + 1}`);
+  const rows = lines.map(splitCsvLine);
+  return { headers, rows };
+};
 
+const autoMap = (headers: string[]): ColumnMap => {
+  const map: ColumnMap = {};
+  const lc = headers.map((h) => h.toLowerCase());
+  for (const field of FIELD_KEYS) {
+    const hints = HEADER_HINTS[field];
+    const idx = lc.findIndex((h) => hints.some((hint) => h.includes(hint)));
+    if (idx >= 0 && !Object.values(map).includes(idx)) map[field] = idx;
+  }
+  return map;
+};
+
+const buildRowsFromMapping = (
+  shape: CsvShape,
+  map: ColumnMap,
+  defaultPlatform: string
+): ParsedRow[] => {
+  const get = (cells: string[], field: FieldKey): string | undefined => {
+    const i = map[field];
+    if (i === undefined || i < 0) return undefined;
+    return cells[i];
+  };
+  return shape.rows.map<ParsedRow>((cells) => {
+    const name = trim(get(cells, "name"));
+    const platform = guessPlatform(get(cells, "platform_type"), defaultPlatform);
     const valid = !!name;
     return {
       name: name ?? "",
       platform_type: platform,
-      niche, audience_size: audience, website,
-      contact_name: contact, contact_email: email, contact_phone: phone,
-      location, notes,
+      niche: trim(get(cells, "niche")),
+      audience_size: num(get(cells, "audience_size")),
+      website: trim(get(cells, "website")),
+      contact_name: trim(get(cells, "contact_name")),
+      contact_email: trim(get(cells, "contact_email")),
+      contact_phone: trim(get(cells, "contact_phone")),
+      location: trim(get(cells, "location")),
+      notes: trim(get(cells, "notes")),
       __valid: valid,
       __issue: valid ? undefined : "Missing name",
     };
@@ -133,25 +204,41 @@ export const BOPAImportWizard = ({
   lanes: BrandLane[]; onImported: () => void;
 }) => {
   const { toast } = useToast();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [text, setText] = useState("");
   const [format, setFormat] = useState<"csv" | "lines">("csv");
   const [defaultPlatform, setDefaultPlatform] = useState<string>("podcast");
   const [defaultLane, setDefaultLane] = useState<string>("");
   const [markWarm, setMarkWarm] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [columnMap, setColumnMap] = useState<ColumnMap>({});
+
+  const csvShape = useMemo<CsvShape>(() => {
+    if (format !== "csv" || !text.trim()) return { headers: [], rows: [] };
+    return inspectCsv(text);
+  }, [text, format]);
+
+  // Auto-suggest mapping whenever headers change (only if user hasn't customized)
+  useEffect(() => {
+    if (format !== "csv") return;
+    if (!csvShape.headers.length) { setColumnMap({}); return; }
+    setColumnMap(autoMap(csvShape.headers));
+  }, [csvShape.headers.join("|"), format]);
 
   const parsed = useMemo<ParsedRow[]>(() => {
     if (!text.trim()) return [];
-    return format === "csv" ? parseCSV(text, defaultPlatform) : parseLines(text, defaultPlatform);
-  }, [text, format, defaultPlatform]);
+    return format === "csv"
+      ? buildRowsFromMapping(csvShape, columnMap, defaultPlatform)
+      : parseLines(text, defaultPlatform);
+  }, [text, format, defaultPlatform, csvShape, columnMap]);
 
   const validRows = parsed.filter((r) => r.__valid);
   const invalidCount = parsed.length - validRows.length;
+  const nameMapped = format !== "csv" || (columnMap.name !== undefined && columnMap.name >= 0);
 
   const reset = () => {
     setStep(1); setText(""); setFormat("csv"); setDefaultPlatform("podcast");
-    setDefaultLane(""); setMarkWarm(false); setImporting(false);
+    setDefaultLane(""); setMarkWarm(false); setImporting(false); setColumnMap({});
   };
 
   const handleClose = () => { reset(); onClose(); };
@@ -182,7 +269,6 @@ export const BOPAImportWizard = ({
       setImporting(false);
       return;
     }
-    // Log activity for each created opportunity (best-effort, fire-and-forget)
     if (data?.length) {
       void supabase.from("bopa_activity_log").insert(
         data.map((d) => ({
@@ -198,6 +284,11 @@ export const BOPAImportWizard = ({
     handleClose();
   };
 
+  const goNextFromStep1 = () => {
+    if (format === "csv") setStep(2); // mapping
+    else setStep(3); // straight to preview
+  };
+
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) handleClose(); }}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -210,7 +301,7 @@ export const BOPAImportWizard = ({
           </DialogDescription>
         </DialogHeader>
 
-        {step === 1 ? (
+        {step === 1 && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
@@ -258,7 +349,7 @@ export const BOPAImportWizard = ({
 
             <div>
               <Label className="text-xs">
-                {format === "csv" ? "Paste CSV (e.g. name,platform,audience,website,email)" : "Paste one entry per line — pipes (|) separate fields"}
+                {format === "csv" ? "Paste CSV (with or without header row)" : "Paste one entry per line — pipes (|) separate fields"}
               </Label>
               <Textarea
                 value={text}
@@ -270,19 +361,95 @@ export const BOPAImportWizard = ({
                 className="font-mono text-xs mt-1.5"
               />
               <p className="text-[10px] text-muted-foreground mt-1">
-                Detected: <strong className="text-foreground">{parsed.length}</strong> rows
-                {invalidCount > 0 && <span className="text-amber-400"> ({invalidCount} skipped)</span>}
+                {format === "csv"
+                  ? <>Detected: <strong className="text-foreground">{csvShape.headers.length}</strong> columns, <strong className="text-foreground">{csvShape.rows.length}</strong> data rows</>
+                  : <>Detected: <strong className="text-foreground">{parsed.length}</strong> rows{invalidCount > 0 && <span className="text-amber-400"> ({invalidCount} skipped)</span>}</>}
               </p>
             </div>
 
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={handleClose}>Cancel</Button>
-              <Button onClick={() => setStep(2)} disabled={!validRows.length}>
-                Preview <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+              <Button
+                onClick={goNextFromStep1}
+                disabled={format === "csv" ? !csvShape.rows.length : !validRows.length}
+              >
+                {format === "csv" ? "Map columns" : "Preview"} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Button>
             </div>
           </div>
-        ) : (
+        )}
+
+        {step === 2 && (
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium">Map your columns to opportunity fields</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  We auto-matched what we could. Adjust any field below — set to <em>Ignore</em> to skip a column.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setColumnMap(autoMap(csvShape.headers))}
+                className="shrink-0"
+              >
+                <Wand2 className="w-3.5 h-3.5 mr-1.5" /> Auto-detect
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
+              {FIELD_KEYS.map((field) => {
+                const sel = columnMap[field];
+                const sample = sel !== undefined && sel >= 0 ? csvShape.rows[0]?.[sel] : "";
+                return (
+                  <div key={field} className="space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <Label className="text-xs">{FIELD_LABELS[field]}</Label>
+                      {sample && <span className="text-[10px] text-muted-foreground truncate max-w-[60%]" title={sample}>e.g. {sample}</span>}
+                    </div>
+                    <select
+                      value={sel === undefined ? "-1" : String(sel)}
+                      onChange={(e) => {
+                        const v = parseInt(e.target.value, 10);
+                        setColumnMap((m) => ({ ...m, [field]: v }));
+                      }}
+                      className="w-full bg-background/60 border border-border/40 rounded px-2 py-1.5 text-xs"
+                    >
+                      <option value="-1">— Ignore —</option>
+                      {csvShape.headers.map((h, i) => (
+                        <option key={i} value={i}>{h || `Column ${i + 1}`}</option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+
+            {!nameMapped && (
+              <div className="text-[11px] text-amber-400 flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5" /> Map a column to <strong>Name</strong> to continue.
+              </div>
+            )}
+
+            <div className="text-[11px] text-muted-foreground">
+              Will create <strong className="text-foreground">{validRows.length}</strong> of {parsed.length} rows
+              {invalidCount > 0 && <span className="text-amber-400"> ({invalidCount} skipped — missing name)</span>}.
+            </div>
+
+            <div className="flex justify-between gap-2">
+              <Button variant="ghost" onClick={() => setStep(1)}><ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back</Button>
+              <div className="flex gap-2">
+                <Button variant="ghost" onClick={handleClose}>Cancel</Button>
+                <Button onClick={() => setStep(3)} disabled={!nameMapped || !validRows.length}>
+                  Preview <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
           <div className="space-y-3">
             <div className="text-xs text-muted-foreground">
               Ready to import <strong className="text-foreground">{validRows.length}</strong> opportunities
@@ -317,7 +484,9 @@ export const BOPAImportWizard = ({
               </table>
             </div>
             <div className="flex justify-between gap-2">
-              <Button variant="ghost" onClick={() => setStep(1)} disabled={importing}>Back</Button>
+              <Button variant="ghost" onClick={() => setStep(format === "csv" ? 2 : 1)} disabled={importing}>
+                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back
+              </Button>
               <div className="flex gap-2">
                 <Button variant="ghost" onClick={handleClose} disabled={importing}>Cancel</Button>
                 <Button onClick={runImport} disabled={importing || !validRows.length}>
