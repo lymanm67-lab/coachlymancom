@@ -52,6 +52,37 @@ export const BOPARescheduleDialog = ({
   });
   const [saving, setSaving] = useState(false);
 
+  const browserTz = useMemo(() => detectBrowserTimezone(), []);
+
+  // Live preview of the chosen start time in both the selected tz and the browser's local tz.
+  const preview = useMemo(() => {
+    if (!value) return null;
+    let utcIso: string;
+    try {
+      utcIso = wallTimeToUtcIso(value, timezone);
+    } catch {
+      return null;
+    }
+    const d = new Date(utcIso);
+    if (Number.isNaN(d.getTime())) return null;
+    const fmt = (tz: string) =>
+      new Intl.DateTimeFormat(undefined, {
+        timeZone: tz,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+      }).format(d);
+    return {
+      selected: fmt(timezone),
+      browser: fmt(browserTz),
+      sameTz: timezone === browserTz,
+    };
+  }, [value, timezone, browserTz]);
+
   // Ensure browser-detected tz appears in the dropdown if it's not already in the curated list.
   const tzOptions = useMemo(() => {
     const browser = detectBrowserTimezone();
@@ -189,6 +220,21 @@ export const BOPARescheduleDialog = ({
               </Select>
             </div>
           </div>
+
+          {preview && (
+            <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs space-y-1">
+              <div className="flex items-baseline gap-2">
+                <span className="text-muted-foreground w-20 shrink-0">Selected tz</span>
+                <span className="font-medium text-foreground">{preview.selected}</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-muted-foreground w-20 shrink-0">Your local</span>
+                <span className="font-medium text-foreground">
+                  {preview.sameTz ? <span className="text-muted-foreground italic">same as selected ({browserTz})</span> : preview.browser}
+                </span>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="duration">Duration</Label>
