@@ -9,7 +9,7 @@ export const buildGoogleCalendarUrl = (opp: Opportunity, opts?: {
   const start = opts?.start ?? (opp.booked_date ? new Date(opp.booked_date) : nextWeekdayAt(10));
   const end = new Date(start.getTime() + (opts?.durationMinutes ?? 60) * 60_000);
 
-  const title = `BOPA: ${opp.name}${opp.platform_type ? ` (${opp.platform_type.replace(/_/g, " ")})` : ""}`;
+  const title = `PASS: ${opp.name}${opp.platform_type ? ` (${opp.platform_type.replace(/_/g, " ")})` : ""}`;
   const detailsLines = [
     `Opportunity: ${opp.name}`,
     opp.contact_name ? `Contact: ${opp.contact_name}` : null,

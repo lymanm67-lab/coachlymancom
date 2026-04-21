@@ -51,7 +51,7 @@ export const BOPAScoreEditor = ({ opportunityId, userId, initial, onChange }: {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-heading text-lg">BOPA Score</h3>
+        <h3 className="font-heading text-lg">PASS Score</h3>
         <BOPAScoreBadge total={total} />
       </div>
       {DIMS.map((d) => (
