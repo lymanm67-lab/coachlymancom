@@ -281,6 +281,32 @@ const CEODashboard = () => {
               </CardContent>
             </Card>
           </a>
+          {/* URL preview toggle */}
+          <div className="mt-2 flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowUrlPreview((v) => !v)}
+              className="self-start inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition"
+            >
+              {showUrlPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+              {showUrlPreview ? "Hide" : "Preview"} final URL
+            </button>
+            {showUrlPreview && (
+              <div className="flex items-start gap-2 p-2.5 rounded-md bg-muted/30 border border-border/40">
+                <code className="flex-1 text-[10.5px] text-foreground/80 font-mono break-all leading-relaxed">
+                  {finalCtaUrl}
+                </code>
+                <button
+                  type="button"
+                  onClick={copyFinalUrl}
+                  aria-label="Copy URL"
+                  className="shrink-0 w-6 h-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background/60 transition"
+                >
+                  {urlCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
       {ctaDismissed && (
