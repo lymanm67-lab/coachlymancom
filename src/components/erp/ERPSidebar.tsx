@@ -4,8 +4,9 @@ import {
   LayoutDashboard, Users, DollarSign, FolderKanban, FileText,
   Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
   ChevronRight, Layers, UserCircle, UsersRound, Briefcase,
-  Package, LineChart, Calendar, BookOpen,
+  Package, LineChart, Calendar, BookOpen, Radar,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 export type ERPModule =
@@ -109,6 +110,21 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
           );
         })}
       </nav>
+
+      {/* Growth tools */}
+      <div className="px-2 pb-2 border-t border-border/30 pt-2 space-y-0.5">
+        {!collapsed && <p className="text-[10px] uppercase text-muted-foreground/60 px-3 mb-1">Growth</p>}
+        <Link
+          to="/admin/bopa"
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all",
+          )}
+          title={collapsed ? "BOPA Finder" : undefined}
+        >
+          <Radar className="w-4.5 h-4.5 shrink-0" />
+          {!collapsed && <span className="truncate">BOPA Finder</span>}
+        </Link>
+      </div>
 
       {/* Footer */}
       <div className="px-3 py-3 border-t border-border/30">
