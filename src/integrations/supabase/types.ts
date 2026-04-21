@@ -4238,6 +4238,39 @@ export type Database = {
         }
         Relationships: []
       }
+      dashboard_cta_settings: {
+        Row: {
+          button_text: string
+          description: string
+          id: string
+          key: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+          url: string
+        }
+        Insert: {
+          button_text?: string
+          description?: string
+          id?: string
+          key: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string
+        }
+        Update: {
+          button_text?: string
+          description?: string
+          id?: string
+          key?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
       document_templates: {
         Row: {
           brand: string
