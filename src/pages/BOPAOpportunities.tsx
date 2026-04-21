@@ -1,0 +1,41 @@
+import { useMemo, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { useBOPAData } from "@/components/bopa/useBOPA";
+import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
+import { BOPAOpportunityTable } from "@/components/bopa/BOPAOpportunityTable";
+import { BOPAFilters, applyFilters, defaultFilters, type BOPAFilterState } from "@/components/bopa/BOPAFilters";
+import { BackToERPButton } from "@/components/bopa/BackToERPButton";
+
+const BOPAOpportunities = () => {
+  const { checking, isAdmin } = useRequireAdmin();
+  const { opps, scores, lanes, userId, refresh } = useBOPAData();
+  const [open, setOpen] = useState(false);
+  const [filters, setFilters] = useState<BOPAFilterState>(defaultFilters);
+
+  const filtered = useMemo(() => applyFilters(opps, scores, filters), [opps, scores, filters]);
+
+  if (checking || !isAdmin) return null;
+
+  return (
+    <>
+      <Helmet><title>BOPA Opportunities</title></Helmet>
+      <div className="min-h-screen bg-dark-section text-foreground p-6 md:p-10">
+        <div className="max-w-7xl mx-auto space-y-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-heading font-bold">All Opportunities</h1>
+            <Button onClick={() => setOpen(true)}><Plus className="w-4 h-4 mr-1.5" /> Add</Button>
+          </div>
+          <BOPAFilters value={filters} onChange={setFilters} lanes={lanes} />
+          <BOPAOpportunityTable opps={filtered} scores={scores} lanes={lanes} />
+        </div>
+      </div>
+      {userId && <BOPAOpportunityForm open={open} onClose={() => setOpen(false)} onSaved={refresh} userId={userId} lanes={lanes} />}
+      <BackToERPButton />
+    </>
+  );
+};
+
+export default BOPAOpportunities;

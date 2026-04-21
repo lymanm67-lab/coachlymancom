@@ -1,0 +1,116 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin } from "lucide-react";
+import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
+import { BOPAAIAssistant } from "@/components/bopa/BOPAAIAssistant";
+import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
+import { BackToERPButton } from "@/components/bopa/BackToERPButton";
+import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
+
+const BOPAOpportunityDetail = () => {
+  const { id } = useParams<{ id: string }>();
+  const { checking, isAdmin } = useRequireAdmin();
+  const [opp, setOpp] = useState<Opportunity | null>(null);
+  const [score, setScore] = useState<Score | null>(null);
+  const [lanes, setLanes] = useState<BrandLane[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [drafts, setDrafts] = useState<any[]>([]);
+
+  const load = async () => {
+    if (!id) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    setUserId(session?.user.id ?? null);
+    const [{ data: o }, { data: s }, { data: l }, { data: d }] = await Promise.all([
+      supabase.from("bopa_opportunities").select("*").eq("id", id).maybeSingle(),
+      supabase.from("bopa_scores").select("*").eq("opportunity_id", id).maybeSingle(),
+      supabase.from("bopa_brand_lanes").select("*").order("name"),
+      supabase.from("bopa_outreach_drafts").select("*").eq("opportunity_id", id).order("created_at", { ascending: false }),
+    ]);
+    setOpp(o as any); setScore(s as any); setLanes((l ?? []) as any); setDrafts(d ?? []);
+  };
+
+  useEffect(() => { void load(); }, [id]);
+
+  if (checking || !isAdmin) return null;
+  if (!opp) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>;
+
+  return (
+    <>
+      <Helmet><title>{opp.name} | BOPA</title></Helmet>
+      <div className="min-h-screen bg-dark-section text-foreground p-6 md:p-10">
+        <div className="max-w-6xl mx-auto space-y-5">
+          <Link to="/admin/bopa/opportunities" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"><ArrowLeft className="w-3 h-3" /> All opportunities</Link>
+
+          <header className="flex flex-col md:flex-row md:items-start justify-between gap-3">
+            <div>
+              <div className="text-xs text-primary uppercase font-semibold">{opp.platform_type.replace(/_/g, " ")}</div>
+              <h1 className="text-3xl font-heading font-bold mt-1">{opp.name}</h1>
+              <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-muted-foreground">
+                <span className="px-2 py-0.5 rounded bg-muted/40 text-xs">{STAGE_LABELS[opp.stage]}</span>
+                {opp.is_warm && <span className="text-amber-400 text-xs">Warm lead</span>}
+                {opp.audience_size && <span>{opp.audience_size.toLocaleString()} audience</span>}
+                {opp.location && <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" /> {opp.location}</span>}
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}><Pencil className="w-3.5 h-3.5 mr-1.5" /> Edit</Button>
+          </header>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="lg:col-span-2 space-y-5">
+              <section className="bg-card/30 border border-border/40 rounded-lg p-5">
+                <h3 className="font-heading text-lg mb-2">About this audience</h3>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{opp.audience_description ?? "No description yet."}</p>
+                {opp.niche && <p className="text-xs text-muted-foreground mt-3"><strong>Niche:</strong> {opp.niche}</p>}
+                {opp.notes && <div className="mt-3 pt-3 border-t border-border/30"><p className="text-xs text-muted-foreground whitespace-pre-wrap">{opp.notes}</p></div>}
+              </section>
+
+              {userId && <BOPAAIAssistant opportunity={opp} lanes={lanes} userId={userId} />}
+
+              {drafts.length > 0 && (
+                <section className="bg-card/30 border border-border/40 rounded-lg p-5">
+                  <h3 className="font-heading text-lg mb-3">Saved Drafts</h3>
+                  <ul className="space-y-3">
+                    {drafts.map((d) => (
+                      <li key={d.id} className="border border-border/30 rounded p-3 bg-background/40">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-xs uppercase text-primary font-semibold">{d.draft_type}</span>
+                          <span className="text-[10px] text-muted-foreground">{new Date(d.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <pre className="text-xs whitespace-pre-wrap text-muted-foreground font-sans">{d.content}</pre>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+
+            <div className="space-y-5">
+              {userId && <div className="bg-card/30 border border-border/40 rounded-lg p-5">
+                <BOPAScoreEditor opportunityId={opp.id} userId={userId} initial={score} onChange={() => void load()} />
+              </div>}
+
+              <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-2 text-sm">
+                <h3 className="font-heading text-lg mb-1">Contact</h3>
+                {opp.contact_name && <p>{opp.contact_name}</p>}
+                {opp.contact_email && <a href={`mailto:${opp.contact_email}`} className="text-primary inline-flex items-center gap-1 hover:underline"><Mail className="w-3.5 h-3.5" /> {opp.contact_email}</a>}
+                {opp.contact_phone && <p className="inline-flex items-center gap-1 text-muted-foreground"><Phone className="w-3.5 h-3.5" /> {opp.contact_phone}</p>}
+                {opp.website && <a href={opp.website} target="_blank" rel="noreferrer" className="text-primary inline-flex items-center gap-1 hover:underline block"><ExternalLink className="w-3.5 h-3.5" /> Website</a>}
+                {!opp.contact_email && !opp.contact_phone && !opp.contact_name && !opp.website && <p className="text-muted-foreground text-xs">No contact info yet.</p>}
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {userId && <BOPAOpportunityForm open={editOpen} onClose={() => setEditOpen(false)} onSaved={load} userId={userId} lanes={lanes} editing={opp} />}
+      <BackToERPButton />
+    </>
+  );
+};
+
+export default BOPAOpportunityDetail;
