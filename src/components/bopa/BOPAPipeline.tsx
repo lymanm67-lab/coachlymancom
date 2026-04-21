@@ -78,6 +78,7 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
   };
 
   return (
+    <>
     <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] gap-3 overflow-x-auto pb-4">
       {STAGES.map((stage) => {
         const items = opps.filter((o) => o.stage === stage);
