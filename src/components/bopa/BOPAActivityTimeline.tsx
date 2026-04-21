@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Activity, Sparkles, Target, Send, ArrowRight, UserPlus, FileText, Plus, Pencil } from "lucide-react";
+import { Activity, Sparkles, Target, Send, ArrowRight, UserPlus, FileText, Plus, Pencil, CalendarCheck } from "lucide-react";
 import type { ActivityType } from "./activityLog";
 
 type Entry = {
