@@ -2173,6 +2173,47 @@ export type Database = {
           },
         ]
       }
+      bopa_activity_log: {
+        Row: {
+          activity_type: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          metadata: Json
+          opportunity_id: string
+          summary: string
+          user_id: string
+        }
+        Insert: {
+          activity_type: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          opportunity_id: string
+          summary: string
+          user_id: string
+        }
+        Update: {
+          activity_type?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          opportunity_id?: string
+          summary?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bopa_activity_log_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "bopa_opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bopa_brand_lanes: {
         Row: {
           color: string
