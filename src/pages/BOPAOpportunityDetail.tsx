@@ -152,14 +152,52 @@ const BOPAOpportunityDetail = () => {
                 ) : (
                   <p className="text-xs text-muted-foreground">Not yet booked. Move to <strong>Booked</strong> on the pipeline to log automatically.</p>
                 )}
-                <a
-                  href={buildGoogleCalendarUrl(opp)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
-                >
-                  <CalendarPlus className="w-3.5 h-3.5" /> Open Google Calendar draft
-                </a>
+                <div className="flex flex-col gap-1.5">
+                  <a
+                    href={buildGoogleCalendarUrl(opp)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+                  >
+                    <CalendarPlus className="w-3.5 h-3.5" /> Open Google Calendar draft
+                  </a>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!opp.contact_email}
+                    title={opp.contact_email ? `Email invite to ${opp.contact_email}` : "No contact email on file"}
+                    onClick={async () => {
+                      const calUrl = buildGoogleCalendarUrl(opp);
+                      const subject = `Invite: ${opp.name}${opp.booked_date ? ` — ${new Date(opp.booked_date).toLocaleString()}` : ""}`;
+                      const lines = [
+                        `Hi${opp.contact_name ? ` ${opp.contact_name.split(" ")[0]}` : ""},`,
+                        ``,
+                        `Confirming our session${opp.booked_date ? ` on ${new Date(opp.booked_date).toLocaleString()}` : ""}.`,
+                        ``,
+                        `Add it to your calendar with one click:`,
+                        calUrl,
+                        ``,
+                        `Looking forward to it.`,
+                        ``,
+                        `— Coach Lyman`,
+                      ];
+                      openInNewTab(buildMailtoUrl(opp.contact_email, subject, lines.join("\n")));
+                      if (userId) {
+                        await logActivity({
+                          opportunityId: opp.id, userId,
+                          type: "booking_reminder",
+                          summary: `Sent calendar invite to ${opp.contact_email}`,
+                          metadata: { status: "sent", channel: "email", calendar_url: calUrl },
+                        });
+                      }
+                    }}
+                  >
+                    <Mail className="w-3.5 h-3.5 mr-1.5" /> Email invite to contact
+                  </Button>
+                  {!opp.contact_email && (
+                    <p className="text-[11px] text-muted-foreground">Add a contact email to send the invite.</p>
+                  )}
+                </div>
               </section>
 
               {userId && (
