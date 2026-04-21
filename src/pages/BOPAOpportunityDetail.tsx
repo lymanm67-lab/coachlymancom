@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin, CalendarPlus, CalendarCheck, MessageSquare } from "lucide-react";
+import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin, CalendarPlus, CalendarCheck, MessageSquare, RefreshCw } from "lucide-react";
 import { buildMailtoUrl, buildSmsUrl, buildSubject, openInNewTab, splitSubjectAndBody } from "@/components/bopa/sendActions";
 import { logActivity } from "@/components/bopa/activityLog";
 import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
@@ -14,6 +14,7 @@ import { BOPACRMSync } from "@/components/bopa/BOPACRMSync";
 import { BOPAActivityTimeline } from "@/components/bopa/BOPAActivityTimeline";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 import { BOPABookingStatus } from "@/components/bopa/BOPABookingStatus";
+import { BOPARescheduleDialog } from "@/components/bopa/BOPARescheduleDialog";
 import { buildGoogleCalendarUrl } from "@/components/bopa/calendar";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
