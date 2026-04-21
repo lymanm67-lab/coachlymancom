@@ -10,7 +10,8 @@ export type ActivityType =
   | "crm_synced"
   | "note_added"
   | "opportunity_created"
-  | "opportunity_updated";
+  | "opportunity_updated"
+  | "booking_reminder";
 
 export const logActivity = async (params: {
   opportunityId: string;

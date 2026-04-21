@@ -13,6 +13,7 @@ import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
 import { BOPACRMSync } from "@/components/bopa/BOPACRMSync";
 import { BOPAActivityTimeline } from "@/components/bopa/BOPAActivityTimeline";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
+import { BOPABookingStatus } from "@/components/bopa/BOPABookingStatus";
 import { buildGoogleCalendarUrl } from "@/components/bopa/calendar";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
@@ -160,6 +161,15 @@ const BOPAOpportunityDetail = () => {
                   <CalendarPlus className="w-3.5 h-3.5" /> Open Google Calendar draft
                 </a>
               </section>
+
+              {userId && (
+                <BOPABookingStatus
+                  opportunityId={opp.id}
+                  opportunityName={opp.name}
+                  userId={userId}
+                  isBooked={!!opp.booked_date}
+                />
+              )}
 
               <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-2 text-sm">
                 <h3 className="font-heading text-lg mb-1">Contact</h3>
