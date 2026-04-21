@@ -53,13 +53,13 @@ export function CtaUrlPreview({ url, role = "admin", ariaLabel, describedById }:
         side="top"
         align="end"
         collisionPadding={12}
-        className="w-[min(92vw,28rem)] max-w-[92vw] p-2.5"
+        className="w-[min(92vw,28rem)] max-w-[92vw] max-h-[min(80vh,28rem)] p-2.5 flex flex-col"
         id={describedById}
         role="dialog"
         aria-label="Final CTA URL preview"
       >
-        <div className="space-y-2 min-w-0">
-          <div className="flex items-center justify-between gap-2">
+        <div className="space-y-2 min-w-0 min-h-0 flex flex-col flex-1">
+          <div className="flex items-center justify-between gap-2 shrink-0">
             <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
               Final CTA URL
             </p>
@@ -80,13 +80,17 @@ export function CtaUrlPreview({ url, role = "admin", ariaLabel, describedById }:
               );
             })()}
           </div>
-          <dl className="grid grid-cols-[auto,1fr] gap-x-2 gap-y-0.5 text-[11px]">
+          <dl className="grid grid-cols-[auto,1fr] gap-x-2 gap-y-0.5 text-[11px] shrink-0">
             <dt className="text-muted-foreground">role</dt>
             <dd className="font-mono text-foreground/90 break-all">{role || "(none)"}</dd>
             <dt className="text-muted-foreground">utm_content</dt>
             <dd className="font-mono text-foreground/90 break-all">{getUtmContentForRole(role)}</dd>
           </dl>
-          <code className="block w-full max-w-full text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all overflow-hidden rounded bg-muted/40 p-2 border border-border/40">
+          <code
+            className="block w-full max-w-full text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all rounded bg-muted/40 p-2 border border-border/40 overflow-y-auto overscroll-contain flex-1 min-h-0"
+            tabIndex={0}
+            aria-label="Final CTA URL (scrollable if long)"
+          >
             {url}
           </code>
           <div className="flex gap-2 pt-1">
