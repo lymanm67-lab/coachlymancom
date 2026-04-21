@@ -9,11 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
   Settings, User, Bell, Shield, Palette, Globe, Key, Mail,
-  Building2, Save, CheckCircle2,
+  Building2, Save, CheckCircle2, Megaphone,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import DashboardCTASettings from "./DashboardCTASettings";
 
 const SettingsModule = () => {
   const { toast } = useToast();
@@ -81,7 +82,12 @@ const SettingsModule = () => {
           <TabsTrigger value="notifications"><Bell className="h-4 w-4 mr-1.5" />Notifications</TabsTrigger>
           <TabsTrigger value="security"><Shield className="h-4 w-4 mr-1.5" />Security</TabsTrigger>
           <TabsTrigger value="integrations"><Key className="h-4 w-4 mr-1.5" />Integrations</TabsTrigger>
+          <TabsTrigger value="cta"><Megaphone className="h-4 w-4 mr-1.5" />Dashboard CTA</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="cta">
+          <DashboardCTASettings />
+        </TabsContent>
 
         {/* Profile */}
         <TabsContent value="profile">

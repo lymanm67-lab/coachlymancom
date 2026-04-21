@@ -18,6 +18,12 @@ const fmt = (n: number) =>
 const CEODashboard = () => {
   const navigate = useNavigate();
   const [funnelLoading, setFunnelLoading] = useState(false);
+  const [cta, setCta] = useState({
+    title: "5S Growth Accelerator™ Diagnostic",
+    description: "Launch the $37 diagnostic starter — entry point for the flagship compliance program.",
+    button_text: "Open Funnel",
+    url: "https://www.coachlyman.com/funnel/5s-diagnostic-starter",
+  });
   const [stats, setStats] = useState({
     totalClients: 0,
     activeProposals: 0,
@@ -35,6 +41,14 @@ const CEODashboard = () => {
 
   useEffect(() => {
     loadDashboard();
+    (async () => {
+      const { data } = await supabase
+        .from("dashboard_cta_settings")
+        .select("title, description, button_text, url")
+        .eq("key", "ceo_primary")
+        .maybeSingle();
+      if (data) setCta(data as any);
+    })();
   }, []);
 
   const loadDashboard = async () => {
@@ -124,7 +138,7 @@ const CEODashboard = () => {
 
       {/* 5S Growth Accelerator CTA */}
       <a
-        href="https://www.coachlyman.com/funnel/5s-diagnostic-starter"
+        href={cta.url}
         target="_blank"
         rel="noopener noreferrer"
         className="block group"
@@ -145,10 +159,10 @@ const CEODashboard = () => {
               </div>
               <div>
                 <p className="text-base font-heading font-bold text-foreground">
-                  5S Growth Accelerator™ Diagnostic
+                  {cta.title}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Launch the $37 diagnostic starter — entry point for the flagship compliance program.
+                  {cta.description}
                 </p>
               </div>
             </div>
@@ -163,7 +177,7 @@ const CEODashboard = () => {
                 </>
               ) : (
                 <>
-                  Open Funnel
+                  {cta.button_text}
                   <ArrowUpRight className="w-4 h-4" />
                 </>
               )}
