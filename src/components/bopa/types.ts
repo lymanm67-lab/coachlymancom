@@ -1,5 +1,6 @@
 export type BOPAStage =
   | "to_research"
+  | "selected"
   | "ready_to_pitch"
   | "pitched"
   | "follow_up"
@@ -9,6 +10,7 @@ export type BOPAStage =
 
 export const STAGE_LABELS: Record<BOPAStage, string> = {
   to_research: "To Research",
+  selected: "Selected",
   ready_to_pitch: "Ready to Pitch",
   pitched: "Pitched",
   follow_up: "Follow Up",
@@ -18,7 +20,7 @@ export const STAGE_LABELS: Record<BOPAStage, string> = {
 };
 
 export const STAGES: BOPAStage[] = [
-  "to_research", "ready_to_pitch", "pitched", "follow_up", "booked", "published", "converted",
+  "to_research", "selected", "ready_to_pitch", "pitched", "follow_up", "booked", "published", "converted",
 ];
 
 export const PLATFORM_TYPES = [
