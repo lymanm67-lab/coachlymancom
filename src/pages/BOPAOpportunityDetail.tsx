@@ -4,13 +4,14 @@ import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin } from "lucide-react";
+import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin, CalendarPlus, CalendarCheck } from "lucide-react";
 import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
 import { BOPAAIAssistant } from "@/components/bopa/BOPAAIAssistant";
 import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
 import { BOPACRMSync } from "@/components/bopa/BOPACRMSync";
 import { BOPAActivityTimeline } from "@/components/bopa/BOPAActivityTimeline";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
+import { buildGoogleCalendarUrl } from "@/components/bopa/calendar";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
 const BOPAOpportunityDetail = () => {
@@ -99,6 +100,28 @@ const BOPAOpportunityDetail = () => {
               </div>}
 
               <BOPACRMSync opportunity={opp} lanes={lanes} onChange={load} />
+
+              <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-3 text-sm">
+                <div className="flex items-center gap-2">
+                  <CalendarCheck className="w-4 h-4 text-primary" />
+                  <h3 className="font-heading text-lg">Booking</h3>
+                </div>
+                {opp.booked_date ? (
+                  <p className="text-xs text-muted-foreground">
+                    Booked <strong className="text-foreground">{new Date(opp.booked_date).toLocaleString()}</strong>
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">Not yet booked. Move to <strong>Booked</strong> on the pipeline to log automatically.</p>
+                )}
+                <a
+                  href={buildGoogleCalendarUrl(opp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+                >
+                  <CalendarPlus className="w-3.5 h-3.5" /> Open Google Calendar draft
+                </a>
+              </section>
 
               <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-2 text-sm">
                 <h3 className="font-heading text-lg mb-1">Contact</h3>

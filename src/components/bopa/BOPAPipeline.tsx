@@ -32,15 +32,9 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
     });
 
     if (stage === "booked") {
-      const calUrl = buildGoogleCalendarUrl(opp);
-      toast({
-        title: "Booked logged",
-        description: (
-          <a href={calUrl} target="_blank" rel="noopener noreferrer" className="underline text-primary">
-            Open Google Calendar draft
-          </a>
-        ) as unknown as string,
-      });
+      const calUrl = buildGoogleCalendarUrl({ ...opp, booked_date: bookedNow ?? opp.booked_date });
+      window.open(calUrl, "_blank", "noopener,noreferrer");
+      toast({ title: "Booked logged", description: "Google Calendar draft opened in a new tab." });
     }
 
     // Auto-sync to CRM when reaching "converted" if enabled and not already synced
