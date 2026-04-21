@@ -30,6 +30,8 @@ const CEODashboard = () => {
   const navigate = useNavigate();
   const [funnelLoading, setFunnelLoading] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [showUrlPreview, setShowUrlPreview] = useState(false);
+  const [urlCopied, setUrlCopied] = useState(false);
   const [ctaDismissed, setCtaDismissed] = useState(() => {
     if (typeof window === "undefined") return false;
     return localStorage.getItem("ceo_cta_dismissed") === "1";
