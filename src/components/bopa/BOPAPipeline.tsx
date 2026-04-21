@@ -18,6 +18,12 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
     const opp = opps.find((o) => o.id === oppId);
     if (!opp || opp.stage === stage) return;
 
+    // Already booked? Offer reschedule instead of silently re-applying stage.
+    if (stage === "booked" && opp.booked_date) {
+      setRescheduleOpp(opp);
+      return;
+    }
+
     const update: Record<string, unknown> = { stage };
     let bookedNow: string | null = null;
     if (stage === "booked" && !opp.booked_date) {
