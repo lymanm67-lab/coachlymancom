@@ -8,6 +8,7 @@ import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin } from "lucide-rea
 import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
 import { BOPAAIAssistant } from "@/components/bopa/BOPAAIAssistant";
 import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
+import { BOPACRMSync } from "@/components/bopa/BOPACRMSync";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
