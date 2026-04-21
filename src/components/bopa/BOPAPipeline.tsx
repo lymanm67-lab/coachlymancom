@@ -1,15 +1,18 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { BOPAScoreBadge } from "./BOPAScoreBadge";
 import { logActivity } from "./activityLog";
 import { buildGoogleCalendarUrl } from "./calendar";
+import { BOPARescheduleDialog } from "./BOPARescheduleDialog";
 import { STAGES, STAGE_LABELS, type Opportunity, type Score } from "./types";
 
 export const BOPAPipeline = ({ opps, scores, onChange }: {
   opps: Opportunity[]; scores: Record<string, Score>; onChange: () => void;
 }) => {
   const { toast } = useToast();
+  const [rescheduleOpp, setRescheduleOpp] = useState<Opportunity | null>(null);
 
   const move = async (oppId: string, stage: string) => {
     const opp = opps.find((o) => o.id === oppId);
