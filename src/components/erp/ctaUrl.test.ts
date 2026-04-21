@@ -24,15 +24,34 @@ describe("getUtmContentForRole", () => {
     expect(getUtmContentForRole("Moderator")).toBe(ROLE_UTM_CONTENT.moderator);
   });
 
-  it("returns default value for null/undefined/empty role", () => {
+  it("trims whitespace before matching", () => {
+    expect(getUtmContentForRole("  admin  ")).toBe(ROLE_UTM_CONTENT.admin);
+    expect(getUtmContentForRole("\tceo\n")).toBe(ROLE_UTM_CONTENT.ceo);
+  });
+
+  it("returns fallback for null/undefined/empty role", () => {
     expect(getUtmContentForRole(null)).toBe(DEFAULT_UTM_CONTENT);
     expect(getUtmContentForRole(undefined)).toBe(DEFAULT_UTM_CONTENT);
     expect(getUtmContentForRole("")).toBe(DEFAULT_UTM_CONTENT);
+    expect(getUtmContentForRole("   ")).toBe(DEFAULT_UTM_CONTENT);
   });
 
-  it("returns default value for unknown role", () => {
+  it("returns fallback for unknown role", () => {
     expect(getUtmContentForRole("guest")).toBe(DEFAULT_UTM_CONTENT);
     expect(getUtmContentForRole("xyz")).toBe(DEFAULT_UTM_CONTENT);
+  });
+
+  it("returns fallback for non-string inputs (defensive)", () => {
+    // @ts-expect-error testing runtime defensiveness
+    expect(getUtmContentForRole(42)).toBe(DEFAULT_UTM_CONTENT);
+    // @ts-expect-error testing runtime defensiveness
+    expect(getUtmContentForRole({})).toBe(DEFAULT_UTM_CONTENT);
+  });
+
+  it("uses a fallback value distinct from any real role mapping", () => {
+    // Ensures analytics can distinguish unknown/missing roles from real ones
+    const realValues = Object.values(ROLE_UTM_CONTENT);
+    expect(realValues).not.toContain(DEFAULT_UTM_CONTENT);
   });
 });
 
