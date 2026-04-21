@@ -141,6 +141,29 @@ export const BOPABookingStatus = ({ opportunityId, opportunityName, userId, isBo
           </ol>
         )}
       </div>
+
+      <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Confirm RSVP: {confirm === "accepted" ? "Accepted" : "Declined"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              You're about to log <strong>{confirm === "accepted" ? "Accepted invite" : "Declined invite"}</strong> for <strong>{opportunityName}</strong>.
+              This appears in the activity timeline and can affect downstream reporting. Continue?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmRsvp}
+              className={confirm === "declined" ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : ""}
+            >
+              Yes, log {confirm === "accepted" ? "Accepted" : "Declined"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 };
