@@ -170,6 +170,7 @@ export const BOPARescheduleDialog = ({
       setValue(isoToWallInTz(opp.booked_date, effectiveTz));
       setDuration(60);
       setLocation(opp.location ?? "");
+      setOriginalTz(effectiveTz);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, opp]);
