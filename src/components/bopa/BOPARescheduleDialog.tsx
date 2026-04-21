@@ -170,6 +170,9 @@ export const BOPARescheduleDialog = ({
       return;
     }
 
+    // Persist the tz used for this opportunity so reopening reuses it.
+    writePerOppTz(opp.id, timezone);
+
     const tzLabel = timezone;
     const displayWhen = `${value.replace("T", " ")} ${tzLabel}`;
     await logActivity({
