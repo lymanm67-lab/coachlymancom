@@ -28,7 +28,7 @@ export const BOPAOpportunityTable = ({ opps, scores, lanes }: {
             {sorted.map((o) => (
               <tr key={o.id} className="border-t border-border/30 hover:bg-muted/20">
                 <td className="px-3 py-2">
-                  <Link to={`/admin/bopa/opportunity/${o.id}`} className="font-medium text-foreground hover:text-primary flex items-center gap-2">
+                  <Link to={`/admin/pass/opportunity/${o.id}`} className="font-medium text-foreground hover:text-primary flex items-center gap-2">
                     {o.is_warm && <Flame className="w-3.5 h-3.5 text-amber-400" />}
                     {o.name}
                   </Link>
