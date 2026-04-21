@@ -4,7 +4,9 @@ import { Helmet } from "react-helmet-async";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin, CalendarPlus, CalendarCheck } from "lucide-react";
+import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin, CalendarPlus, CalendarCheck, MessageSquare } from "lucide-react";
+import { buildMailtoUrl, buildSmsUrl, buildSubject, openInNewTab, splitSubjectAndBody } from "@/components/bopa/sendActions";
+import { logActivity } from "@/components/bopa/activityLog";
 import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
 import { BOPAAIAssistant } from "@/components/bopa/BOPAAIAssistant";
 import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
@@ -85,6 +87,42 @@ const BOPAOpportunityDetail = () => {
                           <span className="text-[10px] text-muted-foreground">{new Date(d.created_at).toLocaleDateString()}</span>
                         </div>
                         <pre className="text-xs whitespace-pre-wrap text-muted-foreground font-sans">{d.content}</pre>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={!opp.contact_email}
+                            title={opp.contact_email ? `Email ${opp.contact_email}` : "No contact email on file"}
+                            onClick={async () => {
+                              const fb = buildSubject(d.draft_type, opp.name);
+                              const { subject, body } = splitSubjectAndBody(d.content, fb);
+                              openInNewTab(buildMailtoUrl(opp.contact_email, subject, body));
+                              if (userId) await logActivity({ opportunityId: opp.id, userId, type: "pitch_sent", summary: `Sent ${d.draft_type} via email`, metadata: { draft_type: d.draft_type, channel: "email", from_saved_draft: true } });
+                            }}
+                          >
+                            <Mail className="w-3.5 h-3.5 mr-1" /> Email
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={!opp.contact_phone}
+                            title={opp.contact_phone ? `SMS ${opp.contact_phone}` : "No contact phone on file"}
+                            onClick={async () => {
+                              const { body } = splitSubjectAndBody(d.content, "");
+                              openInNewTab(buildSmsUrl(opp.contact_phone, body));
+                              if (userId) await logActivity({ opportunityId: opp.id, userId, type: "pitch_sent", summary: `Sent ${d.draft_type} via SMS`, metadata: { draft_type: d.draft_type, channel: "sms", from_saved_draft: true } });
+                            }}
+                          >
+                            <MessageSquare className="w-3.5 h-3.5 mr-1" /> SMS
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => { navigator.clipboard.writeText(d.content); }}
+                          >
+                            Copy
+                          </Button>
+                        </div>
                       </li>
                     ))}
                   </ul>
