@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { UserPlus, CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
+import { logActivity } from "./activityLog";
 import { STAGE_LABELS, type Opportunity, type BrandLane } from "./types";
 
 const laneTags = (laneIds: string[], lanes: BrandLane[]) =>
@@ -78,6 +79,11 @@ export const BOPACRMSync = ({ opportunity, lanes, onChange }: {
         .eq("id", opportunity.id);
       if (linkErr) throw linkErr;
 
+      await logActivity({
+        opportunityId: opportunity.id, userId: opportunity.user_id, type: "crm_synced",
+        summary: existing ? `Re-synced to existing client (${opportunity.contact_email})` : `Created new client from opportunity (${opportunity.contact_email})`,
+        metadata: { client_id: clientId, existed: !!existing },
+      });
       toast({ title: existing ? "Client updated" : "Client created", description: "Opportunity pushed to CRM with attribution." });
       onChange();
     } catch (e: any) {

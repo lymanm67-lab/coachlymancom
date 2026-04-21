@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Copy, Save } from "lucide-react";
+import { logActivity } from "./activityLog";
 import type { Opportunity, BrandLane } from "./types";
 
 const TYPES = [
@@ -36,6 +37,12 @@ export const BOPAAIAssistant = ({ opportunity, lanes, userId }: {
       toast({ title: "AI error", description: error?.message ?? data?.error, variant: "destructive" });
     } else {
       setContent(data.content ?? "");
+      const typeLabel = TYPES.find((t) => t.value === type)?.label ?? type;
+      await logActivity({
+        opportunityId: opportunity.id, userId, type: "ai_generated",
+        summary: `Generated ${typeLabel}${lane ? ` for ${lane.name}` : ""}`,
+        metadata: { draft_type: type, brand_lane_id: laneId || null, length: (data?.content ?? "").length },
+      });
     }
     setLoading(false);
   };
@@ -44,6 +51,12 @@ export const BOPAAIAssistant = ({ opportunity, lanes, userId }: {
     if (!content) return;
     await supabase.from("bopa_outreach_drafts").insert({
       user_id: userId, opportunity_id: opportunity.id, draft_type: type, content, brand_lane_id: laneId || null,
+    });
+    const typeLabel = TYPES.find((t) => t.value === type)?.label ?? type;
+    await logActivity({
+      opportunityId: opportunity.id, userId, type: "draft_saved",
+      summary: `Saved ${typeLabel} draft`,
+      metadata: { draft_type: type, brand_lane_id: laneId || null },
     });
     toast({ title: "Draft saved" });
   };

@@ -9,6 +9,7 @@ import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
 import { BOPAAIAssistant } from "@/components/bopa/BOPAAIAssistant";
 import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
 import { BOPACRMSync } from "@/components/bopa/BOPACRMSync";
+import { BOPAActivityTimeline } from "@/components/bopa/BOPAActivityTimeline";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
@@ -88,6 +89,8 @@ const BOPAOpportunityDetail = () => {
                   </ul>
                 </section>
               )}
+
+              <BOPAActivityTimeline opportunityId={opp.id} refreshKey={new Date(opp.updated_at).getTime()} />
             </div>
 
             <div className="space-y-5">
