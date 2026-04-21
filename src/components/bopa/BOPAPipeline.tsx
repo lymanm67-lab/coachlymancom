@@ -118,5 +118,12 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
         );
       })}
     </div>
+    <BOPARescheduleDialog
+      opp={rescheduleOpp}
+      open={!!rescheduleOpp}
+      onOpenChange={(o) => { if (!o) setRescheduleOpp(null); }}
+      onUpdated={onChange}
+    />
+    </>
   );
 };
