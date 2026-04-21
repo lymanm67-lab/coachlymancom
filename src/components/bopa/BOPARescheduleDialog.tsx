@@ -25,6 +25,30 @@ const isoToWallInTz = (iso: string | null, tz: string): string => {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 };
 
+// Round up to the next 5-minute increment in the given IANA timezone.
+const next5MinInTz = (tz: string): string => {
+  const now = new Date();
+  const dtf = new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit",
+  });
+  const parts = dtf.formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  const year = Number(get("year"));
+  const month = Number(get("month"));
+  const day = Number(get("day"));
+  const hour = Number(get("hour"));
+  let minute = Number(get("minute"));
+  minute = Math.ceil(minute / 5) * 5;
+  if (minute >= 60) {
+    minute = 0;
+    const nextHour = new Date(year, month - 1, day, hour + 1);
+    return isoToWallInTz(nextHour.toISOString(), tz);
+  }
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour").padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+};
+
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 const TZ_STORAGE_KEY = "pass.booking.timezone";
 const TZ_PER_OPP_STORAGE_KEY = "pass.booking.timezone.byOpportunity";
@@ -252,17 +276,28 @@ export const BOPARescheduleDialog = ({
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="booked-at">Start date & time</Label>
-              <Input
-                id="booked-at"
-                type="datetime-local"
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                min="1970-01-01T00:00"
-                max="2100-12-31T23:59"
-                aria-invalid={!validation.ok}
-                aria-describedby="booked-at-help"
-                className={!validation.ok ? "border-destructive focus-visible:ring-destructive" : undefined}
-              />
+              <div className="flex items-center gap-2">
+                <Input
+                  id="booked-at"
+                  type="datetime-local"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  min="1970-01-01T00:00"
+                  max="2100-12-31T23:59"
+                  aria-invalid={!validation.ok}
+                  aria-describedby="booked-at-help"
+                  className={!validation.ok ? "border-destructive focus-visible:ring-destructive" : undefined}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 px-2 text-xs shrink-0"
+                  onClick={() => setValue(next5MinInTz(timezone))}
+                >
+                  Set to now
+                </Button>
+              </div>
               {validation.message && (
                 <p
                   id="booked-at-help"
