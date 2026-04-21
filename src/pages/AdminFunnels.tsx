@@ -389,18 +389,38 @@ const AdminFunnels = () => {
                             </a>
                             {(() => {
                               const liveUrl = buildCtaUrl(`/funnel/${f.slug}`, "admin", { campaign: "admin_funnels_list" });
+                              const tooltipId = `cta-url-preview-${f.id}`;
+                              const ariaLabel = `View live funnel ${f.name}. Opens ${liveUrl} in a new tab.`;
                               return (
                                 <TooltipProvider delayDuration={150}>
                                   <Tooltip>
                                     <TooltipTrigger asChild>
-                                      <a href={liveUrl} target="_blank" rel="noopener noreferrer">
-                                        <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
+                                      <a
+                                        href={liveUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={ariaLabel}
+                                        aria-describedby={tooltipId}
+                                      >
+                                        <Button variant="ghost" size="icon" title="View live">
+                                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                                          <span className="sr-only">{ariaLabel}</span>
+                                        </Button>
                                       </a>
                                     </TooltipTrigger>
-                                    <TooltipContent side="top" className="max-w-md">
+                                    <TooltipContent
+                                      side="top"
+                                      className="max-w-md"
+                                      id={tooltipId}
+                                      role="tooltip"
+                                    >
                                       <div className="space-y-1">
-                                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Final CTA URL (role: admin)</p>
-                                        <code className="block text-[11px] font-mono break-all leading-relaxed">{liveUrl}</code>
+                                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                                          Final CTA URL (role: admin)
+                                        </p>
+                                        <code className="block text-[11px] font-mono break-all leading-relaxed">
+                                          {liveUrl}
+                                        </code>
                                       </div>
                                     </TooltipContent>
                                   </Tooltip>
