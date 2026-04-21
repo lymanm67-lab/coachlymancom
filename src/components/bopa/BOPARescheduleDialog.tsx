@@ -173,14 +173,8 @@ export const BOPARescheduleDialog = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, opp]);
 
-  // When timezone changes while the dialog is open, re-render the wall-clock from the existing UTC instant
-  // so the displayed time stays anchored to the same moment unless the user retypes it.
-  useEffect(() => {
-    if (open && opp && opp.booked_date) {
-      setValue(isoToWallInTz(opp.booked_date, timezone));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timezone]);
+  // When timezone changes while the dialog is open, keep the entered wall-clock string as typed.
+  // Validation (which depends on [value, timezone]) automatically re-runs against the new tz context.
 
   if (!opp) return null;
   const previous = opp.booked_date;
