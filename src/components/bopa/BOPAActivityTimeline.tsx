@@ -22,6 +22,7 @@ const ICONS: Record<ActivityType, typeof Activity> = {
   note_added: FileText,
   opportunity_created: Plus,
   opportunity_updated: Pencil,
+  booking_reminder: CalendarCheck,
 };
 
 const COLORS: Record<ActivityType, string> = {
@@ -35,6 +36,7 @@ const COLORS: Record<ActivityType, string> = {
   note_added: "text-muted-foreground",
   opportunity_created: "text-muted-foreground",
   opportunity_updated: "text-muted-foreground",
+  booking_reminder: "text-emerald-400",
 };
 
 export const BOPAActivityTimeline = ({ opportunityId, refreshKey = 0 }: {
