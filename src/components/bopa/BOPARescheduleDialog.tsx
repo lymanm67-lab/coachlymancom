@@ -287,6 +287,15 @@ export const BOPARescheduleDialog = ({
                 aria-describedby="booked-at-help"
                 className={!validation.ok ? "border-destructive focus-visible:ring-destructive" : undefined}
               />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 px-2 text-xs shrink-0"
+                onClick={() => setValue(next5MinInTz(timezone))}
+              >
+                Set to now
+              </Button>
               {validation.message && (
                 <p
                   id="booked-at-help"
