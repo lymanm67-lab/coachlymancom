@@ -12,10 +12,24 @@ export const ROLE_UTM_CONTENT: Record<string, string> = {
   user: "5s_growth_accelerator_user",
 };
 
-export const DEFAULT_UTM_CONTENT = "5s_growth_accelerator_ceo";
+/**
+ * Fallback used when the user's role is missing, empty, or not in
+ * ROLE_UTM_CONTENT. Distinct from the explicit "ceo" value so analytics
+ * can separate genuine CEO clicks from unattributed/unknown-role clicks.
+ */
+export const DEFAULT_UTM_CONTENT = "5s_growth_accelerator_unknown_role";
 
-export const getUtmContentForRole = (role: string | null | undefined): string =>
-  (role && ROLE_UTM_CONTENT[role.toLowerCase()]) || DEFAULT_UTM_CONTENT;
+/**
+ * Resolve a role string to its utm_content tag.
+ * Always returns a non-empty string — falls back to DEFAULT_UTM_CONTENT
+ * for null, undefined, empty/whitespace, or unrecognized roles.
+ */
+export const getUtmContentForRole = (role: string | null | undefined): string => {
+  if (typeof role !== "string") return DEFAULT_UTM_CONTENT;
+  const normalized = role.trim().toLowerCase();
+  if (!normalized) return DEFAULT_UTM_CONTENT;
+  return ROLE_UTM_CONTENT[normalized] ?? DEFAULT_UTM_CONTENT;
+};
 
 /**
  * Build the final CTA URL with UTM params merged.
