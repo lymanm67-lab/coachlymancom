@@ -15,6 +15,17 @@ import AIInsightCards from "./AIInsightCards";
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 
+/* ── Role → utm_content mapping (single source of truth) ── */
+const ROLE_UTM_CONTENT: Record<string, string> = {
+  ceo: "5s_growth_accelerator_ceo",
+  admin: "5s_growth_accelerator_admin",
+  moderator: "5s_growth_accelerator_moderator",
+  user: "5s_growth_accelerator_user",
+};
+const DEFAULT_UTM_CONTENT = "5s_growth_accelerator_ceo";
+const getUtmContentForRole = (role: string | null): string =>
+  (role && ROLE_UTM_CONTENT[role.toLowerCase()]) || DEFAULT_UTM_CONTENT;
+
 const CEODashboard = () => {
   const navigate = useNavigate();
   const [funnelLoading, setFunnelLoading] = useState(false);
@@ -188,24 +199,14 @@ const CEODashboard = () => {
                 u.searchParams.set("utm_source", "admin_dashboard");
                 u.searchParams.set("utm_medium", "internal_cta");
                 u.searchParams.set("utm_campaign", "ceo_primary");
-                // Role-based utm_content for segmentation
-                const roleBasedContent = userRole === "admin" 
-                  ? "5s_growth_accelerator_admin" 
-                  : userRole === "moderator"
-                    ? "5s_growth_accelerator_moderator"
-                    : "5s_growth_accelerator_ceo";
-                u.searchParams.set("utm_content", roleBasedContent);
+                // Role-based utm_content for segmentation (see ROLE_UTM_CONTENT map)
+                u.searchParams.set("utm_content", getUtmContentForRole(userRole));
                 return u.toString();
               } catch {
                 // Fallback: append query string manually if URL is malformed
                 if (!cta.url || typeof cta.url !== "string") return "#";
                 const separator = cta.url.includes("?") ? "&" : "?";
-                const roleBasedContent = userRole === "admin" 
-                  ? "5s_growth_accelerator_admin" 
-                  : userRole === "moderator"
-                    ? "5s_growth_accelerator_moderator"
-                    : "5s_growth_accelerator_ceo";
-                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${roleBasedContent}`;
+                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${getUtmContentForRole(userRole)}`;
               }
             })()}
             target="_blank"
