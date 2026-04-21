@@ -73,22 +73,37 @@ const CTX_COLOR: Record<Hit["context"], string> = {
 const BOPABrandingAudit = () => {
   const { checking, isAdmin } = useRequireAdmin();
   const [filter, setFilter] = useState("");
+  const [allHits, setAllHits] = useState<Hit[]>([]);
+  const [scanning, setScanning] = useState(true);
+  const filesScanned = Object.keys(SOURCE_LOADERS).length;
 
-  const allHits = useMemo<Hit[]>(() => {
-    const out: Hit[] = [];
-    for (const [file, source] of Object.entries(SOURCES)) {
-      // Skip the audit page itself to avoid self-matches
-      if (file.endsWith("BOPABrandingAudit.tsx")) continue;
-      out.push(...scanFile(file, source));
-    }
-    // De-dupe by file+line+snippet
-    const seen = new Set<string>();
-    return out.filter((h) => {
-      const k = `${h.file}:${h.line}:${h.snippet}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    });
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setScanning(true);
+      const out: Hit[] = [];
+      const entries = Object.entries(SOURCE_LOADERS);
+      for (const [file, loader] of entries) {
+        if (file.endsWith("BOPABrandingAudit.tsx")) continue;
+        try {
+          const source = await loader();
+          if (typeof source === "string") out.push(...scanFile(file, source));
+        } catch {
+          // skip unreadable files
+        }
+      }
+      if (cancelled) return;
+      const seen = new Set<string>();
+      const deduped = out.filter((h) => {
+        const k = `${h.file}:${h.line}:${h.snippet}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      setAllHits(deduped);
+      setScanning(false);
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const filtered = useMemo(() => {
@@ -119,8 +134,7 @@ const BOPABrandingAudit = () => {
 
   if (checking || !isAdmin) return null;
 
-  const filesScanned = Object.keys(SOURCES).length;
-  const allClean = allHits.length === 0;
+  const allClean = !scanning && allHits.length === 0;
 
   return (
     <>
