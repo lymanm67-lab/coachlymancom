@@ -32,6 +32,17 @@ export const getUtmContentForRole = (role: string | null | undefined): string =>
 };
 
 /**
+ * Optional overrides for the UTM tracking parameters.
+ * Defaults match the CEO Dashboard primary CTA so all admin/marketing
+ * funnel CTAs share consistent attribution unless they need to differ.
+ */
+export interface CtaUrlOptions {
+  source?: string;   // utm_source (default: admin_dashboard)
+  medium?: string;   // utm_medium (default: internal_cta)
+  campaign?: string; // utm_campaign (default: ceo_primary)
+}
+
+/**
  * Build the final CTA URL with UTM params merged.
  * - Normalizes missing protocol (adds https://)
  * - Preserves any existing query params on the source URL
@@ -41,23 +52,42 @@ export const getUtmContentForRole = (role: string | null | undefined): string =>
 export const buildCtaUrl = (
   rawUrl: string | null | undefined,
   role: string | null | undefined,
+  options: CtaUrlOptions = {},
 ): string => {
   const utmContent = getUtmContentForRole(role);
+  const utmSource = options.source ?? "admin_dashboard";
+  const utmMedium = options.medium ?? "internal_cta";
+  const utmCampaign = options.campaign ?? "ceo_primary";
+
   try {
     let normalizedUrl = (rawUrl ?? "").trim();
     if (!normalizedUrl) return "#";
+
+    // Relative URLs (e.g. "/funnel/slug") — parse against a placeholder
+    // origin, mutate searchParams, then strip origin back off so the
+    // returned href stays relative.
+    const isRelative = normalizedUrl.startsWith("/") || normalizedUrl.startsWith("?") || normalizedUrl.startsWith("#");
+    if (isRelative) {
+      const u = new URL(normalizedUrl, "https://placeholder.local");
+      u.searchParams.set("utm_source", utmSource);
+      u.searchParams.set("utm_medium", utmMedium);
+      u.searchParams.set("utm_campaign", utmCampaign);
+      u.searchParams.set("utm_content", utmContent);
+      return u.pathname + u.search + u.hash;
+    }
+
     if (!/^https?:\/\//i.test(normalizedUrl)) {
       normalizedUrl = `https://${normalizedUrl}`;
     }
     const u = new URL(normalizedUrl);
-    u.searchParams.set("utm_source", "admin_dashboard");
-    u.searchParams.set("utm_medium", "internal_cta");
-    u.searchParams.set("utm_campaign", "ceo_primary");
+    u.searchParams.set("utm_source", utmSource);
+    u.searchParams.set("utm_medium", utmMedium);
+    u.searchParams.set("utm_campaign", utmCampaign);
     u.searchParams.set("utm_content", utmContent);
     return u.toString();
   } catch {
     if (!rawUrl || typeof rawUrl !== "string") return "#";
     const separator = rawUrl.includes("?") ? "&" : "?";
-    return `${rawUrl}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${utmContent}`;
+    return `${rawUrl}${separator}utm_source=${encodeURIComponent(utmSource)}&utm_medium=${encodeURIComponent(utmMedium)}&utm_campaign=${encodeURIComponent(utmCampaign)}&utm_content=${encodeURIComponent(utmContent)}`;
   }
 };

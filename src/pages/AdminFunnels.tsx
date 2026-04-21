@@ -19,6 +19,7 @@ import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 import VSLProducer from "@/components/funnel/VSLProducer";
 import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
 import FunnelBuilderVisual from "@/components/admin/FunnelBuilderVisual";
+import { buildCtaUrl } from "@/components/erp/ctaUrl";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
@@ -385,7 +386,11 @@ const AdminFunnels = () => {
                                 <FlaskConical className="w-4 h-4 text-accent" />
                               </Button>
                             </a>
-                            <a href={`/funnel/${f.slug}`} target="_blank" rel="noopener noreferrer">
+                            <a
+                              href={buildCtaUrl(`/funnel/${f.slug}`, "admin", { campaign: "admin_funnels_list" })}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
                             </a>
                             <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>

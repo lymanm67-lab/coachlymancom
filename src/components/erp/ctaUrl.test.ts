@@ -185,3 +185,49 @@ describe("buildCtaUrl - special characters & encoding", () => {
     expect(u.searchParams.get("utm_content")).toBe(ROLE_UTM_CONTENT.admin);
   });
 });
+
+describe("buildCtaUrl - relative URLs", () => {
+  it("keeps relative paths relative and adds UTM params", () => {
+    const result = buildCtaUrl("/funnel/5s-diagnostic-starter", "admin");
+    expect(result.startsWith("/funnel/5s-diagnostic-starter?")).toBe(true);
+    expect(result).toContain("utm_source=admin_dashboard");
+    expect(result).toContain(`utm_content=${ROLE_UTM_CONTENT.admin}`);
+  });
+
+  it("preserves existing query params on relative paths", () => {
+    const result = buildCtaUrl("/funnel/x?test=1", "ceo");
+    expect(result.startsWith("/funnel/x?")).toBe(true);
+    expect(result).toContain("test=1");
+    expect(result).toContain(`utm_content=${ROLE_UTM_CONTENT.ceo}`);
+  });
+
+  it("preserves hash fragments on relative paths", () => {
+    const result = buildCtaUrl("/funnel/x#hero", "ceo");
+    expect(result).toContain("#hero");
+    expect(result).toContain("utm_source=admin_dashboard");
+  });
+});
+
+describe("buildCtaUrl - campaign overrides", () => {
+  it("uses custom campaign when provided", () => {
+    const u = new URL(
+      buildCtaUrl("https://example.com", "admin", { campaign: "admin_funnels_list" }),
+    );
+    expect(u.searchParams.get("utm_campaign")).toBe("admin_funnels_list");
+    expect(u.searchParams.get("utm_source")).toBe("admin_dashboard");
+  });
+
+  it("uses custom source/medium/campaign together", () => {
+    const u = new URL(
+      buildCtaUrl("https://example.com", "ceo", {
+        source: "marketing_dashboard",
+        medium: "kpi_card",
+        campaign: "leads_widget",
+      }),
+    );
+    expect(u.searchParams.get("utm_source")).toBe("marketing_dashboard");
+    expect(u.searchParams.get("utm_medium")).toBe("kpi_card");
+    expect(u.searchParams.get("utm_campaign")).toBe("leads_widget");
+    expect(u.searchParams.get("utm_content")).toBe(ROLE_UTM_CONTENT.ceo);
+  });
+});
