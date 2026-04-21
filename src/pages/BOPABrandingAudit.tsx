@@ -1,14 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, ShieldCheck, AlertTriangle, CheckCircle2, FileText, Search } from "lucide-react";
+import { ArrowLeft, ShieldCheck, AlertTriangle, CheckCircle2, FileText, Search, Loader2 } from "lucide-react";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 
-// Pull every source file at build time so the audit always reflects current code.
-const SOURCES = import.meta.glob("/src/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+// Lazy-load each source file at runtime (no eager bundling — keeps chunk size small).
+const SOURCE_LOADERS = import.meta.glob("/src/**/*.{ts,tsx}", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
 
 type Hit = {
   file: string;
@@ -73,22 +73,37 @@ const CTX_COLOR: Record<Hit["context"], string> = {
 const BOPABrandingAudit = () => {
   const { checking, isAdmin } = useRequireAdmin();
   const [filter, setFilter] = useState("");
+  const [allHits, setAllHits] = useState<Hit[]>([]);
+  const [scanning, setScanning] = useState(true);
+  const filesScanned = Object.keys(SOURCE_LOADERS).length;
 
-  const allHits = useMemo<Hit[]>(() => {
-    const out: Hit[] = [];
-    for (const [file, source] of Object.entries(SOURCES)) {
-      // Skip the audit page itself to avoid self-matches
-      if (file.endsWith("BOPABrandingAudit.tsx")) continue;
-      out.push(...scanFile(file, source));
-    }
-    // De-dupe by file+line+snippet
-    const seen = new Set<string>();
-    return out.filter((h) => {
-      const k = `${h.file}:${h.line}:${h.snippet}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    });
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setScanning(true);
+      const out: Hit[] = [];
+      const entries = Object.entries(SOURCE_LOADERS);
+      for (const [file, loader] of entries) {
+        if (file.endsWith("BOPABrandingAudit.tsx")) continue;
+        try {
+          const source = await loader();
+          if (typeof source === "string") out.push(...scanFile(file, source));
+        } catch {
+          // skip unreadable files
+        }
+      }
+      if (cancelled) return;
+      const seen = new Set<string>();
+      const deduped = out.filter((h) => {
+        const k = `${h.file}:${h.line}:${h.snippet}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      setAllHits(deduped);
+      setScanning(false);
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const filtered = useMemo(() => {
@@ -119,8 +134,7 @@ const BOPABrandingAudit = () => {
 
   if (checking || !isAdmin) return null;
 
-  const filesScanned = Object.keys(SOURCES).length;
-  const allClean = allHits.length === 0;
+  const allClean = !scanning && allHits.length === 0;
 
   return (
     <>
@@ -150,7 +164,12 @@ const BOPABrandingAudit = () => {
             <Stat label="Attributes" value={byContext["attribute"]} icon={<AlertTriangle className="w-4 h-4 text-amber-400" />} />
           </div>
 
-          {allClean ? (
+          {scanning ? (
+            <section className="bg-card/30 border border-border/40 rounded-lg p-6 flex items-center gap-3">
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+              <p className="text-sm text-muted-foreground">Scanning {filesScanned} source files...</p>
+            </section>
+          ) : allClean ? (
             <section className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-6 flex items-start gap-3">
               <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
               <div>

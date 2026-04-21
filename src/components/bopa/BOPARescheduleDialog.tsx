@@ -1,23 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CalendarPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { buildGoogleCalendarUrl } from "./calendar";
+import { buildGoogleCalendarUrl, COMMON_TIMEZONES, detectBrowserTimezone, wallTimeToUtcIso } from "./calendar";
 import { logActivity } from "./activityLog";
 import type { Opportunity } from "./types";
 
-// Convert ISO/Date to value compatible with <input type="datetime-local">
-const toLocalInput = (iso: string | null) => {
+// Convert an ISO instant to a wall-clock string (YYYY-MM-DDTHH:mm) in the given IANA timezone,
+// suitable for <input type="datetime-local">.
+const isoToWallInTz = (iso: string | null, tz: string): string => {
   const d = iso ? new Date(iso) : new Date();
-  const tz = d.getTimezoneOffset() * 60000;
-  return new Date(d.getTime() - tz).toISOString().slice(0, 16);
+  const dtf = new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit",
+  });
+  const parts = dtf.formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 };
 
 const DURATIONS = [15, 30, 45, 60, 90, 120];
+const TZ_STORAGE_KEY = "pass.booking.timezone";
 
 export const BOPARescheduleDialog = ({
   opp,
@@ -37,19 +46,50 @@ export const BOPARescheduleDialog = ({
   const [value, setValue] = useState<string>("");
   const [duration, setDuration] = useState<number>(60);
   const [location, setLocation] = useState<string>("");
+  const [timezone, setTimezone] = useState<string>(() => {
+    if (typeof window === "undefined") return "UTC";
+    return localStorage.getItem(TZ_STORAGE_KEY) || detectBrowserTimezone();
+  });
   const [saving, setSaving] = useState(false);
+
+  // Ensure browser-detected tz appears in the dropdown if it's not already in the curated list.
+  const tzOptions = useMemo(() => {
+    const browser = detectBrowserTimezone();
+    const exists = COMMON_TIMEZONES.some((t) => t.value === browser);
+    const current = timezone;
+    const currentExists = COMMON_TIMEZONES.some((t) => t.value === current) || current === browser;
+    const extras: { value: string; label: string }[] = [];
+    if (!exists) extras.push({ value: browser, label: `${browser} (your browser)` });
+    if (!currentExists) extras.push({ value: current, label: current });
+    return [...extras, ...COMMON_TIMEZONES];
+  }, [timezone]);
 
   useEffect(() => {
     if (open && opp) {
-      setValue(toLocalInput(opp.booked_date));
+      setValue(isoToWallInTz(opp.booked_date, timezone));
       setDuration(60);
       setLocation(opp.location ?? "");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, opp]);
+
+  // When timezone changes while the dialog is open, re-render the wall-clock from the existing UTC instant
+  // so the displayed time stays anchored to the same moment unless the user retypes it.
+  useEffect(() => {
+    if (open && opp && opp.booked_date) {
+      setValue(isoToWallInTz(opp.booked_date, timezone));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timezone]);
 
   if (!opp) return null;
   const previous = opp.booked_date;
   const isReschedule = !!previous;
+
+  const onTzChange = (tz: string) => {
+    setTimezone(tz);
+    try { localStorage.setItem(TZ_STORAGE_KEY, tz); } catch { /* ignore */ }
+  };
 
   const save = async (openCalendar: boolean) => {
     if (!value) {
@@ -57,7 +97,7 @@ export const BOPARescheduleDialog = ({
       return;
     }
     setSaving(true);
-    const newIso = new Date(value).toISOString();
+    const newIso = wallTimeToUtcIso(value, timezone);
     const trimmedLocation = location.trim();
     const update: Record<string, unknown> = { booked_date: newIso };
     if (forceStageBooked) update.stage = "booked";
@@ -73,18 +113,22 @@ export const BOPARescheduleDialog = ({
       return;
     }
 
+    const tzLabel = timezone;
+    const displayWhen = `${value.replace("T", " ")} ${tzLabel}`;
     await logActivity({
       opportunityId: opp.id,
       userId: opp.user_id,
       type: "stage_changed",
       summary: isReschedule
-        ? `Rescheduled from ${new Date(previous!).toLocaleString()} to ${new Date(newIso).toLocaleString()} (${duration} min${trimmedLocation ? `, ${trimmedLocation}` : ""})`
-        : `Booked for ${new Date(newIso).toLocaleString()} (${duration} min${trimmedLocation ? `, ${trimmedLocation}` : ""})`,
+        ? `Rescheduled to ${displayWhen} (${duration} min${trimmedLocation ? `, ${trimmedLocation}` : ""})`
+        : `Booked for ${displayWhen} (${duration} min${trimmedLocation ? `, ${trimmedLocation}` : ""})`,
       metadata: {
         from_date: previous,
         to_date: newIso,
         duration_minutes: duration,
         location: trimmedLocation || null,
+        timezone,
+        wall_time: value,
         action: isReschedule ? "rescheduled" : "booked",
       },
     });
@@ -92,7 +136,7 @@ export const BOPARescheduleDialog = ({
     if (openCalendar) {
       const calUrl = buildGoogleCalendarUrl(
         { ...opp, booked_date: newIso, location: trimmedLocation || opp.location },
-        { start: new Date(value), durationMinutes: duration }
+        { startWall: value, durationMinutes: duration, timezone },
       );
       window.open(calUrl, "_blank", "noopener,noreferrer");
     }
@@ -113,22 +157,37 @@ export const BOPARescheduleDialog = ({
           <DialogTitle>{isReschedule ? "Reschedule booking" : "Set booking details"}</DialogTitle>
           <DialogDescription>
             {isReschedule ? (
-              <>Currently booked for <strong>{new Date(previous!).toLocaleString()}</strong>. Update the time, duration, or location and refresh the calendar draft.</>
+              <>Currently booked for <strong>{new Date(previous!).toLocaleString()}</strong>. Update the time, duration, timezone, or location and refresh the calendar draft.</>
             ) : (
-              <>Set the start time, duration, and optional location, then create the Google Calendar draft.</>
+              <>Set the start time, duration, timezone, and optional location, then create the Google Calendar draft.</>
             )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="booked-at">Start date & time</Label>
-            <Input
-              id="booked-at"
-              type="datetime-local"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="booked-at">Start date & time</Label>
+              <Input
+                id="booked-at"
+                type="datetime-local"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="timezone">Timezone</Label>
+              <Select value={timezone} onValueChange={onTzChange}>
+                <SelectTrigger id="timezone" className="min-w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {tzOptions.map((tz) => (
+                    <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="space-y-1.5">
