@@ -18,6 +18,7 @@ const fmt = (n: number) =>
 const CEODashboard = () => {
   const navigate = useNavigate();
   const [funnelLoading, setFunnelLoading] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [ctaDismissed, setCtaDismissed] = useState(() => {
     if (typeof window === "undefined") return false;
     return localStorage.getItem("ceo_cta_dismissed") === "1";
@@ -45,6 +46,7 @@ const CEODashboard = () => {
 
   useEffect(() => {
     loadDashboard();
+    loadUserRole();
     (async () => {
       const { data } = await supabase
         .from("dashboard_cta_settings")
@@ -54,6 +56,23 @@ const CEODashboard = () => {
       if (data) setCta(data as any);
     })();
   }, []);
+
+  const loadUserRole = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      
+      setUserRole(roles?.role || null);
+    } catch (err) {
+      console.error("Failed to load user role:", err);
+    }
+  };
 
   const loadDashboard = async () => {
     try {
@@ -169,13 +188,24 @@ const CEODashboard = () => {
                 u.searchParams.set("utm_source", "admin_dashboard");
                 u.searchParams.set("utm_medium", "internal_cta");
                 u.searchParams.set("utm_campaign", "ceo_primary");
-                u.searchParams.set("utm_content", "5s_growth_accelerator");
+                // Role-based utm_content for segmentation
+                const roleBasedContent = userRole === "admin" 
+                  ? "5s_growth_accelerator_admin" 
+                  : userRole === "moderator"
+                    ? "5s_growth_accelerator_moderator"
+                    : "5s_growth_accelerator_ceo";
+                u.searchParams.set("utm_content", roleBasedContent);
                 return u.toString();
               } catch {
                 // Fallback: append query string manually if URL is malformed
                 if (!cta.url || typeof cta.url !== "string") return "#";
                 const separator = cta.url.includes("?") ? "&" : "?";
-                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=5s_growth_accelerator`;
+                const roleBasedContent = userRole === "admin" 
+                  ? "5s_growth_accelerator_admin" 
+                  : userRole === "moderator"
+                    ? "5s_growth_accelerator_moderator"
+                    : "5s_growth_accelerator_ceo";
+                return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${roleBasedContent}`;
               }
             })()}
             target="_blank"
