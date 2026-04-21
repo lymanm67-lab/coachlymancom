@@ -410,15 +410,17 @@ const AdminFunnels = () => {
                                     </TooltipTrigger>
                                     <TooltipContent
                                       side="top"
-                                      className="max-w-md"
+                                      align="end"
+                                      collisionPadding={12}
+                                      className="w-[min(92vw,28rem)] max-w-[92vw] p-2.5"
                                       id={tooltipId}
                                       role="tooltip"
                                     >
-                                      <div className="space-y-1">
+                                      <div className="space-y-1 min-w-0">
                                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
                                           Final CTA URL (role: admin)
                                         </p>
-                                        <code className="block text-[11px] font-mono break-all leading-relaxed">
+                                        <code className="block w-full max-w-full text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all overflow-hidden">
                                           {liveUrl}
                                         </code>
                                       </div>
