@@ -2248,6 +2248,7 @@ export type Database = {
         Row: {
           audience_description: string | null
           audience_size: number | null
+          auto_sync_on_convert: boolean
           booked_date: string | null
           brand_lane_ids: string[] | null
           contact_email: string | null
@@ -2266,6 +2267,8 @@ export type Database = {
           outcome: string | null
           platform_type: string
           stage: string
+          synced_at: string | null
+          synced_client_id: string | null
           updated_at: string
           user_id: string
           website: string | null
@@ -2273,6 +2276,7 @@ export type Database = {
         Insert: {
           audience_description?: string | null
           audience_size?: number | null
+          auto_sync_on_convert?: boolean
           booked_date?: string | null
           brand_lane_ids?: string[] | null
           contact_email?: string | null
@@ -2291,6 +2295,8 @@ export type Database = {
           outcome?: string | null
           platform_type?: string
           stage?: string
+          synced_at?: string | null
+          synced_client_id?: string | null
           updated_at?: string
           user_id: string
           website?: string | null
@@ -2298,6 +2304,7 @@ export type Database = {
         Update: {
           audience_description?: string | null
           audience_size?: number | null
+          auto_sync_on_convert?: boolean
           booked_date?: string | null
           brand_lane_ids?: string[] | null
           contact_email?: string | null
@@ -2316,11 +2323,21 @@ export type Database = {
           outcome?: string | null
           platform_type?: string
           stage?: string
+          synced_at?: string | null
+          synced_client_id?: string | null
           updated_at?: string
           user_id?: string
           website?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "bopa_opportunities_synced_client_id_fkey"
+            columns: ["synced_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       bopa_outreach_drafts: {
         Row: {

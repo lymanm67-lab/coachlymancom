@@ -8,6 +8,7 @@ import { ArrowLeft, Pencil, ExternalLink, Mail, Phone, MapPin } from "lucide-rea
 import { BOPAScoreEditor } from "@/components/bopa/BOPAScoreEditor";
 import { BOPAAIAssistant } from "@/components/bopa/BOPAAIAssistant";
 import { BOPAOpportunityForm } from "@/components/bopa/BOPAOpportunityForm";
+import { BOPACRMSync } from "@/components/bopa/BOPACRMSync";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 import { STAGE_LABELS, type Opportunity, type Score, type BrandLane } from "@/components/bopa/types";
 
@@ -93,6 +94,8 @@ const BOPAOpportunityDetail = () => {
               {userId && <div className="bg-card/30 border border-border/40 rounded-lg p-5">
                 <BOPAScoreEditor opportunityId={opp.id} userId={userId} initial={score} onChange={() => void load()} />
               </div>}
+
+              <BOPACRMSync opportunity={opp} lanes={lanes} onChange={load} />
 
               <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-2 text-sm">
                 <h3 className="font-heading text-lg mb-1">Contact</h3>
