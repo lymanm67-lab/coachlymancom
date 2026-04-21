@@ -40,11 +40,12 @@ export function CtaUrlPreview({ url, role = "admin", ariaLabel, describedById }:
         <Button
           variant="ghost"
           size="icon"
-          title="View live"
+          title="Preview & open"
           aria-label={ariaLabel}
           aria-describedby={describedById}
+          className="h-11 w-11 sm:h-9 sm:w-9 touch-manipulation"
         >
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
+          <ExternalLink className="w-5 h-5 sm:w-4 sm:h-4" aria-hidden="true" />
           <span className="sr-only">{ariaLabel}</span>
         </Button>
       </PopoverTrigger>
