@@ -20,6 +20,7 @@ import VSLProducer from "@/components/funnel/VSLProducer";
 import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
 import FunnelBuilderVisual from "@/components/admin/FunnelBuilderVisual";
 import { buildCtaUrl } from "@/components/erp/ctaUrl";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
@@ -386,13 +387,26 @@ const AdminFunnels = () => {
                                 <FlaskConical className="w-4 h-4 text-accent" />
                               </Button>
                             </a>
-                            <a
-                              href={buildCtaUrl(`/funnel/${f.slug}`, "admin", { campaign: "admin_funnels_list" })}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
-                            </a>
+                            {(() => {
+                              const liveUrl = buildCtaUrl(`/funnel/${f.slug}`, "admin", { campaign: "admin_funnels_list" });
+                              return (
+                                <TooltipProvider delayDuration={150}>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                                        <Button variant="ghost" size="icon" title="View live"><ExternalLink className="w-4 h-4" /></Button>
+                                      </a>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top" className="max-w-md">
+                                      <div className="space-y-1">
+                                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Final CTA URL (role: admin)</p>
+                                        <code className="block text-[11px] font-mono break-all leading-relaxed">{liveUrl}</code>
+                                      </div>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
+                              );
+                            })()}
                             <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
                               <Edit className="w-4 h-4" />
                             </Button>
