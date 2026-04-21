@@ -95,6 +95,8 @@ const BOPAOpportunityDetail = () => {
                 <BOPAScoreEditor opportunityId={opp.id} userId={userId} initial={score} onChange={() => void load()} />
               </div>}
 
+              <BOPACRMSync opportunity={opp} lanes={lanes} onChange={load} />
+
               <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-2 text-sm">
                 <h3 className="font-heading text-lg mb-1">Contact</h3>
                 {opp.contact_name && <p>{opp.contact_name}</p>}
