@@ -38,9 +38,9 @@ const BOPAHub = () => {
               <p className="text-muted-foreground text-sm mt-1">Stop chasing visibility everywhere. Choose the rooms, hosts, and partnerships most likely to move the needle.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <Button variant="outline" asChild><Link to="/admin/bopa/opportunities"><Table2 className="w-4 h-4 mr-1.5" /> Opportunities</Link></Button>
-              <Button variant="outline" asChild><Link to="/admin/bopa/pipeline"><KanbanSquare className="w-4 h-4 mr-1.5" /> Pipeline</Link></Button>
-              <Button variant="outline" asChild><Link to="/admin/bopa/reports"><BarChart3 className="w-4 h-4 mr-1.5" /> Reports</Link></Button>
+              <Button variant="outline" asChild><Link to="/admin/pass/opportunities"><Table2 className="w-4 h-4 mr-1.5" /> Opportunities</Link></Button>
+              <Button variant="outline" asChild><Link to="/admin/pass/pipeline"><KanbanSquare className="w-4 h-4 mr-1.5" /> Pipeline</Link></Button>
+              <Button variant="outline" asChild><Link to="/admin/pass/reports"><BarChart3 className="w-4 h-4 mr-1.5" /> Reports</Link></Button>
               <Button onClick={() => setFormOpen(true)}><Plus className="w-4 h-4 mr-1.5" /> Add</Button>
             </div>
           </header>
@@ -81,7 +81,7 @@ const BOPAHub = () => {
               <ul className="divide-y divide-border/30">
                 {top.map((o) => (
                   <li key={o.id} className="py-2 flex items-center justify-between">
-                    <Link to={`/admin/bopa/opportunity/${o.id}`} className="text-sm hover:text-primary font-medium">{o.name}</Link>
+                    <Link to={`/admin/pass/opportunity/${o.id}`} className="text-sm hover:text-primary font-medium">{o.name}</Link>
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-muted-foreground capitalize">{o.platform_type.replace(/_/g," ")}</span>
                       <BOPAScoreBadge total={scores[o.id]?.total ?? 0} />
