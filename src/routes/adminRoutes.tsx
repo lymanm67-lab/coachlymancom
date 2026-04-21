@@ -47,6 +47,9 @@ const PrismBudgetEmbed = lazy(() => import("@/pages/PrismBudgetEmbed"));
 const PrismDashboard = lazy(() => import("@/pages/PrismDashboard"));
 const Teleprompter = lazy(() => import("@/pages/Teleprompter"));
 const TeleprompterRemote = lazy(() => import("@/pages/TeleprompterRemote"));
+const EngagementHub = lazy(() => import("@/pages/EngagementHub"));
+const EngagementSessionEdit = lazy(() => import("@/pages/EngagementSessionEdit"));
+const EngagementSessionControl = lazy(() => import("@/pages/EngagementSessionControl"));
 
 const P = PageTransition;
 
@@ -98,4 +101,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/prism-budget/dashboard", element: <P><PrismDashboard /></P> },
   { path: "/teleprompter", element: <Teleprompter /> },
   { path: "/teleprompter/remote", element: <TeleprompterRemote /> },
+  { path: "/admin/engagement", element: <P><EngagementHub /></P> },
+  { path: "/admin/engagement/:id/edit", element: <P><EngagementSessionEdit /></P> },
+  { path: "/admin/engagement/:id/control", element: <P><EngagementSessionControl /></P> },
 ];
