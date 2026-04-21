@@ -53,22 +53,31 @@ const AnimatedRoutes = () => (
 const queryClient = new QueryClient();
 
 const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget", "/prism-budget/dashboard"];
+const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/"];
 
 const AppShell = () => {
   const location = useLocation();
-  const isFullscreenRoute = FULLSCREEN_ROUTES.includes(location.pathname);
+  const isFullscreenRoute =
+    FULLSCREEN_ROUTES.includes(location.pathname) ||
+    FULLSCREEN_PREFIXES.some((p) => location.pathname.startsWith(p));
 
   const TrackingPixels = lazy(() => import("./components/TrackingPixels"));
 
   return (
     <Suspense fallback={null}>
       <SkipToContent />
-      <AppLayout>
-        <BackToERP />
+      {isFullscreenRoute ? (
         <main id="main-content" role="main" aria-label="Page content">
           <AnimatedRoutes />
         </main>
-      </AppLayout>
+      ) : (
+        <AppLayout>
+          <BackToERP />
+          <main id="main-content" role="main" aria-label="Page content">
+            <AnimatedRoutes />
+          </main>
+        </AppLayout>
+      )}
       {!isFullscreenRoute && (
         <>
           <TawkToChat />
