@@ -10,21 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import AIInsightCards from "./AIInsightCards";
+import { buildCtaUrl, getUtmContentForRole, ROLE_UTM_CONTENT, DEFAULT_UTM_CONTENT } from "./ctaUrl";
 
 /* ── helpers ── */
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 
-/* ── Role → utm_content mapping (single source of truth) ── */
-const ROLE_UTM_CONTENT: Record<string, string> = {
-  ceo: "5s_growth_accelerator_ceo",
-  admin: "5s_growth_accelerator_admin",
-  moderator: "5s_growth_accelerator_moderator",
-  user: "5s_growth_accelerator_user",
-};
-const DEFAULT_UTM_CONTENT = "5s_growth_accelerator_ceo";
-const getUtmContentForRole = (role: string | null): string =>
-  (role && ROLE_UTM_CONTENT[role.toLowerCase()]) || DEFAULT_UTM_CONTENT;
 
 const CEODashboard = () => {
   const navigate = useNavigate();
@@ -143,25 +134,10 @@ const CEODashboard = () => {
   };
 
   // Build the final CTA URL with UTM parameters (memoized)
-  const finalCtaUrl = useMemo(() => {
-    try {
-      let normalizedUrl = cta.url?.trim() || "";
-      if (!normalizedUrl) return "#";
-      if (!/^https?:\/\//i.test(normalizedUrl)) {
-        normalizedUrl = `https://${normalizedUrl}`;
-      }
-      const u = new URL(normalizedUrl);
-      u.searchParams.set("utm_source", "admin_dashboard");
-      u.searchParams.set("utm_medium", "internal_cta");
-      u.searchParams.set("utm_campaign", "ceo_primary");
-      u.searchParams.set("utm_content", getUtmContentForRole(userRole));
-      return u.toString();
-    } catch {
-      if (!cta.url || typeof cta.url !== "string") return "#";
-      const separator = cta.url.includes("?") ? "&" : "?";
-      return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${getUtmContentForRole(userRole)}`;
-    }
-  }, [cta.url, userRole]);
+  const finalCtaUrl = useMemo(
+    () => buildCtaUrl(cta.url, userRole),
+    [cta.url, userRole],
+  );
 
   const copyFinalUrl = async () => {
     try {
