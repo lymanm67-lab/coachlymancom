@@ -4,8 +4,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Sparkles, Copy, Save } from "lucide-react";
+import { Sparkles, Copy, Save, Mail, MessageSquare, Send } from "lucide-react";
 import { logActivity } from "./activityLog";
+import { buildMailtoUrl, buildSmsUrl, buildSubject, openInNewTab, splitSubjectAndBody } from "./sendActions";
 import type { Opportunity, BrandLane } from "./types";
 
 const TYPES = [
