@@ -84,22 +84,39 @@ export const BOPABookingStatus = ({ opportunityId, opportunityName, userId, isBo
 
   return (
     <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-3 text-sm">
-      <div className="flex items-center gap-2">
-        <CalendarCheck className="w-4 h-4 text-primary" />
-        <h3 className="font-heading text-lg">Invite & Reminders</h3>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2">
+          <CalendarCheck className="w-4 h-4 text-primary" />
+          <h3 className="font-heading text-lg">Invite & Reminders</h3>
+        </div>
+        {latestStatus ? (() => {
+          const LatestIcon = STATUS_ICON[latestStatus];
+          return (
+            <div
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-background/40 ${STATUS_COLOR[latestStatus]} border-current/40`}
+              title={`Latest RSVP logged ${new Date(entries[0].created_at).toLocaleString()}`}
+            >
+              <LatestIcon className="w-3.5 h-3.5" />
+              <span className="text-xs font-bold uppercase tracking-wide">{STATUS_LABEL[latestStatus]}</span>
+            </div>
+          );
+        })() : (
+          <span className="text-[10px] uppercase tracking-wide text-muted-foreground px-2 py-1 rounded-full border border-border/40">
+            No RSVP yet
+          </span>
+        )}
       </div>
+
+      {latestStatus && entries[0] && (
+        <p className="text-[11px] text-muted-foreground">
+          Last update {new Date(entries[0].created_at).toLocaleString()}
+        </p>
+      )}
 
       {!isBooked && (
         <p className="text-xs text-muted-foreground">
           No booking yet. Once moved to <strong>Booked</strong>, log reminders and RSVP responses here.
         </p>
-      )}
-
-      {latestStatus && (
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-muted-foreground">Latest:</span>
-          <span className={`font-semibold ${STATUS_COLOR[latestStatus]}`}>{STATUS_LABEL[latestStatus]}</span>
-        </div>
       )}
 
       <div className="grid grid-cols-2 gap-2">
