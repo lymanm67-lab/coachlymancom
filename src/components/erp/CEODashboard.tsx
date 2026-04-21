@@ -134,25 +134,10 @@ const CEODashboard = () => {
   };
 
   // Build the final CTA URL with UTM parameters (memoized)
-  const finalCtaUrl = useMemo(() => {
-    try {
-      let normalizedUrl = cta.url?.trim() || "";
-      if (!normalizedUrl) return "#";
-      if (!/^https?:\/\//i.test(normalizedUrl)) {
-        normalizedUrl = `https://${normalizedUrl}`;
-      }
-      const u = new URL(normalizedUrl);
-      u.searchParams.set("utm_source", "admin_dashboard");
-      u.searchParams.set("utm_medium", "internal_cta");
-      u.searchParams.set("utm_campaign", "ceo_primary");
-      u.searchParams.set("utm_content", getUtmContentForRole(userRole));
-      return u.toString();
-    } catch {
-      if (!cta.url || typeof cta.url !== "string") return "#";
-      const separator = cta.url.includes("?") ? "&" : "?";
-      return `${cta.url}${separator}utm_source=admin_dashboard&utm_medium=internal_cta&utm_campaign=ceo_primary&utm_content=${getUtmContentForRole(userRole)}`;
-    }
-  }, [cta.url, userRole]);
+  const finalCtaUrl = useMemo(
+    () => buildCtaUrl(cta.url, userRole),
+    [cta.url, userRole],
+  );
 
   const copyFinalUrl = async () => {
     try {
