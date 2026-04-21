@@ -17,6 +17,7 @@ const fmt = (n: number) =>
 
 const CEODashboard = () => {
   const navigate = useNavigate();
+  const [funnelLoading, setFunnelLoading] = useState(false);
   const [stats, setStats] = useState({
     totalClients: 0,
     activeProposals: 0,
@@ -127,6 +128,14 @@ const CEODashboard = () => {
         target="_blank"
         rel="noopener noreferrer"
         className="block group"
+        onClick={(e) => {
+          if (funnelLoading) {
+            e.preventDefault();
+            return;
+          }
+          setFunnelLoading(true);
+          setTimeout(() => setFunnelLoading(false), 2000);
+        }}
       >
         <Card className="bg-gradient-to-r from-primary/15 via-amber-500/10 to-primary/15 border-primary/40 hover:border-primary transition-all hover:shadow-lg hover:shadow-primary/10">
           <CardContent className="p-5 flex items-center justify-between gap-4 flex-wrap">
@@ -143,9 +152,21 @@ const CEODashboard = () => {
                 </p>
               </div>
             </div>
-            <Button className="gap-2 shrink-0 group-hover:translate-x-0.5 transition-transform">
-              Open Funnel
-              <ArrowUpRight className="w-4 h-4" />
+            <Button 
+              className="gap-2 shrink-0 group-hover:translate-x-0.5 transition-transform"
+              disabled={funnelLoading}
+            >
+              {funnelLoading ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  Opening...
+                </>
+              ) : (
+                <>
+                  Open Funnel
+                  <ArrowUpRight className="w-4 h-4" />
+                </>
+              )}
             </Button>
           </CardContent>
         </Card>
