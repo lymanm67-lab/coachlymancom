@@ -25,6 +25,30 @@ const isoToWallInTz = (iso: string | null, tz: string): string => {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 };
 
+// Round up to the next 5-minute increment in the given IANA timezone.
+const next5MinInTz = (tz: string): string => {
+  const now = new Date();
+  const dtf = new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit",
+  });
+  const parts = dtf.formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  const year = Number(get("year"));
+  const month = Number(get("month"));
+  const day = Number(get("day"));
+  const hour = Number(get("hour"));
+  let minute = Number(get("minute"));
+  minute = Math.ceil(minute / 5) * 5;
+  if (minute >= 60) {
+    minute = 0;
+    const nextHour = new Date(year, month - 1, day, hour + 1);
+    return isoToWallInTz(nextHour.toISOString(), tz);
+  }
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour").padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+};
+
 const DURATIONS = [15, 30, 45, 60, 90, 120];
 const TZ_STORAGE_KEY = "pass.booking.timezone";
 const TZ_PER_OPP_STORAGE_KEY = "pass.booking.timezone.byOpportunity";
