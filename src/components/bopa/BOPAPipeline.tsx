@@ -86,7 +86,7 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
                   onDragStart={(e) => e.dataTransfer.setData("text/plain", o.id)}
                   className="bg-background/60 border border-border/40 rounded-md p-2 text-xs hover:border-primary/40 transition"
                 >
-                  <Link to={`/admin/bopa/opportunity/${o.id}`} className="font-medium text-foreground hover:text-primary block truncate">{o.name}</Link>
+                  <Link to={`/admin/pass/opportunity/${o.id}`} className="font-medium text-foreground hover:text-primary block truncate">{o.name}</Link>
                   <div className="flex items-center justify-between mt-1.5">
                     <span className="text-muted-foreground capitalize">{o.platform_type.replace(/_/g, " ")}</span>
                     <BOPAScoreBadge total={scores[o.id]?.total ?? 0} />
