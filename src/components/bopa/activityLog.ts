@@ -5,6 +5,7 @@ export type ActivityType =
   | "ai_generated"
   | "draft_saved"
   | "pitch_logged"
+  | "pitch_sent"
   | "stage_changed"
   | "crm_synced"
   | "note_added"
