@@ -10,21 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import AIInsightCards from "./AIInsightCards";
+import { buildCtaUrl, getUtmContentForRole, ROLE_UTM_CONTENT, DEFAULT_UTM_CONTENT } from "./ctaUrl";
 
 /* ── helpers ── */
 const fmt = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 
-/* ── Role → utm_content mapping (single source of truth) ── */
-const ROLE_UTM_CONTENT: Record<string, string> = {
-  ceo: "5s_growth_accelerator_ceo",
-  admin: "5s_growth_accelerator_admin",
-  moderator: "5s_growth_accelerator_moderator",
-  user: "5s_growth_accelerator_user",
-};
-const DEFAULT_UTM_CONTENT = "5s_growth_accelerator_ceo";
-const getUtmContentForRole = (role: string | null): string =>
-  (role && ROLE_UTM_CONTENT[role.toLowerCase()]) || DEFAULT_UTM_CONTENT;
 
 const CEODashboard = () => {
   const navigate = useNavigate();
