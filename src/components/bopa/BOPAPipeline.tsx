@@ -1,41 +1,37 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { BOPAScoreBadge } from "./BOPAScoreBadge";
 import { logActivity } from "./activityLog";
 import { buildGoogleCalendarUrl } from "./calendar";
+import { BOPARescheduleDialog } from "./BOPARescheduleDialog";
 import { STAGES, STAGE_LABELS, type Opportunity, type Score } from "./types";
 
 export const BOPAPipeline = ({ opps, scores, onChange }: {
   opps: Opportunity[]; scores: Record<string, Score>; onChange: () => void;
 }) => {
   const { toast } = useToast();
+  const [rescheduleOpp, setRescheduleOpp] = useState<Opportunity | null>(null);
 
   const move = async (oppId: string, stage: string) => {
     const opp = opps.find((o) => o.id === oppId);
     if (!opp || opp.stage === stage) return;
 
-    const update: Record<string, unknown> = { stage };
-    let bookedNow: string | null = null;
-    if (stage === "booked" && !opp.booked_date) {
-      bookedNow = new Date().toISOString();
-      update.booked_date = bookedNow;
+    // Always route Booked through the dialog so user can set time, duration, location.
+    if (stage === "booked") {
+      setRescheduleOpp(opp);
+      return;
     }
 
-    const { error } = await supabase.from("bopa_opportunities").update(update).eq("id", oppId);
+    const { error } = await supabase.from("bopa_opportunities").update({ stage }).eq("id", oppId);
     if (error) { toast({ title: "Move failed", description: error.message, variant: "destructive" }); return; }
 
     await logActivity({
       opportunityId: oppId, userId: opp.user_id, type: "stage_changed",
-      summary: `Moved from ${STAGE_LABELS[opp.stage]} to ${STAGE_LABELS[stage as keyof typeof STAGE_LABELS]}${bookedNow ? ` (booked ${new Date(bookedNow).toLocaleString()})` : ""}`,
-      metadata: { from: opp.stage, to: stage, booked_date: bookedNow },
+      summary: `Moved from ${STAGE_LABELS[opp.stage]} to ${STAGE_LABELS[stage as keyof typeof STAGE_LABELS]}`,
+      metadata: { from: opp.stage, to: stage },
     });
-
-    if (stage === "booked") {
-      const calUrl = buildGoogleCalendarUrl({ ...opp, booked_date: bookedNow ?? opp.booked_date });
-      window.open(calUrl, "_blank", "noopener,noreferrer");
-      toast({ title: "Booked logged", description: "Google Calendar draft opened in a new tab." });
-    }
 
     // Auto-sync to CRM when reaching "converted" if enabled and not already synced
     if (stage === "converted" && opp?.auto_sync_on_convert && !opp.synced_client_id && opp.contact_email) {
@@ -69,6 +65,7 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
   };
 
   return (
+    <>
     <div className="grid grid-flow-col auto-cols-[minmax(240px,1fr)] gap-3 overflow-x-auto pb-4">
       {STAGES.map((stage) => {
         const items = opps.filter((o) => o.stage === stage);
@@ -108,5 +105,12 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
         );
       })}
     </div>
+    <BOPARescheduleDialog
+      opp={rescheduleOpp}
+      open={!!rescheduleOpp}
+      onOpenChange={(o) => { if (!o) setRescheduleOpp(null); }}
+      onUpdated={onChange}
+    />
+    </>
   );
 };
