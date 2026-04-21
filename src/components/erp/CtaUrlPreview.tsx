@@ -93,7 +93,7 @@ export function CtaUrlPreview({ url, role = "admin", ariaLabel, describedById }:
           >
             {url}
           </code>
-          <div className="flex gap-2 pt-1">
+          <div className="flex gap-2 pt-1 shrink-0">
             <Button
               type="button"
               variant="outline"
