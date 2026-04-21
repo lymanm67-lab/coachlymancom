@@ -57,6 +57,9 @@ export type Opportunity = {
   follow_up_date: string | null;
   booked_date: string | null;
   outcome: string | null;
+  synced_client_id: string | null;
+  synced_at: string | null;
+  auto_sync_on_convert: boolean;
   created_at: string;
   updated_at: string;
 };
