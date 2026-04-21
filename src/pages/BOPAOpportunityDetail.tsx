@@ -147,9 +147,34 @@ const BOPAOpportunityDetail = () => {
               <BOPACRMSync opportunity={opp} lanes={lanes} onChange={load} />
 
               <section className="bg-card/30 border border-border/40 rounded-lg p-5 space-y-3 text-sm">
-                <div className="flex items-center gap-2">
-                  <CalendarCheck className="w-4 h-4 text-primary" />
-                  <h3 className="font-heading text-lg">Booking</h3>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <CalendarCheck className="w-4 h-4 text-primary" />
+                    <h3 className="font-heading text-lg">Booking</h3>
+                  </div>
+                  {(() => {
+                    const raw = latestRsvp?.status;
+                    const map: Record<string, { label: string; cls: string }> = {
+                      accepted: { label: "Accepted", cls: "text-emerald-400 border-emerald-400/40" },
+                      declined: { label: "Declined", cls: "text-destructive border-destructive/40" },
+                      sent: { label: "Pending RSVP", cls: "text-sky-400 border-sky-400/40" },
+                      no_response: { label: "No response", cls: "text-amber-400 border-amber-400/40" },
+                    };
+                    const info = raw ? map[raw] : null;
+                    if (!info) return (
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground px-2 py-0.5 rounded-full border border-border/40">
+                        No invite sent
+                      </span>
+                    );
+                    return (
+                      <span
+                        className={`text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full border bg-background/40 ${info.cls}`}
+                        title={`Latest RSVP ${new Date(latestRsvp!.at).toLocaleString()}`}
+                      >
+                        {info.label}
+                      </span>
+                    );
+                  })()}
                 </div>
                 {opp.booked_date ? (
                   <p className="text-xs text-muted-foreground">
