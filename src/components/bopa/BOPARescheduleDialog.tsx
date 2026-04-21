@@ -104,6 +104,26 @@ export const BOPARescheduleDialog = ({
     };
   }, [value, timezone, browserTz]);
 
+  // Inline validation for the datetime-local input.
+  // Treats anything not matching YYYY-MM-DDTHH:mm, unparseable, or > 5 min in the past as invalid.
+  const validation = useMemo<{ ok: boolean; message: string | null; tone: "error" | "warn" | "info" }>(() => {
+    if (!value) return { ok: false, message: "Pick a start date and time.", tone: "info" };
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
+      return { ok: false, message: "Date/time looks incomplete. Use the format YYYY-MM-DD HH:MM.", tone: "error" };
+    }
+    let utcIso: string;
+    try { utcIso = wallTimeToUtcIso(value, timezone); }
+    catch { return { ok: false, message: "Could not interpret that date/time in the selected timezone.", tone: "error" }; }
+    const d = new Date(utcIso);
+    if (Number.isNaN(d.getTime())) return { ok: false, message: "That date/time is not valid.", tone: "error" };
+    const year = Number(value.slice(0, 4));
+    if (year < 1970 || year > 2100) return { ok: false, message: "Year must be between 1970 and 2100.", tone: "error" };
+    const diffMin = (d.getTime() - Date.now()) / 60000;
+    if (diffMin < -5) return { ok: false, message: "That start time is in the past. Pick a future time.", tone: "error" };
+    if (diffMin < 15) return { ok: true, message: "Heads up: this start time is less than 15 minutes from now.", tone: "warn" };
+    return { ok: true, message: null, tone: "info" };
+  }, [value, timezone]);
+
   // Ensure browser-detected tz appears in the dropdown if it's not already in the curated list.
   const tzOptions = useMemo(() => {
     const browser = detectBrowserTimezone();
@@ -149,8 +169,12 @@ export const BOPARescheduleDialog = ({
   };
 
   const save = async (openCalendar: boolean) => {
-    if (!value) {
-      toast({ title: "Pick a date and time", variant: "destructive" });
+    if (!validation.ok) {
+      toast({
+        title: "Fix the start time",
+        description: validation.message ?? "Please pick a valid future date and time.",
+        variant: "destructive",
+      });
       return;
     }
     setSaving(true);
@@ -233,7 +257,26 @@ export const BOPARescheduleDialog = ({
                 type="datetime-local"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
+                min="1970-01-01T00:00"
+                max="2100-12-31T23:59"
+                aria-invalid={!validation.ok}
+                aria-describedby="booked-at-help"
+                className={!validation.ok ? "border-destructive focus-visible:ring-destructive" : undefined}
               />
+              {validation.message && (
+                <p
+                  id="booked-at-help"
+                  className={`text-[11px] ${
+                    validation.tone === "error"
+                      ? "text-destructive"
+                      : validation.tone === "warn"
+                      ? "text-amber-500"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {validation.message}
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="timezone">Timezone</Label>
@@ -306,8 +349,8 @@ export const BOPARescheduleDialog = ({
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button variant="outline" onClick={() => save(false)} disabled={saving}>Save only</Button>
-          <Button onClick={() => save(true)} disabled={saving}>
+          <Button variant="outline" onClick={() => save(false)} disabled={saving || !validation.ok}>Save only</Button>
+          <Button onClick={() => save(true)} disabled={saving || !validation.ok}>
             <CalendarPlus className="w-4 h-4 mr-1.5" />
             {isReschedule ? "Save & refresh calendar" : "Save & open calendar"}
           </Button>
