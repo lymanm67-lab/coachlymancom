@@ -177,11 +177,24 @@ const BOPAOpportunityDetail = () => {
                     );
                   })()}
                 </div>
-                {opp.booked_date ? (
-                  <p className="text-xs text-muted-foreground">
-                    Booked <strong className="text-foreground">{new Date(opp.booked_date).toLocaleString()}</strong>
-                  </p>
-                ) : (
+                {opp.booked_date ? (() => {
+                  let tz: string | null = null;
+                  try {
+                    const raw = localStorage.getItem("pass.booking.timezone.byOpportunity");
+                    if (raw) tz = (JSON.parse(raw) as Record<string, string>)?.[opp.id] ?? null;
+                  } catch { /* ignore */ }
+                  const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                  const effectiveTz = tz || browserTz;
+                  const fmt = new Intl.DateTimeFormat(undefined, {
+                    timeZone: effectiveTz, dateStyle: "medium", timeStyle: "short", timeZoneName: "short",
+                  }).format(new Date(opp.booked_date));
+                  return (
+                    <p className="text-xs text-muted-foreground">
+                      Booked <strong className="text-foreground">{fmt}</strong>
+                      <span className="ml-1 text-[10px] uppercase tracking-wide text-muted-foreground/80">({effectiveTz})</span>
+                    </p>
+                  );
+                })() : (
                   <p className="text-xs text-muted-foreground">Not yet booked. Move to <strong>Booked</strong> on the pipeline to log automatically.</p>
                 )}
                 <div className="flex flex-col gap-1.5">

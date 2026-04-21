@@ -142,6 +142,15 @@ export const BOPAActivityTimeline = ({ opportunityId, refreshKey = 0 }: {
         <ol className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
           {filtered.map((e) => {
             const Icon = ICONS[e.activity_type] ?? Activity;
+            const tz = typeof e.metadata?.timezone === "string" ? (e.metadata.timezone as string) : null;
+            const isBookingRelated =
+              e.activity_type === "booking_reminder" ||
+              e.activity_type === "follow_up_scheduled" ||
+              e.activity_type === "follow_up_completed" ||
+              (e.activity_type === "stage_changed" && (
+                typeof e.metadata?.action === "string" &&
+                ["booked", "rescheduled"].includes(e.metadata.action as string)
+              ));
             return (
               <li key={e.id} className="flex gap-3 text-xs">
                 <div className={`mt-0.5 shrink-0 ${COLORS[e.activity_type] ?? "text-muted-foreground"}`}>
@@ -151,6 +160,9 @@ export const BOPAActivityTimeline = ({ opportunityId, refreshKey = 0 }: {
                   <p className="text-foreground">{e.summary}</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">
                     {new Date(e.created_at).toLocaleString()}
+                    {isBookingRelated && tz && (
+                      <span className="ml-1.5 uppercase tracking-wide text-muted-foreground/80">· tz: {tz}</span>
+                    )}
                   </p>
                 </div>
               </li>
