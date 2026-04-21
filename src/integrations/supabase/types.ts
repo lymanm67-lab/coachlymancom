@@ -5562,6 +5562,118 @@ export type Database = {
           },
         ]
       }
+      live_poll_sessions: {
+        Row: {
+          active_poll_id: string | null
+          created_at: string
+          id: string
+          join_code: string
+          owner_id: string
+          status: Database["public"]["Enums"]["live_session_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active_poll_id?: string | null
+          created_at?: string
+          id?: string
+          join_code: string
+          owner_id: string
+          status?: Database["public"]["Enums"]["live_session_status"]
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          active_poll_id?: string | null
+          created_at?: string
+          id?: string
+          join_code?: string
+          owner_id?: string
+          status?: Database["public"]["Enums"]["live_session_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      live_poll_votes: {
+        Row: {
+          answer: Json
+          created_at: string
+          id: string
+          participant_id: string
+          poll_id: string
+        }
+        Insert: {
+          answer: Json
+          created_at?: string
+          id?: string
+          participant_id: string
+          poll_id: string
+        }
+        Update: {
+          answer?: Json
+          created_at?: string
+          id?: string
+          participant_id?: string
+          poll_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_poll_votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "live_polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_polls: {
+        Row: {
+          correct_answer: Json | null
+          created_at: string
+          id: string
+          is_active: boolean
+          options: Json
+          order_index: number
+          question: string
+          session_id: string
+          type: Database["public"]["Enums"]["live_poll_type"]
+          updated_at: string
+        }
+        Insert: {
+          correct_answer?: Json | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          options?: Json
+          order_index?: number
+          question: string
+          session_id: string
+          type?: Database["public"]["Enums"]["live_poll_type"]
+          updated_at?: string
+        }
+        Update: {
+          correct_answer?: Json | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          options?: Json
+          order_index?: number
+          question?: string
+          session_id?: string
+          type?: Database["public"]["Enums"]["live_poll_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_polls_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "live_poll_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marketing_campaign_steps: {
         Row: {
           agent_name: string
@@ -8619,6 +8731,14 @@ export type Database = {
         | "revenue_share"
         | "custom_rev_share"
         | "tiered"
+      live_poll_type:
+        | "mc"
+        | "wordcloud"
+        | "rating"
+        | "text"
+        | "quiz"
+        | "ranking"
+      live_session_status: "draft" | "live" | "closed"
       partner_lane:
         | "affiliate"
         | "referral_partner"
@@ -8793,6 +8913,8 @@ export const Constants = {
         "custom_rev_share",
         "tiered",
       ],
+      live_poll_type: ["mc", "wordcloud", "rating", "text", "quiz", "ranking"],
+      live_session_status: ["draft", "live", "closed"],
       partner_lane: [
         "affiliate",
         "referral_partner",

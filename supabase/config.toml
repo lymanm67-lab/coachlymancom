@@ -92,3 +92,6 @@ verify_jwt = false
 
 [functions.hedra-avatar]
 verify_jwt = false
+
+[functions.live-poll-vote]
+verify_jwt = false
