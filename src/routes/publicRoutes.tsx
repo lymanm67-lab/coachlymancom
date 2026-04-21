@@ -85,6 +85,7 @@ const FindYourMarket = lazy(() => import("@/pages/FindYourMarket"));
 const MarketReport2026 = lazy(() => import("@/pages/MarketReport2026"));
 const PresenterView = lazy(() => import("@/pages/PresenterView"));
 const AudiencePollView = lazy(() => import("@/pages/AudiencePollView"));
+const EmbedPollResults = lazy(() => import("@/pages/EmbedPollResults"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const P = PageTransition;
@@ -176,6 +177,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/market-report-2026", element: <P><MarketReport2026 /></P> },
   { path: "/present/:sessionId", element: <PresenterView /> },
   { path: "/poll/:joinCode", element: <AudiencePollView /> },
+  { path: "/embed/poll/:pollId", element: <EmbedPollResults /> },
 ];
 
 export const catchAllRoute: RouteConfig = {
