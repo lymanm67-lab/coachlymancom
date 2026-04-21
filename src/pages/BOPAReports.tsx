@@ -34,7 +34,7 @@ const BOPAReports = () => {
       <Helmet><title>PASS Reports</title></Helmet>
       <div className="min-h-screen bg-dark-section text-foreground p-6 md:p-10">
         <div className="max-w-6xl mx-auto space-y-6">
-          <h1 className="text-2xl font-heading font-bold">Reports & Insights</h1>
+          <h1 className="text-2xl font-heading font-bold">PASS Reports & Insights</h1>
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <Stat label="Total" value={totals.total} />

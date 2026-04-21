@@ -34,7 +34,7 @@ const BOPAHub = () => {
           <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-primary text-sm font-semibold mb-1"><Compass className="w-4 h-4" /> PASS</div>
-              <h1 className="text-3xl md:text-4xl font-heading font-bold">Preferred Audience Selection System</h1>
+              <h1 className="text-3xl md:text-4xl font-heading font-bold">PASS — Preferred Audience Selection System</h1>
               <p className="text-muted-foreground text-sm mt-1">Stop chasing visibility everywhere. Choose the rooms, hosts, and partnerships most likely to move the needle.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">

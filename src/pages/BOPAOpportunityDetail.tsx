@@ -57,7 +57,7 @@ const BOPAOpportunityDetail = () => {
       <Helmet><title>{opp.name} | PASS</title></Helmet>
       <div className="min-h-screen bg-dark-section text-foreground p-6 md:p-10">
         <div className="max-w-6xl mx-auto space-y-5">
-          <Link to="/admin/pass/opportunities" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"><ArrowLeft className="w-3 h-3" /> All opportunities</Link>
+          <Link to="/admin/pass/opportunities" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"><ArrowLeft className="w-3 h-3" /> All PASS opportunities</Link>
 
           <header className="flex flex-col md:flex-row md:items-start justify-between gap-3">
             <div>
