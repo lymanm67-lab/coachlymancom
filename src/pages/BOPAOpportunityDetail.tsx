@@ -148,11 +148,21 @@ const BOPAOpportunityDetail = () => {
                   <h3 className="font-heading text-lg">Booking</h3>
                 </div>
                 {opp.booked_date ? (
-                  <p className="text-xs text-muted-foreground">
-                    Booked <strong className="text-foreground">{new Date(opp.booked_date).toLocaleString()}</strong>
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">
+                      Booked <strong className="text-foreground">{new Date(opp.booked_date).toLocaleString()}</strong>
+                    </p>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setRescheduleOpen(true)}>
+                      <RefreshCw className="w-3 h-3 mr-1" /> Reschedule
+                    </Button>
+                  </div>
                 ) : (
-                  <p className="text-xs text-muted-foreground">Not yet booked. Move to <strong>Booked</strong> on the pipeline to log automatically.</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">Not yet booked. Move to <strong>Booked</strong> on the pipeline to log automatically.</p>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setRescheduleOpen(true)}>
+                      <CalendarPlus className="w-3 h-3 mr-1" /> Set time
+                    </Button>
+                  </div>
                 )}
                 <div className="flex flex-col gap-1.5">
                   <a
