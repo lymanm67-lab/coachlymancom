@@ -27,18 +27,23 @@ const BOPAOpportunityDetail = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [drafts, setDrafts] = useState<any[]>([]);
+  const [latestRsvp, setLatestRsvp] = useState<{ status: string; at: string } | null>(null);
 
   const load = async () => {
     if (!id) return;
     const { data: { session } } = await supabase.auth.getSession();
     setUserId(session?.user.id ?? null);
-    const [{ data: o }, { data: s }, { data: l }, { data: d }] = await Promise.all([
+    const [{ data: o }, { data: s }, { data: l }, { data: d }, { data: r }] = await Promise.all([
       supabase.from("bopa_opportunities").select("*").eq("id", id).maybeSingle(),
       supabase.from("bopa_scores").select("*").eq("opportunity_id", id).maybeSingle(),
       supabase.from("bopa_brand_lanes").select("*").order("name"),
       supabase.from("bopa_outreach_drafts").select("*").eq("opportunity_id", id).order("created_at", { ascending: false }),
+      supabase.from("bopa_activity_log").select("metadata, created_at").eq("opportunity_id", id).eq("activity_type", "booking_reminder").order("created_at", { ascending: false }).limit(1),
     ]);
     setOpp(o as any); setScore(s as any); setLanes((l ?? []) as any); setDrafts(d ?? []);
+    const last = r?.[0];
+    const status = (last?.metadata as any)?.status as string | undefined;
+    setLatestRsvp(last && status ? { status, at: last.created_at } : null);
   };
 
   useEffect(() => { void load(); }, [id]);
