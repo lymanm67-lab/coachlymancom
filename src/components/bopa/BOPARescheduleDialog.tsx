@@ -276,26 +276,28 @@ export const BOPARescheduleDialog = ({
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="booked-at">Start date & time</Label>
-              <Input
-                id="booked-at"
-                type="datetime-local"
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                min="1970-01-01T00:00"
-                max="2100-12-31T23:59"
-                aria-invalid={!validation.ok}
-                aria-describedby="booked-at-help"
-                className={!validation.ok ? "border-destructive focus-visible:ring-destructive" : undefined}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-9 px-2 text-xs shrink-0"
-                onClick={() => setValue(next5MinInTz(timezone))}
-              >
-                Set to now
-              </Button>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="booked-at"
+                  type="datetime-local"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  min="1970-01-01T00:00"
+                  max="2100-12-31T23:59"
+                  aria-invalid={!validation.ok}
+                  aria-describedby="booked-at-help"
+                  className={!validation.ok ? "border-destructive focus-visible:ring-destructive" : undefined}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 px-2 text-xs shrink-0"
+                  onClick={() => setValue(next5MinInTz(timezone))}
+                >
+                  Set to now
+                </Button>
+              </div>
               {validation.message && (
                 <p
                   id="booked-at-help"
