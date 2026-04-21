@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   DollarSign, Users, FileText, AlertTriangle, TrendingUp,
   Clock, Zap, ArrowUpRight, ArrowDownRight, CheckCircle2,
-  CalendarDays, Target, Sparkles, X,
+  CalendarDays, Target, Sparkles, X, Eye, EyeOff, Copy, Check,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
