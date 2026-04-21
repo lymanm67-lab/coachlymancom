@@ -119,7 +119,7 @@ export const BOPARescheduleDialog = ({
     const year = Number(value.slice(0, 4));
     if (year < 1970 || year > 2100) return { ok: false, message: "Year must be between 1970 and 2100.", tone: "error" };
     const diffMin = (d.getTime() - Date.now()) / 60000;
-    if (diffMin < -5) return { ok: false, message: "That start time is in the past. Pick a future time.", tone: "error" };
+    if (diffMin < -5) return { ok: false, message: `That start time is in the past for ${timezone}. Pick a future time.`, tone: "error" };
     if (diffMin < 15) return { ok: true, message: "Heads up: this start time is less than 15 minutes from now.", tone: "warn" };
     return { ok: true, message: null, tone: "info" };
   }, [value, timezone]);
