@@ -20,7 +20,7 @@ import VSLProducer from "@/components/funnel/VSLProducer";
 import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
 import FunnelBuilderVisual from "@/components/admin/FunnelBuilderVisual";
 import { buildCtaUrl } from "@/components/erp/ctaUrl";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { CtaUrlPreview } from "@/components/erp/CtaUrlPreview";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
   slug: "",
@@ -389,44 +389,13 @@ const AdminFunnels = () => {
                             </a>
                             {(() => {
                               const liveUrl = buildCtaUrl(`/funnel/${f.slug}`, "admin", { campaign: "admin_funnels_list" });
-                              const tooltipId = `cta-url-preview-${f.id}`;
-                              const ariaLabel = `View live funnel ${f.name}. Opens ${liveUrl} in a new tab.`;
                               return (
-                                <TooltipProvider delayDuration={150}>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <a
-                                        href={liveUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label={ariaLabel}
-                                        aria-describedby={tooltipId}
-                                      >
-                                        <Button variant="ghost" size="icon" title="View live">
-                                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                                          <span className="sr-only">{ariaLabel}</span>
-                                        </Button>
-                                      </a>
-                                    </TooltipTrigger>
-                                    <TooltipContent
-                                      side="top"
-                                      align="end"
-                                      collisionPadding={12}
-                                      className="w-[min(92vw,28rem)] max-w-[92vw] p-2.5"
-                                      id={tooltipId}
-                                      role="tooltip"
-                                    >
-                                      <div className="space-y-1 min-w-0">
-                                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                                          Final CTA URL (role: admin)
-                                        </p>
-                                        <code className="block w-full max-w-full text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all overflow-hidden">
-                                          {liveUrl}
-                                        </code>
-                                      </div>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </TooltipProvider>
+                                <CtaUrlPreview
+                                  url={liveUrl}
+                                  role="admin"
+                                  ariaLabel={`Preview and open live funnel ${f.name}`}
+                                  describedById={`cta-url-preview-${f.id}`}
+                                />
                               );
                             })()}
                             <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
