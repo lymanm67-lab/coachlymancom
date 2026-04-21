@@ -23,11 +23,11 @@ const BOPAOpportunities = () => {
 
   return (
     <>
-      <Helmet><title>BOPA Opportunities</title></Helmet>
+      <Helmet><title>PASS Opportunities</title></Helmet>
       <div className="min-h-screen bg-dark-section text-foreground p-6 md:p-10">
         <div className="max-w-7xl mx-auto space-y-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-heading font-bold">All Opportunities</h1>
+            <h1 className="text-2xl font-heading font-bold">PASS Audience Opportunities</h1>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-1.5" /> Import</Button>
               <Button onClick={() => setOpen(true)}><Plus className="w-4 h-4 mr-1.5" /> Add</Button>
