@@ -33,11 +33,11 @@ export const BOPACRMSync = ({ opportunity, lanes, onChange }: {
     }
     setBusy(true);
     try {
-      const tags = ["bopa", `platform:${opportunity.platform_type}`, ...laneTags(opportunity.brand_lane_ids, lanes).map((s) => `lane:${s}`)];
+      const tags = ["pass", `platform:${opportunity.platform_type}`, ...laneTags(opportunity.brand_lane_ids, lanes).map((s) => `lane:${s}`)];
       if (opportunity.is_warm) tags.push("warm-lead");
 
       const attribution = [
-        `Source: BOPA Finder`,
+        `Source: PASS`,
         `Platform: ${opportunity.platform_type.replace(/_/g, " ")}`,
         opportunity.niche ? `Niche: ${opportunity.niche}` : null,
         opportunity.audience_size ? `Audience: ${opportunity.audience_size.toLocaleString()}` : null,

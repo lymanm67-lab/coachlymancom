@@ -48,7 +48,7 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
         company: opp.name,
         phone: opp.contact_phone,
         state: opp.location,
-        notes: `Source: BOPA Finder\nPlatform: ${opp.platform_type}\nAuto-synced on conversion.${opp.notes ? `\n\n${opp.notes}` : ""}`,
+        notes: `Source: PASS\nPlatform: ${opp.platform_type}\nAuto-synced on conversion.${opp.notes ? `\n\n${opp.notes}` : ""}`,
         lead_source: "bopa",
         pipeline_stage: "client",
         tags,

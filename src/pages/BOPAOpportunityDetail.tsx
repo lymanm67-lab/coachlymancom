@@ -47,7 +47,7 @@ const BOPAOpportunityDetail = () => {
 
   return (
     <>
-      <Helmet><title>{opp.name} | BOPA</title></Helmet>
+      <Helmet><title>{opp.name} | PASS</title></Helmet>
       <div className="min-h-screen bg-dark-section text-foreground p-6 md:p-10">
         <div className="max-w-6xl mx-auto space-y-5">
           <Link to="/admin/bopa/opportunities" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"><ArrowLeft className="w-3 h-3" /> All opportunities</Link>
