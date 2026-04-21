@@ -90,7 +90,7 @@ const BOPAOpportunityDetail = () => {
                 </section>
               )}
 
-              <BOPAActivityTimeline opportunityId={opp.id} refreshKey={opp.updated_at} />
+              <BOPAActivityTimeline opportunityId={opp.id} refreshKey={new Date(opp.updated_at).getTime()} />
             </div>
 
             <div className="space-y-5">
