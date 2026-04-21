@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, ChevronLeft, QrCode, Copy, ArrowUp, ArrowDown } from "lucide-react";
+import { Plus, Trash2, ChevronLeft, Copy, ArrowUp, ArrowDown, FileDown } from "lucide-react";
 import { POLL_TYPE_LABELS, getAudienceUrl } from "@/lib/livePoll";
+import { exportPollsToPptx } from "@/lib/exportPollsToPptx";
 import { toast } from "sonner";
 import { QRCodeCanvas } from "qrcode.react";
 
@@ -113,6 +114,27 @@ const EngagementSessionEdit = () => {
               <Link to={`/present/${id}`} target="_blank">
                 <Button className="bg-amber-500 hover:bg-amber-600 text-black">Present</Button>
               </Link>
+              <Button
+                variant="outline"
+                className="gap-1"
+                onClick={async () => {
+                  if (!polls.length) return toast.error("Add at least one poll first");
+                  toast.loading("Building PowerPoint…", { id: "pptx" });
+                  try {
+                    await exportPollsToPptx({
+                      sessionTitle: session.title,
+                      joinCode: session.join_code,
+                      polls: polls as any,
+                      presenterUrlBase: window.location.origin,
+                    });
+                    toast.success("PowerPoint downloaded", { id: "pptx" });
+                  } catch (e: any) {
+                    toast.error(e.message ?? "Export failed", { id: "pptx" });
+                  }
+                }}
+              >
+                <FileDown className="w-4 h-4" /> Export to PowerPoint
+              </Button>
             </div>
           </div>
 
