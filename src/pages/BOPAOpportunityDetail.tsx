@@ -27,6 +27,7 @@ const BOPAOpportunityDetail = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [drafts, setDrafts] = useState<any[]>([]);
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
 
   const load = async () => {
     if (!id) return;
