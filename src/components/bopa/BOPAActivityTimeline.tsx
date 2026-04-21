@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Activity, Sparkles, Target, Send, ArrowRight, UserPlus, FileText, Plus, Pencil, CalendarCheck, BellRing, CheckCircle2 } from "lucide-react";
+import { Activity, Sparkles, Target, Send, ArrowRight, UserPlus, FileText, Plus, Pencil, CalendarCheck, BellRing, CheckCircle2, Search, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import type { ActivityType } from "./activityLog";
 
 type Entry = {
@@ -43,11 +45,23 @@ const COLORS: Record<ActivityType, string> = {
   follow_up_completed: "text-emerald-400",
 };
 
+type FilterKey = "all" | "booking" | "outreach" | "ai" | "stage";
+
+const FILTER_GROUPS: Record<FilterKey, { label: string; types: ActivityType[] | "all" }> = {
+  all: { label: "All", types: "all" },
+  booking: { label: "Booking & RSVP", types: ["booking_reminder", "follow_up_scheduled", "follow_up_completed"] },
+  outreach: { label: "Outreach", types: ["pitch_logged", "pitch_sent", "draft_saved"] },
+  ai: { label: "AI", types: ["ai_generated"] },
+  stage: { label: "Stage", types: ["stage_changed", "opportunity_created", "opportunity_updated", "crm_synced", "score_changed"] },
+};
+
 export const BOPAActivityTimeline = ({ opportunityId, refreshKey = 0 }: {
   opportunityId: string; refreshKey?: number;
 }) => {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<FilterKey>("all");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -64,21 +78,69 @@ export const BOPAActivityTimeline = ({ opportunityId, refreshKey = 0 }: {
     return () => { cancelled = true; };
   }, [opportunityId, refreshKey]);
 
+  const filtered = useMemo(() => {
+    const group = FILTER_GROUPS[filter];
+    const q = search.trim().toLowerCase();
+    return entries.filter((e) => {
+      if (group.types !== "all" && !group.types.includes(e.activity_type)) return false;
+      if (q && !e.summary.toLowerCase().includes(q) && !e.activity_type.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [entries, filter, search]);
+
   return (
     <section className="bg-card/30 border border-border/40 rounded-lg p-5">
       <div className="flex items-center gap-2 mb-3">
         <Activity className="w-4 h-4 text-primary" />
         <h3 className="font-heading text-lg">Activity Log</h3>
-        <span className="text-xs text-muted-foreground ml-auto">{entries.length}</span>
+        <span className="text-xs text-muted-foreground ml-auto">
+          {filter === "all" && !search ? entries.length : `${filtered.length} of ${entries.length}`}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 mb-3">
+        {(Object.keys(FILTER_GROUPS) as FilterKey[]).map((k) => (
+          <Button
+            key={k}
+            size="sm"
+            variant={filter === k ? "default" : "outline"}
+            onClick={() => setFilter(k)}
+            className="h-6 px-2 text-[10px]"
+          >
+            {FILTER_GROUPS[k].label}
+          </Button>
+        ))}
+      </div>
+
+      <div className="relative mb-3">
+        <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search summaries..."
+          className="h-8 pl-7 pr-7 text-xs"
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => setSearch("")}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            aria-label="Clear search"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
 
       {loading ? (
         <p className="text-xs text-muted-foreground">Loading...</p>
       ) : entries.length === 0 ? (
         <p className="text-xs text-muted-foreground">No activity yet. Score, generate, pitch, or sync to see entries.</p>
+      ) : filtered.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No entries match this filter.</p>
       ) : (
         <ol className="space-y-3 max-h-[400px] overflow-y-auto pr-1">
-          {entries.map((e) => {
+          {filtered.map((e) => {
             const Icon = ICONS[e.activity_type] ?? Activity;
             return (
               <li key={e.id} className="flex gap-3 text-xs">
