@@ -46,6 +46,7 @@ const CEODashboard = () => {
 
   useEffect(() => {
     loadDashboard();
+    loadUserRole();
     (async () => {
       const { data } = await supabase
         .from("dashboard_cta_settings")
@@ -55,6 +56,23 @@ const CEODashboard = () => {
       if (data) setCta(data as any);
     })();
   }, []);
+
+  const loadUserRole = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      
+      setUserRole(roles?.role || null);
+    } catch (err) {
+      console.error("Failed to load user role:", err);
+    }
+  };
 
   const loadDashboard = async () => {
     try {
