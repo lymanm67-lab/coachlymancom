@@ -1,14 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, ShieldCheck, AlertTriangle, CheckCircle2, FileText, Search } from "lucide-react";
+import { ArrowLeft, ShieldCheck, AlertTriangle, CheckCircle2, FileText, Search, Loader2 } from "lucide-react";
 import { BackToERPButton } from "@/components/bopa/BackToERPButton";
 
-// Pull every source file at build time so the audit always reflects current code.
-const SOURCES = import.meta.glob("/src/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+// Lazy-load each source file at runtime (no eager bundling — keeps chunk size small).
+const SOURCE_LOADERS = import.meta.glob("/src/**/*.{ts,tsx}", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
 
 type Hit = {
   file: string;
