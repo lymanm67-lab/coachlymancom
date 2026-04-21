@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
 import { BOPAScoreBadge } from "./BOPAScoreBadge";
+import { logActivity } from "./activityLog";
 import type { Score } from "./types";
 
 const DIMS: { key: keyof Pick<Score, "relevance"|"trust_transfer"|"visibility"|"accessibility"|"monetization">; label: string }[] = [
@@ -26,13 +27,25 @@ export const BOPAScoreEditor = ({ opportunityId, userId, initial, onChange }: {
 
   const total = vals.relevance + vals.trust_transfer + vals.visibility + vals.accessibility + vals.monetization;
 
+  const logTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const save = async (next: typeof vals) => {
+    const prevTotal = vals.relevance + vals.trust_transfer + vals.visibility + vals.accessibility + vals.monetization;
+    const newTotal = next.relevance + next.trust_transfer + next.visibility + next.accessibility + next.monetization;
     setVals(next);
-    onChange?.(next.relevance + next.trust_transfer + next.visibility + next.accessibility + next.monetization);
+    onChange?.(newTotal);
     await supabase.from("bopa_scores").upsert(
       { opportunity_id: opportunityId, user_id: userId, ...next },
       { onConflict: "opportunity_id" }
     );
+    // Debounce activity log so dragging a slider doesn't spam entries
+    if (logTimer.current) clearTimeout(logTimer.current);
+    logTimer.current = setTimeout(() => {
+      void logActivity({
+        opportunityId, userId, type: "score_changed",
+        summary: `Score updated to ${newTotal}/50 (was ${prevTotal})`,
+        metadata: { previous_total: prevTotal, new_total: newTotal, ...next },
+      });
+    }, 1500);
   };
 
   return (
