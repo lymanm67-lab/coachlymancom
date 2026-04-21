@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { BOPAScoreBadge } from "./BOPAScoreBadge";
+import { logActivity } from "./activityLog";
+import { buildGoogleCalendarUrl } from "./calendar";
 import { STAGES, STAGE_LABELS, type Opportunity, type Score } from "./types";
 
 export const BOPAPipeline = ({ opps, scores, onChange }: {
@@ -11,8 +13,29 @@ export const BOPAPipeline = ({ opps, scores, onChange }: {
 
   const move = async (oppId: string, stage: string) => {
     const opp = opps.find((o) => o.id === oppId);
-    const { error } = await supabase.from("bopa_opportunities").update({ stage }).eq("id", oppId);
+    if (!opp || opp.stage === stage) return;
+
+    const update: Record<string, unknown> = { stage };
+    let bookedNow: string | null = null;
+    if (stage === "booked" && !opp.booked_date) {
+      bookedNow = new Date().toISOString();
+      update.booked_date = bookedNow;
+    }
+
+    const { error } = await supabase.from("bopa_opportunities").update(update).eq("id", oppId);
     if (error) { toast({ title: "Move failed", description: error.message, variant: "destructive" }); return; }
+
+    await logActivity({
+      opportunityId: oppId, userId: opp.user_id, type: "stage_changed",
+      summary: `Moved from ${STAGE_LABELS[opp.stage]} to ${STAGE_LABELS[stage as keyof typeof STAGE_LABELS]}${bookedNow ? ` (booked ${new Date(bookedNow).toLocaleString()})` : ""}`,
+      metadata: { from: opp.stage, to: stage, booked_date: bookedNow },
+    });
+
+    if (stage === "booked") {
+      const calUrl = buildGoogleCalendarUrl({ ...opp, booked_date: bookedNow ?? opp.booked_date });
+      window.open(calUrl, "_blank", "noopener,noreferrer");
+      toast({ title: "Booked logged", description: "Google Calendar draft opened in a new tab." });
+    }
 
     // Auto-sync to CRM when reaching "converted" if enabled and not already synced
     if (stage === "converted" && opp?.auto_sync_on_convert && !opp.synced_client_id && opp.contact_email) {
