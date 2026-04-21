@@ -96,6 +96,7 @@ export const BOPARescheduleDialog = ({
     return localStorage.getItem(TZ_STORAGE_KEY) || detectBrowserTimezone();
   });
   const [saving, setSaving] = useState(false);
+  const [originalTz, setOriginalTz] = useState<string | null>(null);
 
   const browserTz = useMemo(() => detectBrowserTimezone(), []);
 
@@ -169,6 +170,7 @@ export const BOPARescheduleDialog = ({
       setValue(isoToWallInTz(opp.booked_date, effectiveTz));
       setDuration(60);
       setLocation(opp.location ?? "");
+      setOriginalTz(effectiveTz);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, opp]);
@@ -308,7 +310,18 @@ export const BOPARescheduleDialog = ({
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="timezone">Timezone</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="timezone">Timezone</Label>
+                {originalTz && originalTz !== timezone && (
+                  <button
+                    type="button"
+                    onClick={() => onTzChange(originalTz)}
+                    className="text-[11px] text-primary hover:underline"
+                  >
+                    Reset to {originalTz}
+                  </button>
+                )}
+              </div>
               <Select value={timezone} onValueChange={onTzChange}>
                 <SelectTrigger id="timezone" className="min-w-[200px]">
                   <SelectValue />
