@@ -12,7 +12,9 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Users, Brain, Share2, AlertTriangle, ShieldAlert, Sparkles,
   Zap, Search, PlayCircle, Award, Sparkle, Loader2, Trash2, Plus, Download,
+  Target, Briefcase, MapPin, Globe, FileText, Link2, Tag,
 } from "lucide-react";
+import { QueryTerminal, QueryBlock, QueryTemplate, QueryValueMap } from "@/components/marketing/research/QueryTerminal";
 
 type Persona = {
   id: string;
