@@ -156,7 +156,19 @@ export function CtaUrlPreview({ url, rebuild, role = "admin", ariaLabel, describ
           {editing ? (
             <MappingEditor onClose={() => setEditing(false)} />
           ) : (
-            <div className="flex gap-2 pt-1 shrink-0">
+            <div className="flex flex-wrap gap-2 pt-1 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs px-2"
+                onClick={selectAll}
+                aria-label="Select the entire CTA URL text"
+                title="Select all"
+              >
+                <MousePointerClick className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                Select all
+              </Button>
               <Button
                 type="button"
                 variant="outline"
