@@ -7420,6 +7420,209 @@ export type Database = {
           },
         ]
       }
+      prospect_api_credits: {
+        Row: {
+          credits_limit: number
+          credits_used: number
+          id: string
+          period_month: string
+          provider: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          credits_limit?: number
+          credits_used?: number
+          id?: string
+          period_month: string
+          provider: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          credits_limit?: number
+          credits_used?: number
+          id?: string
+          period_month?: string
+          provider?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      prospect_list_items: {
+        Row: {
+          created_at: string
+          id: string
+          list_id: string
+          notes: string | null
+          result_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          list_id: string
+          notes?: string | null
+          result_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          list_id?: string
+          notes?: string | null
+          result_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_list_items_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_list_items_result_id_fkey"
+            columns: ["result_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_results"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_lists: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      prospect_results: {
+        Row: {
+          company: string | null
+          company_domain: string | null
+          created_at: string
+          email: string | null
+          email_confidence: number | null
+          email_status: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string
+          industry: string | null
+          last_name: string | null
+          linkedin_url: string | null
+          location: string | null
+          raw: Json | null
+          search_id: string | null
+          source: string
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          company?: string | null
+          company_domain?: string | null
+          created_at?: string
+          email?: string | null
+          email_confidence?: number | null
+          email_status?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string
+          industry?: string | null
+          last_name?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          raw?: Json | null
+          search_id?: string | null
+          source?: string
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          company?: string | null
+          company_domain?: string | null
+          created_at?: string
+          email?: string | null
+          email_confidence?: number | null
+          email_status?: string | null
+          first_name?: string | null
+          full_name?: string | null
+          id?: string
+          industry?: string | null
+          last_name?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          raw?: Json | null
+          search_id?: string | null
+          source?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_results_search_id_fkey"
+            columns: ["search_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_searches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_searches: {
+        Row: {
+          created_at: string
+          filters: Json
+          id: string
+          notes: string | null
+          provider: string
+          query_hash: string | null
+          result_count: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          notes?: string | null
+          provider?: string
+          query_hash?: string | null
+          result_count?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          notes?: string | null
+          provider?: string
+          query_hash?: string | null
+          result_count?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       referral_codes: {
         Row: {
           code: string
