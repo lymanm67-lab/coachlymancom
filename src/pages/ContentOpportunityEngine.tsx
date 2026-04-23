@@ -151,7 +151,19 @@ export default function ContentOpportunityEngine() {
     setSavingId(r.video_id);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { toast.error("Sign in required"); return; }
+      if (!user) {
+        toast.error("Sign in required to save to library", {
+          description: "Your session expired. Sign back in to bookmark this video.",
+          action: {
+            label: "Sign in",
+            onClick: () => {
+              const redirect = encodeURIComponent(window.location.pathname + window.location.search);
+              window.location.href = `/auth?redirect=${redirect}`;
+            },
+          },
+        });
+        return;
+      }
       const { error } = await supabase.from("yt_opportunity_library").upsert({
         user_id: user.id,
         video_id: r.video_id,
@@ -178,14 +190,11 @@ export default function ContentOpportunityEngine() {
       }, { onConflict: "user_id,video_id" });
       if (error) throw error;
       setSavedIds(prev => new Set(prev).add(r.video_id));
-      toast.success("Saved to library", {
-        description: "View it in your Library tab",
-        action: {
-          label: "Go to Library",
-          onClick: () => setView("library")
-        }
+      await loadLibrary();
+      setView("library");
+      toast.success("Saved — switched to Library", {
+        description: r.title?.slice(0, 80) || "Bookmark added",
       });
-      loadLibrary();
     } catch (e: any) {
       toast.error(e?.message || "Save failed");
     } finally {
