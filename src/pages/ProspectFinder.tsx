@@ -54,6 +54,7 @@ export default function ProspectFinder() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ProspectResult[]>([]);
   const [loadingEmailFor, setLoadingEmailFor] = useState<string | null>(null);
+  const [loadingIntentFor, setLoadingIntentFor] = useState<string | null>(null);
   const [credits, setCredits] = useState({ apolloUsed: 0, apolloLimit: 75, hunterUsed: 0, hunterLimit: 25 });
 
   const periodMonth = useMemo(() => new Date().toISOString().slice(0, 7) + "-01", []);
@@ -149,6 +150,32 @@ export default function ProspectFinder() {
       toast({ title: "Verify cascade failed", description: e instanceof Error ? e.message : "Unknown error", variant: "destructive" });
     } finally {
       setLoadingEmailFor(null);
+    }
+  };
+
+  const enrichIntent = async (r: ProspectResult) => {
+    if (!r.id || !r.company) return;
+    setLoadingIntentFor(r.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("prospect-enrich-intent", {
+        body: { result_id: r.id, company: r.company, domain: r.company_domain },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setResults((prev) => prev.map((x) => x.id === r.id ? {
+        ...x,
+        intent_score: data.intent_score,
+        intent_signals: data.intent_signals,
+        tech_stack: data.tech_stack,
+      } : x));
+      toast({
+        title: `Intent ${data.intent_score}/100`,
+        description: data.intent_signals?.summary || `${data.tech_stack?.length ?? 0} tech detected, ${data.intent_signals?.signals?.length ?? 0} signals`,
+      });
+    } catch (e) {
+      toast({ title: "Intent scan failed", description: e instanceof Error ? e.message : "Unknown error", variant: "destructive" });
+    } finally {
+      setLoadingIntentFor(null);
     }
   };
 
@@ -249,7 +276,9 @@ export default function ProspectFinder() {
         results={results}
         onFindEmail={findEmail}
         onAddToList={addToList}
+        onEnrichIntent={enrichIntent}
         loadingEmailFor={loadingEmailFor}
+        loadingIntentFor={loadingIntentFor}
       />
     </div>
   );

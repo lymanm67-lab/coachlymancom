@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckCircle2, HelpCircle, Linkedin, Mail, Search, Plus, ShieldCheck, ShieldAlert, ShieldX } from "lucide-react";
+import { CheckCircle2, HelpCircle, Linkedin, Mail, Search, Plus, ShieldCheck, ShieldAlert, ShieldX, Radar, Loader2 } from "lucide-react";
 import { EmailConfidenceRing } from "./EmailConfidenceRing";
+import { IntentSignalBadge } from "./IntentSignalBadge";
 
 export interface ProspectResult {
   id?: string;
@@ -18,13 +19,18 @@ export interface ProspectResult {
   linkedin_url?: string | null;
   location?: string | null;
   source?: string | null;
+  intent_score?: number | null;
+  intent_signals?: { summary?: string; signals?: string[]; tech_categories?: string[] } | null;
+  tech_stack?: string[] | null;
 }
 
 interface Props {
   results: ProspectResult[];
   onFindEmail: (r: ProspectResult) => void;
   onAddToList: (r: ProspectResult) => void;
+  onEnrichIntent?: (r: ProspectResult) => void;
   loadingEmailFor?: string | null;
+  loadingIntentFor?: string | null;
 }
 
 function emailBadge(status?: string | null) {
@@ -49,7 +55,7 @@ function sourceBadge(source?: string | null) {
   return <Badge className="bg-cyan-500/15 text-cyan-400 border-cyan-500/30">Apollo</Badge>;
 }
 
-export function ProspectResultsTable({ results, onFindEmail, onAddToList, loadingEmailFor }: Props) {
+export function ProspectResultsTable({ results, onFindEmail, onAddToList, onEnrichIntent, loadingEmailFor, loadingIntentFor }: Props) {
   if (!results.length) {
     return (
       <div className="text-center py-12 text-muted-foreground text-sm">
@@ -67,6 +73,7 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, loadin
             <TableHead>Title</TableHead>
             <TableHead>Company</TableHead>
             <TableHead>Email</TableHead>
+            <TableHead>Intent</TableHead>
             <TableHead>Source</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
@@ -106,6 +113,24 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, loadin
                       <Search className="w-3 h-3" />
                       {loadingEmailFor === r.id ? "Verifying…" : "Find + Verify"}
                     </Button>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {r.intent_score != null ? (
+                    <IntentSignalBadge score={r.intent_score} signals={r.intent_signals} techStack={r.tech_stack} />
+                  ) : onEnrichIntent ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-xs gap-1"
+                      disabled={loadingIntentFor === r.id || !r.company}
+                      onClick={() => onEnrichIntent(r)}
+                    >
+                      {loadingIntentFor === r.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Radar className="w-3 h-3" />}
+                      {loadingIntentFor === r.id ? "Scanning…" : "Scan"}
+                    </Button>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
                   )}
                 </TableCell>
                 <TableCell>{sourceBadge(r.source)}</TableCell>
