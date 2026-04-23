@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Flame, Brain } from "lucide-react";
+import { BarChart3, Flame, Brain, Users } from "lucide-react";
 import MarketResearch from "@/pages/MarketResearch";
 import ContentOpportunityEngine from "@/pages/ContentOpportunityEngine";
 import AIResearchHub from "@/pages/AIResearchHub";
+import ProspectFinder from "@/pages/ProspectFinder";
 import { TabIntroNarration } from "@/components/marketing/research/TabIntroNarration";
 
 const TAB_OVERVIEWS: Record<string, { title: string; overview: string; accent: string }> = {
@@ -25,6 +26,12 @@ const TAB_OVERVIEWS: Record<string, { title: string; overview: string; accent: s
     overview:
       "The AI Research Hub runs the same question through ChatGPT for analysis and Perplexity for live web research with citations, side by side. Use Perplexity for anything time-sensitive or anything that needs real sources. Use ChatGPT for analysis, copy generation, and structured output. Tap the AI suggestions dropdown to get eight ready-made research prompts based on your niche or trending topics, then refine the winning answer into a blog post, ad hook, or sales script.",
   },
+  prospects: {
+    title: "Prospect Finder — what this tab does",
+    accent: "text-amber-400",
+    overview:
+      "Prospect Finder is a hybrid lookup that combines Apollo (75 free people searches per month) with Hunter.io (25 free email verifications per month). Use the quick templates to load proven filter sets like DODD Agency Owners in Ohio or Church Youth Pastors in the Midwest, then refine titles, seniority, company size, industries, and location. Apollo finds the contacts and surfaces verified emails when available. For anyone missing a verified email, click Find via Hunter to enrich one prospect at a time. The credit meter at the top right tells you exactly how many free lookups remain so you never blow the cap. Export to CSV when you have a clean list ready for outreach.",
+  },
 };
 
 const ResearchHub = () => {
@@ -37,10 +44,11 @@ const ResearchHub = () => {
         <p className="text-sm text-muted-foreground mt-1">Market data, content opportunities, and deep AI research in one hub</p>
       </div>
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="mb-4">
+        <TabsList className="mb-4 flex-wrap h-auto">
           <TabsTrigger value="market" className="gap-2"><BarChart3 className="w-4 h-4" /> Market Intelligence</TabsTrigger>
           <TabsTrigger value="opportunity" className="gap-2"><Flame className="w-4 h-4" /> YT Opportunity Engine</TabsTrigger>
           <TabsTrigger value="ai" className="gap-2"><Brain className="w-4 h-4" /> AI Research</TabsTrigger>
+          <TabsTrigger value="prospects" className="gap-2"><Users className="w-4 h-4 text-amber-400" /> Prospect Finder</TabsTrigger>
         </TabsList>
 
         {current && (
@@ -54,6 +62,7 @@ const ResearchHub = () => {
         <TabsContent value="market" className="-mx-6 lg:-mx-8 -mt-6"><MarketResearch /></TabsContent>
         <TabsContent value="opportunity" className="-mx-6 lg:-mx-8 -mt-6"><ContentOpportunityEngine /></TabsContent>
         <TabsContent value="ai" className="-mx-6 lg:-mx-8 -mt-6"><AIResearchHub /></TabsContent>
+        <TabsContent value="prospects" className="-mx-6 lg:-mx-8 -mt-6"><ProspectFinder /></TabsContent>
       </Tabs>
     </div>
   );
