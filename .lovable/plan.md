@@ -1,62 +1,136 @@
 
 
-# Hybrid Prospect Finder — tied into Market Intelligence
+# Path C: Full 97/100 Prospect Finder Build
 
-Add a fourth tab inside the Research & Intelligence hub (`/admin/marketing/research`) called **Prospect Finder**, sitting next to Market Intelligence, YT Opportunity Engine, and AI Research. Built on the existing `<QueryTerminal>` UX so it feels native to the hub.
+Architecting the upgrade from **73 → 97/100** across 6 phases. Build in order — each phase ships independently and adds testable value.
 
-## Where it lives
+## Score Math (current → target)
 
-```text
-/admin/marketing/research
-  ├─ Market Intelligence  (existing)
-  ├─ YT Opportunity Engine (existing)
-  ├─ AI Research          (existing)
-  └─ Prospect Finder      (NEW — Apollo + Hunter hybrid)
+| Area | Weight | Now | Target | Δ |
+|---|---|---|---|---|
+| Email Accuracy | 18% | 70 | 95 | +4.5 |
+| Intent Signals | 12% | 30 | 90 | +7.2 |
+| Workflow Integration | 12% | 55 | 90 | +4.2 |
+| Database Coverage | 18% | 60 | 80 | +3.6 |
+| Compliance & Trust | 8% | 50 | 90 | +3.2 |
+| Niche Fit | 7% | 80 | 95 | +1.1 |
+| **Total gain** | | | | **+24 → 97** |
+
+## Phase Plan (build order = highest leverage first)
+
+### Phase 1 — Email Verify Cascade (+4 pts, ~6 credits)
+- New edge fn `prospect-verify-email-cascade` — Apollo email → Hunter find → **NeverBounce verify**
+- Schema: add `email_confidence INT (0-100)`, change `email_status` enum to include `verified_deliverable`
+- UI: confidence ring badge in `ProspectResultsTable`
+- **Needs:** `NEVERBOUNCE_API_KEY` (~$10/mo for 1k verifications)
+
+### Phase 2 — Intent Signals Layer (+8 pts, ~9 credits) ← biggest single jump
+- New edge fn `prospect-enrich-intent` — fan-out to 3 sources:
+  - **Perplexity** (already configured) — recent funding/hiring/news per company
+  - **BuiltWith** — tech stack signals (HubSpot/Salesforce/etc installs)
+  - **Google Jobs** via SerpAPI — open roles mentioning category keywords
+- Schema: `intent_score INT`, `intent_signals JSONB[]`, `intent_enriched_at TIMESTAMPTZ`
+- UI: 🔥 intent badge + signal chips ("Hiring SDR · Just raised Series A")
+- **Needs:** `BUILTWITH_API_KEY` (~$295/mo), `SERPAPI_KEY` (~$75/mo)
+
+### Phase 3 — Workflow Integration (+4 pts, ~7 credits)
+- New edge fn `prospect-push-to-sequence` — webhook dispatcher for Instantly/Smartlead/Lemlist
+- HubSpot sync via existing connector (`standard_connectors hubspot`)
+- Bulk CSV export with **column mapping UI** (drag-reorder, rename headers)
+- New tables: `prospect_saved_searches`, `prospect_search_alerts` + pg_cron daily diff job
+- UI: "Push to…" dropdown per row + bulk action bar
+
+### Phase 4 — Database Coverage (+3 pts, ~6 credits)
+- New edge fn `prospect-enrich-pdl` — People Data Labs fallback when Apollo misses
+- Optional PhantomBuster LinkedIn Sales Nav scraper hook (async, queued)
+- Caching: store every enriched contact in `prospect_results` w/ `enrichment_source[]` so repeat queries don't re-bill
+- **Needs:** `PEOPLE_DATA_LABS_API_KEY` (~$98/mo), optional `PHANTOMBUSTER_API_KEY`
+
+### Phase 5 — Compliance & Trust (+3 pts, ~5 credits)
+- New table `prospect_suppression_list` (uploaded unsubscribes, hashed emails)
+- Edge fn `prospect-compliance-check` — GDPR/CCPA jurisdiction flag + suppression filter on export
+- Domain warm-up score lookup via existing email infra
+- UI: compliance gate modal before CSV export / sequence push
+
+### Phase 6 — Niche Fit Polish (+2 pts, ~3 credits)
+- 6 pre-built ICP templates (Coaches $10-50k MRR, Agencies hiring SDRs, Pastors 500+ congregation, DODD owners scaling, Faith-based founders, Compliance officers)
+- "Find lookalikes" action — uses Apollo `match` endpoint w/ seed prospect
+
+---
+
+## Files & Schema (full scope)
+
+### New Edge Functions (5)
+```
+supabase/functions/prospect-verify-email-cascade/index.ts
+supabase/functions/prospect-enrich-intent/index.ts
+supabase/functions/prospect-push-to-sequence/index.ts
+supabase/functions/prospect-enrich-pdl/index.ts
+supabase/functions/prospect-compliance-check/index.ts
 ```
 
-One new tab in `ResearchHub.tsx`, one new page component, plus a `TabIntroNarration` overview entry. No new top-level route — it's a child of the existing hub.
+### Migrations (4)
+1. `prospect_results` — add `email_confidence`, `intent_score`, `intent_signals`, `intent_enriched_at`, `enrichment_source[]`
+2. New table `prospect_saved_searches` (+ RLS user_id = auth.uid)
+3. New table `prospect_search_alerts` + pg_cron scheduled diff
+4. New table `prospect_suppression_list` (hashed emails, RLS)
 
-## Phased build (B1 → B2 → B3)
-
-**B1 — Schema (1 migration)**
-- `prospect_searches` — query history per user (filters JSONB, result count, provider used)
-- `prospect_results` — individual contacts (name, title, company, email, email_status, linkedin, source, search_id)
-- `prospect_lists` + `prospect_list_items` — saved lists for outreach
-- `prospect_api_credits` — track Apollo (75/mo) and Hunter (25/mo) free-tier usage so we never blow the cap
-- RLS: `auth.uid() = user_id` on all four tables
-
-**B2 — Edge functions (2 functions)**
-- `prospect-search-apollo` — calls Apollo `/mixed_people/search` with title, company size, location, industry filters. Decrements credit counter, caches results 7 days by query hash.
-- `prospect-find-email` — Hunter `email-finder` fallback for any Apollo result missing a verified email. Same caching + quota pattern as existing AI cost controls.
-- Both gated by `useRequireAdmin` server-side check, secrets pulled from Supabase env.
-
-**B3 — UI inside the new tab**
-- `<QueryTerminal>` with prospect blocks: Job Title, Seniority, Company Size, Industry, Location, Keywords. Pillar accent: coaching gold.
-- Quick templates: "DODD Agency Owners — Ohio", "Church Youth Pastors — Midwest", "Coaches & Consultants — US"
-- Results table: name, title, company, email + verification badge, LinkedIn, source provider badge (Apollo / Hunter), "Add to list" action
-- Credit meter in header: `Apollo 12/75 · Hunter 4/25` so usage is always visible
-- Saved lists drawer + CSV export
-- "Send to Outreach" button stub (wires into existing email system later — out of scope here)
-
-## Files to create / edit
-
-```text
-NEW  supabase/migrations/<ts>_prospect_finder.sql
-NEW  supabase/functions/prospect-search-apollo/index.ts
-NEW  supabase/functions/prospect-find-email/index.ts
-NEW  src/pages/ProspectFinder.tsx
-NEW  src/components/marketing/research/ProspectResultsTable.tsx
-NEW  src/components/marketing/research/ProspectCreditMeter.tsx
-EDIT src/components/marketing/hubs/ResearchHub.tsx   (add 4th tab + overview)
+### New UI Components
+```
+src/components/marketing/research/IntentSignalBadge.tsx
+src/components/marketing/research/EmailConfidenceRing.tsx
+src/components/marketing/research/SavedSearchesPanel.tsx
+src/components/marketing/research/SequencePushDropdown.tsx
+src/components/marketing/research/CsvColumnMapper.tsx
+src/components/marketing/research/ComplianceGateModal.tsx
+src/components/marketing/research/IcpTemplatePicker.tsx
 ```
 
-7 files, schema + 2 edge functions + UI = **Large scope**. Will need 2 secrets when build starts: `APOLLO_API_KEY`, `HUNTER_API_KEY`.
+### Edits
+- `src/pages/ProspectFinder.tsx` — wire all phases
+- `src/components/marketing/research/ProspectResultsTable.tsx` — confidence ring, intent chips, push dropdown
+- `src/components/marketing/research/ProspectCompetitorComparison.tsx` — bump scores to reflect new state
 
-## Out of scope (call out for later)
-- Auto-outreach / email sending (reuses existing Resend infra in a follow-up)
-- CRM sync
-- Paid-tier Apollo features (intent signals, buying committee)
+---
 
-## Approve to proceed
-Reply "go" and I'll build B1 (migration only) first so the schema is in place, then ask for the two API keys before deploying B2.
+## API Key Checklist (in build order)
+
+| Phase | Secret | Cost/mo | Required? |
+|---|---|---|---|
+| 1 | `NEVERBOUNCE_API_KEY` | ~$10 | Yes |
+| 2 | `BUILTWITH_API_KEY` | ~$295 | Yes |
+| 2 | `SERPAPI_KEY` | ~$75 | Yes |
+| 4 | `PEOPLE_DATA_LABS_API_KEY` | ~$98 | Yes |
+| 4 | `PHANTOMBUSTER_API_KEY` | ~$59 | Optional |
+| **Total** | | **~$478-537/mo** | |
+
+Already available: `PERPLEXITY_API_KEY`, `APOLLO_API_KEY`, `HUNTER_API_KEY`, HubSpot connector.
+
+---
+
+## Credit Estimate per Phase
+
+| Phase | Credits | Cumulative Score |
+|---|---|---|
+| 1 — Email cascade | ~6 | 77 |
+| 2 — Intent signals | ~9 | 85 |
+| 3 — Workflow | ~7 | 89 |
+| 4 — DB coverage | ~6 | 92 |
+| 5 — Compliance | ~5 | 95 |
+| 6 — Niche polish | ~3 | **97** |
+| **Total** | **~36 credits** | |
+
+---
+
+## Recommended Execution
+
+**Build Phase 1 + 2 first** (15 credits → 85/100). That captures **2/3 of the total score gain** and only needs 3 of the 5 paid APIs. Phases 3-6 ship as separate sessions so you can pause/budget.
+
+## Approval to start
+
+Reply with one of:
+- **"build phase 1"** — I scaffold edge fn + schema, then prompt for `NEVERBOUNCE_API_KEY`
+- **"build phase 1+2"** — Recommended; ship the 85/100 jump in one session
+- **"build all phases"** — Full ~36 credit run, I'll prompt for each API key as we hit it
+- **"adjust the plan"** — tell me what to change
 
