@@ -13,6 +13,7 @@ import ProspectCompetitorComparison from "@/components/marketing/research/Prospe
 import { ProspectSavedSearches } from "@/components/marketing/research/ProspectSavedSearches";
 import { ProspectCsvExportDialog } from "@/components/marketing/research/ProspectCsvExportDialog";
 import { ProspectHubSpotPushButton } from "@/components/marketing/research/ProspectHubSpotPushButton";
+import { EnrollProspectsButton } from "@/components/marketing/research/EnrollProspectsButton";
 import { ProspectIcpTemplates } from "@/components/marketing/research/ProspectIcpTemplates";
 import { ProspectSuppressionManager, fetchSuppressionSet } from "@/components/marketing/research/ProspectSuppressionManager";
 import { ProspectComplianceBanner } from "@/components/marketing/research/ProspectComplianceBanner";
