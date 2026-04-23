@@ -289,7 +289,7 @@ export default function ContentOpportunityEngine() {
   };
 
   const renderCard = (r: Result, source: "live" | "library") => (
-    <Card key={r.video_id} className={`p-4 border-border ${r.high_alert ? "ring-1 ring-red-500/40 bg-red-500/5" : "bg-card/60"}`}>
+    <Card key={r.video_id} id={`opp-${r.video_id}`} className={`p-4 border-border ${r.high_alert ? "ring-1 ring-red-500/40 bg-red-500/5" : "bg-card/60"}`}>
       <div className="flex gap-4">
         {r.thumbnail && (
           <img src={r.thumbnail} alt="" className="w-32 h-20 rounded object-cover shrink-0" loading="lazy" />
