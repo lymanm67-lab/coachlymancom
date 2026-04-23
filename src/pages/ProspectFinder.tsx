@@ -62,6 +62,7 @@ export default function ProspectFinder() {
   const [results, setResults] = useState<ProspectResult[]>([]);
   const [loadingEmailFor, setLoadingEmailFor] = useState<string | null>(null);
   const [loadingIntentFor, setLoadingIntentFor] = useState<string | null>(null);
+  const [loadingLinkedInFor, setLoadingLinkedInFor] = useState<string | null>(null);
   const [credits, setCredits] = useState({ apolloUsed: 0, apolloLimit: 75, hunterUsed: 0, hunterLimit: 25 });
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -195,6 +196,42 @@ export default function ProspectFinder() {
     }
   };
 
+  const enrichLinkedIn = async (r: ProspectResult) => {
+    if (!r.id) return;
+    setLoadingLinkedInFor(r.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("prospect-enrich-linkedin", {
+        body: {
+          result_id: r.id,
+          full_name: r.full_name,
+          first_name: r.first_name,
+          last_name: r.last_name,
+          title: r.title,
+          company: r.company,
+          linkedin_url: r.linkedin_url,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setResults((prev) => prev.map((x) => x.id === r.id ? {
+        ...x,
+        linkedin_headline: data.linkedin_headline,
+        linkedin_recent_posts: data.linkedin_recent_posts,
+        personalization_snippet: data.personalization_snippet,
+      } : x));
+      toast({
+        title: data.personalization_snippet ? "✨ Personalization ready" : "LinkedIn enriched",
+        description: data.personalization_snippet
+          ? data.personalization_snippet.slice(0, 120) + (data.personalization_snippet.length > 120 ? "…" : "")
+          : data.linkedin_headline ?? "No public LinkedIn data found.",
+      });
+    } catch (e) {
+      toast({ title: "LinkedIn enrichment failed", description: e instanceof Error ? e.message : "Unknown error", variant: "destructive" });
+    } finally {
+      setLoadingLinkedInFor(null);
+    }
+  };
+
   const addToList = (r: ProspectResult) => {
     toast({ title: "Coming soon", description: `Saved-list functionality wires into Outreach in next phase. (${r.full_name})` });
   };
@@ -285,8 +322,10 @@ export default function ProspectFinder() {
         onFindEmail={findEmail}
         onAddToList={addToList}
         onEnrichIntent={enrichIntent}
+        onEnrichLinkedIn={enrichLinkedIn}
         loadingEmailFor={loadingEmailFor}
         loadingIntentFor={loadingIntentFor}
+        loadingLinkedInFor={loadingLinkedInFor}
       />
 
       <ProspectCsvExportDialog open={exportOpen} onClose={() => setExportOpen(false)} results={results} />
