@@ -254,7 +254,7 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, onEnri
                     </TableCell>
                   </TableRow>
                 )}
-              </>
+              </Fragment>
             );
           })}
         </TableBody>
