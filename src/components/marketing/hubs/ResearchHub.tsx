@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Flame, Brain, Users } from "lucide-react";
+import { BarChart3, Flame, Brain, Users, Send } from "lucide-react";
 import MarketResearch from "@/pages/MarketResearch";
 import ContentOpportunityEngine from "@/pages/ContentOpportunityEngine";
 import AIResearchHub from "@/pages/AIResearchHub";
 import ProspectFinder from "@/pages/ProspectFinder";
+import { OutreachSequencer } from "@/components/marketing/research/OutreachSequencer";
 import { TabIntroNarration } from "@/components/marketing/research/TabIntroNarration";
 import { LibraryPersistenceTest } from "@/components/marketing/research/LibraryPersistenceTest";
 
