@@ -89,8 +89,11 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, loadin
                 <TableCell>
                   {r.email ? (
                     <div className="flex items-center gap-2">
-                      <a href={`mailto:${r.email}`} className="text-xs text-primary hover:underline">{r.email}</a>
-                      {emailBadge(r.email_status)}
+                      <EmailConfidenceRing confidence={r.email_confidence} />
+                      <div className="flex flex-col">
+                        <a href={`mailto:${r.email}`} className="text-xs text-primary hover:underline">{r.email}</a>
+                        {emailBadge(r.email_status)}
+                      </div>
                     </div>
                   ) : (
                     <Button
@@ -101,7 +104,7 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, loadin
                       onClick={() => onFindEmail(r)}
                     >
                       <Search className="w-3 h-3" />
-                      {loadingEmailFor === r.id ? "Finding…" : "Find via Hunter"}
+                      {loadingEmailFor === r.id ? "Verifying…" : "Find + Verify"}
                     </Button>
                   )}
                 </TableCell>
