@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, Check, Sparkles, AlertTriangle, Megaphone, Image as ImageIcon, RefreshCw, FileText, Clock, Target } from "lucide-react";
+import { Loader2, Copy, Check, Sparkles, AlertTriangle, Megaphone, Image as ImageIcon, RefreshCw, FileText, Clock, Target, Youtube } from "lucide-react";
 import { toast } from "sonner";
 
 type Brief = {
@@ -28,6 +28,9 @@ type Brief = {
   pinned_comment: string;
   avoid: { words: string[]; tone_traps: string[]; legal_risks: string[]; naming_rules: string; format_mistakes: string[] };
   amplification: { post_time: string; repurpose_plan: string[]; hashtags: string[]; comment_hijack_targets: string[] };
+  chapters?: { timestamp: string; title: string }[];
+  youtube_description?: string;
+  tags?: string[];
 };
 
 type BrandMode = "sacred_greeks" | "dodd" | "coaching";
@@ -174,9 +177,10 @@ export default function ResponseBriefDialog({ open, onClose, videoId, videoTitle
 
         {brief && (
           <Tabs defaultValue="summary" className="mt-2">
-            <TabsList className="grid grid-cols-5 w-full">
+            <TabsList className="grid grid-cols-6 w-full">
               <TabsTrigger value="summary"><FileText className="w-3 h-3 mr-1" />Summary</TabsTrigger>
               <TabsTrigger value="script"><Target className="w-3 h-3 mr-1" />Script</TabsTrigger>
+              <TabsTrigger value="publish"><Youtube className="w-3 h-3 mr-1" />Publish</TabsTrigger>
               <TabsTrigger value="thumbnail"><ImageIcon className="w-3 h-3 mr-1" />Thumbnail</TabsTrigger>
               <TabsTrigger value="avoid"><AlertTriangle className="w-3 h-3 mr-1" />Avoid</TabsTrigger>
               <TabsTrigger value="amplify"><Megaphone className="w-3 h-3 mr-1" />Amplify</TabsTrigger>
