@@ -20,15 +20,76 @@ export const ROLE_UTM_CONTENT: Record<string, string> = {
 export const DEFAULT_UTM_CONTENT = "5s_growth_accelerator_unknown_role";
 
 /**
+ * localStorage key + change-event name for runtime overrides.
+ * Overrides are merged on top of ROLE_UTM_CONTENT and persist per-browser.
+ */
+export const ROLE_UTM_OVERRIDES_KEY = "cta_role_utm_overrides_v1";
+export const ROLE_UTM_OVERRIDES_EVENT = "cta-role-utm-overrides-changed";
+
+const safeLocalStorage = (): Storage | null => {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Read overrides from localStorage. Returns {} on any parse/storage failure. */
+export const getRoleUtmOverrides = (): Record<string, string> => {
+  const ls = safeLocalStorage();
+  if (!ls) return {};
+  try {
+    const raw = ls.getItem(ROLE_UTM_OVERRIDES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof k === "string" && typeof v === "string" && k.trim() && v.trim()) {
+        out[k.trim().toLowerCase()] = v.trim();
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+};
+
+/** Persist overrides and notify listeners (same-tab + cross-tab). */
+export const setRoleUtmOverrides = (overrides: Record<string, string>): void => {
+  const ls = safeLocalStorage();
+  if (!ls) return;
+  try {
+    const cleaned: Record<string, string> = {};
+    for (const [k, v] of Object.entries(overrides)) {
+      if (typeof k === "string" && typeof v === "string" && k.trim() && v.trim()) {
+        cleaned[k.trim().toLowerCase()] = v.trim();
+      }
+    }
+    ls.setItem(ROLE_UTM_OVERRIDES_KEY, JSON.stringify(cleaned));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(ROLE_UTM_OVERRIDES_EVENT));
+    }
+  } catch {
+    /* swallow */
+  }
+};
+
+/** Clear all overrides and revert to defaults. */
+export const clearRoleUtmOverrides = (): void => setRoleUtmOverrides({});
+
+/**
  * Resolve a role string to its utm_content tag.
  * Always returns a non-empty string — falls back to DEFAULT_UTM_CONTENT
  * for null, undefined, empty/whitespace, or unrecognized roles.
+ * Overrides from localStorage take precedence over the built-in mapping.
  */
 export const getUtmContentForRole = (role: string | null | undefined): string => {
   if (typeof role !== "string") return DEFAULT_UTM_CONTENT;
   const normalized = role.trim().toLowerCase();
   if (!normalized) return DEFAULT_UTM_CONTENT;
-  return ROLE_UTM_CONTENT[normalized] ?? DEFAULT_UTM_CONTENT;
+  const overrides = getRoleUtmOverrides();
+  return overrides[normalized] ?? ROLE_UTM_CONTENT[normalized] ?? DEFAULT_UTM_CONTENT;
 };
 
 /**

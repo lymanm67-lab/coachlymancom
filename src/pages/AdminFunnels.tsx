@@ -19,7 +19,6 @@ import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 import VSLProducer from "@/components/funnel/VSLProducer";
 import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
 import FunnelBuilderVisual from "@/components/admin/FunnelBuilderVisual";
-import { buildCtaUrl } from "@/components/erp/ctaUrl";
 import { CtaUrlPreview } from "@/components/erp/CtaUrlPreview";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
@@ -387,17 +386,13 @@ const AdminFunnels = () => {
                                 <FlaskConical className="w-4 h-4 text-accent" />
                               </Button>
                             </a>
-                            {(() => {
-                              const liveUrl = buildCtaUrl(`/funnel/${f.slug}`, "admin", { campaign: "admin_funnels_list" });
-                              return (
-                                <CtaUrlPreview
-                                  url={liveUrl}
-                                  role="admin"
-                                  ariaLabel={`Preview and open live funnel ${f.name}`}
-                                  describedById={`cta-url-preview-${f.id}`}
-                                />
-                              );
-                            })()}
+                            <CtaUrlPreview
+                              url={`/funnel/${f.slug}`}
+                              rebuild={{ role: "admin", campaign: "admin_funnels_list" }}
+                              role="admin"
+                              ariaLabel={`Preview and open live funnel ${f.name}`}
+                              describedById={`cta-url-preview-${f.id}`}
+                            />
                             <Button variant="ghost" size="icon" onClick={() => setEditingFunnel({ ...f })}>
                               <Edit className="w-4 h-4" />
                             </Button>
