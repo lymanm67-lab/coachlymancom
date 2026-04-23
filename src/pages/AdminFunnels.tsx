@@ -19,7 +19,6 @@ import FunnelAnalytics from "@/components/funnel/FunnelAnalytics";
 import VSLProducer from "@/components/funnel/VSLProducer";
 import UniversalVideoProducer from "@/components/funnel/UniversalVideoProducer";
 import FunnelBuilderVisual from "@/components/admin/FunnelBuilderVisual";
-import { buildCtaUrl } from "@/components/erp/ctaUrl";
 import { CtaUrlPreview } from "@/components/erp/CtaUrlPreview";
 
 const EMPTY_FUNNEL: Partial<Funnel> = {
