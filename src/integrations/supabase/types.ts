@@ -7601,8 +7601,12 @@ export type Database = {
           intent_score: number | null
           intent_signals: Json | null
           last_name: string | null
+          linkedin_enriched_at: string | null
+          linkedin_headline: string | null
+          linkedin_recent_posts: Json | null
           linkedin_url: string | null
           location: string | null
+          personalization_snippet: string | null
           raw: Json | null
           search_id: string | null
           source: string
@@ -7625,8 +7629,12 @@ export type Database = {
           intent_score?: number | null
           intent_signals?: Json | null
           last_name?: string | null
+          linkedin_enriched_at?: string | null
+          linkedin_headline?: string | null
+          linkedin_recent_posts?: Json | null
           linkedin_url?: string | null
           location?: string | null
+          personalization_snippet?: string | null
           raw?: Json | null
           search_id?: string | null
           source?: string
@@ -7649,8 +7657,12 @@ export type Database = {
           intent_score?: number | null
           intent_signals?: Json | null
           last_name?: string | null
+          linkedin_enriched_at?: string | null
+          linkedin_headline?: string | null
+          linkedin_recent_posts?: Json | null
           linkedin_url?: string | null
           location?: string | null
+          personalization_snippet?: string | null
           raw?: Json | null
           search_id?: string | null
           source?: string
