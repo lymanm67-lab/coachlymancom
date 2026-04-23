@@ -483,8 +483,21 @@ export default function ContentOpportunityEngine() {
             </Card>
           )}
           {!libraryLoading && library.length === 0 && (
-            <Card className="p-12 text-center text-muted-foreground border-dashed">
-              No saved videos yet. Click "Save to Library" on any result to add it here.
+            <Card className="p-12 text-center border-dashed bg-card/40">
+              <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                <Bookmark className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Your Saved Library is empty</h3>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto mb-5">
+                Run the engine on the <span className="text-foreground font-medium">Live Results</span> tab, then click
+                <span className="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 rounded border border-border bg-muted/40 text-foreground">
+                  <Bookmark className="w-3 h-3" /> Save to Library
+                </span>
+                on any video card to bookmark it here. Saved videos persist across sessions and can be reopened in the research view anytime.
+              </p>
+              <Button onClick={() => setView("live")} className="gap-1.5">
+                <Search className="w-3.5 h-3.5" /> Go to results
+              </Button>
             </Card>
           )}
           <div className="space-y-3">
