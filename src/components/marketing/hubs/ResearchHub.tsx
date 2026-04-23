@@ -57,6 +57,7 @@ const ResearchHub = () => {
           <TabsTrigger value="opportunity" className="gap-2"><Flame className="w-4 h-4" /> YT Opportunity Engine</TabsTrigger>
           <TabsTrigger value="ai" className="gap-2"><Brain className="w-4 h-4" /> AI Research</TabsTrigger>
           <TabsTrigger value="prospects" className="gap-2"><Users className="w-4 h-4 text-amber-400" /> Prospect Finder</TabsTrigger>
+          <TabsTrigger value="sequencer" className="gap-2"><Send className="w-4 h-4 text-rose-400" /> Sequencer</TabsTrigger>
         </TabsList>
 
         {current && (
@@ -74,6 +75,7 @@ const ResearchHub = () => {
         </TabsContent>
         <TabsContent value="ai" className="-mx-6 lg:-mx-8 -mt-6"><AIResearchHub /></TabsContent>
         <TabsContent value="prospects" className="-mx-6 lg:-mx-8 -mt-6"><ProspectFinder /></TabsContent>
+        <TabsContent value="sequencer" className="-mx-6 lg:-mx-8 -mt-6"><OutreachSequencer /></TabsContent>
       </Tabs>
     </div>
   );
