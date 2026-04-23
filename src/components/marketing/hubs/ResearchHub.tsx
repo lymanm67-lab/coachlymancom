@@ -6,6 +6,7 @@ import ContentOpportunityEngine from "@/pages/ContentOpportunityEngine";
 import AIResearchHub from "@/pages/AIResearchHub";
 import ProspectFinder from "@/pages/ProspectFinder";
 import { TabIntroNarration } from "@/components/marketing/research/TabIntroNarration";
+import { LibraryPersistenceTest } from "@/components/marketing/research/LibraryPersistenceTest";
 
 const TAB_OVERVIEWS: Record<string, { title: string; overview: string; accent: string }> = {
   market: {
@@ -60,7 +61,10 @@ const ResearchHub = () => {
         )}
 
         <TabsContent value="market" className="-mx-6 lg:-mx-8 -mt-6"><MarketResearch /></TabsContent>
-        <TabsContent value="opportunity" className="-mx-6 lg:-mx-8 -mt-6"><ContentOpportunityEngine /></TabsContent>
+        <TabsContent value="opportunity" className="-mx-6 lg:-mx-8 -mt-6">
+          <div className="px-6 lg:px-8 pt-4"><LibraryPersistenceTest /></div>
+          <ContentOpportunityEngine />
+        </TabsContent>
         <TabsContent value="ai" className="-mx-6 lg:-mx-8 -mt-6"><AIResearchHub /></TabsContent>
         <TabsContent value="prospects" className="-mx-6 lg:-mx-8 -mt-6"><ProspectFinder /></TabsContent>
       </Tabs>
