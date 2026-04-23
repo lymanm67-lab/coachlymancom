@@ -10,6 +10,9 @@ import { Loader2, Search, Download, Sparkles } from "lucide-react";
 import { ProspectResultsTable, type ProspectResult } from "@/components/marketing/research/ProspectResultsTable";
 import { ProspectCreditMeter } from "@/components/marketing/research/ProspectCreditMeter";
 import ProspectCompetitorComparison from "@/components/marketing/research/ProspectCompetitorComparison";
+import { ProspectSavedSearches } from "@/components/marketing/research/ProspectSavedSearches";
+import { ProspectCsvExportDialog } from "@/components/marketing/research/ProspectCsvExportDialog";
+import { ProspectHubSpotPushButton } from "@/components/marketing/research/ProspectHubSpotPushButton";
 
 interface Filters {
   job_titles: string;
@@ -56,6 +59,7 @@ export default function ProspectFinder() {
   const [loadingEmailFor, setLoadingEmailFor] = useState<string | null>(null);
   const [loadingIntentFor, setLoadingIntentFor] = useState<string | null>(null);
   const [credits, setCredits] = useState({ apolloUsed: 0, apolloLimit: 75, hunterUsed: 0, hunterLimit: 25 });
+  const [exportOpen, setExportOpen] = useState(false);
 
   const periodMonth = useMemo(() => new Date().toISOString().slice(0, 7) + "-01", []);
 
@@ -179,29 +183,6 @@ export default function ProspectFinder() {
     }
   };
 
-  const exportCsv = () => {
-    if (!results.length) return;
-    const headers = ["name", "title", "company", "email", "email_status", "linkedin", "location", "source"];
-    const rows = results.map((r) => [
-      r.full_name || `${r.first_name ?? ""} ${r.last_name ?? ""}`.trim(),
-      r.title ?? "",
-      r.company ?? "",
-      r.email ?? "",
-      r.email_status ?? "",
-      r.linkedin_url ?? "",
-      r.location ?? "",
-      r.source ?? "",
-    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `prospects-${Date.now()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const addToList = (r: ProspectResult) => {
     toast({ title: "Coming soon", description: `Saved-list functionality wires into Outreach in next phase. (${r.full_name})` });
   };
@@ -222,6 +203,8 @@ export default function ProspectFinder() {
       </div>
 
       <ProspectCompetitorComparison />
+
+      <ProspectSavedSearches currentFilters={filters as unknown as Record<string, string>} onLoad={(f) => setFilters({ ...EMPTY, ...f } as Filters)} />
 
       {/* Quick templates */}
       <div className="flex flex-wrap gap-2">
@@ -261,8 +244,9 @@ export default function ProspectFinder() {
             <Textarea rows={1} value={filters.keywords} onChange={(e) => setFilters({ ...filters, keywords: e.target.value })} placeholder="DODD agency provider compliance" />
           </div>
         </div>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={exportCsv} disabled={!results.length}>
+        <div className="flex justify-end gap-2 flex-wrap">
+          <ProspectHubSpotPushButton prospects={results} size="default" />
+          <Button variant="outline" onClick={() => setExportOpen(true)} disabled={!results.length}>
             <Download className="w-4 h-4 mr-2" /> Export CSV
           </Button>
           <Button onClick={runSearch} disabled={loading} className="bg-amber-500 hover:bg-amber-600 text-black">
@@ -280,6 +264,8 @@ export default function ProspectFinder() {
         loadingEmailFor={loadingEmailFor}
         loadingIntentFor={loadingIntentFor}
       />
+
+      <ProspectCsvExportDialog open={exportOpen} onClose={() => setExportOpen(false)} results={results} />
     </div>
   );
 }

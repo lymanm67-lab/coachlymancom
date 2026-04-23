@@ -7450,6 +7450,39 @@ export type Database = {
         }
         Relationships: []
       }
+      prospect_hubspot_pushes: {
+        Row: {
+          created_at: string
+          email: string
+          error: string | null
+          hubspot_contact_id: string | null
+          id: string
+          payload: Json | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          error?: string | null
+          hubspot_contact_id?: string | null
+          id?: string
+          payload?: Json | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          error?: string | null
+          hubspot_contact_id?: string | null
+          id?: string
+          payload?: Json | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       prospect_list_items: {
         Row: {
           created_at: string
@@ -7601,6 +7634,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      prospect_saved_searches: {
+        Row: {
+          created_at: string
+          filters: Json
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          filters?: Json
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       prospect_searches: {
         Row: {
