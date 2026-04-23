@@ -178,7 +178,13 @@ export default function ContentOpportunityEngine() {
       }, { onConflict: "user_id,video_id" });
       if (error) throw error;
       setSavedIds(prev => new Set(prev).add(r.video_id));
-      toast.success("Saved to library");
+      toast.success("Saved to library", {
+        description: "View it in your Library tab",
+        action: {
+          label: "Go to Library",
+          onClick: () => setView("library")
+        }
+      });
       loadLibrary();
     } catch (e: any) {
       toast.error(e?.message || "Save failed");
