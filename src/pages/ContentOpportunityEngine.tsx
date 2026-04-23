@@ -62,6 +62,8 @@ const OPP_BLOCKS: QueryBlock[] = [
     label: "Profile",
     icon: Target,
     pillar: "faith",
+    description:
+      "Picks the YouTube search recipe and scoring lens. Sacred Greeks pulls Black Greek-Letter denouncement and Christian fraternity testimony content. DODD pulls Ohio compliance, audit, and waiver content. Custom Query lets you define your own search from scratch.",
     options: [
       { value: "sacred_greeks", label: "Sacred Greeks (Faith)" },
       { value: "dodd", label: "DODD Compliance" },
@@ -73,6 +75,8 @@ const OPP_BLOCKS: QueryBlock[] = [
     label: "Override Query",
     icon: Crosshair,
     pillar: "coaching",
+    description:
+      "Optional. Replaces the profile's default search with your exact phrase. Use this when you want to chase a specific angle (e.g., a testimony, a court case, a trending hashtag). Leave blank to use the profile's built-in query.",
     placeholder: "e.g. left my fraternity testimony",
   },
   {
@@ -80,6 +84,8 @@ const OPP_BLOCKS: QueryBlock[] = [
     label: "Window",
     icon: Calendar,
     pillar: "compliance",
+    description:
+      "How far back to search. 7 days catches breaking conversation; 30 days is the default sweet spot; 90–180 days surfaces evergreen testimonies and older audit stories.",
     options: [
       { value: "7", label: "Last 7 days" },
       { value: "30", label: "Last 30 days" },
@@ -92,6 +98,8 @@ const OPP_BLOCKS: QueryBlock[] = [
     label: "Notes (saved with brief)",
     icon: MessageCircle,
     pillar: "neutral",
+    description:
+      "Optional context that gets attached to the response brief when you generate one. Use it for the angle you want, the CTA, who the video is for, or any constraints you want the AI to honor.",
     placeholder: "Optional context for the response brief…",
   },
 ];

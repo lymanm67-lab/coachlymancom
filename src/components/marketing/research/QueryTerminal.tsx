@@ -306,6 +306,11 @@ function BlockEditor({
 
   return (
     <div className="absolute z-20 mt-1 left-0 right-0 rounded-md border border-border bg-popover shadow-lg p-2">
+      {block.description && (
+        <p className="text-[11px] leading-snug text-muted-foreground mb-1.5">
+          {block.description}
+        </p>
+      )}
       <input
         autoFocus
         value={draft}
