@@ -322,59 +322,32 @@ export default function ContentOpportunityEngine() {
         </p>
       </header>
 
-      {/* Search bar */}
-      <Card className="p-4 mb-4 bg-card/60 border-border">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div className="md:col-span-3">
-            <label className="text-xs text-muted-foreground mb-1 block">Profile</label>
-            <Select value={profile} onValueChange={(v: any) => setProfile(v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="sacred_greeks">Sacred Greeks</SelectItem>
-                <SelectItem value="dodd">DODD Compliance</SelectItem>
-                <SelectItem value="custom">Custom Query</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="md:col-span-5">
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs text-muted-foreground">
-                {profile === "custom" ? "Search query" : "Override query (optional)"}
-              </label>
-              <QuerySuggestionsDropdown
-                context="opportunity_engine"
-                profile={profile}
-                onPick={(q) => setQuery(q)}
-                compact
-              />
-            </div>
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={profile === "custom" ? "e.g. left my fraternity testimony" : "Leave blank to use preset queries"}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="text-xs text-muted-foreground mb-1 block">Window</label>
-            <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">Last 7 days</SelectItem>
-                <SelectItem value="30">Last 30 days</SelectItem>
-                <SelectItem value="90">Last 90 days</SelectItem>
-                <SelectItem value="180">Last 180 days</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="md:col-span-2">
-            <Button onClick={runSearch} disabled={loading} className="w-full gap-2">
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-              {loading ? "Scoring..." : "Run Engine"}
-            </Button>
-          </div>
-        </div>
+      {/* Block Query Terminal */}
+      <div className="mb-4">
+        <QueryTerminal
+          title="OPPORTUNITY ENGINE"
+          subtitle="Pick a profile and tune the search window"
+          framePillar={profile === "sacred_greeks" ? "faith" : profile === "dodd" ? "compliance" : "neutral"}
+          blocks={OPP_BLOCKS}
+          templates={OPP_TEMPLATES}
+          value={{
+            profile,
+            ...(query ? { query } : {}),
+            days: String(days),
+          }}
+          onChange={(next) => {
+            const p = (next.profile as "dodd" | "sacred_greeks" | "custom") || "sacred_greeks";
+            setProfile(p);
+            setQuery(next.query ?? "");
+            setDays(Number(next.days) || 30);
+          }}
+          onSearch={runSearch}
+          loading={loading}
+          searchLabel="Run Engine"
+        />
 
-        <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-border">
+        {/* Filter chips row */}
+        <div className="flex flex-wrap gap-2 mt-3">
           <Button size="sm" variant={filterTriggers ? "default" : "outline"} onClick={() => setFilterTriggers(v => !v)} className="gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5" /> High Alert only
           </Button>
@@ -390,7 +363,7 @@ export default function ContentOpportunityEngine() {
             </Button>
           )}
         </div>
-      </Card>
+      </div>
 
       {/* View tabs: Live results vs Saved Library */}
       <Tabs value={view} onValueChange={(v) => setView(v as "live" | "library")} className="w-full">
