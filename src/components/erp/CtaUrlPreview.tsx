@@ -66,6 +66,19 @@ export function CtaUrlPreview({ url, rebuild, role = "admin", ariaLabel, describ
   const isFallback =
     utmContent === DEFAULT_UTM_CONTENT && role?.toLowerCase() !== "unknown_role";
 
+  const urlRef = useRef<HTMLElement>(null);
+
+  const selectAll = () => {
+    const node = urlRef.current;
+    if (!node) return;
+    node.focus();
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(liveUrl);
