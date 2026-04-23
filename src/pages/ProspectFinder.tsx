@@ -13,6 +13,7 @@ import ProspectCompetitorComparison from "@/components/marketing/research/Prospe
 import { ProspectSavedSearches } from "@/components/marketing/research/ProspectSavedSearches";
 import { ProspectCsvExportDialog } from "@/components/marketing/research/ProspectCsvExportDialog";
 import { ProspectHubSpotPushButton } from "@/components/marketing/research/ProspectHubSpotPushButton";
+import { EnrollProspectsButton } from "@/components/marketing/research/EnrollProspectsButton";
 import { ProspectIcpTemplates } from "@/components/marketing/research/ProspectIcpTemplates";
 import { ProspectSuppressionManager, fetchSuppressionSet } from "@/components/marketing/research/ProspectSuppressionManager";
 import { ProspectComplianceBanner } from "@/components/marketing/research/ProspectComplianceBanner";
@@ -268,6 +269,7 @@ export default function ProspectFinder() {
         </div>
         <div className="flex justify-end gap-2 flex-wrap">
           <ProspectHubSpotPushButton prospects={results} size="default" />
+          <EnrollProspectsButton prospects={results} disabled={!results.length} />
           <Button variant="outline" onClick={() => setExportOpen(true)} disabled={!results.length}>
             <Download className="w-4 h-4 mr-2" /> Export CSV
           </Button>

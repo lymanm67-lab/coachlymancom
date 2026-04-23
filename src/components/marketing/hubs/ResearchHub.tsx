@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Flame, Brain, Users } from "lucide-react";
+import { BarChart3, Flame, Brain, Users, Send } from "lucide-react";
 import MarketResearch from "@/pages/MarketResearch";
 import ContentOpportunityEngine from "@/pages/ContentOpportunityEngine";
 import AIResearchHub from "@/pages/AIResearchHub";
 import ProspectFinder from "@/pages/ProspectFinder";
+import { OutreachSequencer } from "@/components/marketing/research/OutreachSequencer";
 import { TabIntroNarration } from "@/components/marketing/research/TabIntroNarration";
 import { LibraryPersistenceTest } from "@/components/marketing/research/LibraryPersistenceTest";
 
@@ -33,6 +34,12 @@ const TAB_OVERVIEWS: Record<string, { title: string; overview: string; accent: s
     overview:
       "Prospect Finder is a hybrid lookup that combines Apollo (75 free people searches per month) with Hunter.io (25 free email verifications per month). Use the quick templates to load proven filter sets like DODD Agency Owners in Ohio or Church Youth Pastors in the Midwest, then refine titles, seniority, company size, industries, and location. Apollo finds the contacts and surfaces verified emails when available. For anyone missing a verified email, click Find via Hunter to enrich one prospect at a time. The credit meter at the top right tells you exactly how many free lookups remain so you never blow the cap. Export to CSV when you have a clean list ready for outreach.",
   },
+  sequencer: {
+    title: "Outreach Sequencer — what this tab does",
+    accent: "text-rose-400",
+    overview:
+      "The Sequencer turns prospects into multi-touch email cadences. Build a sequence with Day 0, 3, 7, 14 touchpoints, write subject lines and bodies with merge tokens like {{first_name}} and {{company}}, then enroll prospects from Prospect Finder with one click. Sequences pause automatically when a prospect replies, and you can flip a sequence between Live and Paused at any time. Start with the 4-Touch Coach Outreach template to see the structure.",
+  },
 };
 
 const ResearchHub = () => {
@@ -50,6 +57,7 @@ const ResearchHub = () => {
           <TabsTrigger value="opportunity" className="gap-2"><Flame className="w-4 h-4" /> YT Opportunity Engine</TabsTrigger>
           <TabsTrigger value="ai" className="gap-2"><Brain className="w-4 h-4" /> AI Research</TabsTrigger>
           <TabsTrigger value="prospects" className="gap-2"><Users className="w-4 h-4 text-amber-400" /> Prospect Finder</TabsTrigger>
+          <TabsTrigger value="sequencer" className="gap-2"><Send className="w-4 h-4 text-rose-400" /> Sequencer</TabsTrigger>
         </TabsList>
 
         {current && (
@@ -67,6 +75,7 @@ const ResearchHub = () => {
         </TabsContent>
         <TabsContent value="ai" className="-mx-6 lg:-mx-8 -mt-6"><AIResearchHub /></TabsContent>
         <TabsContent value="prospects" className="-mx-6 lg:-mx-8 -mt-6"><ProspectFinder /></TabsContent>
+        <TabsContent value="sequencer" className="-mx-6 lg:-mx-8 -mt-6"><OutreachSequencer /></TabsContent>
       </Tabs>
     </div>
   );
