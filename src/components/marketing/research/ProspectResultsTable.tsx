@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckCircle2, HelpCircle, Linkedin, Mail, Search, Plus, ShieldCheck, ShieldAlert, ShieldX, Radar, Loader2 } from "lucide-react";
+import { CheckCircle2, HelpCircle, Linkedin, Mail, Search, Plus, ShieldCheck, ShieldAlert, ShieldX, Radar, Loader2, Sparkles, Copy, ChevronDown, ChevronUp } from "lucide-react";
 import { EmailConfidenceRing } from "./EmailConfidenceRing";
 import { IntentSignalBadge } from "./IntentSignalBadge";
+import { useToast } from "@/hooks/use-toast";
 
 export interface ProspectResult {
   id?: string;
