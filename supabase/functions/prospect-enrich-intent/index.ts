@@ -96,7 +96,37 @@ async function getPerplexityIntent(company: string, domain?: string | null): Pro
   }
 }
 
-function computeIntentScore(tech: { name: string; category: string }[], signals: string[]): number {
+async function getZenserpHiringSignals(company: string): Promise<string[]> {
+  const key = Deno.env.get("ZENSERP_API_KEY");
+  if (!key) return [];
+  try {
+    const q = encodeURIComponent(`"${company}" (hiring OR "we're hiring" OR "open role" OR "join our team")`);
+    const res = await fetch(`https://app.zenserp.com/api/v2/search?q=${q}&num=10&tbs=qdr:m`, {
+      headers: { apikey: key },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const organic = Array.isArray(data?.organic) ? data.organic : [];
+    const signals: string[] = [];
+    const seen = new Set<string>();
+    for (const r of organic.slice(0, 5)) {
+      const title: string = r?.title ?? "";
+      const url: string = r?.url ?? "";
+      let label = "";
+      if (/linkedin\.com\/jobs/i.test(url)) label = "Hiring (LinkedIn)";
+      else if (/indeed\.com|glassdoor|greenhouse|lever\.co|ashbyhq/i.test(url)) label = "Active job postings";
+      else if (/hiring|join our team|we'?re hiring/i.test(title)) label = `Hiring: ${title.slice(0, 60)}`;
+      if (label && !seen.has(label)) { seen.add(label); signals.push(label); }
+      if (signals.length >= 3) break;
+    }
+    return signals;
+  } catch {
+    return [];
+  }
+}
+
+function computeIntentScore(tech: { name: string; category: string }[], signals: string[], hiringSignals: string[]): number {
   let score = 0;
   // Tech stack contributes up to 40
   if (tech.find((t) => t.category === "crm")) score += 12;
@@ -104,8 +134,10 @@ function computeIntentScore(tech: { name: string; category: string }[], signals:
   if (tech.find((t) => t.category === "analytics")) score += 6;
   if (tech.find((t) => t.category === "payments")) score += 8;
   if (tech.find((t) => ["funnel", "course", "booking"].includes(t.category))) score += 6;
-  // Perplexity signals contribute up to 60
-  score += Math.min(signals.length * 15, 60);
+  // Perplexity signals contribute up to 45
+  score += Math.min(signals.length * 12, 45);
+  // Hiring signals (Zenserp) contribute up to 15
+  score += Math.min(hiringSignals.length * 8, 15);
   return Math.min(score, 100);
 }
 
@@ -131,21 +163,23 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "company required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // Run scrape + perplexity in parallel
-    const [html, intent] = await Promise.all([
+    // Run scrape + perplexity + zenserp in parallel
+    const [html, intent, hiringSignals] = await Promise.all([
       domain ? scrapeHomepage(domain) : Promise.resolve(null),
       getPerplexityIntent(company, domain),
+      getZenserpHiringSignals(company),
     ]);
 
     const techStack = html ? detectTechStack(html) : [];
     const techNames = techStack.map((t) => t.name);
     const signals = intent?.signals ?? [];
-    const score = computeIntentScore(techStack, signals);
+    const score = computeIntentScore(techStack, signals, hiringSignals);
 
     const intentSignals = {
       summary: intent?.summary ?? "",
-      signals,
+      signals: [...signals, ...hiringSignals],
       tech_categories: [...new Set(techStack.map((t) => t.category))],
+      hiring: hiringSignals,
     };
 
     if (result_id) {
