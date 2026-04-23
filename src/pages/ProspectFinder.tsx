@@ -13,6 +13,9 @@ import ProspectCompetitorComparison from "@/components/marketing/research/Prospe
 import { ProspectSavedSearches } from "@/components/marketing/research/ProspectSavedSearches";
 import { ProspectCsvExportDialog } from "@/components/marketing/research/ProspectCsvExportDialog";
 import { ProspectHubSpotPushButton } from "@/components/marketing/research/ProspectHubSpotPushButton";
+import { ProspectIcpTemplates } from "@/components/marketing/research/ProspectIcpTemplates";
+import { ProspectSuppressionManager, fetchSuppressionSet } from "@/components/marketing/research/ProspectSuppressionManager";
+import { ProspectComplianceBanner } from "@/components/marketing/research/ProspectComplianceBanner";
 
 interface Filters {
   job_titles: string;
@@ -99,10 +102,18 @@ export default function ProspectFinder() {
       const { data, error } = await supabase.functions.invoke("prospect-search-apollo", { body: payload });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      setResults(data.results ?? []);
+      const raw: ProspectResult[] = data.results ?? [];
+      const { emails, domains } = await fetchSuppressionSet();
+      const filtered = raw.filter((r) => {
+        if (r.email && emails.has(r.email.toLowerCase())) return false;
+        if (r.company_domain && domains.has(r.company_domain.toLowerCase())) return false;
+        return true;
+      });
+      const suppressed = raw.length - filtered.length;
+      setResults(filtered);
       toast({
-        title: data.cached ? "Cached results loaded" : `${data.results?.length ?? 0} prospects found`,
-        description: data.cached ? "Used cached search (no Apollo credit consumed)" : `Apollo credit ${data.credits_used}/${data.credits_limit}`,
+        title: data.cached ? "Cached results loaded" : `${filtered.length} prospects found`,
+        description: `${data.cached ? "Cached" : `Apollo ${data.credits_used}/${data.credits_limit}`}${suppressed ? ` · ${suppressed} suppressed` : ""}`,
       });
       loadCredits();
     } catch (e) {
@@ -203,6 +214,17 @@ export default function ProspectFinder() {
       </div>
 
       <ProspectCompetitorComparison />
+
+      <ProspectComplianceBanner />
+
+      <div className="flex justify-end">
+        <ProspectSuppressionManager />
+      </div>
+
+      <ProspectIcpTemplates
+        currentFilters={filters as unknown as Record<string, string>}
+        onLoad={(f) => setFilters({ ...EMPTY, ...f } as Filters)}
+      />
 
       <ProspectSavedSearches currentFilters={filters as unknown as Record<string, string>} onLoad={(f) => setFilters({ ...EMPTY, ...f } as Filters)} />
 
