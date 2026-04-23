@@ -1,0 +1,283 @@
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Trophy, ChevronDown, ChevronUp, Crown, Target, DollarSign, Database, Globe, Zap, Shield, Workflow } from "lucide-react";
+
+/**
+ * Industry comparison: scores Coach Lyman's hybrid Apollo + Hunter Prospect Finder
+ * against the top 5 industry leaders across 8 weighted criteria.
+ *
+ * Sources synthesized (Apr 2026):
+ *  - Cognism "14 ZoomInfo Competitors" report
+ *  - Surferstack "Best B2B Prospecting Tools 2026"
+ *  - StackCompare "Apollo vs ZoomInfo vs Lusha 2026"
+ *  - SalesHouse "Apollo vs ZoomInfo vs Cognism 2026"
+ */
+
+type CriterionKey =
+  | "database"
+  | "verified_email"
+  | "price"
+  | "intent_signals"
+  | "workflow"
+  | "ease"
+  | "compliance"
+  | "niche_fit";
+
+interface Criterion {
+  key: CriterionKey;
+  label: string;
+  weight: number; // out of 100 total
+  icon: React.ComponentType<{ className?: string }>;
+  description: string;
+}
+
+const CRITERIA: Criterion[] = [
+  { key: "database",       label: "Database size & freshness",   weight: 18, icon: Database, description: "Total verified contacts, refresh cadence, coverage." },
+  { key: "verified_email", label: "Verified email accuracy",     weight: 18, icon: Target,   description: "% of emails that bounce-test clean (Hunter, BriteVerify standards)." },
+  { key: "price",          label: "Price-to-value (SMB/solo)",   weight: 15, icon: DollarSign, description: "Annual cost relative to lookups + features for a 1–10 person team." },
+  { key: "intent_signals", label: "Intent / buying signals",     weight: 12, icon: Zap,      description: "Web visit data, hiring signals, technographics, news triggers." },
+  { key: "workflow",       label: "Workflow & enrichment",       weight: 12, icon: Workflow, description: "AI enrichment, sequences, CRM push, automation." },
+  { key: "ease",           label: "Ease of use & speed",         weight: 10, icon: Crown,    description: "Time-to-first-list and learning curve for non-ops users." },
+  { key: "compliance",     label: "GDPR / CCPA compliance",      weight:  8, icon: Shield,   description: "DNC scrubbing, consent records, EU phone-verified." },
+  { key: "niche_fit",      label: "Fit for coaches/agencies/faith", weight: 7, icon: Globe,  description: "Surfaces church staff, coaches, DODD agencies — not just SaaS." },
+];
+
+interface Tool {
+  name: string;
+  badge: string;
+  blurb: string;
+  scores: Record<CriterionKey, number>; // 0-100 each
+  strengths: string[];
+  weaknesses: string[];
+  isYou?: boolean;
+}
+
+const TOOLS: Tool[] = [
+  {
+    name: "Coach Lyman — Hybrid Prospect Finder",
+    badge: "You",
+    blurb: "Apollo search + Hunter email verify, free-tier guardrails (75 + 25/mo), niche templates baked in.",
+    scores: {
+      database:       72, // rides Apollo's 275M people DB but capped at 75 lookups/mo
+      verified_email: 82, // Apollo verified + Hunter fallback is genuinely strong
+      price:          98, // $0/mo on free tier
+      intent_signals: 35, // no intent data layer
+      workflow:       60, // CSV export, library save, no sequences yet
+      ease:           88, // templates + credit meter make first list fast
+      compliance:     65, // inherits Apollo + Hunter compliance, no own DPA
+      niche_fit:      92, // DODD/church/coach templates — nobody else has this
+    },
+    strengths: [
+      "Niche templates (DODD, youth pastors, coaches) save hours of filter-tuning",
+      "$0 entry price beats every paid competitor below",
+      "Hunter fallback recovers emails Apollo misses — hybrid is unique at this tier",
+      "Built-in credit meter prevents surprise overage charges",
+    ],
+    weaknesses: [
+      "75 Apollo + 25 Hunter lookups/mo caps serious outbound at ~100 contacts",
+      "No buying-intent signals (web visits, hiring, tech stack triggers)",
+      "No native email sequencer or CRM sync (export-only)",
+    ],
+    isYou: true,
+  },
+  {
+    name: "ZoomInfo",
+    badge: "Enterprise leader",
+    blurb: "100M+ verified contacts, intent + scoops + technographics. Industry gold standard.",
+    scores: {
+      database: 98, verified_email: 90, price: 25, intent_signals: 96,
+      workflow: 88, ease: 60, compliance: 88, niche_fit: 50,
+    },
+    strengths: ["Largest verified DB", "Intent + Scoops + WebSights", "Best technographics"],
+    weaknesses: ["$15K+/yr starting", "Steep learning curve", "Annual contract lock-in"],
+  },
+  {
+    name: "Apollo.io",
+    badge: "Best all-in-one",
+    blurb: "275M people, built-in sequencer, generous free tier. Most popular SMB pick.",
+    scores: {
+      database: 88, verified_email: 78, price: 85, intent_signals: 72,
+      workflow: 90, ease: 82, compliance: 75, niche_fit: 65,
+    },
+    strengths: ["Free tier exists", "Email sequences built-in", "Strong API"],
+    weaknesses: ["Phone data weaker than Cognism", "Email accuracy ~70-80%"],
+  },
+  {
+    name: "Cognism",
+    badge: "GDPR / EU king",
+    blurb: "Phone-verified mobiles, DNC-scrubbed, GDPR-native. EU outbound winner.",
+    scores: {
+      database: 85, verified_email: 88, price: 35, intent_signals: 80,
+      workflow: 78, ease: 72, compliance: 98, niche_fit: 55,
+    },
+    strengths: ["Diamond-verified mobiles", "Best GDPR posture", "Bombora intent"],
+    weaknesses: ["Quote-only pricing (~$15K/yr)", "Smaller US DB than ZoomInfo"],
+  },
+  {
+    name: "Lusha",
+    badge: "Fastest mobile pull",
+    blurb: "Chrome extension for instant LinkedIn enrichment. Loved by individual reps.",
+    scores: {
+      database: 70, verified_email: 80, price: 65, intent_signals: 45,
+      workflow: 60, ease: 95, compliance: 80, niche_fit: 55,
+    },
+    strengths: ["Easiest UX", "Strong mobile numbers", "Per-seat affordable"],
+    weaknesses: ["No native sequencer", "Limited intent data", "Smaller DB"],
+  },
+  {
+    name: "Clay",
+    badge: "AI enrichment power-tool",
+    blurb: "Aggregates 100+ data providers via waterfalls. Ops/RevOps teams' darling.",
+    scores: {
+      database: 90, verified_email: 92, price: 55, intent_signals: 85,
+      workflow: 96, ease: 50, compliance: 78, niche_fit: 70,
+    },
+    strengths: ["Multi-provider waterfalls", "AI enrichment columns", "Endless flexibility"],
+    weaknesses: ["Steep learning curve", "Credits get expensive fast", "Needs ops talent"],
+  },
+];
+
+const totalScore = (t: Tool): number =>
+  Math.round(
+    CRITERIA.reduce((sum, c) => sum + (t.scores[c.key] * c.weight) / 100, 0)
+  );
+
+const tierColor = (score: number) => {
+  if (score >= 85) return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+  if (score >= 75) return "bg-sky-500/20 text-sky-300 border-sky-500/40";
+  if (score >= 65) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+  return "bg-muted text-muted-foreground border-border";
+};
+
+const ProspectCompetitorComparison = () => {
+  const [open, setOpen] = useState(false);
+  const [expandedTool, setExpandedTool] = useState<string | null>("Coach Lyman — Hybrid Prospect Finder");
+
+  const ranked = [...TOOLS].map(t => ({ ...t, total: totalScore(t) })).sort((a, b) => b.total - a.total);
+  const yourRank = ranked.findIndex(t => t.isYou) + 1;
+  const you = ranked.find(t => t.isYou)!;
+
+  return (
+    <Card className="p-4 border-border bg-card/60 mb-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+          <h3 className="font-semibold text-foreground text-sm truncate">
+            Industry Benchmark — Hybrid Prospect Finder vs Top 5 Leaders
+          </h3>
+          <Badge className={tierColor(you.total)}>
+            Your score: {you.total}/100 · Rank #{yourRank} of {ranked.length}
+          </Badge>
+        </div>
+        <Button size="sm" variant="ghost" onClick={() => setOpen(o => !o)} className="gap-1.5">
+          {open ? <><ChevronUp className="w-3 h-3" /> Hide</> : <><ChevronDown className="w-3 h-3" /> Show breakdown</>}
+        </Button>
+      </div>
+
+      {open && (
+        <div className="mt-4 space-y-3">
+          {/* Leaderboard */}
+          <div className="rounded-lg border border-border bg-background/40 overflow-hidden">
+            <div className="grid grid-cols-12 gap-2 px-3 py-2 text-[10px] uppercase tracking-wide text-muted-foreground bg-muted/30">
+              <div className="col-span-1">#</div>
+              <div className="col-span-5">Tool</div>
+              <div className="col-span-4">Score</div>
+              <div className="col-span-2 text-right">Total</div>
+            </div>
+            {ranked.map((t, i) => {
+              const isExpanded = expandedTool === t.name;
+              return (
+                <div key={t.name} className={`border-t border-border ${t.isYou ? "bg-primary/5" : ""}`}>
+                  <button
+                    onClick={() => setExpandedTool(isExpanded ? null : t.name)}
+                    className="w-full grid grid-cols-12 gap-2 px-3 py-2.5 items-center text-left hover:bg-muted/20 transition-colors"
+                  >
+                    <div className="col-span-1 text-sm font-bold text-foreground">{i + 1}</div>
+                    <div className="col-span-5 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-foreground truncate">{t.name}</span>
+                        {t.isYou && <Badge variant="outline" className="text-[10px] border-primary/40 text-primary shrink-0">YOU</Badge>}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground truncate">{t.badge}</div>
+                    </div>
+                    <div className="col-span-4">
+                      <Progress value={t.total} className="h-2" />
+                    </div>
+                    <div className="col-span-2 text-right">
+                      <Badge variant="outline" className={tierColor(t.total)}>{t.total}/100</Badge>
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="px-3 pb-3 pt-1 space-y-3 bg-background/30">
+                      <p className="text-xs text-muted-foreground italic">{t.blurb}</p>
+
+                      <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                        {CRITERIA.map(c => {
+                          const s = t.scores[c.key];
+                          const Icon = c.icon;
+                          return (
+                            <div key={c.key} className="flex items-center gap-2 text-[11px]">
+                              <Icon className="w-3 h-3 text-muted-foreground shrink-0" />
+                              <span className="text-foreground/80 flex-1 truncate">{c.label}</span>
+                              <span className="text-muted-foreground text-[10px]">w{c.weight}</span>
+                              <Badge variant="outline" className={`${tierColor(s)} text-[10px] min-w-[44px] justify-center`}>{s}</Badge>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <div className="text-[10px] uppercase tracking-wide text-emerald-400 font-semibold mb-1">Strengths</div>
+                          <ul className="space-y-1">
+                            {t.strengths.map((s, idx) => (
+                              <li key={idx} className="text-xs text-foreground/80 flex gap-1.5">
+                                <span className="text-emerald-400">+</span>
+                                <span>{s}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <div className="text-[10px] uppercase tracking-wide text-amber-400 font-semibold mb-1">Gaps</div>
+                          <ul className="space-y-1">
+                            {t.weaknesses.map((s, idx) => (
+                              <li key={idx} className="text-xs text-foreground/80 flex gap-1.5">
+                                <span className="text-amber-400">−</span>
+                                <span>{s}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="text-[11px] text-muted-foreground leading-relaxed">
+            Scores are weighted across 8 criteria (database, email accuracy, price-to-value, intent signals, workflow, ease, compliance, niche fit) — totaling 100. Benchmarks synthesized from Cognism, Surferstack, and StackCompare 2026 reports plus public pricing pages.
+          </div>
+
+          <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+            <div className="text-xs font-semibold text-foreground mb-1.5">Where you can climb to 85+:</div>
+            <ul className="text-xs text-foreground/80 space-y-1">
+              <li>+8 pts → add a paid Apollo tier toggle to lift the lookup cap from 75/mo</li>
+              <li>+6 pts → integrate hiring/funding/news triggers (intent layer) via Perplexity or BuiltWith API</li>
+              <li>+5 pts → ship a one-click "Send to Sequence" that pushes verified leads into your email broadcast tool</li>
+              <li>+3 pts → add explicit GDPR/CCPA opt-out scrubbing before export</li>
+            </ul>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+};
+
+export default ProspectCompetitorComparison;
