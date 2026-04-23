@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Search, Download, Sparkles } from "lucide-react";
 import { ProspectResultsTable, type ProspectResult } from "@/components/marketing/research/ProspectResultsTable";
 import { ProspectCreditMeter } from "@/components/marketing/research/ProspectCreditMeter";
+import ProspectCompetitorComparison from "@/components/marketing/research/ProspectCompetitorComparison";
 
 interface Filters {
   job_titles: string;
@@ -179,6 +180,8 @@ export default function ProspectFinder() {
         </div>
         <ProspectCreditMeter {...credits} />
       </div>
+
+      <ProspectCompetitorComparison />
 
       {/* Quick templates */}
       <div className="flex flex-wrap gap-2">
