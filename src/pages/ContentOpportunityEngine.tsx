@@ -103,6 +103,7 @@ const OPP_TEMPLATES: QueryTemplate[] = [
   { label: "Ohio Waiver Audit · 30d", values: { profile: "custom", query: "Ohio DODD waiver audit findings", days: "30" } },
 ];
 
+export default function ContentOpportunityEngine() {
   const [profile, setProfile] = useState<"dodd" | "sacred_greeks" | "custom">("sacred_greeks");
   const [query, setQuery] = useState("");
   const [days, setDays] = useState(30);
