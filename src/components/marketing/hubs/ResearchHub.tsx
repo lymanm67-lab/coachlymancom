@@ -34,6 +34,12 @@ const TAB_OVERVIEWS: Record<string, { title: string; overview: string; accent: s
     overview:
       "Prospect Finder is a hybrid lookup that combines Apollo (75 free people searches per month) with Hunter.io (25 free email verifications per month). Use the quick templates to load proven filter sets like DODD Agency Owners in Ohio or Church Youth Pastors in the Midwest, then refine titles, seniority, company size, industries, and location. Apollo finds the contacts and surfaces verified emails when available. For anyone missing a verified email, click Find via Hunter to enrich one prospect at a time. The credit meter at the top right tells you exactly how many free lookups remain so you never blow the cap. Export to CSV when you have a clean list ready for outreach.",
   },
+  sequencer: {
+    title: "Outreach Sequencer — what this tab does",
+    accent: "text-rose-400",
+    overview:
+      "The Sequencer turns prospects into multi-touch email cadences. Build a sequence with Day 0, 3, 7, 14 touchpoints, write subject lines and bodies with merge tokens like {{first_name}} and {{company}}, then enroll prospects from Prospect Finder with one click. Sequences pause automatically when a prospect replies, and you can flip a sequence between Live and Paused at any time. Start with the 4-Touch Coach Outreach template to see the structure.",
+  },
 };
 
 const ResearchHub = () => {
