@@ -56,7 +56,53 @@ const labelColor = (label: string) => {
   }
 };
 
-export default function ContentOpportunityEngine() {
+const OPP_BLOCKS: QueryBlock[] = [
+  {
+    key: "profile",
+    label: "Profile",
+    icon: Target,
+    pillar: "faith",
+    options: [
+      { value: "sacred_greeks", label: "Sacred Greeks (Faith)" },
+      { value: "dodd", label: "DODD Compliance" },
+      { value: "custom", label: "Custom Query" },
+    ],
+  },
+  {
+    key: "query",
+    label: "Override Query",
+    icon: Crosshair,
+    pillar: "coaching",
+    placeholder: "e.g. left my fraternity testimony",
+  },
+  {
+    key: "days",
+    label: "Window",
+    icon: Calendar,
+    pillar: "compliance",
+    options: [
+      { value: "7", label: "Last 7 days" },
+      { value: "30", label: "Last 30 days" },
+      { value: "90", label: "Last 90 days" },
+      { value: "180", label: "Last 180 days" },
+    ],
+  },
+  {
+    key: "comment",
+    label: "Notes (saved with brief)",
+    icon: MessageCircle,
+    pillar: "neutral",
+    placeholder: "Optional context for the response brief…",
+  },
+];
+
+const OPP_TEMPLATES: QueryTemplate[] = [
+  { label: "Sacred Greeks · Last 30d", values: { profile: "sacred_greeks", days: "30" } },
+  { label: "DODD Compliance · Last 7d", values: { profile: "dodd", days: "7" } },
+  { label: "Fraternity Testimony · 90d", values: { profile: "custom", query: "left my fraternity testimony", days: "90" } },
+  { label: "Ohio Waiver Audit · 30d", values: { profile: "custom", query: "Ohio DODD waiver audit findings", days: "30" } },
+];
+
   const [profile, setProfile] = useState<"dodd" | "sacred_greeks" | "custom">("sacred_greeks");
   const [query, setQuery] = useState("");
   const [days, setDays] = useState(30);
