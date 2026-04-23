@@ -204,7 +204,7 @@ export default function ProspectFinder() {
 
       <ProspectCompetitorComparison />
 
-      <ProspectSavedSearches currentFilters={filters} onLoad={(f) => setFilters({ ...EMPTY, ...f } as Filters)} />
+      <ProspectSavedSearches currentFilters={filters as unknown as Record<string, string>} onLoad={(f) => setFilters({ ...EMPTY, ...f } as Filters)} />
 
       {/* Quick templates */}
       <div className="flex flex-wrap gap-2">
