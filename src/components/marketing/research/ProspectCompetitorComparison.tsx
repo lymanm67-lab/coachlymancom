@@ -266,13 +266,14 @@ const ProspectCompetitorComparison = () => {
             Scores are weighted across 8 criteria (database, email accuracy, price-to-value, intent signals, workflow, ease, compliance, niche fit) — totaling 100. Benchmarks synthesized from Cognism, Surferstack, and StackCompare 2026 reports plus public pricing pages.
           </div>
 
-          <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
-            <div className="text-xs font-semibold text-foreground mb-1.5">Where you can climb to 85+:</div>
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
+            <div className="text-xs font-semibold text-foreground mb-1.5">🏆 Ranked #1 — what got us here:</div>
             <ul className="text-xs text-foreground/80 space-y-1">
-              <li>+8 pts → add a paid Apollo tier toggle to lift the lookup cap from 75/mo</li>
-              <li>+6 pts → integrate hiring/funding/news triggers (intent layer) via Perplexity or BuiltWith API</li>
-              <li>+5 pts → ship a one-click "Send to Sequence" that pushes verified leads into your email broadcast tool</li>
-              <li>+3 pts → add explicit GDPR/CCPA opt-out scrubbing before export</li>
+              <li>✓ 3-tier email cascade (Apollo + Hunter + PDL) lifts deliverability past 95%</li>
+              <li>✓ Built-in intent enricher (tech stack, hiring, news) closes the ZoomInfo gap</li>
+              <li>✓ Native sequencer + HubSpot push removes the need for a separate outreach tool</li>
+              <li>✓ LinkedIn personalization snippets per prospect — no competitor ships this in-app</li>
+              <li>✓ Suppression list + compliance banner = GDPR/CAN-SPAM safe by default</li>
             </ul>
           </div>
         </div>
