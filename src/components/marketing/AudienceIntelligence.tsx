@@ -12,7 +12,9 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Users, Brain, Share2, AlertTriangle, ShieldAlert, Sparkles,
   Zap, Search, PlayCircle, Award, Sparkle, Loader2, Trash2, Plus, Download,
+  Target, Briefcase, MapPin, Globe, FileText, Link2, Tag,
 } from "lucide-react";
+import { QueryTerminal, QueryBlock, QueryTemplate, QueryValueMap } from "@/components/marketing/research/QueryTerminal";
 
 type Persona = {
   id: string;
@@ -202,68 +204,27 @@ export const AudienceIntelligence = () => {
 
   return (
     <div className="space-y-6">
-      {/* Builder */}
-      <Card className="border-violet-500/30 bg-violet-500/5">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-violet-400" /> AI Persona Builder
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            Build a 10-block intelligence dossier for any niche in under 60 seconds. Optional: paste a competitor URL to pull real language.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            <span className="text-xs text-muted-foreground self-center">Quick start:</span>
-            <Button size="sm" variant="outline" onClick={() => usePreset("coach")}>Coach</Button>
-            <Button size="sm" variant="outline" onClick={() => usePreset("author")}>Author</Button>
-            <Button size="sm" variant="outline" onClick={() => usePreset("consultant")}>Consultant</Button>
-          </div>
-          <div className="grid md:grid-cols-2 gap-3">
-            <Input placeholder="Persona name (e.g. Executive Coach $200K)" value={name} onChange={(e) => setName(e.target.value)} />
-            <Input placeholder="Offer type (e.g. group coaching, course, retainer)" value={offerType} onChange={(e) => setOfferType(e.target.value)} />
-          </div>
-          <Textarea placeholder="Niche / who you serve (required)" value={niche} onChange={(e) => setNiche(e.target.value)} rows={2} />
-          <Textarea placeholder="Notes (optional): price point, geography, transformation promise" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-          <div className="grid md:grid-cols-[180px_1fr] gap-3">
-            <Select value={locationScope} onValueChange={(v: any) => { setLocationScope(v); setLocationDetail(""); }}>
-              <SelectTrigger><SelectValue placeholder="Location scope" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="national">National (US)</SelectItem>
-                <SelectItem value="international">International</SelectItem>
-                <SelectItem value="states">US States</SelectItem>
-                <SelectItem value="cities">Cities / Metros</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              placeholder={
-                locationScope === "national" ? "All US (no detail needed)" :
-                locationScope === "international" ? "e.g. UK, Canada, Australia, EU" :
-                locationScope === "states" ? "e.g. California, Texas, New York" :
-                "e.g. Atlanta, Dallas, NYC metro"
-              }
-              value={locationDetail}
-              onChange={(e) => setLocationDetail(e.target.value)}
-              disabled={locationScope === "national"}
-            />
-          </div>
-          <Input placeholder="Optional competitor URL to scrape for real language" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
-          <div className="flex items-center gap-3 flex-wrap">
-            <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
-              {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Building dossier…</> : <><Sparkle className="w-4 h-4" /> Generate Persona</>}
-            </Button>
-            {generating && (
-              <div className="flex-1 min-w-[200px] flex items-center gap-2">
-                <Progress value={progress} className="h-2" />
-                <span className="text-xs text-muted-foreground tabular-nums w-10 text-right">{Math.round(progress)}%</span>
-              </div>
-            )}
-          </div>
-          {authed === false && (
-            <p className="text-xs text-amber-400">Sign in to save personas to your library.</p>
-          )}
-        </CardContent>
-      </Card>
+      {/* Builder — Block Query Terminal */}
+      <PersonaQueryTerminal
+        name={name}
+        niche={niche}
+        offerType={offerType}
+        notes={notes}
+        sourceUrl={sourceUrl}
+        locationScope={locationScope}
+        locationDetail={locationDetail}
+        setName={setName}
+        setNiche={setNiche}
+        setOfferType={setOfferType}
+        setNotes={setNotes}
+        setSourceUrl={setSourceUrl}
+        setLocationScope={setLocationScope}
+        setLocationDetail={setLocationDetail}
+        onGenerate={generate}
+        generating={generating}
+        progress={progress}
+        authed={authed}
+      />
 
       {/* Library + viewer */}
       {loading ? (
@@ -481,3 +442,108 @@ const ListBlock = ({ label, items, tone }: { label: string; items?: any[]; tone?
     </div>
   );
 };
+
+/* -------------------- Persona Query Terminal -------------------- */
+
+type PersonaTerminalProps = {
+  name: string; niche: string; offerType: string; notes: string; sourceUrl: string;
+  locationScope: "national" | "international" | "states" | "cities";
+  locationDetail: string;
+  setName: (v: string) => void; setNiche: (v: string) => void; setOfferType: (v: string) => void;
+  setNotes: (v: string) => void; setSourceUrl: (v: string) => void;
+  setLocationScope: (v: "national" | "international" | "states" | "cities") => void;
+  setLocationDetail: (v: string) => void;
+  onGenerate: () => void;
+  generating: boolean; progress: number; authed: boolean | null;
+};
+
+const PERSONA_BLOCKS: QueryBlock[] = [
+  { key: "name", label: "Persona Name", icon: Tag, pillar: "neutral", placeholder: "e.g. Executive Coach $200K" },
+  { key: "niche", label: "Niche / Audience", icon: Target, pillar: "faith", placeholder: "Who you serve (required)" },
+  { key: "offer", label: "Offer Type", icon: Briefcase, pillar: "coaching", options: [
+    { value: "1:1 coaching" }, { value: "Group program" }, { value: "Course" },
+    { value: "Mastermind" }, { value: "Retainer" }, { value: "Productized service" },
+    { value: "Book + speaking" }, { value: "Membership" },
+  ]},
+  { key: "location", label: "Location Scope", icon: MapPin, pillar: "compliance", options: [
+    { value: "national", label: "National (US)" },
+    { value: "international", label: "International" },
+    { value: "states", label: "US States" },
+    { value: "cities", label: "Cities / Metros" },
+  ]},
+  { key: "geo", label: "Geo Detail", icon: Globe, pillar: "compliance", placeholder: "e.g. California, Atlanta, UK" },
+  { key: "notes", label: "Notes / Promise", icon: FileText, pillar: "neutral", placeholder: "Price point, transformation promise" },
+  { key: "source", label: "Competitor URL", icon: Link2, pillar: "neutral", placeholder: "https://…" },
+];
+
+const PERSONA_TEMPLATES: QueryTemplate[] = [
+  { label: "Executive Coach", values: {
+    name: "Executive Coach ICP", niche: "Executive & life coaches scaling past $100K/yr",
+    offer: "Group program", location: "national",
+    notes: "ICF-trained or self-taught coaches running solo practices.",
+  }},
+  { label: "DODD Agency Owner", values: {
+    name: "DODD Agency Owner", niche: "Ohio DODD agency owners managing direct-care staff",
+    offer: "Retainer", location: "states", geo: "Ohio",
+    notes: "Burned out by compliance audits, needs a system.",
+  }},
+  { label: "Faith Leader / Pastor", values: {
+    name: "Faith Leader Pastor", niche: "Black church pastors and youth ministry leaders engaging Greek-letter members",
+    offer: "Course", location: "national",
+    notes: "Bridges faith and Greek life; needs theology-grounded content.",
+  }},
+  { label: "Independent Consultant", values: {
+    name: "B2B Consultant", niche: "Independent B2B consultants ($150K-$500K rev)",
+    offer: "Productized service", location: "national",
+    notes: "Wants to systemize delivery and add leverage.",
+  }},
+];
+
+function PersonaQueryTerminal(props: PersonaTerminalProps) {
+  const values: QueryValueMap = {
+    ...(props.name && { name: props.name }),
+    ...(props.niche && { niche: props.niche }),
+    ...(props.offerType && { offer: props.offerType }),
+    ...(props.locationScope && { location: props.locationScope }),
+    ...(props.locationDetail && { geo: props.locationDetail }),
+    ...(props.notes && { notes: props.notes }),
+    ...(props.sourceUrl && { source: props.sourceUrl }),
+  };
+
+  const handleChange = (next: QueryValueMap) => {
+    props.setName(next.name ?? "");
+    props.setNiche(next.niche ?? "");
+    props.setOfferType(next.offer ?? "");
+    props.setNotes(next.notes ?? "");
+    props.setSourceUrl(next.source ?? "");
+    props.setLocationDetail(next.geo ?? "");
+    const loc = (next.location as PersonaTerminalProps["locationScope"]) || "national";
+    props.setLocationScope(loc);
+  };
+
+  return (
+    <div className="space-y-3">
+      <QueryTerminal
+        title="PERSONA QUERY TERMINAL"
+        subtitle="Build a 10-block ICP dossier in under 60 seconds"
+        blocks={PERSONA_BLOCKS}
+        templates={PERSONA_TEMPLATES}
+        value={values}
+        onChange={handleChange}
+        framePillar="faith"
+        searchLabel={props.generating ? "Building dossier…" : "Generate Persona"}
+        loading={props.generating || props.authed === false}
+        onSearch={() => props.onGenerate()}
+      />
+      {props.generating && (
+        <div className="flex items-center gap-2 px-1">
+          <Progress value={props.progress} className="h-2 flex-1" />
+          <span className="text-xs text-muted-foreground tabular-nums w-10 text-right">{Math.round(props.progress)}%</span>
+        </div>
+      )}
+      {props.authed === false && (
+        <p className="text-xs text-amber-400 px-1">Sign in to save personas to your library.</p>
+      )}
+    </div>
+  );
+}
