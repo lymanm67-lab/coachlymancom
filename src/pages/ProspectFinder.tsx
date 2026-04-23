@@ -322,8 +322,10 @@ export default function ProspectFinder() {
         onFindEmail={findEmail}
         onAddToList={addToList}
         onEnrichIntent={enrichIntent}
+        onEnrichLinkedIn={enrichLinkedIn}
         loadingEmailFor={loadingEmailFor}
         loadingIntentFor={loadingIntentFor}
+        loadingLinkedInFor={loadingLinkedInFor}
       />
 
       <ProspectCsvExportDialog open={exportOpen} onClose={() => setExportOpen(false)} results={results} />
