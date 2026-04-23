@@ -46,7 +46,10 @@ You return ONE JSON object using the produce_brief tool with these keys:
 - thumbnail_concepts: [{ headline: string (2-5 words MAX), visual: string (description) }] (3 concepts)
 - pinned_comment: string (draft to seed engagement)
 - avoid: { words: string[] (demonetization/shadowban triggers), tone_traps: string[], legal_risks: string[], naming_rules: string (when to name vs not), format_mistakes: string[] }
-- amplification: { post_time: string, repurpose_plan: string[] (Short/Reel/TikTok/X/Email), hashtags: string[], comment_hijack_targets: string[] }`;
+- amplification: { post_time: string, repurpose_plan: string[] (Short/Reel/TikTok/X/Email), hashtags: string[], comment_hijack_targets: string[] }
+- chapters: [{ timestamp: string (MM:SS, starts at 00:00), title: string (3-7 words) }] — 5-8 chapters mapped to the script (Hook, Bridge, Point 1, Point 2, Point 3, Receipts, CTA, etc.). First chapter MUST be 00:00.
+- youtube_description: string — full publish-ready description (200-400 words). Include: 1-paragraph hook/summary, "⏱ CHAPTERS" section listing every chapter as "MM:SS Title" on its own line, links block (CoachLyman.com, books, free guide), 3-line call-to-action (Subscribe / Comment / Share), then a hashtag line. No em-dashes.
+- tags: string[] — 15-20 lowercase YouTube SEO tags (mix broad + long-tail + brand). No # symbols.`;
 
 const briefSchema = {
   name: "produce_brief",
@@ -111,8 +114,21 @@ const briefSchema = {
         },
         required: ["post_time", "repurpose_plan", "hashtags", "comment_hijack_targets"],
       },
+      chapters: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            timestamp: { type: "string" },
+            title: { type: "string" },
+          },
+          required: ["timestamp", "title"],
+        },
+      },
+      youtube_description: { type: "string" },
+      tags: { type: "array", items: { type: "string" } },
     },
-    required: ["summary", "core_claim", "audience_pulse", "weakness", "why_respond", "why_you", "silence_risk", "urgency", "script", "length_recommendation", "hooks", "titles", "thumbnail_concepts", "pinned_comment", "avoid", "amplification"],
+    required: ["summary", "core_claim", "audience_pulse", "weakness", "why_respond", "why_you", "silence_risk", "urgency", "script", "length_recommendation", "hooks", "titles", "thumbnail_concepts", "pinned_comment", "avoid", "amplification", "chapters", "youtube_description", "tags"],
   },
 };
 
