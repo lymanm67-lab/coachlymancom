@@ -1,145 +1,62 @@
 
 
-# BOPA Finder — Borrow Other People's Audience Intelligence Hub
+# Hybrid Prospect Finder — tied into Market Intelligence
 
-A premium opportunity discovery and pitch tracking system for finding podcasts, newsletters, communities, and partners to promote your services across all 3 brand pillars.
+Add a fourth tab inside the Research & Intelligence hub (`/admin/marketing/research`) called **Prospect Finder**, sitting next to Market Intelligence, YT Opportunity Engine, and AI Research. Built on the existing `<QueryTerminal>` UX so it feels native to the hub.
 
-## What gets built
-
-### 1. Database schema (8 tables, RLS-protected)
+## Where it lives
 
 ```text
-bopa_opportunities        Main records: name, platform, niche, audience size, contact, status
-bopa_scores               1-10 ratings: relevance, trust_transfer, visibility, accessibility, monetization
-bopa_brand_lanes          FDCA/FocusOS, Leadership/Coaching, Sacred Greeks (seeded)
-bopa_offers               Lead magnets, talks, webinars, services tied to brand lanes
-bopa_pitches              Outreach activity log: channel, message, sent_at, response
-bopa_results              Outcomes: appearances, leads_generated, clients_generated, revenue
-bopa_saved_views          Filter presets (Local Ohio, Faith-based, DODD, Greek life, etc.)
-bopa_outreach_drafts      AI-generated drafts cache (24h, per ai-cost-controls)
+/admin/marketing/research
+  ├─ Market Intelligence  (existing)
+  ├─ YT Opportunity Engine (existing)
+  ├─ AI Research          (existing)
+  └─ Prospect Finder      (NEW — Apollo + Hunter hybrid)
 ```
 
-All tables: `user_id uuid` + RLS `auth.uid() = user_id` for full isolation.
+One new tab in `ResearchHub.tsx`, one new page component, plus a `TabIntroNarration` overview entry. No new top-level route — it's a child of the existing hub.
 
-### 2. Pages and routes
+## Phased build (B1 → B2 → B3)
+
+**B1 — Schema (1 migration)**
+- `prospect_searches` — query history per user (filters JSONB, result count, provider used)
+- `prospect_results` — individual contacts (name, title, company, email, email_status, linkedin, source, search_id)
+- `prospect_lists` + `prospect_list_items` — saved lists for outreach
+- `prospect_api_credits` — track Apollo (75/mo) and Hunter (25/mo) free-tier usage so we never blow the cap
+- RLS: `auth.uid() = user_id` on all four tables
+
+**B2 — Edge functions (2 functions)**
+- `prospect-search-apollo` — calls Apollo `/mixed_people/search` with title, company size, location, industry filters. Decrements credit counter, caches results 7 days by query hash.
+- `prospect-find-email` — Hunter `email-finder` fallback for any Apollo result missing a verified email. Same caching + quota pattern as existing AI cost controls.
+- Both gated by `useRequireAdmin` server-side check, secrets pulled from Supabase env.
+
+**B3 — UI inside the new tab**
+- `<QueryTerminal>` with prospect blocks: Job Title, Seniority, Company Size, Industry, Location, Keywords. Pillar accent: coaching gold.
+- Quick templates: "DODD Agency Owners — Ohio", "Church Youth Pastors — Midwest", "Coaches & Consultants — US"
+- Results table: name, title, company, email + verification badge, LinkedIn, source provider badge (Apollo / Hunter), "Add to list" action
+- Credit meter in header: `Apollo 12/75 · Hunter 4/25` so usage is always visible
+- Saved lists drawer + CSV export
+- "Send to Outreach" button stub (wires into existing email system later — out of scope here)
+
+## Files to create / edit
 
 ```text
-/admin/bopa                     Hub (dashboard + KPIs + saved views)
-/admin/bopa/opportunities       Table view with filters + score sorting
-/admin/bopa/pipeline            Kanban: To Research → Ready to Pitch → Pitched → Follow Up → Booked → Published → Converted
-/admin/bopa/opportunity/:id     Detail drawer/page: scoring, AI assistant, pitch log, results
-/admin/bopa/reports             Funnel metrics + audience attribution
+NEW  supabase/migrations/<ts>_prospect_finder.sql
+NEW  supabase/functions/prospect-search-apollo/index.ts
+NEW  supabase/functions/prospect-find-email/index.ts
+NEW  src/pages/ProspectFinder.tsx
+NEW  src/components/marketing/research/ProspectResultsTable.tsx
+NEW  src/components/marketing/research/ProspectCreditMeter.tsx
+EDIT src/components/marketing/hubs/ResearchHub.tsx   (add 4th tab + overview)
 ```
 
-Route gated by `useRequireAdmin`. Floating "Back to ERP" preserved (per global rule).
+7 files, schema + 2 edge functions + UI = **Large scope**. Will need 2 secrets when build starts: `APOLLO_API_KEY`, `HUNTER_API_KEY`.
 
-### 3. Components (under `src/components/bopa/`)
+## Out of scope (call out for later)
+- Auto-outreach / email sending (reuses existing Resend infra in a follow-up)
+- CRM sync
+- Paid-tier Apollo features (intent signals, buying committee)
 
-```text
-BOPADashboard.tsx          KPI cards + recent activity + quick-add
-BOPAOpportunityTable.tsx   Sortable table, score badges, brand-lane chips
-BOPAOpportunityForm.tsx    Add/edit modal (all fields)
-BOPAScoreEditor.tsx        5 sliders (1-10) → live total + tier badge
-BOPAPipeline.tsx           Kanban (reuse CRMPipeline pattern)
-BOPAFilters.tsx            Multi-select: platform, niche, geo, brand, score range, warm/cold, stage
-BOPASavedViews.tsx         Save/load filter presets
-BOPAAIAssistant.tsx        Generate pitches, DMs, hooks, CTAs (opportunity-aware)
-BOPAReports.tsx            Charts: opportunities found, pitch rate, response rate, attribution
-BOPABrandLaneMatcher.tsx   Suggests best offer/magnet/topic per opportunity
-```
-
-### 4. Scoring engine
-
-Total = sum of 5 dimensions (1-10 each), max 50.
-Tiers: 40+ Premium / 30-39 Strong / 20-29 Moderate / <20 Low.
-Color-coded badges, sortable column, default sort = highest first.
-
-### 5. AI assistant (edge function: `bopa-ai`)
-
-Single edge function, multiple modes via `type` param (matches your unified handler pattern):
-- `outreach-email` — Cold pitch tailored to platform + brand lane
-- `dm-script` — LinkedIn/IG short-form
-- `follow-up` — Polite nudge sequence (3 versions)
-- `guest-pitch` — Podcast-specific angle with episode topic ideas
-- `webinar-proposal` — For associations/communities
-- `audience-fit-summary` — "Why this audience matches" + recommended hook/CTA/lead magnet
-
-Uses `google/gemini-3-flash-preview`, streaming SSE, with full AI cost controls per your memory:
-- 100/user/day quota check
-- 24h SHA-256 cache via `ai_response_cache`
-- Confirm-before-batch (warns if generating >3 at once)
-
-Drafts saved to `bopa_outreach_drafts` so you can edit and re-use.
-
-### 6. Brand lane matching
-
-3 seeded lanes (FDCA/FocusOS amber, Leadership/Coaching teal, Sacred Greeks gold — matches your pillar colors). Each opportunity tagged with one or more lanes. Matcher suggests:
-- Best offer to pitch
-- Best lead magnet
-- Best speaking topic
-
-Suggestions powered by AI from your existing offers + lead magnets.
-
-### 7. Filters + saved views
-
-Pre-seeded views: Local Ohio, National, Faith-Based, DODD/Compliance, HR Leadership, Greek Life, Podcasts Only, High-Score (40+).
-Custom views save the active filter combo per user.
-
-### 8. Reporting dashboard
-
-Charts (recharts):
-- Opportunities found (by week/month)
-- Pitched vs response rate
-- Booking rate funnel
-- Appearances completed
-- Leads + clients generated
-- Attribution: which audiences produced revenue (joins `bopa_results`)
-
-### 9. UI / styling
-
-- Dark navy theme (`bg-dark-section`), Plus Jakarta Sans (per Core memory)
-- Score badges color-coded by tier
-- Brand lane chips amber/teal/gold (per brand pillar consistency)
-- Mobile responsive: table → card stack on <768px
-- No em/en dashes anywhere (per writing rules)
-- Floating "Back to ERP" button
-
-### 10. Future-ready integration hooks
-
-Empty stub edge functions (commented placeholders, no logic):
-- `bopa-import-podcast-api` — for Podchaser/Listen Notes later
-- `bopa-sync-calendar` — Google Cal slots
-- `bopa-resend-pitch` — wire to existing Resend infra
-- `bopa-crm-sync` — push booked opportunities to `clients` table
-
-Schema uses `external_ids jsonb` field on opportunities for any future API mapping.
-
-## Navigation entry
-
-Add to ERP Control Center sidebar under "CRM & Growth" group:
-- Icon: `Radar` (Lucide)
-- Label: "BOPA Finder"
-- Link: `/admin/bopa`
-
-## Files to be created (~18 files)
-
-```text
-supabase migration             1 file (schema + RLS + seeds)
-supabase/functions/bopa-ai/    1 edge function
-src/pages/                     5 pages (Hub, Opportunities, Pipeline, Detail, Reports)
-src/components/bopa/           10 components (listed above)
-src/routes/adminRoutes.tsx     Edit (add 5 routes)
-src/components/erp/...         Edit (add sidebar entry)
-```
-
-## Out of scope (call out later if needed)
-
-- Live API imports (Podchaser, ListenNotes) — stubbed for v2
-- Calendar booking sync — stubbed for v2
-- Auto-send pitches via Resend — manual copy/paste in v1, one-click send in v2
-- Mobile native app
-
----
-
-Reply **"go"** to build, or tell me what to cut/add.
+## Approve to proceed
+Reply "go" and I'll build B1 (migration only) first so the schema is in place, then ask for the two API keys before deploying B2.
 
