@@ -236,6 +236,33 @@ export default function ResponseBriefDialog({ open, onClose, videoId, videoTitle
               </Section>
             </TabsContent>
 
+            {/* PUBLISH */}
+            <TabsContent value="publish" className="space-y-3 mt-4">
+              <Section title="Chapter Timestamps" action={brief.chapters?.length ? <CopyBtn text={brief.chapters.map(c => `${c.timestamp} ${c.title}`).join("\n")} label="Copy Chapters" /> : undefined}>
+                {brief.chapters?.length ? (
+                  <ul className="space-y-1 text-sm font-mono">
+                    {brief.chapters.map((c, i) => (
+                      <li key={i} className="flex gap-3"><span className="text-muted-foreground shrink-0 w-14">{c.timestamp}</span><span>{c.title}</span></li>
+                    ))}
+                  </ul>
+                ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce chapters.</p>}
+              </Section>
+              <Section title="YouTube Description" action={brief.youtube_description ? <CopyBtn text={brief.youtube_description} label="Copy Description" /> : undefined}>
+                {brief.youtube_description ? (
+                  <Textarea readOnly value={brief.youtube_description} rows={14} className="text-sm font-mono" />
+                ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce description.</p>}
+              </Section>
+              <Section title={`SEO Tags${brief.tags?.length ? ` (${brief.tags.length})` : ""}`} action={brief.tags?.length ? <CopyBtn text={brief.tags.join(", ")} label="Copy Tags" /> : undefined}>
+                {brief.tags?.length ? (
+                  <div className="flex flex-wrap gap-1">
+                    {brief.tags.map((t, i) => (
+                      <span key={i} className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">{t}</span>
+                    ))}
+                  </div>
+                ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce tags.</p>}
+              </Section>
+            </TabsContent>
+
             {/* THUMBNAIL */}
             <TabsContent value="thumbnail" className="space-y-3 mt-4">
               <Section title="AI-Suggested Concepts">
