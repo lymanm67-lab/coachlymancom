@@ -204,68 +204,27 @@ export const AudienceIntelligence = () => {
 
   return (
     <div className="space-y-6">
-      {/* Builder */}
-      <Card className="border-violet-500/30 bg-violet-500/5">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-violet-400" /> AI Persona Builder
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            Build a 10-block intelligence dossier for any niche in under 60 seconds. Optional: paste a competitor URL to pull real language.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            <span className="text-xs text-muted-foreground self-center">Quick start:</span>
-            <Button size="sm" variant="outline" onClick={() => usePreset("coach")}>Coach</Button>
-            <Button size="sm" variant="outline" onClick={() => usePreset("author")}>Author</Button>
-            <Button size="sm" variant="outline" onClick={() => usePreset("consultant")}>Consultant</Button>
-          </div>
-          <div className="grid md:grid-cols-2 gap-3">
-            <Input placeholder="Persona name (e.g. Executive Coach $200K)" value={name} onChange={(e) => setName(e.target.value)} />
-            <Input placeholder="Offer type (e.g. group coaching, course, retainer)" value={offerType} onChange={(e) => setOfferType(e.target.value)} />
-          </div>
-          <Textarea placeholder="Niche / who you serve (required)" value={niche} onChange={(e) => setNiche(e.target.value)} rows={2} />
-          <Textarea placeholder="Notes (optional): price point, geography, transformation promise" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-          <div className="grid md:grid-cols-[180px_1fr] gap-3">
-            <Select value={locationScope} onValueChange={(v: any) => { setLocationScope(v); setLocationDetail(""); }}>
-              <SelectTrigger><SelectValue placeholder="Location scope" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="national">National (US)</SelectItem>
-                <SelectItem value="international">International</SelectItem>
-                <SelectItem value="states">US States</SelectItem>
-                <SelectItem value="cities">Cities / Metros</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              placeholder={
-                locationScope === "national" ? "All US (no detail needed)" :
-                locationScope === "international" ? "e.g. UK, Canada, Australia, EU" :
-                locationScope === "states" ? "e.g. California, Texas, New York" :
-                "e.g. Atlanta, Dallas, NYC metro"
-              }
-              value={locationDetail}
-              onChange={(e) => setLocationDetail(e.target.value)}
-              disabled={locationScope === "national"}
-            />
-          </div>
-          <Input placeholder="Optional competitor URL to scrape for real language" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
-          <div className="flex items-center gap-3 flex-wrap">
-            <Button onClick={generate} disabled={generating || authed === false} className="gap-2 bg-violet-600 hover:bg-violet-700">
-              {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Building dossier…</> : <><Sparkle className="w-4 h-4" /> Generate Persona</>}
-            </Button>
-            {generating && (
-              <div className="flex-1 min-w-[200px] flex items-center gap-2">
-                <Progress value={progress} className="h-2" />
-                <span className="text-xs text-muted-foreground tabular-nums w-10 text-right">{Math.round(progress)}%</span>
-              </div>
-            )}
-          </div>
-          {authed === false && (
-            <p className="text-xs text-amber-400">Sign in to save personas to your library.</p>
-          )}
-        </CardContent>
-      </Card>
+      {/* Builder — Block Query Terminal */}
+      <PersonaQueryTerminal
+        name={name}
+        niche={niche}
+        offerType={offerType}
+        notes={notes}
+        sourceUrl={sourceUrl}
+        locationScope={locationScope}
+        locationDetail={locationDetail}
+        setName={setName}
+        setNiche={setNiche}
+        setOfferType={setOfferType}
+        setNotes={setNotes}
+        setSourceUrl={setSourceUrl}
+        setLocationScope={setLocationScope}
+        setLocationDetail={setLocationDetail}
+        onGenerate={generate}
+        generating={generating}
+        progress={progress}
+        authed={authed}
+      />
 
       {/* Library + viewer */}
       {loading ? (
