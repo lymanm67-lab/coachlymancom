@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Loader2, Copy, Check, Sparkles, AlertTriangle, Megaphone, Image as ImageIcon, RefreshCw, FileText, Clock, Target, Youtube } from "lucide-react";
 import { toast } from "sonner";
 
@@ -67,6 +68,29 @@ const Section = ({ title, children, action }: any) => (
 export default function ResponseBriefDialog({ open, onClose, videoId, videoTitle, channel, profile }: Props) {
   const [loading, setLoading] = useState(false);
   const [brief, setBrief] = useState<Brief | null>(null);
+  const [autoFormatDesc, setAutoFormatDesc] = useState(true);
+
+  const formatDescription = (raw: string): string => {
+    let s = raw.replace(/\r\n/g, "\n").replace(/[ \t]+\n/g, "\n");
+    // Collapse 3+ blank lines to a single blank line
+    s = s.replace(/\n{3,}/g, "\n\n");
+    // Trim trailing spaces on each line
+    s = s.split("\n").map((l) => l.replace(/[ \t]+$/g, "")).join("\n");
+    // Ensure blank line before known section headers
+    s = s.replace(/\n(⏱[^\n]*|CHAPTERS[^\n]*|LINKS?[^\n]*|🔗[^\n]*|FOLLOW[^\n]*|SUBSCRIBE[^\n]*|#[A-Za-z0-9_]+)/g, (m, p1, offset, full) => {
+      const before = full.slice(0, offset);
+      return before.endsWith("\n\n") ? `\n${p1}` : `\n\n${p1}`;
+    });
+    // Normalize chapter rows: "MM:SS  Title" -> single space, line per chapter
+    s = s.replace(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+)$/gm, "$1 $2");
+    // Collapse multiple spaces (not at start of line) to single
+    s = s.split("\n").map((l) => l.replace(/(\S) {2,}/g, "$1 ")).join("\n");
+    return s.trim() + "\n";
+  };
+
+  const displayedDescription = brief?.youtube_description
+    ? (autoFormatDesc ? formatDescription(brief.youtube_description) : brief.youtube_description)
+    : "";
 
   // Thumbnail engine state
   const [brand, setBrand] = useState<BrandMode>(profile === "dodd" ? "dodd" : profile === "sacred_greeks" ? "sacred_greeks" : "coaching");
@@ -255,9 +279,20 @@ export default function ResponseBriefDialog({ open, onClose, videoId, videoTitle
                   </ul>
                 ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce chapters.</p>}
               </Section>
-              <Section title="YouTube Description" action={brief.youtube_description ? <CopyBtn text={brief.youtube_description} label="Copy Description" /> : undefined}>
+              <Section
+                title="YouTube Description"
+                action={brief.youtube_description ? (
+                  <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
+                      <Switch checked={autoFormatDesc} onCheckedChange={setAutoFormatDesc} />
+                      Auto-format
+                    </label>
+                    <CopyBtn text={displayedDescription} label="Copy Description" />
+                  </div>
+                ) : undefined}
+              >
                 {brief.youtube_description ? (
-                  <Textarea readOnly value={brief.youtube_description} rows={14} className="text-sm font-mono" />
+                  <Textarea readOnly value={displayedDescription} rows={14} className="text-sm font-mono" />
                 ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce description.</p>}
               </Section>
               <Section title={`SEO Tags${brief.tags?.length ? ` (${brief.tags.length})` : ""}`} action={brief.tags?.length ? <CopyBtn text={brief.tags.join(", ")} label="Copy Tags" /> : undefined}>
