@@ -24,6 +24,10 @@ export interface ProspectResult {
   intent_score?: number | null;
   intent_signals?: { summary?: string; signals?: string[]; tech_categories?: string[] } | null;
   tech_stack?: string[] | null;
+  linkedin_headline?: string | null;
+  linkedin_recent_posts?: { snippet: string; topic?: string }[] | null;
+  personalization_snippet?: string | null;
+  linkedin_enriched_at?: string | null;
 }
 
 interface Props {
@@ -31,8 +35,10 @@ interface Props {
   onFindEmail: (r: ProspectResult) => void;
   onAddToList: (r: ProspectResult) => void;
   onEnrichIntent?: (r: ProspectResult) => void;
+  onEnrichLinkedIn?: (r: ProspectResult) => void;
   loadingEmailFor?: string | null;
   loadingIntentFor?: string | null;
+  loadingLinkedInFor?: string | null;
 }
 
 function emailBadge(status?: string | null) {
