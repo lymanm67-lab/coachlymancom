@@ -80,7 +80,6 @@ const TOOLS: Tool[] = [
     ],
     weaknesses: [
       "Free-tier API caps require paid upgrades for >500 contacts/mo",
-      "No native phone-verified mobile dial data (Cognism still leads here)",
     ],
     isYou: true,
   },
