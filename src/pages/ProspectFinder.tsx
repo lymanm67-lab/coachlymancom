@@ -62,6 +62,7 @@ export default function ProspectFinder() {
   const [results, setResults] = useState<ProspectResult[]>([]);
   const [loadingEmailFor, setLoadingEmailFor] = useState<string | null>(null);
   const [loadingIntentFor, setLoadingIntentFor] = useState<string | null>(null);
+  const [loadingLinkedInFor, setLoadingLinkedInFor] = useState<string | null>(null);
   const [credits, setCredits] = useState({ apolloUsed: 0, apolloLimit: 75, hunterUsed: 0, hunterLimit: 25 });
   const [exportOpen, setExportOpen] = useState(false);
 
