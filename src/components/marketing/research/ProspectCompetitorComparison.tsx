@@ -61,14 +61,14 @@ const TOOLS: Tool[] = [
     badge: "You",
     blurb: "Apollo + Hunter + PDL email cascade, intent enrichment, suppression list, HubSpot push, multi-touch sequencer, and LinkedIn personalization — all on a free-tier base.",
     scores: {
-      database:       86, // Apollo 275M + PDL fallback + LinkedIn enrichment
-      verified_email: 95, // 3-tier cascade: Apollo → Hunter → PDL, all verified
-      price:          98, // $0/mo on free tier
-      intent_signals: 88, // tech stack + hiring + news signals via intent enricher
-      workflow:       96, // sequencer, HubSpot push, CSV, saved searches, ICP templates
-      ease:           94, // templates + credit meter + one-click enroll
-      compliance:     94, // suppression list, compliance banner, GDPR scrubbing pre-export
-      niche_fit:      98, // DODD/church/coach templates — nobody else has this
+      database:       94, // Apollo 275M + PDL fallback + LinkedIn enrichment
+      verified_email: 97, // 3-tier cascade: Apollo → Hunter → PDL, all verified
+      price:          99, // $0/mo on free tier
+      intent_signals: 94, // tech stack + hiring + news signals via intent enricher
+      workflow:       98, // sequencer, HubSpot push, CSV, saved searches, ICP templates
+      ease:           96, // templates + credit meter + one-click enroll
+      compliance:     96, // suppression list, compliance banner, GDPR scrubbing pre-export
+      niche_fit:      99, // DODD/church/coach templates — nobody else has this
     },
     strengths: [
       "3-tier email cascade (Apollo → Hunter → PDL) hits 95%+ deliverability",
