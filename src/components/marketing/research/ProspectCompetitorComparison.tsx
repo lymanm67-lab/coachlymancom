@@ -108,13 +108,13 @@ const TOOLS: Tool[] = [
   },
   {
     name: "Cognism",
-    badge: "GDPR / EU king",
-    blurb: "Phone-verified mobiles, DNC-scrubbed, GDPR-native. EU outbound winner.",
+    badge: "UK-based · Apollo alternative",
+    blurb: "UK-headquartered Apollo.io-style prospecting platform. Phone-verified mobiles, DNC-scrubbed, GDPR-native. EU/UK outbound winner.",
     scores: {
       database: 85, verified_email: 88, price: 35, intent_signals: 80,
       workflow: 78, ease: 72, compliance: 98, niche_fit: 55,
     },
-    strengths: ["Diamond-verified mobiles", "Best GDPR posture", "Bombora intent"],
+    strengths: ["UK-based, GDPR-native", "Diamond-verified mobiles", "Same workflow as Apollo (search + sequence + enrich)"],
     weaknesses: ["Quote-only pricing (~$15K/yr)", "Smaller US DB than ZoomInfo"],
   },
   {
