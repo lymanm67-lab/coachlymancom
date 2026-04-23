@@ -242,7 +242,15 @@ export default function ResponseBriefDialog({ open, onClose, videoId, videoTitle
                 {brief.chapters?.length ? (
                   <ul className="space-y-1 text-sm font-mono">
                     {brief.chapters.map((c, i) => (
-                      <li key={i} className="flex gap-3"><span className="text-muted-foreground shrink-0 w-14">{c.timestamp}</span><span>{c.title}</span></li>
+                      <li key={i} className="flex items-center gap-2 group">
+                        <span className="text-muted-foreground shrink-0 w-14">{c.timestamp}</span>
+                        <span className="flex-1">{c.title}</span>
+                        <div className="flex gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity">
+                          <CopyBtn text={c.timestamp} label="Time" />
+                          <CopyBtn text={c.title} label="Title" />
+                          <CopyBtn text={`${c.timestamp} ${c.title}`} label="Both" />
+                        </div>
+                      </li>
                     ))}
                   </ul>
                 ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce chapters.</p>}
