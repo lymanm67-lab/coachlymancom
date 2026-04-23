@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, Pencil, RotateCcw, Save, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, Copy, ExternalLink, MousePointerClick, Pencil, RotateCcw, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -124,9 +124,18 @@ export function CtaUrlPreview({ url, rebuild, role = "admin", ariaLabel, describ
           </dl>
 
           <code
-            className="block w-full max-w-full text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all rounded bg-muted/40 p-2 border border-border/40 overflow-y-auto overscroll-contain flex-1 min-h-0"
+            ref={urlRef}
+            className="block w-full max-w-full text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all rounded bg-muted/40 p-2 border border-border/40 overflow-y-auto overscroll-contain flex-1 min-h-0 focus:outline-none focus:ring-2 focus:ring-ring"
             tabIndex={0}
-            aria-label="Final CTA URL (scrollable if long)"
+            aria-label="Final CTA URL (scrollable if long). Press Ctrl/Cmd+A while focused to select all."
+            onFocus={(e) => {
+              // Auto-select on focus so keyboard users can immediately copy.
+              const range = document.createRange();
+              range.selectNodeContents(e.currentTarget);
+              const sel = window.getSelection();
+              sel?.removeAllRanges();
+              sel?.addRange(range);
+            }}
           >
             {liveUrl}
           </code>
