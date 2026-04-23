@@ -108,32 +108,45 @@ export default function ProspectFinder() {
   };
 
   const findEmail = async (r: ProspectResult) => {
-    if (!r.first_name || !r.last_name || (!r.company_domain && !r.company)) {
+    if (!r.id) return;
+    if (!r.email && (!r.first_name || !r.last_name || (!r.company_domain && !r.company))) {
       toast({ title: "Insufficient data", description: "Need first name, last name, and a company/domain.", variant: "destructive" });
       return;
     }
     setLoadingEmailFor(r.id ?? null);
     try {
-      const { data, error } = await supabase.functions.invoke("prospect-find-email", {
+      const { data, error } = await supabase.functions.invoke("prospect-verify-email-cascade", {
         body: {
           first_name: r.first_name,
           last_name: r.last_name,
           domain: r.company_domain,
           company: r.company,
           result_id: r.id,
+          existing_email: r.email,
         },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
+
+      setResults((prev) => prev.map((x) => x.id === r.id ? {
+        ...x,
+        email: data.email ?? x.email,
+        email_status: data.email_status ?? x.email_status,
+        email_confidence: data.email_confidence ?? null,
+        source: (data.sources ?? []).join("+") || x.source,
+      } : x));
+
       if (data.email) {
-        setResults((prev) => prev.map((x) => x.id === r.id ? { ...x, email: data.email, email_status: data.verification?.status ?? "unverified", source: "apollo+hunter" } : x));
-        toast({ title: "Email found", description: `${data.email} (${data.verification?.status ?? "unverified"})` });
+        toast({
+          title: data.email_confidence >= 90 ? "✓ Deliverable email verified" : "Email found",
+          description: `${data.email} · ${data.email_confidence}% confidence (${data.email_status})`,
+        });
       } else {
-        toast({ title: "No email found", description: "Hunter could not locate a verified email." });
+        toast({ title: "No email found", description: data.message ?? "Cascade could not locate an email." });
       }
       loadCredits();
     } catch (e) {
-      toast({ title: "Hunter lookup failed", description: e instanceof Error ? e.message : "Unknown error", variant: "destructive" });
+      toast({ title: "Verify cascade failed", description: e instanceof Error ? e.message : "Unknown error", variant: "destructive" });
     } finally {
       setLoadingEmailFor(null);
     }

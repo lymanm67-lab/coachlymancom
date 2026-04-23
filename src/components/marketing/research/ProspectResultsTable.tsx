@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckCircle2, HelpCircle, Linkedin, Mail, Search, Plus } from "lucide-react";
+import { CheckCircle2, HelpCircle, Linkedin, Mail, Search, Plus, ShieldCheck, ShieldAlert, ShieldX } from "lucide-react";
+import { EmailConfidenceRing } from "./EmailConfidenceRing";
 
 export interface ProspectResult {
   id?: string;
@@ -13,6 +14,7 @@ export interface ProspectResult {
   company_domain?: string | null;
   email?: string | null;
   email_status?: string | null;
+  email_confidence?: number | null;
   linkedin_url?: string | null;
   location?: string | null;
   source?: string | null;
@@ -26,13 +28,23 @@ interface Props {
 }
 
 function emailBadge(status?: string | null) {
-  if (status === "verified") return <Badge className="gap-1 bg-emerald-500/15 text-emerald-400 border-emerald-500/30"><CheckCircle2 className="w-3 h-3" /> verified</Badge>;
-  if (status === "guessed" || status === "unverified") return <Badge variant="outline" className="gap-1 text-yellow-400 border-yellow-500/30"><HelpCircle className="w-3 h-3" /> {status}</Badge>;
+  if (status === "verified_deliverable" || status === "verified")
+    return <Badge className="gap-1 bg-emerald-500/15 text-emerald-400 border-emerald-500/30"><ShieldCheck className="w-3 h-3" /> deliverable</Badge>;
+  if (status === "catchall")
+    return <Badge className="gap-1 bg-cyan-500/15 text-cyan-400 border-cyan-500/30"><ShieldAlert className="w-3 h-3" /> catch-all</Badge>;
+  if (status === "disposable" || status === "invalid")
+    return <Badge className="gap-1 bg-red-500/15 text-red-400 border-red-500/30"><ShieldX className="w-3 h-3" /> {status}</Badge>;
+  if (status === "not_found")
+    return <Badge variant="outline" className="gap-1 text-muted-foreground">not found</Badge>;
+  if (status === "guessed" || status === "unverified")
+    return <Badge variant="outline" className="gap-1 text-yellow-400 border-yellow-500/30"><HelpCircle className="w-3 h-3" /> {status}</Badge>;
   return <Badge variant="outline" className="text-muted-foreground">unknown</Badge>;
 }
 
 function sourceBadge(source?: string | null) {
   if (!source) return null;
+  if (source.includes("neverbounce"))
+    return <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30">Verified Cascade</Badge>;
   if (source.includes("hunter")) return <Badge className="bg-orange-500/15 text-orange-400 border-orange-500/30">Apollo + Hunter</Badge>;
   return <Badge className="bg-cyan-500/15 text-cyan-400 border-cyan-500/30">Apollo</Badge>;
 }
@@ -77,8 +89,11 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, loadin
                 <TableCell>
                   {r.email ? (
                     <div className="flex items-center gap-2">
-                      <a href={`mailto:${r.email}`} className="text-xs text-primary hover:underline">{r.email}</a>
-                      {emailBadge(r.email_status)}
+                      <EmailConfidenceRing confidence={r.email_confidence} />
+                      <div className="flex flex-col">
+                        <a href={`mailto:${r.email}`} className="text-xs text-primary hover:underline">{r.email}</a>
+                        {emailBadge(r.email_status)}
+                      </div>
                     </div>
                   ) : (
                     <Button
@@ -89,7 +104,7 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, loadin
                       onClick={() => onFindEmail(r)}
                     >
                       <Search className="w-3 h-3" />
-                      {loadingEmailFor === r.id ? "Finding…" : "Find via Hunter"}
+                      {loadingEmailFor === r.id ? "Verifying…" : "Find + Verify"}
                     </Button>
                   )}
                 </TableCell>
