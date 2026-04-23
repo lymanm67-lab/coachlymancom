@@ -289,7 +289,7 @@ export default function ContentOpportunityEngine() {
   };
 
   const renderCard = (r: Result, source: "live" | "library") => (
-    <Card key={r.video_id} className={`p-4 border-border ${r.high_alert ? "ring-1 ring-red-500/40 bg-red-500/5" : "bg-card/60"}`}>
+    <Card key={r.video_id} id={`opp-${r.video_id}`} className={`p-4 border-border ${r.high_alert ? "ring-1 ring-red-500/40 bg-red-500/5" : "bg-card/60"}`}>
       <div className="flex gap-4">
         {r.thumbnail && (
           <img src={r.thumbnail} alt="" className="w-32 h-20 rounded object-cover shrink-0" loading="lazy" />
@@ -358,7 +358,26 @@ export default function ContentOpportunityEngine() {
                     : <><Bookmark className="w-3 h-3" /> Save to Library</>}
               </Button>
             ) : (
-              <Badge variant="secondary" className="gap-1.5"><BookmarkCheck className="w-3 h-3" /> In Library</Badge>
+              <>
+                <Badge variant="secondary" className="gap-1.5"><BookmarkCheck className="w-3 h-3" /> In Library</Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setResults((prev) => {
+                      const without = prev.filter((x) => x.video_id !== r.video_id);
+                      return [r, ...without];
+                    });
+                    setView("live");
+                    setTimeout(() => {
+                      document.getElementById(`opp-${r.video_id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }, 150);
+                  }}
+                  className="gap-1.5"
+                >
+                  <Search className="w-3 h-3" /> Open in research results
+                </Button>
+              </>
             )}
             <Button size="sm" variant="ghost" onClick={() => setEditing({ ...r })} className="gap-1.5">
               <Edit3 className="w-3 h-3" /> Adjust
@@ -369,7 +388,7 @@ export default function ContentOpportunityEngine() {
               onClick={() => source === "library" ? removeFromLibrary(r.video_id) : removeFromList(r)}
               className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10 ml-auto"
             >
-              <Trash2 className="w-3 h-3" /> {source === "library" ? "Remove" : "Delete"}
+              <Trash2 className="w-3 h-3" /> {source === "library" ? "Delete from Library" : "Delete"}
             </Button>
           </div>
         </div>
