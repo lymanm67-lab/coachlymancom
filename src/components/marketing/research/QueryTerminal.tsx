@@ -38,6 +38,8 @@ export type QueryBlock = {
   options?: QueryBlockOption[];
   /** Free-text placeholder when options are omitted */
   placeholder?: string;
+  /** Short helper text shown at the top of the popover to explain the field */
+  description?: string;
 };
 
 export type QueryTemplate = {
@@ -270,7 +272,12 @@ function BlockEditor({
 
   if (block.options) {
     return (
-      <div className="absolute z-20 mt-1 left-0 right-0 rounded-md border border-border bg-popover shadow-lg p-1.5 max-h-64 overflow-y-auto">
+      <div className="absolute z-20 mt-1 left-0 right-0 rounded-md border border-border bg-popover shadow-lg p-1.5 max-h-72 overflow-y-auto">
+        {block.description && (
+          <p className="text-[11px] leading-snug text-muted-foreground px-2 py-1.5 border-b border-border mb-1">
+            {block.description}
+          </p>
+        )}
         {block.options.map((opt) => (
           <button
             key={opt.value}
