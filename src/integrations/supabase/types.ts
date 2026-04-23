@@ -7531,12 +7531,16 @@ export type Database = {
           full_name: string | null
           id: string
           industry: string | null
+          intent_enriched_at: string | null
+          intent_score: number | null
+          intent_signals: Json | null
           last_name: string | null
           linkedin_url: string | null
           location: string | null
           raw: Json | null
           search_id: string | null
           source: string
+          tech_stack: string[] | null
           title: string | null
           user_id: string
         }
@@ -7551,12 +7555,16 @@ export type Database = {
           full_name?: string | null
           id?: string
           industry?: string | null
+          intent_enriched_at?: string | null
+          intent_score?: number | null
+          intent_signals?: Json | null
           last_name?: string | null
           linkedin_url?: string | null
           location?: string | null
           raw?: Json | null
           search_id?: string | null
           source?: string
+          tech_stack?: string[] | null
           title?: string | null
           user_id: string
         }
@@ -7571,12 +7579,16 @@ export type Database = {
           full_name?: string | null
           id?: string
           industry?: string | null
+          intent_enriched_at?: string | null
+          intent_score?: number | null
+          intent_signals?: Json | null
           last_name?: string | null
           linkedin_url?: string | null
           location?: string | null
           raw?: Json | null
           search_id?: string | null
           source?: string
+          tech_stack?: string[] | null
           title?: string | null
           user_id?: string
         }
