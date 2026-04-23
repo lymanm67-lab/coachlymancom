@@ -279,9 +279,20 @@ export default function ResponseBriefDialog({ open, onClose, videoId, videoTitle
                   </ul>
                 ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce chapters.</p>}
               </Section>
-              <Section title="YouTube Description" action={brief.youtube_description ? <CopyBtn text={brief.youtube_description} label="Copy Description" /> : undefined}>
+              <Section
+                title="YouTube Description"
+                action={brief.youtube_description ? (
+                  <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
+                      <Switch checked={autoFormatDesc} onCheckedChange={setAutoFormatDesc} />
+                      Auto-format
+                    </label>
+                    <CopyBtn text={displayedDescription} label="Copy Description" />
+                  </div>
+                ) : undefined}
+              >
                 {brief.youtube_description ? (
-                  <Textarea readOnly value={brief.youtube_description} rows={14} className="text-sm font-mono" />
+                  <Textarea readOnly value={displayedDescription} rows={14} className="text-sm font-mono" />
                 ) : <p className="text-sm text-muted-foreground italic">Regenerate brief to produce description.</p>}
               </Section>
               <Section title={`SEO Tags${brief.tags?.length ? ` (${brief.tags.length})` : ""}`} action={brief.tags?.length ? <CopyBtn text={brief.tags.join(", ")} label="Copy Tags" /> : undefined}>
