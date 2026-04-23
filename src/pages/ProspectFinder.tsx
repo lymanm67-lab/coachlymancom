@@ -196,6 +196,42 @@ export default function ProspectFinder() {
     }
   };
 
+  const enrichLinkedIn = async (r: ProspectResult) => {
+    if (!r.id) return;
+    setLoadingLinkedInFor(r.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("prospect-enrich-linkedin", {
+        body: {
+          result_id: r.id,
+          full_name: r.full_name,
+          first_name: r.first_name,
+          last_name: r.last_name,
+          title: r.title,
+          company: r.company,
+          linkedin_url: r.linkedin_url,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setResults((prev) => prev.map((x) => x.id === r.id ? {
+        ...x,
+        linkedin_headline: data.linkedin_headline,
+        linkedin_recent_posts: data.linkedin_recent_posts,
+        personalization_snippet: data.personalization_snippet,
+      } : x));
+      toast({
+        title: data.personalization_snippet ? "✨ Personalization ready" : "LinkedIn enriched",
+        description: data.personalization_snippet
+          ? data.personalization_snippet.slice(0, 120) + (data.personalization_snippet.length > 120 ? "…" : "")
+          : data.linkedin_headline ?? "No public LinkedIn data found.",
+      });
+    } catch (e) {
+      toast({ title: "LinkedIn enrichment failed", description: e instanceof Error ? e.message : "Unknown error", variant: "destructive" });
+    } finally {
+      setLoadingLinkedInFor(null);
+    }
+  };
+
   const addToList = (r: ProspectResult) => {
     toast({ title: "Coming soon", description: `Saved-list functionality wires into Outreach in next phase. (${r.full_name})` });
   };
