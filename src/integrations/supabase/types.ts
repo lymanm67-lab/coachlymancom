@@ -7483,6 +7483,39 @@ export type Database = {
         }
         Relationships: []
       }
+      prospect_icp_templates: {
+        Row: {
+          created_at: string
+          description: string | null
+          filters: Json
+          id: string
+          is_seed: boolean
+          name: string
+          owner_user_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          filters?: Json
+          id?: string
+          is_seed?: boolean
+          name: string
+          owner_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          filters?: Json
+          id?: string
+          is_seed?: boolean
+          name?: string
+          owner_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       prospect_list_items: {
         Row: {
           created_at: string
@@ -7691,6 +7724,33 @@ export type Database = {
           provider?: string
           query_hash?: string | null
           result_count?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      prospect_suppressions: {
+        Row: {
+          created_at: string
+          domain: string | null
+          email: string | null
+          id: string
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          domain?: string | null
+          email?: string | null
+          id?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string | null
+          email?: string | null
+          id?: string
+          reason?: string | null
           user_id?: string
         }
         Relationships: []
