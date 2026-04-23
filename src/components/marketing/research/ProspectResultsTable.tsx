@@ -115,8 +115,8 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, onEnri
             const isExpanded = expanded.has(key);
             const hasLinkedInData = !!(r.linkedin_headline || r.personalization_snippet || (r.linkedin_recent_posts?.length ?? 0));
             return (
-              <>
-                <TableRow key={key}>
+              <Fragment key={key}>
+                <TableRow>
                   <TableCell className="p-1">
                     {hasLinkedInData && (
                       <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => toggleExpand(key)}>
