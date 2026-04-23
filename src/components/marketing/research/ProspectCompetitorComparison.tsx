@@ -103,7 +103,7 @@ const TOOLS: Tool[] = [
       workflow: 90, ease: 82, compliance: 75, niche_fit: 65,
     },
     strengths: ["Free tier exists", "Email sequences built-in", "Strong API"],
-    weaknesses: ["Phone data weaker than Cognism", "Email accuracy ~70-80%"],
+    weaknesses: ["Email accuracy ~70-80%"],
   },
   {
     name: "Cognism",
