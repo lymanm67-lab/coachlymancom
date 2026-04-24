@@ -254,19 +254,22 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [name, setName] = useState("");
   const [pattern, setPattern] = useState("");
   const [response, setResponse] = useState("");
+  const [dmText, setDmText] = useState("");
   const [type, setType] = useState("keyword");
   const [channelId, setChannelId] = useState<string>("");
   const [tags, setTags] = useState("");
 
   const create = async () => {
-    if (!name || !response) { toast.error("Name and response required"); return; }
+    if (!name || (!response && !dmText)) { toast.error("Name and at least one of public reply / DM required"); return; }
     const { error } = await supabase.from("social_triggers").insert({
-      name, trigger_type: type, match_pattern: pattern || null, response_text: response,
+      name, trigger_type: type, match_pattern: pattern || null,
+      response_text: response || null,
       channel_id: channelId || null,
       add_tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+      config: dmText ? { dm_text: dmText } : {},
     });
     if (error) { toast.error(error.message); return; }
-    setName(""); setPattern(""); setResponse(""); setTags("");
+    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags("");
     toast.success("Trigger created");
     reload();
   };
@@ -320,7 +323,10 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
           <option value="">All channels</option>
           {channels.map((c) => <option key={c.id} value={c.id}>{c.platform} · {c.display_name}</option>)}
         </select>
-        <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Auto-reply text" value={response} onChange={(e) => setResponse(e.target.value)} />
+        <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[70px]" placeholder="Public reply (shown under the comment)" value={response} onChange={(e) => setResponse(e.target.value)} />
+        {type === "instagram_comment" && (
+          <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Private DM text (e.g. 'Here's your guide: https://...')" value={dmText} onChange={(e) => setDmText(e.target.value)} />
+        )}
         <Input placeholder="Tags to add (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
         <Button className="w-full" onClick={create}>Create trigger</Button>
       </Card>
