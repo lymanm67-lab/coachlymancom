@@ -30,8 +30,21 @@ interface Step {
 
 const STARTER_TEMPLATES = [
   {
+    name: "7-Touch Cold Outreach",
+    description: "Industry-standard Day 0 → 2 → 5 → 9 → 14 → 21 → 30 cadence for cold prospects",
+    steps: [
+      { delay_days: 0, subject: "{{first_name}}, quick idea for {{company}}", body: "Hi {{first_name}},\n\nSaw what {{company}} is building. I help leaders like you book 5-10 qualified discovery calls per month without paid ads.\n\nOpen to a 15-min look next week?\n\n— Coach Lyman" },
+      { delay_days: 2, subject: "Re: {{first_name}}, quick idea for {{company}}", body: "Hi {{first_name}},\n\nBumping this up in case it got buried. One question: is booking more discovery calls a priority this quarter?\n\nIf yes, I'll send the 1-page playbook.\n\n— Coach Lyman" },
+      { delay_days: 5, subject: "Case study you might like", body: "Hi {{first_name}},\n\nQuick proof point: a coach in your space went from 2 to 11 booked calls/month in 6 weeks using this exact framework.\n\nWant the breakdown?\n\n— Coach Lyman" },
+      { delay_days: 9, subject: "One question, {{first_name}}", body: "Hi {{first_name}},\n\nNo pitch this time. Just curious: what's the #1 bottleneck in your client acquisition right now?\n\nHappy to share what's working for similar coaches if useful.\n\n— Coach Lyman" },
+      { delay_days: 14, subject: "Free playbook (no strings)", body: "Hi {{first_name}},\n\nHere's the 1-page coach client acquisition playbook regardless: https://coachlyman.com/playbook\n\nUse it however you like.\n\n— Coach Lyman" },
+      { delay_days: 21, subject: "Should I close your file?", body: "Hi {{first_name}},\n\nNot wanting to clutter your inbox. If now isn't the right time, just reply 'close' and I'll move on.\n\nIf timing changes later, my door's open.\n\n— Coach Lyman" },
+      { delay_days: 30, subject: "Last note from me", body: "Hi {{first_name}},\n\nFinal check-in. Closing the loop on my end unless I hear back.\n\nWishing you and {{company}} continued momentum either way.\n\n— Coach Lyman" },
+    ],
+  },
+  {
     name: "4-Touch Coach Outreach",
-    description: "Day 0 → 3 → 7 → 14 cadence for coaching prospects",
+    description: "Lighter Day 0 → 3 → 7 → 14 cadence for warm or referral leads",
     steps: [
       { delay_days: 0, subject: "Quick question, {{first_name}}", body: "Hi {{first_name}},\n\nI noticed {{company}} works with leaders in your space. I help coaches book 5-10 qualified discovery calls per month without paid ads.\n\nWorth a 15-min look?\n\n— Coach Lyman" },
       { delay_days: 3, subject: "Re: Quick question, {{first_name}}", body: "Hi {{first_name}},\n\nFloating this back up. Just need a yes/no on whether booking more discovery calls is a priority this quarter.\n\nIf yes, I'll send you the 1-page playbook.\n\n— Coach Lyman" },
