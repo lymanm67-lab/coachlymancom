@@ -335,9 +335,9 @@ export function OutreachSequencer() {
                 <Button variant="outline" size="sm" onClick={addStep}>
                   <Plus className="w-3 h-3 mr-1" /> Add Step
                 </Button>
-                <Button size="sm" onClick={saveSteps} disabled={saving || steps.length === 0}>
+                <Button size="sm" onClick={saveSteps} disabled={saving || steps.length === 0 || hasDuplicates}>
                   {saving ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
-                  Save All Steps
+                  {hasDuplicates ? "Fix duplicate days" : "Save All Steps"}
                 </Button>
               </div>
             </>
