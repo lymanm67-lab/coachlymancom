@@ -251,6 +251,11 @@ function SubscribersTab() {
 }
 
 type DemoFire = { user: string; post: string; keyword: string; time: string; dm: string };
+type ScenarioHints = {
+  patterns: string[];
+  tags: string[];
+  tips: string[];
+};
 type DemoScenario = {
   id: string;
   label: string;
@@ -260,6 +265,7 @@ type DemoScenario = {
   triggers: Trigger[];
   fires: DemoFire[];
   postLabel: string;
+  hints: ScenarioHints;
 };
 
 const DEMO_SCENARIOS: DemoScenario[] = [
