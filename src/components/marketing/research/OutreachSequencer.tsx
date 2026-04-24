@@ -219,10 +219,10 @@ export function OutreachSequencer() {
             <div className="text-xs text-muted-foreground space-y-2">
               <p>No sequences yet. Start with a template:</p>
               {STARTER_TEMPLATES.map((t) => (
-                <Button key={t.name} size="sm" variant="secondary" className="w-full justify-start text-left h-auto py-2" onClick={() => createSequence(t)}>
-                  <div>
-                    <div className="font-medium">{t.name}</div>
-                    <div className="text-[10px] text-secondary-foreground">{t.description}</div>
+                <Button key={t.name} size="sm" variant="secondary" className="w-full justify-start text-left h-auto py-2 whitespace-normal" onClick={() => createSequence(t)}>
+                  <div className="min-w-0 w-full">
+                    <div className="font-medium break-words">{t.name}</div>
+                    <div className="text-[10px] text-secondary-foreground break-words leading-snug">{t.description}</div>
                   </div>
                 </Button>
               ))}
