@@ -324,9 +324,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
           {channels.map((c) => <option key={c.id} value={c.id}>{c.platform} · {c.display_name}</option>)}
         </select>
         <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[70px]" placeholder="Public reply (shown under the comment)" value={response} onChange={(e) => setResponse(e.target.value)} />
-        {type === "instagram_comment" && (
-          <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Private DM text (e.g. 'Here's your guide: https://...')" value={dmText} onChange={(e) => setDmText(e.target.value)} />
-        )}
+        <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Private DM text — auto-sent to commenter (e.g. 'Here's your guide: https://...')" value={dmText} onChange={(e) => setDmText(e.target.value)} />
         <Input placeholder="Tags to add (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
         <Button className="w-full" onClick={create}>Create trigger</Button>
       </Card>
