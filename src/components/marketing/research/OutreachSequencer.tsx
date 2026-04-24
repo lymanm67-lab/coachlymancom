@@ -147,7 +147,21 @@ export function OutreachSequencer() {
     setSteps(steps.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   };
 
+  const duplicateDays = (() => {
+    const counts = new Map<number, number>();
+    steps.forEach((s) => counts.set(s.delay_days, (counts.get(s.delay_days) ?? 0) + 1));
+    return new Set(Array.from(counts.entries()).filter(([, n]) => n > 1).map(([d]) => d));
+  })();
+  const hasDuplicates = duplicateDays.size > 0;
+
   const saveSteps = async () => {
+    if (hasDuplicates) {
+      return toast({
+        title: "Duplicate delay days",
+        description: `Day ${Array.from(duplicateDays).join(", ")} used by multiple steps. Each step needs a unique day.`,
+        variant: "destructive",
+      });
+    }
     setSaving(true);
     try {
       for (const s of steps) {
