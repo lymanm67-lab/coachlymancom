@@ -250,6 +250,22 @@ function SubscribersTab() {
   );
 }
 
+const DEMO_TRIGGERS: Trigger[] = [
+  { id: "demo-1", name: "IG Free Guide Magnet", trigger_type: "instagram_comment", match_pattern: "GUIDE", response_text: "Just sent it your way! 📬", active: true, fire_count: 142, channel_id: null, priority: 1, add_tags: ["guide-downloader", "ig-warm"] },
+  { id: "demo-2", name: "Pricing Inquiry Auto-Reply", trigger_type: "keyword", match_pattern: "PRICE", response_text: "Hey! Here's our pricing page + a quick loom walkthrough: https://coachlyman.com/price-sheet", active: true, fire_count: 58, channel_id: null, priority: 2, add_tags: ["price-curious", "hot-lead"] },
+  { id: "demo-3", name: "Welcome New Subscribers", trigger_type: "first_message", match_pattern: null, response_text: "Welcome 👋 I'm Coach Lyman. Reply with PLAYBOOK for my free Focused Leader's Starter Guide.", active: true, fire_count: 211, channel_id: null, priority: 3, add_tags: ["new-subscriber"] },
+  { id: "demo-4", name: "Webinar RSVP Capture", trigger_type: "instagram_comment", match_pattern: "WEBINAR", response_text: "Saved your seat! Check your DMs 🎟️", active: true, fire_count: 33, channel_id: null, priority: 4, add_tags: ["webinar-rsvp"] },
+  { id: "demo-5", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Awesome — book a free 15-min Clarity Call: https://coachlyman.com/book-clarity-call", active: false, fire_count: 12, channel_id: null, priority: 5, add_tags: ["call-requested"] },
+];
+
+const DEMO_FIRES = [
+  { user: "@sarah_leads_well", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2m ago", dm: "Just sent it your way! 📬" },
+  { user: "@mike.builds", post: "Carousel: Pricing Myths", keyword: "PRICE", time: "11m ago", dm: "Here's our pricing page + a quick loom..." },
+  { user: "@jenn_thecoach", post: "First DM", keyword: "—", time: "27m ago", dm: "Welcome 👋 I'm Coach Lyman..." },
+  { user: "@dave_runs_ops", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "1h ago", dm: "Saved your seat! Check your DMs 🎟️" },
+  { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2h ago", dm: "Just sent it your way! 📬" },
+];
+
 function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; channels: Channel[]; reload: () => void }) {
   const [name, setName] = useState("");
   const [pattern, setPattern] = useState("");
@@ -260,6 +276,9 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [tags, setTags] = useState("");
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+
+  const displayedTriggers = demoMode ? DEMO_TRIGGERS : triggers;
 
   const aiAssist = async () => {
     if (!brief.trim()) { toast.error("Describe your campaign first (e.g. 'Free leadership guide for IG audience')"); return; }
