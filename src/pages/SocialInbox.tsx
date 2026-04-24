@@ -383,7 +383,14 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
-  const [scenarioId, setScenarioId] = useState<string>(DEMO_SCENARIOS[0].id);
+  const [scenarioId, setScenarioId] = useState<string>(() => {
+    if (typeof window === "undefined") return DEMO_SCENARIOS[0].id;
+    const saved = localStorage.getItem("triggers-demo-scenario");
+    return saved && DEMO_SCENARIOS.some((s) => s.id === saved) ? saved : DEMO_SCENARIOS[0].id;
+  });
+  useEffect(() => {
+    try { localStorage.setItem("triggers-demo-scenario", scenarioId); } catch {}
+  }, [scenarioId]);
   const scenario = DEMO_SCENARIOS.find((s) => s.id === scenarioId) || DEMO_SCENARIOS[0];
   const [demoFires, setDemoFires] = useState<DemoFire[]>(scenario.fires);
   const [demoTriggers, setDemoTriggers] = useState<Trigger[]>(scenario.triggers);
