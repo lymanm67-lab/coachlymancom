@@ -289,8 +289,28 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [demoFires, setDemoFires] = useState<DemoFire[]>(INITIAL_DEMO_FIRES);
+  const [demoTriggers, setDemoTriggers] = useState<Trigger[]>(DEMO_TRIGGERS);
 
-  const displayedTriggers = demoMode ? DEMO_TRIGGERS : triggers;
+  const displayedTriggers = demoMode ? demoTriggers : triggers;
+
+  const enterDemoMode = () => {
+    setDemoMode(true);
+    setName(DEMO_PREFILL.name);
+    setType(DEMO_PREFILL.type);
+    setPattern(DEMO_PREFILL.pattern);
+    setResponse(DEMO_PREFILL.response);
+    setDmText(DEMO_PREFILL.dmText);
+    setTags(DEMO_PREFILL.tags);
+    setBrief("I want IG followers to comment GUIDE on my reel to get my free Focused Leader's Starter Guide PDF.");
+  };
+
+  const exitDemoMode = () => {
+    setDemoMode(false);
+    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags(""); setBrief("");
+    setDemoFires(INITIAL_DEMO_FIRES);
+    setDemoTriggers(DEMO_TRIGGERS);
+  };
 
   const aiAssist = async () => {
     if (!brief.trim()) { toast.error("Describe your campaign first (e.g. 'Free leadership guide for IG audience')"); return; }
