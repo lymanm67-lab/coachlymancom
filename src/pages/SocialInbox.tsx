@@ -433,6 +433,13 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   useEffect(() => {
     try { localStorage.setItem("triggers-demo-scenario", scenarioId); } catch {}
   }, [scenarioId]);
+  const [howOpen, setHowOpen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("triggers-how-open") === "1";
+  });
+  useEffect(() => {
+    try { localStorage.setItem("triggers-how-open", howOpen ? "1" : "0"); } catch {}
+  }, [howOpen]);
   const scenario = DEMO_SCENARIOS.find((s) => s.id === scenarioId) || DEMO_SCENARIOS[0];
   const [demoFires, setDemoFires] = useState<DemoFire[]>(scenario.fires);
   const [demoTriggers, setDemoTriggers] = useState<Trigger[]>(scenario.triggers);
