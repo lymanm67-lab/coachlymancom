@@ -254,19 +254,22 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [name, setName] = useState("");
   const [pattern, setPattern] = useState("");
   const [response, setResponse] = useState("");
+  const [dmText, setDmText] = useState("");
   const [type, setType] = useState("keyword");
   const [channelId, setChannelId] = useState<string>("");
   const [tags, setTags] = useState("");
 
   const create = async () => {
-    if (!name || !response) { toast.error("Name and response required"); return; }
+    if (!name || (!response && !dmText)) { toast.error("Name and at least one of public reply / DM required"); return; }
     const { error } = await supabase.from("social_triggers").insert({
-      name, trigger_type: type, match_pattern: pattern || null, response_text: response,
+      name, trigger_type: type, match_pattern: pattern || null,
+      response_text: response || null,
       channel_id: channelId || null,
       add_tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+      config: dmText ? { dm_text: dmText } : {},
     });
     if (error) { toast.error(error.message); return; }
-    setName(""); setPattern(""); setResponse(""); setTags("");
+    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags("");
     toast.success("Trigger created");
     reload();
   };
