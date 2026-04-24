@@ -300,9 +300,12 @@ export function OutreachSequencer() {
                             type="number"
                             value={s.delay_days}
                             onChange={(e) => updateStep(s.id, { delay_days: parseInt(e.target.value) || 0 })}
-                            className="w-16 h-7 text-xs"
+                            className={`w-16 h-7 text-xs ${duplicateDays.has(s.delay_days) ? "border-destructive ring-1 ring-destructive" : ""}`}
                             min={0}
                           />
+                          {duplicateDays.has(s.delay_days) && (
+                            <span className="text-[10px] text-destructive ml-1">duplicate</span>
+                          )}
                         </div>
                       </div>
                       <Button size="sm" variant="ghost" onClick={() => deleteStep(s.id)}>
