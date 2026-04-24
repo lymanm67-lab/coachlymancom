@@ -317,6 +317,24 @@ function OutreachSequencerInner() {
         </p>
       </div>
 
+      <DemoModeBar />
+
+      <HowThisWorks
+        storageKey="outreach-sequencer"
+        title="How the Outreach Sequencer works"
+        steps={[
+          "Pick a starter template (7-touch cold or 4-touch warm) or click New for a blank sequence.",
+          "Customize each step's day offset, subject line, and body. Use {{first_name}} and {{company}} for personalization.",
+          "Toggle the sequence Live to enroll prospects from the Prospects tab.",
+          "Replies auto-pause that prospect's enrollment so you never look spammy.",
+        ]}
+        tips={[
+          "Keep day offsets unique — duplicates are blocked from saving.",
+          "7-touch is industry standard for cold outreach; 4-touch fits warm/referral leads.",
+          "Edit steps anytime — changes only affect future sends, not in-flight messages.",
+        ]}
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6">
         {/* Sidebar */}
         <Card className="p-4 space-y-3">
