@@ -258,13 +258,25 @@ const DEMO_TRIGGERS: Trigger[] = [
   { id: "demo-5", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Awesome — book a free 15-min Clarity Call: https://coachlyman.com/book-clarity-call", active: false, fire_count: 12, channel_id: null, priority: 5, add_tags: ["call-requested"] },
 ];
 
-const DEMO_FIRES = [
+type DemoFire = { user: string; post: string; keyword: string; time: string; dm: string };
+const INITIAL_DEMO_FIRES: DemoFire[] = [
   { user: "@sarah_leads_well", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2m ago", dm: "Just sent it your way! 📬" },
   { user: "@mike.builds", post: "Carousel: Pricing Myths", keyword: "PRICE", time: "11m ago", dm: "Here's our pricing page + a quick loom..." },
   { user: "@jenn_thecoach", post: "First DM", keyword: "—", time: "27m ago", dm: "Welcome 👋 I'm Coach Lyman..." },
   { user: "@dave_runs_ops", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "1h ago", dm: "Saved your seat! Check your DMs 🎟️" },
   { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2h ago", dm: "Just sent it your way! 📬" },
 ];
+
+const DEMO_PREFILL = {
+  name: "IG Free Guide Magnet",
+  type: "instagram_comment",
+  pattern: "GUIDE",
+  response: "Just sent it your way! 📬",
+  dmText: "Hey! Here's your free Focused Leader's Starter Guide 👉 https://coachlyman.com/starter-guide — let me know what hits hardest!",
+  tags: "guide-downloader, ig-warm",
+};
+
+const DEMO_USERS = ["@alex.scaleup", "@morgan.builds", "@taylor_leads", "@jordan.codes", "@casey.creates", "@riley.runs"];
 
 function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; channels: Channel[]; reload: () => void }) {
   const [name, setName] = useState("");
@@ -277,8 +289,28 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [demoFires, setDemoFires] = useState<DemoFire[]>(INITIAL_DEMO_FIRES);
+  const [demoTriggers, setDemoTriggers] = useState<Trigger[]>(DEMO_TRIGGERS);
 
-  const displayedTriggers = demoMode ? DEMO_TRIGGERS : triggers;
+  const displayedTriggers = demoMode ? demoTriggers : triggers;
+
+  const enterDemoMode = () => {
+    setDemoMode(true);
+    setName(DEMO_PREFILL.name);
+    setType(DEMO_PREFILL.type);
+    setPattern(DEMO_PREFILL.pattern);
+    setResponse(DEMO_PREFILL.response);
+    setDmText(DEMO_PREFILL.dmText);
+    setTags(DEMO_PREFILL.tags);
+    setBrief("I want IG followers to comment GUIDE on my reel to get my free Focused Leader's Starter Guide PDF.");
+  };
+
+  const exitDemoMode = () => {
+    setDemoMode(false);
+    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags(""); setBrief("");
+    setDemoFires(INITIAL_DEMO_FIRES);
+    setDemoTriggers(DEMO_TRIGGERS);
+  };
 
   const aiAssist = async () => {
     if (!brief.trim()) { toast.error("Describe your campaign first (e.g. 'Free leadership guide for IG audience')"); return; }
@@ -303,6 +335,29 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
 
   const create = async () => {
     if (!name || (!response && !dmText)) { toast.error("Name and at least one of public reply / DM required"); return; }
+    if (demoMode) {
+      const tagList = tags.split(",").map((t) => t.trim()).filter(Boolean);
+      const newTrigger: Trigger = {
+        id: `demo-${Date.now()}`,
+        name, trigger_type: type, match_pattern: pattern || null,
+        response_text: response || null, active: true, fire_count: 0,
+        channel_id: null, priority: 99, add_tags: tagList,
+      };
+      setDemoTriggers((prev) => [newTrigger, ...prev]);
+      // Simulate 3 fires rolling in over a few seconds
+      const post = type === "instagram_comment" ? "Reel: Your latest post" : type === "first_message" ? "First DM" : "DM thread";
+      const kw = pattern || "—";
+      const dmPreview = dmText || response || "";
+      [0, 1500, 3500].forEach((delay, i) => {
+        setTimeout(() => {
+          const user = DEMO_USERS[(Date.now() + i) % DEMO_USERS.length];
+          setDemoFires((prev) => [{ user, post, keyword: kw, time: "just now", dm: dmPreview }, ...prev].slice(0, 8));
+          setDemoTriggers((prev) => prev.map((t) => t.id === newTrigger.id ? { ...t, fire_count: t.fire_count + 1 } : t));
+        }, delay);
+      });
+      toast.success("Demo trigger created — watch it fire ↑");
+      return;
+    }
     const { error } = await supabase.from("social_triggers").insert({
       name, trigger_type: type, match_pattern: pattern || null,
       response_text: response || null,
@@ -337,7 +392,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
             </div>
           </div>
         </div>
-        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => setDemoMode((v) => !v)}>
+        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => demoMode ? exitDemoMode() : enterDemoMode()}>
           {demoMode ? "Exit demo" : "Try demo mode"}
         </Button>
       </div>
@@ -361,7 +416,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
         <Card className="p-4 border-primary/30 bg-primary/5">
           <h3 className="font-medium mb-3 flex items-center gap-2">📬 Recent auto-fires <Badge variant="outline" className="text-[10px]">demo</Badge></h3>
           <div className="space-y-2">
-            {DEMO_FIRES.map((f, i) => (
+            {demoFires.map((f, i) => (
               <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border text-sm">
                 <Instagram className="w-4 h-4 text-pink-500 shrink-0" />
                 <div className="flex-1 min-w-0">
