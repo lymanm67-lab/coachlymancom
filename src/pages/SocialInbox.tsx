@@ -364,6 +364,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@jordan.codes", post: "DM thread", keyword: "CALL", time: "42m ago", dm: "Book here 📅 https://..." },
       { user: "@casey.creates", post: "DM thread", keyword: "PRICE", time: "1h ago", dm: "Sliding into your DMs with the deets 💰" },
     ],
+    hints: {
+      patterns: ["PRICE", "PRICING", "COST", "INFO", "CALL"],
+      tags: ["price-curious", "hot-lead", "info-requested", "call-requested", "qualified"],
+      tips: [
+        "Always include a self-qualifying CTA (CALL/BOOK) — saves you discovery time.",
+        "Send pricing + a Loom — video closes 2x more than a static page.",
+        "Hot leads should auto-tag for immediate follow-up sequences.",
+      ],
+    },
   },
   {
     id: "launch",
