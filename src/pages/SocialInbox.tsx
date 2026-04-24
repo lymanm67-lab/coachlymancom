@@ -491,7 +491,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
       };
       setDemoTriggers((prev) => [newTrigger, ...prev]);
       // Simulate 3 fires rolling in over a few seconds
-      const post = type === "instagram_comment" ? scenario.postLabel : type === "first_message" ? "First DM" : "DM thread";
+      const post = type === "instagram_comment" ? (postPreview || scenario.postLabel) : type === "first_message" ? "First DM" : "DM thread";
       const kw = pattern || "—";
       const dmPreview = dmText || response || "";
       [0, 1500, 3500].forEach((delay, i) => {
