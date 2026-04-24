@@ -379,6 +379,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [type, setType] = useState("keyword");
   const [channelId, setChannelId] = useState<string>("");
   const [tags, setTags] = useState("");
+  const [postPreview, setPostPreview] = useState("");
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
@@ -397,6 +398,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
     setDmText(s.prefill.dmText);
     setTags(s.prefill.tags);
     setBrief(s.brief);
+    setPostPreview(s.postLabel);
     setDemoFires(s.fires);
     setDemoTriggers(s.triggers);
   };
@@ -408,7 +410,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
 
   const exitDemoMode = () => {
     setDemoMode(false);
-    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags(""); setBrief("");
+    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags(""); setBrief(""); setPostPreview("");
   };
 
   const switchScenario = (id: string) => {
@@ -424,7 +426,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
     const dmPreview = scenario.prefill.dmText.length > 60 ? scenario.prefill.dmText.slice(0, 57) + "..." : scenario.prefill.dmText;
     const fresh: DemoFire[] = Array.from({ length: 4 + Math.floor(Math.random() * 2) }).map((_, i) => ({
       user: shuffled[i % shuffled.length],
-      post: scenario.postLabel,
+      post: postPreview || scenario.postLabel,
       keyword: scenario.prefill.pattern || "—",
       time: times[i] || "3h ago",
       dm: dmPreview,
@@ -489,7 +491,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
       };
       setDemoTriggers((prev) => [newTrigger, ...prev]);
       // Simulate 3 fires rolling in over a few seconds
-      const post = type === "instagram_comment" ? scenario.postLabel : type === "first_message" ? "First DM" : "DM thread";
+      const post = type === "instagram_comment" ? (postPreview || scenario.postLabel) : type === "first_message" ? "First DM" : "DM thread";
       const kw = pattern || "—";
       const dmPreview = dmText || response || "";
       [0, 1500, 3500].forEach((delay, i) => {
@@ -669,6 +671,12 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
           <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[70px]" placeholder="Public reply (shown under the comment)" value={response} onChange={(e) => setResponse(e.target.value)} />
           <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Private DM text — auto-sent to commenter (e.g. 'Here's your guide: https://...')" value={dmText} onChange={(e) => setDmText(e.target.value)} />
           <Input placeholder="Tags to add (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
+          {demoMode && (
+            <div className="space-y-1 pt-1">
+              <label className="text-xs text-muted-foreground flex items-center gap-1.5">🎬 Post preview <span className="text-[10px]">(demo only — used in simulated fires)</span></label>
+              <Input placeholder="e.g. Reel: 5 Focus Habits" value={postPreview} onChange={(e) => setPostPreview(e.target.value)} />
+            </div>
+          )}
           <Button className="w-full" onClick={create}>Create trigger</Button>
         </Card>
       </div>
