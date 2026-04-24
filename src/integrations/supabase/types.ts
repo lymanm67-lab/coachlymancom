@@ -6353,6 +6353,59 @@ export type Database = {
         }
         Relationships: []
       }
+      meta_pages: {
+        Row: {
+          active: boolean
+          channel_id: string | null
+          created_at: string
+          fb_page_id: string
+          id: string
+          ig_business_account_id: string | null
+          last_error: string | null
+          last_webhook_at: string | null
+          page_access_token: string
+          page_name: string
+          updated_at: string
+          webhook_verify_token: string
+        }
+        Insert: {
+          active?: boolean
+          channel_id?: string | null
+          created_at?: string
+          fb_page_id: string
+          id?: string
+          ig_business_account_id?: string | null
+          last_error?: string | null
+          last_webhook_at?: string | null
+          page_access_token: string
+          page_name: string
+          updated_at?: string
+          webhook_verify_token?: string
+        }
+        Update: {
+          active?: boolean
+          channel_id?: string | null
+          created_at?: string
+          fb_page_id?: string
+          id?: string
+          ig_business_account_id?: string | null
+          last_error?: string | null
+          last_webhook_at?: string | null
+          page_access_token?: string
+          page_name?: string
+          updated_at?: string
+          webhook_verify_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_pages_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           actor_id: string | null
@@ -8637,6 +8690,8 @@ export type Database = {
           created_at: string
           direction: string
           id: string
+          meta_comment_id: string | null
+          meta_post_id: string | null
           metadata: Json
           platform_message_id: string | null
           sender_id: string | null
@@ -8651,6 +8706,8 @@ export type Database = {
           created_at?: string
           direction: string
           id?: string
+          meta_comment_id?: string | null
+          meta_post_id?: string | null
           metadata?: Json
           platform_message_id?: string | null
           sender_id?: string | null
@@ -8665,6 +8722,8 @@ export type Database = {
           created_at?: string
           direction?: string
           id?: string
+          meta_comment_id?: string | null
+          meta_post_id?: string | null
           metadata?: Json
           platform_message_id?: string | null
           sender_id?: string | null
