@@ -139,8 +139,9 @@ const STARTER_TEMPLATES = [
   },
 ];
 
-export function OutreachSequencer() {
+function OutreachSequencerInner() {
   const { toast } = useToast();
+  const { enabled: demoEnabled, scenario } = useDemoMode<DemoData>();
   const [sequences, setSequences] = useState<Sequence[]>([]);
   const [activeSeq, setActiveSeq] = useState<Sequence | null>(null);
   const [steps, setSteps] = useState<Step[]>([]);
@@ -149,6 +150,7 @@ export function OutreachSequencer() {
   const [previewTemplate, setPreviewTemplate] = useState<OutreachTemplate | null>(null);
 
   const loadSequences = async () => {
+    if (demoEnabled) return;
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
     const { data } = await supabase
@@ -162,6 +164,10 @@ export function OutreachSequencer() {
 
   const loadSteps = async (seq: Sequence) => {
     setActiveSeq(seq);
+    if (demoEnabled && scenario) {
+      setSteps(scenario.data.stepsBySeq[seq.id] ?? []);
+      return;
+    }
     const { data } = await supabase
       .from("outreach_steps")
       .select("*")
@@ -171,6 +177,26 @@ export function OutreachSequencer() {
   };
 
   useEffect(() => { loadSequences(); }, []);
+
+  // When demo mode toggles or scenario changes, swap data
+  useEffect(() => {
+    if (demoEnabled && scenario) {
+      setSequences(scenario.data.sequences);
+      const first = scenario.data.sequences[0];
+      if (first) {
+        setActiveSeq(first);
+        setSteps(scenario.data.stepsBySeq[first.id] ?? []);
+      } else {
+        setActiveSeq(null);
+        setSteps([]);
+      }
+    } else if (!demoEnabled) {
+      setActiveSeq(null);
+      setSteps([]);
+      loadSequences();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoEnabled, scenario?.id]);
 
   const createSequence = async (template?: typeof STARTER_TEMPLATES[0]) => {
     setLoading(true);
