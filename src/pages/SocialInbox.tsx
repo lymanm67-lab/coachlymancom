@@ -1,0 +1,378 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Inbox, Users, Zap, Send, RefreshCw, Plug } from "lucide-react";
+import { toast } from "sonner";
+import { formatDistanceToNow } from "date-fns";
+
+type Conversation = {
+  id: string;
+  status: string;
+  unread_count: number;
+  last_message_at: string | null;
+  last_message_preview: string | null;
+  social_subscribers: { id: string; name: string | null; username: string | null; platform: string; tags: string[] };
+  social_channels: { id: string; platform: string; display_name: string };
+};
+
+type Message = {
+  id: string;
+  direction: string;
+  sender_type: string;
+  text: string | null;
+  created_at: string;
+};
+
+type Channel = { id: string; platform: string; display_name: string; account_id: string; active: boolean };
+type Trigger = { id: string; name: string; trigger_type: string; match_pattern: string | null; response_text: string | null; active: boolean; fire_count: number; channel_id: string | null; priority: number; add_tags: string[] };
+
+const platformBadge = (p: string) => {
+  const map: Record<string, string> = {
+    telegram: "bg-sky-500/20 text-sky-300 border-sky-500/40",
+    twitter: "bg-slate-500/20 text-slate-300 border-slate-500/40",
+    instagram: "bg-pink-500/20 text-pink-300 border-pink-500/40",
+    facebook: "bg-blue-500/20 text-blue-300 border-blue-500/40",
+  };
+  return map[p] ?? "bg-muted text-muted-foreground";
+};
+
+export default function SocialInbox() {
+  const [tab, setTab] = useState("inbox");
+  const [convs, setConvs] = useState<Conversation[]>([]);
+  const [activeConv, setActiveConv] = useState<Conversation | null>(null);
+  const [msgs, setMsgs] = useState<Message[]>([]);
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [triggers, setTriggers] = useState<Trigger[]>([]);
+  const [reply, setReply] = useState("");
+  const [polling, setPolling] = useState(false);
+
+  const loadConvs = async () => {
+    const { data } = await supabase
+      .from("social_conversations")
+      .select("id,status,unread_count,last_message_at,last_message_preview,social_subscribers(id,name,username,platform,tags),social_channels(id,platform,display_name)")
+      .order("last_message_at", { ascending: false, nullsFirst: false })
+      .limit(100);
+    setConvs((data as any) ?? []);
+  };
+  const loadChannels = async () => {
+    const { data } = await supabase.from("social_channels").select("*").order("platform");
+    setChannels((data as any) ?? []);
+  };
+  const loadTriggers = async () => {
+    const { data } = await supabase.from("social_triggers").select("*").order("priority");
+    setTriggers((data as any) ?? []);
+  };
+
+  useEffect(() => {
+    loadConvs();
+    loadChannels();
+    loadTriggers();
+    const channel = supabase
+      .channel("social-inbox")
+      .on("postgres_changes", { event: "*", schema: "public", table: "social_conversations" }, loadConvs)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "social_messages" }, () => {
+        if (activeConv) loadMsgs(activeConv.id);
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeConv?.id]);
+
+  const loadMsgs = async (convId: string) => {
+    const { data } = await supabase
+      .from("social_messages")
+      .select("id,direction,sender_type,text,created_at")
+      .eq("conversation_id", convId)
+      .order("created_at", { ascending: true })
+      .limit(200);
+    setMsgs((data as any) ?? []);
+    await supabase.from("social_conversations").update({ unread_count: 0 }).eq("id", convId);
+  };
+
+  const openConv = async (c: Conversation) => {
+    setActiveConv(c);
+    await loadMsgs(c.id);
+  };
+
+  const send = async () => {
+    if (!activeConv || !reply.trim()) return;
+    const text = reply.trim();
+    setReply("");
+    const { error } = await supabase.functions.invoke("social-inbox-send", {
+      body: { conversation_id: activeConv.id, text, sender_type: "admin" },
+    });
+    if (error) { toast.error(error.message); setReply(text); return; }
+    await loadMsgs(activeConv.id);
+  };
+
+  const pollNow = async () => {
+    setPolling(true);
+    const { data, error } = await supabase.functions.invoke("social-inbox-ingest", { body: {} });
+    setPolling(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`Polled. ${data?.total ?? 0} new messages.`);
+    loadConvs();
+  };
+
+  const totalUnread = useMemo(() => convs.reduce((s, c) => s + (c.unread_count ?? 0), 0), [convs]);
+
+  return (
+    <div className="p-6 lg:p-8">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-foreground">Social Inbox</h1>
+          <p className="text-sm text-muted-foreground mt-1">Unified DMs across Telegram, X, Instagram & Facebook. {totalUnread > 0 && <span className="text-primary font-medium">{totalUnread} unread</span>}</p>
+        </div>
+        <Button onClick={pollNow} disabled={polling} variant="outline" size="sm">
+          <RefreshCw className={`w-4 h-4 mr-2 ${polling ? "animate-spin" : ""}`} /> Poll now
+        </Button>
+      </div>
+
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList className="mb-4">
+          <TabsTrigger value="inbox" className="gap-2"><Inbox className="w-4 h-4" /> Inbox</TabsTrigger>
+          <TabsTrigger value="subscribers" className="gap-2"><Users className="w-4 h-4" /> Subscribers</TabsTrigger>
+          <TabsTrigger value="triggers" className="gap-2"><Zap className="w-4 h-4" /> Triggers</TabsTrigger>
+          <TabsTrigger value="channels" className="gap-2"><Plug className="w-4 h-4" /> Channels</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="inbox">
+          <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 h-[calc(100vh-260px)]">
+            <Card className="overflow-hidden">
+              <ScrollArea className="h-full">
+                {convs.length === 0 && (
+                  <div className="p-6 text-sm text-muted-foreground text-center">
+                    No conversations yet. Connect a channel and click "Poll now".
+                  </div>
+                )}
+                {convs.map((c) => (
+                  <button key={c.id} onClick={() => openConv(c)} className={`w-full text-left p-3 border-b border-border hover:bg-muted/40 transition ${activeConv?.id === c.id ? "bg-muted/60" : ""}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-medium text-sm truncate">{c.social_subscribers?.name || c.social_subscribers?.username || "Unknown"}</div>
+                      {c.unread_count > 0 && <Badge variant="default" className="h-5 px-1.5 text-xs">{c.unread_count}</Badge>}
+                    </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge variant="outline" className={`text-[10px] ${platformBadge(c.social_subscribers?.platform)}`}>{c.social_subscribers?.platform}</Badge>
+                      <span className="text-xs text-muted-foreground truncate">{c.last_message_preview || "—"}</span>
+                    </div>
+                    {c.last_message_at && (
+                      <div className="text-[10px] text-muted-foreground mt-1">{formatDistanceToNow(new Date(c.last_message_at), { addSuffix: true })}</div>
+                    )}
+                  </button>
+                ))}
+              </ScrollArea>
+            </Card>
+
+            <Card className="flex flex-col overflow-hidden">
+              {!activeConv ? (
+                <div className="flex-1 grid place-items-center text-sm text-muted-foreground">Select a conversation</div>
+              ) : (
+                <>
+                  <div className="p-3 border-b border-border flex items-center gap-2">
+                    <div className="font-medium">{activeConv.social_subscribers?.name || activeConv.social_subscribers?.username}</div>
+                    <Badge variant="outline" className={`text-[10px] ${platformBadge(activeConv.social_subscribers?.platform)}`}>{activeConv.social_subscribers?.platform}</Badge>
+                    {(activeConv.social_subscribers?.tags ?? []).map((t) => (
+                      <Badge key={t} variant="secondary" className="text-[10px]">{t}</Badge>
+                    ))}
+                  </div>
+                  <ScrollArea className="flex-1 p-4">
+                    <div className="flex flex-col gap-2">
+                      {msgs.map((m) => (
+                        <div key={m.id} className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${m.direction === "outbound" ? "self-end bg-primary text-primary-foreground" : "self-start bg-muted"}`}>
+                          {m.sender_type === "trigger" && <div className="text-[10px] opacity-60 mb-0.5">⚡ auto-reply</div>}
+                          <div className="whitespace-pre-wrap">{m.text || "(attachment)"}</div>
+                          <div className="text-[10px] opacity-60 mt-1">{formatDistanceToNow(new Date(m.created_at), { addSuffix: true })}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                  <div className="p-3 border-t border-border flex gap-2">
+                    <Input value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Type a reply…" onKeyDown={(e) => e.key === "Enter" && send()} />
+                    <Button onClick={send} disabled={!reply.trim()}><Send className="w-4 h-4" /></Button>
+                  </div>
+                </>
+              )}
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="subscribers">
+          <SubscribersTab />
+        </TabsContent>
+
+        <TabsContent value="triggers">
+          <TriggersTab triggers={triggers} channels={channels} reload={loadTriggers} />
+        </TabsContent>
+
+        <TabsContent value="channels">
+          <ChannelsTab channels={channels} reload={loadChannels} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function SubscribersTab() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [q, setQ] = useState("");
+  useEffect(() => { (async () => {
+    const { data } = await supabase.from("social_subscribers").select("*").order("last_seen_at", { ascending: false, nullsFirst: false }).limit(200);
+    setRows(data ?? []);
+  })(); }, []);
+  const filtered = rows.filter((r) => !q || (r.name ?? "").toLowerCase().includes(q.toLowerCase()) || (r.username ?? "").toLowerCase().includes(q.toLowerCase()));
+  return (
+    <Card className="p-4">
+      <Input placeholder="Search by name or username…" value={q} onChange={(e) => setQ(e.target.value)} className="mb-4 max-w-sm" />
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-muted-foreground border-b border-border">
+            <tr><th className="py-2 px-2">Name</th><th className="py-2 px-2">Platform</th><th className="py-2 px-2">Tags</th><th className="py-2 px-2">Last seen</th></tr>
+          </thead>
+          <tbody>
+            {filtered.map((r) => (
+              <tr key={r.id} className="border-b border-border/60">
+                <td className="py-2 px-2">{r.name || r.username || "—"} {r.username && <span className="text-muted-foreground text-xs">@{r.username}</span>}</td>
+                <td className="py-2 px-2"><Badge variant="outline" className="text-[10px]">{r.platform}</Badge></td>
+                <td className="py-2 px-2">{(r.tags ?? []).map((t: string) => <Badge key={t} variant="secondary" className="text-[10px] mr-1">{t}</Badge>)}</td>
+                <td className="py-2 px-2 text-muted-foreground text-xs">{r.last_seen_at ? formatDistanceToNow(new Date(r.last_seen_at), { addSuffix: true }) : "—"}</td>
+              </tr>
+            ))}
+            {filtered.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-muted-foreground text-sm">No subscribers yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; channels: Channel[]; reload: () => void }) {
+  const [name, setName] = useState("");
+  const [pattern, setPattern] = useState("");
+  const [response, setResponse] = useState("");
+  const [type, setType] = useState("keyword");
+  const [channelId, setChannelId] = useState<string>("");
+  const [tags, setTags] = useState("");
+
+  const create = async () => {
+    if (!name || !response) { toast.error("Name and response required"); return; }
+    const { error } = await supabase.from("social_triggers").insert({
+      name, trigger_type: type, match_pattern: pattern || null, response_text: response,
+      channel_id: channelId || null,
+      add_tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+    });
+    if (error) { toast.error(error.message); return; }
+    setName(""); setPattern(""); setResponse(""); setTags("");
+    toast.success("Trigger created");
+    reload();
+  };
+
+  const toggle = async (id: string, active: boolean) => {
+    await supabase.from("social_triggers").update({ active: !active }).eq("id", id);
+    reload();
+  };
+  const remove = async (id: string) => {
+    await supabase.from("social_triggers").delete().eq("id", id);
+    reload();
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+      <Card className="p-4">
+        <h3 className="font-medium mb-3">Active triggers</h3>
+        {triggers.length === 0 && <div className="text-sm text-muted-foreground">No triggers yet. Create one →</div>}
+        <div className="space-y-2">
+          {triggers.map((t) => (
+            <div key={t.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-sm">{t.name}</span>
+                  <Badge variant="outline" className="text-[10px]">{t.trigger_type}</Badge>
+                  {t.match_pattern && <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{t.match_pattern}</code>}
+                  <span className="text-xs text-muted-foreground">fired {t.fire_count}×</span>
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 truncate">→ {t.response_text}</div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant={t.active ? "default" : "outline"} onClick={() => toggle(t.id, t.active)}>{t.active ? "On" : "Off"}</Button>
+                <Button size="sm" variant="ghost" onClick={() => remove(t.id)}>Delete</Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="p-4 space-y-3 h-fit">
+        <h3 className="font-medium">New trigger</h3>
+        <Input placeholder="Trigger name" value={name} onChange={(e) => setName(e.target.value)} />
+        <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="keyword">Keyword (contains)</option>
+          <option value="exact_match">Exact match</option>
+          <option value="first_message">First message</option>
+        </select>
+        {type !== "first_message" && <Input placeholder="Match pattern (e.g. price)" value={pattern} onChange={(e) => setPattern(e.target.value)} />}
+        <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={channelId} onChange={(e) => setChannelId(e.target.value)}>
+          <option value="">All channels</option>
+          {channels.map((c) => <option key={c.id} value={c.id}>{c.platform} · {c.display_name}</option>)}
+        </select>
+        <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Auto-reply text" value={response} onChange={(e) => setResponse(e.target.value)} />
+        <Input placeholder="Tags to add (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
+        <Button className="w-full" onClick={create}>Create trigger</Button>
+      </Card>
+    </div>
+  );
+}
+
+function ChannelsTab({ channels, reload }: { channels: Channel[]; reload: () => void }) {
+  const [platform, setPlatform] = useState("telegram");
+  const [accountId, setAccountId] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const add = async () => {
+    if (!accountId || !displayName) { toast.error("Account ID and display name required"); return; }
+    const { error } = await supabase.from("social_channels").insert({ platform, account_id: accountId, display_name: displayName });
+    if (error) { toast.error(error.message); return; }
+    setAccountId(""); setDisplayName("");
+    toast.success("Channel added");
+    reload();
+  };
+  const toggle = async (id: string, active: boolean) => {
+    await supabase.from("social_channels").update({ active: !active }).eq("id", id);
+    reload();
+  };
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+      <Card className="p-4">
+        <h3 className="font-medium mb-3">Connected channels</h3>
+        {channels.length === 0 && <div className="text-sm text-muted-foreground">No channels yet. Add one to start receiving messages.</div>}
+        <div className="space-y-2">
+          {channels.map((c) => (
+            <div key={c.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+              <div>
+                <div className="flex items-center gap-2"><Badge variant="outline" className={`text-[10px] ${platformBadge(c.platform)}`}>{c.platform}</Badge><span className="font-medium text-sm">{c.display_name}</span></div>
+                <div className="text-xs text-muted-foreground mt-0.5">ID: {c.account_id}</div>
+              </div>
+              <Button size="sm" variant={c.active ? "default" : "outline"} onClick={() => toggle(c.id, c.active)}>{c.active ? "Active" : "Paused"}</Button>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card className="p-4 space-y-3 h-fit">
+        <h3 className="font-medium">Add channel</h3>
+        <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={platform} onChange={(e) => setPlatform(e.target.value)}>
+          <option value="telegram">Telegram</option>
+          <option value="twitter">Twitter / X</option>
+          <option value="instagram">Instagram (coming soon)</option>
+          <option value="facebook">Facebook Messenger (coming soon)</option>
+        </select>
+        <Input placeholder="Account / Bot ID" value={accountId} onChange={(e) => setAccountId(e.target.value)} />
+        <Input placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+        <Button className="w-full" onClick={add}>Add channel</Button>
+        <p className="text-xs text-muted-foreground">Telegram uses the connected bot token. IG/FB require Meta App approval (coming Phase 2).</p>
+      </Card>
+    </div>
+  );
+}
