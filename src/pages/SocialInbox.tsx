@@ -250,31 +250,124 @@ function SubscribersTab() {
   );
 }
 
-const DEMO_TRIGGERS: Trigger[] = [
-  { id: "demo-1", name: "IG Free Guide Magnet", trigger_type: "instagram_comment", match_pattern: "GUIDE", response_text: "Just sent it your way! 📬", active: true, fire_count: 142, channel_id: null, priority: 1, add_tags: ["guide-downloader", "ig-warm"] },
-  { id: "demo-2", name: "Pricing Inquiry Auto-Reply", trigger_type: "keyword", match_pattern: "PRICE", response_text: "Hey! Here's our pricing page + a quick loom walkthrough: https://coachlyman.com/price-sheet", active: true, fire_count: 58, channel_id: null, priority: 2, add_tags: ["price-curious", "hot-lead"] },
-  { id: "demo-3", name: "Welcome New Subscribers", trigger_type: "first_message", match_pattern: null, response_text: "Welcome 👋 I'm Coach Lyman. Reply with PLAYBOOK for my free Focused Leader's Starter Guide.", active: true, fire_count: 211, channel_id: null, priority: 3, add_tags: ["new-subscriber"] },
-  { id: "demo-4", name: "Webinar RSVP Capture", trigger_type: "instagram_comment", match_pattern: "WEBINAR", response_text: "Saved your seat! Check your DMs 🎟️", active: true, fire_count: 33, channel_id: null, priority: 4, add_tags: ["webinar-rsvp"] },
-  { id: "demo-5", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Awesome — book a free 15-min Clarity Call: https://coachlyman.com/book-clarity-call", active: false, fire_count: 12, channel_id: null, priority: 5, add_tags: ["call-requested"] },
-];
-
 type DemoFire = { user: string; post: string; keyword: string; time: string; dm: string };
-const INITIAL_DEMO_FIRES: DemoFire[] = [
-  { user: "@sarah_leads_well", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2m ago", dm: "Just sent it your way! 📬" },
-  { user: "@mike.builds", post: "Carousel: Pricing Myths", keyword: "PRICE", time: "11m ago", dm: "Here's our pricing page + a quick loom..." },
-  { user: "@jenn_thecoach", post: "First DM", keyword: "—", time: "27m ago", dm: "Welcome 👋 I'm Coach Lyman..." },
-  { user: "@dave_runs_ops", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "1h ago", dm: "Saved your seat! Check your DMs 🎟️" },
-  { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2h ago", dm: "Just sent it your way! 📬" },
-];
-
-const DEMO_PREFILL = {
-  name: "IG Free Guide Magnet",
-  type: "instagram_comment",
-  pattern: "GUIDE",
-  response: "Just sent it your way! 📬",
-  dmText: "Hey! Here's your free Focused Leader's Starter Guide 👉 https://coachlyman.com/starter-guide — let me know what hits hardest!",
-  tags: "guide-downloader, ig-warm",
+type DemoScenario = {
+  id: string;
+  label: string;
+  emoji: string;
+  brief: string;
+  prefill: { name: string; type: string; pattern: string; response: string; dmText: string; tags: string };
+  triggers: Trigger[];
+  fires: DemoFire[];
+  postLabel: string;
 };
+
+const DEMO_SCENARIOS: DemoScenario[] = [
+  {
+    id: "giveaway",
+    label: "Giveaway / Lead Magnet",
+    emoji: "🎁",
+    brief: "I want IG followers to comment GUIDE on my reel to get my free Focused Leader's Starter Guide PDF.",
+    prefill: {
+      name: "IG Free Guide Magnet",
+      type: "instagram_comment",
+      pattern: "GUIDE",
+      response: "Just sent it your way! 📬",
+      dmText: "Hey! Here's your free Focused Leader's Starter Guide 👉 https://coachlyman.com/starter-guide — let me know what hits hardest!",
+      tags: "guide-downloader, ig-warm",
+    },
+    postLabel: "Reel: 5 Focus Habits",
+    triggers: [
+      { id: "demo-g1", name: "IG Free Guide Magnet", trigger_type: "instagram_comment", match_pattern: "GUIDE", response_text: "Just sent it your way! 📬", active: true, fire_count: 142, channel_id: null, priority: 1, add_tags: ["guide-downloader", "ig-warm"] },
+      { id: "demo-g2", name: "Playbook Bonus DM", trigger_type: "keyword", match_pattern: "PLAYBOOK", response_text: "Boom — playbook incoming 📘", active: true, fire_count: 87, channel_id: null, priority: 2, add_tags: ["playbook-fan"] },
+      { id: "demo-g3", name: "Welcome New Subscribers", trigger_type: "first_message", match_pattern: null, response_text: "Welcome 👋 Reply GUIDE for the free starter kit.", active: true, fire_count: 211, channel_id: null, priority: 3, add_tags: ["new-subscriber"] },
+    ],
+    fires: [
+      { user: "@sarah_leads_well", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2m ago", dm: "Just sent it your way! 📬" },
+      { user: "@mike.builds", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "8m ago", dm: "Just sent it your way! 📬" },
+      { user: "@jenn_thecoach", post: "Carousel: Playbook Drop", keyword: "PLAYBOOK", time: "23m ago", dm: "Boom — playbook incoming 📘" },
+      { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "1h ago", dm: "Just sent it your way! 📬" },
+    ],
+  },
+  {
+    id: "webinar",
+    label: "Webinar RSVP",
+    emoji: "🎟️",
+    brief: "I'm hosting a free leadership webinar Thursday 8pm ET. People comment WEBINAR on my announcement reel to RSVP and get the Zoom link.",
+    prefill: {
+      name: "Webinar RSVP Capture",
+      type: "instagram_comment",
+      pattern: "WEBINAR",
+      response: "Saved your seat! Check your DMs 🎟️",
+      dmText: "You're in! 🎉 Thursday 8pm ET — here's your Zoom link: https://coachlyman.com/webinar-live. I'll send a reminder 1 hour before.",
+      tags: "webinar-rsvp, hot-lead",
+    },
+    postLabel: "Reel: Webinar Teaser",
+    triggers: [
+      { id: "demo-w1", name: "Webinar RSVP Capture", trigger_type: "instagram_comment", match_pattern: "WEBINAR", response_text: "Saved your seat! Check your DMs 🎟️", active: true, fire_count: 96, channel_id: null, priority: 1, add_tags: ["webinar-rsvp", "hot-lead"] },
+      { id: "demo-w2", name: "Replay Request", trigger_type: "keyword", match_pattern: "REPLAY", response_text: "Replay coming your way 🎬", active: true, fire_count: 41, channel_id: null, priority: 2, add_tags: ["replay-requested"] },
+      { id: "demo-w3", name: "Q&A Submission", trigger_type: "keyword", match_pattern: "QUESTION", response_text: "Got it — I'll cover this live 🙌", active: true, fire_count: 18, channel_id: null, priority: 3, add_tags: ["webinar-q"] },
+    ],
+    fires: [
+      { user: "@dave_runs_ops", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "1m ago", dm: "Saved your seat! Check your DMs 🎟️" },
+      { user: "@laura.builds", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "9m ago", dm: "Saved your seat! Check your DMs 🎟️" },
+      { user: "@kev.coachlife", post: "Story: Webinar Promo", keyword: "REPLAY", time: "31m ago", dm: "Replay coming your way 🎬" },
+      { user: "@nina.scales", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "2h ago", dm: "Saved your seat! Check your DMs 🎟️" },
+    ],
+  },
+  {
+    id: "pricing",
+    label: "Pricing Inquiry",
+    emoji: "💰",
+    brief: "When prospects DM PRICE or comment on my services post, send them my pricing page and a Loom walkthrough so they can self-qualify before booking a call.",
+    prefill: {
+      name: "Pricing Inquiry Auto-Reply",
+      type: "keyword",
+      pattern: "PRICE",
+      response: "Sliding into your DMs with the deets 💰",
+      dmText: "Hey! Full pricing + a 3-min Loom walkthrough here: https://coachlyman.com/price-sheet. If anything fits, reply CALL to book a free 15-min Clarity Call.",
+      tags: "price-curious, hot-lead",
+    },
+    postLabel: "Carousel: Pricing Myths",
+    triggers: [
+      { id: "demo-p1", name: "Pricing Inquiry Auto-Reply", trigger_type: "keyword", match_pattern: "PRICE", response_text: "Sliding into your DMs with the deets 💰", active: true, fire_count: 58, channel_id: null, priority: 1, add_tags: ["price-curious", "hot-lead"] },
+      { id: "demo-p2", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Book here 📅 https://coachlyman.com/book-clarity-call", active: true, fire_count: 24, channel_id: null, priority: 2, add_tags: ["call-requested"] },
+      { id: "demo-p3", name: "Services Comment Reply", trigger_type: "instagram_comment", match_pattern: "INFO", response_text: "Sent! 📬", active: true, fire_count: 39, channel_id: null, priority: 3, add_tags: ["info-requested"] },
+    ],
+    fires: [
+      { user: "@morgan.builds", post: "DM thread", keyword: "PRICE", time: "3m ago", dm: "Sliding into your DMs with the deets 💰" },
+      { user: "@taylor_leads", post: "Carousel: Pricing Myths", keyword: "INFO", time: "14m ago", dm: "Sent! 📬" },
+      { user: "@jordan.codes", post: "DM thread", keyword: "CALL", time: "42m ago", dm: "Book here 📅 https://..." },
+      { user: "@casey.creates", post: "DM thread", keyword: "PRICE", time: "1h ago", dm: "Sliding into your DMs with the deets 💰" },
+    ],
+  },
+  {
+    id: "launch",
+    label: "Product Launch",
+    emoji: "🚀",
+    brief: "I'm launching the Rejection Advantage Starter Kit at $37. People comment LAUNCH to get the early-bird link with a 24-hour discount code.",
+    prefill: {
+      name: "Launch Day Early-Bird",
+      type: "instagram_comment",
+      pattern: "LAUNCH",
+      response: "Early-bird link inbound 🚀",
+      dmText: "It's live! 🎉 Use code EARLY24 for 30% off the Rejection Advantage Starter Kit (next 24h only): https://coachlyman.com/rejection-advantage",
+      tags: "launch-buyer, early-bird",
+    },
+    postLabel: "Reel: Launch Announcement",
+    triggers: [
+      { id: "demo-l1", name: "Launch Day Early-Bird", trigger_type: "instagram_comment", match_pattern: "LAUNCH", response_text: "Early-bird link inbound 🚀", active: true, fire_count: 178, channel_id: null, priority: 1, add_tags: ["launch-buyer", "early-bird"] },
+      { id: "demo-l2", name: "Waitlist VIP Code", trigger_type: "keyword", match_pattern: "VIP", response_text: "VIP code unlocked 🔐", active: true, fire_count: 62, channel_id: null, priority: 2, add_tags: ["vip-list"] },
+      { id: "demo-l3", name: "Bundle Question", trigger_type: "keyword", match_pattern: "BUNDLE", response_text: "Here's the bundle breakdown 📦", active: true, fire_count: 28, channel_id: null, priority: 3, add_tags: ["bundle-curious"] },
+    ],
+    fires: [
+      { user: "@alex.scaleup", post: "Reel: Launch Announcement", keyword: "LAUNCH", time: "1m ago", dm: "Early-bird link inbound 🚀" },
+      { user: "@riley.runs", post: "Reel: Launch Announcement", keyword: "LAUNCH", time: "4m ago", dm: "Early-bird link inbound 🚀" },
+      { user: "@sam.designs", post: "Story: VIP Drop", keyword: "VIP", time: "18m ago", dm: "VIP code unlocked 🔐" },
+      { user: "@nora.coaches", post: "Reel: Launch Announcement", keyword: "LAUNCH", time: "55m ago", dm: "Early-bird link inbound 🚀" },
+    ],
+  },
+];
 
 const DEMO_USERS = ["@alex.scaleup", "@morgan.builds", "@taylor_leads", "@jordan.codes", "@casey.creates", "@riley.runs"];
 
