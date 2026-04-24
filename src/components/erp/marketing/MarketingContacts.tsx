@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, User } from "lucide-react";
+import { Search, User, ShieldCheck, ShieldAlert, ShieldX, HelpCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { EmailConfidenceRing } from "@/components/marketing/research/EmailConfidenceRing";
 
 interface Contact {
   id: string;
@@ -15,9 +16,30 @@ interface Contact {
   created_at: string;
 }
 
+interface Validation {
+  email_status: string | null;
+  email_confidence: number | null;
+  source: string | null;
+}
+
+function emailBadge(status?: string | null) {
+  if (!status) return null;
+  if (status === "verified_deliverable" || status === "verified")
+    return <Badge className="gap-1 bg-emerald-500/15 text-emerald-400 border-emerald-500/30 text-[10px]"><ShieldCheck className="w-2.5 h-2.5" /> deliverable</Badge>;
+  if (status === "catchall")
+    return <Badge className="gap-1 bg-cyan-500/15 text-cyan-400 border-cyan-500/30 text-[10px]"><ShieldAlert className="w-2.5 h-2.5" /> catch-all</Badge>;
+  if (status === "disposable" || status === "invalid")
+    return <Badge className="gap-1 bg-red-500/15 text-red-400 border-red-500/30 text-[10px]"><ShieldX className="w-2.5 h-2.5" /> {status}</Badge>;
+  if (status === "guessed" || status === "unverified")
+    return <Badge variant="outline" className="gap-1 text-yellow-400 border-yellow-500/30 text-[10px]"><HelpCircle className="w-2.5 h-2.5" /> {status}</Badge>;
+  return null;
+}
+
 const MarketingContacts = () => {
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [validations, setValidations] = useState<Record<string, Validation>>({});
   const [search, setSearch] = useState("");
+  const [tier, setTier] = useState<"all" | "deliverable" | "risky" | "unverified">("all");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,27 +49,87 @@ const MarketingContacts = () => {
         .select("id, email, name, agency_name, status, tags, created_at")
         .order("created_at", { ascending: false })
         .limit(100);
-      setContacts((data as Contact[]) || []);
+      const list = (data as Contact[]) || [];
+      setContacts(list);
+
+      const emails = list.map(c => c.email).filter(Boolean);
+      if (emails.length) {
+        const { data: vData } = await supabase
+          .from("prospect_results")
+          .select("email, email_status, email_confidence, source")
+          .in("email", emails);
+        const map: Record<string, Validation> = {};
+        (vData || []).forEach((v: any) => {
+          if (!v.email) return;
+          const key = v.email.toLowerCase();
+          // keep highest-confidence record per email
+          if (!map[key] || (v.email_confidence ?? 0) > (map[key].email_confidence ?? 0)) {
+            map[key] = { email_status: v.email_status, email_confidence: v.email_confidence, source: v.source };
+          }
+        });
+        setValidations(map);
+      }
       setLoading(false);
     })();
   }, []);
 
-  const filtered = contacts.filter(c => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return c.email.toLowerCase().includes(q) || c.name?.toLowerCase().includes(q) || c.agency_name?.toLowerCase().includes(q);
+  const enriched = useMemo(() => contacts.map(c => ({
+    ...c,
+    validation: validations[c.email.toLowerCase()] ?? null,
+  })), [contacts, validations]);
+
+  const filtered = enriched.filter(c => {
+    if (search) {
+      const q = search.toLowerCase();
+      const match = c.email.toLowerCase().includes(q) || c.name?.toLowerCase().includes(q) || c.agency_name?.toLowerCase().includes(q);
+      if (!match) return false;
+    }
+    if (tier === "all") return true;
+    const conf = c.validation?.email_confidence ?? null;
+    if (tier === "deliverable") return conf != null && conf >= 90;
+    if (tier === "risky") return conf != null && conf < 65;
+    if (tier === "unverified") return conf == null;
+    return true;
   });
+
+  const counts = useMemo(() => {
+    let deliverable = 0, risky = 0, unverified = 0;
+    enriched.forEach(c => {
+      const conf = c.validation?.email_confidence;
+      if (conf == null) unverified++;
+      else if (conf >= 90) deliverable++;
+      else if (conf < 65) risky++;
+    });
+    return { deliverable, risky, unverified };
+  }, [enriched]);
 
   if (loading) return <div className="text-center py-12 text-muted-foreground text-sm">Loading...</div>;
 
+  const tierBtn = (key: typeof tier, label: string, count?: number, color?: string) => (
+    <button
+      onClick={() => setTier(key)}
+      className={`text-[10px] px-2 py-1 rounded border transition-colors ${
+        tier === key ? "bg-primary/15 border-primary/40 text-primary" : "border-border text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {label}{count != null && <span className={`ml-1 ${color ?? ""}`}>{count}</span>}
+    </button>
+  );
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input placeholder="Search contacts..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
-        <p className="text-xs text-muted-foreground ml-auto">{filtered.length} contacts</p>
+        <div className="flex items-center gap-1">
+          {tierBtn("all", "All", enriched.length)}
+          {tierBtn("deliverable", "✓ Deliverable", counts.deliverable, "text-emerald-400")}
+          {tierBtn("risky", "⚠ Risky", counts.risky, "text-red-400")}
+          {tierBtn("unverified", "? Unverified", counts.unverified, "text-muted-foreground")}
+        </div>
+        <p className="text-xs text-muted-foreground ml-auto">{filtered.length} shown</p>
       </div>
 
       {filtered.length === 0 ? (
@@ -57,13 +139,18 @@ const MarketingContacts = () => {
           {filtered.map(c => (
             <Card key={c.id}>
               <CardContent className="py-3 flex items-center gap-3">
-                <User className="w-6 h-6 text-muted-foreground/40 shrink-0" />
+                {c.validation?.email_confidence != null ? (
+                  <EmailConfidenceRing confidence={c.validation.email_confidence} size={32} />
+                ) : (
+                  <User className="w-6 h-6 text-muted-foreground/40 shrink-0" />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium truncate">
                     {c.name || c.email}
                   </p>
                   <p className="text-[10px] text-muted-foreground">{c.email}{c.agency_name ? ` · ${c.agency_name}` : ""}</p>
                 </div>
+                {emailBadge(c.validation?.email_status)}
                 {c.status && <Badge variant="outline" className="text-[10px]">{c.status}</Badge>}
                 {c.tags?.slice(0, 2).map(t => <Badge key={t} variant="secondary" className="text-[10px]">{t}</Badge>)}
                 <span className="text-[10px] text-muted-foreground shrink-0">{new Date(c.created_at).toLocaleDateString()}</span>
