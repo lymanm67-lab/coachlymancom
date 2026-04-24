@@ -434,6 +434,28 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
     toast.success("Demo refreshed ✨");
   };
 
+  const downloadScenario = () => {
+    const payload = {
+      scenario: { id: scenario.id, label: scenario.label, emoji: scenario.emoji },
+      brief: scenario.brief,
+      prefill: scenario.prefill,
+      post_label: scenario.postLabel,
+      triggers: demoTriggers,
+      recent_auto_fires: demoFires,
+      exported_at: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `trigger-demo-${scenario.id}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success("Scenario downloaded 📥");
+  };
+
   const aiAssist = async () => {
     if (!brief.trim()) { toast.error("Describe your campaign first (e.g. 'Free leadership guide for IG audience')"); return; }
     setAiLoading(true);
