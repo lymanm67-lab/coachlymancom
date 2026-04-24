@@ -489,4 +489,12 @@ function OutreachSequencerInner() {
   );
 }
 
+export function OutreachSequencer() {
+  return (
+    <DemoModeProvider storageKey="demo:outreach-sequencer" scenarios={DEMO_SCENARIOS}>
+      <OutreachSequencerInner />
+    </DemoModeProvider>
+  );
+}
+
 export default OutreachSequencer;
