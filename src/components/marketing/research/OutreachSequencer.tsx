@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Plus, Trash2, Mail, Clock, Save, Play, Pause } from "lucide-react";
+import { TemplatePreviewDialog, type OutreachTemplate } from "./TemplatePreviewDialog";
 
 interface Sequence {
   id: string;
