@@ -638,6 +638,54 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
       </Card>
 
       {demoMode && (
+        <Card className="p-4 border-amber-500/30 bg-amber-500/5">
+          <h3 className="font-medium mb-3 flex items-center gap-2">
+            💡 {scenario.label} hints
+            <Badge variant="outline" className="text-[10px]">click to use</Badge>
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <div className="text-xs font-medium text-muted-foreground mb-1.5">Recommended match patterns</div>
+              <div className="flex flex-wrap gap-1.5">
+                {scenario.hints.patterns.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setPattern(p)}
+                    className="text-xs bg-background hover:bg-muted border border-border px-2 py-0.5 rounded-md font-mono transition-colors"
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+              <div className="text-xs font-medium text-muted-foreground mb-1.5 mt-3">Recommended tags</div>
+              <div className="flex flex-wrap gap-1.5">
+                {scenario.hints.tags.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => {
+                      const current = tags.split(",").map((x) => x.trim()).filter(Boolean);
+                      if (!current.includes(t)) setTags([...current, t].join(", "));
+                    }}
+                    className="text-xs bg-background hover:bg-muted border border-border px-2 py-0.5 rounded-md transition-colors"
+                  >
+                    + {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-medium text-muted-foreground mb-1.5">Pro tips</div>
+              <ul className="space-y-1.5 text-xs text-muted-foreground list-disc list-inside">
+                {scenario.hints.tips.map((tip, i) => (
+                  <li key={i}>{tip}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {demoMode && (
         <Card className="p-4 border-primary/30 bg-primary/5">
           <h3 className="font-medium mb-3 flex items-center gap-2">📬 Recent auto-fires <Badge variant="outline" className="text-[10px]">demo</Badge></h3>
           <div className="space-y-2">
