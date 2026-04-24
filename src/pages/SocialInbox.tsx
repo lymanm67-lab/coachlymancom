@@ -284,53 +284,71 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
-      <Card className="p-4">
-        <h3 className="font-medium mb-3">Active triggers</h3>
-        {triggers.length === 0 && <div className="text-sm text-muted-foreground">No triggers yet. Create one →</div>}
-        <div className="space-y-2">
-          {triggers.map((t) => (
-            <div key={t.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-sm">{t.name}</span>
-                  <Badge variant="outline" className="text-[10px]">{t.trigger_type}</Badge>
-                  {t.match_pattern && <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{t.match_pattern}</code>}
-                  <span className="text-xs text-muted-foreground">fired {t.fire_count}×</span>
-                </div>
-                <div className="text-xs text-muted-foreground mt-1 truncate">→ {t.response_text}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant={t.active ? "default" : "outline"} onClick={() => toggle(t.id, t.active)}>{t.active ? "On" : "Off"}</Button>
-                <Button size="sm" variant="ghost" onClick={() => remove(t.id)}>Delete</Button>
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="space-y-4">
+      <Card className="p-4 bg-muted/30 border-primary/20">
+        <h3 className="font-medium mb-2 flex items-center gap-2">⚡ How triggers work</h3>
+        <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
+          <li><span className="text-foreground font-medium">Pick a trigger type</span> — <code className="text-xs bg-muted px-1 rounded">Keyword</code> matches when a DM contains your word, <code className="text-xs bg-muted px-1 rounded">Exact match</code> requires the full message, <code className="text-xs bg-muted px-1 rounded">First message</code> fires on a subscriber's first DM ever, <code className="text-xs bg-muted px-1 rounded">Instagram comment</code> watches comments on your IG posts.</li>
+          <li><span className="text-foreground font-medium">Set a match pattern</span> — the keyword to watch for (e.g. <code className="text-xs bg-muted px-1 rounded">GUIDE</code>, <code className="text-xs bg-muted px-1 rounded">PRICE</code>). Case-insensitive. Skip for "First message".</li>
+          <li><span className="text-foreground font-medium">Choose a channel</span> — limit to one connected account, or leave "All channels" to fire everywhere.</li>
+          <li><span className="text-foreground font-medium">Write the responses</span> — <em>Public reply</em> appears under the IG comment ("Sent! 📬"). <em>Private DM</em> is auto-sent to the commenter's inbox (the "comment-to-DM" flow). At least one is required.</li>
+          <li><span className="text-foreground font-medium">Add tags</span> (optional) — auto-tag the subscriber for segmenting later (e.g. <code className="text-xs bg-muted px-1 rounded">guide-downloader</code>).</li>
+          <li><span className="text-foreground font-medium">Create &amp; toggle On</span> — triggers only fire when active. Watch the <em>fired ×</em> counter to confirm matches.</li>
+        </ol>
+        <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border">
+          <strong className="text-foreground">Example:</strong> Post on IG → "Comment <code className="text-xs bg-muted px-1 rounded">GUIDE</code> for my free playbook." → Create an <code className="text-xs bg-muted px-1 rounded">instagram_comment</code> trigger with pattern <code className="text-xs bg-muted px-1 rounded">GUIDE</code>, public reply "Just sent it! 📬", and DM text "Here's your playbook: https://..." → Toggle On. Done.
+        </p>
       </Card>
 
-      <Card className="p-4 space-y-3 h-fit">
-        <h3 className="font-medium">New trigger</h3>
-        <Input placeholder="Trigger name" value={name} onChange={(e) => setName(e.target.value)} />
-        <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="keyword">Keyword (DM contains)</option>
-          <option value="exact_match">Exact match (DM)</option>
-          <option value="first_message">First message (DM)</option>
-          <option value="instagram_comment">Instagram comment contains</option>
-        </select>
-        {type !== "first_message" && <Input placeholder="Match pattern (e.g. price)" value={pattern} onChange={(e) => setPattern(e.target.value)} />}
-        <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={channelId} onChange={(e) => setChannelId(e.target.value)}>
-          <option value="">All channels</option>
-          {channels.map((c) => <option key={c.id} value={c.id}>{c.platform} · {c.display_name}</option>)}
-        </select>
-        <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[70px]" placeholder="Public reply (shown under the comment)" value={response} onChange={(e) => setResponse(e.target.value)} />
-        <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Private DM text — auto-sent to commenter (e.g. 'Here's your guide: https://...')" value={dmText} onChange={(e) => setDmText(e.target.value)} />
-        <Input placeholder="Tags to add (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
-        <Button className="w-full" onClick={create}>Create trigger</Button>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+        <Card className="p-4">
+          <h3 className="font-medium mb-3">Active triggers</h3>
+          {triggers.length === 0 && <div className="text-sm text-muted-foreground">No triggers yet. Create one →</div>}
+          <div className="space-y-2">
+            {triggers.map((t) => (
+              <div key={t.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-sm">{t.name}</span>
+                    <Badge variant="outline" className="text-[10px]">{t.trigger_type}</Badge>
+                    {t.match_pattern && <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{t.match_pattern}</code>}
+                    <span className="text-xs text-muted-foreground">fired {t.fire_count}×</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 truncate">→ {t.response_text}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button size="sm" variant={t.active ? "default" : "outline"} onClick={() => toggle(t.id, t.active)}>{t.active ? "On" : "Off"}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => remove(t.id)}>Delete</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="p-4 space-y-3 h-fit">
+          <h3 className="font-medium">New trigger</h3>
+          <Input placeholder="Trigger name" value={name} onChange={(e) => setName(e.target.value)} />
+          <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="keyword">Keyword (DM contains)</option>
+            <option value="exact_match">Exact match (DM)</option>
+            <option value="first_message">First message (DM)</option>
+            <option value="instagram_comment">Instagram comment contains</option>
+          </select>
+          {type !== "first_message" && <Input placeholder="Match pattern (e.g. GUIDE)" value={pattern} onChange={(e) => setPattern(e.target.value)} />}
+          <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={channelId} onChange={(e) => setChannelId(e.target.value)}>
+            <option value="">All channels</option>
+            {channels.map((c) => <option key={c.id} value={c.id}>{c.platform} · {c.display_name}</option>)}
+          </select>
+          <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[70px]" placeholder="Public reply (shown under the comment)" value={response} onChange={(e) => setResponse(e.target.value)} />
+          <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Private DM text — auto-sent to commenter (e.g. 'Here's your guide: https://...')" value={dmText} onChange={(e) => setDmText(e.target.value)} />
+          <Input placeholder="Tags to add (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
+          <Button className="w-full" onClick={create}>Create trigger</Button>
+        </Card>
+      </div>
     </div>
   );
 }
+
 
 function ChannelsTab({ channels, reload }: { channels: Channel[]; reload: () => void }) {
   const [platform, setPlatform] = useState("telegram");
