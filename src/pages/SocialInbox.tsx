@@ -630,18 +630,30 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
       </div>
 
       <Card className="p-4 bg-muted/30 border-primary/20">
-        <h3 className="font-medium mb-2 flex items-center gap-2">⚡ How triggers work</h3>
-        <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
-          <li><span className="text-foreground font-medium">Pick a trigger type</span> — <code className="text-xs bg-muted px-1 rounded">Keyword</code> matches when a DM contains your word, <code className="text-xs bg-muted px-1 rounded">Exact match</code> requires the full message, <code className="text-xs bg-muted px-1 rounded">First message</code> fires on a subscriber's first DM ever, <code className="text-xs bg-muted px-1 rounded">Instagram comment</code> watches comments on your IG posts.</li>
-          <li><span className="text-foreground font-medium">Set a match pattern</span> — the keyword to watch for (e.g. <code className="text-xs bg-muted px-1 rounded">GUIDE</code>, <code className="text-xs bg-muted px-1 rounded">PRICE</code>). Case-insensitive. Skip for "First message".</li>
-          <li><span className="text-foreground font-medium">Choose a channel</span> — limit to one connected account, or leave "All channels" to fire everywhere.</li>
-          <li><span className="text-foreground font-medium">Write the responses</span> — <em>Public reply</em> appears under the IG comment ("Sent! 📬"). <em>Private DM</em> is auto-sent to the commenter's inbox (the "comment-to-DM" flow). At least one is required.</li>
-          <li><span className="text-foreground font-medium">Add tags</span> (optional) — auto-tag the subscriber for segmenting later (e.g. <code className="text-xs bg-muted px-1 rounded">guide-downloader</code>).</li>
-          <li><span className="text-foreground font-medium">Create &amp; toggle On</span> — triggers only fire when active. Watch the <em>fired ×</em> counter to confirm matches.</li>
-        </ol>
-        <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border">
-          <strong className="text-foreground">Example:</strong> Post on IG → "Comment <code className="text-xs bg-muted px-1 rounded">GUIDE</code> for my free playbook." → Create an <code className="text-xs bg-muted px-1 rounded">instagram_comment</code> trigger with pattern <code className="text-xs bg-muted px-1 rounded">GUIDE</code>, public reply "Just sent it! 📬", and DM text "Here's your playbook: https://..." → Toggle On. Done.
-        </p>
+        <button
+          type="button"
+          onClick={() => setHowOpen((v) => !v)}
+          className="w-full flex items-center justify-between gap-2 font-medium hover:opacity-80 transition-opacity"
+          aria-expanded={howOpen}
+        >
+          <span className="flex items-center gap-2">⚡ How triggers work</span>
+          {howOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+        </button>
+        {howOpen && (
+          <>
+            <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside mt-3">
+              <li><span className="text-foreground font-medium">Pick a trigger type</span> — <code className="text-xs bg-muted px-1 rounded">Keyword</code> matches when a DM contains your word, <code className="text-xs bg-muted px-1 rounded">Exact match</code> requires the full message, <code className="text-xs bg-muted px-1 rounded">First message</code> fires on a subscriber's first DM ever, <code className="text-xs bg-muted px-1 rounded">Instagram comment</code> watches comments on your IG posts.</li>
+              <li><span className="text-foreground font-medium">Set a match pattern</span> — the keyword to watch for (e.g. <code className="text-xs bg-muted px-1 rounded">GUIDE</code>, <code className="text-xs bg-muted px-1 rounded">PRICE</code>). Case-insensitive. Skip for "First message".</li>
+              <li><span className="text-foreground font-medium">Choose a channel</span> — limit to one connected account, or leave "All channels" to fire everywhere.</li>
+              <li><span className="text-foreground font-medium">Write the responses</span> — <em>Public reply</em> appears under the IG comment ("Sent! 📬"). <em>Private DM</em> is auto-sent to the commenter's inbox (the "comment-to-DM" flow). At least one is required.</li>
+              <li><span className="text-foreground font-medium">Add tags</span> (optional) — auto-tag the subscriber for segmenting later (e.g. <code className="text-xs bg-muted px-1 rounded">guide-downloader</code>).</li>
+              <li><span className="text-foreground font-medium">Create &amp; toggle On</span> — triggers only fire when active. Watch the <em>fired ×</em> counter to confirm matches.</li>
+            </ol>
+            <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border">
+              <strong className="text-foreground">Example:</strong> Post on IG → "Comment <code className="text-xs bg-muted px-1 rounded">GUIDE</code> for my free playbook." → Create an <code className="text-xs bg-muted px-1 rounded">instagram_comment</code> trigger with pattern <code className="text-xs bg-muted px-1 rounded">GUIDE</code>, public reply "Just sent it! 📬", and DM text "Here's your playbook: https://..." → Toggle On. Done.
+            </p>
+          </>
+        )}
       </Card>
 
       {demoMode && (
