@@ -539,9 +539,14 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
           </div>
           <div className="flex items-center gap-2">
             {demoMode && (
-              <Button size="sm" variant="outline" onClick={resetDemo} className="gap-1.5">
-                <span>🔄</span><span>Reset demo</span>
-              </Button>
+              <>
+                <Button size="sm" variant="outline" onClick={downloadScenario} className="gap-1.5">
+                  <span>📥</span><span>Download JSON</span>
+                </Button>
+                <Button size="sm" variant="outline" onClick={resetDemo} className="gap-1.5">
+                  <span>🔄</span><span>Reset demo</span>
+                </Button>
+              </>
             )}
             <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => demoMode ? exitDemoMode() : enterDemoMode()}>
               {demoMode ? "Exit demo" : "Try demo mode"}
