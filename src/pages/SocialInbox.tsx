@@ -294,6 +294,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@jenn_thecoach", post: "Carousel: Playbook Drop", keyword: "PLAYBOOK", time: "23m ago", dm: "Boom — playbook incoming 📘" },
       { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "1h ago", dm: "Just sent it your way! 📬" },
     ],
+    hints: {
+      patterns: ["GUIDE", "PLAYBOOK", "FREEBIE", "PDF", "STARTER"],
+      tags: ["guide-downloader", "ig-warm", "lead-magnet", "top-of-funnel", "freebie-fan"],
+      tips: [
+        "Pin a comment on the reel saying 'Comment GUIDE 👇' to drive volume.",
+        "Keep the public reply playful — IG rewards conversational threads.",
+        "Tag downloaders so you can retarget them with a $9 tripwire next week.",
+      ],
+    },
   },
   {
     id: "webinar",
