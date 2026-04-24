@@ -379,6 +379,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [type, setType] = useState("keyword");
   const [channelId, setChannelId] = useState<string>("");
   const [tags, setTags] = useState("");
+  const [postPreview, setPostPreview] = useState("");
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
