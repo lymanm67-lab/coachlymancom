@@ -3,7 +3,7 @@
 // POST -> processes Instagram comment events; matches social_triggers (type=instagram_comment),
 //         posts a public reply via Graph API, and sends a private DM via the messages endpoint.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,10 +12,34 @@ const corsHeaders = {
 
 const GRAPH = "https://graph.facebook.com/v21.0";
 
+function maskSignature(value: string | null) {
+  if (!value) return null;
+  if (value.length <= 16) return value;
+  return `${value.slice(0, 8)}…${value.slice(-8)}`;
+}
+
 function verifySignature(appSecret: string, signature: string | null, body: string): boolean {
-  if (!signature || !signature.startsWith("sha256=")) return false;
-  const expected = "sha256=" + createHmac("sha256", appSecret).update(body).digest("hex");
-  return expected === signature;
+  if (!signature || !signature.startsWith("sha256=")) {
+    console.error("missing or malformed X-Hub-Signature-256", JSON.stringify({ hasSignature: Boolean(signature) }));
+    return false;
+  }
+
+  const normalizedSecret = appSecret.trim();
+  const received = signature.slice("sha256=".length).trim();
+  const expected = createHmac("sha256", normalizedSecret).update(body).digest("hex");
+  const valid = received.length === expected.length && timingSafeEqual(new TextEncoder().encode(received), new TextEncoder().encode(expected));
+
+  if (!valid) {
+    console.error("invalid X-Hub-Signature-256", JSON.stringify({
+      received: maskSignature(received),
+      expected: maskSignature(expected),
+      bodyLength: body.length,
+      secretLength: normalizedSecret.length,
+      secretWasTrimmed: normalizedSecret.length !== appSecret.length,
+    }));
+  }
+
+  return valid;
 }
 
 async function postJSON(url: string, body: unknown) {
