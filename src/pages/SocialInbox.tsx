@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Inbox, Users, Zap, Send, RefreshCw, Plug } from "lucide-react";
+import { Inbox, Users, Zap, Send, RefreshCw, Plug, Instagram, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 
@@ -310,9 +310,10 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
         <h3 className="font-medium">New trigger</h3>
         <Input placeholder="Trigger name" value={name} onChange={(e) => setName(e.target.value)} />
         <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="keyword">Keyword (contains)</option>
-          <option value="exact_match">Exact match</option>
-          <option value="first_message">First message</option>
+          <option value="keyword">Keyword (DM contains)</option>
+          <option value="exact_match">Exact match (DM)</option>
+          <option value="first_message">First message (DM)</option>
+          <option value="instagram_comment">Instagram comment contains</option>
         </select>
         {type !== "first_message" && <Input placeholder="Match pattern (e.g. price)" value={pattern} onChange={(e) => setPattern(e.target.value)} />}
         <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={channelId} onChange={(e) => setChannelId(e.target.value)}>
@@ -344,35 +345,146 @@ function ChannelsTab({ channels, reload }: { channels: Channel[]; reload: () => 
     reload();
   };
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
-      <Card className="p-4">
-        <h3 className="font-medium mb-3">Connected channels</h3>
-        {channels.length === 0 && <div className="text-sm text-muted-foreground">No channels yet. Add one to start receiving messages.</div>}
-        <div className="space-y-2">
-          {channels.map((c) => (
-            <div key={c.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
-              <div>
-                <div className="flex items-center gap-2"><Badge variant="outline" className={`text-[10px] ${platformBadge(c.platform)}`}>{c.platform}</Badge><span className="font-medium text-sm">{c.display_name}</span></div>
-                <div className="text-xs text-muted-foreground mt-0.5">ID: {c.account_id}</div>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+        <Card className="p-4">
+          <h3 className="font-medium mb-3">Connected channels</h3>
+          {channels.length === 0 && <div className="text-sm text-muted-foreground">No channels yet. Add one to start receiving messages.</div>}
+          <div className="space-y-2">
+            {channels.map((c) => (
+              <div key={c.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
+                <div>
+                  <div className="flex items-center gap-2"><Badge variant="outline" className={`text-[10px] ${platformBadge(c.platform)}`}>{c.platform}</Badge><span className="font-medium text-sm">{c.display_name}</span></div>
+                  <div className="text-xs text-muted-foreground mt-0.5">ID: {c.account_id}</div>
+                </div>
+                <Button size="sm" variant={c.active ? "default" : "outline"} onClick={() => toggle(c.id, c.active)}>{c.active ? "Active" : "Paused"}</Button>
               </div>
-              <Button size="sm" variant={c.active ? "default" : "outline"} onClick={() => toggle(c.id, c.active)}>{c.active ? "Active" : "Paused"}</Button>
+            ))}
+          </div>
+        </Card>
+        <Card className="p-4 space-y-3 h-fit">
+          <h3 className="font-medium">Add channel (Telegram / X)</h3>
+          <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={platform} onChange={(e) => setPlatform(e.target.value)}>
+            <option value="telegram">Telegram</option>
+            <option value="twitter">Twitter / X</option>
+          </select>
+          <Input placeholder="Account / Bot ID" value={accountId} onChange={(e) => setAccountId(e.target.value)} />
+          <Input placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+          <Button className="w-full" onClick={add}>Add channel</Button>
+          <p className="text-xs text-muted-foreground">For Instagram, use the Meta Pages section below.</p>
+        </Card>
+      </div>
+
+      <MetaPagesSection reload={reload} />
+    </div>
+  );
+}
+
+function MetaPagesSection({ reload }: { reload: () => void }) {
+  const [pages, setPages] = useState<any[]>([]);
+  const [pageName, setPageName] = useState("");
+  const [fbPageId, setFbPageId] = useState("");
+  const [igAccountId, setIgAccountId] = useState("");
+  const [token, setToken] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const projectId = (import.meta as any).env.VITE_SUPABASE_PROJECT_ID;
+  const webhookUrl = `https://${projectId}.supabase.co/functions/v1/social-meta-webhook`;
+
+  const load = async () => {
+    const { data } = await supabase.from("meta_pages").select("*").order("created_at", { ascending: false });
+    setPages(data ?? []);
+  };
+  useEffect(() => { load(); }, []);
+
+  const connect = async () => {
+    if (!pageName || !fbPageId || !token) { toast.error("Page name, FB Page ID and access token are required"); return; }
+    // Create matching social_channels row for unified inbox
+    const { data: channel, error: chErr } = await supabase
+      .from("social_channels")
+      .insert({ platform: "instagram", account_id: igAccountId || fbPageId, display_name: pageName })
+      .select("id")
+      .single();
+    if (chErr) { toast.error(chErr.message); return; }
+    const { error } = await supabase.from("meta_pages").insert({
+      page_name: pageName,
+      fb_page_id: fbPageId,
+      ig_business_account_id: igAccountId || null,
+      page_access_token: token,
+      channel_id: channel.id,
+    });
+    if (error) { toast.error(error.message); return; }
+    setPageName(""); setFbPageId(""); setIgAccountId(""); setToken("");
+    toast.success("Meta page connected. Configure the webhook in Meta App Dashboard.");
+    load(); reload();
+  };
+
+  const remove = async (id: string, channelId: string | null) => {
+    await supabase.from("meta_pages").delete().eq("id", id);
+    if (channelId) await supabase.from("social_channels").delete().eq("id", channelId);
+    load(); reload();
+  };
+
+  const copy = async (val: string, key: string) => {
+    await navigator.clipboard.writeText(val);
+    setCopied(key);
+    setTimeout(() => setCopied(null), 1500);
+  };
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center gap-2 mb-1">
+        <Instagram className="w-4 h-4 text-pink-400" />
+        <h3 className="font-medium">Instagram (Meta Pages)</h3>
+        <Badge variant="outline" className="text-[10px]">Manual Page Token</Badge>
+      </div>
+      <p className="text-xs text-muted-foreground mb-4">Connect each IG Business account by pasting a long-lived Page Access Token. Then paste the webhook URL + verify token below into your Meta App Dashboard → Webhooks → Instagram → <code className="bg-muted px-1 rounded">comments</code>.</p>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
+        <div className="space-y-2">
+          {pages.length === 0 && <div className="text-sm text-muted-foreground">No Meta pages connected yet.</div>}
+          {pages.map((p) => (
+            <div key={p.id} className="p-3 border border-border rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-medium text-sm">{p.page_name}</div>
+                  <div className="text-xs text-muted-foreground">FB: {p.fb_page_id} {p.ig_business_account_id && <>· IG: {p.ig_business_account_id}</>}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {p.last_webhook_at && <span className="text-[10px] text-muted-foreground">last event {formatDistanceToNow(new Date(p.last_webhook_at), { addSuffix: true })}</span>}
+                  <Button size="sm" variant="ghost" onClick={() => remove(p.id, p.channel_id)}>Remove</Button>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 text-xs">
+                <div className="flex-1 flex items-center gap-1 bg-muted/40 rounded px-2 py-1.5">
+                  <span className="text-muted-foreground shrink-0">Webhook URL:</span>
+                  <code className="truncate">{webhookUrl}</code>
+                  <button onClick={() => copy(webhookUrl, `u${p.id}`)} className="ml-auto shrink-0 hover:text-primary">
+                    {copied === `u${p.id}` ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                </div>
+                <div className="flex-1 flex items-center gap-1 bg-muted/40 rounded px-2 py-1.5">
+                  <span className="text-muted-foreground shrink-0">Verify token:</span>
+                  <code className="truncate">{p.webhook_verify_token}</code>
+                  <button onClick={() => copy(p.webhook_verify_token, `v${p.id}`)} className="ml-auto shrink-0 hover:text-primary">
+                    {copied === `v${p.id}` ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                </div>
+              </div>
+              {p.last_error && <div className="text-xs text-destructive">{p.last_error}</div>}
             </div>
           ))}
         </div>
-      </Card>
-      <Card className="p-4 space-y-3 h-fit">
-        <h3 className="font-medium">Add channel</h3>
-        <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={platform} onChange={(e) => setPlatform(e.target.value)}>
-          <option value="telegram">Telegram</option>
-          <option value="twitter">Twitter / X</option>
-          <option value="instagram">Instagram (coming soon)</option>
-          <option value="facebook">Facebook Messenger (coming soon)</option>
-        </select>
-        <Input placeholder="Account / Bot ID" value={accountId} onChange={(e) => setAccountId(e.target.value)} />
-        <Input placeholder="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-        <Button className="w-full" onClick={add}>Add channel</Button>
-        <p className="text-xs text-muted-foreground">Telegram uses the connected bot token. IG/FB require Meta App approval (coming Phase 2).</p>
-      </Card>
-    </div>
+
+        <div className="space-y-3 h-fit">
+          <Input placeholder="Page name (e.g. Coach Lyman IG)" value={pageName} onChange={(e) => setPageName(e.target.value)} />
+          <Input placeholder="Facebook Page ID" value={fbPageId} onChange={(e) => setFbPageId(e.target.value)} />
+          <Input placeholder="Instagram Business Account ID" value={igAccountId} onChange={(e) => setIgAccountId(e.target.value)} />
+          <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[80px] font-mono text-xs" placeholder="Long-lived Page Access Token" value={token} onChange={(e) => setToken(e.target.value)} />
+          <Button className="w-full" onClick={connect}>Connect Instagram</Button>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">Get a long-lived token via Graph API Explorer → select your Page → exchange for a long-lived token (60 days). Required permissions: <code className="bg-muted px-1 rounded">pages_show_list</code>, <code className="bg-muted px-1 rounded">instagram_basic</code>, <code className="bg-muted px-1 rounded">instagram_manage_comments</code>, <code className="bg-muted px-1 rounded">instagram_manage_messages</code>, <code className="bg-muted px-1 rounded">pages_messaging</code>.</p>
+        </div>
+      </div>
+    </Card>
   );
 }
