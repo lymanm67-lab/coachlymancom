@@ -250,6 +250,22 @@ function SubscribersTab() {
   );
 }
 
+const DEMO_TRIGGERS: Trigger[] = [
+  { id: "demo-1", name: "IG Free Guide Magnet", trigger_type: "instagram_comment", match_pattern: "GUIDE", response_text: "Just sent it your way! 📬", active: true, fire_count: 142, channel_id: null, priority: 1, add_tags: ["guide-downloader", "ig-warm"] },
+  { id: "demo-2", name: "Pricing Inquiry Auto-Reply", trigger_type: "keyword", match_pattern: "PRICE", response_text: "Hey! Here's our pricing page + a quick loom walkthrough: https://coachlyman.com/price-sheet", active: true, fire_count: 58, channel_id: null, priority: 2, add_tags: ["price-curious", "hot-lead"] },
+  { id: "demo-3", name: "Welcome New Subscribers", trigger_type: "first_message", match_pattern: null, response_text: "Welcome 👋 I'm Coach Lyman. Reply with PLAYBOOK for my free Focused Leader's Starter Guide.", active: true, fire_count: 211, channel_id: null, priority: 3, add_tags: ["new-subscriber"] },
+  { id: "demo-4", name: "Webinar RSVP Capture", trigger_type: "instagram_comment", match_pattern: "WEBINAR", response_text: "Saved your seat! Check your DMs 🎟️", active: true, fire_count: 33, channel_id: null, priority: 4, add_tags: ["webinar-rsvp"] },
+  { id: "demo-5", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Awesome — book a free 15-min Clarity Call: https://coachlyman.com/book-clarity-call", active: false, fire_count: 12, channel_id: null, priority: 5, add_tags: ["call-requested"] },
+];
+
+const DEMO_FIRES = [
+  { user: "@sarah_leads_well", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2m ago", dm: "Just sent it your way! 📬" },
+  { user: "@mike.builds", post: "Carousel: Pricing Myths", keyword: "PRICE", time: "11m ago", dm: "Here's our pricing page + a quick loom..." },
+  { user: "@jenn_thecoach", post: "First DM", keyword: "—", time: "27m ago", dm: "Welcome 👋 I'm Coach Lyman..." },
+  { user: "@dave_runs_ops", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "1h ago", dm: "Saved your seat! Check your DMs 🎟️" },
+  { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2h ago", dm: "Just sent it your way! 📬" },
+];
+
 function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; channels: Channel[]; reload: () => void }) {
   const [name, setName] = useState("");
   const [pattern, setPattern] = useState("");
@@ -260,6 +276,9 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [tags, setTags] = useState("");
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+
+  const displayedTriggers = demoMode ? DEMO_TRIGGERS : triggers;
 
   const aiAssist = async () => {
     if (!brief.trim()) { toast.error("Describe your campaign first (e.g. 'Free leadership guide for IG audience')"); return; }
@@ -308,6 +327,21 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border bg-card">
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-2xl">{demoMode ? "🎬" : "⚙️"}</span>
+          <div>
+            <div className="font-medium">{demoMode ? "Demo Mode" : "Live Mode"}</div>
+            <div className="text-xs text-muted-foreground">
+              {demoMode ? "Showing sample triggers + recent fires. Nothing is sent or saved." : "Working with your real triggers."}
+            </div>
+          </div>
+        </div>
+        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => setDemoMode((v) => !v)}>
+          {demoMode ? "Exit demo" : "Try demo mode"}
+        </Button>
+      </div>
+
       <Card className="p-4 bg-muted/30 border-primary/20">
         <h3 className="font-medium mb-2 flex items-center gap-2">⚡ How triggers work</h3>
         <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
@@ -323,25 +357,51 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
         </p>
       </Card>
 
+      {demoMode && (
+        <Card className="p-4 border-primary/30 bg-primary/5">
+          <h3 className="font-medium mb-3 flex items-center gap-2">📬 Recent auto-fires <Badge variant="outline" className="text-[10px]">demo</Badge></h3>
+          <div className="space-y-2">
+            {DEMO_FIRES.map((f, i) => (
+              <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border text-sm">
+                <Instagram className="w-4 h-4 text-pink-500 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-medium">{f.user}</span>
+                    <span className="text-xs text-muted-foreground">commented</span>
+                    <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{f.keyword}</code>
+                    <span className="text-xs text-muted-foreground">on {f.post}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1 truncate">↳ DM sent: "{f.dm}"</div>
+                </div>
+                <span className="text-xs text-muted-foreground shrink-0">{f.time}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
         <Card className="p-4">
-          <h3 className="font-medium mb-3">Active triggers</h3>
-          {triggers.length === 0 && <div className="text-sm text-muted-foreground">No triggers yet. Create one →</div>}
+          <h3 className="font-medium mb-3">Active triggers {demoMode && <Badge variant="outline" className="text-[10px] ml-1">demo</Badge>}</h3>
+          {displayedTriggers.length === 0 && <div className="text-sm text-muted-foreground">No triggers yet. Create one →</div>}
           <div className="space-y-2">
-            {triggers.map((t) => (
+            {displayedTriggers.map((t) => (
               <div key={t.id} className="flex items-center justify-between p-3 border border-border rounded-lg">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-sm">{t.name}</span>
                     <Badge variant="outline" className="text-[10px]">{t.trigger_type}</Badge>
                     {t.match_pattern && <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{t.match_pattern}</code>}
                     <span className="text-xs text-muted-foreground">fired {t.fire_count}×</span>
+                    {t.add_tags?.length > 0 && t.add_tags.map((tag) => (
+                      <Badge key={tag} variant="secondary" className="text-[10px]">{tag}</Badge>
+                    ))}
                   </div>
                   <div className="text-xs text-muted-foreground mt-1 truncate">→ {t.response_text}</div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant={t.active ? "default" : "outline"} onClick={() => toggle(t.id, t.active)}>{t.active ? "On" : "Off"}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => remove(t.id)}>Delete</Button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button size="sm" variant={t.active ? "default" : "outline"} onClick={() => !demoMode && toggle(t.id, t.active)} disabled={demoMode}>{t.active ? "On" : "Off"}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => !demoMode && remove(t.id)} disabled={demoMode}>Delete</Button>
                 </div>
               </div>
             ))}
