@@ -195,7 +195,7 @@ export function OutreachSequencer() {
                 <Button key={t.name} size="sm" variant="secondary" className="w-full justify-start text-left h-auto py-2" onClick={() => createSequence(t)}>
                   <div>
                     <div className="font-medium">{t.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{t.description}</div>
+                    <div className="text-[10px] text-secondary-foreground">{t.description}</div>
                   </div>
                 </Button>
               ))}
