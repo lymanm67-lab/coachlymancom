@@ -417,6 +417,23 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
     if (next && demoMode) applyScenario(next);
   };
 
+  const resetDemo = () => {
+    const pool = [...DEMO_USERS, "@nora.coaches", "@kev.coachlife", "@laura.builds", "@sam.designs", "@nina.scales", "@ben.systems"];
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    const times = ["just now", "2m ago", "7m ago", "14m ago", "31m ago", "1h ago", "2h ago"];
+    const dmPreview = scenario.prefill.dmText.length > 60 ? scenario.prefill.dmText.slice(0, 57) + "..." : scenario.prefill.dmText;
+    const fresh: DemoFire[] = Array.from({ length: 4 + Math.floor(Math.random() * 2) }).map((_, i) => ({
+      user: shuffled[i % shuffled.length],
+      post: scenario.postLabel,
+      keyword: scenario.prefill.pattern || "—",
+      time: times[i] || "3h ago",
+      dm: dmPreview,
+    }));
+    setDemoFires(fresh);
+    setDemoTriggers(scenario.triggers.map((t) => ({ ...t, fire_count: Math.floor(Math.random() * 200) + 10 })));
+    toast.success("Demo refreshed ✨");
+  };
+
   const aiAssist = async () => {
     if (!brief.trim()) { toast.error("Describe your campaign first (e.g. 'Free leadership guide for IG audience')"); return; }
     setAiLoading(true);
@@ -498,9 +515,16 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
               </div>
             </div>
           </div>
-          <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => demoMode ? exitDemoMode() : enterDemoMode()}>
-            {demoMode ? "Exit demo" : "Try demo mode"}
-          </Button>
+          <div className="flex items-center gap-2">
+            {demoMode && (
+              <Button size="sm" variant="outline" onClick={resetDemo} className="gap-1.5">
+                <span>🔄</span><span>Reset demo</span>
+              </Button>
+            )}
+            <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => demoMode ? exitDemoMode() : enterDemoMode()}>
+              {demoMode ? "Exit demo" : "Try demo mode"}
+            </Button>
+          </div>
         </div>
         {demoMode && (
           <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
