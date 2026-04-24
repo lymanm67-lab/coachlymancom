@@ -335,6 +335,29 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
 
   const create = async () => {
     if (!name || (!response && !dmText)) { toast.error("Name and at least one of public reply / DM required"); return; }
+    if (demoMode) {
+      const tagList = tags.split(",").map((t) => t.trim()).filter(Boolean);
+      const newTrigger: Trigger = {
+        id: `demo-${Date.now()}`,
+        name, trigger_type: type, match_pattern: pattern || null,
+        response_text: response || null, active: true, fire_count: 0,
+        channel_id: null, priority: 99, add_tags: tagList,
+      };
+      setDemoTriggers((prev) => [newTrigger, ...prev]);
+      // Simulate 3 fires rolling in over a few seconds
+      const post = type === "instagram_comment" ? "Reel: Your latest post" : type === "first_message" ? "First DM" : "DM thread";
+      const kw = pattern || "—";
+      const dmPreview = dmText || response || "";
+      [0, 1500, 3500].forEach((delay, i) => {
+        setTimeout(() => {
+          const user = DEMO_USERS[(Date.now() + i) % DEMO_USERS.length];
+          setDemoFires((prev) => [{ user, post, keyword: kw, time: "just now", dm: dmPreview }, ...prev].slice(0, 8));
+          setDemoTriggers((prev) => prev.map((t) => t.id === newTrigger.id ? { ...t, fire_count: t.fire_count + 1 } : t));
+        }, delay);
+      });
+      toast.success("Demo trigger created — watch it fire ↑");
+      return;
+    }
     const { error } = await supabase.from("social_triggers").insert({
       name, trigger_type: type, match_pattern: pattern || null,
       response_text: response || null,
