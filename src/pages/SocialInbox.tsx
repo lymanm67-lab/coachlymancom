@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Inbox, Users, Zap, Send, RefreshCw, Plug, Instagram, Copy, Check } from "lucide-react";
+import { Inbox, Users, Zap, Send, RefreshCw, Plug, Instagram, Copy, Check, Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 
@@ -258,6 +258,29 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [type, setType] = useState("keyword");
   const [channelId, setChannelId] = useState<string>("");
   const [tags, setTags] = useState("");
+  const [brief, setBrief] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+
+  const aiAssist = async () => {
+    if (!brief.trim()) { toast.error("Describe your campaign first (e.g. 'Free leadership guide for IG audience')"); return; }
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("social-trigger-assist", { body: { brief } });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setName(data.name || "");
+      setType(data.trigger_type || "instagram_comment");
+      setPattern(data.keyword || "");
+      setResponse(data.public_reply || "");
+      setDmText(data.dm_text || "");
+      setTags((data.tags || []).join(", "));
+      toast.success("Trigger drafted — review and create");
+    } catch (e: any) {
+      toast.error(e.message || "AI assist failed");
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const create = async () => {
     if (!name || (!response && !dmText)) { toast.error("Name and at least one of public reply / DM required"); return; }
