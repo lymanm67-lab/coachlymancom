@@ -62,6 +62,7 @@ export function OutreachSequencer() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [previewTemplate, setPreviewTemplate] = useState<OutreachTemplate | null>(null);
 
   const loadSequences = async () => {
     const { data: u } = await supabase.auth.getUser();
