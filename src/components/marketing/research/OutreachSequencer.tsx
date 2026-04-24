@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Plus, Trash2, Mail, Clock, Save, Play, Pause } from "lucide-react";
+import { TemplatePreviewDialog, type OutreachTemplate } from "./TemplatePreviewDialog";
 
 interface Sequence {
   id: string;
@@ -61,6 +62,7 @@ export function OutreachSequencer() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [previewTemplate, setPreviewTemplate] = useState<OutreachTemplate | null>(null);
 
   const loadSequences = async () => {
     const { data: u } = await supabase.auth.getUser();
@@ -219,7 +221,7 @@ export function OutreachSequencer() {
             <div className="text-xs text-muted-foreground space-y-2">
               <p>No sequences yet. Start with a template:</p>
               {STARTER_TEMPLATES.map((t) => (
-                <Button key={t.name} size="sm" variant="secondary" className="w-full justify-start text-left h-auto py-2 whitespace-normal" onClick={() => createSequence(t)}>
+                <Button key={t.name} size="sm" variant="secondary" className="w-full justify-start text-left h-auto py-2 whitespace-normal" onClick={() => setPreviewTemplate(t)}>
                   <div className="min-w-0 w-full">
                     <div className="font-medium break-words">{t.name}</div>
                     <div className="text-[10px] text-secondary-foreground break-words leading-snug">{t.description}</div>
@@ -344,6 +346,17 @@ export function OutreachSequencer() {
           )}
         </Card>
       </div>
+
+      <TemplatePreviewDialog
+        template={previewTemplate}
+        open={!!previewTemplate}
+        onOpenChange={(o) => { if (!o) setPreviewTemplate(null); }}
+        saving={loading}
+        onConfirm={async (edited) => {
+          await createSequence(edited);
+          setPreviewTemplate(null);
+        }}
+      />
     </div>
   );
 }
