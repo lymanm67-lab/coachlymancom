@@ -346,6 +346,17 @@ export function OutreachSequencer() {
           )}
         </Card>
       </div>
+
+      <TemplatePreviewDialog
+        template={previewTemplate}
+        open={!!previewTemplate}
+        onOpenChange={(o) => { if (!o) setPreviewTemplate(null); }}
+        saving={loading}
+        onConfirm={async (edited) => {
+          await createSequence(edited);
+          setPreviewTemplate(null);
+        }}
+      />
     </div>
   );
 }
