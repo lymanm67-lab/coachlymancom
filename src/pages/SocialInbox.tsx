@@ -487,19 +487,37 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border bg-card">
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-2xl">{demoMode ? "🎬" : "⚙️"}</span>
-          <div>
-            <div className="font-medium">{demoMode ? "Demo Mode" : "Live Mode"}</div>
-            <div className="text-xs text-muted-foreground">
-              {demoMode ? "Showing sample triggers + recent fires. Nothing is sent or saved." : "Working with your real triggers."}
+      <div className="space-y-3 p-3 rounded-lg border border-border bg-card">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-2xl">{demoMode ? "🎬" : "⚙️"}</span>
+            <div>
+              <div className="font-medium">{demoMode ? `Demo Mode · ${scenario.emoji} ${scenario.label}` : "Live Mode"}</div>
+              <div className="text-xs text-muted-foreground">
+                {demoMode ? "Pick a scenario below — form + fires update instantly. Nothing is sent or saved." : "Working with your real triggers."}
+              </div>
             </div>
           </div>
+          <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => demoMode ? exitDemoMode() : enterDemoMode()}>
+            {demoMode ? "Exit demo" : "Try demo mode"}
+          </Button>
         </div>
-        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => demoMode ? exitDemoMode() : enterDemoMode()}>
-          {demoMode ? "Exit demo" : "Try demo mode"}
-        </Button>
+        {demoMode && (
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
+            {DEMO_SCENARIOS.map((s) => (
+              <Button
+                key={s.id}
+                size="sm"
+                variant={scenarioId === s.id ? "default" : "outline"}
+                onClick={() => switchScenario(s.id)}
+                className="gap-1.5"
+              >
+                <span>{s.emoji}</span>
+                <span className="text-xs">{s.label}</span>
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
 
       <Card className="p-4 bg-muted/30 border-primary/20">
