@@ -426,7 +426,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
     const dmPreview = scenario.prefill.dmText.length > 60 ? scenario.prefill.dmText.slice(0, 57) + "..." : scenario.prefill.dmText;
     const fresh: DemoFire[] = Array.from({ length: 4 + Math.floor(Math.random() * 2) }).map((_, i) => ({
       user: shuffled[i % shuffled.length],
-      post: scenario.postLabel,
+      post: postPreview || scenario.postLabel,
       keyword: scenario.prefill.pattern || "—",
       time: times[i] || "3h ago",
       dm: dmPreview,
