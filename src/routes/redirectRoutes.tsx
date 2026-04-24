@@ -7,4 +7,5 @@ export const redirectRoutes: RouteConfig[] = [
   { path: "/faq", element: <Navigate to="/faqs" replace /> },
   { path: "/focused-driven-coaching", element: <Navigate to="/focus-driven-coaching" replace /> },
   { path: "/team", element: <Navigate to="/" replace /> },
+  { path: "/social-inbox", element: <Navigate to="/admin/marketing/inbox" replace /> },
 ];
