@@ -147,7 +147,21 @@ export function OutreachSequencer() {
     setSteps(steps.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   };
 
+  const duplicateDays = (() => {
+    const counts = new Map<number, number>();
+    steps.forEach((s) => counts.set(s.delay_days, (counts.get(s.delay_days) ?? 0) + 1));
+    return new Set(Array.from(counts.entries()).filter(([, n]) => n > 1).map(([d]) => d));
+  })();
+  const hasDuplicates = duplicateDays.size > 0;
+
   const saveSteps = async () => {
+    if (hasDuplicates) {
+      return toast({
+        title: "Duplicate delay days",
+        description: `Day ${Array.from(duplicateDays).join(", ")} used by multiple steps. Each step needs a unique day.`,
+        variant: "destructive",
+      });
+    }
     setSaving(true);
     try {
       for (const s of steps) {
@@ -205,10 +219,10 @@ export function OutreachSequencer() {
             <div className="text-xs text-muted-foreground space-y-2">
               <p>No sequences yet. Start with a template:</p>
               {STARTER_TEMPLATES.map((t) => (
-                <Button key={t.name} size="sm" variant="secondary" className="w-full justify-start text-left h-auto py-2" onClick={() => createSequence(t)}>
-                  <div>
-                    <div className="font-medium">{t.name}</div>
-                    <div className="text-[10px] text-secondary-foreground">{t.description}</div>
+                <Button key={t.name} size="sm" variant="secondary" className="w-full justify-start text-left h-auto py-2 whitespace-normal" onClick={() => createSequence(t)}>
+                  <div className="min-w-0 w-full">
+                    <div className="font-medium break-words">{t.name}</div>
+                    <div className="text-[10px] text-secondary-foreground break-words leading-snug">{t.description}</div>
                   </div>
                 </Button>
               ))}
@@ -286,9 +300,12 @@ export function OutreachSequencer() {
                             type="number"
                             value={s.delay_days}
                             onChange={(e) => updateStep(s.id, { delay_days: parseInt(e.target.value) || 0 })}
-                            className="w-16 h-7 text-xs"
+                            className={`w-16 h-7 text-xs ${duplicateDays.has(s.delay_days) ? "border-destructive ring-1 ring-destructive" : ""}`}
                             min={0}
                           />
+                          {duplicateDays.has(s.delay_days) && (
+                            <span className="text-[10px] text-destructive ml-1">duplicate</span>
+                          )}
                         </div>
                       </div>
                       <Button size="sm" variant="ghost" onClick={() => deleteStep(s.id)}>
@@ -318,9 +335,9 @@ export function OutreachSequencer() {
                 <Button variant="outline" size="sm" onClick={addStep}>
                   <Plus className="w-3 h-3 mr-1" /> Add Step
                 </Button>
-                <Button size="sm" onClick={saveSteps} disabled={saving || steps.length === 0}>
+                <Button size="sm" onClick={saveSteps} disabled={saving || steps.length === 0 || hasDuplicates}>
                   {saving ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
-                  Save All Steps
+                  {hasDuplicates ? "Fix duplicate days" : "Save All Steps"}
                 </Button>
               </div>
             </>
