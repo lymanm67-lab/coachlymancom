@@ -392,7 +392,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
             </div>
           </div>
         </div>
-        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => setDemoMode((v) => !v)}>
+        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => v ? exitDemoMode() : enterDemoMode()}>
           {demoMode ? "Exit demo" : "Try demo mode"}
         </Button>
       </div>
@@ -416,7 +416,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
         <Card className="p-4 border-primary/30 bg-primary/5">
           <h3 className="font-medium mb-3 flex items-center gap-2">📬 Recent auto-fires <Badge variant="outline" className="text-[10px]">demo</Badge></h3>
           <div className="space-y-2">
-            {DEMO_FIRES.map((f, i) => (
+            {demoFires.map((f, i) => (
               <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-background border border-border text-sm">
                 <Instagram className="w-4 h-4 text-pink-500 shrink-0" />
                 <div className="flex-1 min-w-0">
