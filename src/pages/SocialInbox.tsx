@@ -398,6 +398,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
     setDmText(s.prefill.dmText);
     setTags(s.prefill.tags);
     setBrief(s.brief);
+    setPostPreview(s.postLabel);
     setDemoFires(s.fires);
     setDemoTriggers(s.triggers);
   };
