@@ -410,7 +410,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
 
   const exitDemoMode = () => {
     setDemoMode(false);
-    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags(""); setBrief("");
+    setName(""); setPattern(""); setResponse(""); setDmText(""); setTags(""); setBrief(""); setPostPreview("");
   };
 
   const switchScenario = (id: string) => {
