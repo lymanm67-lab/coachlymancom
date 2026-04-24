@@ -258,13 +258,25 @@ const DEMO_TRIGGERS: Trigger[] = [
   { id: "demo-5", name: "Discovery Call Booking", trigger_type: "keyword", match_pattern: "CALL", response_text: "Awesome — book a free 15-min Clarity Call: https://coachlyman.com/book-clarity-call", active: false, fire_count: 12, channel_id: null, priority: 5, add_tags: ["call-requested"] },
 ];
 
-const DEMO_FIRES = [
+type DemoFire = { user: string; post: string; keyword: string; time: string; dm: string };
+const INITIAL_DEMO_FIRES: DemoFire[] = [
   { user: "@sarah_leads_well", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2m ago", dm: "Just sent it your way! 📬" },
   { user: "@mike.builds", post: "Carousel: Pricing Myths", keyword: "PRICE", time: "11m ago", dm: "Here's our pricing page + a quick loom..." },
   { user: "@jenn_thecoach", post: "First DM", keyword: "—", time: "27m ago", dm: "Welcome 👋 I'm Coach Lyman..." },
   { user: "@dave_runs_ops", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "1h ago", dm: "Saved your seat! Check your DMs 🎟️" },
   { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "2h ago", dm: "Just sent it your way! 📬" },
 ];
+
+const DEMO_PREFILL = {
+  name: "IG Free Guide Magnet",
+  type: "instagram_comment",
+  pattern: "GUIDE",
+  response: "Just sent it your way! 📬",
+  dmText: "Hey! Here's your free Focused Leader's Starter Guide 👉 https://coachlyman.com/starter-guide — let me know what hits hardest!",
+  tags: "guide-downloader, ig-warm",
+};
+
+const DEMO_USERS = ["@alex.scaleup", "@morgan.builds", "@taylor_leads", "@jordan.codes", "@casey.creates", "@riley.runs"];
 
 function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; channels: Channel[]; reload: () => void }) {
   const [name, setName] = useState("");
