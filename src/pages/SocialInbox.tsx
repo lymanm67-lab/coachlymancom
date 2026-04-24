@@ -382,27 +382,39 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
   const [brief, setBrief] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
-  const [demoFires, setDemoFires] = useState<DemoFire[]>(INITIAL_DEMO_FIRES);
-  const [demoTriggers, setDemoTriggers] = useState<Trigger[]>(DEMO_TRIGGERS);
+  const [scenarioId, setScenarioId] = useState<string>(DEMO_SCENARIOS[0].id);
+  const scenario = DEMO_SCENARIOS.find((s) => s.id === scenarioId) || DEMO_SCENARIOS[0];
+  const [demoFires, setDemoFires] = useState<DemoFire[]>(scenario.fires);
+  const [demoTriggers, setDemoTriggers] = useState<Trigger[]>(scenario.triggers);
 
   const displayedTriggers = demoMode ? demoTriggers : triggers;
 
+  const applyScenario = (s: DemoScenario) => {
+    setName(s.prefill.name);
+    setType(s.prefill.type);
+    setPattern(s.prefill.pattern);
+    setResponse(s.prefill.response);
+    setDmText(s.prefill.dmText);
+    setTags(s.prefill.tags);
+    setBrief(s.brief);
+    setDemoFires(s.fires);
+    setDemoTriggers(s.triggers);
+  };
+
   const enterDemoMode = () => {
     setDemoMode(true);
-    setName(DEMO_PREFILL.name);
-    setType(DEMO_PREFILL.type);
-    setPattern(DEMO_PREFILL.pattern);
-    setResponse(DEMO_PREFILL.response);
-    setDmText(DEMO_PREFILL.dmText);
-    setTags(DEMO_PREFILL.tags);
-    setBrief("I want IG followers to comment GUIDE on my reel to get my free Focused Leader's Starter Guide PDF.");
+    applyScenario(scenario);
   };
 
   const exitDemoMode = () => {
     setDemoMode(false);
     setName(""); setPattern(""); setResponse(""); setDmText(""); setTags(""); setBrief("");
-    setDemoFires(INITIAL_DEMO_FIRES);
-    setDemoTriggers(DEMO_TRIGGERS);
+  };
+
+  const switchScenario = (id: string) => {
+    setScenarioId(id);
+    const next = DEMO_SCENARIOS.find((s) => s.id === id);
+    if (next && demoMode) applyScenario(next);
   };
 
   const aiAssist = async () => {
