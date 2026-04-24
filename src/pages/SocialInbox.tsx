@@ -392,7 +392,7 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
             </div>
           </div>
         </div>
-        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => v ? exitDemoMode() : enterDemoMode()}>
+        <Button size="sm" variant={demoMode ? "default" : "outline"} onClick={() => demoMode ? exitDemoMode() : enterDemoMode()}>
           {demoMode ? "Exit demo" : "Try demo mode"}
         </Button>
       </div>
