@@ -32,6 +32,7 @@ const ContentOpportunityEngine = lazy(() => import("@/pages/ContentOpportunityEn
 const AIResearchHub = lazy(() => import("@/pages/AIResearchHub"));
 const AIAvatarStudio = lazy(() => import("@/pages/AIAvatarStudio"));
 const QueryTerminalDemo = lazy(() => import("@/pages/QueryTerminalDemo"));
+const SocialInbox = lazy(() => import("@/pages/SocialInbox"));
 
 export const MarketingRoutes = () => (
   <Route path="/admin/marketing" element={<MarketingLayout />}>
@@ -69,5 +70,6 @@ export const MarketingRoutes = () => (
     <Route path="opportunity-engine" element={<ContentOpportunityEngine />} />
     <Route path="ai-research" element={<AIResearchHub />} />
     <Route path="query-terminal-demo" element={<QueryTerminalDemo />} />
+    <Route path="inbox" element={<SocialInbox />} />
   </Route>
 );

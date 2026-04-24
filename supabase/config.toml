@@ -95,3 +95,9 @@ verify_jwt = false
 
 [functions.live-poll-vote]
 verify_jwt = false
+
+[functions.social-inbox-ingest]
+verify_jwt = false
+
+[functions.social-inbox-send]
+verify_jwt = false

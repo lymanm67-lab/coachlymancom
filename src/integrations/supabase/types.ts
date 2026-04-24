@@ -8395,6 +8395,77 @@ export type Database = {
         }
         Relationships: []
       }
+      social_bot_state: {
+        Row: {
+          channel_id: string
+          last_error: string | null
+          last_polled_at: string | null
+          update_offset: number
+          updated_at: string
+        }
+        Insert: {
+          channel_id: string
+          last_error?: string | null
+          last_polled_at?: string | null
+          update_offset?: number
+          updated_at?: string
+        }
+        Update: {
+          channel_id?: string
+          last_error?: string | null
+          last_polled_at?: string | null
+          update_offset?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_bot_state_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: true
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_channels: {
+        Row: {
+          account_id: string
+          active: boolean
+          avatar_url: string | null
+          config: Json
+          created_at: string
+          credentials_ref: string | null
+          display_name: string
+          id: string
+          platform: string
+          updated_at: string
+        }
+        Insert: {
+          account_id: string
+          active?: boolean
+          avatar_url?: string | null
+          config?: Json
+          created_at?: string
+          credentials_ref?: string | null
+          display_name: string
+          id?: string
+          platform: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          active?: boolean
+          avatar_url?: string | null
+          config?: Json
+          created_at?: string
+          credentials_ref?: string | null
+          display_name?: string
+          id?: string
+          platform?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_connections: {
         Row: {
           access_token: string
@@ -8449,6 +8520,60 @@ export type Database = {
         }
         Relationships: []
       }
+      social_conversations: {
+        Row: {
+          assigned_to: string | null
+          channel_id: string
+          created_at: string
+          id: string
+          last_message_at: string | null
+          last_message_preview: string | null
+          status: string
+          subscriber_id: string
+          unread_count: number
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          channel_id: string
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          last_message_preview?: string | null
+          status?: string
+          subscriber_id: string
+          unread_count?: number
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          channel_id?: string
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          last_message_preview?: string | null
+          status?: string
+          subscriber_id?: string
+          unread_count?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_conversations_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_conversations_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "social_subscribers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_media_posts: {
         Row: {
           blog_post_id: string | null
@@ -8501,6 +8626,59 @@ export type Database = {
             columns: ["blog_post_id"]
             isOneToOne: false
             referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_messages: {
+        Row: {
+          attachments: Json
+          conversation_id: string
+          created_at: string
+          direction: string
+          id: string
+          metadata: Json
+          platform_message_id: string | null
+          sender_id: string | null
+          sender_type: string
+          sent_via: string | null
+          text: string | null
+          trigger_id: string | null
+        }
+        Insert: {
+          attachments?: Json
+          conversation_id: string
+          created_at?: string
+          direction: string
+          id?: string
+          metadata?: Json
+          platform_message_id?: string | null
+          sender_id?: string | null
+          sender_type: string
+          sent_via?: string | null
+          text?: string | null
+          trigger_id?: string | null
+        }
+        Update: {
+          attachments?: Json
+          conversation_id?: string
+          created_at?: string
+          direction?: string
+          id?: string
+          metadata?: Json
+          platform_message_id?: string | null
+          sender_id?: string | null
+          sender_type?: string
+          sent_via?: string | null
+          text?: string | null
+          trigger_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "social_conversations"
             referencedColumns: ["id"]
           },
         ]
@@ -8607,6 +8785,130 @@ export type Database = {
             columns: ["blog_post_id"]
             isOneToOne: false
             referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_subscribers: {
+        Row: {
+          avatar_url: string | null
+          channel_id: string | null
+          created_at: string
+          custom_fields: Json
+          id: string
+          last_seen_at: string | null
+          name: string | null
+          opted_in: boolean
+          platform: string
+          platform_user_id: string
+          tags: string[]
+          updated_at: string
+          username: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          channel_id?: string | null
+          created_at?: string
+          custom_fields?: Json
+          id?: string
+          last_seen_at?: string | null
+          name?: string | null
+          opted_in?: boolean
+          platform: string
+          platform_user_id: string
+          tags?: string[]
+          updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          channel_id?: string | null
+          created_at?: string
+          custom_fields?: Json
+          id?: string
+          last_seen_at?: string | null
+          name?: string | null
+          opted_in?: boolean
+          platform?: string
+          platform_user_id?: string
+          tags?: string[]
+          updated_at?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_subscribers_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_triggers: {
+        Row: {
+          active: boolean
+          add_tags: string[]
+          case_sensitive: boolean
+          channel_id: string | null
+          created_at: string
+          fire_count: number
+          id: string
+          last_fired_at: string | null
+          match_pattern: string | null
+          name: string
+          priority: number
+          remove_tags: string[]
+          response_attachments: Json
+          response_text: string | null
+          trigger_type: string
+          updated_at: string
+          workflow_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          add_tags?: string[]
+          case_sensitive?: boolean
+          channel_id?: string | null
+          created_at?: string
+          fire_count?: number
+          id?: string
+          last_fired_at?: string | null
+          match_pattern?: string | null
+          name: string
+          priority?: number
+          remove_tags?: string[]
+          response_attachments?: Json
+          response_text?: string | null
+          trigger_type: string
+          updated_at?: string
+          workflow_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          add_tags?: string[]
+          case_sensitive?: boolean
+          channel_id?: string | null
+          created_at?: string
+          fire_count?: number
+          id?: string
+          last_fired_at?: string | null
+          match_pattern?: string | null
+          name?: string
+          priority?: number
+          remove_tags?: string[]
+          response_attachments?: Json
+          response_text?: string | null
+          trigger_type?: string
+          updated_at?: string
+          workflow_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_triggers_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "social_channels"
             referencedColumns: ["id"]
           },
         ]
