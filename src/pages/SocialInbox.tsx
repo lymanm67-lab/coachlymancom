@@ -329,6 +329,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@kev.coachlife", post: "Story: Webinar Promo", keyword: "REPLAY", time: "31m ago", dm: "Replay coming your way 🎬" },
       { user: "@nina.scales", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "2h ago", dm: "Saved your seat! Check your DMs 🎟️" },
     ],
+    hints: {
+      patterns: ["WEBINAR", "RSVP", "REPLAY", "QUESTION", "JOIN"],
+      tags: ["webinar-rsvp", "hot-lead", "replay-requested", "webinar-q", "live-attendee"],
+      tips: [
+        "Send a reminder DM 1 hour before — RSVP-to-show rate jumps 30%+.",
+        "Tag REPLAY requesters separately so you can pitch the recording offer.",
+        "Capture QUESTION submissions and answer them live to build trust.",
+      ],
+    },
   },
   {
     id: "pricing",
