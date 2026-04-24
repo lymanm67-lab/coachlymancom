@@ -399,6 +399,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@sam.designs", post: "Story: VIP Drop", keyword: "VIP", time: "18m ago", dm: "VIP code unlocked 🔐" },
       { user: "@nora.coaches", post: "Reel: Launch Announcement", keyword: "LAUNCH", time: "55m ago", dm: "Early-bird link inbound 🚀" },
     ],
+    hints: {
+      patterns: ["LAUNCH", "VIP", "BUNDLE", "EARLY", "DROP"],
+      tags: ["launch-buyer", "early-bird", "vip-list", "bundle-curious", "waitlist"],
+      tips: [
+        "Use a 24-hour scarcity window — early-bird codes 3x conversion vs evergreen.",
+        "Stack a bonus DM for VIP-tagged subscribers who waited.",
+        "After launch ends, retarget BUNDLE-curious tags with a payment plan offer.",
+      ],
+    },
   },
 ];
 
