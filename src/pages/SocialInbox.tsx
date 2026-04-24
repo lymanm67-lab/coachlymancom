@@ -251,6 +251,11 @@ function SubscribersTab() {
 }
 
 type DemoFire = { user: string; post: string; keyword: string; time: string; dm: string };
+type ScenarioHints = {
+  patterns: string[];
+  tags: string[];
+  tips: string[];
+};
 type DemoScenario = {
   id: string;
   label: string;
@@ -260,6 +265,7 @@ type DemoScenario = {
   triggers: Trigger[];
   fires: DemoFire[];
   postLabel: string;
+  hints: ScenarioHints;
 };
 
 const DEMO_SCENARIOS: DemoScenario[] = [
@@ -288,6 +294,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@jenn_thecoach", post: "Carousel: Playbook Drop", keyword: "PLAYBOOK", time: "23m ago", dm: "Boom — playbook incoming 📘" },
       { user: "@priya.scales", post: "Reel: 5 Focus Habits", keyword: "GUIDE", time: "1h ago", dm: "Just sent it your way! 📬" },
     ],
+    hints: {
+      patterns: ["GUIDE", "PLAYBOOK", "FREEBIE", "PDF", "STARTER"],
+      tags: ["guide-downloader", "ig-warm", "lead-magnet", "top-of-funnel", "freebie-fan"],
+      tips: [
+        "Pin a comment on the reel saying 'Comment GUIDE 👇' to drive volume.",
+        "Keep the public reply playful — IG rewards conversational threads.",
+        "Tag downloaders so you can retarget them with a $9 tripwire next week.",
+      ],
+    },
   },
   {
     id: "webinar",
@@ -314,6 +329,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@kev.coachlife", post: "Story: Webinar Promo", keyword: "REPLAY", time: "31m ago", dm: "Replay coming your way 🎬" },
       { user: "@nina.scales", post: "Reel: Webinar Teaser", keyword: "WEBINAR", time: "2h ago", dm: "Saved your seat! Check your DMs 🎟️" },
     ],
+    hints: {
+      patterns: ["WEBINAR", "RSVP", "REPLAY", "QUESTION", "JOIN"],
+      tags: ["webinar-rsvp", "hot-lead", "replay-requested", "webinar-q", "live-attendee"],
+      tips: [
+        "Send a reminder DM 1 hour before — RSVP-to-show rate jumps 30%+.",
+        "Tag REPLAY requesters separately so you can pitch the recording offer.",
+        "Capture QUESTION submissions and answer them live to build trust.",
+      ],
+    },
   },
   {
     id: "pricing",
@@ -340,6 +364,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@jordan.codes", post: "DM thread", keyword: "CALL", time: "42m ago", dm: "Book here 📅 https://..." },
       { user: "@casey.creates", post: "DM thread", keyword: "PRICE", time: "1h ago", dm: "Sliding into your DMs with the deets 💰" },
     ],
+    hints: {
+      patterns: ["PRICE", "PRICING", "COST", "INFO", "CALL"],
+      tags: ["price-curious", "hot-lead", "info-requested", "call-requested", "qualified"],
+      tips: [
+        "Always include a self-qualifying CTA (CALL/BOOK) — saves you discovery time.",
+        "Send pricing + a Loom — video closes 2x more than a static page.",
+        "Hot leads should auto-tag for immediate follow-up sequences.",
+      ],
+    },
   },
   {
     id: "launch",
@@ -366,6 +399,15 @@ const DEMO_SCENARIOS: DemoScenario[] = [
       { user: "@sam.designs", post: "Story: VIP Drop", keyword: "VIP", time: "18m ago", dm: "VIP code unlocked 🔐" },
       { user: "@nora.coaches", post: "Reel: Launch Announcement", keyword: "LAUNCH", time: "55m ago", dm: "Early-bird link inbound 🚀" },
     ],
+    hints: {
+      patterns: ["LAUNCH", "VIP", "BUNDLE", "EARLY", "DROP"],
+      tags: ["launch-buyer", "early-bird", "vip-list", "bundle-curious", "waitlist"],
+      tips: [
+        "Use a 24-hour scarcity window — early-bird codes 3x conversion vs evergreen.",
+        "Stack a bonus DM for VIP-tagged subscribers who waited.",
+        "After launch ends, retarget BUNDLE-curious tags with a payment plan offer.",
+      ],
+    },
   },
 ];
 
@@ -594,6 +636,54 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
           <strong className="text-foreground">Example:</strong> Post on IG → "Comment <code className="text-xs bg-muted px-1 rounded">GUIDE</code> for my free playbook." → Create an <code className="text-xs bg-muted px-1 rounded">instagram_comment</code> trigger with pattern <code className="text-xs bg-muted px-1 rounded">GUIDE</code>, public reply "Just sent it! 📬", and DM text "Here's your playbook: https://..." → Toggle On. Done.
         </p>
       </Card>
+
+      {demoMode && (
+        <Card className="p-4 border-amber-500/30 bg-amber-500/5">
+          <h3 className="font-medium mb-3 flex items-center gap-2">
+            💡 {scenario.label} hints
+            <Badge variant="outline" className="text-[10px]">click to use</Badge>
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <div className="text-xs font-medium text-muted-foreground mb-1.5">Recommended match patterns</div>
+              <div className="flex flex-wrap gap-1.5">
+                {scenario.hints.patterns.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setPattern(p)}
+                    className="text-xs bg-background hover:bg-muted border border-border px-2 py-0.5 rounded-md font-mono transition-colors"
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+              <div className="text-xs font-medium text-muted-foreground mb-1.5 mt-3">Recommended tags</div>
+              <div className="flex flex-wrap gap-1.5">
+                {scenario.hints.tags.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => {
+                      const current = tags.split(",").map((x) => x.trim()).filter(Boolean);
+                      if (!current.includes(t)) setTags([...current, t].join(", "));
+                    }}
+                    className="text-xs bg-background hover:bg-muted border border-border px-2 py-0.5 rounded-md transition-colors"
+                  >
+                    + {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-medium text-muted-foreground mb-1.5">Pro tips</div>
+              <ul className="space-y-1.5 text-xs text-muted-foreground list-disc list-inside">
+                {scenario.hints.tips.map((tip, i) => (
+                  <li key={i}>{tip}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {demoMode && (
         <Card className="p-4 border-primary/30 bg-primary/5">
