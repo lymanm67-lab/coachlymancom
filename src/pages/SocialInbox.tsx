@@ -350,6 +350,21 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
 
         <Card className="p-4 space-y-3 h-fit">
           <h3 className="font-medium">New trigger</h3>
+          <div className="space-y-2 p-3 rounded-md bg-primary/5 border border-primary/20">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
+              <Sparkles className="w-3.5 h-3.5" /> AI Assist — describe your campaign
+            </div>
+            <textarea
+              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[60px]"
+              placeholder="e.g. I want IG followers to comment on my reel to get my free Focused Leader's Starter Guide PDF"
+              value={brief}
+              onChange={(e) => setBrief(e.target.value)}
+            />
+            <Button size="sm" variant="secondary" className="w-full gap-2" onClick={aiAssist} disabled={aiLoading}>
+              {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+              {aiLoading ? "Drafting..." : "Generate trigger config"}
+            </Button>
+          </div>
           <Input placeholder="Trigger name" value={name} onChange={(e) => setName(e.target.value)} />
           <select className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="keyword">Keyword (DM contains)</option>
