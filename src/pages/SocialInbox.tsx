@@ -671,6 +671,12 @@ function TriggersTab({ triggers, channels, reload }: { triggers: Trigger[]; chan
           <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[70px]" placeholder="Public reply (shown under the comment)" value={response} onChange={(e) => setResponse(e.target.value)} />
           <textarea className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[90px]" placeholder="Private DM text — auto-sent to commenter (e.g. 'Here's your guide: https://...')" value={dmText} onChange={(e) => setDmText(e.target.value)} />
           <Input placeholder="Tags to add (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
+          {demoMode && (
+            <div className="space-y-1 pt-1">
+              <label className="text-xs text-muted-foreground flex items-center gap-1.5">🎬 Post preview <span className="text-[10px]">(demo only — used in simulated fires)</span></label>
+              <Input placeholder="e.g. Reel: 5 Focus Habits" value={postPreview} onChange={(e) => setPostPreview(e.target.value)} />
+            </div>
+          )}
           <Button className="w-full" onClick={create}>Create trigger</Button>
         </Card>
       </div>
