@@ -296,7 +296,7 @@ export default function ScheduleCampaignDialog({
               Unschedule
             </Button>
           )}
-          <Button onClick={handleSchedule} disabled={saving}>
+          <Button onClick={handleSchedule} disabled={saving || recipientCount === 0}>
             {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <CalendarClock className="h-4 w-4 mr-1" />}
             {currentScheduledAt ? "Update Schedule" : "Schedule Send"}
           </Button>
