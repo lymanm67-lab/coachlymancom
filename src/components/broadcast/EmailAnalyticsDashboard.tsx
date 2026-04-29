@@ -116,7 +116,7 @@ export default function EmailAnalyticsDashboard() {
         click_rate: sent > 0 ? (clks / sent) * 100 : 0,
         bounce_rate: sent > 0 ? (bnc / sent) * 100 : 0,
         reply_rate: sent > 0 ? (replies / sent) * 100 : 0,
-        ctr: opns > 0 ? (clks / opns) * 100 : 0,
+        ctr: opns > 0 ? Math.min((clks / opns) * 100, 100) : 0,
       };
     });
     setCampaigns(campaignStats);
