@@ -255,6 +255,42 @@ const CRMContactsList = () => {
       )}
     </div>
   );
+
+      {/* Edit Contact Dialog */}
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>Edit Contact</DialogTitle></DialogHeader>
+          {editing && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Name *</Label><Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Email *</Label><Input value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Company</Label><Input value={editing.company} onChange={(e) => setEditing({ ...editing, company: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Phone</Label><Input value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">Pipeline Stage</Label>
+                  <Select value={editing.pipeline_stage} onValueChange={(v) => setEditing({ ...editing, pipeline_stage: v })}>
+                    <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div><Label className="text-xs">Lead Source</Label><Input value={editing.lead_source} onChange={(e) => setEditing({ ...editing, lead_source: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div><Label className="text-xs">Notes</Label><Textarea value={editing.notes} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} className="text-xs" rows={5} /></div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setEditing(null)} className="flex-1">Cancel</Button>
+                <Button onClick={saveEdit} disabled={savingEdit} className="flex-1">{savingEdit ? "Saving..." : "Save Changes"}</Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 };
 
 export default CRMContactsList;
