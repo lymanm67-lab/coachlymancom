@@ -334,6 +334,7 @@ export default function ProspectFinder() {
       />
 
       <ProspectCsvExportDialog open={exportOpen} onClose={() => setExportOpen(false)} results={results} />
+      <ProspectCsvImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   );
 }
