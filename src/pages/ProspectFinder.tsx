@@ -66,6 +66,7 @@ export default function ProspectFinder() {
   const [loadingLinkedInFor, setLoadingLinkedInFor] = useState<string | null>(null);
   const [credits, setCredits] = useState({ apolloUsed: 0, apolloLimit: 75, hunterUsed: 0, hunterLimit: 25 });
   const [exportOpen, setExportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const periodMonth = useMemo(() => new Date().toISOString().slice(0, 7) + "-01", []);
 
