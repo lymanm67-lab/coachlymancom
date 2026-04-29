@@ -261,6 +261,34 @@ export default function ScheduleCampaignDialog({
                 : "Pick a valid date and time."}
             </p>
           </div>
+          <div className="rounded-md border bg-muted/40 p-3 flex items-start gap-3">
+            <Users className="h-4 w-4 mt-0.5 text-muted-foreground" />
+            <div className="text-sm flex-1">
+              {countLoading ? (
+                <span className="text-muted-foreground flex items-center gap-2">
+                  <Loader2 className="h-3 w-3 animate-spin" /> Calculating recipients…
+                </span>
+              ) : recipientCount === null ? (
+                <span className="text-destructive">Could not load recipient count.</span>
+              ) : (
+                <>
+                  <div className="font-medium">
+                    {recipientCount.toLocaleString()} {recipientCount === 1 ? "recipient" : "recipients"} will receive this email
+                  </div>
+                  {unsubCount > 0 && (
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {unsubCount} unsubscribed contact{unsubCount === 1 ? "" : "s"} excluded
+                    </div>
+                  )}
+                  {recipientCount === 0 && (
+                    <div className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
+                      No matching contacts. Adjust the campaign segment before scheduling.
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         </div>
         <DialogFooter className="gap-2 sm:gap-2">
           {currentScheduledAt && (
