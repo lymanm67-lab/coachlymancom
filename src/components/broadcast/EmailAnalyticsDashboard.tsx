@@ -197,6 +197,53 @@ export default function EmailAnalyticsDashboard() {
         <StatCard title="Unsubscribes" value={overview.totalUnsubs} icon={MailX} subtitle="This period" color="bg-destructive" />
       </div>
 
+      {/* Rate Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Open Rate</p>
+                <p className="text-3xl font-bold mt-1">{overview.avgOpenRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{overview.totalOpens.toLocaleString()} of {overview.totalSent.toLocaleString()} delivered</p>
+              </div>
+              <div className="p-3 rounded-full bg-primary/10"><Eye className="h-6 w-6 text-primary" /></div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Bounce Rate</p>
+                <p className="text-3xl font-bold mt-1">{overview.avgBounceRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{overview.totalBounced.toLocaleString()} bounced / failed</p>
+              </div>
+              <div className="p-3 rounded-full bg-destructive/10"><AlertTriangle className="h-6 w-6 text-destructive" /></div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <TooltipProvider>
+                  <UITooltip>
+                    <TooltipTrigger asChild>
+                      <p className="text-sm text-muted-foreground cursor-help underline decoration-dotted">Reply Rate</p>
+                    </TooltipTrigger>
+                    <TooltipContent>Reply tracking requires inbound email setup. Currently shows 0% until enabled.</TooltipContent>
+                  </UITooltip>
+                </TooltipProvider>
+                <p className="text-3xl font-bold mt-1">{overview.avgReplyRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{overview.totalReplies.toLocaleString()} replies received</p>
+              </div>
+              <div className="p-3 rounded-full bg-accent/20"><MessageSquare className="h-6 w-6 text-accent-foreground" /></div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Engagement Timeline */}
       {timeSeries.length > 0 && (
         <Card>
