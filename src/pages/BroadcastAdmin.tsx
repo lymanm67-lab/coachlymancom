@@ -27,6 +27,7 @@ import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflow
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
 import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
 import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverviewNarration";
+import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialog";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
 type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
@@ -51,6 +52,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [showCampaignForm, setShowCampaignForm] = useState(false);
   const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "" });
   const [sending, setSending] = useState(false);
+  const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
 
   // Sequence form
   const [showSeqForm, setShowSeqForm] = useState(false);
@@ -129,22 +131,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
     fetchAll();
   };
 
-  const handleSendCampaign = async (campaignId: string) => {
-    if (!confirm("Send this campaign to all matching contacts? This cannot be undone.")) return;
-    setSending(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("broadcast-send", {
-        body: { action: "send_campaign", campaign_id: campaignId },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      toast.success(`Sent: ${data.sent}, Failed: ${data.failed}`);
-      fetchAll();
-    } catch (err: any) {
-      toast.error(err.message || "Send failed");
-    } finally {
-      setSending(false);
-    }
+  const handleSendCampaign = (campaign: Campaign) => {
+    setPreviewCampaign(campaign);
   };
 
   const handleCreateSequence = async () => {
@@ -392,9 +380,9 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                             </div>
                           </div>
                           {c.status === "draft" && (
-                            <Button onClick={() => handleSendCampaign(c.id)} disabled={sending} size="sm" variant="default">
-                              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 mr-1" />}
-                              Send Now
+                            <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
+                              <Send className="h-4 w-4 mr-1" />
+                              Preview & Send
                             </Button>
                           )}
                         </CardContent>
@@ -582,6 +570,17 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
         </Tabs>
       </div>
+
+      {previewCampaign && (
+        <RecipientPreviewDialog
+          open={!!previewCampaign}
+          onOpenChange={(o) => !o && setPreviewCampaign(null)}
+          campaignId={previewCampaign.id}
+          campaignName={previewCampaign.name}
+          initialTags={(previewCampaign.segment_filter?.tags as string[]) || []}
+          onSent={fetchAll}
+        />
+      )}
     </>
   );
 }
