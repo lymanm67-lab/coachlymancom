@@ -1,9 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { corsHeaders, createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const MODEL = "google/gemini-3-flash-preview";
 
 const SYSTEM_PROMPT = `You are Coach Lyman's AI assistant on CoachLyman.com. You help entrepreneurs, founders, and small business owners discover the right pathway for their needs. You speak in a warm, professional, faith-positive tone.
 
@@ -34,6 +32,11 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
+    const guard = await createAIGuard({ req, functionName: "coach-chat", model: MODEL });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+
+    const trimmed = capHistory(messages, 10);
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -41,10 +44,10 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: MODEL,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          ...messages,
+          ...trimmed,
         ],
         stream: true,
       }),
@@ -67,6 +70,8 @@ serve(async (req) => {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    guard.logUsage(false).catch(() => {});
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },

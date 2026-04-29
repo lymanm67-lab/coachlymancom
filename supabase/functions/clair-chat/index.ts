@@ -1,10 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders, createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const MODEL = "google/gemini-3-flash-preview";
 
 const SYSTEM_PROMPT = `You are Clair — the Clarity Guide AI concierge for Coach Lyman Montgomery's platform.
 
@@ -113,9 +110,13 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
+    const guard = await createAIGuard({ req, functionName: "clair-chat", model: MODEL });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+
+    const trimmed = capHistory(messages ?? [], 10);
     const aiMessages = [
       { role: "system", content: SYSTEM_PROMPT },
-      ...messages,
+      ...trimmed,
     ];
 
     // First call — may include tool_calls
@@ -126,7 +127,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: MODEL,
         messages: aiMessages,
         tools,
       }),
@@ -177,7 +178,7 @@ serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
+          model: MODEL,
           messages: [
             ...aiMessages,
             choice.message,
@@ -194,6 +195,7 @@ serve(async (req) => {
         });
       }
 
+      guard.logUsage(false).catch(() => {});
       return new Response(followUp.body, {
         headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
       });
@@ -207,7 +209,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: MODEL,
         messages: aiMessages,
         stream: true,
       }),
@@ -220,6 +222,7 @@ serve(async (req) => {
       });
     }
 
+    guard.logUsage(false).catch(() => {});
     return new Response(streamResponse.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });

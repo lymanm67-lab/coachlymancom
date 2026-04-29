@@ -1,9 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { corsHeaders, createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const MODEL = "google/gemini-3-flash-preview";
 
 const SYSTEM_PROMPTS: Record<string, string> = {
   "engage-scenario": `You are Dr. Lyman Montgomery's AI Engagement Diagnostic Assistant, grounded in his PhD research: "An Examination of the Relationship Between HRM Bundles and Employee Engagement Among Hospitality Workers" (2020).
@@ -128,8 +126,11 @@ When you respond, structure your output clearly with headers and actionable sect
       systemContent = context
         ? `${systemPrompt}\n\nContext:\n${JSON.stringify(context)}`
         : systemPrompt;
-      chatMessages = messages;
+      chatMessages = capHistory(messages ?? [], 10);
     }
+
+    const guard = await createAIGuard({ req, functionName: `engagement-ai:${type}`, model: MODEL });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -138,7 +139,7 @@ When you respond, structure your output clearly with headers and actionable sect
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: MODEL,
         messages: [
           { role: "system", content: systemContent },
           ...chatMessages,
@@ -167,6 +168,8 @@ When you respond, structure your output clearly with headers and actionable sect
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    guard.logUsage(false).catch(() => {});
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
