@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import { lazy } from "react";
 import LazySection from "@/components/LazySection";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Calculator, Brain, ClipboardCheck, Shield, BookOpen, Mic, Target, FileText, Users } from "lucide-react";
+import { ArrowRight, Calculator, Brain, ClipboardCheck, Shield, BookOpen, Mic, Target, FileText, Users, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp } from "@/lib/motion";
