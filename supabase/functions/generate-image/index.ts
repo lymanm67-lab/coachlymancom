@@ -75,6 +75,9 @@ serve(async (req) => {
     const isEdit = !!source_image_url;
     console.log(`${isEdit ? "Editing" : "Generating"} image with model: ${model}, prompt: ${prompt.substring(0, 100)}...`);
 
+    const guard = await createAIGuard({ req, functionName: "generate-image", model, allowAnon: false });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+
     // Build message content: text-only for generation, text+image for editing
     const userContent: any = isEdit
       ? [
