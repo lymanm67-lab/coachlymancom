@@ -58,8 +58,8 @@ export default function EmailAnalyticsDashboard() {
 
     const [campsRes, opensRes, clicksRes, unsubsRes, bouncedSendsRes] = await Promise.all([
       supabase.from("broadcast_campaigns").select("id, name, subject, status, sent_at, total_sent, total_opens, total_clicks, total_failed").order("created_at", { ascending: false }).limit(50),
-      supabase.from("email_opens" as any).select("campaign_id, email, opened_at, user_agent").gte("opened_at", since).order("opened_at", { ascending: false }).limit(500),
-      supabase.from("email_clicks" as any).select("campaign_id, email, url, clicked_at").gte("clicked_at", since).order("clicked_at", { ascending: false }).limit(500),
+      supabase.from("email_opens" as any).select("campaign_id, email, opened_at, user_agent").gte("opened_at", since).order("opened_at", { ascending: false }).limit(5000),
+      supabase.from("email_clicks" as any).select("campaign_id, email, url, clicked_at").gte("clicked_at", since).order("clicked_at", { ascending: false }).limit(5000),
       supabase.from("email_unsubscribes" as any).select("id").gte("unsubscribed_at", since),
       supabase.from("broadcast_sends").select("campaign_id, status").in("status", ["bounced", "failed", "complained"]),
     ]);
@@ -76,11 +76,33 @@ export default function EmailAnalyticsDashboard() {
       bouncesByCampaign.set(s.campaign_id, (bouncesByCampaign.get(s.campaign_id) || 0) + 1);
     });
 
-    // Campaign stats
+    // Per-campaign unique opens/clicks computed from raw events (source of truth)
+    const uniqueOpensByCampaign = new Map<string, Set<string>>();
+    const totalOpensByCampaign = new Map<string, number>();
+    opens.forEach((o: any) => {
+      if (!o.campaign_id) return;
+      if (!uniqueOpensByCampaign.has(o.campaign_id)) uniqueOpensByCampaign.set(o.campaign_id, new Set());
+      if (o.email) uniqueOpensByCampaign.get(o.campaign_id)!.add(o.email);
+      totalOpensByCampaign.set(o.campaign_id, (totalOpensByCampaign.get(o.campaign_id) || 0) + 1);
+    });
+    const uniqueClicksByCampaign = new Map<string, Set<string>>();
+    const totalClicksByCampaign = new Map<string, number>();
+    clicks.forEach((c: any) => {
+      if (!c.campaign_id) return;
+      if (!uniqueClicksByCampaign.has(c.campaign_id)) uniqueClicksByCampaign.set(c.campaign_id, new Set());
+      if (c.email) uniqueClicksByCampaign.get(c.campaign_id)!.add(c.email);
+      totalClicksByCampaign.set(c.campaign_id, (totalClicksByCampaign.get(c.campaign_id) || 0) + 1);
+    });
+
+    // Campaign stats — prefer raw event counts; fall back to stored totals if no events in window
     const campaignStats: CampaignStats[] = camps.map(c => {
       const sent = c.total_sent || 0;
-      const opns = c.total_opens || 0;
-      const clks = c.total_clicks || 0;
+      const uniqueOpens = uniqueOpensByCampaign.get(c.id)?.size ?? 0;
+      const uniqueClicks = uniqueClicksByCampaign.get(c.id)?.size ?? 0;
+      const totalOpenEvents = totalOpensByCampaign.get(c.id) ?? 0;
+      const totalClickEvents = totalClicksByCampaign.get(c.id) ?? 0;
+      const opns = uniqueOpens > 0 ? uniqueOpens : (c.total_opens || 0);
+      const clks = uniqueClicks > 0 ? uniqueClicks : (c.total_clicks || 0);
       const bnc = bouncesByCampaign.get(c.id) ?? (c.total_failed || 0);
       const replies = 0; // reply tracking not yet wired up
       return {
@@ -99,12 +121,12 @@ export default function EmailAnalyticsDashboard() {
     });
     setCampaigns(campaignStats);
 
-    // Overview
+    // Overview — sum unique opens/clicks across campaigns so it matches per-campaign cards
     const totalSent = camps.reduce((s, c) => s + (c.total_sent || 0), 0);
     const totalBounced = campaignStats.reduce((s, c) => s + c.total_bounced, 0);
     const totalReplies = 0;
-    const totalOpens = opens.length;
-    const totalClicks = clicks.length;
+    const totalOpens = campaignStats.reduce((s, c) => s + c.total_opens, 0);
+    const totalClicks = campaignStats.reduce((s, c) => s + c.total_clicks, 0);
     const avgOpenRate = totalSent > 0 ? (totalOpens / totalSent) * 100 : 0;
     const avgClickRate = totalSent > 0 ? (totalClicks / totalSent) * 100 : 0;
     const avgBounceRate = totalSent > 0 ? (totalBounced / totalSent) * 100 : 0;
