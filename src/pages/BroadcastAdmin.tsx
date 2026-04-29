@@ -570,6 +570,17 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
         </Tabs>
       </div>
+
+      {previewCampaign && (
+        <RecipientPreviewDialog
+          open={!!previewCampaign}
+          onOpenChange={(o) => !o && setPreviewCampaign(null)}
+          campaignId={previewCampaign.id}
+          campaignName={previewCampaign.name}
+          initialTags={(previewCampaign.segment_filter?.tags as string[]) || []}
+          onSent={fetchAll}
+        />
+      )}
     </>
   );
 }
