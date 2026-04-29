@@ -155,6 +155,7 @@ const Clients = () => {
             <p className="text-muted-foreground mt-1">Manage your client database</p>
           </div>
           <div className="flex gap-2">
+            <BulkContactImporter onSaved={fetchClients} />
             <BusinessCardScanner onSaved={fetchClients} />
             <Button onClick={openNew}>
               <Plus className="w-4 h-4 mr-1.5" />
