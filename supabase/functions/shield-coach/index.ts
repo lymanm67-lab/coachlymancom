@@ -1,9 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { corsHeaders, createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const MODEL = "google/gemini-3-flash-preview";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -58,6 +56,11 @@ Your mission: help users build rejection immunity through structured desensitiza
 
 Start by asking what they want to work on today, or if they had a rejection experience to debrief.`;
 
+    const guard = await createAIGuard({ req, functionName: "shield-coach", model: MODEL });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+
+    const trimmed = capHistory(messages, 10);
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -65,10 +68,10 @@ Start by asking what they want to work on today, or if they had a rejection expe
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: MODEL,
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages,
+          ...trimmed,
         ],
         stream: true,
       }),
@@ -89,6 +92,8 @@ Start by asking what they want to work on today, or if they had a rejection expe
       console.error("AI gateway error:", response.status, t);
       throw new Error("AI gateway error");
     }
+
+    guard.logUsage(false).catch(() => {});
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
