@@ -8,9 +8,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import {
-  BarChart3, Eye, MousePointerClick, MailX, TrendingUp,
+  BarChart3, Eye, MousePointerClick, MailX, TrendingUp, MessageSquare, AlertTriangle,
   ArrowUpRight, ArrowDownRight, Mail, Users, Loader2, RefreshCw,
 } from "lucide-react";
+import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface CampaignStats {
   id: string;
@@ -21,8 +22,12 @@ interface CampaignStats {
   total_sent: number;
   total_opens: number;
   total_clicks: number;
+  total_bounced: number;
+  total_replies: number;
   open_rate: number;
   click_rate: number;
+  bounce_rate: number;
+  reply_rate: number;
   ctr: number;
 }
 
