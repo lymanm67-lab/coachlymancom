@@ -534,7 +534,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           </TabsContent>
 
           {/* ANALYTICS TAB */}
-          <TabsContent value="analytics">
+          <TabsContent value="analytics" className="space-y-4">
+            <CampaignTimeseriesChart />
             <EmailAnalyticsDashboard />
           </TabsContent>
 
