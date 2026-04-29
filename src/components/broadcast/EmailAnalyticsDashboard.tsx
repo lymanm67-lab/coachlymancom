@@ -8,9 +8,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import {
-  BarChart3, Eye, MousePointerClick, MailX, TrendingUp,
+  BarChart3, Eye, MousePointerClick, MailX, TrendingUp, MessageSquare, AlertTriangle,
   ArrowUpRight, ArrowDownRight, Mail, Users, Loader2, RefreshCw,
 } from "lucide-react";
+import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface CampaignStats {
   id: string;
@@ -21,8 +22,12 @@ interface CampaignStats {
   total_sent: number;
   total_opens: number;
   total_clicks: number;
+  total_bounced: number;
+  total_replies: number;
   open_rate: number;
   click_rate: number;
+  bounce_rate: number;
+  reply_rate: number;
   ctr: number;
 }
 
@@ -34,7 +39,7 @@ interface TimeSeriesPoint {
 
 export default function EmailAnalyticsDashboard() {
   const [campaigns, setCampaigns] = useState<CampaignStats[]>([]);
-  const [overview, setOverview] = useState({ totalSent: 0, totalOpens: 0, totalClicks: 0, totalUnsubs: 0, avgOpenRate: 0, avgClickRate: 0 });
+  const [overview, setOverview] = useState({ totalSent: 0, totalOpens: 0, totalClicks: 0, totalUnsubs: 0, totalBounced: 0, totalReplies: 0, avgOpenRate: 0, avgClickRate: 0, avgBounceRate: 0, avgReplyRate: 0 });
   const [topLinks, setTopLinks] = useState<{ url: string; clicks: number }[]>([]);
   const [recentOpens, setRecentOpens] = useState<any[]>([]);
   const [timeSeries, setTimeSeries] = useState<TimeSeriesPoint[]>([]);
@@ -51,30 +56,44 @@ export default function EmailAnalyticsDashboard() {
     setLoading(true);
     const since = getDateFilter();
 
-    const [campsRes, opensRes, clicksRes, unsubsRes] = await Promise.all([
-      supabase.from("broadcast_campaigns").select("id, name, subject, status, sent_at, total_sent, total_opens, total_clicks").order("created_at", { ascending: false }).limit(50),
+    const [campsRes, opensRes, clicksRes, unsubsRes, bouncedSendsRes] = await Promise.all([
+      supabase.from("broadcast_campaigns").select("id, name, subject, status, sent_at, total_sent, total_opens, total_clicks, total_failed").order("created_at", { ascending: false }).limit(50),
       supabase.from("email_opens" as any).select("campaign_id, email, opened_at, user_agent").gte("opened_at", since).order("opened_at", { ascending: false }).limit(500),
       supabase.from("email_clicks" as any).select("campaign_id, email, url, clicked_at").gte("clicked_at", since).order("clicked_at", { ascending: false }).limit(500),
       supabase.from("email_unsubscribes" as any).select("id").gte("unsubscribed_at", since),
+      supabase.from("broadcast_sends").select("campaign_id, status").in("status", ["bounced", "failed", "complained"]),
     ]);
 
     const camps = (campsRes.data || []) as any[];
     const opens = (opensRes.data || []) as any[];
     const clicks = (clicksRes.data || []) as any[];
     const unsubs = (unsubsRes.data || []) as any[];
+    const bouncedSends = (bouncedSendsRes.data || []) as any[];
+
+    // Bounces per campaign (from broadcast_sends + total_failed fallback)
+    const bouncesByCampaign = new Map<string, number>();
+    bouncedSends.forEach((s: any) => {
+      bouncesByCampaign.set(s.campaign_id, (bouncesByCampaign.get(s.campaign_id) || 0) + 1);
+    });
 
     // Campaign stats
     const campaignStats: CampaignStats[] = camps.map(c => {
       const sent = c.total_sent || 0;
       const opns = c.total_opens || 0;
       const clks = c.total_clicks || 0;
+      const bnc = bouncesByCampaign.get(c.id) ?? (c.total_failed || 0);
+      const replies = 0; // reply tracking not yet wired up
       return {
         ...c,
         total_sent: sent,
         total_opens: opns,
         total_clicks: clks,
+        total_bounced: bnc,
+        total_replies: replies,
         open_rate: sent > 0 ? (opns / sent) * 100 : 0,
         click_rate: sent > 0 ? (clks / sent) * 100 : 0,
+        bounce_rate: sent > 0 ? (bnc / sent) * 100 : 0,
+        reply_rate: sent > 0 ? (replies / sent) * 100 : 0,
         ctr: opns > 0 ? (clks / opns) * 100 : 0,
       };
     });
@@ -82,11 +101,15 @@ export default function EmailAnalyticsDashboard() {
 
     // Overview
     const totalSent = camps.reduce((s, c) => s + (c.total_sent || 0), 0);
+    const totalBounced = campaignStats.reduce((s, c) => s + c.total_bounced, 0);
+    const totalReplies = 0;
     const totalOpens = opens.length;
     const totalClicks = clicks.length;
     const avgOpenRate = totalSent > 0 ? (totalOpens / totalSent) * 100 : 0;
     const avgClickRate = totalSent > 0 ? (totalClicks / totalSent) * 100 : 0;
-    setOverview({ totalSent, totalOpens, totalClicks, totalUnsubs: unsubs.length, avgOpenRate, avgClickRate });
+    const avgBounceRate = totalSent > 0 ? (totalBounced / totalSent) * 100 : 0;
+    const avgReplyRate = totalSent > 0 ? (totalReplies / totalSent) * 100 : 0;
+    setOverview({ totalSent, totalOpens, totalClicks, totalUnsubs: unsubs.length, totalBounced, totalReplies, avgOpenRate, avgClickRate, avgBounceRate, avgReplyRate });
 
     // Top clicked links
     const linkMap = new Map<string, number>();
@@ -174,6 +197,53 @@ export default function EmailAnalyticsDashboard() {
         <StatCard title="Unsubscribes" value={overview.totalUnsubs} icon={MailX} subtitle="This period" color="bg-destructive" />
       </div>
 
+      {/* Rate Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Open Rate</p>
+                <p className="text-3xl font-bold mt-1">{overview.avgOpenRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{overview.totalOpens.toLocaleString()} of {overview.totalSent.toLocaleString()} delivered</p>
+              </div>
+              <div className="p-3 rounded-full bg-primary/10"><Eye className="h-6 w-6 text-primary" /></div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Bounce Rate</p>
+                <p className="text-3xl font-bold mt-1">{overview.avgBounceRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{overview.totalBounced.toLocaleString()} bounced / failed</p>
+              </div>
+              <div className="p-3 rounded-full bg-destructive/10"><AlertTriangle className="h-6 w-6 text-destructive" /></div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <TooltipProvider>
+                  <UITooltip>
+                    <TooltipTrigger asChild>
+                      <p className="text-sm text-muted-foreground cursor-help underline decoration-dotted">Reply Rate</p>
+                    </TooltipTrigger>
+                    <TooltipContent>Reply tracking requires inbound email setup. Currently shows 0% until enabled.</TooltipContent>
+                  </UITooltip>
+                </TooltipProvider>
+                <p className="text-3xl font-bold mt-1">{overview.avgReplyRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{overview.totalReplies.toLocaleString()} replies received</p>
+              </div>
+              <div className="p-3 rounded-full bg-accent/20"><MessageSquare className="h-6 w-6 text-accent-foreground" /></div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Engagement Timeline */}
       {timeSeries.length > 0 && (
         <Card>
@@ -215,9 +285,9 @@ export default function EmailAnalyticsDashboard() {
                 <TableRow>
                   <TableHead>Campaign</TableHead>
                   <TableHead className="text-right">Sent</TableHead>
-                  <TableHead className="text-right">Opens</TableHead>
-                  <TableHead className="text-right">Clicks</TableHead>
                   <TableHead className="text-right">Open Rate</TableHead>
+                  <TableHead className="text-right">Bounce Rate</TableHead>
+                  <TableHead className="text-right">Reply Rate</TableHead>
                   <TableHead className="text-right">CTR</TableHead>
                   <TableHead>Status</TableHead>
                 </TableRow>
@@ -230,13 +300,22 @@ export default function EmailAnalyticsDashboard() {
                       <div className="text-xs text-muted-foreground">{c.subject}</div>
                     </TableCell>
                     <TableCell className="text-right">{c.total_sent}</TableCell>
-                    <TableCell className="text-right">{c.total_opens}</TableCell>
-                    <TableCell className="text-right">{c.total_clicks}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         {c.open_rate.toFixed(1)}%
-                        {c.open_rate > 25 ? <ArrowUpRight className="h-3 w-3 text-green-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
+                        {c.total_sent > 0 && (c.open_rate > 25 ? <ArrowUpRight className="h-3 w-3 text-green-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />)}
                       </div>
+                      <div className="text-xs text-muted-foreground">{c.total_opens} opens</div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className={c.bounce_rate > 5 ? "text-destructive font-medium" : ""}>
+                        {c.bounce_rate.toFixed(1)}%
+                      </div>
+                      <div className="text-xs text-muted-foreground">{c.total_bounced} bounced</div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div>{c.reply_rate.toFixed(1)}%</div>
+                      <div className="text-xs text-muted-foreground">{c.total_replies} replies</div>
                     </TableCell>
                     <TableCell className="text-right">{c.ctr.toFixed(1)}%</TableCell>
                     <TableCell>
