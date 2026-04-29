@@ -39,6 +39,17 @@ type Client = {
   created_at: string;
 };
 
+type EditState = {
+  id: string;
+  name: string;
+  email: string;
+  company: string;
+  phone: string;
+  pipeline_stage: string;
+  lead_source: string;
+  notes: string;
+};
+
 const CRMContactsList = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,6 +57,8 @@ const CRMContactsList = () => {
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [showAdd, setShowAdd] = useState(false);
   const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+  const [editing, setEditing] = useState<EditState | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => { loadClients(); }, []);
 
