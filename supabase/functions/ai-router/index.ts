@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +40,10 @@ serve(async (req) => {
     const provider = body.provider || "lovable";
     const model = body.model || DEFAULT_MODELS[provider];
     const stream = body.stream !== false;
+
+    const guard = await createAIGuard({ req, functionName: `ai-router:${provider}`, model });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+    await guard.logUsage(false);
 
     const keyName =
       provider === "openai" ? "OPENAI_API_KEY" :

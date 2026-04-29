@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,6 +50,11 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
+    const guard = await createAIGuard({ req, functionName: "campaign-coach", model: "google/gemini-3-flash-preview" });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+    const cappedMessages = capHistory(messages || [], 10);
+    await guard.logUsage(false);
+
     // Build context message
     let contextNote = "";
     if (campaignTemplate) contextNote += `\nSelected campaign template: ${campaignTemplate}`;
@@ -67,7 +73,7 @@ serve(async (req) => {
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemWithContext },
-          ...messages,
+          ...cappedMessages,
         ],
         stream: true,
       }),

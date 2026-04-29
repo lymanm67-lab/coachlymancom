@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -250,6 +251,11 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
+    const guard = await createAIGuard({ req, functionName: "ai-assistant-center", model: "google/gemini-3-flash-preview" });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+    const cappedMessages = capHistory(messages || [], 10);
+    await guard.logUsage(false);
+
     const modeContext = mode === "tasks" ? "\nFocus on suggesting actionable tasks and follow-ups."
       : mode === "content" ? "\nFocus on content generation. Ask what type of content the user needs."
       : mode === "insights" ? "\nFocus on business analytics. Proactively query relevant data."
@@ -258,7 +264,7 @@ serve(async (req) => {
     // Initial AI call with tools
     const aiMessages = [
       { role: "system", content: SYSTEM_PROMPT + modeContext },
-      ...messages,
+      ...cappedMessages,
     ];
 
     let response = await fetch(GATEWAY, {
