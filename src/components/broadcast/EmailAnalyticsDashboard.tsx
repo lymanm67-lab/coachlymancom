@@ -39,7 +39,7 @@ interface TimeSeriesPoint {
 
 export default function EmailAnalyticsDashboard() {
   const [campaigns, setCampaigns] = useState<CampaignStats[]>([]);
-  const [overview, setOverview] = useState({ totalSent: 0, totalOpens: 0, totalClicks: 0, totalUnsubs: 0, avgOpenRate: 0, avgClickRate: 0 });
+  const [overview, setOverview] = useState({ totalSent: 0, totalOpens: 0, totalClicks: 0, totalUnsubs: 0, totalBounced: 0, totalReplies: 0, avgOpenRate: 0, avgClickRate: 0, avgBounceRate: 0, avgReplyRate: 0 });
   const [topLinks, setTopLinks] = useState<{ url: string; clicks: number }[]>([]);
   const [recentOpens, setRecentOpens] = useState<any[]>([]);
   const [timeSeries, setTimeSeries] = useState<TimeSeriesPoint[]>([]);
