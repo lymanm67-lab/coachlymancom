@@ -56,30 +56,44 @@ export default function EmailAnalyticsDashboard() {
     setLoading(true);
     const since = getDateFilter();
 
-    const [campsRes, opensRes, clicksRes, unsubsRes] = await Promise.all([
-      supabase.from("broadcast_campaigns").select("id, name, subject, status, sent_at, total_sent, total_opens, total_clicks").order("created_at", { ascending: false }).limit(50),
+    const [campsRes, opensRes, clicksRes, unsubsRes, bouncedSendsRes] = await Promise.all([
+      supabase.from("broadcast_campaigns").select("id, name, subject, status, sent_at, total_sent, total_opens, total_clicks, total_failed").order("created_at", { ascending: false }).limit(50),
       supabase.from("email_opens" as any).select("campaign_id, email, opened_at, user_agent").gte("opened_at", since).order("opened_at", { ascending: false }).limit(500),
       supabase.from("email_clicks" as any).select("campaign_id, email, url, clicked_at").gte("clicked_at", since).order("clicked_at", { ascending: false }).limit(500),
       supabase.from("email_unsubscribes" as any).select("id").gte("unsubscribed_at", since),
+      supabase.from("broadcast_sends").select("campaign_id, status").in("status", ["bounced", "failed", "complained"]),
     ]);
 
     const camps = (campsRes.data || []) as any[];
     const opens = (opensRes.data || []) as any[];
     const clicks = (clicksRes.data || []) as any[];
     const unsubs = (unsubsRes.data || []) as any[];
+    const bouncedSends = (bouncedSendsRes.data || []) as any[];
+
+    // Bounces per campaign (from broadcast_sends + total_failed fallback)
+    const bouncesByCampaign = new Map<string, number>();
+    bouncedSends.forEach((s: any) => {
+      bouncesByCampaign.set(s.campaign_id, (bouncesByCampaign.get(s.campaign_id) || 0) + 1);
+    });
 
     // Campaign stats
     const campaignStats: CampaignStats[] = camps.map(c => {
       const sent = c.total_sent || 0;
       const opns = c.total_opens || 0;
       const clks = c.total_clicks || 0;
+      const bnc = bouncesByCampaign.get(c.id) ?? (c.total_failed || 0);
+      const replies = 0; // reply tracking not yet wired up
       return {
         ...c,
         total_sent: sent,
         total_opens: opns,
         total_clicks: clks,
+        total_bounced: bnc,
+        total_replies: replies,
         open_rate: sent > 0 ? (opns / sent) * 100 : 0,
         click_rate: sent > 0 ? (clks / sent) * 100 : 0,
+        bounce_rate: sent > 0 ? (bnc / sent) * 100 : 0,
+        reply_rate: sent > 0 ? (replies / sent) * 100 : 0,
         ctr: opns > 0 ? (clks / opns) * 100 : 0,
       };
     });
@@ -87,11 +101,15 @@ export default function EmailAnalyticsDashboard() {
 
     // Overview
     const totalSent = camps.reduce((s, c) => s + (c.total_sent || 0), 0);
+    const totalBounced = campaignStats.reduce((s, c) => s + c.total_bounced, 0);
+    const totalReplies = 0;
     const totalOpens = opens.length;
     const totalClicks = clicks.length;
     const avgOpenRate = totalSent > 0 ? (totalOpens / totalSent) * 100 : 0;
     const avgClickRate = totalSent > 0 ? (totalClicks / totalSent) * 100 : 0;
-    setOverview({ totalSent, totalOpens, totalClicks, totalUnsubs: unsubs.length, avgOpenRate, avgClickRate });
+    const avgBounceRate = totalSent > 0 ? (totalBounced / totalSent) * 100 : 0;
+    const avgReplyRate = totalSent > 0 ? (totalReplies / totalSent) * 100 : 0;
+    setOverview({ totalSent, totalOpens, totalClicks, totalUnsubs: unsubs.length, totalBounced, totalReplies, avgOpenRate, avgClickRate, avgBounceRate, avgReplyRate });
 
     // Top clicked links
     const linkMap = new Map<string, number>();
