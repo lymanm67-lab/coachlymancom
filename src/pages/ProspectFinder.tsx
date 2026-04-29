@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Search, Download, Sparkles } from "lucide-react";
+import { Loader2, Search, Download, Sparkles, Upload } from "lucide-react";
+import { ProspectCsvImportDialog } from "@/components/marketing/research/ProspectCsvImportDialog";
 import { ProspectResultsTable, type ProspectResult } from "@/components/marketing/research/ProspectResultsTable";
 import { ProspectCreditMeter } from "@/components/marketing/research/ProspectCreditMeter";
 import ProspectCompetitorComparison from "@/components/marketing/research/ProspectCompetitorComparison";
@@ -65,6 +66,7 @@ export default function ProspectFinder() {
   const [loadingLinkedInFor, setLoadingLinkedInFor] = useState<string | null>(null);
   const [credits, setCredits] = useState({ apolloUsed: 0, apolloLimit: 75, hunterUsed: 0, hunterLimit: 25 });
   const [exportOpen, setExportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const periodMonth = useMemo(() => new Date().toISOString().slice(0, 7) + "-01", []);
 
@@ -307,6 +309,9 @@ export default function ProspectFinder() {
         <div className="flex justify-end gap-2 flex-wrap">
           <ProspectHubSpotPushButton prospects={results} size="default" />
           <EnrollProspectsButton prospects={results} disabled={!results.length} />
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Upload className="w-4 h-4 mr-2" /> Import CSV
+          </Button>
           <Button variant="outline" onClick={() => setExportOpen(true)} disabled={!results.length}>
             <Download className="w-4 h-4 mr-2" /> Export CSV
           </Button>
@@ -329,6 +334,7 @@ export default function ProspectFinder() {
       />
 
       <ProspectCsvExportDialog open={exportOpen} onClose={() => setExportOpen(false)} results={results} />
+      <ProspectCsvImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   );
 }
