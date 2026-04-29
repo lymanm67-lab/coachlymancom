@@ -55,6 +55,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "" });
   const [sending, setSending] = useState(false);
   const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
+  const [scheduleCampaign, setScheduleCampaign] = useState<Campaign | null>(null);
 
   // Sequence form
   const [showSeqForm, setShowSeqForm] = useState(false);
