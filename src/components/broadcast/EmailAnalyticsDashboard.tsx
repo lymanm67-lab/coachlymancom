@@ -285,9 +285,9 @@ export default function EmailAnalyticsDashboard() {
                 <TableRow>
                   <TableHead>Campaign</TableHead>
                   <TableHead className="text-right">Sent</TableHead>
-                  <TableHead className="text-right">Opens</TableHead>
-                  <TableHead className="text-right">Clicks</TableHead>
                   <TableHead className="text-right">Open Rate</TableHead>
+                  <TableHead className="text-right">Bounce Rate</TableHead>
+                  <TableHead className="text-right">Reply Rate</TableHead>
                   <TableHead className="text-right">CTR</TableHead>
                   <TableHead>Status</TableHead>
                 </TableRow>
@@ -300,13 +300,22 @@ export default function EmailAnalyticsDashboard() {
                       <div className="text-xs text-muted-foreground">{c.subject}</div>
                     </TableCell>
                     <TableCell className="text-right">{c.total_sent}</TableCell>
-                    <TableCell className="text-right">{c.total_opens}</TableCell>
-                    <TableCell className="text-right">{c.total_clicks}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         {c.open_rate.toFixed(1)}%
-                        {c.open_rate > 25 ? <ArrowUpRight className="h-3 w-3 text-green-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />}
+                        {c.total_sent > 0 && (c.open_rate > 25 ? <ArrowUpRight className="h-3 w-3 text-green-500" /> : <ArrowDownRight className="h-3 w-3 text-red-500" />)}
                       </div>
+                      <div className="text-xs text-muted-foreground">{c.total_opens} opens</div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className={c.bounce_rate > 5 ? "text-destructive font-medium" : ""}>
+                        {c.bounce_rate.toFixed(1)}%
+                      </div>
+                      <div className="text-xs text-muted-foreground">{c.total_bounced} bounced</div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div>{c.reply_rate.toFixed(1)}%</div>
+                      <div className="text-xs text-muted-foreground">{c.total_replies} replies</div>
                     </TableCell>
                     <TableCell className="text-right">{c.ctr.toFixed(1)}%</TableCell>
                     <TableCell>
