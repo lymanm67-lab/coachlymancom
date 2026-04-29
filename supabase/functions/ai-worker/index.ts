@@ -286,6 +286,7 @@ serve(async (req) => {
     }
 
     const aiData = await aiResponse.json();
+    await guard.logUsage(false);
     const rawContent = aiData.choices?.[0]?.message?.content || "{}";
 
     // Parse JSON from AI response (handle markdown code blocks)
