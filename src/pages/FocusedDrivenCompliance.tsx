@@ -117,6 +117,40 @@ const FocusedDrivenCompliance = () => {
       {/* Dark navy gradient — interactive quiz */}
       <ComplianceReadinessQuiz />
 
+      {/* Free PDF download */}
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4 max-w-4xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="bg-card border border-accent/20 rounded-2xl p-8 md:p-12 text-center"
+          >
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-accent/10 mb-4">
+              <Download className="w-7 h-7 text-accent" />
+            </div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-accent font-body mb-3">Free Resource</p>
+            <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-3">
+              Turning Compliance Fatigue into Confident, Engaged Teams
+            </h2>
+            <p className="font-body text-muted-foreground mb-6 max-w-xl mx-auto">
+              A practical PDF presentation for HR leaders and DODD providers. Download instantly, no email required.
+            </p>
+            <a
+              href="/downloads/Turning-Compliance-Fatigue-into-Confident-Engaged-Teams.pdf"
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-8 py-3 rounded-lg font-semibold font-body transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              Download the PDF
+            </a>
+          </motion.div>
+        </div>
+      </section>
+
       {/* FocusOS HR Portal CTA */}
       <section className="py-16 bg-muted/50">
         <div className="container mx-auto px-4 max-w-4xl">
