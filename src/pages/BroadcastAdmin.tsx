@@ -31,7 +31,7 @@ import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialo
 import CampaignTimeseriesChart from "@/components/broadcast/CampaignTimeseriesChart";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
-type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
+type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; scheduled_at: string | null; created_at: string };
 type Sequence = { id: string; name: string; trigger_type: string; is_active: boolean; created_at: string };
 type SendLog = { id: string; email: string; subject: string; status: string; sent_at: string | null; error_message: string | null; created_at: string };
 
