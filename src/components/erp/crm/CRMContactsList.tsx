@@ -97,6 +97,41 @@ const CRMContactsList = () => {
     }
   };
 
+  const openEdit = async (c: Client) => {
+    // Fetch full notes (not in list query)
+    const { data } = await supabase.from("clients").select("notes").eq("id", c.id).maybeSingle();
+    setEditing({
+      id: c.id,
+      name: c.name || "",
+      email: c.email || "",
+      company: c.company || "",
+      phone: c.phone || "",
+      pipeline_stage: c.pipeline_stage || "lead",
+      lead_source: c.lead_source || "",
+      notes: data?.notes || "",
+    });
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    if (!editing.name || !editing.email) { toast.error("Name and email required"); return; }
+    setSavingEdit(true);
+    const { error } = await supabase.from("clients").update({
+      name: editing.name,
+      email: editing.email,
+      company: editing.company || null,
+      phone: editing.phone || null,
+      pipeline_stage: editing.pipeline_stage,
+      lead_source: editing.lead_source || null,
+      notes: editing.notes || null,
+    }).eq("id", editing.id);
+    setSavingEdit(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Contact updated");
+    setEditing(null);
+    loadClients();
+  };
+
   const filtered = clients.filter((c) => {
     const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()) || (c.company?.toLowerCase().includes(search.toLowerCase()));
     const matchStage = stageFilter === "all" || c.pipeline_stage === stageFilter;
