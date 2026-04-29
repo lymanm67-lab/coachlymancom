@@ -172,6 +172,12 @@ serve(async (req) => {
                 modalities: ["image", "text"],
               }),
             });
+            try {
+              await adminClient.from("ai_usage_log").insert({
+                user_id: userId, function_name: "generate-blog-thumbnails", model,
+                usage_date: new Date().toISOString().slice(0, 10), call_count: 1, cache_hit: false,
+              });
+            } catch (e) { console.error("blog-thumb retry log failed", e); }
             if (!retry.ok) {
               results.push({ id: post.id, title: post.title, status: "failed", error: `Rate limited (${status})` });
               continue;
