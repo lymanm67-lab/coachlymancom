@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Users, Plus, Pencil, Trash2, DollarSign, X } from "lucide-react";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { BusinessCardScanner } from "@/components/clients/BusinessCardScanner";
 
 const SERVICE_TYPES = ["Speaking", "Consulting", "Book Sales", "Coaching", "Compliance"];
 
@@ -152,10 +153,13 @@ const Clients = () => {
             <h1 className="text-3xl font-bold">Clients</h1>
             <p className="text-muted-foreground mt-1">Manage your client database</p>
           </div>
-          <Button onClick={openNew}>
-            <Plus className="w-4 h-4 mr-1.5" />
-            Add Client
-          </Button>
+          <div className="flex gap-2">
+            <BusinessCardScanner onSaved={fetchClients} />
+            <Button onClick={openNew}>
+              <Plus className="w-4 h-4 mr-1.5" />
+              Add Client
+            </Button>
+          </div>
         </div>
 
         {showForm && (
