@@ -10,7 +10,19 @@ import { staggerContainer, fadeUp } from "@/lib/motion";
 
 const Footer = lazy(() => import("@/components/Footer"));
 
-const tools = [
+type Tool = {
+  icon: typeof Calculator;
+  title: string;
+  description: string;
+  link: string;
+  category: string;
+  external?: boolean;
+  download?: boolean;
+  cta?: string;
+};
+
+const tools: Tool[] = [
+  { icon: Download, title: "Compliance Fatigue to Engaged Teams", description: "Free PDF presentation: turn compliance fatigue into confident, engaged teams. Frameworks for HR and DODD leaders.", link: "/downloads/Turning-Compliance-Fatigue-into-Confident-Engaged-Teams.pdf", category: "Compliance", external: true, download: true, cta: "Download PDF" },
   { icon: Calculator, title: "ROI Calculator", description: "Calculate your return on coaching investment with our interactive calculator.", link: "/roi-calculator", category: "Planning" },
   { icon: Brain, title: "Leadership Assessment", description: "Discover your leadership DNA and unlock your potential with this comprehensive assessment.", link: "/leadership-assessment", category: "Assessment" },
   { icon: ClipboardCheck, title: "Compliance Scorecard", description: "Evaluate your organization's compliance readiness with our free diagnostic tool.", link: "/compliance-scorecard", category: "Compliance" },
