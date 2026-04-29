@@ -96,13 +96,13 @@ Deno.serve(async (req) => {
 
     // Mode "preview": rewrite prompt only, return for user review (no image)
     if (mode === "preview") {
-      const rewritten = custom_prompt || await rewritePrompt(brand, context || video_title || "", hook, subject_type || "main subject");
+      const rewritten = custom_prompt || await rewritePrompt(brand, context || video_title || "", hook, subject_type || "main subject", user.id);
       return new Response(JSON.stringify({ rewritten_prompt: rewritten, hook, brand }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     // Mode "generate": user has approved, render the image
-    const finalPrompt = custom_prompt || await rewritePrompt(brand, context || video_title || "", hook, subject_type || "main subject");
-    const dataUrl = await generateImage(finalPrompt);
+    const finalPrompt = custom_prompt || await rewritePrompt(brand, context || video_title || "", hook, subject_type || "main subject", user.id);
+    const dataUrl = await generateImage(finalPrompt, user.id);
     const publicUrl = await uploadToStorage(supabase, dataUrl, user.id);
 
     // Persist on brief if linked
