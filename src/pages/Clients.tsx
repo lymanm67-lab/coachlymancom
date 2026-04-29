@@ -13,6 +13,7 @@ import { Users, Plus, Pencil, Trash2, DollarSign, X } from "lucide-react";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { BusinessCardScanner } from "@/components/clients/BusinessCardScanner";
+import { BulkContactImporter } from "@/components/clients/BulkContactImporter";
 
 const SERVICE_TYPES = ["Speaking", "Consulting", "Book Sales", "Coaching", "Compliance"];
 
@@ -154,6 +155,7 @@ const Clients = () => {
             <p className="text-muted-foreground mt-1">Manage your client database</p>
           </div>
           <div className="flex gap-2">
+            <BulkContactImporter onSaved={fetchClients} />
             <BusinessCardScanner onSaved={fetchClients} />
             <Button onClick={openNew}>
               <Plus className="w-4 h-4 mr-1.5" />
