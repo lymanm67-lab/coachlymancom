@@ -60,25 +60,34 @@ const FreeToolsHub = () => (
     <section className="py-12 md:py-20">
       <div className="container mx-auto px-4">
         <motion.div variants={staggerContainer(0.06)} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {tools.map(({ icon: Icon, title, description, link, category }) => (
-            <motion.div key={title} variants={fadeUp}>
-              <Link to={link} className="block h-full">
-                <div className="p-6 rounded-2xl bg-card border border-border/50 space-y-4 h-full hover:border-accent/30 hover:shadow-lg transition-all group">
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
-                      <Icon className="w-5 h-5 text-accent" />
-                    </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/50 px-2 py-1 rounded">{category}</span>
+          {tools.map(({ icon: Icon, title, description, link, category, external, download, cta }) => {
+            const cardInner = (
+              <div className="p-6 rounded-2xl bg-card border border-border/50 space-y-4 h-full hover:border-accent/30 hover:shadow-lg transition-all group">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+                    <Icon className="w-5 h-5 text-accent" />
                   </div>
-                  <h3 className="font-heading text-lg font-bold text-foreground group-hover:text-accent transition-colors">{title}</h3>
-                  <p className="font-body text-sm text-muted-foreground leading-relaxed">{description}</p>
-                  <div className="flex items-center gap-1 text-accent text-sm font-semibold">
-                    Try it free <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/50 px-2 py-1 rounded">{category}</span>
                 </div>
-              </Link>
-            </motion.div>
-          ))}
+                <h3 className="font-heading text-lg font-bold text-foreground group-hover:text-accent transition-colors">{title}</h3>
+                <p className="font-body text-sm text-muted-foreground leading-relaxed">{description}</p>
+                <div className="flex items-center gap-1 text-accent text-sm font-semibold">
+                  {cta ?? "Try it free"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            );
+            return (
+              <motion.div key={title} variants={fadeUp}>
+                {external ? (
+                  <a href={link} {...(download ? { download: true } : {})} target="_blank" rel="noopener noreferrer" className="block h-full">
+                    {cardInner}
+                  </a>
+                ) : (
+                  <Link to={link} className="block h-full">{cardInner}</Link>
+                )}
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>
