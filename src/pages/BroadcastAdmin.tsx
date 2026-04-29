@@ -131,22 +131,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
     fetchAll();
   };
 
-  const handleSendCampaign = async (campaignId: string) => {
-    if (!confirm("Send this campaign to all matching contacts? This cannot be undone.")) return;
-    setSending(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("broadcast-send", {
-        body: { action: "send_campaign", campaign_id: campaignId },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      toast.success(`Sent: ${data.sent}, Failed: ${data.failed}`);
-      fetchAll();
-    } catch (err: any) {
-      toast.error(err.message || "Send failed");
-    } finally {
-      setSending(false);
-    }
+  const handleSendCampaign = (campaign: Campaign) => {
+    setPreviewCampaign(campaign);
   };
 
   const handleCreateSequence = async () => {
