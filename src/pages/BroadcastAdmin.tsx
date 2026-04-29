@@ -372,26 +372,53 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   <p className="text-center text-muted-foreground py-8">No campaigns yet</p>
                 ) : (
                   <div className="space-y-3">
-                    {campaigns.map((c) => (
-                      <Card key={c.id}>
-                        <CardContent className="pt-4 flex items-center justify-between gap-4">
-                          <div className="min-w-0 flex-1">
-                            <p className="font-semibold truncate">{c.name}</p>
-                            <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
-                            <div className="flex gap-2 mt-1">
-                              <Badge variant={c.status === "sent" ? "default" : "secondary"}>{c.status}</Badge>
-                              {c.sent_at && <span className="text-xs text-muted-foreground">Sent {new Date(c.sent_at).toLocaleDateString()}</span>}
+                    {campaigns.map((c) => {
+                      const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+                        sent: "default",
+                        scheduled: "outline",
+                        sending: "secondary",
+                        failed: "destructive",
+                        draft: "secondary",
+                      };
+                      return (
+                        <Card key={c.id}>
+                          <CardContent className="pt-4 flex items-center justify-between gap-4">
+                            <div className="min-w-0 flex-1">
+                              <p className="font-semibold truncate">{c.name}</p>
+                              <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
+                              <div className="flex flex-wrap gap-2 mt-1 items-center">
+                                <Badge variant={statusVariant[c.status] ?? "secondary"} className="capitalize">{c.status}</Badge>
+                                {c.status === "scheduled" && c.scheduled_at && (
+                                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                    <CalendarClock className="h-3 w-3" />
+                                    Sends {new Date(c.scheduled_at).toLocaleString()}
+                                  </span>
+                                )}
+                                {c.sent_at && (
+                                  <span className="text-xs text-muted-foreground">
+                                    Sent {new Date(c.sent_at).toLocaleString()}
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          {c.status === "draft" && (
-                            <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
-                              <Send className="h-4 w-4 mr-1" />
-                              Preview & Send
-                            </Button>
-                          )}
-                        </CardContent>
-                      </Card>
-                    ))}
+                            {(c.status === "draft" || c.status === "scheduled") && (
+                              <div className="flex gap-2 shrink-0">
+                                <Button onClick={() => setScheduleCampaign(c)} size="sm" variant="outline">
+                                  <CalendarClock className="h-4 w-4 mr-1" />
+                                  {c.status === "scheduled" ? "Reschedule" : "Schedule"}
+                                </Button>
+                                {c.status === "draft" && (
+                                  <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
+                                    <Send className="h-4 w-4 mr-1" />
+                                    Preview & Send
+                                  </Button>
+                                )}
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
                   </div>
                 )}
               </CardContent>
