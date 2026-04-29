@@ -309,6 +309,9 @@ export default function ProspectFinder() {
         <div className="flex justify-end gap-2 flex-wrap">
           <ProspectHubSpotPushButton prospects={results} size="default" />
           <EnrollProspectsButton prospects={results} disabled={!results.length} />
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Upload className="w-4 h-4 mr-2" /> Import CSV
+          </Button>
           <Button variant="outline" onClick={() => setExportOpen(true)} disabled={!results.length}>
             <Download className="w-4 h-4 mr-2" /> Export CSV
           </Button>
