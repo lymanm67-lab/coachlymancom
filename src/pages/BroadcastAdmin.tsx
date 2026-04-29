@@ -613,6 +613,17 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           onSent={fetchAll}
         />
       )}
+
+      {scheduleCampaign && (
+        <ScheduleCampaignDialog
+          open={!!scheduleCampaign}
+          onOpenChange={(o) => !o && setScheduleCampaign(null)}
+          campaignId={scheduleCampaign.id}
+          campaignName={scheduleCampaign.name}
+          currentScheduledAt={scheduleCampaign.scheduled_at}
+          onScheduled={fetchAll}
+        />
+      )}
     </>
   );
 }
