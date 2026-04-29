@@ -93,14 +93,59 @@ Deno.serve(async (req) => {
     const hunterData = await hunterRes.json();
     const found = hunterData.data ?? {};
 
+    let email: string | null = found.email ?? null;
+    let emailStatus: string = found.verification?.status === "valid"
+      ? "verified"
+      : (found.verification?.status ?? "unverified");
+    let source = "apollo+hunter";
+    let perplexityCitations: string[] | null = null;
+    let perplexityUsed = false;
+
+    // Fallback: Perplexity if Hunter returned no email OR unknown/unverifiable
+    const hunterFailed = !email || emailStatus === "unknown" || emailStatus === "unverified";
+    const PERPLEXITY_API_KEY = Deno.env.get("PERPLEXITY_API_KEY");
+    if (hunterFailed && PERPLEXITY_API_KEY) {
+      try {
+        const target = domain || company;
+        const pxRes = await fetch("https://api.perplexity.ai/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${PERPLEXITY_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "sonar",
+            messages: [
+              { role: "system", content: "You find verified work emails from public sources (staff directories, press releases, conference bios). Output ONLY in this exact format with no extra prose:\nEMAIL: <email or NONE>\nCONFIDENCE: <high|medium|low>\nSOURCE: <url>" },
+              { role: "user", content: `Find the work email for ${first_name} ${last_name} at ${target}. Only return an email you can cite from a public source.` },
+            ],
+            temperature: 0,
+          }),
+        });
+        if (pxRes.ok) {
+          const pxJson = await pxRes.json();
+          const content: string = pxJson.choices?.[0]?.message?.content ?? "";
+          perplexityCitations = pxJson.citations ?? null;
+          const emailMatch = content.match(/EMAIL:\s*([^\s]+@[^\s]+)/i);
+          const confMatch = content.match(/CONFIDENCE:\s*(high|medium|low)/i);
+          if (emailMatch && emailMatch[1].toUpperCase() !== "NONE") {
+            email = emailMatch[1].trim().replace(/[.,;]$/, "");
+            emailStatus = `unverified-perplexity-${(confMatch?.[1] ?? "low").toLowerCase()}`;
+            source = "apollo+perplexity";
+            perplexityUsed = true;
+          }
+        } else {
+          console.warn("Perplexity fallback failed", pxRes.status, await pxRes.text());
+        }
+      } catch (pxErr) {
+        console.error("Perplexity fallback error", pxErr);
+      }
+    }
+
     // Update result if result_id provided
-    if (result_id && found.email) {
+    if (result_id && email) {
       await supabase.from("prospect_results")
-        .update({
-          email: found.email,
-          email_status: found.verification?.status === "valid" ? "verified" : (found.verification?.status ?? "unverified"),
-          source: "apollo+hunter",
-        })
+        .update({ email, email_status: emailStatus, source })
         .eq("id", result_id)
         .eq("user_id", userId);
     }
@@ -114,10 +159,14 @@ Deno.serve(async (req) => {
     }, { onConflict: "user_id,provider,period_month" });
 
     return new Response(JSON.stringify({
-      email: found.email,
+      email,
+      email_status: emailStatus,
+      source,
       score: found.score,
       verification: found.verification,
       sources: found.sources,
+      perplexity_used: perplexityUsed,
+      perplexity_citations: perplexityCitations,
       credits_used: used + 1,
       credits_limit: HUNTER_FREE_LIMIT,
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
