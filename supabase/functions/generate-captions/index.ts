@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,6 +14,15 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    const guard = await createAIGuard({ req, functionName: "generate-captions", model: "google/gemini-3-flash-preview" });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+    const cacheKey = { platform, tone, hookStyle, topic, audience, cta };
+    const cached = await guard.getCached(cacheKey);
+    if (cached) {
+      await guard.logUsage(true);
+      return guard.cachedResponse(cached);
+    }
 
     const systemPrompt = `You are a world-class social media copywriter who creates scroll-stopping captions. You write in a ${tone.toLowerCase()} tone and use the ${hookStyle.toLowerCase()} hook formula. Your captions are concise, engaging, and optimized for ${platform}.
 
@@ -105,7 +115,11 @@ Rules:
       }
     }
 
-    return new Response(JSON.stringify({ captions }), {
+    const result = { captions };
+    await guard.saveCache(cacheKey, result);
+    await guard.logUsage(false);
+
+    return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
