@@ -212,6 +212,9 @@ async function evaluateTriggers(supabase: any, channelId: string, convId: string
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  const __guard = await createAIGuard({ req, functionName: "social-inbox-ingest", model: "telegram-proxy" });
+  __guard.logUsage(false).catch(() => {});
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
