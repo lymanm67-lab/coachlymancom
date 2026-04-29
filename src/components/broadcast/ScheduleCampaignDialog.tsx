@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { CalendarClock, Loader2 } from "lucide-react";
+import { CalendarClock, Loader2, Users } from "lucide-react";
 
 interface Props {
   open: boolean;
@@ -109,6 +109,57 @@ export default function ScheduleCampaignDialog({
   const [tz, setTz] = useState<string>(browserTz);
   const [value, setValue] = useState<string>(toInputValueInTz(currentScheduledAt, browserTz));
   const [saving, setSaving] = useState(false);
+  const [recipientCount, setRecipientCount] = useState<number | null>(null);
+  const [unsubCount, setUnsubCount] = useState<number>(0);
+  const [countLoading, setCountLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    (async () => {
+      setCountLoading(true);
+      try {
+        const { data: campaign } = await supabase
+          .from("broadcast_campaigns")
+          .select("segment_filter")
+          .eq("id", campaignId)
+          .single();
+        const filter = (campaign?.segment_filter as Record<string, any>) || {};
+        let q = supabase
+          .from("broadcast_contacts")
+          .select("email", { count: "exact", head: false })
+          .eq("status", "active")
+          .limit(1000);
+        if (filter.tags && Array.isArray(filter.tags) && filter.tags.length > 0) {
+          q = q.overlaps("tags", filter.tags);
+        }
+        if (filter.source) q = q.eq("source", filter.source);
+        const { data: contacts } = await q;
+        if (cancelled) return;
+        const emails = (contacts ?? []).map((c: any) => c.email);
+        let unsubExcluded = 0;
+        if (emails.length > 0) {
+          const { data: unsubs } = await supabase
+            .from("email_unsubscribes")
+            .select("email, resubscribed_at")
+            .in("email", emails);
+          unsubExcluded = (unsubs ?? []).filter(
+            (u: any) => !u.resubscribed_at,
+          ).length;
+        }
+        if (cancelled) return;
+        setRecipientCount(emails.length - unsubExcluded);
+        setUnsubCount(unsubExcluded);
+      } catch (e) {
+        if (!cancelled) setRecipientCount(null);
+      } finally {
+        if (!cancelled) setCountLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, campaignId]);
 
   const tzOptions = useMemo(() => {
     const set = new Set<string>([browserTz, ...COMMON_TIMEZONES]);
@@ -210,6 +261,34 @@ export default function ScheduleCampaignDialog({
                 : "Pick a valid date and time."}
             </p>
           </div>
+          <div className="rounded-md border bg-muted/40 p-3 flex items-start gap-3">
+            <Users className="h-4 w-4 mt-0.5 text-muted-foreground" />
+            <div className="text-sm flex-1">
+              {countLoading ? (
+                <span className="text-muted-foreground flex items-center gap-2">
+                  <Loader2 className="h-3 w-3 animate-spin" /> Calculating recipients…
+                </span>
+              ) : recipientCount === null ? (
+                <span className="text-destructive">Could not load recipient count.</span>
+              ) : (
+                <>
+                  <div className="font-medium">
+                    {recipientCount.toLocaleString()} {recipientCount === 1 ? "recipient" : "recipients"} will receive this email
+                  </div>
+                  {unsubCount > 0 && (
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {unsubCount} unsubscribed contact{unsubCount === 1 ? "" : "s"} excluded
+                    </div>
+                  )}
+                  {recipientCount === 0 && (
+                    <div className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
+                      No matching contacts. Adjust the campaign segment before scheduling.
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         </div>
         <DialogFooter className="gap-2 sm:gap-2">
           {currentScheduledAt && (
@@ -217,7 +296,7 @@ export default function ScheduleCampaignDialog({
               Unschedule
             </Button>
           )}
-          <Button onClick={handleSchedule} disabled={saving}>
+          <Button onClick={handleSchedule} disabled={saving || recipientCount === 0}>
             {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <CalendarClock className="h-4 w-4 mr-1" />}
             {currentScheduledAt ? "Update Schedule" : "Schedule Send"}
           </Button>
