@@ -28,9 +28,9 @@ serve(async (req) => {
   }
 
   try {
-    const internalSecret = Deno.env.get("BROADCAST_INTERNAL_SECRET") ?? "";
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const providedSecret = req.headers.get("x-internal-secret") ?? "";
-    const isInternal = internalSecret.length > 0 && providedSecret === internalSecret;
+    const isInternal = serviceRoleKey.length > 0 && providedSecret === serviceRoleKey;
 
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
