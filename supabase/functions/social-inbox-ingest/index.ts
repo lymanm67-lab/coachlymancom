@@ -2,6 +2,7 @@
 // into the unified social_messages / social_conversations tables.
 // Auto-evaluates triggers and sends auto-replies via social-inbox-send.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -210,6 +211,9 @@ async function evaluateTriggers(supabase: any, channelId: string, convId: string
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const __guard = await createAIGuard({ req, functionName: "social-inbox-ingest", model: "telegram-proxy" });
+  __guard.logUsage(false).catch(() => {});
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
