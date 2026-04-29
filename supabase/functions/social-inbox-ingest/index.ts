@@ -2,6 +2,7 @@
 // into the unified social_messages / social_conversations tables.
 // Auto-evaluates triggers and sends auto-replies via social-inbox-send.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
