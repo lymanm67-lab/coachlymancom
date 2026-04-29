@@ -13,6 +13,7 @@ import { Users, Plus, Pencil, Trash2, DollarSign, X } from "lucide-react";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { BusinessCardScanner } from "@/components/clients/BusinessCardScanner";
+import { BulkContactImporter } from "@/components/clients/BulkContactImporter";
 
 const SERVICE_TYPES = ["Speaking", "Consulting", "Book Sales", "Coaching", "Compliance"];
 
