@@ -182,6 +182,17 @@ ${extractedText}`;
       }),
     });
 
+    try {
+      await supabase.from("ai_usage_log").insert({
+        user_id: null,
+        function_name: "parse-credit-report",
+        model: "google/gemini-2.5-flash",
+        usage_date: new Date().toISOString().slice(0, 10),
+        call_count: 1,
+        cache_hit: false,
+      });
+    } catch (e) { console.error("parse-credit-report usage log failed", e); }
+
     if (!response.ok) {
       const errText = await response.text();
       console.error("AI API error:", response.status, errText);
