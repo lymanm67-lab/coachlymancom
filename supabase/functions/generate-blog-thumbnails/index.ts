@@ -144,6 +144,17 @@ serve(async (req) => {
           }),
         });
 
+        try {
+          await adminClient.from("ai_usage_log").insert({
+            user_id: userId,
+            function_name: "generate-blog-thumbnails",
+            model,
+            usage_date: new Date().toISOString().slice(0, 10),
+            call_count: 1,
+            cache_hit: false,
+          });
+        } catch (e) { console.error("blog-thumb usage log failed", e); }
+
         if (!aiResponse.ok) {
           const status = aiResponse.status;
           if (status === 429) {
