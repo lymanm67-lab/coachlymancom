@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,6 +15,10 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    const model = "google/gemini-3.1-flash-image-preview";
+    const guard = await createAIGuard({ req, functionName: "generate-review-image", model });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
 
     const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
     const platformLabel = platform === "google" ? "Google Review" : platform === "facebook" ? "Facebook Review" : platform === "yelp" ? "Yelp Review" : "Client Review";
@@ -70,6 +75,7 @@ Design requirements:
     }
 
     const data = await response.json();
+    await guard.logUsage(false);
     const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
 
     if (!imageUrl) {

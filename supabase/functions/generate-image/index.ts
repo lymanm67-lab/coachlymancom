@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
 import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -74,6 +75,9 @@ serve(async (req) => {
     const isEdit = !!source_image_url;
     console.log(`${isEdit ? "Editing" : "Generating"} image with model: ${model}, prompt: ${prompt.substring(0, 100)}...`);
 
+    const guard = await createAIGuard({ req, functionName: "generate-image", model, allowAnon: false });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+
     // Build message content: text-only for generation, text+image for editing
     const userContent: any = isEdit
       ? [
@@ -114,6 +118,7 @@ serve(async (req) => {
     }
 
     const aiData = await aiResponse.json();
+    await guard.logUsage(false);
     const imageData = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
     const textResponse = aiData.choices?.[0]?.message?.content || "";
 
