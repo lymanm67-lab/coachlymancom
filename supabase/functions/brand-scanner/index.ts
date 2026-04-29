@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,6 +10,9 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const __guard = await createAIGuard({ req, functionName: "brand-scanner", model: "google/gemini-3-flash-preview" });
+    if (__guard.quotaExceeded) return __guard.quotaResponse!;
+    __guard.logUsage(false).catch(() => {});
     const { url, action } = await req.json();
 
     if (action === "scan") {

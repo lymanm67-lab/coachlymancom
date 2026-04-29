@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +30,9 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const __guard = await createAIGuard({ req, functionName: "backlink-engine", model: "google/gemini-3-flash-preview" });
+    if (__guard.quotaExceeded) return __guard.quotaResponse!;
+    __guard.logUsage(false).catch(() => {});
     const authHeader = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

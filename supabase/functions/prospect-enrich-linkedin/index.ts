@@ -5,6 +5,7 @@
 // - Persists to prospect_results: linkedin_headline, linkedin_recent_posts, personalization_snippet, linkedin_enriched_at
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,6 +56,9 @@ async function callPerplexity(prompt: string, apiKey: string): Promise<string> {
 
 function parseJsonLoose<T>(raw: string, fallback: T): T {
   try {
+    const __guard = await createAIGuard({ req, functionName: "prospect-enrich-linkedin", model: "google/gemini-3-flash-preview" });
+    if (__guard.quotaExceeded) return __guard.quotaResponse!;
+    __guard.logUsage(false).catch(() => {});
     const cleaned = raw.replace(/^```json\s*/i, "").replace(/^```\s*/, "").replace(/```$/, "").trim();
     return JSON.parse(cleaned) as T;
   } catch {
