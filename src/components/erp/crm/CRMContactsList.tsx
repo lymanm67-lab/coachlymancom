@@ -245,6 +245,9 @@ const CRMContactsList = () => {
                   <SelectTrigger className="w-28 h-7 text-[10px]"><SelectValue /></SelectTrigger>
                   <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}</SelectContent>
                 </Select>
+                <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={() => openEdit(c)} title="Edit contact">
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
               </CardContent>
             </Card>
           ))}
