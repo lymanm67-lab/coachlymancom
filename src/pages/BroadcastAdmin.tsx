@@ -380,9 +380,9 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                             </div>
                           </div>
                           {c.status === "draft" && (
-                            <Button onClick={() => handleSendCampaign(c.id)} disabled={sending} size="sm" variant="default">
-                              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 mr-1" />}
-                              Send Now
+                            <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
+                              <Send className="h-4 w-4 mr-1" />
+                              Preview & Send
                             </Button>
                           )}
                         </CardContent>
