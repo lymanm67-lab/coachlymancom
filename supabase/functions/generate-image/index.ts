@@ -118,6 +118,7 @@ serve(async (req) => {
     }
 
     const aiData = await aiResponse.json();
+    await guard.logUsage(false);
     const imageData = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
     const textResponse = aiData.choices?.[0]?.message?.content || "";
 
