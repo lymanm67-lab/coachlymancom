@@ -117,10 +117,12 @@ Rules:
     }
 
     const data = await response.json();
+    await guard.logUsage(false);
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall) throw new Error("No tool call in response");
 
     const result = JSON.parse(toolCall.function.arguments);
+    await guard.saveCache(cacheKey, { result });
 
     return new Response(JSON.stringify({ result }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
