@@ -16,6 +16,7 @@ import {
   Upload, Send, Users, Mail, BarChart3, Clock, CheckCircle,
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
   FlaskConical, FormInput, Filter, GitBranch, MessageSquare, MousePointerClick,
+  CalendarClock,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
@@ -29,9 +30,10 @@ import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
 import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverviewNarration";
 import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialog";
 import CampaignTimeseriesChart from "@/components/broadcast/CampaignTimeseriesChart";
+import ScheduleCampaignDialog from "@/components/broadcast/ScheduleCampaignDialog";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
-type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; created_at: string };
+type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; scheduled_at: string | null; created_at: string };
 type Sequence = { id: string; name: string; trigger_type: string; is_active: boolean; created_at: string };
 type SendLog = { id: string; email: string; subject: string; status: string; sent_at: string | null; error_message: string | null; created_at: string };
 
@@ -54,6 +56,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "" });
   const [sending, setSending] = useState(false);
   const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
+  const [scheduleCampaign, setScheduleCampaign] = useState<Campaign | null>(null);
 
   // Sequence form
   const [showSeqForm, setShowSeqForm] = useState(false);
@@ -369,26 +372,53 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   <p className="text-center text-muted-foreground py-8">No campaigns yet</p>
                 ) : (
                   <div className="space-y-3">
-                    {campaigns.map((c) => (
-                      <Card key={c.id}>
-                        <CardContent className="pt-4 flex items-center justify-between gap-4">
-                          <div className="min-w-0 flex-1">
-                            <p className="font-semibold truncate">{c.name}</p>
-                            <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
-                            <div className="flex gap-2 mt-1">
-                              <Badge variant={c.status === "sent" ? "default" : "secondary"}>{c.status}</Badge>
-                              {c.sent_at && <span className="text-xs text-muted-foreground">Sent {new Date(c.sent_at).toLocaleDateString()}</span>}
+                    {campaigns.map((c) => {
+                      const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+                        sent: "default",
+                        scheduled: "outline",
+                        sending: "secondary",
+                        failed: "destructive",
+                        draft: "secondary",
+                      };
+                      return (
+                        <Card key={c.id}>
+                          <CardContent className="pt-4 flex items-center justify-between gap-4">
+                            <div className="min-w-0 flex-1">
+                              <p className="font-semibold truncate">{c.name}</p>
+                              <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
+                              <div className="flex flex-wrap gap-2 mt-1 items-center">
+                                <Badge variant={statusVariant[c.status] ?? "secondary"} className="capitalize">{c.status}</Badge>
+                                {c.status === "scheduled" && c.scheduled_at && (
+                                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                    <CalendarClock className="h-3 w-3" />
+                                    Sends {new Date(c.scheduled_at).toLocaleString()}
+                                  </span>
+                                )}
+                                {c.sent_at && (
+                                  <span className="text-xs text-muted-foreground">
+                                    Sent {new Date(c.sent_at).toLocaleString()}
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          {c.status === "draft" && (
-                            <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
-                              <Send className="h-4 w-4 mr-1" />
-                              Preview & Send
-                            </Button>
-                          )}
-                        </CardContent>
-                      </Card>
-                    ))}
+                            {(c.status === "draft" || c.status === "scheduled") && (
+                              <div className="flex gap-2 shrink-0">
+                                <Button onClick={() => setScheduleCampaign(c)} size="sm" variant="outline">
+                                  <CalendarClock className="h-4 w-4 mr-1" />
+                                  {c.status === "scheduled" ? "Reschedule" : "Schedule"}
+                                </Button>
+                                {c.status === "draft" && (
+                                  <Button onClick={() => handleSendCampaign(c)} disabled={sending} size="sm" variant="default">
+                                    <Send className="h-4 w-4 mr-1" />
+                                    Preview & Send
+                                  </Button>
+                                )}
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
                   </div>
                 )}
               </CardContent>
@@ -581,6 +611,17 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           campaignName={previewCampaign.name}
           initialTags={(previewCampaign.segment_filter?.tags as string[]) || []}
           onSent={fetchAll}
+        />
+      )}
+
+      {scheduleCampaign && (
+        <ScheduleCampaignDialog
+          open={!!scheduleCampaign}
+          onOpenChange={(o) => !o && setScheduleCampaign(null)}
+          campaignId={scheduleCampaign.id}
+          campaignName={scheduleCampaign.name}
+          currentScheduledAt={scheduleCampaign.scheduled_at}
+          onScheduled={fetchAll}
         />
       )}
     </>

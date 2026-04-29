@@ -28,26 +28,33 @@ serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get("Authorization")!;
-    const token = authHeader.replace("Bearer ", "");
-    const anonClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
-    );
-    const { data: userData } = await anonClient.auth.getUser(token);
-    if (!userData.user) throw new Error("Not authenticated");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    const providedSecret = req.headers.get("x-internal-secret") ?? "";
+    const isInternal = serviceRoleKey.length > 0 && providedSecret === serviceRoleKey;
 
     const serviceClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
       { auth: { persistSession: false } }
     );
-    const { data: roles } = await serviceClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userData.user.id)
-      .eq("role", "admin");
-    if (!roles || roles.length === 0) throw new Error("Unauthorized");
+
+    if (!isInternal) {
+      const authHeader = req.headers.get("Authorization")!;
+      const token = authHeader.replace("Bearer ", "");
+      const anonClient = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_ANON_KEY") ?? ""
+      );
+      const { data: userData } = await anonClient.auth.getUser(token);
+      if (!userData.user) throw new Error("Not authenticated");
+
+      const { data: roles } = await serviceClient
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userData.user.id)
+        .eq("role", "admin");
+      if (!roles || roles.length === 0) throw new Error("Unauthorized");
+    }
 
     const resendKey = Deno.env.get("RESEND_API_KEY");
     if (!resendKey) throw new Error("RESEND_API_KEY not configured");
