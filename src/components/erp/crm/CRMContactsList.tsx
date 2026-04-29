@@ -253,8 +253,6 @@ const CRMContactsList = () => {
           ))}
         </div>
       )}
-    </div>
-  );
 
       {/* Edit Contact Dialog */}
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
