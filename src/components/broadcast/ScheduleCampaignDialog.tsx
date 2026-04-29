@@ -109,6 +109,57 @@ export default function ScheduleCampaignDialog({
   const [tz, setTz] = useState<string>(browserTz);
   const [value, setValue] = useState<string>(toInputValueInTz(currentScheduledAt, browserTz));
   const [saving, setSaving] = useState(false);
+  const [recipientCount, setRecipientCount] = useState<number | null>(null);
+  const [unsubCount, setUnsubCount] = useState<number>(0);
+  const [countLoading, setCountLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    (async () => {
+      setCountLoading(true);
+      try {
+        const { data: campaign } = await supabase
+          .from("broadcast_campaigns")
+          .select("segment_filter")
+          .eq("id", campaignId)
+          .single();
+        const filter = (campaign?.segment_filter as Record<string, any>) || {};
+        let q = supabase
+          .from("broadcast_contacts")
+          .select("email", { count: "exact", head: false })
+          .eq("status", "active")
+          .limit(1000);
+        if (filter.tags && Array.isArray(filter.tags) && filter.tags.length > 0) {
+          q = q.overlaps("tags", filter.tags);
+        }
+        if (filter.source) q = q.eq("source", filter.source);
+        const { data: contacts } = await q;
+        if (cancelled) return;
+        const emails = (contacts ?? []).map((c: any) => c.email);
+        let unsubExcluded = 0;
+        if (emails.length > 0) {
+          const { data: unsubs } = await supabase
+            .from("email_unsubscribes")
+            .select("email, resubscribed_at")
+            .in("email", emails);
+          unsubExcluded = (unsubs ?? []).filter(
+            (u: any) => !u.resubscribed_at,
+          ).length;
+        }
+        if (cancelled) return;
+        setRecipientCount(emails.length - unsubExcluded);
+        setUnsubCount(unsubExcluded);
+      } catch (e) {
+        if (!cancelled) setRecipientCount(null);
+      } finally {
+        if (!cancelled) setCountLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, campaignId]);
 
   const tzOptions = useMemo(() => {
     const set = new Set<string>([browserTz, ...COMMON_TIMEZONES]);
