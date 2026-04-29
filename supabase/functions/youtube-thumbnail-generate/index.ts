@@ -1,6 +1,20 @@
 // Generates branded YouTube thumbnails using Nano Banana 2 with strict brand rules
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
 
+async function logAIUsage(model: string, userId: string | null) {
+  try {
+    const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    await supa.from("ai_usage_log").insert({
+      user_id: userId,
+      function_name: "youtube-thumbnail-generate",
+      model,
+      usage_date: new Date().toISOString().slice(0, 10),
+      call_count: 1,
+      cache_hit: false,
+    });
+  } catch (e) { console.error("yt-thumb usage log failed", e); }
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
