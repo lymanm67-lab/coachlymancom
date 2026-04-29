@@ -1,3 +1,4 @@
+import { createAIGuard } from "../_shared/aiGuard.ts";
 // Generates 8 AI-powered query suggestions for the Research Hub.
 // Modes:
 //   "preset"   → niche-specific evergreen queries based on profile/topic
@@ -55,6 +56,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const __guard = await createAIGuard({ req, functionName: "research-query-suggester", model: "google/gemini-3-flash-preview" });
+    if (__guard.quotaExceeded) return __guard.quotaResponse!;
+    __guard.logUsage(false).catch(() => {});
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const body: Body = await req.json();

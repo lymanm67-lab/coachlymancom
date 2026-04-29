@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +18,15 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceKey);
+
+    const guard = await createAIGuard({ req, functionName: "video-script-generator", model: "google/gemini-3-flash-preview" });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+    const cacheKey = { action, topic, niche, post_id };
+    const cached = await guard.getCached(cacheKey);
+    if (cached) {
+      await guard.logUsage(true);
+      return guard.cachedResponse(cached);
+    }
 
     const systemPrompt = `You are Dr. Lyman Montgomery's video content strategist. Create engaging video scripts for YouTube and social media that position Dr. Lyman as a thought leader in leadership coaching, DODD compliance, and faith-based identity.
 
@@ -139,6 +149,9 @@ Generate a complete video script with hook, main content, and CTA.`;
       raw = raw.replace(/^```json\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
       parsed = JSON.parse(raw);
     }
+
+    await guard.saveCache(cacheKey, parsed);
+    await guard.logUsage(false);
 
     return new Response(JSON.stringify(parsed), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

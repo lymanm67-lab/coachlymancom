@@ -1,5 +1,6 @@
 // Generates a full response production brief for a YouTube video
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.0";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,6 +19,9 @@ async function fetchVideoMeta(videoId: string) {
 
 async function fetchTopComments(videoId: string) {
   try {
+    const __guard = await createAIGuard({ req, functionName: "youtube-response-brief", model: "google/gemini-3-flash-preview" });
+    if (__guard.quotaExceeded) return __guard.quotaResponse!;
+    __guard.logUsage(false).catch(() => {});
     const url = `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${videoId}&maxResults=20&order=relevance&key=${YT_API_KEY}`;
     const r = await fetch(url);
     const j = await r.json();

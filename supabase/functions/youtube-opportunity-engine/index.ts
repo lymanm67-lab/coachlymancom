@@ -1,3 +1,4 @@
+import { createAIGuard } from "../_shared/aiGuard.ts";
 // YouTube Content Opportunity Engine
 // Searches YouTube, scores videos via Lovable AI, applies auto 9/10 triggers.
 
@@ -356,6 +357,9 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const __guard = await createAIGuard({ req, functionName: "youtube-opportunity-engine", model: "google/gemini-3-flash-preview" });
+    if (__guard.quotaExceeded) return __guard.quotaResponse!;
+    __guard.logUsage(false).catch(() => {});
     if (!YT_KEY) throw new Error("YOUTUBE_API_KEY not configured");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 

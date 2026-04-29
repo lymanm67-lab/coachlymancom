@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,6 +36,15 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
+    }
+
+    const guard = await createAIGuard({ req, functionName: "generate-script", model: "google/gemini-3-flash-preview" });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+    const cacheKey = { topic, style };
+    const cached = await guard.getCached(cacheKey);
+    if (cached) {
+      await guard.logUsage(true);
+      return guard.cachedResponse(cached);
     }
 
     const systemPrompt = `You are an expert cinematic video prompt writer. Given a topic or idea, generate a vivid, detailed motion prompt optimized for AI video generation (text-to-video or image-to-video).
@@ -92,7 +102,11 @@ Return ONLY the prompt text, nothing else. No quotes, no labels, no explanation.
       throw new Error("No script generated");
     }
 
-    return new Response(JSON.stringify({ script }), {
+    const result = { script };
+    await guard.saveCache(cacheKey, result);
+    await guard.logUsage(false);
+
+    return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
