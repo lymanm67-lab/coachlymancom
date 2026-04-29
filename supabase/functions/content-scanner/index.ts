@@ -41,10 +41,25 @@ async function searchFirecrawl(query: string): Promise<any[]> {
   return data.data || [];
 }
 
+async function logAIUsage(model: string) {
+  try {
+    const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    await supa.from("ai_usage_log").insert({
+      user_id: null,
+      function_name: "content-scanner",
+      model,
+      usage_date: new Date().toISOString().slice(0, 10),
+      call_count: 1,
+      cache_hit: false,
+    });
+  } catch (e) { console.error("content-scanner usage log failed", e); }
+}
+
 async function callAI(prompt: string, systemPrompt: string): Promise<string> {
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
+  const model = "google/gemini-3-flash-preview";
   const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -52,7 +67,7 @@ async function callAI(prompt: string, systemPrompt: string): Promise<string> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
+      model,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: prompt },
@@ -66,6 +81,7 @@ async function callAI(prompt: string, systemPrompt: string): Promise<string> {
     throw new Error(`AI gateway error: ${response.status}`);
   }
 
+  await logAIUsage(model);
   const data = await response.json();
   return data.choices?.[0]?.message?.content || "";
 }

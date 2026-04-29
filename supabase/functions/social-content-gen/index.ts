@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createAIGuard } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,6 +20,17 @@ serve(async (req) => {
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    const model = "google/gemini-3-flash-preview";
+    const guard = await createAIGuard({ req, functionName: "social-content-gen", model });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+
+    const cacheKey = { topic, tone };
+    const cached = await guard.getCached(cacheKey);
+    if (cached) {
+      await guard.logUsage(true);
+      return guard.cachedResponse(cached);
+    }
 
     const systemPrompt = `You are a social media content strategist for Coach Lyman, a leadership coach, compliance expert, and author of the Focused Driven™ framework. Generate platform-optimized social media posts.
 
@@ -105,10 +117,12 @@ Rules:
     }
 
     const data = await response.json();
+    await guard.logUsage(false);
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall) throw new Error("No tool call in response");
 
     const result = JSON.parse(toolCall.function.arguments);
+    await guard.saveCache(cacheKey, { result });
 
     return new Response(JSON.stringify({ result }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
+import { createAIGuard, capHistory } from "../_shared/aiGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -246,6 +247,14 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
+    const guard = await createAIGuard({ req, functionName: "ai-worker", model: "google/gemini-3-flash-preview", allowAnon: false });
+    if (guard.quotaExceeded) return guard.quotaResponse!;
+
+    const messages = capHistory([
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMessage },
+    ]);
+
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -254,10 +263,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userMessage },
-        ],
+        messages,
       }),
     });
 
@@ -280,6 +286,7 @@ serve(async (req) => {
     }
 
     const aiData = await aiResponse.json();
+    await guard.logUsage(false);
     const rawContent = aiData.choices?.[0]?.message?.content || "{}";
 
     // Parse JSON from AI response (handle markdown code blocks)
