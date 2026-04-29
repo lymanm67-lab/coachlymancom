@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Search, Plus, Mail, Phone, Building2, Calendar, Tag,
-  ChevronRight, Filter, ArrowUpDown, User,
+  ChevronRight, Filter, ArrowUpDown, User, Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -39,6 +39,17 @@ type Client = {
   created_at: string;
 };
 
+type EditState = {
+  id: string;
+  name: string;
+  email: string;
+  company: string;
+  phone: string;
+  pipeline_stage: string;
+  lead_source: string;
+  notes: string;
+};
+
 const CRMContactsList = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,6 +57,8 @@ const CRMContactsList = () => {
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [showAdd, setShowAdd] = useState(false);
   const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+  const [editing, setEditing] = useState<EditState | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => { loadClients(); }, []);
 
@@ -82,6 +95,41 @@ const CRMContactsList = () => {
       setClients((prev) => prev.map((c) => (c.id === id ? { ...c, pipeline_stage: stage } : c)));
       toast.success("Stage updated");
     }
+  };
+
+  const openEdit = async (c: Client) => {
+    // Fetch full notes (not in list query)
+    const { data } = await supabase.from("clients").select("notes").eq("id", c.id).maybeSingle();
+    setEditing({
+      id: c.id,
+      name: c.name || "",
+      email: c.email || "",
+      company: c.company || "",
+      phone: c.phone || "",
+      pipeline_stage: c.pipeline_stage || "lead",
+      lead_source: c.lead_source || "",
+      notes: data?.notes || "",
+    });
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    if (!editing.name || !editing.email) { toast.error("Name and email required"); return; }
+    setSavingEdit(true);
+    const { error } = await supabase.from("clients").update({
+      name: editing.name,
+      email: editing.email,
+      company: editing.company || null,
+      phone: editing.phone || null,
+      pipeline_stage: editing.pipeline_stage,
+      lead_source: editing.lead_source || null,
+      notes: editing.notes || null,
+    }).eq("id", editing.id);
+    setSavingEdit(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Contact updated");
+    setEditing(null);
+    loadClients();
   };
 
   const filtered = clients.filter((c) => {
@@ -197,11 +245,48 @@ const CRMContactsList = () => {
                   <SelectTrigger className="w-28 h-7 text-[10px]"><SelectValue /></SelectTrigger>
                   <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s} className="text-xs capitalize">{s}</SelectItem>)}</SelectContent>
                 </Select>
+                <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={() => openEdit(c)} title="Edit contact">
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
               </CardContent>
             </Card>
           ))}
         </div>
       )}
+
+      {/* Edit Contact Dialog */}
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>Edit Contact</DialogTitle></DialogHeader>
+          {editing && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Name *</Label><Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Email *</Label><Input value={editing.email} onChange={(e) => setEditing({ ...editing, email: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Company</Label><Input value={editing.company} onChange={(e) => setEditing({ ...editing, company: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Phone</Label><Input value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">Pipeline Stage</Label>
+                  <Select value={editing.pipeline_stage} onValueChange={(v) => setEditing({ ...editing, pipeline_stage: v })}>
+                    <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div><Label className="text-xs">Lead Source</Label><Input value={editing.lead_source} onChange={(e) => setEditing({ ...editing, lead_source: e.target.value })} className="text-xs h-9" /></div>
+              </div>
+              <div><Label className="text-xs">Notes</Label><Textarea value={editing.notes} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} className="text-xs" rows={5} /></div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setEditing(null)} className="flex-1">Cancel</Button>
+                <Button onClick={saveEdit} disabled={savingEdit} className="flex-1">{savingEdit ? "Saving..." : "Save Changes"}</Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
