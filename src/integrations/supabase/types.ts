@@ -2706,6 +2706,9 @@ export type Database = {
           agency_name: string | null
           created_at: string
           email: string
+          email_verification_result: Json | null
+          email_verification_status: string | null
+          email_verified_at: string | null
           engagement_score: number | null
           id: string
           is_unsubscribed: boolean | null
@@ -2724,6 +2727,9 @@ export type Database = {
           agency_name?: string | null
           created_at?: string
           email: string
+          email_verification_result?: Json | null
+          email_verification_status?: string | null
+          email_verified_at?: string | null
           engagement_score?: number | null
           id?: string
           is_unsubscribed?: boolean | null
@@ -2742,6 +2748,9 @@ export type Database = {
           agency_name?: string | null
           created_at?: string
           email?: string
+          email_verification_result?: Json | null
+          email_verification_status?: string | null
+          email_verified_at?: string | null
           engagement_score?: number | null
           id?: string
           is_unsubscribed?: boolean | null
