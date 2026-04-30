@@ -330,11 +330,15 @@ const CRMContactsList = () => {
                   <User className="w-4 h-4 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-semibold text-foreground truncate">{c.name}</p>
                     <Badge variant="outline" className={`text-[9px] px-1.5 ${STAGE_COLORS[c.pipeline_stage] || ""}`}>
                       {c.pipeline_stage}
                     </Badge>
+                    <Badge variant="outline" className={`text-[9px] px-1.5 ${SENIORITY_COLORS[c._seniority]}`}>
+                      {c._seniority}
+                    </Badge>
+                    {c.job_title && <span className="text-[10px] text-muted-foreground/80 truncate">{c.job_title}</span>}
                   </div>
                   <div className="flex items-center gap-3 mt-0.5 text-[11px] text-muted-foreground">
                     {c.email && <span className="flex items-center gap-1 truncate"><Mail className="w-3 h-3" />{c.email}</span>}
