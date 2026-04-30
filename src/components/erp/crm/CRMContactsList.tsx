@@ -99,14 +99,18 @@ const CRMContactsList = () => {
   const [newClient, setNewClient] = useState({ name: "", email: "", company: "", job_title: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
   const [editing, setEditing] = useState<EditState | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>(() => (localStorage.getItem("crm_sort") as SortMode) || "lastname_asc");
+  const [segment, setSegment] = useState<SegmentMode>(() => (localStorage.getItem("crm_segment") as SegmentMode) || "all");
   const [searchParams] = useSearchParams();
 
   useEffect(() => { loadClients(); }, []);
+  useEffect(() => { localStorage.setItem("crm_sort", sortMode); }, [sortMode]);
+  useEffect(() => { localStorage.setItem("crm_segment", segment); }, [segment]);
 
   const loadClients = async () => {
     const { data, error } = await supabase
       .from("clients")
-      .select("id, name, email, company, phone, pipeline_stage, last_contact_at, next_followup_at, lead_source, tags, service_type, created_at")
+      .select("id, name, email, company, job_title, phone, pipeline_stage, last_contact_at, next_followup_at, lead_source, tags, service_type, created_at")
       .order("created_at", { ascending: false });
     if (!error && data) setClients(data as Client[]);
     setLoading(false);
