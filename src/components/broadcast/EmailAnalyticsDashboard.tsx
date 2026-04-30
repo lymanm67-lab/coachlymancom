@@ -65,6 +65,36 @@ export default function EmailAnalyticsDashboard() {
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+
+  const statusOptions = useMemo(() => {
+    const set = new Set(campaigns.map((c) => c.status).filter(Boolean));
+    return Array.from(set).sort();
+  }, [campaigns]);
+
+  const typeOptions = useMemo(() => {
+    const set = new Set(campaigns.map((c) => c.campaign_type || "uncategorized"));
+    return Array.from(set).sort();
+  }, [campaigns]);
+
+  const filteredCampaigns = useMemo(() => {
+    return campaigns.filter((c) => {
+      if (statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (typeFilter !== "all" && (c.campaign_type || "uncategorized") !== typeFilter) return false;
+      return true;
+    });
+  }, [campaigns, statusFilter, typeFilter]);
+
+  const funnel = useMemo(() => {
+    const sent = filteredCampaigns.reduce((a, c) => a + c.total_sent, 0);
+    const opens = filteredCampaigns.reduce((a, c) => a + c.total_opens, 0);
+    const clicks = filteredCampaigns.reduce((a, c) => a + c.total_clicks, 0);
+    const replies = filteredCampaigns.reduce((a, c) => a + c.total_replies, 0);
+    const bounced = filteredCampaigns.reduce((a, c) => a + c.total_bounced, 0);
+    return { sent, opens, clicks, replies, bounced };
+  }, [filteredCampaigns]);
+
 
   const activeRange = useMemo(() => {
     if (rangeKey === "custom" && customRange.from && customRange.to) {
