@@ -42,6 +42,8 @@ const MarketingContacts = () => {
   const [validations, setValidations] = useState<Record<string, Validation>>({});
   const [search, setSearch] = useState("");
   const [tier, setTier] = useState<"all" | "deliverable" | "risky" | "unverified">("all");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<"recent" | "oldest" | "name" | "tag">("recent");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ const MarketingContacts = () => {
         .from("broadcast_contacts")
         .select("id, email, name, agency_name, status, tags, created_at")
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(1000);
       const list = (data as Contact[]) || [];
       setContacts(list);
 
