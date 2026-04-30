@@ -316,6 +316,8 @@ const CRMContactsList = () => {
               ["Coordinator", `Coordinator (${segmentCounts.Coordinator || 0})`, SENIORITY_COLORS.Coordinator],
               ["Staff", `Staff (${segmentCounts.Staff || 0})`, SENIORITY_COLORS.Staff],
               ["Unclassified", `Unclassified (${segmentCounts.Unclassified || 0})`, SENIORITY_COLORS.Unclassified],
+              ["tag:HR26", `HR26 (${hr26Count})`, "bg-orange-500/15 text-orange-400 border-orange-500/30"],
+              ["tag:DODD Agency", `DODD Agency (${doddCount})`, "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"],
             ] as Array<[SegmentMode, string, string]>).map(([key, label, chipCls]) => (
               <SelectItem key={key} value={key} className="text-xs">
                 <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${chipCls}`}>
