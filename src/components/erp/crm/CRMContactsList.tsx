@@ -87,7 +87,7 @@ const getLastName = (name: string): string => {
 };
 
 type SortMode = "lastname_asc" | "lastname_desc" | "company_asc" | "jobtitle_asc" | "seniority" | "recent";
-type SegmentMode = "all" | "decision_makers" | "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified";
+type SegmentMode = "all" | "decision_makers" | "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified" | "tag:HR26" | "tag:DODD Agency";
 
 
 const CRMContactsList = () => {
@@ -187,7 +187,11 @@ const CRMContactsList = () => {
     const matchStage = stageFilter === "all" || c.pipeline_stage === stageFilter;
     const matchSegment =
       segment === "all" ||
-      (segment === "decision_makers" ? (c._seniority === "Executive" || c._seniority === "Director") : c._seniority === segment);
+      (segment === "decision_makers"
+        ? (c._seniority === "Executive" || c._seniority === "Director")
+        : segment.startsWith("tag:")
+          ? (c.tags || []).includes(segment.slice(4))
+          : c._seniority === segment);
     return matchSearch && matchStage && matchSegment;
   });
 
@@ -208,6 +212,8 @@ const CRMContactsList = () => {
     return acc;
   }, {} as Record<Seniority, number>);
   const decisionMakerCount = (segmentCounts.Executive || 0) + (segmentCounts.Director || 0);
+  const hr26Count = withSeniority.filter((c) => (c.tags || []).includes("HR26")).length;
+  const doddCount = withSeniority.filter((c) => (c.tags || []).includes("DODD Agency")).length;
 
   const daysAgo = (d: string | null) => {
     if (!d) return null;
@@ -310,6 +316,8 @@ const CRMContactsList = () => {
               ["Coordinator", `Coordinator (${segmentCounts.Coordinator || 0})`, SENIORITY_COLORS.Coordinator],
               ["Staff", `Staff (${segmentCounts.Staff || 0})`, SENIORITY_COLORS.Staff],
               ["Unclassified", `Unclassified (${segmentCounts.Unclassified || 0})`, SENIORITY_COLORS.Unclassified],
+              ["tag:HR26", `HR26 (${hr26Count})`, "bg-orange-500/15 text-orange-400 border-orange-500/30"],
+              ["tag:DODD Agency", `DODD Agency (${doddCount})`, "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"],
             ] as Array<[SegmentMode, string, string]>).map(([key, label, chipCls]) => (
               <SelectItem key={key} value={key} className="text-xs">
                 <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${chipCls}`}>
