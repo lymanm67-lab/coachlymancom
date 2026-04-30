@@ -399,8 +399,8 @@ export default function EmailAnalyticsDashboard() {
                     </div>
                   );
                 })}
-                {overview.totalSent === 0 && (
-                  <p className="text-center text-sm text-muted-foreground py-4">No sends in this date range.</p>
+                {funnel.sent === 0 && (
+                  <p className="text-center text-sm text-muted-foreground py-4">No sends match the selected filters and date range.</p>
                 )}
               </div>
             );
