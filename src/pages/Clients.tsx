@@ -157,7 +157,7 @@ const Clients = () => {
           </div>
           <div className="flex gap-2">
             <BulkContactImporter onSaved={fetchClients} />
-            <BusinessCardScanner onSaved={fetchClients} />
+            <BusinessCardScanner onSaved={fetchClients} autoOpen={searchParams.get("scan") === "1"} />
             <Button onClick={openNew}>
               <Plus className="w-4 h-4 mr-1.5" />
               Add Client
