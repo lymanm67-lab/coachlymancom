@@ -88,6 +88,10 @@ const MarketingContacts = () => {
       const match = c.email.toLowerCase().includes(q) || c.name?.toLowerCase().includes(q) || c.agency_name?.toLowerCase().includes(q);
       if (!match) return false;
     }
+    if (selectedTags.length > 0) {
+      const ctags = c.tags ?? [];
+      if (!selectedTags.every(t => ctags.includes(t))) return false;
+    }
     if (tier === "all") return true;
     const conf = c.validation?.email_confidence ?? null;
     if (tier === "deliverable") return conf != null && conf >= 90;
@@ -96,7 +100,20 @@ const MarketingContacts = () => {
     return true;
   });
 
-  const counts = useMemo(() => {
+  const sorted = useMemo(() => {
+    const arr = [...filtered];
+    if (sortBy === "recent") arr.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+    else if (sortBy === "oldest") arr.sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
+    else if (sortBy === "name") arr.sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
+    else if (sortBy === "tag") arr.sort((a, b) => (a.tags?.[0] ?? "zzz").localeCompare(b.tags?.[0] ?? "zzz"));
+    return arr;
+  }, [filtered, sortBy]);
+
+  const allTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    enriched.forEach(c => (c.tags ?? []).forEach(t => counts.set(t, (counts.get(t) ?? 0) + 1)));
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [enriched]);
     let deliverable = 0, risky = 0, unverified = 0;
     enriched.forEach(c => {
       const conf = c.validation?.email_confidence;
