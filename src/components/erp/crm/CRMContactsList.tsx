@@ -87,7 +87,7 @@ const getLastName = (name: string): string => {
 };
 
 type SortMode = "lastname_asc" | "lastname_desc" | "company_asc" | "jobtitle_asc" | "seniority" | "recent";
-type SegmentMode = "all" | "decision_makers" | "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified";
+type SegmentMode = "all" | "decision_makers" | "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified" | "tag:HR26" | "tag:DODD Agency";
 
 
 const CRMContactsList = () => {
