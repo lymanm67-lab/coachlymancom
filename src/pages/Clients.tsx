@@ -44,6 +44,7 @@ const emptyForm = {
 
 const Clients = () => {
   const { checking, isAdmin } = useRequireAdmin();
+  const [searchParams] = useSearchParams();
   const isMobile = useIsMobile();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
