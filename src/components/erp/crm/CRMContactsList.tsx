@@ -164,6 +164,7 @@ const CRMContactsList = () => {
             {STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
           </SelectContent>
         </Select>
+        <BusinessCardScanner onSaved={loadClients} autoOpen={searchParams.get("scan") === "1"} />
         <Dialog open={showAdd} onOpenChange={setShowAdd}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2 text-xs h-9"><Plus className="w-3.5 h-3.5" /> Add Contact</Button>
