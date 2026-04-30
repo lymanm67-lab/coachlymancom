@@ -31,6 +31,7 @@ type Client = {
   name: string;
   email: string;
   company: string | null;
+  job_title: string | null;
   phone: string | null;
   pipeline_stage: string;
   last_contact_at: string | null;
@@ -46,11 +47,48 @@ type EditState = {
   name: string;
   email: string;
   company: string;
+  job_title: string;
   phone: string;
   pipeline_stage: string;
   lead_source: string;
   notes: string;
 };
+
+type Seniority = "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified";
+
+const SENIORITY_COLORS: Record<Seniority, string> = {
+  Executive: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  Director: "bg-teal-500/15 text-teal-400 border-teal-500/30",
+  Manager: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  Coordinator: "bg-violet-500/15 text-violet-400 border-violet-500/30",
+  Staff: "bg-slate-500/15 text-slate-400 border-slate-500/30",
+  Unclassified: "bg-muted/30 text-muted-foreground border-border/30",
+};
+
+const SENIORITY_RANK: Record<Seniority, number> = {
+  Executive: 1, Director: 2, Manager: 3, Coordinator: 4, Staff: 5, Unclassified: 6,
+};
+
+const classifySeniority = (jobTitle: string | null | undefined): Seniority => {
+  if (!jobTitle) return "Unclassified";
+  const t = jobTitle.toLowerCase();
+  if (/\b(ceo|cfo|coo|cto|chro|cmo|ciso|cio|chief|founder|owner|partner|president|principal owner|evp|svp|vp|vice president)\b/.test(t)) return "Executive";
+  if (/\b(director|head of|dean|chair)\b/.test(t)) return "Director";
+  if (/\b(manager|mgr|lead|supervisor|principal|foreman)\b/.test(t)) return "Manager";
+  if (/\b(coordinator|specialist|analyst|administrator|generalist|consultant|advisor|officer|recruiter|partner business|business partner)\b/.test(t)) return "Coordinator";
+  return "Staff";
+};
+
+const getLastName = (name: string): string => {
+  if (!name) return "";
+  const cleaned = name.replace(/,?\s+(jr\.?|sr\.?|ii|iii|iv|phd|md|esq\.?)$/i, "").trim();
+  const parts = cleaned.split(/\s+/);
+  return parts.length > 1 ? parts[parts.length - 1] : cleaned;
+};
+
+type SortMode = "lastname_asc" | "lastname_desc" | "company_asc" | "jobtitle_asc" | "seniority" | "recent";
+type SegmentMode = "all" | "decision_makers" | "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified";
+
 
 const CRMContactsList = () => {
   const [clients, setClients] = useState<Client[]>([]);
@@ -61,14 +99,18 @@ const CRMContactsList = () => {
   const [newClient, setNewClient] = useState({ name: "", email: "", company: "", job_title: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
   const [editing, setEditing] = useState<EditState | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>(() => (localStorage.getItem("crm_sort") as SortMode) || "lastname_asc");
+  const [segment, setSegment] = useState<SegmentMode>(() => (localStorage.getItem("crm_segment") as SegmentMode) || "all");
   const [searchParams] = useSearchParams();
 
   useEffect(() => { loadClients(); }, []);
+  useEffect(() => { localStorage.setItem("crm_sort", sortMode); }, [sortMode]);
+  useEffect(() => { localStorage.setItem("crm_segment", segment); }, [segment]);
 
   const loadClients = async () => {
     const { data, error } = await supabase
       .from("clients")
-      .select("id, name, email, company, phone, pipeline_stage, last_contact_at, next_followup_at, lead_source, tags, service_type, created_at")
+      .select("id, name, email, company, job_title, phone, pipeline_stage, last_contact_at, next_followup_at, lead_source, tags, service_type, created_at")
       .order("created_at", { ascending: false });
     if (!error && data) setClients(data as Client[]);
     setLoading(false);
@@ -109,6 +151,7 @@ const CRMContactsList = () => {
       name: c.name || "",
       email: c.email || "",
       company: c.company || "",
+      job_title: c.job_title || "",
       phone: c.phone || "",
       pipeline_stage: c.pipeline_stage || "lead",
       lead_source: c.lead_source || "",
@@ -124,6 +167,7 @@ const CRMContactsList = () => {
       name: editing.name,
       email: editing.email,
       company: editing.company || null,
+      job_title: editing.job_title || null,
       phone: editing.phone || null,
       pipeline_stage: editing.pipeline_stage,
       lead_source: editing.lead_source || null,
@@ -136,11 +180,34 @@ const CRMContactsList = () => {
     loadClients();
   };
 
-  const filtered = clients.filter((c) => {
-    const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()) || (c.company?.toLowerCase().includes(search.toLowerCase()));
+  const withSeniority = clients.map((c) => ({ ...c, _seniority: classifySeniority(c.job_title), _lastName: getLastName(c.name) }));
+
+  const filtered = withSeniority.filter((c) => {
+    const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()) || (c.company?.toLowerCase().includes(search.toLowerCase())) || (c.job_title?.toLowerCase().includes(search.toLowerCase()));
     const matchStage = stageFilter === "all" || c.pipeline_stage === stageFilter;
-    return matchSearch && matchStage;
+    const matchSegment =
+      segment === "all" ||
+      (segment === "decision_makers" ? (c._seniority === "Executive" || c._seniority === "Director") : c._seniority === segment);
+    return matchSearch && matchStage && matchSegment;
   });
+
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sortMode) {
+      case "lastname_asc": return a._lastName.localeCompare(b._lastName);
+      case "lastname_desc": return b._lastName.localeCompare(a._lastName);
+      case "company_asc": return (a.company || "zzz").localeCompare(b.company || "zzz");
+      case "jobtitle_asc": return (a.job_title || "zzz").localeCompare(b.job_title || "zzz");
+      case "seniority": return SENIORITY_RANK[a._seniority] - SENIORITY_RANK[b._seniority] || a._lastName.localeCompare(b._lastName);
+      case "recent": return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      default: return 0;
+    }
+  });
+
+  const segmentCounts = withSeniority.reduce((acc, c) => {
+    acc[c._seniority] = (acc[c._seniority] || 0) + 1;
+    return acc;
+  }, {} as Record<Seniority, number>);
+  const decisionMakerCount = (segmentCounts.Executive || 0) + (segmentCounts.Director || 0);
 
   const daysAgo = (d: string | null) => {
     if (!d) return null;
@@ -164,6 +231,20 @@ const CRMContactsList = () => {
           <SelectContent>
             <SelectItem value="all">All stages</SelectItem>
             {STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={sortMode} onValueChange={(v) => setSortMode(v as SortMode)}>
+          <SelectTrigger className="w-44 h-9 text-xs">
+            <ArrowUpDown className="w-3 h-3 mr-1" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="lastname_asc">Last Name (A→Z)</SelectItem>
+            <SelectItem value="lastname_desc">Last Name (Z→A)</SelectItem>
+            <SelectItem value="company_asc">Company (A→Z)</SelectItem>
+            <SelectItem value="jobtitle_asc">Job Title (A→Z)</SelectItem>
+            <SelectItem value="seniority">Seniority (Exec→Staff)</SelectItem>
+            <SelectItem value="recent">Recently Added</SelectItem>
           </SelectContent>
         </Select>
         <BusinessCardScanner onSaved={loadClients} autoOpen={searchParams.get("scan") === "1"} />
@@ -212,25 +293,52 @@ const CRMContactsList = () => {
         })}
       </div>
 
+      {/* Seniority segment chips */}
+      <div className="flex gap-2 flex-wrap items-center">
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70 mr-1">Segment:</span>
+        {([
+          ["all", `All (${withSeniority.length})`, "border-border/30 text-muted-foreground"],
+          ["decision_makers", `Decision Makers (${decisionMakerCount})`, "bg-primary/15 text-primary border-primary/30"],
+          ["Executive", `Executive (${segmentCounts.Executive || 0})`, SENIORITY_COLORS.Executive],
+          ["Director", `Director (${segmentCounts.Director || 0})`, SENIORITY_COLORS.Director],
+          ["Manager", `Manager (${segmentCounts.Manager || 0})`, SENIORITY_COLORS.Manager],
+          ["Coordinator", `Coordinator (${segmentCounts.Coordinator || 0})`, SENIORITY_COLORS.Coordinator],
+          ["Staff", `Staff (${segmentCounts.Staff || 0})`, SENIORITY_COLORS.Staff],
+          ["Unclassified", `Unclassified (${segmentCounts.Unclassified || 0})`, SENIORITY_COLORS.Unclassified],
+        ] as Array<[SegmentMode, string, string]>).map(([key, label, activeCls]) => (
+          <button
+            key={key}
+            onClick={() => setSegment(segment === key ? "all" : key)}
+            className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors ${segment === key ? activeCls : "border-border/30 text-muted-foreground hover:text-foreground"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* List */}
       {loading ? (
         <div className="flex justify-center py-10"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>
-      ) : filtered.length === 0 ? (
+      ) : sorted.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-10">No contacts found</p>
       ) : (
         <div className="space-y-2">
-          {filtered.map((c) => (
+          {sorted.map((c) => (
             <Card key={c.id} className="bg-card/70 border-border/30 hover:border-border/60 transition-colors">
               <CardContent className="p-4 flex items-center gap-4">
                 <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                   <User className="w-4 h-4 text-primary" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-semibold text-foreground truncate">{c.name}</p>
                     <Badge variant="outline" className={`text-[9px] px-1.5 ${STAGE_COLORS[c.pipeline_stage] || ""}`}>
                       {c.pipeline_stage}
                     </Badge>
+                    <Badge variant="outline" className={`text-[9px] px-1.5 ${SENIORITY_COLORS[c._seniority]}`}>
+                      {c._seniority}
+                    </Badge>
+                    {c.job_title && <span className="text-[10px] text-muted-foreground/80 truncate">{c.job_title}</span>}
                   </div>
                   <div className="flex items-center gap-3 mt-0.5 text-[11px] text-muted-foreground">
                     {c.email && <span className="flex items-center gap-1 truncate"><Mail className="w-3 h-3" />{c.email}</span>}
@@ -272,8 +380,11 @@ const CRMContactsList = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><Label className="text-xs">Company</Label><Input value={editing.company} onChange={(e) => setEditing({ ...editing, company: e.target.value })} className="text-xs h-9" /></div>
-                <div><Label className="text-xs">Phone</Label><Input value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Job Title</Label><Input value={editing.job_title} onChange={(e) => setEditing({ ...editing, job_title: e.target.value })} className="text-xs h-9" placeholder="e.g. HR Director" /></div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Phone</Label><Input value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} className="text-xs h-9" /></div>
+                <div /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">Pipeline Stage</Label>
