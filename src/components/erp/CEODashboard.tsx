@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   DollarSign, Users, FileText, AlertTriangle, TrendingUp,
   Clock, Zap, ArrowUpRight, ArrowDownRight, CheckCircle2,
-  CalendarDays, Target, Sparkles, X, Eye, EyeOff, Copy, Check,
+  CalendarDays, Target, Sparkles, X, Eye, EyeOff, Copy, Check, ScanLine,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -366,6 +366,7 @@ const CEODashboard = () => {
           <div className="flex flex-wrap gap-2">
             {[
               { label: "New Client", path: "/clients", icon: Users },
+              { label: "Scan Business Card", path: "/clients?scan=1", icon: ScanLine },
               { label: "Create Proposal", path: "/admin/documents?tab=proposals", icon: FileText },
               { label: "Send Invoice", path: "/invoices", icon: DollarSign },
               { label: "New Blog Post", path: "/content-admin", icon: CalendarDays },
