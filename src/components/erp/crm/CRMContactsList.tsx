@@ -58,7 +58,7 @@ const CRMContactsList = () => {
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [showAdd, setShowAdd] = useState(false);
-  const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+  const [newClient, setNewClient] = useState({ name: "", email: "", company: "", job_title: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
   const [editing, setEditing] = useState<EditState | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [searchParams] = useSearchParams();
