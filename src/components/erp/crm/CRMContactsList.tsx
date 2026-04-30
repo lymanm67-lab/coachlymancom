@@ -80,6 +80,7 @@ const CRMContactsList = () => {
       name: newClient.name,
       email: newClient.email,
       company: newClient.company || null,
+      job_title: newClient.job_title || null,
       phone: newClient.phone || null,
       pipeline_stage: newClient.pipeline_stage,
       lead_source: newClient.lead_source || null,
