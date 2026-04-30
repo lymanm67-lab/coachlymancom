@@ -180,11 +180,34 @@ const CRMContactsList = () => {
     loadClients();
   };
 
-  const filtered = clients.filter((c) => {
-    const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()) || (c.company?.toLowerCase().includes(search.toLowerCase()));
+  const withSeniority = clients.map((c) => ({ ...c, _seniority: classifySeniority(c.job_title), _lastName: getLastName(c.name) }));
+
+  const filtered = withSeniority.filter((c) => {
+    const matchSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()) || (c.company?.toLowerCase().includes(search.toLowerCase())) || (c.job_title?.toLowerCase().includes(search.toLowerCase()));
     const matchStage = stageFilter === "all" || c.pipeline_stage === stageFilter;
-    return matchSearch && matchStage;
+    const matchSegment =
+      segment === "all" ||
+      (segment === "decision_makers" ? (c._seniority === "Executive" || c._seniority === "Director") : c._seniority === segment);
+    return matchSearch && matchStage && matchSegment;
   });
+
+  const sorted = [...filtered].sort((a, b) => {
+    switch (sortMode) {
+      case "lastname_asc": return a._lastName.localeCompare(b._lastName);
+      case "lastname_desc": return b._lastName.localeCompare(a._lastName);
+      case "company_asc": return (a.company || "zzz").localeCompare(b.company || "zzz");
+      case "jobtitle_asc": return (a.job_title || "zzz").localeCompare(b.job_title || "zzz");
+      case "seniority": return SENIORITY_RANK[a._seniority] - SENIORITY_RANK[b._seniority] || a._lastName.localeCompare(b._lastName);
+      case "recent": return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      default: return 0;
+    }
+  });
+
+  const segmentCounts = withSeniority.reduce((acc, c) => {
+    acc[c._seniority] = (acc[c._seniority] || 0) + 1;
+    return acc;
+  }, {} as Record<Seniority, number>);
+  const decisionMakerCount = (segmentCounts.Executive || 0) + (segmentCounts.Director || 0);
 
   const daysAgo = (d: string | null) => {
     if (!d) return null;
