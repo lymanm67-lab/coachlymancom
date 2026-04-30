@@ -23,10 +23,11 @@ const empty: CardData = { name: "", title: "", company: "", email: "", phone: ""
 
 interface Props {
   onSaved?: () => void;
+  autoOpen?: boolean;
 }
 
-export const BusinessCardScanner = ({ onSaved }: Props) => {
-  const [open, setOpen] = useState(false);
+export const BusinessCardScanner = ({ onSaved, autoOpen }: Props) => {
+  const [open, setOpen] = useState(!!autoOpen);
   const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
