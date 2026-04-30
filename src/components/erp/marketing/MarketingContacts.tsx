@@ -152,10 +152,71 @@ const MarketingContacts = () => {
           {tierBtn("risky", "⚠ Risky", counts.risky, "text-red-400")}
           {tierBtn("unverified", "? Unverified", counts.unverified, "text-muted-foreground")}
         </div>
-        <p className="text-xs text-muted-foreground ml-auto">{filtered.length} shown</p>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="h-7 text-[10px] gap-1">
+              <Tag className="w-3 h-3" />
+              Tags{selectedTags.length > 0 && <span className="text-primary">· {selectedTags.length}</span>}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-72 p-3" align="start">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-[11px] font-medium text-muted-foreground">Filter by tag</p>
+              {selectedTags.length > 0 && (
+                <button onClick={() => setSelectedTags([])} className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1">
+                  <X className="w-3 h-3" /> Clear
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5 max-h-64 overflow-y-auto">
+              {allTags.length === 0 && <p className="text-[10px] text-muted-foreground">No tags yet.</p>}
+              {allTags.map(([tag, n]) => {
+                const active = selectedTags.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    onClick={() => setSelectedTags(s => active ? s.filter(t => t !== tag) : [...s, tag])}
+                    className={`text-[10px] px-2 py-1 rounded-full border transition-colors ${
+                      active ? "bg-primary/15 border-primary/40 text-primary" : "border-border text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tag} <span className="opacity-60">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        <select
+          value={sortBy}
+          onChange={e => setSortBy(e.target.value as typeof sortBy)}
+          className="h-7 text-[10px] rounded border border-border bg-background px-2 text-foreground"
+        >
+          <option value="recent">Sort: Recent</option>
+          <option value="oldest">Sort: Oldest</option>
+          <option value="name">Sort: Name</option>
+          <option value="tag">Sort: Tag</option>
+        </select>
+
+        <p className="text-xs text-muted-foreground ml-auto">{sorted.length} shown</p>
       </div>
 
-      {filtered.length === 0 ? (
+      {selectedTags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {selectedTags.map(t => (
+            <Badge key={t} variant="secondary" className="text-[10px] gap-1">
+              {t}
+              <button onClick={() => setSelectedTags(s => s.filter(x => x !== t))} className="hover:text-foreground">
+                <X className="w-2.5 h-2.5" />
+              </button>
+            </Badge>
+          ))}
+        </div>
+      )}
+
+      {sorted.length === 0 ? (
         <Card><CardContent className="py-12 text-center text-muted-foreground text-sm">No contacts found.</CardContent></Card>
       ) : (
         <div className="grid gap-2">
