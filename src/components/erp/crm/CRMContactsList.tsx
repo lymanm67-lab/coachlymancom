@@ -184,8 +184,6 @@ const CRMContactsList = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><Label className="text-xs">Phone</Label><Input value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} className="text-xs h-9" /></div>
-                <div /></div>
-              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">Pipeline Stage</Label>
                   <Select value={newClient.pipeline_stage} onValueChange={(v) => setNewClient({ ...newClient, pipeline_stage: v })}>
