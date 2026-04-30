@@ -220,7 +220,7 @@ const MarketingContacts = () => {
         <Card><CardContent className="py-12 text-center text-muted-foreground text-sm">No contacts found.</CardContent></Card>
       ) : (
         <div className="grid gap-2">
-          {filtered.map(c => (
+          {sorted.map(c => (
             <Card key={c.id}>
               <CardContent className="py-3 flex items-center gap-3">
                 {c.validation?.email_confidence != null ? (
