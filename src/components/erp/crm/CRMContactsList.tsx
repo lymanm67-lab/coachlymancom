@@ -187,7 +187,11 @@ const CRMContactsList = () => {
     const matchStage = stageFilter === "all" || c.pipeline_stage === stageFilter;
     const matchSegment =
       segment === "all" ||
-      (segment === "decision_makers" ? (c._seniority === "Executive" || c._seniority === "Director") : c._seniority === segment);
+      (segment === "decision_makers"
+        ? (c._seniority === "Executive" || c._seniority === "Director")
+        : segment.startsWith("tag:")
+          ? (c.tags || []).includes(segment.slice(4))
+          : c._seniority === segment);
     return matchSearch && matchStage && matchSegment;
   });
 
