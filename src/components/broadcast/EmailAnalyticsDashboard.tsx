@@ -308,19 +308,51 @@ export default function EmailAnalyticsDashboard() {
 
       {/* Conversion Funnel */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Conversion Funnel</CardTitle>
+        <CardHeader className="space-y-3">
+          <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+            <div>
+              <CardTitle className="text-lg">Conversion Funnel</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Stage counts and stage-to-stage conversion for {format(activeRange.from, "MMM d")} – {format(activeRange.to, "MMM d, yyyy")}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-40 h-9"><SelectValue placeholder="Status" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  {statusOptions.map((s) => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-44 h-9"><SelectValue placeholder="Audience group" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All audience groups</SelectItem>
+                  {typeOptions.map((t) => (
+                    <SelectItem key={t} value={t}>{t}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {(statusFilter !== "all" || typeFilter !== "all") && (
+                <Button variant="ghost" size="sm" className="h-9" onClick={() => { setStatusFilter("all"); setTypeFilter("all"); }}>
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
           <p className="text-xs text-muted-foreground">
-            Stage counts and stage-to-stage conversion for {format(activeRange.from, "MMM d")} – {format(activeRange.to, "MMM d, yyyy")}
+            Showing {filteredCampaigns.length} of {campaigns.length} campaigns
           </p>
         </CardHeader>
         <CardContent>
           {(() => {
             const stages = [
-              { key: "sent", label: "Sent", value: overview.totalSent, icon: Mail, color: "bg-primary" },
-              { key: "opened", label: "Opened", value: overview.totalOpens, icon: Eye, color: "bg-primary/80" },
-              { key: "clicked", label: "Clicked", value: overview.totalClicks, icon: MousePointerClick, color: "bg-primary/60" },
-              { key: "replied", label: "Replied", value: overview.totalReplies, icon: MessageSquare, color: "bg-accent" },
+              { key: "sent", label: "Sent", value: funnel.sent, icon: Mail, color: "bg-primary" },
+              { key: "opened", label: "Opened", value: funnel.opens, icon: Eye, color: "bg-primary/80" },
+              { key: "clicked", label: "Clicked", value: funnel.clicks, icon: MousePointerClick, color: "bg-primary/60" },
+              { key: "replied", label: "Replied", value: funnel.replies, icon: MessageSquare, color: "bg-accent" },
             ];
             const top = stages[0].value || 1;
             return (
