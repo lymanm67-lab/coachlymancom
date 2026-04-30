@@ -151,6 +151,7 @@ const CRMContactsList = () => {
       name: c.name || "",
       email: c.email || "",
       company: c.company || "",
+      job_title: c.job_title || "",
       phone: c.phone || "",
       pipeline_stage: c.pipeline_stage || "lead",
       lead_source: c.lead_source || "",
