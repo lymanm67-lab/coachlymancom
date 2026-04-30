@@ -366,6 +366,7 @@ const CEODashboard = () => {
           <div className="flex flex-wrap gap-2">
             {[
               { label: "New Client", path: "/clients", icon: Users },
+              { label: "Scan Business Card", path: "/clients?scan=1", icon: ScanLine },
               { label: "Create Proposal", path: "/admin/documents?tab=proposals", icon: FileText },
               { label: "Send Invoice", path: "/invoices", icon: DollarSign },
               { label: "New Blog Post", path: "/content-admin", icon: CalendarDays },
