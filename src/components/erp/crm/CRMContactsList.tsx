@@ -13,6 +13,8 @@ import {
   ChevronRight, Filter, ArrowUpDown, User, Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useSearchParams } from "react-router-dom";
+import { BusinessCardScanner } from "@/components/clients/BusinessCardScanner";
 
 const STAGES = ["lead", "prospect", "proposal", "negotiation", "active", "churned"] as const;
 const STAGE_COLORS: Record<string, string> = {
