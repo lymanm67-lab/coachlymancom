@@ -21,6 +21,7 @@ interface CampaignStats {
   name: string;
   subject: string;
   status: string;
+  campaign_type: string | null;
   sent_at: string | null;
   total_sent: number;
   total_opens: number;
