@@ -1,15 +1,18 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import {
-  BarChart3, Eye, MousePointerClick, MailX, TrendingUp, MessageSquare, AlertTriangle,
-  ArrowUpRight, ArrowDownRight, Mail, Users, Loader2, RefreshCw,
+  Eye, MousePointerClick, MailX, MessageSquare, AlertTriangle,
+  ArrowUpRight, ArrowDownRight, Mail, Loader2, RefreshCw, CalendarIcon,
 } from "lucide-react";
 import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -31,10 +34,24 @@ interface CampaignStats {
   ctr: number;
 }
 
-interface TimeSeriesPoint {
-  date: string;
-  opens: number;
-  clicks: number;
+interface TimeSeriesPoint { date: string; opens: number; clicks: number }
+
+type RangeKey = "7d" | "30d" | "90d" | "365d" | "all" | "custom";
+
+const PRESETS: { key: RangeKey; label: string }[] = [
+  { key: "7d", label: "Last 7 days" },
+  { key: "30d", label: "Last 30 days" },
+  { key: "90d", label: "Last 90 days" },
+  { key: "365d", label: "Last year" },
+  { key: "all", label: "All time" },
+  { key: "custom", label: "Custom range…" },
+];
+
+function presetRange(key: RangeKey): { from: Date; to: Date } {
+  const to = new Date();
+  if (key === "all") return { from: new Date("2000-01-01"), to };
+  const days = key === "7d" ? 7 : key === "30d" ? 30 : key === "90d" ? 90 : 365;
+  return { from: new Date(to.getTime() - days * 86400000), to };
 }
 
 export default function EmailAnalyticsDashboard() {
@@ -43,70 +60,46 @@ export default function EmailAnalyticsDashboard() {
   const [topLinks, setTopLinks] = useState<{ url: string; clicks: number }[]>([]);
   const [recentOpens, setRecentOpens] = useState<any[]>([]);
   const [timeSeries, setTimeSeries] = useState<TimeSeriesPoint[]>([]);
-  const [timeRange, setTimeRange] = useState("30d");
+  const [rangeKey, setRangeKey] = useState<RangeKey>("30d");
+  const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const getDateFilter = () => {
-    const now = new Date();
-    const days = timeRange === "7d" ? 7 : timeRange === "30d" ? 30 : timeRange === "90d" ? 90 : 365;
-    return new Date(now.getTime() - days * 86400000).toISOString();
-  };
+  const activeRange = useMemo(() => {
+    if (rangeKey === "custom" && customRange.from && customRange.to) {
+      return { from: customRange.from, to: customRange.to };
+    }
+    return presetRange(rangeKey === "custom" ? "30d" : rangeKey);
+  }, [rangeKey, customRange]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
-    const since = getDateFilter();
-
-    const [campsRes, opensRes, clicksRes, unsubsRes, bouncedSendsRes] = await Promise.all([
-      supabase.from("broadcast_campaigns").select("id, name, subject, status, sent_at, total_sent, total_opens, total_clicks, total_failed").order("created_at", { ascending: false }).limit(50),
-      supabase.from("email_opens" as any).select("campaign_id, email, opened_at, user_agent").gte("opened_at", since).order("opened_at", { ascending: false }).limit(5000),
-      supabase.from("email_clicks" as any).select("campaign_id, email, url, clicked_at").gte("clicked_at", since).order("clicked_at", { ascending: false }).limit(5000),
-      supabase.from("email_unsubscribes" as any).select("id").gte("unsubscribed_at", since),
-      supabase.from("broadcast_sends").select("campaign_id, status").in("status", ["bounced", "failed", "complained"]),
-    ]);
-
-    const camps = (campsRes.data || []) as any[];
-    const opens = (opensRes.data || []) as any[];
-    const clicks = (clicksRes.data || []) as any[];
-    const unsubs = (unsubsRes.data || []) as any[];
-    const bouncedSends = (bouncedSendsRes.data || []) as any[];
-
-    // Bounces per campaign (from broadcast_sends + total_failed fallback)
-    const bouncesByCampaign = new Map<string, number>();
-    bouncedSends.forEach((s: any) => {
-      bouncesByCampaign.set(s.campaign_id, (bouncesByCampaign.get(s.campaign_id) || 0) + 1);
+    setError(null);
+    const { data, error } = await supabase.rpc("get_broadcast_analytics" as any, {
+      p_from: activeRange.from.toISOString(),
+      p_to: activeRange.to.toISOString(),
     });
+    if (error) {
+      setError(error.message);
+      setLoading(false);
+      return;
+    }
+    const payload = (data || {}) as any;
+    const camps = (payload.campaigns || []) as any[];
+    const totals = (payload.totals || {}) as any;
 
-    // Per-campaign unique opens/clicks computed from raw events (source of truth)
-    const uniqueOpensByCampaign = new Map<string, Set<string>>();
-    const totalOpensByCampaign = new Map<string, number>();
-    opens.forEach((o: any) => {
-      if (!o.campaign_id) return;
-      if (!uniqueOpensByCampaign.has(o.campaign_id)) uniqueOpensByCampaign.set(o.campaign_id, new Set());
-      if (o.email) uniqueOpensByCampaign.get(o.campaign_id)!.add(o.email);
-      totalOpensByCampaign.set(o.campaign_id, (totalOpensByCampaign.get(o.campaign_id) || 0) + 1);
-    });
-    const uniqueClicksByCampaign = new Map<string, Set<string>>();
-    const totalClicksByCampaign = new Map<string, number>();
-    clicks.forEach((c: any) => {
-      if (!c.campaign_id) return;
-      if (!uniqueClicksByCampaign.has(c.campaign_id)) uniqueClicksByCampaign.set(c.campaign_id, new Set());
-      if (c.email) uniqueClicksByCampaign.get(c.campaign_id)!.add(c.email);
-      totalClicksByCampaign.set(c.campaign_id, (totalClicksByCampaign.get(c.campaign_id) || 0) + 1);
-    });
-
-    // Campaign stats — prefer raw event counts; fall back to stored totals if no events in window
-    const campaignStats: CampaignStats[] = camps.map(c => {
+    const campaignStats: CampaignStats[] = camps.map((c) => {
       const sent = c.total_sent || 0;
-      const uniqueOpens = uniqueOpensByCampaign.get(c.id)?.size ?? 0;
-      const uniqueClicks = uniqueClicksByCampaign.get(c.id)?.size ?? 0;
-      const totalOpenEvents = totalOpensByCampaign.get(c.id) ?? 0;
-      const totalClickEvents = totalClicksByCampaign.get(c.id) ?? 0;
-      const opns = uniqueOpens > 0 ? uniqueOpens : (c.total_opens || 0);
-      const clks = uniqueClicks > 0 ? uniqueClicks : (c.total_clicks || 0);
-      const bnc = bouncesByCampaign.get(c.id) ?? (c.total_failed || 0);
-      const replies = 0; // reply tracking not yet wired up
+      const opns = c.total_opens || 0;
+      const clks = c.total_clicks || 0;
+      const bnc = c.total_bounced || 0;
+      const replies = 0;
       return {
-        ...c,
+        id: c.id,
+        name: c.name,
+        subject: c.subject,
+        status: c.status,
+        sent_at: c.sent_at,
         total_sent: sent,
         total_opens: opns,
         total_clicks: clks,
@@ -121,46 +114,24 @@ export default function EmailAnalyticsDashboard() {
     });
     setCampaigns(campaignStats);
 
-    // Overview — sum unique opens/clicks across campaigns so it matches per-campaign cards
-    const totalSent = camps.reduce((s, c) => s + (c.total_sent || 0), 0);
-    const totalBounced = campaignStats.reduce((s, c) => s + c.total_bounced, 0);
-    const totalReplies = 0;
-    const totalOpens = campaignStats.reduce((s, c) => s + c.total_opens, 0);
-    const totalClicks = campaignStats.reduce((s, c) => s + c.total_clicks, 0);
-    const avgOpenRate = totalSent > 0 ? (totalOpens / totalSent) * 100 : 0;
-    const avgClickRate = totalSent > 0 ? (totalClicks / totalSent) * 100 : 0;
-    const avgBounceRate = totalSent > 0 ? (totalBounced / totalSent) * 100 : 0;
-    const avgReplyRate = totalSent > 0 ? (totalReplies / totalSent) * 100 : 0;
-    setOverview({ totalSent, totalOpens, totalClicks, totalUnsubs: unsubs.length, totalBounced, totalReplies, avgOpenRate, avgClickRate, avgBounceRate, avgReplyRate });
-
-    // Top clicked links
-    const linkMap = new Map<string, number>();
-    clicks.forEach((c: any) => { linkMap.set(c.url, (linkMap.get(c.url) || 0) + 1); });
-    setTopLinks(Array.from(linkMap.entries()).map(([url, clicks]) => ({ url, clicks })).sort((a, b) => b.clicks - a.clicks).slice(0, 10));
-
-    // Recent opens
-    setRecentOpens(opens.slice(0, 20));
-
-    // Time series (group by day)
-    const tsMap = new Map<string, { opens: number; clicks: number }>();
-    opens.forEach((o: any) => {
-      const day = o.opened_at?.slice(0, 10);
-      if (!day) return;
-      const existing = tsMap.get(day) || { opens: 0, clicks: 0 };
-      existing.opens++;
-      tsMap.set(day, existing);
+    const totalSent = Number(totals.total_sent || 0);
+    const totalOpens = Number(totals.total_opens || 0);
+    const totalClicks = Number(totals.total_clicks || 0);
+    const totalBounced = Number(totals.total_bounced || 0);
+    setOverview({
+      totalSent, totalOpens, totalClicks, totalBounced,
+      totalUnsubs: Number(payload.unsubscribes || 0),
+      totalReplies: 0,
+      avgOpenRate: totalSent > 0 ? (totalOpens / totalSent) * 100 : 0,
+      avgClickRate: totalSent > 0 ? (totalClicks / totalSent) * 100 : 0,
+      avgBounceRate: totalSent > 0 ? (totalBounced / totalSent) * 100 : 0,
+      avgReplyRate: 0,
     });
-    clicks.forEach((c: any) => {
-      const day = c.clicked_at?.slice(0, 10);
-      if (!day) return;
-      const existing = tsMap.get(day) || { opens: 0, clicks: 0 };
-      existing.clicks++;
-      tsMap.set(day, existing);
-    });
-    setTimeSeries(Array.from(tsMap.entries()).map(([date, d]) => ({ date, ...d })).sort((a, b) => a.date.localeCompare(b.date)));
-
+    setTimeSeries((payload.time_series || []).map((p: any) => ({ date: String(p.date).slice(0, 10), opens: Number(p.opens || 0), clicks: Number(p.clicks || 0) })));
+    setTopLinks((payload.top_links || []).map((l: any) => ({ url: l.url, clicks: Number(l.clicks || 0) })));
+    setRecentOpens(payload.recent_opens || []);
     setLoading(false);
-  }, [timeRange]);
+  }, [activeRange.from, activeRange.to]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -192,24 +163,61 @@ export default function EmailAnalyticsDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h2 className="text-2xl font-bold">Email Analytics</h2>
-          <p className="text-muted-foreground">Track opens, clicks, and engagement across all campaigns</p>
+          <p className="text-muted-foreground">
+            {format(activeRange.from, "MMM d, yyyy")} – {format(activeRange.to, "MMM d, yyyy")}
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+        <div className="flex flex-wrap gap-2">
+          <Select value={rangeKey} onValueChange={(v) => setRangeKey(v as RangeKey)}>
+            <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="7d">Last 7 days</SelectItem>
-              <SelectItem value="30d">Last 30 days</SelectItem>
-              <SelectItem value="90d">Last 90 days</SelectItem>
-              <SelectItem value="365d">Last year</SelectItem>
+              {PRESETS.map((p) => (
+                <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" onClick={fetchData}><RefreshCw className="h-4 w-4" /></Button>
+
+          {rangeKey === "custom" && (
+            <>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="justify-start gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    {customRange.from ? format(customRange.from, "MMM d, yyyy") : "From"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="p-0" align="start">
+                  <Calendar mode="single" selected={customRange.from} onSelect={(d) => setCustomRange((r) => ({ ...r, from: d ?? undefined }))} initialFocus />
+                </PopoverContent>
+              </Popover>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="justify-start gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    {customRange.to ? format(customRange.to, "MMM d, yyyy") : "To"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="p-0" align="start">
+                  <Calendar mode="single" selected={customRange.to} onSelect={(d) => setCustomRange((r) => ({ ...r, to: d ?? undefined }))} initialFocus />
+                </PopoverContent>
+              </Popover>
+            </>
+          )}
+
+          <Button variant="outline" size="icon" onClick={fetchData} title="Refresh">
+            <RefreshCw className="h-4 w-4" />
+          </Button>
         </div>
       </div>
+
+      {error && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+          {error}
+        </div>
+      )}
 
       {/* Overview Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -272,14 +280,15 @@ export default function EmailAnalyticsDashboard() {
           <CardHeader><CardTitle className="text-lg">Engagement Timeline</CardTitle></CardHeader>
           <CardContent>
             <div className="flex gap-1 items-end h-32">
-              {timeSeries.slice(-30).map((point, i) => {
-                const maxVal = Math.max(...timeSeries.map(p => p.opens + p.clicks), 1);
-                const height = ((point.opens + point.clicks) / maxVal) * 100;
+              {timeSeries.slice(-60).map((point, i) => {
+                const maxVal = Math.max(...timeSeries.map((p) => p.opens + p.clicks), 1);
+                const total = point.opens + point.clicks;
+                const height = (total / maxVal) * 100;
                 return (
                   <div key={i} className="flex-1 flex flex-col items-center gap-0.5" title={`${point.date}: ${point.opens} opens, ${point.clicks} clicks`}>
                     <div className="w-full rounded-t" style={{ height: `${height}%`, minHeight: "2px" }}>
-                      <div className="bg-primary/30 w-full rounded-t" style={{ height: `${point.opens > 0 ? (point.opens / (point.opens + point.clicks)) * 100 : 50}%` }} />
-                      <div className="bg-primary w-full" style={{ height: `${point.clicks > 0 ? (point.clicks / (point.opens + point.clicks)) * 100 : 50}%` }} />
+                      <div className="bg-primary/30 w-full rounded-t" style={{ height: `${total > 0 ? (point.opens / total) * 100 : 50}%` }} />
+                      <div className="bg-primary w-full" style={{ height: `${total > 0 ? (point.clicks / total) * 100 : 50}%` }} />
                     </div>
                   </div>
                 );
@@ -315,7 +324,7 @@ export default function EmailAnalyticsDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {campaigns.map(c => (
+                {campaigns.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell>
                       <div className="font-medium">{c.name}</div>
@@ -341,9 +350,7 @@ export default function EmailAnalyticsDashboard() {
                     </TableCell>
                     <TableCell className="text-right">{c.ctr.toFixed(1)}%</TableCell>
                     <TableCell>
-                      <Badge variant={c.status === "sent" ? "default" : "secondary"}>
-                        {c.status}
-                      </Badge>
+                      <Badge variant={c.status === "sent" ? "default" : "secondary"}>{c.status}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -393,8 +400,8 @@ export default function EmailAnalyticsDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentOpens.map((o: any) => (
-                  <TableRow key={o.id || o.opened_at}>
+                {recentOpens.map((o: any, idx: number) => (
+                  <TableRow key={`${o.email}-${o.opened_at}-${idx}`}>
                     <TableCell className="font-medium">{o.email}</TableCell>
                     <TableCell className="text-muted-foreground">{new Date(o.opened_at).toLocaleString()}</TableCell>
                     <TableCell className="text-xs text-muted-foreground truncate max-w-[200px]">
