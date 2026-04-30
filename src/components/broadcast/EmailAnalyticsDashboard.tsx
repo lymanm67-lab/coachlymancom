@@ -21,6 +21,7 @@ interface CampaignStats {
   name: string;
   subject: string;
   status: string;
+  campaign_type: string | null;
   sent_at: string | null;
   total_sent: number;
   total_opens: number;
@@ -64,6 +65,36 @@ export default function EmailAnalyticsDashboard() {
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+
+  const statusOptions = useMemo(() => {
+    const set = new Set(campaigns.map((c) => c.status).filter(Boolean));
+    return Array.from(set).sort();
+  }, [campaigns]);
+
+  const typeOptions = useMemo(() => {
+    const set = new Set(campaigns.map((c) => c.campaign_type || "uncategorized"));
+    return Array.from(set).sort();
+  }, [campaigns]);
+
+  const filteredCampaigns = useMemo(() => {
+    return campaigns.filter((c) => {
+      if (statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (typeFilter !== "all" && (c.campaign_type || "uncategorized") !== typeFilter) return false;
+      return true;
+    });
+  }, [campaigns, statusFilter, typeFilter]);
+
+  const funnel = useMemo(() => {
+    const sent = filteredCampaigns.reduce((a, c) => a + c.total_sent, 0);
+    const opens = filteredCampaigns.reduce((a, c) => a + c.total_opens, 0);
+    const clicks = filteredCampaigns.reduce((a, c) => a + c.total_clicks, 0);
+    const replies = filteredCampaigns.reduce((a, c) => a + c.total_replies, 0);
+    const bounced = filteredCampaigns.reduce((a, c) => a + c.total_bounced, 0);
+    return { sent, opens, clicks, replies, bounced };
+  }, [filteredCampaigns]);
+
 
   const activeRange = useMemo(() => {
     if (rangeKey === "custom" && customRange.from && customRange.to) {
@@ -99,6 +130,7 @@ export default function EmailAnalyticsDashboard() {
         name: c.name,
         subject: c.subject,
         status: c.status,
+        campaign_type: c.campaign_type ?? null,
         sent_at: c.sent_at,
         total_sent: sent,
         total_opens: opns,
@@ -276,19 +308,51 @@ export default function EmailAnalyticsDashboard() {
 
       {/* Conversion Funnel */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Conversion Funnel</CardTitle>
+        <CardHeader className="space-y-3">
+          <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+            <div>
+              <CardTitle className="text-lg">Conversion Funnel</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Stage counts and stage-to-stage conversion for {format(activeRange.from, "MMM d")} – {format(activeRange.to, "MMM d, yyyy")}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-40 h-9"><SelectValue placeholder="Status" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  {statusOptions.map((s) => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-44 h-9"><SelectValue placeholder="Audience group" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All audience groups</SelectItem>
+                  {typeOptions.map((t) => (
+                    <SelectItem key={t} value={t}>{t}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {(statusFilter !== "all" || typeFilter !== "all") && (
+                <Button variant="ghost" size="sm" className="h-9" onClick={() => { setStatusFilter("all"); setTypeFilter("all"); }}>
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
           <p className="text-xs text-muted-foreground">
-            Stage counts and stage-to-stage conversion for {format(activeRange.from, "MMM d")} – {format(activeRange.to, "MMM d, yyyy")}
+            Showing {filteredCampaigns.length} of {campaigns.length} campaigns
           </p>
         </CardHeader>
         <CardContent>
           {(() => {
             const stages = [
-              { key: "sent", label: "Sent", value: overview.totalSent, icon: Mail, color: "bg-primary" },
-              { key: "opened", label: "Opened", value: overview.totalOpens, icon: Eye, color: "bg-primary/80" },
-              { key: "clicked", label: "Clicked", value: overview.totalClicks, icon: MousePointerClick, color: "bg-primary/60" },
-              { key: "replied", label: "Replied", value: overview.totalReplies, icon: MessageSquare, color: "bg-accent" },
+              { key: "sent", label: "Sent", value: funnel.sent, icon: Mail, color: "bg-primary" },
+              { key: "opened", label: "Opened", value: funnel.opens, icon: Eye, color: "bg-primary/80" },
+              { key: "clicked", label: "Clicked", value: funnel.clicks, icon: MousePointerClick, color: "bg-primary/60" },
+              { key: "replied", label: "Replied", value: funnel.replies, icon: MessageSquare, color: "bg-accent" },
             ];
             const top = stages[0].value || 1;
             return (
@@ -335,8 +399,8 @@ export default function EmailAnalyticsDashboard() {
                     </div>
                   );
                 })}
-                {overview.totalSent === 0 && (
-                  <p className="text-center text-sm text-muted-foreground py-4">No sends in this date range.</p>
+                {funnel.sent === 0 && (
+                  <p className="text-center text-sm text-muted-foreground py-4">No sends match the selected filters and date range.</p>
                 )}
               </div>
             );
