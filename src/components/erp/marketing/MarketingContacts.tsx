@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, User, ShieldCheck, ShieldAlert, ShieldX, HelpCircle } from "lucide-react";
+import { Search, User, ShieldCheck, ShieldAlert, ShieldX, HelpCircle, Tag, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EmailConfidenceRing } from "@/components/marketing/research/EmailConfidenceRing";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 
 interface Contact {
   id: string;
