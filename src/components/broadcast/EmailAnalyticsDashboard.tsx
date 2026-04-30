@@ -100,6 +100,7 @@ export default function EmailAnalyticsDashboard() {
         name: c.name,
         subject: c.subject,
         status: c.status,
+        campaign_type: c.campaign_type ?? null,
         sent_at: c.sent_at,
         total_sent: sent,
         total_opens: opns,
