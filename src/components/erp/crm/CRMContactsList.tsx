@@ -167,6 +167,7 @@ const CRMContactsList = () => {
       name: editing.name,
       email: editing.email,
       company: editing.company || null,
+      job_title: editing.job_title || null,
       phone: editing.phone || null,
       pipeline_stage: editing.pipeline_stage,
       lead_source: editing.lead_source || null,
