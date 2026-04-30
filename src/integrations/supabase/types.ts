@@ -9860,6 +9860,10 @@ export type Database = {
     Functions: {
       cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
+      get_broadcast_analytics: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       get_daily_ai_usage: { Args: { _user_id: string }; Returns: number }
       has_role: {
         Args: {
