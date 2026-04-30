@@ -31,6 +31,7 @@ type Client = {
   name: string;
   email: string;
   company: string | null;
+  job_title: string | null;
   phone: string | null;
   pipeline_stage: string;
   last_contact_at: string | null;
@@ -46,11 +47,48 @@ type EditState = {
   name: string;
   email: string;
   company: string;
+  job_title: string;
   phone: string;
   pipeline_stage: string;
   lead_source: string;
   notes: string;
 };
+
+type Seniority = "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified";
+
+const SENIORITY_COLORS: Record<Seniority, string> = {
+  Executive: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  Director: "bg-teal-500/15 text-teal-400 border-teal-500/30",
+  Manager: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  Coordinator: "bg-violet-500/15 text-violet-400 border-violet-500/30",
+  Staff: "bg-slate-500/15 text-slate-400 border-slate-500/30",
+  Unclassified: "bg-muted/30 text-muted-foreground border-border/30",
+};
+
+const SENIORITY_RANK: Record<Seniority, number> = {
+  Executive: 1, Director: 2, Manager: 3, Coordinator: 4, Staff: 5, Unclassified: 6,
+};
+
+const classifySeniority = (jobTitle: string | null | undefined): Seniority => {
+  if (!jobTitle) return "Unclassified";
+  const t = jobTitle.toLowerCase();
+  if (/\b(ceo|cfo|coo|cto|chro|cmo|ciso|cio|chief|founder|owner|partner|president|principal owner|evp|svp|vp|vice president)\b/.test(t)) return "Executive";
+  if (/\b(director|head of|dean|chair)\b/.test(t)) return "Director";
+  if (/\b(manager|mgr|lead|supervisor|principal|foreman)\b/.test(t)) return "Manager";
+  if (/\b(coordinator|specialist|analyst|administrator|generalist|consultant|advisor|officer|recruiter|partner business|business partner)\b/.test(t)) return "Coordinator";
+  return "Staff";
+};
+
+const getLastName = (name: string): string => {
+  if (!name) return "";
+  const cleaned = name.replace(/,?\s+(jr\.?|sr\.?|ii|iii|iv|phd|md|esq\.?)$/i, "").trim();
+  const parts = cleaned.split(/\s+/);
+  return parts.length > 1 ? parts[parts.length - 1] : cleaned;
+};
+
+type SortMode = "lastname_asc" | "lastname_desc" | "company_asc" | "jobtitle_asc" | "seniority" | "recent";
+type SegmentMode = "all" | "decision_makers" | "Executive" | "Director" | "Manager" | "Coordinator" | "Staff" | "Unclassified";
+
 
 const CRMContactsList = () => {
   const [clients, setClients] = useState<Client[]>([]);
