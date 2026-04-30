@@ -293,27 +293,40 @@ const CRMContactsList = () => {
         })}
       </div>
 
-      {/* Seniority segment chips */}
+      {/* Seniority segment dropdown with chips inside */}
       <div className="flex gap-2 flex-wrap items-center">
         <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70 mr-1">Segment:</span>
-        {([
-          ["all", `All (${withSeniority.length})`, "border-border/30 text-muted-foreground"],
-          ["decision_makers", `Decision Makers (${decisionMakerCount})`, "bg-primary/15 text-primary border-primary/30"],
-          ["Executive", `Executive (${segmentCounts.Executive || 0})`, SENIORITY_COLORS.Executive],
-          ["Director", `Director (${segmentCounts.Director || 0})`, SENIORITY_COLORS.Director],
-          ["Manager", `Manager (${segmentCounts.Manager || 0})`, SENIORITY_COLORS.Manager],
-          ["Coordinator", `Coordinator (${segmentCounts.Coordinator || 0})`, SENIORITY_COLORS.Coordinator],
-          ["Staff", `Staff (${segmentCounts.Staff || 0})`, SENIORITY_COLORS.Staff],
-          ["Unclassified", `Unclassified (${segmentCounts.Unclassified || 0})`, SENIORITY_COLORS.Unclassified],
-        ] as Array<[SegmentMode, string, string]>).map(([key, label, activeCls]) => (
+        <Select value={segment} onValueChange={(v) => setSegment(v as SegmentMode)}>
+          <SelectTrigger className="w-56 h-9 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {([
+              ["all", `All (${withSeniority.length})`, "border-border/30 text-muted-foreground"],
+              ["decision_makers", `Decision Makers (${decisionMakerCount})`, "bg-primary/15 text-primary border-primary/30"],
+              ["Executive", `Executive (${segmentCounts.Executive || 0})`, SENIORITY_COLORS.Executive],
+              ["Director", `Director (${segmentCounts.Director || 0})`, SENIORITY_COLORS.Director],
+              ["Manager", `Manager (${segmentCounts.Manager || 0})`, SENIORITY_COLORS.Manager],
+              ["Coordinator", `Coordinator (${segmentCounts.Coordinator || 0})`, SENIORITY_COLORS.Coordinator],
+              ["Staff", `Staff (${segmentCounts.Staff || 0})`, SENIORITY_COLORS.Staff],
+              ["Unclassified", `Unclassified (${segmentCounts.Unclassified || 0})`, SENIORITY_COLORS.Unclassified],
+            ] as Array<[SegmentMode, string, string]>).map(([key, label, chipCls]) => (
+              <SelectItem key={key} value={key} className="text-xs">
+                <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${chipCls}`}>
+                  {label}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {segment !== "all" && (
           <button
-            key={key}
-            onClick={() => setSegment(segment === key ? "all" : key)}
-            className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors ${segment === key ? activeCls : "border-border/30 text-muted-foreground hover:text-foreground"}`}
+            onClick={() => setSegment("all")}
+            className="text-[10px] text-muted-foreground hover:text-foreground underline"
           >
-            {label}
+            Clear
           </button>
-        ))}
+        )}
       </div>
 
       {/* List */}
