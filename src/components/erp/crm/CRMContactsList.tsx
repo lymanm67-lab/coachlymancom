@@ -180,8 +180,11 @@ const CRMContactsList = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><Label className="text-xs">Company</Label><Input value={newClient.company} onChange={(e) => setNewClient({ ...newClient, company: e.target.value })} className="text-xs h-9" /></div>
-                <div><Label className="text-xs">Phone</Label><Input value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Job Title</Label><Input value={newClient.job_title} onChange={(e) => setNewClient({ ...newClient, job_title: e.target.value })} className="text-xs h-9" placeholder="e.g. HR Director" /></div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Phone</Label><Input value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} className="text-xs h-9" /></div>
+                <div /></div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs">Pipeline Stage</Label>
