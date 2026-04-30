@@ -89,7 +89,7 @@ const CRMContactsList = () => {
     if (error) { toast.error(error.message); return; }
     toast.success("Contact added!");
     setShowAdd(false);
-    setNewClient({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+    setNewClient({ name: "", email: "", company: "", job_title: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
     loadClients();
   };
 
