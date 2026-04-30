@@ -58,7 +58,7 @@ const CRMContactsList = () => {
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [showAdd, setShowAdd] = useState(false);
-  const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+  const [newClient, setNewClient] = useState({ name: "", email: "", company: "", job_title: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
   const [editing, setEditing] = useState<EditState | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [searchParams] = useSearchParams();
@@ -80,6 +80,7 @@ const CRMContactsList = () => {
       name: newClient.name,
       email: newClient.email,
       company: newClient.company || null,
+      job_title: newClient.job_title || null,
       phone: newClient.phone || null,
       pipeline_stage: newClient.pipeline_stage,
       lead_source: newClient.lead_source || null,
@@ -88,7 +89,7 @@ const CRMContactsList = () => {
     if (error) { toast.error(error.message); return; }
     toast.success("Contact added!");
     setShowAdd(false);
-    setNewClient({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
+    setNewClient({ name: "", email: "", company: "", job_title: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
     loadClients();
   };
 
@@ -179,9 +180,10 @@ const CRMContactsList = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><Label className="text-xs">Company</Label><Input value={newClient.company} onChange={(e) => setNewClient({ ...newClient, company: e.target.value })} className="text-xs h-9" /></div>
-                <div><Label className="text-xs">Phone</Label><Input value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} className="text-xs h-9" /></div>
+                <div><Label className="text-xs">Job Title</Label><Input value={newClient.job_title} onChange={(e) => setNewClient({ ...newClient, job_title: e.target.value })} className="text-xs h-9" placeholder="e.g. HR Director" /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
+                <div><Label className="text-xs">Phone</Label><Input value={newClient.phone} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} className="text-xs h-9" /></div>
                 <div>
                   <Label className="text-xs">Pipeline Stage</Label>
                   <Select value={newClient.pipeline_stage} onValueChange={(v) => setNewClient({ ...newClient, pipeline_stage: v })}>
