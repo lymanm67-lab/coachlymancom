@@ -13,6 +13,8 @@ import {
   ChevronRight, Filter, ArrowUpDown, User, Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useSearchParams } from "react-router-dom";
+import { BusinessCardScanner } from "@/components/clients/BusinessCardScanner";
 
 const STAGES = ["lead", "prospect", "proposal", "negotiation", "active", "churned"] as const;
 const STAGE_COLORS: Record<string, string> = {
@@ -59,6 +61,7 @@ const CRMContactsList = () => {
   const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
   const [editing, setEditing] = useState<EditState | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [searchParams] = useSearchParams();
 
   useEffect(() => { loadClients(); }, []);
 
@@ -162,6 +165,7 @@ const CRMContactsList = () => {
             {STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
           </SelectContent>
         </Select>
+        <BusinessCardScanner onSaved={loadClients} autoOpen={searchParams.get("scan") === "1"} />
         <Dialog open={showAdd} onOpenChange={setShowAdd}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2 text-xs h-9"><Plus className="w-3.5 h-3.5" /> Add Contact</Button>
