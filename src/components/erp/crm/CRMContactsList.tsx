@@ -293,14 +293,37 @@ const CRMContactsList = () => {
         })}
       </div>
 
+      {/* Seniority segment chips */}
+      <div className="flex gap-2 flex-wrap items-center">
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground/70 mr-1">Segment:</span>
+        {([
+          ["all", `All (${withSeniority.length})`, "border-border/30 text-muted-foreground"],
+          ["decision_makers", `Decision Makers (${decisionMakerCount})`, "bg-primary/15 text-primary border-primary/30"],
+          ["Executive", `Executive (${segmentCounts.Executive || 0})`, SENIORITY_COLORS.Executive],
+          ["Director", `Director (${segmentCounts.Director || 0})`, SENIORITY_COLORS.Director],
+          ["Manager", `Manager (${segmentCounts.Manager || 0})`, SENIORITY_COLORS.Manager],
+          ["Coordinator", `Coordinator (${segmentCounts.Coordinator || 0})`, SENIORITY_COLORS.Coordinator],
+          ["Staff", `Staff (${segmentCounts.Staff || 0})`, SENIORITY_COLORS.Staff],
+          ["Unclassified", `Unclassified (${segmentCounts.Unclassified || 0})`, SENIORITY_COLORS.Unclassified],
+        ] as Array<[SegmentMode, string, string]>).map(([key, label, activeCls]) => (
+          <button
+            key={key}
+            onClick={() => setSegment(segment === key ? "all" : key)}
+            className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors ${segment === key ? activeCls : "border-border/30 text-muted-foreground hover:text-foreground"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* List */}
       {loading ? (
         <div className="flex justify-center py-10"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>
-      ) : filtered.length === 0 ? (
+      ) : sorted.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-10">No contacts found</p>
       ) : (
         <div className="space-y-2">
-          {filtered.map((c) => (
+          {sorted.map((c) => (
             <Card key={c.id} className="bg-card/70 border-border/30 hover:border-border/60 transition-colors">
               <CardContent className="p-4 flex items-center gap-4">
                 <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
