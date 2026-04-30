@@ -61,6 +61,7 @@ const CRMContactsList = () => {
   const [newClient, setNewClient] = useState({ name: "", email: "", company: "", phone: "", pipeline_stage: "lead", lead_source: "", notes: "" });
   const [editing, setEditing] = useState<EditState | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [searchParams] = useSearchParams();
 
   useEffect(() => { loadClients(); }, []);
 
