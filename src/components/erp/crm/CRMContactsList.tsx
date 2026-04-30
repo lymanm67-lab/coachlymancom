@@ -212,6 +212,8 @@ const CRMContactsList = () => {
     return acc;
   }, {} as Record<Seniority, number>);
   const decisionMakerCount = (segmentCounts.Executive || 0) + (segmentCounts.Director || 0);
+  const hr26Count = withSeniority.filter((c) => (c.tags || []).includes("HR26")).length;
+  const doddCount = withSeniority.filter((c) => (c.tags || []).includes("DODD Agency")).length;
 
   const daysAgo = (d: string | null) => {
     if (!d) return null;
