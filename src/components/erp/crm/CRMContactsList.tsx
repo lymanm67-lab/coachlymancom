@@ -233,6 +233,20 @@ const CRMContactsList = () => {
             {STAGES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Select value={sortMode} onValueChange={(v) => setSortMode(v as SortMode)}>
+          <SelectTrigger className="w-44 h-9 text-xs">
+            <ArrowUpDown className="w-3 h-3 mr-1" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="lastname_asc">Last Name (A→Z)</SelectItem>
+            <SelectItem value="lastname_desc">Last Name (Z→A)</SelectItem>
+            <SelectItem value="company_asc">Company (A→Z)</SelectItem>
+            <SelectItem value="jobtitle_asc">Job Title (A→Z)</SelectItem>
+            <SelectItem value="seniority">Seniority (Exec→Staff)</SelectItem>
+            <SelectItem value="recent">Recently Added</SelectItem>
+          </SelectContent>
+        </Select>
         <BusinessCardScanner onSaved={loadClients} autoOpen={searchParams.get("scan") === "1"} />
         <Dialog open={showAdd} onOpenChange={setShowAdd}>
           <DialogTrigger asChild>
