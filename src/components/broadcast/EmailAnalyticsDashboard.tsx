@@ -274,6 +274,76 @@ export default function EmailAnalyticsDashboard() {
         </Card>
       </div>
 
+      {/* Conversion Funnel */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Conversion Funnel</CardTitle>
+          <p className="text-xs text-muted-foreground">
+            Stage counts and stage-to-stage conversion for {format(activeRange.from, "MMM d")} – {format(activeRange.to, "MMM d, yyyy")}
+          </p>
+        </CardHeader>
+        <CardContent>
+          {(() => {
+            const stages = [
+              { key: "sent", label: "Sent", value: overview.totalSent, icon: Mail, color: "bg-primary" },
+              { key: "opened", label: "Opened", value: overview.totalOpens, icon: Eye, color: "bg-primary/80" },
+              { key: "clicked", label: "Clicked", value: overview.totalClicks, icon: MousePointerClick, color: "bg-primary/60" },
+              { key: "replied", label: "Replied", value: overview.totalReplies, icon: MessageSquare, color: "bg-accent" },
+            ];
+            const top = stages[0].value || 1;
+            return (
+              <div className="space-y-3">
+                {stages.map((s, i) => {
+                  const prev = i === 0 ? null : stages[i - 1];
+                  const stageRate = prev && prev.value > 0 ? (s.value / prev.value) * 100 : null;
+                  const overallRate = (s.value / top) * 100;
+                  const Icon = s.icon;
+                  const isReplied = s.key === "replied";
+                  return (
+                    <div key={s.key} className="space-y-1">
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2">
+                          <Icon className="h-4 w-4 text-muted-foreground" />
+                          <span className="font-medium">{s.label}</span>
+                          <span className="text-muted-foreground">{s.value.toLocaleString()}</span>
+                          {isReplied && (
+                            <TooltipProvider>
+                              <UITooltip>
+                                <TooltipTrigger asChild>
+                                  <span className="text-[10px] uppercase tracking-wide text-muted-foreground border rounded px-1 cursor-help">pending</span>
+                                </TooltipTrigger>
+                                <TooltipContent>Reply tracking requires inbound email setup.</TooltipContent>
+                              </UITooltip>
+                            </TooltipProvider>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                          {stageRate !== null && (
+                            <span>
+                              {stageRate.toFixed(1)}% from {prev!.label}
+                            </span>
+                          )}
+                          <span className="font-mono">{overallRate.toFixed(1)}% of Sent</span>
+                        </div>
+                      </div>
+                      <div className="h-3 w-full rounded bg-muted overflow-hidden">
+                        <div
+                          className={`h-full ${s.color} transition-all`}
+                          style={{ width: `${Math.min(overallRate, 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+                {overview.totalSent === 0 && (
+                  <p className="text-center text-sm text-muted-foreground py-4">No sends in this date range.</p>
+                )}
+              </div>
+            );
+          })()}
+        </CardContent>
+      </Card>
+
       {/* Engagement Timeline */}
       {timeSeries.length > 0 && (
         <Card>
