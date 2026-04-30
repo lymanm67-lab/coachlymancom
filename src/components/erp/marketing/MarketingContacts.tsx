@@ -114,6 +114,8 @@ const MarketingContacts = () => {
     enriched.forEach(c => (c.tags ?? []).forEach(t => counts.set(t, (counts.get(t) ?? 0) + 1)));
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
   }, [enriched]);
+
+  const counts = useMemo(() => {
     let deliverable = 0, risky = 0, unverified = 0;
     enriched.forEach(c => {
       const conf = c.validation?.email_confidence;
