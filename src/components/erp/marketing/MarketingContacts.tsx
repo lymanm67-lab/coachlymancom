@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, User, ShieldCheck, ShieldAlert, ShieldX, HelpCircle } from "lucide-react";
+import { Search, User, ShieldCheck, ShieldAlert, ShieldX, HelpCircle, Tag, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EmailConfidenceRing } from "@/components/marketing/research/EmailConfidenceRing";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 
 interface Contact {
   id: string;
@@ -40,6 +42,8 @@ const MarketingContacts = () => {
   const [validations, setValidations] = useState<Record<string, Validation>>({});
   const [search, setSearch] = useState("");
   const [tier, setTier] = useState<"all" | "deliverable" | "risky" | "unverified">("all");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<"recent" | "oldest" | "name" | "tag">("recent");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,7 +52,7 @@ const MarketingContacts = () => {
         .from("broadcast_contacts")
         .select("id, email, name, agency_name, status, tags, created_at")
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(1000);
       const list = (data as Contact[]) || [];
       setContacts(list);
 
@@ -84,6 +88,10 @@ const MarketingContacts = () => {
       const match = c.email.toLowerCase().includes(q) || c.name?.toLowerCase().includes(q) || c.agency_name?.toLowerCase().includes(q);
       if (!match) return false;
     }
+    if (selectedTags.length > 0) {
+      const ctags = c.tags ?? [];
+      if (!selectedTags.every(t => ctags.includes(t))) return false;
+    }
     if (tier === "all") return true;
     const conf = c.validation?.email_confidence ?? null;
     if (tier === "deliverable") return conf != null && conf >= 90;
@@ -91,6 +99,21 @@ const MarketingContacts = () => {
     if (tier === "unverified") return conf == null;
     return true;
   });
+
+  const sorted = useMemo(() => {
+    const arr = [...filtered];
+    if (sortBy === "recent") arr.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+    else if (sortBy === "oldest") arr.sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at));
+    else if (sortBy === "name") arr.sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
+    else if (sortBy === "tag") arr.sort((a, b) => (a.tags?.[0] ?? "zzz").localeCompare(b.tags?.[0] ?? "zzz"));
+    return arr;
+  }, [filtered, sortBy]);
+
+  const allTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    enriched.forEach(c => (c.tags ?? []).forEach(t => counts.set(t, (counts.get(t) ?? 0) + 1)));
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [enriched]);
 
   const counts = useMemo(() => {
     let deliverable = 0, risky = 0, unverified = 0;
@@ -129,14 +152,75 @@ const MarketingContacts = () => {
           {tierBtn("risky", "⚠ Risky", counts.risky, "text-red-400")}
           {tierBtn("unverified", "? Unverified", counts.unverified, "text-muted-foreground")}
         </div>
-        <p className="text-xs text-muted-foreground ml-auto">{filtered.length} shown</p>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="h-7 text-[10px] gap-1">
+              <Tag className="w-3 h-3" />
+              Tags{selectedTags.length > 0 && <span className="text-primary">· {selectedTags.length}</span>}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-72 p-3" align="start">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-[11px] font-medium text-muted-foreground">Filter by tag</p>
+              {selectedTags.length > 0 && (
+                <button onClick={() => setSelectedTags([])} className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1">
+                  <X className="w-3 h-3" /> Clear
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5 max-h-64 overflow-y-auto">
+              {allTags.length === 0 && <p className="text-[10px] text-muted-foreground">No tags yet.</p>}
+              {allTags.map(([tag, n]) => {
+                const active = selectedTags.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    onClick={() => setSelectedTags(s => active ? s.filter(t => t !== tag) : [...s, tag])}
+                    className={`text-[10px] px-2 py-1 rounded-full border transition-colors ${
+                      active ? "bg-primary/15 border-primary/40 text-primary" : "border-border text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tag} <span className="opacity-60">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        <select
+          value={sortBy}
+          onChange={e => setSortBy(e.target.value as typeof sortBy)}
+          className="h-7 text-[10px] rounded border border-border bg-background px-2 text-foreground"
+        >
+          <option value="recent">Sort: Recent</option>
+          <option value="oldest">Sort: Oldest</option>
+          <option value="name">Sort: Name</option>
+          <option value="tag">Sort: Tag</option>
+        </select>
+
+        <p className="text-xs text-muted-foreground ml-auto">{sorted.length} shown</p>
       </div>
 
-      {filtered.length === 0 ? (
+      {selectedTags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {selectedTags.map(t => (
+            <Badge key={t} variant="secondary" className="text-[10px] gap-1">
+              {t}
+              <button onClick={() => setSelectedTags(s => s.filter(x => x !== t))} className="hover:text-foreground">
+                <X className="w-2.5 h-2.5" />
+              </button>
+            </Badge>
+          ))}
+        </div>
+      )}
+
+      {sorted.length === 0 ? (
         <Card><CardContent className="py-12 text-center text-muted-foreground text-sm">No contacts found.</CardContent></Card>
       ) : (
         <div className="grid gap-2">
-          {filtered.map(c => (
+          {sorted.map(c => (
             <Card key={c.id}>
               <CardContent className="py-3 flex items-center gap-3">
                 {c.validation?.email_confidence != null ? (
