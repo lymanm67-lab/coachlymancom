@@ -3281,6 +3281,7 @@ export type Database = {
           default_rate_cents: number | null
           email: string
           id: string
+          job_title: string | null
           last_contact_at: string | null
           lead_source: string | null
           lifetime_revenue_cents: number | null
@@ -3302,6 +3303,7 @@ export type Database = {
           default_rate_cents?: number | null
           email: string
           id?: string
+          job_title?: string | null
           last_contact_at?: string | null
           lead_source?: string | null
           lifetime_revenue_cents?: number | null
@@ -3323,6 +3325,7 @@ export type Database = {
           default_rate_cents?: number | null
           email?: string
           id?: string
+          job_title?: string | null
           last_contact_at?: string | null
           lead_source?: string | null
           lifetime_revenue_cents?: number | null
