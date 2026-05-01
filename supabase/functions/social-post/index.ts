@@ -126,7 +126,7 @@ serve(async (req) => {
           "X-Restli-Protocol-Version": "2.0.0",
         },
         body: JSON.stringify({
-          author: `urn:li:person:${linkedinSub}`,
+          author,
           lifecycleState: "PUBLISHED",
           specificContent: {
             "com.linkedin.ugc.ShareContent": {
