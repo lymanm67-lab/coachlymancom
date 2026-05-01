@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CheckCircle2, HelpCircle, Linkedin, Mail, Search, Plus, ShieldCheck, ShieldAlert, ShieldX, Radar, Loader2, Sparkles, Copy, ChevronDown, ChevronUp } from "lucide-react";
 import { EmailConfidenceRing } from "./EmailConfidenceRing";
 import { IntentSignalBadge } from "./IntentSignalBadge";
+import { LookalikesButton } from "./LookalikesButton";
 import { useToast } from "@/hooks/use-toast";
 
 export interface ProspectResult {
@@ -209,6 +210,7 @@ export function ProspectResultsTable({ results, onFindEmail, onAddToList, onEnri
                       <Button size="sm" variant="ghost" className="h-7 text-xs gap-1" onClick={() => onAddToList(r)}>
                         <Plus className="w-3 h-3" /> List
                       </Button>
+                      <LookalikesButton seedResultId={r.id} seedName={name} />
                     </div>
                   </TableCell>
                 </TableRow>

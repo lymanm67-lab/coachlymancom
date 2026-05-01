@@ -7775,6 +7775,44 @@ export type Database = {
         }
         Relationships: []
       }
+      prospect_search_alerts: {
+        Row: {
+          created_at: string
+          id: string
+          new_result_ids: string[] | null
+          new_results_count: number
+          notified: boolean
+          saved_search_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          new_result_ids?: string[] | null
+          new_results_count?: number
+          notified?: boolean
+          saved_search_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          new_result_ids?: string[] | null
+          new_results_count?: number
+          notified?: boolean
+          saved_search_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_search_alerts_saved_search_id_fkey"
+            columns: ["saved_search_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_saved_searches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prospect_searches: {
         Row: {
           created_at: string
@@ -7804,6 +7842,75 @@ export type Database = {
           provider?: string
           query_hash?: string | null
           result_count?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      prospect_sequence_pushes: {
+        Row: {
+          created_at: string
+          email: string
+          error: string | null
+          id: string
+          prospect_result_id: string | null
+          provider: string
+          response: Json | null
+          sequence_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          error?: string | null
+          id?: string
+          prospect_result_id?: string | null
+          provider: string
+          response?: Json | null
+          sequence_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          error?: string | null
+          id?: string
+          prospect_result_id?: string | null
+          provider?: string
+          response?: Json | null
+          sequence_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      prospect_suppression_list: {
+        Row: {
+          created_at: string
+          domain: string | null
+          email_hash: string
+          id: string
+          reason: string | null
+          source: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          domain?: string | null
+          email_hash: string
+          id?: string
+          reason?: string | null
+          source?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string | null
+          email_hash?: string
+          id?: string
+          reason?: string | null
+          source?: string | null
           user_id?: string
         }
         Relationships: []

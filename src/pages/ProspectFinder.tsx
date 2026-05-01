@@ -18,6 +18,8 @@ import { EnrollProspectsButton } from "@/components/marketing/research/EnrollPro
 import { ProspectIcpTemplates } from "@/components/marketing/research/ProspectIcpTemplates";
 import { ProspectSuppressionManager, fetchSuppressionSet } from "@/components/marketing/research/ProspectSuppressionManager";
 import { ProspectComplianceBanner } from "@/components/marketing/research/ProspectComplianceBanner";
+import { SequencePushDialog } from "@/components/marketing/research/SequencePushDialog";
+import { ComplianceGateModal } from "@/components/marketing/research/ComplianceGateModal";
 
 interface Filters {
   job_titles: string;
@@ -309,6 +311,16 @@ export default function ProspectFinder() {
         <div className="flex justify-end gap-2 flex-wrap">
           <ProspectHubSpotPushButton prospects={results} size="default" />
           <EnrollProspectsButton prospects={results} disabled={!results.length} />
+          <SequencePushDialog prospects={results} disabled={!results.length} />
+          <ComplianceGateModal
+            prospects={results}
+            triggerLabel="Compliance Check"
+            onApproved={(clean) => {
+              setResults(clean);
+              toast({ title: "Compliance approved", description: `${clean.length} clean prospects ready.` });
+            }}
+            disabled={!results.length}
+          />
           <Button variant="outline" onClick={() => setImportOpen(true)}>
             <Upload className="w-4 h-4 mr-2" /> Import CSV
           </Button>
