@@ -99,6 +99,8 @@ serve(async (req) => {
 
     // For LinkedIn, use connection-based OAuth
     if (platform === "linkedin") {
+      const { organization_urn } = (await req.clone().json().catch(() => ({}))) as { organization_urn?: string };
+
       const { data: connection, error: connError } = await supabase
         .from("social_connections")
         .select("*")
@@ -111,6 +113,10 @@ serve(async (req) => {
 
       const linkedinSub = connection.platform_user_id;
       const accessToken = connection.access_token;
+      // If organization_urn is provided (e.g. "urn:li:organization:12345"), post as company page
+      const author = organization_urn && organization_urn.startsWith("urn:li:organization:")
+        ? organization_urn
+        : `urn:li:person:${linkedinSub}`;
 
       const liResp = await fetch("https://api.linkedin.com/v2/ugcPosts", {
         method: "POST",
@@ -120,7 +126,7 @@ serve(async (req) => {
           "X-Restli-Protocol-Version": "2.0.0",
         },
         body: JSON.stringify({
-          author: `urn:li:person:${linkedinSub}`,
+          author,
           lifecycleState: "PUBLISHED",
           specificContent: {
             "com.linkedin.ugc.ShareContent": {
