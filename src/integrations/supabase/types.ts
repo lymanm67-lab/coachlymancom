@@ -2705,7 +2705,7 @@ export type Database = {
         Row: {
           agency_name: string | null
           created_at: string
-          email: string
+          email: string | null
           email_verification_result: Json | null
           email_verification_status: string | null
           email_verified_at: string | null
@@ -2726,7 +2726,7 @@ export type Database = {
         Insert: {
           agency_name?: string | null
           created_at?: string
-          email: string
+          email?: string | null
           email_verification_result?: Json | null
           email_verification_status?: string | null
           email_verified_at?: string | null
@@ -2747,7 +2747,7 @@ export type Database = {
         Update: {
           agency_name?: string | null
           created_at?: string
-          email?: string
+          email?: string | null
           email_verification_result?: Json | null
           email_verification_status?: string | null
           email_verified_at?: string | null
