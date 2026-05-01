@@ -114,20 +114,29 @@ Deno.serve(async (req) => {
       });
     }
 
-    const auth = req.headers.get("Authorization");
-    if (!auth) return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const auth = req.headers.get("Authorization") || "";
+    const token = auth.replace("Bearer ", "").trim();
     const admin = createClient(SUPABASE_URL, SRK);
-    const { data: u } = await admin.auth.getUser(auth.replace("Bearer ", ""));
-    if (!u?.user) return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-    const { data: role } = await admin.from("user_roles").select("role")
-      .eq("user_id", u.user.id).eq("role", "admin").maybeSingle();
-    if (!role) return new Response(JSON.stringify({ error: "Admin only" }), {
-      status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+
+    // Path A: service-role bearer (server-to-server, survives expired user sessions)
+    let authorized = token && token === SRK;
+
+    // Path B: user JWT — must resolve to an admin user
+    if (!authorized) {
+      if (!token) return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      const { data: u } = await admin.auth.getUser(token);
+      if (!u?.user) return new Response(JSON.stringify({ error: "Unauthorized", code: "session_expired" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      const { data: role } = await admin.from("user_roles").select("role")
+        .eq("user_id", u.user.id).eq("role", "admin").maybeSingle();
+      if (!role) return new Response(JSON.stringify({ error: "Admin only" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      authorized = true;
+    }
 
     const body = await req.json().catch(() => ({}));
     const limit = Math.min(Number(body.limit ?? 25), 50);
