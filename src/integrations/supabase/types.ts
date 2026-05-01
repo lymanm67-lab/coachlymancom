@@ -7658,6 +7658,7 @@ export type Database = {
           email: string | null
           email_confidence: number | null
           email_status: string | null
+          enrichment_source: string[] | null
           first_name: string | null
           full_name: string | null
           id: string
@@ -7686,6 +7687,7 @@ export type Database = {
           email?: string | null
           email_confidence?: number | null
           email_status?: string | null
+          enrichment_source?: string[] | null
           first_name?: string | null
           full_name?: string | null
           id?: string
@@ -7714,6 +7716,7 @@ export type Database = {
           email?: string | null
           email_confidence?: number | null
           email_status?: string | null
+          enrichment_source?: string[] | null
           first_name?: string | null
           full_name?: string | null
           id?: string
