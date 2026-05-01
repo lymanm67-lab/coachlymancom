@@ -44,20 +44,28 @@ async function tryHunter(first: string, last: string, company: string, key: stri
 }
 
 async function tryApollo(first: string, last: string, company: string, key: string): Promise<{ email: string | null; quotaExceeded: boolean }> {
-  const r = await fetch("https://api.apollo.io/v1/people/match", {
+  // Free plan: mixed_people/search is allowed; people/match is paid only
+  const r = await fetch("https://api.apollo.io/v1/mixed_people/search", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Api-Key": key, "Cache-Control": "no-cache" },
     body: JSON.stringify({
-      first_name: first,
-      last_name: last,
-      organization_name: company,
-      reveal_personal_emails: false,
+      q_keywords: `${first} ${last} ${company}`,
+      person_titles: [],
+      page: 1,
+      per_page: 5,
     }),
   });
-  if (r.status === 429 || r.status === 402) return { email: null, quotaExceeded: true };
+  if (r.status === 429 || r.status === 402 || r.status === 403) return { email: null, quotaExceeded: true };
   const j = await r.json().catch(() => ({}));
-  const email = j?.person?.email && !String(j.person.email).includes("email_not_unlocked") ? j.person.email : null;
-  return { email, quotaExceeded: false };
+  const people = j?.people ?? [];
+  const ln = last.toLowerCase();
+  const fn = first.toLowerCase();
+  const match = people.find((p: any) =>
+    String(p?.first_name || "").toLowerCase() === fn &&
+    String(p?.last_name || "").toLowerCase() === ln &&
+    p?.email && !String(p.email).includes("email_not_unlocked") && !String(p.email).includes("not_available")
+  );
+  return { email: match?.email ?? null, quotaExceeded: false };
 }
 
 async function tryPerplexity(first: string, last: string, company: string, city: string, state: string, jobTitle: string, key: string): Promise<string | null> {
