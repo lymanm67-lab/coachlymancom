@@ -58,6 +58,60 @@ Architecting the upgrade from **73 → 97/100** across 6 phases. Build in order 
 
 ---
 
+## Phase 7 — LinkedIn Engagement Agent (separate product, ~14 credits)
+
+**Goal:** Add an inbound counterpart to the outbound Prospect Finder. Mirrors LiSeller core value (AI-powered LinkedIn comments → profile views, connection requests, warm replies) but tied into your ERP, broadcast contacts, and Clarity Suite tone.
+
+### Scope
+- **Feed monitor**: pull LinkedIn posts via official LinkedIn API (Marketing Developer Platform) OR Unipile/PhantomBuster bridge for personal-feed access
+- **Relevance scorer**: Gemini 2.5 Flash classifies each post against user-defined topics + ICP keywords (Faith / Compliance / Coaching pillars)
+- **Smart Comment generator**: GPT-5-mini writes context-aware comments in your voice (uses Coaching System prompt + post content)
+- **Review queue**: comments sit in `linkedin_comment_queue` for approve / edit / auto-post toggle
+- **Auto-post mode**: optional cron (every 30 min, max 6/day to stay under LinkedIn limits)
+- **Engagement tracker**: log post URL, comment, replies received, profile views delta → push high-engagement authors into `broadcast_contacts` as warm leads
+- **Dashboard**: 7-day chart for profile views, comments posted, replies received, new connections (matches LiSeller's hero metrics)
+
+### New Edge Functions (3)
+```
+supabase/functions/linkedin-feed-monitor/index.ts        // cron: pulls feed every 15 min
+supabase/functions/linkedin-comment-generator/index.ts   // generates draft comment for a post
+supabase/functions/linkedin-comment-poster/index.ts      // posts approved comment via LinkedIn API
+```
+
+### Migrations (3)
+1. `linkedin_engagement_settings` — user_id, target_topics[], pillars[], tone, daily_cap, auto_post_enabled
+2. `linkedin_comment_queue` — post_url, post_author, post_content, draft_comment, status (pending/approved/posted/rejected), score, posted_at
+3. `linkedin_engagement_metrics` — daily snapshot (profile_views, post_impressions, comments_posted, replies_received, new_connections)
+
+### New UI Components
+```
+src/pages/LinkedInEngagementAgent.tsx           // main dashboard (mirrors LiSeller hero stats)
+src/components/linkedin/CommentReviewQueue.tsx
+src/components/linkedin/EngagementMetricsChart.tsx
+src/components/linkedin/EngagementSettingsPanel.tsx
+src/components/linkedin/WarmLeadsFromLinkedIn.tsx
+```
+
+### API Keys Required
+| Secret | Cost/mo | Notes |
+|---|---|---|
+| `LINKEDIN_CLIENT_ID` + `LINKEDIN_CLIENT_SECRET` | Free | Marketing Developer Platform (requires app review, ~2 weeks) |
+| `UNIPILE_API_KEY` (alternative) | ~$59 | Faster, no review, full personal-feed access |
+
+**Recommendation:** Start with Unipile to ship fast, migrate to official API once approved.
+
+### Why this beats LiSeller for your use case
+- Comments use **your Coaching System voice** (I WILL framework, F.I.S.T, PROOF) not generic AI
+- Warm leads auto-pipe into your **broadcast_contacts** for email follow-up via Resend
+- Dashboard lives inside ERP next to Prospect Finder — one platform, both directions
+- Pillar-aware (Faith / Compliance / Coaching) so comments stay on-brand per audience segment
+
+### Build path
+- **"build phase 7"** — full ~14 credits, prompts for `UNIPILE_API_KEY` first
+- Or build piecemeal: 7a (settings + manual review queue, ~6 credits) → 7b (auto-post + metrics, ~8 credits)
+
+---
+
 ## Files & Schema (full scope)
 
 ### New Edge Functions (5)
