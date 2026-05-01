@@ -104,3 +104,6 @@ verify_jwt = false
 
 [functions.social-meta-webhook]
 verify_jwt = false
+
+[functions.hr26-find-and-verify-emails]
+verify_jwt = false
