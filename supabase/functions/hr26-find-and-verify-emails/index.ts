@@ -116,12 +116,18 @@ Deno.serve(async (req) => {
 
     const auth = req.headers.get("Authorization") || "";
     const token = auth.replace("Bearer ", "").trim();
+    const internalTrigger = req.headers.get("x-internal-trigger") || "";
     const admin = createClient(SUPABASE_URL, SRK);
 
-    // Path A: service-role bearer (server-to-server, survives expired user sessions)
-    let authorized = token && token === SRK;
+    // Path A: service-role bearer (server-to-server)
+    let authorized = !!token && token === SRK;
 
-    // Path B: user JWT — must resolve to an admin user
+    // Path B: internal trigger header matches service role key (for pg_net cron)
+    if (!authorized && internalTrigger && internalTrigger === SRK) {
+      authorized = true;
+    }
+
+    // Path C: user JWT — must resolve to an admin user
     if (!authorized) {
       if (!token) return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -135,7 +141,6 @@ Deno.serve(async (req) => {
       if (!role) return new Response(JSON.stringify({ error: "Admin only" }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-      authorized = true;
     }
 
     const body = await req.json().catch(() => ({}));
