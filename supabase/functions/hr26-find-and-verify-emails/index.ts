@@ -16,21 +16,96 @@ function splitName(full: string): { first: string; last: string } {
   return { first: parts[0], last: parts[parts.length - 1] };
 }
 
+function extractEmail(text: string, lastName?: string): string | null {
+  if (!text) return null;
+  const re = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+  const matches = text.match(re) || [];
+  // Filter junk and prefer matches containing last name
+  const cleaned = matches
+    .map((m) => m.toLowerCase())
+    .filter((m) => !m.endsWith(".png") && !m.endsWith(".jpg") && !m.includes("example.com") && !m.includes("yourdomain"));
+  if (cleaned.length === 0) return null;
+  if (lastName) {
+    const ln = lastName.toLowerCase();
+    const preferred = cleaned.find((m) => m.split("@")[0].includes(ln));
+    if (preferred) return preferred;
+  }
+  return cleaned[0];
+}
+
+async function tryHunter(first: string, last: string, company: string, key: string): Promise<{ email: string | null; quotaExceeded: boolean }> {
+  const p = new URLSearchParams({ first_name: first, last_name: last, company, api_key: key });
+  const r = await fetch(`https://api.hunter.io/v2/email-finder?${p}`);
+  const j = await r.json();
+  if (j?.errors?.[0]?.code === 429 || j?.errors?.[0]?.id === "too_many_requests") {
+    return { email: null, quotaExceeded: true };
+  }
+  return { email: j?.data?.email ?? null, quotaExceeded: false };
+}
+
+async function tryApollo(first: string, last: string, company: string, key: string): Promise<{ email: string | null; quotaExceeded: boolean }> {
+  const r = await fetch("https://api.apollo.io/v1/people/match", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Api-Key": key, "Cache-Control": "no-cache" },
+    body: JSON.stringify({
+      first_name: first,
+      last_name: last,
+      organization_name: company,
+      reveal_personal_emails: false,
+    }),
+  });
+  if (r.status === 429 || r.status === 402) return { email: null, quotaExceeded: true };
+  const j = await r.json().catch(() => ({}));
+  const email = j?.person?.email && !String(j.person.email).includes("email_not_unlocked") ? j.person.email : null;
+  return { email, quotaExceeded: false };
+}
+
+async function tryPerplexity(first: string, last: string, company: string, city: string, state: string, jobTitle: string, key: string): Promise<string | null> {
+  const prompt = `Find the verified work email address for this person. Only return a real email you can verify from public sources, otherwise return "NONE".
+
+Name: ${first} ${last}
+Job Title: ${jobTitle}
+Company: ${company}
+Location: ${city}, ${state}
+
+Search the company website, LinkedIn, press releases, conference speaker lists, and public directories. Return ONLY the email address or "NONE", nothing else.`;
+
+  const r = await fetch("https://api.perplexity.ai/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "sonar-pro",
+      messages: [
+        { role: "system", content: "You return only a verified work email or the word NONE. Never invent emails." },
+        { role: "user", content: prompt },
+      ],
+      max_tokens: 100,
+      temperature: 0,
+    }),
+  });
+  if (!r.ok) return null;
+  const j = await r.json();
+  const content = j?.choices?.[0]?.message?.content ?? "";
+  if (/^\s*none\s*$/i.test(content)) return null;
+  return extractEmail(content, last);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
     const HUNTER = Deno.env.get("HUNTER_API_KEY");
+    const APOLLO = Deno.env.get("APOLLO_API_KEY");
+    const PPLX = Deno.env.get("PERPLEXITY_API_KEY");
     const NB = Deno.env.get("NEVERBOUNCE_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    if (!HUNTER || !NB) {
-      return new Response(JSON.stringify({ error: "Missing HUNTER_API_KEY or NEVERBOUNCE_API_KEY" }), {
+    if (!NB) {
+      return new Response(JSON.stringify({ error: "NEVERBOUNCE_API_KEY missing" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Auth + admin check
     const auth = req.headers.get("Authorization");
     if (!auth) return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -47,9 +122,8 @@ Deno.serve(async (req) => {
     });
 
     const body = await req.json().catch(() => ({}));
-    const limit = Math.min(Number(body.limit ?? 30), 50);
+    const limit = Math.min(Number(body.limit ?? 25), 50);
 
-    // Fetch HR26 contacts with placeholder emails
     const { data: contacts, error } = await admin
       .from("broadcast_contacts")
       .select("id, name, agency_name, metadata_json")
@@ -58,10 +132,17 @@ Deno.serve(async (req) => {
       .limit(limit);
     if (error) throw error;
 
+    let hunterDead = false;
+    let apolloDead = !APOLLO;
+    let pplxDead = !PPLX;
+
     const summary = {
-      processed: 0, hunter_found: 0, hunter_not_found: 0,
+      processed: 0,
+      via_hunter: 0, via_apollo: 0, via_perplexity: 0,
+      not_found: 0,
       nb_valid: 0, nb_catchall: 0, nb_unknown: 0, nb_invalid: 0, nb_disposable: 0,
-      cleared_blank: 0, errors: 0,
+      cleared_blank: 0, kept_email: 0, errors: 0,
+      hunter_quota_exhausted: false, apollo_quota_exhausted: false,
     };
     const details: any[] = [];
 
@@ -69,33 +150,47 @@ Deno.serve(async (req) => {
       summary.processed++;
       const { first, last } = splitName(c.name || "");
       const company = c.agency_name || "";
+      const meta = (c.metadata_json as any) || {};
       if (!first || !last || !company) {
         summary.errors++;
         details.push({ id: c.id, name: c.name, error: "missing name/company" });
         continue;
       }
 
+      let foundEmail: string | null = null;
+      let foundVia = "";
+
       try {
-        // Hunter email-finder
-        const hp = new URLSearchParams({ first_name: first, last_name: last, company, api_key: HUNTER });
-        const hRes = await fetch(`https://api.hunter.io/v2/email-finder?${hp}`);
-        const hJson = await hRes.json();
-        const foundEmail: string | null = hJson?.data?.email ?? null;
+        // 1. Hunter
+        if (!hunterDead && HUNTER) {
+          const h = await tryHunter(first, last, company, HUNTER);
+          if (h.quotaExceeded) { hunterDead = true; summary.hunter_quota_exhausted = true; }
+          else if (h.email) { foundEmail = h.email; foundVia = "hunter"; summary.via_hunter++; }
+        }
+        // 2. Apollo
+        if (!foundEmail && !apolloDead && APOLLO) {
+          const a = await tryApollo(first, last, company, APOLLO);
+          if (a.quotaExceeded) { apolloDead = true; summary.apollo_quota_exhausted = true; }
+          else if (a.email) { foundEmail = a.email; foundVia = "apollo"; summary.via_apollo++; }
+        }
+        // 3. Perplexity
+        if (!foundEmail && !pplxDead && PPLX) {
+          const p = await tryPerplexity(first, last, company, meta.city || "", meta.state || "", meta.job_title || "", PPLX);
+          if (p) { foundEmail = p; foundVia = "perplexity"; summary.via_perplexity++; }
+        }
 
         if (!foundEmail) {
-          summary.hunter_not_found++;
-          // Per instructions: leave blank if can't verify
+          summary.not_found++;
           await admin.from("broadcast_contacts")
             .update({ email: null, email_verification_status: "not_found" })
             .eq("id", c.id);
           summary.cleared_blank++;
           details.push({ id: c.id, name: c.name, status: "not_found" });
-          await new Promise((r) => setTimeout(r, 120));
+          await new Promise((r) => setTimeout(r, 100));
           continue;
         }
-        summary.hunter_found++;
 
-        // NeverBounce verify
+        // Verify with NeverBounce
         const nbUrl = `https://api.neverbounce.com/v4/single/check?key=${encodeURIComponent(NB)}&email=${encodeURIComponent(foundEmail)}`;
         const nbJson = await (await fetch(nbUrl)).json();
         const status = nbJson.status === "success" ? (NB_RESULT[nbJson.result] ?? "unknown") : "unknown";
@@ -107,10 +202,11 @@ Deno.serve(async (req) => {
             email_verification_status: status,
             email_verification_result: nbJson,
             email_verified_at: new Date().toISOString(),
-          }).eq("id", c.id);
-          details.push({ id: c.id, name: c.name, email: foundEmail, status });
+            source: foundVia,
+          } as any).eq("id", c.id);
+          summary.kept_email++;
+          details.push({ id: c.id, name: c.name, email: foundEmail, status, via: foundVia });
         } else {
-          // invalid / unknown / disposable -> leave blank
           if (status === "invalid") summary.nb_invalid++;
           else if (status === "unknown") summary.nb_unknown++;
           else summary.nb_disposable++;
@@ -121,7 +217,7 @@ Deno.serve(async (req) => {
             email_verified_at: new Date().toISOString(),
           }).eq("id", c.id);
           summary.cleared_blank++;
-          details.push({ id: c.id, name: c.name, found_email: foundEmail, status, cleared: true });
+          details.push({ id: c.id, name: c.name, found_email: foundEmail, via: foundVia, status, cleared: true });
         }
 
         await new Promise((r) => setTimeout(r, 150));
