@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-internal-trigger",
 };
 
 const NB_RESULT: Record<number, string> = {
@@ -114,20 +114,34 @@ Deno.serve(async (req) => {
       });
     }
 
-    const auth = req.headers.get("Authorization");
-    if (!auth) return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const auth = req.headers.get("Authorization") || "";
+    const token = auth.replace("Bearer ", "").trim();
+    const internalTrigger = req.headers.get("x-internal-trigger") || "";
     const admin = createClient(SUPABASE_URL, SRK);
-    const { data: u } = await admin.auth.getUser(auth.replace("Bearer ", ""));
-    if (!u?.user) return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-    const { data: role } = await admin.from("user_roles").select("role")
-      .eq("user_id", u.user.id).eq("role", "admin").maybeSingle();
-    if (!role) return new Response(JSON.stringify({ error: "Admin only" }), {
-      status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+
+    // Path A: service-role bearer (server-to-server)
+    let authorized = !!token && token === SRK;
+
+    // Path B: internal trigger header matches service role key (for pg_net cron)
+    if (!authorized && internalTrigger && internalTrigger === SRK) {
+      authorized = true;
+    }
+
+    // Path C: user JWT — must resolve to an admin user
+    if (!authorized) {
+      if (!token) return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      const { data: u } = await admin.auth.getUser(token);
+      if (!u?.user) return new Response(JSON.stringify({ error: "Unauthorized", code: "session_expired" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      const { data: role } = await admin.from("user_roles").select("role")
+        .eq("user_id", u.user.id).eq("role", "admin").maybeSingle();
+      if (!role) return new Response(JSON.stringify({ error: "Admin only" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const body = await req.json().catch(() => ({}));
     const limit = Math.min(Number(body.limit ?? 25), 50);
