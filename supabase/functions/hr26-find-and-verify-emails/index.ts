@@ -161,7 +161,10 @@ Deno.serve(async (req) => {
       const meta = (c.metadata_json as any) || {};
       if (!first || !last || !company) {
         summary.errors++;
-        details.push({ id: c.id, name: c.name, error: "missing name/company" });
+        await admin.from("broadcast_contacts")
+          .update({ email: null, email_verification_status: "not_found" })
+          .eq("id", c.id);
+        details.push({ id: c.id, name: c.name, error: "missing name/company", cleared: true });
         continue;
       }
 
