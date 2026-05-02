@@ -178,6 +178,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/present/:sessionId", element: <PresenterView /> },
   { path: "/poll/:joinCode", element: <AudiencePollView /> },
   { path: "/embed/poll/:pollId", element: <EmbedPollResults /> },
+  { path: "/flipbook/:slug", element: <P><FlipbookView /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {

@@ -1,0 +1,290 @@
+import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "@/hooks/use-toast";
+import { renderPdfToImages } from "@/lib/pdfToImages";
+import { Upload, Eye, Trash2, ExternalLink, Loader2 } from "lucide-react";
+
+interface Flipbook {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  cover_image_url: string | null;
+  page_count: number;
+  status: string;
+  published: boolean;
+  created_at: string;
+}
+
+const slugify = (s: string) =>
+  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+
+export default function AdminFlipbooks() {
+  const { loading: authLoading, isAdmin } = useRequireAdmin();
+  const [flipbooks, setFlipbooks] = useState<Flipbook[]>([]);
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [description, setDescription] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState({ done: 0, total: 0, label: "" });
+
+  const load = async () => {
+    const { data, error } = await supabase
+      .from("flipbooks")
+      .select("id,slug,title,description,cover_image_url,page_count,status,published,created_at")
+      .order("created_at", { ascending: false });
+    if (error) toast({ title: "Load error", description: error.message, variant: "destructive" });
+    else setFlipbooks(data || []);
+  };
+
+  useEffect(() => {
+    if (isAdmin) load();
+  }, [isAdmin]);
+
+  const handleUpload = async () => {
+    if (!file || !title.trim()) {
+      toast({ title: "Missing fields", description: "Title and PDF required", variant: "destructive" });
+      return;
+    }
+    const finalSlug = slug.trim() || slugify(title);
+    if (!finalSlug) {
+      toast({ title: "Invalid slug", variant: "destructive" });
+      return;
+    }
+    setUploading(true);
+    try {
+      // 1. Render PDF -> images
+      setProgress({ done: 0, total: 0, label: "Reading PDF..." });
+      const pages = await renderPdfToImages(file, {
+        scale: 2,
+        quality: 0.85,
+        onProgress: (done, total) => setProgress({ done, total, label: "Rendering pages" }),
+      });
+
+      // 2. Upload source PDF
+      setProgress({ done: 0, total: pages.length + 1, label: "Uploading source PDF" });
+      const pdfPath = `${finalSlug}/source.pdf`;
+      const { error: pdfErr } = await supabase.storage
+        .from("flipbooks")
+        .upload(pdfPath, file, { upsert: true, contentType: "application/pdf" });
+      if (pdfErr) throw pdfErr;
+      const { data: pdfPublic } = supabase.storage.from("flipbooks").getPublicUrl(pdfPath);
+
+      // 3. Upload page images
+      const pageUrls: string[] = [];
+      for (const p of pages) {
+        const path = `${finalSlug}/page-${String(p.pageNumber).padStart(4, "0")}.jpg`;
+        const { error: upErr } = await supabase.storage
+          .from("flipbooks")
+          .upload(path, p.blob, { upsert: true, contentType: "image/jpeg" });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from("flipbooks").getPublicUrl(path);
+        pageUrls.push(pub.publicUrl);
+        setProgress({ done: p.pageNumber + 1, total: pages.length + 1, label: "Uploading page images" });
+      }
+
+      // 4. Insert/upsert row
+      const { error: insErr } = await supabase.from("flipbooks").upsert(
+        {
+          slug: finalSlug,
+          title: title.trim(),
+          description: description.trim() || null,
+          cover_image_url: pageUrls[0] || null,
+          source_pdf_url: pdfPublic.publicUrl,
+          page_image_urls: pageUrls,
+          page_count: pageUrls.length,
+          status: "ready",
+          published: false,
+        },
+        { onConflict: "slug" }
+      );
+      if (insErr) throw insErr;
+
+      toast({ title: "Flipbook created", description: `${pageUrls.length} pages uploaded` });
+      setTitle("");
+      setSlug("");
+      setDescription("");
+      setFile(null);
+      load();
+    } catch (e: any) {
+      toast({ title: "Upload failed", description: e.message, variant: "destructive" });
+    } finally {
+      setUploading(false);
+      setProgress({ done: 0, total: 0, label: "" });
+    }
+  };
+
+  const togglePublish = async (fb: Flipbook) => {
+    const { error } = await supabase
+      .from("flipbooks")
+      .update({ published: !fb.published })
+      .eq("id", fb.id);
+    if (error) toast({ title: "Update failed", description: error.message, variant: "destructive" });
+    else load();
+  };
+
+  const remove = async (fb: Flipbook) => {
+    if (!confirm(`Delete "${fb.title}"? This cannot be undone.`)) return;
+    // Best-effort storage cleanup
+    const { data: list } = await supabase.storage.from("flipbooks").list(fb.slug);
+    if (list?.length) {
+      await supabase.storage.from("flipbooks").remove(list.map((o) => `${fb.slug}/${o.name}`));
+    }
+    const { error } = await supabase.from("flipbooks").delete().eq("id", fb.id);
+    if (error) toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+    else {
+      toast({ title: "Deleted" });
+      load();
+    }
+  };
+
+  if (authLoading) return <div className="p-8">Loading...</div>;
+  if (!isAdmin) return null;
+
+  return (
+    <div className="container mx-auto p-6 max-w-6xl">
+      <Helmet>
+        <title>Flipbooks Admin | Coach Lyman</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">Flipbook Magazines</h1>
+        <p className="text-muted-foreground">Upload a PDF and publish it as an interactive flip-book.</p>
+      </div>
+
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Upload className="w-5 h-5" /> New Flipbook
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="title">Title</Label>
+              <Input
+                id="title"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (!slug) setSlug(slugify(e.target.value));
+                }}
+                placeholder="Market Report 2026"
+              />
+            </div>
+            <div>
+              <Label htmlFor="slug">URL slug</Label>
+              <Input
+                id="slug"
+                value={slug}
+                onChange={(e) => setSlug(slugify(e.target.value))}
+                placeholder="market-report-2026"
+              />
+              {slug && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  Public URL: /flipbook/{slug}
+                </p>
+              )}
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="desc">Description (optional)</Label>
+            <Textarea
+              id="desc"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+            />
+          </div>
+          <div>
+            <Label htmlFor="pdf">PDF file</Label>
+            <Input
+              id="pdf"
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+            />
+            {file && (
+              <p className="text-xs text-muted-foreground mt-1">
+                {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
+              </p>
+            )}
+          </div>
+          <Button onClick={handleUpload} disabled={uploading || !file || !title}>
+            {uploading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                {progress.label} {progress.total > 0 ? `${progress.done}/${progress.total}` : ""}
+              </>
+            ) : (
+              "Create Flipbook"
+            )}
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-3">
+        <h2 className="text-xl font-semibold">All Flipbooks ({flipbooks.length})</h2>
+        {flipbooks.length === 0 && (
+          <p className="text-muted-foreground text-sm">No flipbooks yet.</p>
+        )}
+        {flipbooks.map((fb) => (
+          <Card key={fb.id}>
+            <CardContent className="p-4 flex items-center gap-4">
+              {fb.cover_image_url ? (
+                <img
+                  src={fb.cover_image_url}
+                  alt={fb.title}
+                  className="w-16 h-20 object-cover rounded border"
+                />
+              ) : (
+                <div className="w-16 h-20 bg-muted rounded" />
+              )}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-semibold truncate">{fb.title}</h3>
+                  <Badge variant={fb.published ? "default" : "secondary"}>
+                    {fb.published ? "Published" : "Draft"}
+                  </Badge>
+                  <Badge variant="outline">{fb.page_count} pages</Badge>
+                </div>
+                <p className="text-xs text-muted-foreground truncate">/flipbook/{fb.slug}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <span className="text-xs text-muted-foreground">Pub</span>
+                  <Switch checked={fb.published} onCheckedChange={() => togglePublish(fb)} />
+                </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link to={`/flipbook/${fb.slug}`} target="_blank">
+                    <Eye className="w-4 h-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <a href={`/flipbook/${fb.slug}`} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => remove(fb)}>
+                  <Trash2 className="w-4 h-4 text-destructive" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
