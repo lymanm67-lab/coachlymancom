@@ -249,7 +249,7 @@ export default function ProspectFinder() {
             Prospect Finder
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Hybrid Apollo (75/mo free) + Hunter.io (25/mo free) lookup. Apollo finds people, Hunter verifies emails.
+            Perplexity-powered prospect discovery (75/mo). Hunter.io verifies emails on demand. No fabricated emails - run Find Email per row.
           </p>
         </div>
         <ProspectCreditMeter {...credits} />
