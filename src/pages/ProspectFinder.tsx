@@ -82,7 +82,7 @@ export default function ProspectFinder() {
       .eq("period_month", periodMonth);
     let a = 0, h = 0;
     (data ?? []).forEach((r) => {
-      if (r.provider === "apollo") a = r.credits_used;
+      if (r.provider === "perplexity") a = r.credits_used;
       if (r.provider === "hunter") h = r.credits_used;
     });
     setCredits({ apolloUsed: a, apolloLimit: 75, hunterUsed: h, hunterLimit: 25 });
