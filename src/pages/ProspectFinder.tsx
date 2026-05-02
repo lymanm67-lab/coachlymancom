@@ -105,7 +105,7 @@ export default function ProspectFinder() {
         keywords: filters.keywords || undefined,
         per_page: 25,
       };
-      const { data, error } = await supabase.functions.invoke("prospect-search-apollo", { body: payload });
+      const { data, error } = await supabase.functions.invoke("prospect-search-perplexity", { body: payload });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       const raw: ProspectResult[] = data.results ?? [];
@@ -119,7 +119,7 @@ export default function ProspectFinder() {
       setResults(filtered);
       toast({
         title: data.cached ? "Cached results loaded" : `${filtered.length} prospects found`,
-        description: `${data.cached ? "Cached" : `Apollo ${data.credits_used}/${data.credits_limit}`}${suppressed ? ` · ${suppressed} suppressed` : ""}`,
+        description: `${data.cached ? "Cached" : `Perplexity ${data.credits_used}/${data.credits_limit}`}${suppressed ? ` to suppressed` : ""} - run Find Email to enrich`,
       });
       loadCredits();
     } catch (e) {
