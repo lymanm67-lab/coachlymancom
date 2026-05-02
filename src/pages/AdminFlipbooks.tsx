@@ -433,6 +433,8 @@ export default function AdminFlipbooks() {
           </Button>
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
 
       <div className="space-y-3">
         <h2 className="text-xl font-semibold">All Flipbooks ({flipbooks.length})</h2>
