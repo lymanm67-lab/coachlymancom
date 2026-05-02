@@ -137,7 +137,81 @@ export default function AdminFlipbooks() {
     }
   };
 
-  const togglePublish = async (fb: Flipbook) => {
+  const handleAIGenerate = async () => {
+    if (!aiTopic.trim() || !aiTitle.trim()) {
+      toast({ title: "Missing fields", description: "Topic and title required", variant: "destructive" });
+      return;
+    }
+    const finalSlug = aiSlug.trim() || slugify(aiTitle);
+    if (!finalSlug) {
+      toast({ title: "Invalid slug", variant: "destructive" });
+      return;
+    }
+    if (!confirm(`Generate a ${aiPageCount}-page magazine with AI? This uses 1 AI call from your daily quota.`)) return;
+
+    setAiBusy(true);
+    try {
+      setProgress({ done: 0, total: 0, label: "Generating with AI..." });
+      const { data, error } = await supabase.functions.invoke("flipbook-generate", {
+        body: {
+          topic: aiTopic.trim(),
+          pageCount: aiPageCount,
+          pillar: aiPillar,
+          tone: aiTone,
+          ctaUrl: aiCtaUrl,
+        },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      const doc: MagazineDoc = { ...(data as MagazineDoc), title: aiTitle.trim() };
+
+      setProgress({ done: 0, total: doc.pages.length, label: "Rendering pages" });
+      const pages = await renderMagazineToImages(doc, (done, total) =>
+        setProgress({ done, total, label: "Rendering pages" })
+      );
+
+      const pageUrls: string[] = [];
+      for (const p of pages) {
+        const path = `${finalSlug}/page-${String(p.pageNumber).padStart(4, "0")}.jpg`;
+        const { error: upErr } = await supabase.storage
+          .from("flipbooks")
+          .upload(path, p.blob, { upsert: true, contentType: "image/jpeg" });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from("flipbooks").getPublicUrl(path);
+        pageUrls.push(pub.publicUrl);
+        setProgress({ done: p.pageNumber, total: pages.length, label: "Uploading pages" });
+      }
+
+      const { error: insErr } = await supabase.from("flipbooks").upsert(
+        {
+          slug: finalSlug,
+          title: aiTitle.trim(),
+          description: aiTopic.trim().slice(0, 500),
+          cover_image_url: pageUrls[0] || null,
+          source_pdf_url: null,
+          page_image_urls: pageUrls,
+          page_count: pageUrls.length,
+          status: "ready",
+          published: false,
+        },
+        { onConflict: "slug" }
+      );
+      if (insErr) throw insErr;
+
+      toast({ title: "Magazine created", description: `${pageUrls.length} pages generated` });
+      setAiTopic("");
+      setAiTitle("");
+      setAiSlug("");
+      load();
+    } catch (e: any) {
+      toast({ title: "AI generation failed", description: e.message, variant: "destructive" });
+    } finally {
+      setAiBusy(false);
+      setProgress({ done: 0, total: 0, label: "" });
+    }
+  };
+
+
     const { error } = await supabase
       .from("flipbooks")
       .update({ published: !fb.published })
