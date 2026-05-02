@@ -23,18 +23,25 @@ function hashFilters(f: SearchFilters): string {
 
 function buildPrompt(f: SearchFilters, n: number): string {
   const parts: string[] = [];
-  if (f.job_titles?.length) parts.push(`Job titles: ${f.job_titles.join(", ")}`);
-  if (f.seniorities?.length) parts.push(`Seniority: ${f.seniorities.join(", ")}`);
-  if (f.industries?.length) parts.push(`Industries: ${f.industries.join(", ")}`);
-  if (f.locations?.length) parts.push(`Locations: ${f.locations.join(", ")}`);
-  if (f.company_size?.length) parts.push(`Company size (employees): ${f.company_size.join(", ")}`);
-  if (f.keywords) parts.push(`Keywords: ${f.keywords}`);
-  return `Find ${n} real, currently-active professional prospects matching these criteria. Return verifiable people with public LinkedIn profiles or company pages. Only include people whose info you can ground in public web sources.
+  if (f.job_titles?.length) parts.push(`- Job titles: ${f.job_titles.join(", ")}`);
+  if (f.seniorities?.length) parts.push(`- Seniority: ${f.seniorities.join(", ")}`);
+  if (f.industries?.length) parts.push(`- Industries: ${f.industries.join(", ")}`);
+  if (f.locations?.length) parts.push(`- Locations: ${f.locations.join(", ")}`);
+  if (f.company_size?.length) parts.push(`- Company size (employees): ${f.company_size.join(", ")}`);
+  if (f.keywords) parts.push(`- Keywords / niche: ${f.keywords}`);
+  return `Identify ${n} REAL named individuals (first name + last name) who currently hold leadership roles matching ALL of the criteria below. Search public sources: company "About" / "Team" pages, LinkedIn public profiles, press releases, state licensing directories, news articles.
 
 Criteria:
 ${parts.join("\n")}
 
-Return ONLY a JSON object with a "prospects" array. Each prospect must have: first_name, last_name, full_name, title, company, company_domain (best guess from company website), linkedin_url (if known, else null), location. Do NOT fabricate emails — leave email as null.`;
+Hard rules:
+1. Each prospect must be a real person you can cite from a public source. NO placeholders like "John Doe", "Jane Smith", "Owner of XYZ".
+2. If you cannot find ${n} real people, return fewer - quality over quantity.
+3. Prefer small/mid business owners and operators over enterprise execs unless criteria say otherwise.
+4. Do NOT include people from generic articles about job titles or salary guides - only people who actually hold the role at a real, named company matching the criteria.
+5. Leave email as null - do not guess emails.
+
+Return ONLY a JSON object: { "prospects": [ { first_name, last_name, full_name, title, company, company_domain, linkedin_url, location } ] }`;
 }
 
 Deno.serve(async (req) => {
