@@ -30,7 +30,7 @@ const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 
 export default function AdminFlipbooks() {
-  const { loading: authLoading, isAdmin } = useRequireAdmin();
+  const { checking, isAdmin } = useRequireAdmin();
   const [flipbooks, setFlipbooks] = useState<Flipbook[]>([]);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
