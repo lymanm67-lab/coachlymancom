@@ -149,7 +149,7 @@ export default function AdminFlipbooks() {
     }
   };
 
-  if (authLoading) return <div className="p-8">Loading...</div>;
+  if (checking) return <div className="p-8">Loading...</div>;
   if (!isAdmin) return null;
 
   return (
