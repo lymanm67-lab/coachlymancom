@@ -38,6 +38,7 @@ const IWillEbook = lazy(() => import("@/pages/IWillEbook"));
 const SacredGreeksEbook = lazy(() => import("@/pages/SacredGreeksEbook"));
 const CoachFirst90DaysEbook = lazy(() => import("@/pages/CoachFirst90DaysEbook"));
 const MaskAtWorkEbook = lazy(() => import("@/pages/MaskAtWorkEbook"));
+const FlipbookView = lazy(() => import("@/pages/FlipbookView"));
 const ProofPastoralGuide = lazy(() => import("@/pages/ProofPastoralGuide"));
 const ComplianceScorecard = lazy(() => import("@/pages/ComplianceScorecard"));
 const ComplianceAccelerator = lazy(() => import("@/pages/ComplianceAccelerator"));
@@ -178,6 +179,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/present/:sessionId", element: <PresenterView /> },
   { path: "/poll/:joinCode", element: <AudiencePollView /> },
   { path: "/embed/poll/:pollId", element: <EmbedPollResults /> },
+  { path: "/flipbook/:slug", element: <P><FlipbookView /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {
