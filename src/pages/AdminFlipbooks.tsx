@@ -14,7 +14,19 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { renderPdfToImages } from "@/lib/pdfToImages";
 import { renderMagazineToImages, type MagazineDoc } from "@/lib/flipbookRenderer";
-import { Upload, Eye, Trash2, ExternalLink, Loader2, Sparkles } from "lucide-react";
+import { buildMagazineFromPosts } from "@/lib/blogToMagazine";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Upload, Eye, Trash2, ExternalLink, Loader2, Sparkles, Newspaper } from "lucide-react";
+
+interface BlogPostRow {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  content: string | null;
+  category: string | null;
+  published_at: string | null;
+}
 
 interface Flipbook {
   id: string;
