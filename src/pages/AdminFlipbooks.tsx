@@ -473,6 +473,110 @@ export default function AdminFlipbooks() {
           </Card>
         </TabsContent>
 
+        <TabsContent value="blog">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Newspaper className="w-5 h-5" /> Compile Blog Posts into a Magazine
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="blog-title">Magazine title</Label>
+                  <Input
+                    id="blog-title"
+                    value={blogTitle}
+                    onChange={(e) => {
+                      setBlogTitle(e.target.value);
+                      if (!blogSlug) setBlogSlug(slugify(e.target.value));
+                    }}
+                    placeholder="Coach Lyman Reader Q1 2026"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="blog-slug">URL slug</Label>
+                  <Input
+                    id="blog-slug"
+                    value={blogSlug}
+                    onChange={(e) => setBlogSlug(slugify(e.target.value))}
+                    placeholder="coach-lyman-reader-q1-2026"
+                  />
+                  {blogSlug && (
+                    <p className="text-xs text-muted-foreground mt-1">Public URL: /flipbook/{blogSlug}</p>
+                  )}
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="blog-pillar">Pillar theme</Label>
+                  <select
+                    id="blog-pillar"
+                    value={blogPillar}
+                    onChange={(e) => setBlogPillar(e.target.value as any)}
+                    className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                  >
+                    <option value="coaching">Coaching (Gold)</option>
+                    <option value="compliance">Compliance (Teal)</option>
+                    <option value="faith">Faith (Amber)</option>
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="blog-cta">Call-to-action URL</Label>
+                  <Input
+                    id="blog-cta"
+                    value={blogCtaUrl}
+                    onChange={(e) => setBlogCtaUrl(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label>Select posts ({selectedPostIds.size} chosen)</Label>
+                  <Button variant="outline" size="sm" onClick={loadBlogPosts}>Refresh list</Button>
+                </div>
+                <div className="border rounded-md max-h-80 overflow-y-auto divide-y">
+                  {blogPosts.length === 0 && (
+                    <p className="text-sm text-muted-foreground p-4">No posts loaded. Click Refresh.</p>
+                  )}
+                  {blogPosts.map((p) => (
+                    <label
+                      key={p.id}
+                      className="flex items-start gap-3 p-3 hover:bg-muted/40 cursor-pointer"
+                    >
+                      <Checkbox
+                        checked={selectedPostIds.has(p.id)}
+                        onCheckedChange={() => togglePost(p.id)}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm truncate">{p.title}</p>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {p.category || "Uncategorized"} · {p.published_at?.slice(0, 10) || "—"}
+                        </p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <Button onClick={handleBlogGenerate} disabled={blogBusy || selectedPostIds.size === 0 || !blogTitle}>
+                {blogBusy ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {progress.label} {progress.total > 0 ? `${progress.done}/${progress.total}` : ""}
+                  </>
+                ) : (
+                  <><Newspaper className="w-4 h-4 mr-2" />Build Magazine from Posts</>
+                )}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Long posts auto-paginate at ~300 words/page. No AI calls — pure formatting.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="upload">
 
       <Card className="mb-8">
