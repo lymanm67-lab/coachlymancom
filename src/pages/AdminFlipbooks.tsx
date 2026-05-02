@@ -247,8 +247,121 @@ export default function AdminFlipbooks() {
 
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">Flipbook Magazines</h1>
-        <p className="text-muted-foreground">Upload a PDF and publish it as an interactive flip-book.</p>
+        <p className="text-muted-foreground">Upload a PDF or generate a magazine with AI.</p>
       </div>
+
+      <Tabs defaultValue="ai" className="mb-8">
+        <TabsList>
+          <TabsTrigger value="ai"><Sparkles className="w-4 h-4 mr-2" />AI Generate</TabsTrigger>
+          <TabsTrigger value="upload"><Upload className="w-4 h-4 mr-2" />Upload PDF</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="ai">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5" /> Generate Magazine with AI
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="ai-topic">Topic / brief</Label>
+                <Textarea
+                  id="ai-topic"
+                  value={aiTopic}
+                  onChange={(e) => setAiTopic(e.target.value)}
+                  rows={3}
+                  placeholder="e.g. The 2026 compliance playbook for small business owners: top 5 risks and how to fix them this quarter."
+                />
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="ai-title">Magazine title</Label>
+                  <Input
+                    id="ai-title"
+                    value={aiTitle}
+                    onChange={(e) => {
+                      setAiTitle(e.target.value);
+                      if (!aiSlug) setAiSlug(slugify(e.target.value));
+                    }}
+                    placeholder="Compliance Quarterly Q1 2026"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ai-slug">URL slug</Label>
+                  <Input
+                    id="ai-slug"
+                    value={aiSlug}
+                    onChange={(e) => setAiSlug(slugify(e.target.value))}
+                    placeholder="compliance-quarterly-q1-2026"
+                  />
+                  {aiSlug && (
+                    <p className="text-xs text-muted-foreground mt-1">Public URL: /flipbook/{aiSlug}</p>
+                  )}
+                </div>
+              </div>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="ai-pillar">Pillar</Label>
+                  <select
+                    id="ai-pillar"
+                    value={aiPillar}
+                    onChange={(e) => setAiPillar(e.target.value as any)}
+                    className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                  >
+                    <option value="coaching">Coaching (Gold)</option>
+                    <option value="compliance">Compliance (Teal)</option>
+                    <option value="faith">Faith (Amber)</option>
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="ai-pages">Pages</Label>
+                  <Input
+                    id="ai-pages"
+                    type="number"
+                    min={4}
+                    max={20}
+                    value={aiPageCount}
+                    onChange={(e) => setAiPageCount(Math.max(4, Math.min(20, Number(e.target.value) || 8)))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ai-tone">Tone</Label>
+                  <Input
+                    id="ai-tone"
+                    value={aiTone}
+                    onChange={(e) => setAiTone(e.target.value)}
+                    placeholder="authoritative, motivating"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="ai-cta">Call-to-action URL</Label>
+                <Input
+                  id="ai-cta"
+                  value={aiCtaUrl}
+                  onChange={(e) => setAiCtaUrl(e.target.value)}
+                  placeholder="https://www.coachlyman.com"
+                />
+              </div>
+              <Button onClick={handleAIGenerate} disabled={aiBusy || !aiTopic || !aiTitle}>
+                {aiBusy ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {progress.label} {progress.total > 0 ? `${progress.done}/${progress.total}` : ""}
+                  </>
+                ) : (
+                  <><Sparkles className="w-4 h-4 mr-2" />Generate Magazine</>
+                )}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Uses 1 AI call from your daily quota. Pages render in your browser, then upload to storage.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="upload">
 
       <Card className="mb-8">
         <CardHeader>
