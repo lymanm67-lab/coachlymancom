@@ -5111,6 +5111,92 @@ export type Database = {
           },
         ]
       }
+      flipbook_views: {
+        Row: {
+          created_at: string
+          flipbook_id: string
+          id: string
+          max_page: number
+          pages_viewed: number
+          referrer: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          flipbook_id: string
+          id?: string
+          max_page?: number
+          pages_viewed?: number
+          referrer?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          flipbook_id?: string
+          id?: string
+          max_page?: number
+          pages_viewed?: number
+          referrer?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flipbook_views_flipbook_id_fkey"
+            columns: ["flipbook_id"]
+            isOneToOne: false
+            referencedRelation: "flipbooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flipbooks: {
+        Row: {
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          page_count: number
+          page_image_urls: Json
+          published: boolean
+          slug: string
+          source_pdf_url: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          page_count?: number
+          page_image_urls?: Json
+          published?: boolean
+          slug: string
+          source_pdf_url?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          page_count?: number
+          page_image_urls?: Json
+          published?: boolean
+          slug?: string
+          source_pdf_url?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       forum_replies: {
         Row: {
           author_id: string
