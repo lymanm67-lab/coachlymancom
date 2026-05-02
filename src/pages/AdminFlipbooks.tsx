@@ -63,6 +63,103 @@ export default function AdminFlipbooks() {
   const [aiCtaUrl, setAiCtaUrl] = useState("https://www.coachlyman.com");
   const [aiBusy, setAiBusy] = useState(false);
 
+  // Blog -> Flipbook tab state
+  const [blogPosts, setBlogPosts] = useState<BlogPostRow[]>([]);
+  const [selectedPostIds, setSelectedPostIds] = useState<Set<string>>(new Set());
+  const [blogTitle, setBlogTitle] = useState("");
+  const [blogSlug, setBlogSlug] = useState("");
+  const [blogPillar, setBlogPillar] = useState<"faith" | "compliance" | "coaching">("coaching");
+  const [blogCtaUrl, setBlogCtaUrl] = useState("https://www.coachlyman.com");
+  const [blogBusy, setBlogBusy] = useState(false);
+
+  const loadBlogPosts = async () => {
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .select("id,title,slug,excerpt,content,category,published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(100);
+    if (error) toast({ title: "Blog load error", description: error.message, variant: "destructive" });
+    else setBlogPosts(data || []);
+  };
+
+  const togglePost = (id: string) => {
+    setSelectedPostIds((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  };
+
+  const handleBlogGenerate = async () => {
+    if (selectedPostIds.size === 0 || !blogTitle.trim()) {
+      toast({ title: "Missing fields", description: "Pick at least one post and add a title", variant: "destructive" });
+      return;
+    }
+    const finalSlug = blogSlug.trim() || slugify(blogTitle);
+    if (!finalSlug) return;
+
+    const selected = blogPosts.filter((p) => selectedPostIds.has(p.id));
+    setBlogBusy(true);
+    try {
+      const doc = buildMagazineFromPosts(
+        selected.map((p) => ({
+          title: p.title,
+          excerpt: p.excerpt,
+          content: p.content,
+          category: p.category,
+          slug: p.slug,
+        })),
+        { title: blogTitle.trim(), pillar: blogPillar, ctaUrl: blogCtaUrl }
+      );
+
+      setProgress({ done: 0, total: doc.pages.length, label: "Rendering pages" });
+      const pages = await renderMagazineToImages(doc, (done, total) =>
+        setProgress({ done, total, label: "Rendering pages" })
+      );
+
+      const pageUrls: string[] = [];
+      for (const p of pages) {
+        const path = `${finalSlug}/page-${String(p.pageNumber).padStart(4, "0")}.jpg`;
+        const { error: upErr } = await supabase.storage
+          .from("flipbooks")
+          .upload(path, p.blob, { upsert: true, contentType: "image/jpeg" });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from("flipbooks").getPublicUrl(path);
+        pageUrls.push(pub.publicUrl);
+        setProgress({ done: p.pageNumber, total: pages.length, label: "Uploading pages" });
+      }
+
+      const { error: insErr } = await supabase.from("flipbooks").upsert(
+        {
+          slug: finalSlug,
+          title: blogTitle.trim(),
+          description: `${selected.length} blog post${selected.length === 1 ? "" : "s"} compiled into a magazine.`,
+          cover_image_url: pageUrls[0] || null,
+          source_pdf_url: null,
+          page_image_urls: pageUrls,
+          page_count: pageUrls.length,
+          status: "ready",
+          published: false,
+        },
+        { onConflict: "slug" }
+      );
+      if (insErr) throw insErr;
+
+      toast({ title: "Blog magazine created", description: `${pageUrls.length} pages` });
+      setSelectedPostIds(new Set());
+      setBlogTitle("");
+      setBlogSlug("");
+      load();
+    } catch (e: any) {
+      toast({ title: "Generation failed", description: e.message, variant: "destructive" });
+    } finally {
+      setBlogBusy(false);
+      setProgress({ done: 0, total: 0, label: "" });
+    }
+  };
+
   const load = async () => {
     const { data, error } = await supabase
       .from("flipbooks")
