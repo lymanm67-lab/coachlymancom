@@ -10,9 +10,11 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { renderPdfToImages } from "@/lib/pdfToImages";
-import { Upload, Eye, Trash2, ExternalLink, Loader2 } from "lucide-react";
+import { renderMagazineToImages, type MagazineDoc } from "@/lib/flipbookRenderer";
+import { Upload, Eye, Trash2, ExternalLink, Loader2, Sparkles } from "lucide-react";
 
 interface Flipbook {
   id: string;
