@@ -329,7 +329,7 @@ export default function ProspectFinder() {
           </Button>
           <Button onClick={runSearch} disabled={loading} className="bg-amber-500 hover:bg-amber-600 text-black">
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
-            {loading ? "Searching Apollo…" : "Search Prospects"}
+            {loading ? "Searching web…" : "Search Prospects"}
           </Button>
         </div>
       </Card>
