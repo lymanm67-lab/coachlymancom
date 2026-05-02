@@ -362,6 +362,9 @@ export default function AdminFlipbooks() {
       <Tabs defaultValue="ai" className="mb-8">
         <TabsList>
           <TabsTrigger value="ai"><Sparkles className="w-4 h-4 mr-2" />AI Generate</TabsTrigger>
+          <TabsTrigger value="blog" onClick={() => { if (blogPosts.length === 0) loadBlogPosts(); }}>
+            <Newspaper className="w-4 h-4 mr-2" />From Blog Posts
+          </TabsTrigger>
           <TabsTrigger value="upload"><Upload className="w-4 h-4 mr-2" />Upload PDF</TabsTrigger>
         </TabsList>
 
