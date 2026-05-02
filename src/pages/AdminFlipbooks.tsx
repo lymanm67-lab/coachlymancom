@@ -41,6 +41,16 @@ export default function AdminFlipbooks() {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0, label: "" });
 
+  // AI Generate tab state
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiTitle, setAiTitle] = useState("");
+  const [aiSlug, setAiSlug] = useState("");
+  const [aiPillar, setAiPillar] = useState<"faith" | "compliance" | "coaching">("coaching");
+  const [aiPageCount, setAiPageCount] = useState(8);
+  const [aiTone, setAiTone] = useState("authoritative, motivating");
+  const [aiCtaUrl, setAiCtaUrl] = useState("https://www.coachlyman.com");
+  const [aiBusy, setAiBusy] = useState(false);
+
   const load = async () => {
     const { data, error } = await supabase
       .from("flipbooks")
