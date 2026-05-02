@@ -107,3 +107,6 @@ verify_jwt = false
 
 [functions.hr26-find-and-verify-emails]
 verify_jwt = false
+
+[functions.flipbook-generate]
+verify_jwt = false
