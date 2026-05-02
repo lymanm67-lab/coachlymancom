@@ -82,7 +82,7 @@ export default function ProspectFinder() {
       .eq("period_month", periodMonth);
     let a = 0, h = 0;
     (data ?? []).forEach((r) => {
-      if (r.provider === "apollo") a = r.credits_used;
+      if (r.provider === "perplexity") a = r.credits_used;
       if (r.provider === "hunter") h = r.credits_used;
     });
     setCredits({ apolloUsed: a, apolloLimit: 75, hunterUsed: h, hunterLimit: 25 });
@@ -105,7 +105,7 @@ export default function ProspectFinder() {
         keywords: filters.keywords || undefined,
         per_page: 25,
       };
-      const { data, error } = await supabase.functions.invoke("prospect-search-apollo", { body: payload });
+      const { data, error } = await supabase.functions.invoke("prospect-search-perplexity", { body: payload });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       const raw: ProspectResult[] = data.results ?? [];
@@ -119,7 +119,7 @@ export default function ProspectFinder() {
       setResults(filtered);
       toast({
         title: data.cached ? "Cached results loaded" : `${filtered.length} prospects found`,
-        description: `${data.cached ? "Cached" : `Apollo ${data.credits_used}/${data.credits_limit}`}${suppressed ? ` · ${suppressed} suppressed` : ""}`,
+        description: `${data.cached ? "Cached" : `Perplexity ${data.credits_used}/${data.credits_limit}`}${suppressed ? ` to suppressed` : ""} - run Find Email to enrich`,
       });
       loadCredits();
     } catch (e) {
@@ -249,7 +249,7 @@ export default function ProspectFinder() {
             Prospect Finder
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Hybrid Apollo (75/mo free) + Hunter.io (25/mo free) lookup. Apollo finds people, Hunter verifies emails.
+            Perplexity-powered prospect discovery (75/mo). Hunter.io verifies emails on demand. No fabricated emails - run Find Email per row.
           </p>
         </div>
         <ProspectCreditMeter {...credits} />
@@ -329,7 +329,7 @@ export default function ProspectFinder() {
           </Button>
           <Button onClick={runSearch} disabled={loading} className="bg-amber-500 hover:bg-amber-600 text-black">
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
-            {loading ? "Searching Apollo…" : "Search Prospects"}
+            {loading ? "Searching web…" : "Search Prospects"}
           </Button>
         </div>
       </Card>

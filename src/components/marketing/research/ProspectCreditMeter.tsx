@@ -18,7 +18,7 @@ export function ProspectCreditMeter({ apolloUsed, apolloLimit, hunterUsed, hunte
     <div className="flex items-center gap-2">
       <Badge variant="outline" className="gap-1.5 font-mono text-xs">
         <Zap className={`w-3 h-3 ${apolloColor}`} />
-        Apollo {apolloUsed}/{apolloLimit}
+        Perplexity {apolloUsed}/{apolloLimit}
       </Badge>
       <Badge variant="outline" className="gap-1.5 font-mono text-xs">
         <Zap className={`w-3 h-3 ${hunterColor}`} />
