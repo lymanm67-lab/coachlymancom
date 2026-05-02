@@ -211,7 +211,7 @@ export default function AdminFlipbooks() {
     }
   };
 
-
+  const togglePublish = async (fb: Flipbook) => {
     const { error } = await supabase
       .from("flipbooks")
       .update({ published: !fb.published })
