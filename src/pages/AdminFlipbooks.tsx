@@ -10,9 +10,11 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { renderPdfToImages } from "@/lib/pdfToImages";
-import { Upload, Eye, Trash2, ExternalLink, Loader2 } from "lucide-react";
+import { renderMagazineToImages, type MagazineDoc } from "@/lib/flipbookRenderer";
+import { Upload, Eye, Trash2, ExternalLink, Loader2, Sparkles } from "lucide-react";
 
 interface Flipbook {
   id: string;
@@ -38,6 +40,16 @@ export default function AdminFlipbooks() {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0, label: "" });
+
+  // AI Generate tab state
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiTitle, setAiTitle] = useState("");
+  const [aiSlug, setAiSlug] = useState("");
+  const [aiPillar, setAiPillar] = useState<"faith" | "compliance" | "coaching">("coaching");
+  const [aiPageCount, setAiPageCount] = useState(8);
+  const [aiTone, setAiTone] = useState("authoritative, motivating");
+  const [aiCtaUrl, setAiCtaUrl] = useState("https://www.coachlyman.com");
+  const [aiBusy, setAiBusy] = useState(false);
 
   const load = async () => {
     const { data, error } = await supabase
@@ -125,6 +137,80 @@ export default function AdminFlipbooks() {
     }
   };
 
+  const handleAIGenerate = async () => {
+    if (!aiTopic.trim() || !aiTitle.trim()) {
+      toast({ title: "Missing fields", description: "Topic and title required", variant: "destructive" });
+      return;
+    }
+    const finalSlug = aiSlug.trim() || slugify(aiTitle);
+    if (!finalSlug) {
+      toast({ title: "Invalid slug", variant: "destructive" });
+      return;
+    }
+    if (!confirm(`Generate a ${aiPageCount}-page magazine with AI? This uses 1 AI call from your daily quota.`)) return;
+
+    setAiBusy(true);
+    try {
+      setProgress({ done: 0, total: 0, label: "Generating with AI..." });
+      const { data, error } = await supabase.functions.invoke("flipbook-generate", {
+        body: {
+          topic: aiTopic.trim(),
+          pageCount: aiPageCount,
+          pillar: aiPillar,
+          tone: aiTone,
+          ctaUrl: aiCtaUrl,
+        },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      const doc: MagazineDoc = { ...(data as MagazineDoc), title: aiTitle.trim() };
+
+      setProgress({ done: 0, total: doc.pages.length, label: "Rendering pages" });
+      const pages = await renderMagazineToImages(doc, (done, total) =>
+        setProgress({ done, total, label: "Rendering pages" })
+      );
+
+      const pageUrls: string[] = [];
+      for (const p of pages) {
+        const path = `${finalSlug}/page-${String(p.pageNumber).padStart(4, "0")}.jpg`;
+        const { error: upErr } = await supabase.storage
+          .from("flipbooks")
+          .upload(path, p.blob, { upsert: true, contentType: "image/jpeg" });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from("flipbooks").getPublicUrl(path);
+        pageUrls.push(pub.publicUrl);
+        setProgress({ done: p.pageNumber, total: pages.length, label: "Uploading pages" });
+      }
+
+      const { error: insErr } = await supabase.from("flipbooks").upsert(
+        {
+          slug: finalSlug,
+          title: aiTitle.trim(),
+          description: aiTopic.trim().slice(0, 500),
+          cover_image_url: pageUrls[0] || null,
+          source_pdf_url: null,
+          page_image_urls: pageUrls,
+          page_count: pageUrls.length,
+          status: "ready",
+          published: false,
+        },
+        { onConflict: "slug" }
+      );
+      if (insErr) throw insErr;
+
+      toast({ title: "Magazine created", description: `${pageUrls.length} pages generated` });
+      setAiTopic("");
+      setAiTitle("");
+      setAiSlug("");
+      load();
+    } catch (e: any) {
+      toast({ title: "AI generation failed", description: e.message, variant: "destructive" });
+    } finally {
+      setAiBusy(false);
+      setProgress({ done: 0, total: 0, label: "" });
+    }
+  };
+
   const togglePublish = async (fb: Flipbook) => {
     const { error } = await supabase
       .from("flipbooks")
@@ -161,8 +247,121 @@ export default function AdminFlipbooks() {
 
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">Flipbook Magazines</h1>
-        <p className="text-muted-foreground">Upload a PDF and publish it as an interactive flip-book.</p>
+        <p className="text-muted-foreground">Upload a PDF or generate a magazine with AI.</p>
       </div>
+
+      <Tabs defaultValue="ai" className="mb-8">
+        <TabsList>
+          <TabsTrigger value="ai"><Sparkles className="w-4 h-4 mr-2" />AI Generate</TabsTrigger>
+          <TabsTrigger value="upload"><Upload className="w-4 h-4 mr-2" />Upload PDF</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="ai">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5" /> Generate Magazine with AI
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="ai-topic">Topic / brief</Label>
+                <Textarea
+                  id="ai-topic"
+                  value={aiTopic}
+                  onChange={(e) => setAiTopic(e.target.value)}
+                  rows={3}
+                  placeholder="e.g. The 2026 compliance playbook for small business owners: top 5 risks and how to fix them this quarter."
+                />
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="ai-title">Magazine title</Label>
+                  <Input
+                    id="ai-title"
+                    value={aiTitle}
+                    onChange={(e) => {
+                      setAiTitle(e.target.value);
+                      if (!aiSlug) setAiSlug(slugify(e.target.value));
+                    }}
+                    placeholder="Compliance Quarterly Q1 2026"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ai-slug">URL slug</Label>
+                  <Input
+                    id="ai-slug"
+                    value={aiSlug}
+                    onChange={(e) => setAiSlug(slugify(e.target.value))}
+                    placeholder="compliance-quarterly-q1-2026"
+                  />
+                  {aiSlug && (
+                    <p className="text-xs text-muted-foreground mt-1">Public URL: /flipbook/{aiSlug}</p>
+                  )}
+                </div>
+              </div>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="ai-pillar">Pillar</Label>
+                  <select
+                    id="ai-pillar"
+                    value={aiPillar}
+                    onChange={(e) => setAiPillar(e.target.value as any)}
+                    className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                  >
+                    <option value="coaching">Coaching (Gold)</option>
+                    <option value="compliance">Compliance (Teal)</option>
+                    <option value="faith">Faith (Amber)</option>
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="ai-pages">Pages</Label>
+                  <Input
+                    id="ai-pages"
+                    type="number"
+                    min={4}
+                    max={20}
+                    value={aiPageCount}
+                    onChange={(e) => setAiPageCount(Math.max(4, Math.min(20, Number(e.target.value) || 8)))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ai-tone">Tone</Label>
+                  <Input
+                    id="ai-tone"
+                    value={aiTone}
+                    onChange={(e) => setAiTone(e.target.value)}
+                    placeholder="authoritative, motivating"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="ai-cta">Call-to-action URL</Label>
+                <Input
+                  id="ai-cta"
+                  value={aiCtaUrl}
+                  onChange={(e) => setAiCtaUrl(e.target.value)}
+                  placeholder="https://www.coachlyman.com"
+                />
+              </div>
+              <Button onClick={handleAIGenerate} disabled={aiBusy || !aiTopic || !aiTitle}>
+                {aiBusy ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {progress.label} {progress.total > 0 ? `${progress.done}/${progress.total}` : ""}
+                  </>
+                ) : (
+                  <><Sparkles className="w-4 h-4 mr-2" />Generate Magazine</>
+                )}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Uses 1 AI call from your daily quota. Pages render in your browser, then upload to storage.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="upload">
 
       <Card className="mb-8">
         <CardHeader>
@@ -234,6 +433,8 @@ export default function AdminFlipbooks() {
           </Button>
         </CardContent>
       </Card>
+        </TabsContent>
+      </Tabs>
 
       <div className="space-y-3">
         <h2 className="text-xl font-semibold">All Flipbooks ({flipbooks.length})</h2>
