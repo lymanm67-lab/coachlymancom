@@ -40,6 +40,7 @@ const CoachFirst90DaysEbook = lazy(() => import("@/pages/CoachFirst90DaysEbook")
 const MaskAtWorkEbook = lazy(() => import("@/pages/MaskAtWorkEbook"));
 const FlipbookView = lazy(() => import("@/pages/FlipbookView"));
 const PublicBooking = lazy(() => import("@/pages/PublicBooking"));
+const PublicBookingIndex = lazy(() => import("@/pages/PublicBookingIndex"));
 const BookingManage = lazy(() => import("@/pages/BookingManage"));
 const ProofPastoralGuide = lazy(() => import("@/pages/ProofPastoralGuide"));
 const ComplianceScorecard = lazy(() => import("@/pages/ComplianceScorecard"));
