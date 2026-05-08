@@ -5073,6 +5073,7 @@ export type Database = {
       event_types: {
         Row: {
           active: boolean
+          brand: Database["public"]["Enums"]["event_brand"]
           buffer_after: number
           buffer_before: number
           created_at: string
@@ -5094,6 +5095,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          brand?: Database["public"]["Enums"]["event_brand"]
           buffer_after?: number
           buffer_before?: number
           created_at?: string
@@ -5115,6 +5117,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          brand?: Database["public"]["Enums"]["event_brand"]
           buffer_after?: number
           buffer_before?: number
           created_at?: string
@@ -10678,6 +10681,7 @@ export type Database = {
         | "revenue_share"
         | "custom_rev_share"
         | "tiered"
+      event_brand: "coaching" | "consulting" | "faith"
       live_poll_type:
         | "mc"
         | "wordcloud"
@@ -10860,6 +10864,7 @@ export const Constants = {
         "custom_rev_share",
         "tiered",
       ],
+      event_brand: ["coaching", "consulting", "faith"],
       live_poll_type: ["mc", "wordcloud", "rating", "text", "quiz", "ranking"],
       live_session_status: ["draft", "live", "closed"],
       partner_lane: [

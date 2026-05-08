@@ -333,6 +333,17 @@ const AdminScheduling = () => {
                   </Select>
                 </div>
                 <div className="md:col-span-2"><Label>Location detail (Zoom link, address, phone)</Label><Input value={et.location_value || ""} onBlur={(e) => updateEventType(et.id, { location_value: e.target.value })} onChange={(e) => setEventTypes(eventTypes.map(x => x.id === et.id ? { ...x, location_value: e.target.value } : x))} /></div>
+                <div>
+                  <Label>Brand / Category</Label>
+                  <Select value={et.brand || "coaching"} onValueChange={(v) => updateEventType(et.id, { brand: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="coaching">Coaching</SelectItem>
+                      <SelectItem value="consulting">Consulting</SelectItem>
+                      <SelectItem value="faith">Sacred Greeks</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="md:col-span-3"><Label>Description</Label><Textarea value={et.description || ""} onBlur={(e) => updateEventType(et.id, { description: e.target.value })} onChange={(e) => setEventTypes(eventTypes.map(x => x.id === et.id ? { ...x, description: e.target.value } : x))} /></div>
                 <div><Label>Stripe Price ID (optional)</Label><Input placeholder="price_…" value={et.stripe_price_id || ""} onBlur={(e) => updateEventType(et.id, { stripe_price_id: e.target.value || null })} onChange={(e) => setEventTypes(eventTypes.map(x => x.id === et.id ? { ...x, stripe_price_id: e.target.value } : x))} /></div>
                 <div><Label>Price (cents)</Label><Input type="number" value={et.price_cents || ""} onBlur={(e) => updateEventType(et.id, { price_cents: e.target.value ? parseInt(e.target.value) : null })} onChange={(e) => setEventTypes(eventTypes.map(x => x.id === et.id ? { ...x, price_cents: parseInt(e.target.value) } : x))} /></div>
