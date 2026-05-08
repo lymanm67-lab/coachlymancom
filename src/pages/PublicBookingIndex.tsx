@@ -161,11 +161,10 @@ const PublicBookingIndex = () => {
   const primaryHost = hosts[0];
 
   const allOptions = useMemo<EventType[]>(() => {
-    if (events.length >= 3) return events;
-    // Merge: real events first, then fill with fallbacks (avoid title dupes)
+    // Always show exactly 3 balanced tiles: real events first, then fallbacks.
     const titles = new Set(events.map((e) => e.title.toLowerCase()));
     const filler = fallbackEvents.filter((f) => !titles.has(f.title.toLowerCase()));
-    return [...events, ...filler].slice(0, Math.max(3, events.length + filler.length));
+    return [...events, ...filler].slice(0, 3);
   }, [events]);
 
   const filtered = useMemo(() => {
