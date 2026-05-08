@@ -123,5 +123,8 @@ verify_jwt = false
 [functions.scheduling-google-oauth-callback]
 verify_jwt = false
 
+[functions.scheduling-google-oauth-init]
+verify_jwt = false
+
 [functions.scheduling-stripe-webhook]
 verify_jwt = false
