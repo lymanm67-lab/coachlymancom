@@ -226,8 +226,11 @@ const PublicBookingIndex = () => {
     if (!brand) return [];
     const real = events.filter((et) => (et.brand || "coaching") === brand);
     if (real.length > 0) return real;
-    // Fallback tile for brands with no real events configured yet
-    return fallbackEvents.filter((f) => f.brand === brand);
+    // Fallback tiles re-routed to first real event slug so they don't 404
+    const anyRealSlug = events[0]?.slug;
+    return fallbackEvents
+      .filter((f) => f.brand === brand)
+      .map((f) => (anyRealSlug ? { ...f, slug: anyRealSlug } : f));
   }, [events, brand]);
 
   const brandMeta = brand ? BRANDS[brand] : null;
