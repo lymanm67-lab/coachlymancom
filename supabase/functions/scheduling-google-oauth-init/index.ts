@@ -78,7 +78,8 @@ serve(async (req) => {
       response_type: "code",
       scope: "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.email",
       access_type: "offline",
-      prompt: "consent",
+      prompt: "consent select_account",
+      include_granted_scopes: "false",
       state,
     });
     return new Response(JSON.stringify({ url: `https://accounts.google.com/o/oauth2/v2/auth?${params}` }), {
