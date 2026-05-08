@@ -1,13 +1,42 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
+const textEncoder = new TextEncoder();
+
+const fromBase64Url = (value: string) => {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  return atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "="));
+};
+
+const signState = async (payload: string, secret: string) => {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    textEncoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, textEncoder.encode(payload));
+  return Array.from(new Uint8Array(signature)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+};
+
+const verifyState = async (stateRaw: string) => {
+  const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET");
+  if (!clientSecret) throw new Error("Google OAuth credentials are not configured");
+  const parsed = JSON.parse(fromBase64Url(stateRaw));
+  if (!parsed?.payload || !parsed?.sig) throw new Error("Invalid OAuth state");
+  const expected = await signState(parsed.payload, clientSecret);
+  if (expected !== parsed.sig) throw new Error("Invalid OAuth state signature");
+  return JSON.parse(parsed.payload);
+};
+
 serve(async (req) => {
   try {
     const url = new URL(req.url);
     const code = url.searchParams.get("code");
     const stateRaw = url.searchParams.get("state");
     if (!code || !stateRaw) return new Response("Missing code/state", { status: 400 });
-    const state = JSON.parse(atob(stateRaw));
+    const state = await verifyState(stateRaw);
     const userId = state.user_id;
     const returnUrl = state.return_url || "/admin/scheduling";
 
@@ -32,7 +61,7 @@ serve(async (req) => {
       await supabase.from("scheduling_hosts").update({ google_refresh_token: tokens.refresh_token }).eq("id", existing.id);
     }
 
-    const origin = req.headers.get("referer") ? new URL(req.headers.get("referer")!).origin : "https://www.coachlyman.com";
+    const origin = state.return_origin || "https://www.coachlyman.com";
     return new Response(null, { status: 302, headers: { Location: `${origin}${returnUrl}?google_connected=1` } });
   } catch (e) {
     return new Response(`Error: ${String(e)}`, { status: 500 });
