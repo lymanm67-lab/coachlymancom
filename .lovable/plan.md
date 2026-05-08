@@ -1,190 +1,91 @@
+# Calendly-Style Scheduling Feature
 
+A multi-host booking system where each team member (admin/coach) defines their own availability and event types. Visitors pick a slot at `/book/:slug`, optionally pay via Stripe, and the meeting lands on the host's Google Calendar.
 
-# Path C: Full 97/100 Prospect Finder Build
+## What gets built
 
-Architecting the upgrade from **73 → 97/100** across 6 phases. Build in order — each phase ships independently and adds testable value.
+### 1. Host management
+- Any user with the `admin` or `coach` role becomes a "host".
+- Host profile page: display name, headshot, bio, time zone, default meeting buffer.
+- Each host connects their own Google Calendar via per-user OAuth (separate from the developer-level Google connector).
 
-## Score Math (current → target)
+### 2. Event types (the "Calendly link")
+Admin UI to create event types per host:
+- Title, slug (URL), description, duration (15/30/45/60/90 min)
+- Location (Google Meet link auto-generated, Zoom link, phone, in-person address, or custom)
+- Optional Stripe price (free or paid). If paid, Checkout runs before confirmation.
+- Buffer before/after, min notice, max days in advance, daily cap
+- Active/paused toggle
 
-| Area | Weight | Now | Target | Δ |
-|---|---|---|---|---|
-| Email Accuracy | 18% | 70 | 95 | +4.5 |
-| Intent Signals | 12% | 30 | 90 | +7.2 |
-| Workflow Integration | 12% | 55 | 90 | +4.2 |
-| Database Coverage | 18% | 60 | 80 | +3.6 |
-| Compliance & Trust | 8% | 50 | 90 | +3.2 |
-| Niche Fit | 7% | 80 | 95 | +1.1 |
-| **Total gain** | | | | **+24 → 97** |
+### 3. Availability
+Per-host weekly schedule (Mon–Sun, multiple windows per day) plus date overrides (vacations, one-off open hours). Stored in our DB and intersected with Google Calendar busy times at query time.
 
-## Phase Plan (build order = highest leverage first)
+### 4. Public booking flow at `/book/:slug`
+- Step 1: Calendar grid showing available days in the visitor's detected time zone (with manual override).
+- Step 2: Time slot picker for the chosen day (computed live: availability windows minus Google busy minus existing bookings minus buffers).
+- Step 3: Visitor form (name, email, phone, optional notes/custom questions).
+- Step 4a (free): Confirm → booking created, confirmation email sent, host's Google Calendar event created with Meet link, both parties get .ics.
+- Step 4b (paid): Redirect to Stripe Checkout → on success webhook confirms the booking and creates the calendar event; on cancel, slot is released.
 
-### Phase 1 — Email Verify Cascade (+4 pts, ~6 credits)
-- New edge fn `prospect-verify-email-cascade` — Apollo email → Hunter find → **NeverBounce verify**
-- Schema: add `email_confidence INT (0-100)`, change `email_status` enum to include `verified_deliverable`
-- UI: confidence ring badge in `ProspectResultsTable`
-- **Needs:** `NEVERBOUNCE_API_KEY` (~$10/mo for 1k verifications)
+### 5. Booking management
+- Visitor confirmation page with reschedule/cancel links (token-based, no login).
+- Host dashboard at `/admin/scheduling`: upcoming bookings, past bookings, cancel/reschedule, stats.
+- Automatic email reminders 24h and 1h before (existing Resend infrastructure + pg_cron).
 
-### Phase 2 — Intent Signals Layer (+8 pts, ~9 credits) ← biggest single jump
-- New edge fn `prospect-enrich-intent` — fan-out to 3 sources:
-  - **Perplexity** (already configured) — recent funding/hiring/news per company
-  - **BuiltWith** — tech stack signals (HubSpot/Salesforce/etc installs)
-  - **Google Jobs** via SerpAPI — open roles mentioning category keywords
-- Schema: `intent_score INT`, `intent_signals JSONB[]`, `intent_enriched_at TIMESTAMPTZ`
-- UI: 🔥 intent badge + signal chips ("Hiring SDR · Just raised Series A")
-- **Needs:** `BUILTWITH_API_KEY` (~$295/mo), `SERPAPI_KEY` (~$75/mo)
+### 6. Notifications
+- Resend transactional emails: booking confirmed (host + guest), rescheduled, canceled, reminder.
+- Optional SMS reminders via existing Twilio function if guest provides phone.
 
-### Phase 3 — Workflow Integration (+4 pts, ~7 credits)
-- New edge fn `prospect-push-to-sequence` — webhook dispatcher for Instantly/Smartlead/Lemlist
-- HubSpot sync via existing connector (`standard_connectors hubspot`)
-- Bulk CSV export with **column mapping UI** (drag-reorder, rename headers)
-- New tables: `prospect_saved_searches`, `prospect_search_alerts` + pg_cron daily diff job
-- UI: "Push to…" dropdown per row + bulk action bar
+## Technical details
 
-### Phase 4 — Database Coverage (+3 pts, ~6 credits)
-- New edge fn `prospect-enrich-pdl` — People Data Labs fallback when Apollo misses
-- Optional PhantomBuster LinkedIn Sales Nav scraper hook (async, queued)
-- Caching: store every enriched contact in `prospect_results` w/ `enrichment_source[]` so repeat queries don't re-bill
-- **Needs:** `PEOPLE_DATA_LABS_API_KEY` (~$98/mo), optional `PHANTOMBUSTER_API_KEY`
+### Database (new tables)
+- `scheduling_hosts` — user_id, slug, display_name, bio, avatar_url, timezone, google_refresh_token (encrypted), google_calendar_id, active
+- `event_types` — host_id, slug (unique per host), title, description, duration_minutes, location_type, location_value, stripe_price_id, price_cents, buffer_before, buffer_after, min_notice_minutes, max_days_advance, daily_cap, active, custom_questions (jsonb)
+- `availability_rules` — host_id, day_of_week (0–6), start_time, end_time
+- `availability_overrides` — host_id, date, start_time, end_time, is_blocked
+- `bookings` — event_type_id, host_id, guest_name, guest_email, guest_phone, start_at, end_at, timezone, status (pending_payment/confirmed/canceled/completed), google_event_id, meet_url, stripe_session_id, cancel_token, reschedule_token, custom_answers (jsonb), notes
+- All tables get RLS: hosts see their own data, public can SELECT event types of active hosts and INSERT bookings.
 
-### Phase 5 — Compliance & Trust (+3 pts, ~5 credits)
-- New table `prospect_suppression_list` (uploaded unsubscribes, hashed emails)
-- Edge fn `prospect-compliance-check` — GDPR/CCPA jurisdiction flag + suppression filter on export
-- Domain warm-up score lookup via existing email infra
-- UI: compliance gate modal before CSV export / sequence push
+### URL routing
+- Public: `/book/:slug` (slug resolves to event_type globally; if collision, fall back to `/book/:hostSlug/:eventSlug`)
+- Host: `/admin/scheduling`, `/admin/scheduling/event-types/:id`, `/admin/scheduling/availability`, `/admin/scheduling/bookings`
+- Guest action: `/booking/:token/manage` (cancel/reschedule)
 
-### Phase 6 — Niche Fit Polish (+2 pts, ~3 credits)
-- 6 pre-built ICP templates (Coaches $10-50k MRR, Agencies hiring SDRs, Pastors 500+ congregation, DODD owners scaling, Faith-based founders, Compliance officers)
-- "Find lookalikes" action — uses Apollo `match` endpoint w/ seed prospect
+### Edge functions
+- `scheduling-google-oauth-init` and `scheduling-google-oauth-callback` — per-user Google OAuth (uses existing `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, requests `calendar.events` scope, stores refresh token per host).
+- `scheduling-availability` — public, returns open slots for an event type + date range. Computes window ∩ (not busy on Google) ∩ (no existing booking) ∩ (respects buffer/min-notice).
+- `scheduling-book` — public, validates slot is still free, either creates booking + Google event + sends emails, or creates Stripe Checkout session and a `pending_payment` booking holding the slot for 15 min.
+- `scheduling-stripe-webhook` — on `checkout.session.completed`, flips booking to confirmed and creates the calendar event.
+- `scheduling-cancel` and `scheduling-reschedule` — token-protected guest actions.
+- `scheduling-reminders` — pg_cron every 15 min, sends T-24h and T-1h reminders.
 
----
+### Google Calendar (per-user OAuth, NOT the workspace connector)
+The existing `google_calendar` connector authenticates the developer's account only. For each host to use their own calendar, we run a standard OAuth flow:
+1. Host clicks "Connect Google Calendar" on their scheduling settings page.
+2. Redirect to Google with scope `https://www.googleapis.com/auth/calendar.events` + `conferenceData`.
+3. Callback stores refresh token in `scheduling_hosts.google_refresh_token`.
+4. Server exchanges refresh token for access token on each calendar read/write.
+The redirect URI must be added to the existing Google Cloud OAuth client.
 
-## Phase 7 — LinkedIn Engagement Agent (separate product, ~14 credits)
+### Stripe (optional per event type)
+Reuses existing Stripe integration. Event types with `stripe_price_id` set route through Checkout (`mode: payment`). Slot is held as `pending_payment` for 15 minutes; webhook confirms or cron releases.
 
-**Goal:** Add an inbound counterpart to the outbound Prospect Finder. Mirrors LiSeller core value (AI-powered LinkedIn comments → profile views, connection requests, warm replies) but tied into your ERP, broadcast contacts, and Clarity Suite tone.
+### Time zones
+All times stored as UTC. Each host has a base timezone; visitors pick their own at booking time. Slot grid renders in visitor's zone, calendar invite uses both.
 
-### Scope
-- **Feed monitor**: pull LinkedIn posts via official LinkedIn API (Marketing Developer Platform) OR Unipile/PhantomBuster bridge for personal-feed access
-- **Relevance scorer**: Gemini 2.5 Flash classifies each post against user-defined topics + ICP keywords (Faith / Compliance / Coaching pillars)
-- **Smart Comment generator**: GPT-5-mini writes context-aware comments in your voice (uses Coaching System prompt + post content)
-- **Review queue**: comments sit in `linkedin_comment_queue` for approve / edit / auto-post toggle
-- **Auto-post mode**: optional cron (every 30 min, max 6/day to stay under LinkedIn limits)
-- **Engagement tracker**: log post URL, comment, replies received, profile views delta → push high-engagement authors into `broadcast_contacts` as warm leads
-- **Dashboard**: 7-day chart for profile views, comments posted, replies received, new connections (matches LiSeller's hero metrics)
+## Out of scope (can add later)
+- Round-robin / collective team scheduling
+- Group events / webinars with multiple attendees per slot
+- Outlook / Apple Calendar sync
+- Embeddable widget for external sites
+- Workflow automations (Zapier-style triggers)
 
-### New Edge Functions (3)
-```
-supabase/functions/linkedin-feed-monitor/index.ts        // cron: pulls feed every 15 min
-supabase/functions/linkedin-comment-generator/index.ts   // generates draft comment for a post
-supabase/functions/linkedin-comment-poster/index.ts      // posts approved comment via LinkedIn API
-```
-
-### Migrations (3)
-1. `linkedin_engagement_settings` — user_id, target_topics[], pillars[], tone, daily_cap, auto_post_enabled
-2. `linkedin_comment_queue` — post_url, post_author, post_content, draft_comment, status (pending/approved/posted/rejected), score, posted_at
-3. `linkedin_engagement_metrics` — daily snapshot (profile_views, post_impressions, comments_posted, replies_received, new_connections)
-
-### New UI Components
-```
-src/pages/LinkedInEngagementAgent.tsx           // main dashboard (mirrors LiSeller hero stats)
-src/components/linkedin/CommentReviewQueue.tsx
-src/components/linkedin/EngagementMetricsChart.tsx
-src/components/linkedin/EngagementSettingsPanel.tsx
-src/components/linkedin/WarmLeadsFromLinkedIn.tsx
-```
-
-### API Keys Required
-| Secret | Cost/mo | Notes |
-|---|---|---|
-| `LINKEDIN_CLIENT_ID` + `LINKEDIN_CLIENT_SECRET` | Free | Marketing Developer Platform (requires app review, ~2 weeks) |
-| `UNIPILE_API_KEY` (alternative) | ~$59 | Faster, no review, full personal-feed access |
-
-**Recommendation:** Start with Unipile to ship fast, migrate to official API once approved.
-
-### Why this beats LiSeller for your use case
-- Comments use **your Coaching System voice** (I WILL framework, F.I.S.T, PROOF) not generic AI
-- Warm leads auto-pipe into your **broadcast_contacts** for email follow-up via Resend
-- Dashboard lives inside ERP next to Prospect Finder — one platform, both directions
-- Pillar-aware (Faith / Compliance / Coaching) so comments stay on-brand per audience segment
-
-### Build path
-- **"build phase 7"** — full ~14 credits, prompts for `UNIPILE_API_KEY` first
-- Or build piecemeal: 7a (settings + manual review queue, ~6 credits) → 7b (auto-post + metrics, ~8 credits)
-
----
-
-## Files & Schema (full scope)
-
-### New Edge Functions (5)
-```
-supabase/functions/prospect-verify-email-cascade/index.ts
-supabase/functions/prospect-enrich-intent/index.ts
-supabase/functions/prospect-push-to-sequence/index.ts
-supabase/functions/prospect-enrich-pdl/index.ts
-supabase/functions/prospect-compliance-check/index.ts
-```
-
-### Migrations (4)
-1. `prospect_results` — add `email_confidence`, `intent_score`, `intent_signals`, `intent_enriched_at`, `enrichment_source[]`
-2. New table `prospect_saved_searches` (+ RLS user_id = auth.uid)
-3. New table `prospect_search_alerts` + pg_cron scheduled diff
-4. New table `prospect_suppression_list` (hashed emails, RLS)
-
-### New UI Components
-```
-src/components/marketing/research/IntentSignalBadge.tsx
-src/components/marketing/research/EmailConfidenceRing.tsx
-src/components/marketing/research/SavedSearchesPanel.tsx
-src/components/marketing/research/SequencePushDropdown.tsx
-src/components/marketing/research/CsvColumnMapper.tsx
-src/components/marketing/research/ComplianceGateModal.tsx
-src/components/marketing/research/IcpTemplatePicker.tsx
-```
-
-### Edits
-- `src/pages/ProspectFinder.tsx` — wire all phases
-- `src/components/marketing/research/ProspectResultsTable.tsx` — confidence ring, intent chips, push dropdown
-- `src/components/marketing/research/ProspectCompetitorComparison.tsx` — bump scores to reflect new state
-
----
-
-## API Key Checklist (in build order)
-
-| Phase | Secret | Cost/mo | Required? |
-|---|---|---|---|
-| 1 | `NEVERBOUNCE_API_KEY` | ~$10 | Yes |
-| 2 | `BUILTWITH_API_KEY` | ~$295 | Yes |
-| 2 | `SERPAPI_KEY` | ~$75 | Yes |
-| 4 | `PEOPLE_DATA_LABS_API_KEY` | ~$98 | Yes |
-| 4 | `PHANTOMBUSTER_API_KEY` | ~$59 | Optional |
-| **Total** | | **~$478-537/mo** | |
-
-Already available: `PERPLEXITY_API_KEY`, `APOLLO_API_KEY`, `HUNTER_API_KEY`, HubSpot connector.
-
----
-
-## Credit Estimate per Phase
-
-| Phase | Credits | Cumulative Score |
-|---|---|---|
-| 1 — Email cascade | ~6 | 77 |
-| 2 — Intent signals | ~9 | 85 |
-| 3 — Workflow | ~7 | 89 |
-| 4 — DB coverage | ~6 | 92 |
-| 5 — Compliance | ~5 | 95 |
-| 6 — Niche polish | ~3 | **97** |
-| **Total** | **~36 credits** | |
-
----
-
-## Recommended Execution
-
-**Build Phase 1 + 2 first** (15 credits → 85/100). That captures **2/3 of the total score gain** and only needs 3 of the 5 paid APIs. Phases 3-6 ship as separate sessions so you can pause/budget.
-
-## Approval to start
-
-Reply with one of:
-- **"build phase 1"** — I scaffold edge fn + schema, then prompt for `NEVERBOUNCE_API_KEY`
-- **"build phase 1+2"** — Recommended; ship the 85/100 jump in one session
-- **"build all phases"** — Full ~36 credit run, I'll prompt for each API key as we hit it
-- **"adjust the plan"** — tell me what to change
-
+## Build order
+1. DB schema + RLS
+2. Host onboarding + Google OAuth flow
+3. Event type CRUD + availability editor
+4. Public `/book/:slug` page with availability function
+5. Free-booking confirmation + Google event + Resend email
+6. Stripe checkout path + webhook
+7. Cancel/reschedule + reminders cron
+8. Admin bookings dashboard
