@@ -183,6 +183,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/poll/:joinCode", element: <AudiencePollView /> },
   { path: "/embed/poll/:pollId", element: <EmbedPollResults /> },
   { path: "/flipbook/:slug", element: <P><FlipbookView /></P> },
+  { path: "/book", element: <P><PublicBookingIndex /></P> },
   { path: "/book/:slug", element: <PublicBooking /> },
   { path: "/booking/:token/manage", element: <BookingManage /> },
 ];
