@@ -1,62 +1,110 @@
-# Outlook Calendar Integration
+## Decisions locked in (from your answers)
 
-Add per-user Microsoft Outlook Calendar sync alongside the existing Google Calendar flow on `/admin/scheduling`. Hosts can connect either, both, or neither. Bookings push events to whichever calendars are connected.
+- **Intake questions:** different set per meeting type (Discovery / Strategy / Quick Connect), plus a default set for any future type.
+- **When shown:** on the booking page, between the contact form and the final Confirm. Booking cannot complete until required questions are answered.
+- **Post-meeting survey:** auto-emailed **1 hour** after the meeting end time. Star rating (required) plus open-text questions.
+- **Where you read answers (my recommendation):** add a new **"Responses"** tab inside the existing Admin Scheduling page. Reasons: keeps everything in one place, you already go there to manage bookings, and the tab can pivot between "Intake" and "Surveys" without a new top-level route. Adopting this in the plan below.
 
-## What changes
+## Goal
 
-### 1. Database (1 migration)
-Add to `scheduling_hosts`:
-- `outlook_refresh_token` (text, nullable)
-- `outlook_calendar_id` (text, default `'primary'`)
-- `outlook_email` (text, nullable) — for display
-- `outlook_connected_at` (timestamptz, nullable)
+Capture richer pre-meeting context tied to the meeting type, then automatically collect a short post-meeting survey 1 hour after the call ends. You read both inside Admin Scheduling.
 
-### 2. Secrets (you add manually after Entra setup)
-- `MICROSOFT_CLIENT_ID`
-- `MICROSOFT_CLIENT_SECRET`
+## User experience
 
-I'll trigger the secret-request UI; you paste the values from Entra.
+### Pre-meeting intake (on `/book/:slug`)
+1. Client picks a time, fills name/email/phone (existing).
+2. New step **"A few quick questions"** appears before final Confirm.
+3. 5–7 short questions tailored to the meeting type. Mix of: short text, long text, single-choice (radio), 1–5 scale.
+4. Required questions are marked with `*`. Confirm button disabled until required ones are filled.
+5. Answers save with the booking, then the existing confirmation screen shows.
 
-### 3. Edge functions (2 new)
-- `scheduling-outlook-oauth-init` — builds Microsoft authorize URL, redirects host
-- `scheduling-outlook-oauth-callback` — exchanges code for refresh token, stores on `scheduling_hosts` row, redirects back to `/admin/scheduling?outlook=connected`
+### Post-meeting survey (`/survey/:token`)
+1. 1 hour after `bookings.end_at`, an automated branded email goes to the guest.
+2. Single-use token link opens the survey: 1 star rating + 4 open-text questions.
+3. After submit, thank-you screen with a soft CTA back to `/book` for follow-ups.
+4. Token expires 30 days after meeting.
 
-Scopes: `Calendars.ReadWrite offline_access User.Read`
-Redirect URI: `https://vbslhjddwpnditniodwh.supabase.co/functions/v1/scheduling-outlook-oauth-callback`
+### Admin (Responses tab in Admin Scheduling)
+- New tab next to the existing scheduling tabs.
+- Two sub-views: **Intake** and **Surveys**.
+- Each row: guest name, meeting type, date, status badges (Intake submitted / Survey completed / Awaiting survey), star rating for surveys.
+- Click row to expand and see full answers inline.
+- Filter by meeting type and date range. Export visible rows as CSV.
 
-### 4. Booking flow update (1 file)
-Modify `supabase/functions/scheduling-book/index.ts`:
-- After confirmed booking, if `host.outlook_refresh_token` exists, call Microsoft Graph `/me/events` to create a Teams meeting event in addition to (or instead of) Google
-- Store returned event ID in a new `outlook_event_id` column on `bookings`
-- Cancel function gets parallel update to delete Outlook event
+## Default question sets
 
-### 5. Availability check (1 file)
-`scheduling-availability` currently only reads Google busy times. Add an Outlook `/me/calendarView` busy fetch when refresh token exists, merge intervals.
+**Discovery Call (30 min)** — 6 questions
+1. What is the #1 outcome you want from this call? *(required, long text)*
+2. What's the biggest challenge you're facing right now? *(long text)*
+3. How long has this been a problem? *(radio: Less than 3 months / 3–12 months / Over 1 year)*
+4. What have you already tried? *(long text)*
+5. What would success in 90 days look like? *(long text)*
+6. What's your role and business stage? *(short text)*
 
-### 6. Cancel function (1 file)
-`scheduling-cancel/index.ts` — also delete from Outlook if `outlook_event_id` present.
+**Strategy Session (60 min, paid)** — 7 questions
+1. What specific topic do you want this session focused on? *(required, long text)*
+2. Where are you stuck or stalled? *(long text)*
+3. What is the desired outcome of this 60 minutes? *(required, long text)*
+4. Relevant numbers / context (revenue, team size, timeline). *(long text)*
+5. What decisions will follow this session? *(long text)*
+6. What would make this session a 10/10? *(scale 1–5 + optional note)*
+7. Any documents or links to review beforehand? *(short text)*
 
-### 7. Admin UI (1 file)
-`src/pages/AdminScheduling.tsx`:
-- Add "Connect Outlook Calendar" button next to existing Google button
-- Show connected state (email + disconnect button) if `outlook_email` present
-- Tiny status badge
+**Quick Connect (15 min)** — 5 questions
+1. What do you want to cover? *(required, short text)*
+2. Is this a new question or a follow-up? *(radio: New / Follow-up)*
+3. Any context I need before the call? *(long text)*
+4. Decision needed by? *(short text)*
+5. Anything else? *(long text)*
 
-## Total scope
-- 1 migration
-- 2 new edge functions
-- 3 edited edge functions (book, availability, cancel)
-- 1 edited admin page
-- 2 secrets
+**Default fallback (any new meeting type)** — 5 generic questions covering goal, challenge, success criteria, context, anything else.
 
-## What I need from you before building
-1. Confirm the redirect URI above is added in Entra app registration
-2. Add the `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET` when prompted
-3. Approve the migration
+## Post-meeting survey (all meeting types, 5 questions)
 
-## Out of scope (ask separately if you want it)
-- Multi-account Outlook (one Outlook per host only)
-- Booking pushes to a *shared* mailbox/room
-- Two-way sync (we only push; we don't pull external events as bookings)
+1. Overall, how would you rate the meeting? *(1–5 stars, required)*
+2. What was most valuable about our time together? *(long text)*
+3. What could have been better? *(long text)*
+4. What's the one thing you're going to act on first? *(long text)*
+5. Anything else you want to share? *(long text)*
 
-Reply "approve" or tell me what to change.
+## Technical details
+
+### Database (1 migration)
+- `meeting_intake_templates` — `event_type_id` (nullable), `is_default boolean`, `questions jsonb` (`[{key,label,type,required,options?}]`), `active`. Seeded with the 4 sets above (Discovery / Strategy / Quick Connect tied to existing event_types, plus 1 default row).
+- `meeting_intake_responses` — `booking_id` unique, `event_type_id`, `answers jsonb`, `submitted_at`.
+- `meeting_surveys` — `booking_id` unique, `survey_token` (random 32-char, indexed), `sent_at`, `completed_at`, `expires_at`, `rating int`, `answers jsonb`.
+- RLS: anon SELECT for active templates; admin SELECT for responses/surveys via `has_role(auth.uid(),'admin')`. Inserts go through SECURITY DEFINER RPCs `submit_intake(_booking_id, _answers)` and `submit_survey(_token, _answers)` to keep policies simple and tokens validated server-side.
+
+### Frontend
+- `src/pages/PublicBooking.tsx` — insert `step: "intake"` between `form` and confirm; render dynamic question component from template JSON; submit via RPC after `scheduling-book` returns `booking_id`.
+- `src/pages/PublicBookingIndex.tsx` — small badge "Quick questionnaire after booking" on each card.
+- New `src/pages/PublicSurvey.tsx` at `/survey/:token` — fetch by token, render stars + open text, submit via RPC.
+- New `src/components/scheduling/QuestionRenderer.tsx` — handles short text, long text, radio, 1–5 scale, stars.
+- New `src/components/admin/ResponsesTab.tsx` — table + expand-row + CSV export, mounted inside `AdminScheduling.tsx`.
+
+### Backend
+- Reuse Lovable Emails (built-in) for the survey email. New React Email template `post-meeting-survey.tsx` registered in the transactional templates registry. Template uses Plus Jakarta Sans, no em-dashes, brand colors.
+- New edge function `scheduling-send-survey` — finds bookings where `end_at < now() - 1h`, no existing `meeting_surveys` row, creates token row, invokes `send-transactional-email` with `templateName: "post-meeting-survey"`, `idempotencyKey: "survey-{booking_id}"`.
+- pg_cron schedule: every 15 minutes call `scheduling-send-survey`. Inserted via the data-tools (not migration) per Lovable rules.
+- Email infra: project already has secrets for Lovable email + transactional templates assumed. If `email_domain--check_email_domain_status` shows no domain configured, the build step will surface the email setup dialog before deploying the survey function.
+
+### Routing
+- Add `/survey/:token` to `src/routes/publicRoutes.tsx`.
+- No new admin route — Responses lives as a tab inside `/admin/scheduling`.
+
+## Out of scope (not in this plan)
+- Conditional / branching question logic.
+- Per-host template overrides (multi-coach setup).
+- SMS survey delivery.
+- AI summarization of intake answers (good follow-up).
+- Editable template UI (questions are seeded; we'll edit in code or via a future admin editor).
+
+## Files touched (estimate)
+- 1 migration (3 tables + 2 RPCs + seed data)
+- 1 cron insert (data tool, not migration)
+- 1 new edge function (`scheduling-send-survey`)
+- 1 new email template + registry update
+- Edit: `PublicBooking.tsx`, `PublicBookingIndex.tsx`, `AdminScheduling.tsx`, `publicRoutes.tsx`
+- New: `PublicSurvey.tsx`, `ResponsesTab.tsx`, `QuestionRenderer.tsx`
+
+Approve to implement, or tell me what to change (different question wording, different timing, skip the CSV export, etc.).
