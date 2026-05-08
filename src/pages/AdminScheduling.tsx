@@ -431,6 +431,10 @@ const AdminScheduling = () => {
           ))}
         </TabsContent>
 
+        <TabsContent value="responses">
+          <ResponsesTab />
+        </TabsContent>
+
         <TabsContent value="profile">
           <Card className="p-6 space-y-4 max-w-xl">
             <div><Label>Display name</Label><Input value={host.display_name} onBlur={(e) => updateHost({ display_name: e.target.value })} onChange={(e) => setHost({ ...host, display_name: e.target.value })} /></div>
