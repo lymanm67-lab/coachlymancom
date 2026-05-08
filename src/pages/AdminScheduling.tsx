@@ -189,8 +189,14 @@ const AdminScheduling = () => {
     await supabase.from("scheduling_recurring_blocks").insert({ host_id: host.id, day_of_week: 1, start_time: "12:00", end_time: "13:00", label: "Standing meeting" });
     reload();
   };
-  const updateBlock = async (id: string, patch: any) => { await supabase.from("scheduling_recurring_blocks").update(patch).eq("id", id); reload(); };
-  const deleteBlock = async (id: string) => { await supabase.from("scheduling_recurring_blocks").delete().eq("id", id); reload(); };
+  const updateBlock = async (id: string, patch: any) => {
+    const { error } = await supabase.from("scheduling_recurring_blocks").update(patch).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Standing meeting saved"); reload(); }
+  };
+  const deleteBlock = async (id: string) => {
+    const { error } = await supabase.from("scheduling_recurring_blocks").delete().eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("Standing meeting removed"); reload(); }
+  };
 
   const bookingUrl = (slug: string) => `${window.location.origin}/book/${slug}`;
   const copyUrl = (slug: string) => { navigator.clipboard.writeText(bookingUrl(slug)); toast.success("Link copied"); };
