@@ -99,7 +99,7 @@ const HeroBrand = () => {
 
           <motion.div variants={fadeUp} className="pt-2">
             <Link
-              to="/book/coach-lyman"
+              to="/book"
               className="inline-flex items-center gap-2 text-sm md:text-base font-semibold text-accent hover:text-accent/80 underline-offset-4 hover:underline"
             >
               <Calendar className="w-4 h-4" />
