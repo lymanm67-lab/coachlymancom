@@ -128,6 +128,21 @@ serve(async (req) => {
       busy = busy.concat(gbusy);
     }
 
+    // Pull all connected Outlook accounts and merge busy times
+    const { data: oAccounts } = await supabase
+      .from("host_outlook_accounts")
+      .select("refresh_token")
+      .eq("host_id", host.id);
+
+    const outlookList = (oAccounts && oAccounts.length > 0)
+      ? oAccounts
+      : (host.outlook_refresh_token ? [{ refresh_token: host.outlook_refresh_token }] : []);
+
+    for (const acct of outlookList) {
+      const obusy = await getOutlookBusy(acct.refresh_token, startDate.toISOString(), endDate.toISOString());
+      busy = busy.concat(obusy);
+    }
+
     const slots: Array<{ start: string; end: string }> = [];
     const duration = event.duration_minutes;
     const buffer = (event.buffer_before || 0) + (event.buffer_after || 0);
