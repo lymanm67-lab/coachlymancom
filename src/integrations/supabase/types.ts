@@ -1912,6 +1912,79 @@ export type Database = {
         }
         Relationships: []
       }
+      availability_overrides: {
+        Row: {
+          created_at: string
+          end_time: string | null
+          host_id: string
+          id: string
+          is_blocked: boolean
+          override_date: string
+          start_time: string | null
+        }
+        Insert: {
+          created_at?: string
+          end_time?: string | null
+          host_id: string
+          id?: string
+          is_blocked?: boolean
+          override_date: string
+          start_time?: string | null
+        }
+        Update: {
+          created_at?: string
+          end_time?: string | null
+          host_id?: string
+          id?: string
+          is_blocked?: boolean
+          override_date?: string
+          start_time?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_overrides_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      availability_rules: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          end_time: string
+          host_id: string
+          id: string
+          start_time: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          host_id: string
+          id?: string
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          host_id?: string
+          id?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_rules_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       baby_podcast_episodes: {
         Row: {
           aspect_ratio: string | null
@@ -2169,6 +2242,93 @@ export type Database = {
             columns: ["content_plan_id"]
             isOneToOne: false
             referencedRelation: "content_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          cancel_token: string
+          created_at: string
+          custom_answers: Json
+          end_at: string
+          event_type_id: string
+          google_event_id: string | null
+          guest_email: string
+          guest_name: string
+          guest_phone: string | null
+          guest_timezone: string
+          host_id: string
+          id: string
+          meet_url: string | null
+          notes: string | null
+          reminder_1h_sent: boolean
+          reminder_24h_sent: boolean
+          reschedule_token: string
+          start_at: string
+          status: string
+          stripe_session_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          cancel_token?: string
+          created_at?: string
+          custom_answers?: Json
+          end_at: string
+          event_type_id: string
+          google_event_id?: string | null
+          guest_email: string
+          guest_name: string
+          guest_phone?: string | null
+          guest_timezone?: string
+          host_id: string
+          id?: string
+          meet_url?: string | null
+          notes?: string | null
+          reminder_1h_sent?: boolean
+          reminder_24h_sent?: boolean
+          reschedule_token?: string
+          start_at: string
+          status?: string
+          stripe_session_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cancel_token?: string
+          created_at?: string
+          custom_answers?: Json
+          end_at?: string
+          event_type_id?: string
+          google_event_id?: string | null
+          guest_email?: string
+          guest_name?: string
+          guest_phone?: string | null
+          guest_timezone?: string
+          host_id?: string
+          id?: string
+          meet_url?: string | null
+          notes?: string | null
+          reminder_1h_sent?: boolean
+          reminder_24h_sent?: boolean
+          reschedule_token?: string
+          start_at?: string
+          status?: string
+          stripe_session_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_event_type_id_fkey"
+            columns: ["event_type_id"]
+            isOneToOne: false
+            referencedRelation: "event_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts"
             referencedColumns: ["id"]
           },
         ]
@@ -4903,6 +5063,80 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_types: {
+        Row: {
+          active: boolean
+          buffer_after: number
+          buffer_before: number
+          created_at: string
+          custom_questions: Json
+          daily_cap: number | null
+          description: string | null
+          duration_minutes: number
+          host_id: string
+          id: string
+          location_type: string
+          location_value: string | null
+          max_days_advance: number
+          min_notice_minutes: number
+          price_cents: number | null
+          slug: string
+          stripe_price_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          buffer_after?: number
+          buffer_before?: number
+          created_at?: string
+          custom_questions?: Json
+          daily_cap?: number | null
+          description?: string | null
+          duration_minutes?: number
+          host_id: string
+          id?: string
+          location_type?: string
+          location_value?: string | null
+          max_days_advance?: number
+          min_notice_minutes?: number
+          price_cents?: number | null
+          slug: string
+          stripe_price_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          buffer_after?: number
+          buffer_before?: number
+          created_at?: string
+          custom_questions?: Json
+          daily_cap?: number | null
+          description?: string | null
+          duration_minutes?: number
+          host_id?: string
+          id?: string
+          location_type?: string
+          location_value?: string | null
+          max_days_advance?: number
+          min_notice_minutes?: number
+          price_cents?: number | null
+          slug?: string
+          stripe_price_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_types_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts"
             referencedColumns: ["id"]
           },
         ]
@@ -8462,6 +8696,51 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduling_hosts: {
+        Row: {
+          active: boolean
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+          display_name: string
+          google_calendar_id: string | null
+          google_refresh_token: string | null
+          id: string
+          slug: string
+          timezone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name: string
+          google_calendar_id?: string | null
+          google_refresh_token?: string | null
+          id?: string
+          slug: string
+          timezone?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          google_calendar_id?: string | null
+          google_refresh_token?: string | null
+          id?: string
+          slug?: string
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       scripture_references: {
         Row: {
           book: string
@@ -10068,6 +10347,23 @@ export type Database = {
     Functions: {
       cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
+      get_booking_by_token: {
+        Args: { _token: string }
+        Returns: {
+          cancel_token: string
+          end_at: string
+          event_type_id: string
+          guest_email: string
+          guest_name: string
+          guest_timezone: string
+          host_id: string
+          id: string
+          meet_url: string
+          reschedule_token: string
+          start_at: string
+          status: string
+        }[]
+      }
       get_broadcast_analytics: {
         Args: { p_from: string; p_to: string }
         Returns: Json
