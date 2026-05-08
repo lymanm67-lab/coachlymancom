@@ -110,3 +110,18 @@ verify_jwt = false
 
 [functions.flipbook-generate]
 verify_jwt = false
+
+[functions.scheduling-availability]
+verify_jwt = false
+
+[functions.scheduling-book]
+verify_jwt = false
+
+[functions.scheduling-cancel]
+verify_jwt = false
+
+[functions.scheduling-google-oauth-callback]
+verify_jwt = false
+
+[functions.scheduling-stripe-webhook]
+verify_jwt = false
