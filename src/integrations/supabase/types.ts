@@ -6156,6 +6156,47 @@ export type Database = {
           },
         ]
       }
+      host_outlook_accounts: {
+        Row: {
+          calendar_id: string
+          connected_at: string
+          created_at: string
+          host_id: string
+          id: string
+          is_primary: boolean
+          outlook_email: string
+          refresh_token: string
+        }
+        Insert: {
+          calendar_id?: string
+          connected_at?: string
+          created_at?: string
+          host_id: string
+          id?: string
+          is_primary?: boolean
+          outlook_email: string
+          refresh_token: string
+        }
+        Update: {
+          calendar_id?: string
+          connected_at?: string
+          created_at?: string
+          host_id?: string
+          id?: string
+          is_primary?: boolean
+          outlook_email?: string
+          refresh_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "host_outlook_accounts_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           amount_cents: number

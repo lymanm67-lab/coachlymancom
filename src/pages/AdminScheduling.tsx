@@ -22,6 +22,7 @@ const AdminScheduling = () => {
   const [rules, setRules] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
+  const [outlookAccounts, setOutlookAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = async () => {
@@ -39,13 +40,14 @@ const AdminScheduling = () => {
     }
     setHost(h);
     if (h) {
-      const [{ data: ets }, { data: rs }, { data: bs }, { data: gas }] = await Promise.all([
+      const [{ data: ets }, { data: rs }, { data: bs }, { data: gas }, { data: oas }] = await Promise.all([
         supabase.from("event_types").select("*").eq("host_id", h.id).order("created_at"),
         supabase.from("availability_rules").select("*").eq("host_id", h.id).order("day_of_week"),
         supabase.from("bookings").select("*, event_types(title)").eq("host_id", h.id).order("start_at", { ascending: false }).limit(100),
         supabase.from("host_google_accounts").select("id, google_email, is_primary, connected_at").eq("host_id", h.id).order("connected_at"),
+        supabase.from("host_outlook_accounts").select("id, outlook_email, is_primary, connected_at").eq("host_id", h.id).order("connected_at"),
       ]);
-      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []); setGoogleAccounts(gas || []);
+      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []); setGoogleAccounts(gas || []); setOutlookAccounts(oas || []);
     }
     setLoading(false);
   };
@@ -104,6 +106,57 @@ const AdminScheduling = () => {
     reload();
   };
 
+  const connectOutlook = async () => {
+    const oauthWindow = window.open("about:blank", "_blank");
+    const { data, error } = await supabase.functions.invoke("scheduling-outlook-oauth-init", {
+      body: { return_url: "/admin/scheduling", return_origin: window.location.origin },
+    });
+    if (error || !data?.url) {
+      oauthWindow?.close();
+      toast.error("Could not start Outlook connect");
+      return;
+    }
+    if (oauthWindow) oauthWindow.location.href = data.url;
+    else window.location.href = data.url;
+  };
+
+  const disconnectOutlookAccount = async (acctId: string, wasPrimary: boolean) => {
+    if (!confirm("Disconnect this Outlook account? Booked events stay on the calendar; future busy times stop syncing.")) return;
+    const { error } = await supabase.from("host_outlook_accounts").delete().eq("id", acctId);
+    if (error) { toast.error(error.message); return; }
+    if (wasPrimary) {
+      const { data: remaining } = await supabase.from("host_outlook_accounts")
+        .select("id, refresh_token, outlook_email").eq("host_id", host.id).order("connected_at").limit(1);
+      if (remaining && remaining.length > 0) {
+        await supabase.from("host_outlook_accounts").update({ is_primary: true }).eq("id", remaining[0].id);
+        await supabase.from("scheduling_hosts").update({
+          outlook_refresh_token: remaining[0].refresh_token,
+          outlook_email: remaining[0].outlook_email,
+        }).eq("id", host.id);
+      } else {
+        await supabase.from("scheduling_hosts").update({ outlook_refresh_token: null, outlook_email: null }).eq("id", host.id);
+      }
+    }
+    toast.success("Disconnected");
+    reload();
+  };
+
+  const setPrimaryOutlookAccount = async (acctId: string) => {
+    const acct = outlookAccounts.find((a) => a.id === acctId);
+    if (!acct) return;
+    const { data: full } = await supabase.from("host_outlook_accounts")
+      .select("refresh_token, outlook_email").eq("id", acctId).maybeSingle();
+    if (!full) return;
+    await supabase.from("host_outlook_accounts").update({ is_primary: false }).eq("host_id", host.id);
+    await supabase.from("host_outlook_accounts").update({ is_primary: true }).eq("id", acctId);
+    await supabase.from("scheduling_hosts").update({
+      outlook_refresh_token: full.refresh_token,
+      outlook_email: full.outlook_email,
+    }).eq("id", host.id);
+    toast.success(`${acct.outlook_email} is now primary`);
+    reload();
+  };
+
   const addEventType = async () => {
     const { error } = await supabase.from("event_types").insert({
       host_id: host.id, slug: `meeting-${Date.now()}`, title: "30 Minute Meeting", duration_minutes: 30,
@@ -143,9 +196,14 @@ const AdminScheduling = () => {
           <h1 className="text-3xl font-bold flex items-center gap-2"><Calendar className="w-7 h-7" /> Scheduling</h1>
           <p className="text-muted-foreground">Calendly-style booking links for your team.</p>
         </div>
-        <Button onClick={connectGoogle} variant={googleAccounts.length === 0 ? "default" : "outline"}>
-          <Link2 className="w-4 h-4 mr-2" /> {googleAccounts.length === 0 ? "Connect Google Calendar" : "Add another Google account"}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Button onClick={connectGoogle} variant={googleAccounts.length === 0 ? "default" : "outline"}>
+            <Link2 className="w-4 h-4 mr-2" /> {googleAccounts.length === 0 ? "Connect Google" : "Add Google"}
+          </Button>
+          <Button onClick={connectOutlook} variant={outlookAccounts.length === 0 ? "default" : "outline"}>
+            <Link2 className="w-4 h-4 mr-2" /> {outlookAccounts.length === 0 ? "Connect Outlook" : "Add Outlook"}
+          </Button>
+        </div>
       </div>
 
       {googleAccounts.length > 0 && (
@@ -162,6 +220,28 @@ const AdminScheduling = () => {
                   <Button size="sm" variant="ghost" onClick={() => setPrimaryGoogleAccount(acct.id)}>Make primary</Button>
                 )}
                 <Button size="sm" variant="ghost" onClick={() => disconnectGoogleAccount(acct.id, acct.is_primary)}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {outlookAccounts.length > 0 && (
+        <Card className="p-4 mb-6">
+          <h2 className="font-semibold mb-3 flex items-center gap-2"><Calendar className="w-4 h-4" /> Connected Outlook Calendars ({outlookAccounts.length})</h2>
+          <p className="text-xs text-muted-foreground mb-3">Busy times from <strong>all</strong> accounts block your availability. New bookings are written to the <strong>primary</strong> account.</p>
+          <div className="space-y-2">
+            {outlookAccounts.map((acct) => (
+              <div key={acct.id} className="flex items-center gap-2 bg-background border rounded px-3 py-2 text-sm">
+                <span className="font-medium flex-1 truncate">{acct.outlook_email}</span>
+                {acct.is_primary ? (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 font-semibold">Primary</span>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={() => setPrimaryOutlookAccount(acct.id)}>Make primary</Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => disconnectOutlookAccount(acct.id, acct.is_primary)}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               </div>

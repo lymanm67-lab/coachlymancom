@@ -59,6 +59,33 @@ async function getGoogleBusy(refreshToken: string, calendarId: string, timeMin: 
   return cal?.busy ?? [];
 }
 
+async function getOutlookBusy(refreshToken: string, timeMin: string, timeMax: string): Promise<Array<{start: string; end: string}>> {
+  const clientId = Deno.env.get("MICROSOFT_CLIENT_ID");
+  const clientSecret = Deno.env.get("MICROSOFT_CLIENT_SECRET");
+  if (!clientId || !clientSecret) return [];
+  const tokenRes = await fetch("https://login.microsoftonline.com/common/oauth2/v2.0/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId, client_secret: clientSecret,
+      refresh_token: refreshToken, grant_type: "refresh_token",
+      scope: "offline_access User.Read Calendars.ReadWrite",
+    }),
+  });
+  if (!tokenRes.ok) return [];
+  const { access_token } = await tokenRes.json();
+  // calendarView returns events in window; we treat each as busy (skip cancelled / free)
+  const url = `https://graph.microsoft.com/v1.0/me/calendarView?startDateTime=${encodeURIComponent(timeMin)}&endDateTime=${encodeURIComponent(timeMax)}&$top=200&$select=start,end,showAs,isCancelled`;
+  const evRes = await fetch(url, {
+    headers: { Authorization: `Bearer ${access_token}`, Prefer: 'outlook.timezone="UTC"' },
+  });
+  if (!evRes.ok) return [];
+  const data = await evRes.json();
+  return (data.value || [])
+    .filter((e: any) => !e.isCancelled && e.showAs !== "free" && e.showAs !== "workingElsewhere")
+    .map((e: any) => ({ start: new Date(e.start.dateTime + "Z").toISOString(), end: new Date(e.end.dateTime + "Z").toISOString() }));
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
@@ -99,6 +126,21 @@ serve(async (req) => {
     for (const acct of accountList) {
       const gbusy = await getGoogleBusy(acct.refresh_token, acct.calendar_id || "primary", startDate.toISOString(), endDate.toISOString());
       busy = busy.concat(gbusy);
+    }
+
+    // Pull all connected Outlook accounts and merge busy times
+    const { data: oAccounts } = await supabase
+      .from("host_outlook_accounts")
+      .select("refresh_token")
+      .eq("host_id", host.id);
+
+    const outlookList = (oAccounts && oAccounts.length > 0)
+      ? oAccounts
+      : (host.outlook_refresh_token ? [{ refresh_token: host.outlook_refresh_token }] : []);
+
+    for (const acct of outlookList) {
+      const obusy = await getOutlookBusy(acct.refresh_token, startDate.toISOString(), endDate.toISOString());
+      busy = busy.concat(obusy);
     }
 
     const slots: Array<{ start: string; end: string }> = [];
