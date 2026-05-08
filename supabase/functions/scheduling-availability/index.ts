@@ -107,6 +107,7 @@ serve(async (req) => {
     const { data: rules } = await supabase.from("availability_rules").select("*").eq("host_id", host.id);
     const { data: overrides } = await supabase.from("availability_overrides").select("*").eq("host_id", host.id)
       .gte("override_date", dateInTz(startDate, host.timezone)).lte("override_date", dateInTz(endDate, host.timezone));
+    const { data: recurringBlocks } = await supabase.from("scheduling_recurring_blocks").select("*").eq("host_id", host.id);
     const { data: bookings } = await supabase.from("bookings").select("start_at, end_at").eq("host_id", host.id)
       .in("status", ["confirmed", "pending_payment"])
       .gte("start_at", startDate.toISOString()).lte("start_at", endDate.toISOString());
