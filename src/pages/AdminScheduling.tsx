@@ -228,6 +228,28 @@ const AdminScheduling = () => {
         </Card>
       )}
 
+      {outlookAccounts.length > 0 && (
+        <Card className="p-4 mb-6">
+          <h2 className="font-semibold mb-3 flex items-center gap-2"><Calendar className="w-4 h-4" /> Connected Outlook Calendars ({outlookAccounts.length})</h2>
+          <p className="text-xs text-muted-foreground mb-3">Busy times from <strong>all</strong> accounts block your availability. New bookings are written to the <strong>primary</strong> account.</p>
+          <div className="space-y-2">
+            {outlookAccounts.map((acct) => (
+              <div key={acct.id} className="flex items-center gap-2 bg-background border rounded px-3 py-2 text-sm">
+                <span className="font-medium flex-1 truncate">{acct.outlook_email}</span>
+                {acct.is_primary ? (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 font-semibold">Primary</span>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={() => setPrimaryOutlookAccount(acct.id)}>Make primary</Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => disconnectOutlookAccount(acct.id, acct.is_primary)}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
       <Card className="p-5 mb-6 bg-muted/30 border-accent/30">
         <h2 className="font-semibold text-lg mb-2 flex items-center gap-2">
           <Link2 className="w-4 h-4 text-accent" /> How sharing your booking link works
