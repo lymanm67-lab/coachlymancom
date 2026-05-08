@@ -25,6 +25,7 @@ const AdminScheduling = () => {
   const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
   const [outlookAccounts, setOutlookAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("events");
 
   const reload = async () => {
     setLoading(true);
@@ -293,7 +294,7 @@ const AdminScheduling = () => {
         )}
       </Card>
 
-      <Tabs defaultValue="events">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
 
         <TabsList>
           <TabsTrigger value="events">Event Types</TabsTrigger>
