@@ -129,8 +129,18 @@ const PublicBooking = () => {
     }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-  if (!event) return <div className="min-h-screen flex items-center justify-center">Event not found</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-foreground">Loading...</div>;
+  if (!event) return (
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
+      <div className="text-center max-w-md">
+        <h1 className="text-2xl font-bold mb-2">Meeting type not found</h1>
+        <p className="text-muted-foreground mb-6">This booking link may have changed or been removed.</p>
+        <a href="/book" className="inline-flex items-center px-5 py-2.5 rounded-lg bg-accent text-accent-foreground font-semibold hover:opacity-90">
+          Back to all meetings
+        </a>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-background py-8 md:py-16">
