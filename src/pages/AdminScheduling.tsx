@@ -196,9 +196,14 @@ const AdminScheduling = () => {
           <h1 className="text-3xl font-bold flex items-center gap-2"><Calendar className="w-7 h-7" /> Scheduling</h1>
           <p className="text-muted-foreground">Calendly-style booking links for your team.</p>
         </div>
-        <Button onClick={connectGoogle} variant={googleAccounts.length === 0 ? "default" : "outline"}>
-          <Link2 className="w-4 h-4 mr-2" /> {googleAccounts.length === 0 ? "Connect Google Calendar" : "Add another Google account"}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Button onClick={connectGoogle} variant={googleAccounts.length === 0 ? "default" : "outline"}>
+            <Link2 className="w-4 h-4 mr-2" /> {googleAccounts.length === 0 ? "Connect Google" : "Add Google"}
+          </Button>
+          <Button onClick={connectOutlook} variant={outlookAccounts.length === 0 ? "default" : "outline"}>
+            <Link2 className="w-4 h-4 mr-2" /> {outlookAccounts.length === 0 ? "Connect Outlook" : "Add Outlook"}
+          </Button>
+        </div>
       </div>
 
       {googleAccounts.length > 0 && (
