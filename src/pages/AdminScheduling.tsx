@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Trash2, Plus, Calendar, Link2, ExternalLink, Copy } from "lucide-react";
+import { Trash2, Plus, Calendar, Link2, ExternalLink, Copy, Save, Check } from "lucide-react";
 import { toast } from "sonner";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -384,21 +384,31 @@ const AdminScheduling = () => {
             </div>
             <div className="space-y-2 mt-3">
               {blocks.length === 0 && <p className="text-sm text-muted-foreground italic">No standing meetings configured.</p>}
-              {blocks.map((b) => (
-                <div key={b.id} className="flex flex-wrap items-center gap-2 bg-background border rounded p-2">
-                  <Select value={String(b.day_of_week)} onValueChange={(v) => updateBlock(b.id, { day_of_week: parseInt(v) })}>
-                    <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {DAYS.map((d, i) => <SelectItem key={i} value={String(i)}>{d}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <Input type="time" value={b.start_time?.slice(0,5)} onChange={(e) => updateBlock(b.id, { start_time: e.target.value })} className="w-32" />
-                  <span>—</span>
-                  <Input type="time" value={b.end_time?.slice(0,5)} onChange={(e) => updateBlock(b.id, { end_time: e.target.value })} className="w-32" />
-                  <Input placeholder="Label (e.g. Team standup)" value={b.label || ""} onChange={(e) => setBlocks(blocks.map(x => x.id === b.id ? { ...x, label: e.target.value } : x))} onBlur={(e) => updateBlock(b.id, { label: e.target.value })} className="flex-1 min-w-[180px]" />
-                  <Button size="sm" variant="ghost" onClick={() => deleteBlock(b.id)}><Trash2 className="w-4 h-4" /></Button>
-                </div>
-              ))}
+              {blocks.map((b) => {
+                const setLocal = (patch: any) => setBlocks(blocks.map(x => x.id === b.id ? { ...x, ...patch, _dirty: true } : x));
+                return (
+                  <div key={b.id} className="flex flex-wrap items-center gap-2 bg-background border rounded p-2">
+                    <Select value={String(b.day_of_week)} onValueChange={(v) => setLocal({ day_of_week: parseInt(v) })}>
+                      <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {DAYS.map((d, i) => <SelectItem key={i} value={String(i)}>{d}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Input type="time" value={b.start_time?.slice(0,5)} onChange={(e) => setLocal({ start_time: e.target.value })} className="w-32" />
+                    <span>—</span>
+                    <Input type="time" value={b.end_time?.slice(0,5)} onChange={(e) => setLocal({ end_time: e.target.value })} className="w-32" />
+                    <Input placeholder="Label (e.g. Team standup)" value={b.label || ""} onChange={(e) => setLocal({ label: e.target.value })} className="flex-1 min-w-[180px]" />
+                    {b._dirty ? (
+                      <Button size="sm" variant="default" onClick={() => updateBlock(b.id, { day_of_week: b.day_of_week, start_time: b.start_time, end_time: b.end_time, label: b.label })}>
+                        <Save className="w-4 h-4 mr-1" /> Save
+                      </Button>
+                    ) : (
+                      <span className="inline-flex items-center text-xs text-green-600 font-medium px-2"><Check className="w-4 h-4 mr-1" /> Saved</span>
+                    )}
+                    <Button size="sm" variant="ghost" onClick={() => deleteBlock(b.id)}><Trash2 className="w-4 h-4" /></Button>
+                  </div>
+                );
+              })}
             </div>
           </Card>
         </TabsContent>
