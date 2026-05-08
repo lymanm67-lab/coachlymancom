@@ -6,6 +6,40 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const textEncoder = new TextEncoder();
+
+const signState = async (payload: string, secret: string) => {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    textEncoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, textEncoder.encode(payload));
+  return Array.from(new Uint8Array(signature)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+};
+
+const toBase64Url = (value: string) => btoa(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+const cleanReturnUrl = (value: unknown) => {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return "/admin/scheduling";
+  return value;
+};
+
+const cleanReturnOrigin = (value: unknown) => {
+  if (typeof value !== "string") return null;
+  try {
+    const origin = new URL(value).origin;
+    const hostname = new URL(origin).hostname;
+    if (["coachlyman.com", "www.coachlyman.com", "coachlymancom.lovable.app"].includes(hostname)) return origin;
+    if (hostname.endsWith(".lovable.app") || hostname.endsWith(".lovableproject.com")) return origin;
+  } catch (_e) {
+    return null;
+  }
+  return null;
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
@@ -25,13 +59,19 @@ serve(async (req) => {
     const user = userData.user;
 
     const clientId = Deno.env.get("GOOGLE_CLIENT_ID");
-    if (!clientId) {
-      return new Response(JSON.stringify({ error: "GOOGLE_CLIENT_ID not configured" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET");
+    if (!clientId || !clientSecret) {
+      return new Response(JSON.stringify({ error: "Google OAuth credentials are not configured" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { return_url } = await req.json().catch(() => ({}));
+    const { return_url, return_origin } = await req.json().catch(() => ({}));
     const redirectUri = `${Deno.env.get("SUPABASE_URL")}/functions/v1/scheduling-google-oauth-callback`;
-    const state = btoa(JSON.stringify({ user_id: user.id, return_url: return_url || "/admin/scheduling" }));
+    const statePayload = JSON.stringify({
+      user_id: user.id,
+      return_url: cleanReturnUrl(return_url),
+      return_origin: cleanReturnOrigin(return_origin),
+    });
+    const state = toBase64Url(JSON.stringify({ payload: statePayload, sig: await signState(statePayload, clientSecret) }));
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,

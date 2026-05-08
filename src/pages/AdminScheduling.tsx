@@ -57,7 +57,7 @@ const AdminScheduling = () => {
 
   const connectGoogle = async () => {
     const { data, error } = await supabase.functions.invoke("scheduling-google-oauth-init", {
-      body: { return_url: "/admin/scheduling" },
+      body: { return_url: "/admin/scheduling", return_origin: window.location.origin },
     });
     if (error || !data?.url) { toast.error("Could not start Google connect"); return; }
     window.location.href = data.url;
