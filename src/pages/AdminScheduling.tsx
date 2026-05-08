@@ -21,6 +21,7 @@ const AdminScheduling = () => {
   const [eventTypes, setEventTypes] = useState<any[]>([]);
   const [rules, setRules] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
+  const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = async () => {
