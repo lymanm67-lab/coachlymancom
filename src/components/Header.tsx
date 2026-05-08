@@ -52,6 +52,7 @@ const appsLinks = [
   { to: "/financial-command-center", label: "FocusOS Capital" },
   { to: "/clarity-app", label: "Clarity" },
   { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
+  { to: "https://story-casting-academy.lovable.app", label: "StoryCast Academy", external: true },
   { to: "/affiliate/dashboard", label: "Affiliates" },
 ];
 
@@ -87,14 +88,20 @@ const Header = () => {
   const isActive = (path: string) =>
     location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
 
-  const renderLinks = (links: { to: string; label: string }[]) =>
+  const renderLinks = (links: { to: string; label: string; external?: boolean }[]) =>
     links.map((link) => {
-      const active = isActive(link.to);
+      const active = !link.external && isActive(link.to);
       return (
         <DropdownMenuItem key={link.to} asChild>
-          <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-foreground" : ""}>
-            {link.label}
-          </Link>
+          {link.external ? (
+            <a href={link.to} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          ) : (
+            <Link to={link.to} aria-current={active ? "page" : undefined} className={active ? "font-semibold text-foreground" : ""}>
+              {link.label}
+            </Link>
+          )}
         </DropdownMenuItem>
       );
     });
