@@ -20,6 +20,7 @@ const AdminScheduling = () => {
   const [host, setHost] = useState<any>(null);
   const [eventTypes, setEventTypes] = useState<any[]>([]);
   const [rules, setRules] = useState<any[]>([]);
+  const [blocks, setBlocks] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
   const [outlookAccounts, setOutlookAccounts] = useState<any[]>([]);
