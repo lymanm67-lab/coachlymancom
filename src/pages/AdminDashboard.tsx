@@ -289,6 +289,7 @@ const AdminDashboard = () => {
                               { to: "/seo-dashboard", icon: Globe, label: "SEO Dashboard" },
                               { to: "/admin/courses", icon: GraduationCap, label: "Courses" },
                               { to: "/admin/events", icon: Calendar, label: "Events" },
+                              { to: "/admin/scheduling", icon: Calendar, label: "Scheduling" },
                               { to: "/network/communities", icon: Users, label: "Communities" },
                               { to: "/admin/social-proof", icon: Star, label: "Social Proof" },
                               { to: "/admin/affiliates", icon: Gift, label: "Affiliates" },
