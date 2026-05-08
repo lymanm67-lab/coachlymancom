@@ -6770,6 +6770,127 @@ export type Database = {
         }
         Relationships: []
       }
+      meeting_intake_responses: {
+        Row: {
+          answers: Json
+          booking_id: string
+          event_type_id: string | null
+          id: string
+          submitted_at: string
+        }
+        Insert: {
+          answers?: Json
+          booking_id: string
+          event_type_id?: string | null
+          id?: string
+          submitted_at?: string
+        }
+        Update: {
+          answers?: Json
+          booking_id?: string
+          event_type_id?: string | null
+          id?: string
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_intake_responses_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meeting_intake_responses_event_type_id_fkey"
+            columns: ["event_type_id"]
+            isOneToOne: false
+            referencedRelation: "event_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_intake_templates: {
+        Row: {
+          active: boolean
+          created_at: string
+          event_type_id: string | null
+          id: string
+          is_default: boolean
+          name: string
+          questions: Json
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          event_type_id?: string | null
+          id?: string
+          is_default?: boolean
+          name: string
+          questions?: Json
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          event_type_id?: string | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          questions?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_intake_templates_event_type_id_fkey"
+            columns: ["event_type_id"]
+            isOneToOne: false
+            referencedRelation: "event_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_surveys: {
+        Row: {
+          answers: Json
+          booking_id: string
+          completed_at: string | null
+          expires_at: string
+          id: string
+          rating: number | null
+          sent_at: string
+          survey_token: string
+        }
+        Insert: {
+          answers?: Json
+          booking_id: string
+          completed_at?: string | null
+          expires_at?: string
+          id?: string
+          rating?: number | null
+          sent_at?: string
+          survey_token: string
+        }
+        Update: {
+          answers?: Json
+          booking_id?: string
+          completed_at?: string | null
+          expires_at?: string
+          id?: string
+          rating?: number | null
+          sent_at?: string
+          survey_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_surveys_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_pages: {
         Row: {
           active: boolean
@@ -10504,11 +10625,30 @@ export type Database = {
         Returns: Json
       }
       get_daily_ai_usage: { Args: { _user_id: string }; Returns: number }
+      get_survey_by_token: {
+        Args: { _token: string }
+        Returns: {
+          booking_id: string
+          completed_at: string
+          event_title: string
+          expires_at: string
+          guest_name: string
+          meeting_end: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      submit_intake: {
+        Args: { _answers: Json; _booking_id: string }
+        Returns: string
+      }
+      submit_survey: {
+        Args: { _answers: Json; _rating: number; _token: string }
         Returns: boolean
       }
     }
