@@ -8838,6 +8838,44 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduling_recurring_blocks: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          end_time: string
+          host_id: string
+          id: string
+          label: string | null
+          start_time: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          host_id: string
+          id?: string
+          label?: string | null
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          host_id?: string
+          id?: string
+          label?: string | null
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scheduling_recurring_blocks_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scripture_references: {
         Row: {
           book: string
