@@ -71,6 +71,39 @@ const AdminScheduling = () => {
     else window.location.href = data.url;
   };
 
+  const disconnectGoogleAccount = async (acctId: string, wasPrimary: boolean) => {
+    if (!confirm("Disconnect this Google account? Booked events stay on the calendar; future busy times stop syncing.")) return;
+    const { error } = await supabase.from("host_google_accounts").delete().eq("id", acctId);
+    if (error) { toast.error(error.message); return; }
+    if (wasPrimary) {
+      // Promote oldest remaining to primary
+      const { data: remaining } = await supabase.from("host_google_accounts")
+        .select("id, refresh_token").eq("host_id", host.id).order("connected_at").limit(1);
+      if (remaining && remaining.length > 0) {
+        await supabase.from("host_google_accounts").update({ is_primary: true }).eq("id", remaining[0].id);
+        await supabase.from("scheduling_hosts").update({ google_refresh_token: remaining[0].refresh_token }).eq("id", host.id);
+      } else {
+        await supabase.from("scheduling_hosts").update({ google_refresh_token: null }).eq("id", host.id);
+      }
+    }
+    toast.success("Disconnected");
+    reload();
+  };
+
+  const setPrimaryGoogleAccount = async (acctId: string) => {
+    const acct = googleAccounts.find((a) => a.id === acctId);
+    if (!acct) return;
+    // Need refresh token — refetch
+    const { data: full } = await supabase.from("host_google_accounts")
+      .select("refresh_token").eq("id", acctId).maybeSingle();
+    if (!full) return;
+    await supabase.from("host_google_accounts").update({ is_primary: false }).eq("host_id", host.id);
+    await supabase.from("host_google_accounts").update({ is_primary: true }).eq("id", acctId);
+    await supabase.from("scheduling_hosts").update({ google_refresh_token: full.refresh_token }).eq("id", host.id);
+    toast.success(`${acct.google_email} is now primary`);
+    reload();
+  };
+
   const addEventType = async () => {
     const { error } = await supabase.from("event_types").insert({
       host_id: host.id, slug: `meeting-${Date.now()}`, title: "30 Minute Meeting", duration_minutes: 30,
