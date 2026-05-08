@@ -149,6 +149,11 @@ const PublicBooking = () => {
         <meta name="description" content={`Schedule a ${event.duration_minutes}-minute ${event.title} with ${event.host.display_name}.`} />
       </Helmet>
       <div className="max-w-5xl mx-auto px-4">
+        <div className="mb-4">
+          <Button variant="ghost" size="sm" asChild>
+            <a href="/book"><ArrowLeft className="w-4 h-4 mr-2" /> Back to all meetings</a>
+          </Button>
+        </div>
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-[1fr_2fr]">
             <div className="p-6 md:p-8 border-r border-border bg-muted/30">
