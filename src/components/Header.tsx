@@ -52,6 +52,7 @@ const appsLinks = [
   { to: "/financial-command-center", label: "FocusOS Capital" },
   { to: "/clarity-app", label: "Clarity" },
   { to: "/sacredgreeks-site", label: "Sacred Greeks Life" },
+  { to: "https://story-casting-academy.lovable.app", label: "StoryCast Academy", external: true },
   { to: "/affiliate/dashboard", label: "Affiliates" },
 ];
 
