@@ -96,6 +96,17 @@ const HeroBrand = () => {
               </Button>
             </Link>
           </motion.div>
+
+          <motion.div variants={fadeUp} className="pt-2">
+            <Link
+              to="/book/coach-lyman"
+              className="inline-flex items-center gap-2 text-sm md:text-base font-semibold text-accent hover:text-accent/80 underline-offset-4 hover:underline"
+            >
+              <Calendar className="w-4 h-4" />
+              Book a Meeting with Dr. Lyman
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </motion.div>
         </motion.div>
       </div>
     </section>
