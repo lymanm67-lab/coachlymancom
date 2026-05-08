@@ -25,6 +25,7 @@ const AdminScheduling = () => {
   const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
   const [outlookAccounts, setOutlookAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("events");
 
   const reload = async () => {
     setLoading(true);
