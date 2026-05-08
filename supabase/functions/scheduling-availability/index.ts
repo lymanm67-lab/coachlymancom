@@ -1,0 +1,142 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+// Returns YYYY-MM-DD in tz
+const dateInTz = (d: Date, tz: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+
+// Convert "YYYY-MM-DD" + "HH:MM" in tz -> UTC ISO
+const wallToUtc = (dateStr: string, time: string, tz: string): Date => {
+  const [y, mo, d] = dateStr.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  let utc = Date.UTC(y, mo - 1, d, h, mi);
+  for (let i = 0; i < 2; i++) {
+    const offsetMin = tzOffset(tz, new Date(utc));
+    utc = Date.UTC(y, mo - 1, d, h, mi) - offsetMin * 60_000;
+  }
+  return new Date(utc);
+};
+
+const tzOffset = (tz: string, at: Date): number => {
+  const dtf = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  const parts = dtf.formatToParts(at);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return Math.round((asUtc - at.getTime()) / 60_000);
+};
+
+async function getGoogleBusy(refreshToken: string, calendarId: string, timeMin: string, timeMax: string): Promise<Array<{start: string; end: string}>> {
+  const clientId = Deno.env.get("GOOGLE_CLIENT_ID")!;
+  const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET")!;
+  // Refresh token -> access token
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId, client_secret: clientSecret,
+      refresh_token: refreshToken, grant_type: "refresh_token",
+    }),
+  });
+  if (!tokenRes.ok) return [];
+  const { access_token } = await tokenRes.json();
+  const fbRes = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${access_token}` },
+    body: JSON.stringify({ timeMin, timeMax, items: [{ id: calendarId || "primary" }] }),
+  });
+  if (!fbRes.ok) return [];
+  const data = await fbRes.json();
+  const cal = data.calendars?.[calendarId || "primary"];
+  return cal?.busy ?? [];
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  try {
+    const { event_slug, host_slug, from_date, days = 14, guest_tz = "UTC" } = await req.json();
+
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    // Resolve event type
+    let evQuery = supabase.from("event_types").select("*, scheduling_hosts!inner(*)").eq("slug", event_slug).eq("active", true);
+    const { data: events } = await evQuery;
+    if (!events?.length) return new Response(JSON.stringify({ slots: [] }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const event = host_slug ? events.find((e: any) => e.scheduling_hosts.slug === host_slug) : events[0];
+    if (!event || !event.scheduling_hosts.active) return new Response(JSON.stringify({ slots: [] }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+    const host = event.scheduling_hosts;
+    const startDate = from_date ? new Date(from_date) : new Date();
+    const endDate = new Date(startDate.getTime() + Math.min(days, event.max_days_advance) * 86400000);
+
+    const { data: rules } = await supabase.from("availability_rules").select("*").eq("host_id", host.id);
+    const { data: overrides } = await supabase.from("availability_overrides").select("*").eq("host_id", host.id)
+      .gte("override_date", dateInTz(startDate, host.timezone)).lte("override_date", dateInTz(endDate, host.timezone));
+    const { data: bookings } = await supabase.from("bookings").select("start_at, end_at").eq("host_id", host.id)
+      .in("status", ["confirmed", "pending_payment"])
+      .gte("start_at", startDate.toISOString()).lte("start_at", endDate.toISOString());
+
+    let busy: Array<{start: string; end: string}> = (bookings ?? []).map((b: any) => ({ start: b.start_at, end: b.end_at }));
+    if (host.google_refresh_token) {
+      const gbusy = await getGoogleBusy(host.google_refresh_token, host.google_calendar_id || "primary", startDate.toISOString(), endDate.toISOString());
+      busy = busy.concat(gbusy);
+    }
+
+    const slots: Array<{ start: string; end: string }> = [];
+    const duration = event.duration_minutes;
+    const buffer = (event.buffer_before || 0) + (event.buffer_after || 0);
+    const minNoticeMs = (event.min_notice_minutes || 0) * 60000;
+    const cutoff = Date.now() + minNoticeMs;
+
+    for (let i = 0; i < days; i++) {
+      const day = new Date(startDate.getTime() + i * 86400000);
+      const dateStr = dateInTz(day, host.timezone);
+      const dow = new Date(dateStr + "T12:00:00Z").getUTCDay();
+
+      // Check overrides
+      const override = overrides?.find((o: any) => o.override_date === dateStr);
+      let windows: Array<{start: string; end: string}> = [];
+      if (override) {
+        if (override.is_blocked) continue;
+        if (override.start_time && override.end_time) windows = [{ start: override.start_time.slice(0,5), end: override.end_time.slice(0,5) }];
+      } else {
+        windows = (rules ?? []).filter((r: any) => r.day_of_week === dow).map((r: any) => ({ start: r.start_time.slice(0,5), end: r.end_time.slice(0,5) }));
+      }
+
+      for (const win of windows) {
+        const winStart = wallToUtc(dateStr, win.start, host.timezone);
+        const winEnd = wallToUtc(dateStr, win.end, host.timezone);
+        let slotStart = new Date(winStart);
+        while (slotStart.getTime() + duration * 60000 <= winEnd.getTime()) {
+          const slotEnd = new Date(slotStart.getTime() + duration * 60000);
+          if (slotStart.getTime() < cutoff) { slotStart = new Date(slotStart.getTime() + 15 * 60000); continue; }
+          // Conflict check (with buffer)
+          const bufStart = new Date(slotStart.getTime() - (event.buffer_before || 0) * 60000);
+          const bufEnd = new Date(slotEnd.getTime() + (event.buffer_after || 0) * 60000);
+          const conflict = busy.some((b) => {
+            const bs = new Date(b.start).getTime(); const be = new Date(b.end).getTime();
+            return bs < bufEnd.getTime() && be > bufStart.getTime();
+          });
+          if (!conflict) slots.push({ start: slotStart.toISOString(), end: slotEnd.toISOString() });
+          slotStart = new Date(slotStart.getTime() + duration * 60000);
+        }
+      }
+    }
+
+    return new Response(JSON.stringify({
+      event: { id: event.id, title: event.title, description: event.description, duration_minutes: event.duration_minutes, price_cents: event.price_cents, host: { display_name: host.display_name, avatar_url: host.avatar_url, bio: host.bio, timezone: host.timezone, slug: host.slug } },
+      slots,
+    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  } catch (e) {
+    console.error("availability error", e);
+    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
+});
