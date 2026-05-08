@@ -128,6 +128,58 @@ serve(async (req) => {
       }
     }
 
+    // Outlook: also create event on primary Outlook calendar (or Teams meeting if location_type === 'teams')
+    let outlookEventId: string | null = null;
+    const { data: primaryOutlook } = await supabase
+      .from("host_outlook_accounts")
+      .select("refresh_token")
+      .eq("host_id", host.id)
+      .eq("is_primary", true)
+      .maybeSingle();
+    const outlookRefresh = primaryOutlook?.refresh_token || host.outlook_refresh_token;
+    if (outlookRefresh) {
+      const tokenRes = await fetch("https://login.microsoftonline.com/common/oauth2/v2.0/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: Deno.env.get("MICROSOFT_CLIENT_ID")!,
+          client_secret: Deno.env.get("MICROSOFT_CLIENT_SECRET")!,
+          refresh_token: outlookRefresh, grant_type: "refresh_token",
+          scope: "offline_access User.Read Calendars.ReadWrite",
+        }),
+      });
+      if (tokenRes.ok) {
+        const { access_token } = await tokenRes.json();
+        const eventBody: any = {
+          subject: `${event.title} with ${guest_name}`,
+          body: { contentType: "HTML", content: `<p>${event.description || ""}</p><p>Guest: ${guest_name} &lt;${guest_email}&gt;${guest_phone ? `<br/>Phone: ${guest_phone}` : ""}</p>${notes ? `<p>Notes: ${notes}</p>` : ""}` },
+          start: { dateTime: start.toISOString().replace("Z", ""), timeZone: "UTC" },
+          end: { dateTime: end.toISOString().replace("Z", ""), timeZone: "UTC" },
+          attendees: [{ emailAddress: { address: guest_email, name: guest_name }, type: "required" }],
+        };
+        if (event.location_type === "teams") {
+          eventBody.isOnlineMeeting = true;
+          eventBody.onlineMeetingProvider = "teamsForBusiness";
+        } else if (event.location_value) {
+          eventBody.location = { displayName: event.location_value };
+        }
+        const oRes = await fetch("https://graph.microsoft.com/v1.0/me/events", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" },
+          body: JSON.stringify(eventBody),
+        });
+        if (oRes.ok) {
+          const oEvent = await oRes.json();
+          outlookEventId = oEvent.id ?? null;
+          // If Teams meeting was created and we don't have a meetUrl yet, use it
+          if (!meetUrl && oEvent.onlineMeeting?.joinUrl) meetUrl = oEvent.onlineMeeting.joinUrl;
+          if (outlookEventId) {
+            await supabase.from("bookings").update({ outlook_event_id: outlookEventId, meet_url: meetUrl }).eq("id", booking.id);
+          }
+        }
+      }
+    }
+
     const startStr = start.toLocaleString("en-US", { timeZone: guest_timezone || "UTC", dateStyle: "full", timeStyle: "short" });
     const manageUrl = `${origin}/booking/${booking.cancel_token}/manage`;
     const locationLine = meetUrl ? `<p><b>Join:</b> <a href="${meetUrl}">${meetUrl}</a></p>` : event.location_type === "phone" ? `<p><b>Phone:</b> ${event.location_value || "We will call you."}</p>` : event.location_type === "in_person" ? `<p><b>Location:</b> ${event.location_value || ""}</p>` : "";
