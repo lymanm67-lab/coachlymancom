@@ -22,6 +22,7 @@ const AdminScheduling = () => {
   const [rules, setRules] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
+  const [outlookAccounts, setOutlookAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = async () => {
