@@ -56,11 +56,17 @@ const AdminScheduling = () => {
   };
 
   const connectGoogle = async () => {
+    const oauthWindow = window.open("about:blank", "_blank");
     const { data, error } = await supabase.functions.invoke("scheduling-google-oauth-init", {
       body: { return_url: "/admin/scheduling", return_origin: window.location.origin },
     });
-    if (error || !data?.url) { toast.error("Could not start Google connect"); return; }
-    window.location.href = data.url;
+    if (error || !data?.url) {
+      oauthWindow?.close();
+      toast.error("Could not start Google connect");
+      return;
+    }
+    if (oauthWindow) oauthWindow.location.href = data.url;
+    else window.location.href = data.url;
   };
 
   const addEventType = async () => {
