@@ -91,7 +91,7 @@ const PublicBookingIndex = () => {
             <img
               src={primaryHost.avatar_url}
               alt={primaryHost.display_name}
-              className="w-24 h-24 rounded-full object-cover mx-auto mb-5 ring-4 ring-accent/30"
+              className="w-24 h-24 rounded-full object-cover object-top mx-auto mb-5 ring-4 ring-accent/30"
               loading="eager"
             />
           )}
