@@ -143,12 +143,32 @@ const AdminScheduling = () => {
           <h1 className="text-3xl font-bold flex items-center gap-2"><Calendar className="w-7 h-7" /> Scheduling</h1>
           <p className="text-muted-foreground">Calendly-style booking links for your team.</p>
         </div>
-        {!host.google_refresh_token ? (
-          <Button onClick={connectGoogle}><Link2 className="w-4 h-4 mr-2" /> Connect Google Calendar</Button>
-        ) : (
-          <span className="text-sm text-green-600">✓ Google Calendar connected</span>
-        )}
+        <Button onClick={connectGoogle} variant={googleAccounts.length === 0 ? "default" : "outline"}>
+          <Link2 className="w-4 h-4 mr-2" /> {googleAccounts.length === 0 ? "Connect Google Calendar" : "Add another Google account"}
+        </Button>
       </div>
+
+      {googleAccounts.length > 0 && (
+        <Card className="p-4 mb-6">
+          <h2 className="font-semibold mb-3 flex items-center gap-2"><Calendar className="w-4 h-4" /> Connected Google Calendars ({googleAccounts.length})</h2>
+          <p className="text-xs text-muted-foreground mb-3">Busy times from <strong>all</strong> accounts block your availability. New bookings are written to the <strong>primary</strong> account.</p>
+          <div className="space-y-2">
+            {googleAccounts.map((acct) => (
+              <div key={acct.id} className="flex items-center gap-2 bg-background border rounded px-3 py-2 text-sm">
+                <span className="font-medium flex-1 truncate">{acct.google_email}</span>
+                {acct.is_primary ? (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/15 text-green-600 font-semibold">Primary</span>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={() => setPrimaryGoogleAccount(acct.id)}>Make primary</Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => disconnectGoogleAccount(acct.id, acct.is_primary)}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Card className="p-5 mb-6 bg-muted/30 border-accent/30">
         <h2 className="font-semibold text-lg mb-2 flex items-center gap-2">
