@@ -40,13 +40,14 @@ const AdminScheduling = () => {
     }
     setHost(h);
     if (h) {
-      const [{ data: ets }, { data: rs }, { data: bs }, { data: gas }] = await Promise.all([
+      const [{ data: ets }, { data: rs }, { data: bs }, { data: gas }, { data: oas }] = await Promise.all([
         supabase.from("event_types").select("*").eq("host_id", h.id).order("created_at"),
         supabase.from("availability_rules").select("*").eq("host_id", h.id).order("day_of_week"),
         supabase.from("bookings").select("*, event_types(title)").eq("host_id", h.id).order("start_at", { ascending: false }).limit(100),
         supabase.from("host_google_accounts").select("id, google_email, is_primary, connected_at").eq("host_id", h.id).order("connected_at"),
+        supabase.from("host_outlook_accounts").select("id, outlook_email, is_primary, connected_at").eq("host_id", h.id).order("connected_at"),
       ]);
-      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []); setGoogleAccounts(gas || []);
+      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []); setGoogleAccounts(gas || []); setOutlookAccounts(oas || []);
     }
     setLoading(false);
   };
