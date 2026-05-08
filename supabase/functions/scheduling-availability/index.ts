@@ -165,6 +165,14 @@ serve(async (req) => {
         windows = (rules ?? []).filter((r: any) => r.day_of_week === dow).map((r: any) => ({ start: r.start_time.slice(0,5), end: r.end_time.slice(0,5) }));
       }
 
+      // Treat any recurring blocks for this weekday as busy windows
+      const dayBlocks = (recurringBlocks ?? []).filter((b: any) => b.day_of_week === dow);
+      for (const blk of dayBlocks) {
+        const bs = wallToUtc(dateStr, blk.start_time.slice(0,5), host.timezone);
+        const be = wallToUtc(dateStr, blk.end_time.slice(0,5), host.timezone);
+        busy.push({ start: bs.toISOString(), end: be.toISOString() });
+      }
+
       for (const win of windows) {
         const winStart = wallToUtc(dateStr, win.start, host.timezone);
         const winEnd = wallToUtc(dateStr, win.end, host.timezone);
