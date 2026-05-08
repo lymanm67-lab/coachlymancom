@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Calendar as CalendarIcon, Clock, Globe, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { QuestionRenderer, isAnswered, IntakeQuestion } from "@/components/scheduling/QuestionRenderer";
 
 interface Slot { start: string; end: string }
 interface EventInfo {
@@ -22,13 +23,15 @@ const PublicBooking = () => {
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tz, setTz] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const [tz] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
-  const [step, setStep] = useState<"slot" | "form" | "done">("slot");
+  const [step, setStep] = useState<"slot" | "form" | "intake" | "done">("slot");
   const [form, setForm] = useState({ name: "", email: "", phone: "", notes: "" });
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState<{ manage_url?: string; meet_url?: string; checkout_url?: string } | null>(null);
+  const [intakeQuestions, setIntakeQuestions] = useState<IntakeQuestion[]>([]);
+  const [intakeAnswers, setIntakeAnswers] = useState<Record<string, any>>({});
 
   useEffect(() => {
     if (!slug) return;
@@ -41,6 +44,30 @@ const PublicBooking = () => {
       setSlots(data.slots || []);
     }).finally(() => setLoading(false));
   }, [slug, tz]);
+
+  // Load intake template once we know the event id
+  useEffect(() => {
+    if (!event?.id) return;
+    (async () => {
+      const { data: tpl } = await supabase
+        .from("meeting_intake_templates")
+        .select("questions")
+        .eq("event_type_id", event.id)
+        .eq("active", true)
+        .maybeSingle();
+      if (tpl?.questions) {
+        setIntakeQuestions(tpl.questions as unknown as IntakeQuestion[]);
+        return;
+      }
+      const { data: def } = await supabase
+        .from("meeting_intake_templates")
+        .select("questions")
+        .eq("is_default", true)
+        .eq("active", true)
+        .maybeSingle();
+      if (def?.questions) setIntakeQuestions(def.questions as unknown as IntakeQuestion[]);
+    })();
+  }, [event?.id]);
 
   useEffect(() => {
     if (params.get("canceled")) toast.info("Payment canceled. Try again when ready.");
@@ -58,9 +85,23 @@ const PublicBooking = () => {
   const dayKeys = Object.keys(slotsByDay).sort();
   const daySlots = selectedDate ? slotsByDay[selectedDate] || [] : [];
 
+  const requiredAllAnswered = intakeQuestions.every((q) => isAnswered(q, intakeAnswers[q.key]));
+
+  const goToIntake = () => {
+    if (!form.name || !form.email) { toast.error("Name and email are required"); return; }
+    if (intakeQuestions.length > 0) {
+      setStep("intake");
+    } else {
+      handleBook();
+    }
+  };
+
   const handleBook = async () => {
     if (!event || !selectedSlot) return;
-    if (!form.name || !form.email) { toast.error("Name and email are required"); return; }
+    if (intakeQuestions.length > 0 && !requiredAllAnswered) {
+      toast.error("Please answer the required questions");
+      return;
+    }
     setSubmitting(true);
     try {
       const { data, error } = await supabase.functions.invoke("scheduling-book", {
@@ -71,6 +112,13 @@ const PublicBooking = () => {
         },
       });
       if (error) throw new Error(error.message);
+      const bookingId = (data as any)?.booking_id;
+      if (bookingId && Object.keys(intakeAnswers).length > 0) {
+        await supabase.rpc("submit_intake", {
+          _booking_id: bookingId,
+          _answers: intakeAnswers,
+        });
+      }
       if (data?.checkout_url) { window.location.href = data.checkout_url; return; }
       setConfirmed(data);
       setStep("done");
@@ -81,7 +129,7 @@ const PublicBooking = () => {
     }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
   if (!event) return <div className="min-h-screen flex items-center justify-center">Event not found</div>;
 
   return (
@@ -94,7 +142,7 @@ const PublicBooking = () => {
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-[1fr_2fr]">
             <div className="p-6 md:p-8 border-r border-border bg-muted/30">
-              {event.host.avatar_url && <img src={event.host.avatar_url} alt={event.host.display_name} className="w-16 h-16 rounded-full mb-4 object-cover" />}
+              {event.host.avatar_url && <img src={event.host.avatar_url} alt={event.host.display_name} className="w-16 h-16 rounded-full mb-4 object-cover object-top" />}
               <p className="text-sm text-muted-foreground">{event.host.display_name}</p>
               <h1 className="text-2xl font-bold mt-1">{event.title}</h1>
               <div className="flex items-center gap-2 text-sm text-muted-foreground mt-4">
@@ -118,6 +166,33 @@ const PublicBooking = () => {
                   {confirmed.meet_url && <a href={confirmed.meet_url} className="text-primary underline">Join link</a>}
                   {confirmed.manage_url && <p className="mt-4 text-sm"><a href={confirmed.manage_url} className="underline">Manage booking</a></p>}
                 </div>
+              ) : step === "intake" && selectedSlot ? (
+                <div>
+                  <Button variant="ghost" size="sm" onClick={() => setStep("form")} className="mb-4">
+                    <ArrowLeft className="w-4 h-4 mr-1" /> Back
+                  </Button>
+                  <h2 className="font-semibold mb-1">A few quick questions</h2>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    These help me prepare so we make the most of our time.
+                  </p>
+                  <div className="space-y-5">
+                    {intakeQuestions.map((q) => (
+                      <QuestionRenderer
+                        key={q.key}
+                        question={q}
+                        value={intakeAnswers[q.key]}
+                        onChange={(v) => setIntakeAnswers((prev) => ({ ...prev, [q.key]: v }))}
+                      />
+                    ))}
+                    <Button
+                      onClick={handleBook}
+                      disabled={submitting || !requiredAllAnswered}
+                      className="w-full"
+                    >
+                      {submitting ? "Booking..." : event.price_cents ? "Continue to payment" : "Confirm booking"}
+                    </Button>
+                  </div>
+                </div>
               ) : step === "form" && selectedSlot ? (
                 <div>
                   <Button variant="ghost" size="sm" onClick={() => setStep("slot")} className="mb-4"><ArrowLeft className="w-4 h-4 mr-1" /> Back</Button>
@@ -128,7 +203,9 @@ const PublicBooking = () => {
                     <div><Label>Email *</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
                     <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
                     <div><Label>Anything we should know?</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-                    <Button onClick={handleBook} disabled={submitting} className="w-full">{submitting ? "Booking…" : event.price_cents ? "Continue to payment" : "Confirm booking"}</Button>
+                    <Button onClick={goToIntake} disabled={submitting} className="w-full">
+                      {intakeQuestions.length > 0 ? "Next: a few questions" : (submitting ? "Booking..." : event.price_cents ? "Continue to payment" : "Confirm booking")}
+                    </Button>
                   </div>
                 </div>
               ) : (

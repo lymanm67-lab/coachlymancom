@@ -42,6 +42,7 @@ const FlipbookView = lazy(() => import("@/pages/FlipbookView"));
 const PublicBooking = lazy(() => import("@/pages/PublicBooking"));
 const PublicBookingIndex = lazy(() => import("@/pages/PublicBookingIndex"));
 const BookingManage = lazy(() => import("@/pages/BookingManage"));
+const PublicSurvey = lazy(() => import("@/pages/PublicSurvey"));
 const ProofPastoralGuide = lazy(() => import("@/pages/ProofPastoralGuide"));
 const ComplianceScorecard = lazy(() => import("@/pages/ComplianceScorecard"));
 const ComplianceAccelerator = lazy(() => import("@/pages/ComplianceAccelerator"));
@@ -186,6 +187,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/book", element: <P><PublicBookingIndex /></P> },
   { path: "/book/:slug", element: <PublicBooking /> },
   { path: "/booking/:token/manage", element: <BookingManage /> },
+  { path: "/survey/:token", element: <P><PublicSurvey /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {

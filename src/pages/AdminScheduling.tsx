@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Trash2, Plus, Calendar, Link2, ExternalLink, Copy, Save, Check } from "lucide-react";
 import { toast } from "sonner";
+import { ResponsesTab } from "@/components/admin/ResponsesTab";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -306,6 +307,7 @@ const AdminScheduling = () => {
           <TabsTrigger value="events">Event Types</TabsTrigger>
           <TabsTrigger value="availability">Availability</TabsTrigger>
           <TabsTrigger value="bookings">Bookings</TabsTrigger>
+          <TabsTrigger value="responses">Responses</TabsTrigger>
           <TabsTrigger value="profile">Profile</TabsTrigger>
         </TabsList>
 
@@ -427,6 +429,10 @@ const AdminScheduling = () => {
               </div>
             </Card>
           ))}
+        </TabsContent>
+
+        <TabsContent value="responses">
+          <ResponsesTab />
         </TabsContent>
 
         <TabsContent value="profile">
