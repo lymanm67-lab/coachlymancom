@@ -106,8 +106,56 @@ const AdminScheduling = () => {
     reload();
   };
 
-  const addEventType = async () => {
-    const { error } = await supabase.from("event_types").insert({
+  const connectOutlook = async () => {
+    const oauthWindow = window.open("about:blank", "_blank");
+    const { data, error } = await supabase.functions.invoke("scheduling-outlook-oauth-init", {
+      body: { return_url: "/admin/scheduling", return_origin: window.location.origin },
+    });
+    if (error || !data?.url) {
+      oauthWindow?.close();
+      toast.error("Could not start Outlook connect");
+      return;
+    }
+    if (oauthWindow) oauthWindow.location.href = data.url;
+    else window.location.href = data.url;
+  };
+
+  const disconnectOutlookAccount = async (acctId: string, wasPrimary: boolean) => {
+    if (!confirm("Disconnect this Outlook account? Booked events stay on the calendar; future busy times stop syncing.")) return;
+    const { error } = await supabase.from("host_outlook_accounts").delete().eq("id", acctId);
+    if (error) { toast.error(error.message); return; }
+    if (wasPrimary) {
+      const { data: remaining } = await supabase.from("host_outlook_accounts")
+        .select("id, refresh_token, outlook_email").eq("host_id", host.id).order("connected_at").limit(1);
+      if (remaining && remaining.length > 0) {
+        await supabase.from("host_outlook_accounts").update({ is_primary: true }).eq("id", remaining[0].id);
+        await supabase.from("scheduling_hosts").update({
+          outlook_refresh_token: remaining[0].refresh_token,
+          outlook_email: remaining[0].outlook_email,
+        }).eq("id", host.id);
+      } else {
+        await supabase.from("scheduling_hosts").update({ outlook_refresh_token: null, outlook_email: null }).eq("id", host.id);
+      }
+    }
+    toast.success("Disconnected");
+    reload();
+  };
+
+  const setPrimaryOutlookAccount = async (acctId: string) => {
+    const acct = outlookAccounts.find((a) => a.id === acctId);
+    if (!acct) return;
+    const { data: full } = await supabase.from("host_outlook_accounts")
+      .select("refresh_token, outlook_email").eq("id", acctId).maybeSingle();
+    if (!full) return;
+    await supabase.from("host_outlook_accounts").update({ is_primary: false }).eq("host_id", host.id);
+    await supabase.from("host_outlook_accounts").update({ is_primary: true }).eq("id", acctId);
+    await supabase.from("scheduling_hosts").update({
+      outlook_refresh_token: full.refresh_token,
+      outlook_email: full.outlook_email,
+    }).eq("id", host.id);
+    toast.success(`${acct.outlook_email} is now primary`);
+    reload();
+  };
       host_id: host.id, slug: `meeting-${Date.now()}`, title: "30 Minute Meeting", duration_minutes: 30,
     });
     if (error) toast.error(error.message); else reload();
