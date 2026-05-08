@@ -107,6 +107,7 @@ serve(async (req) => {
     const { data: rules } = await supabase.from("availability_rules").select("*").eq("host_id", host.id);
     const { data: overrides } = await supabase.from("availability_overrides").select("*").eq("host_id", host.id)
       .gte("override_date", dateInTz(startDate, host.timezone)).lte("override_date", dateInTz(endDate, host.timezone));
+    const { data: recurringBlocks } = await supabase.from("scheduling_recurring_blocks").select("*").eq("host_id", host.id);
     const { data: bookings } = await supabase.from("bookings").select("start_at, end_at").eq("host_id", host.id)
       .in("status", ["confirmed", "pending_payment"])
       .gte("start_at", startDate.toISOString()).lte("start_at", endDate.toISOString());
@@ -162,6 +163,14 @@ serve(async (req) => {
         if (override.start_time && override.end_time) windows = [{ start: override.start_time.slice(0,5), end: override.end_time.slice(0,5) }];
       } else {
         windows = (rules ?? []).filter((r: any) => r.day_of_week === dow).map((r: any) => ({ start: r.start_time.slice(0,5), end: r.end_time.slice(0,5) }));
+      }
+
+      // Treat any recurring blocks for this weekday as busy windows
+      const dayBlocks = (recurringBlocks ?? []).filter((b: any) => b.day_of_week === dow);
+      for (const blk of dayBlocks) {
+        const bs = wallToUtc(dateStr, blk.start_time.slice(0,5), host.timezone);
+        const be = wallToUtc(dateStr, blk.end_time.slice(0,5), host.timezone);
+        busy.push({ start: bs.toISOString(), end: be.toISOString() });
       }
 
       for (const win of windows) {

@@ -20,6 +20,7 @@ const AdminScheduling = () => {
   const [host, setHost] = useState<any>(null);
   const [eventTypes, setEventTypes] = useState<any[]>([]);
   const [rules, setRules] = useState<any[]>([]);
+  const [blocks, setBlocks] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
   const [outlookAccounts, setOutlookAccounts] = useState<any[]>([]);
@@ -40,14 +41,15 @@ const AdminScheduling = () => {
     }
     setHost(h);
     if (h) {
-      const [{ data: ets }, { data: rs }, { data: bs }, { data: gas }, { data: oas }] = await Promise.all([
+      const [{ data: ets }, { data: rs }, { data: bs }, { data: gas }, { data: oas }, { data: blks }] = await Promise.all([
         supabase.from("event_types").select("*").eq("host_id", h.id).order("created_at"),
         supabase.from("availability_rules").select("*").eq("host_id", h.id).order("day_of_week"),
         supabase.from("bookings").select("*, event_types(title)").eq("host_id", h.id).order("start_at", { ascending: false }).limit(100),
         supabase.from("host_google_accounts").select("id, google_email, is_primary, connected_at").eq("host_id", h.id).order("connected_at"),
         supabase.from("host_outlook_accounts").select("id, outlook_email, is_primary, connected_at").eq("host_id", h.id).order("connected_at"),
+        supabase.from("scheduling_recurring_blocks").select("*").eq("host_id", h.id).order("day_of_week"),
       ]);
-      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []); setGoogleAccounts(gas || []); setOutlookAccounts(oas || []);
+      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []); setGoogleAccounts(gas || []); setOutlookAccounts(oas || []); setBlocks(blks || []);
     }
     setLoading(false);
   };
@@ -181,6 +183,13 @@ const AdminScheduling = () => {
   };
   const deleteRule = async (id: string) => { await supabase.from("availability_rules").delete().eq("id", id); reload(); };
   const updateRule = async (id: string, patch: any) => { await supabase.from("availability_rules").update(patch).eq("id", id); reload(); };
+
+  const addBlock = async () => {
+    await supabase.from("scheduling_recurring_blocks").insert({ host_id: host.id, day_of_week: 1, start_time: "12:00", end_time: "13:00", label: "Standing meeting" });
+    reload();
+  };
+  const updateBlock = async (id: string, patch: any) => { await supabase.from("scheduling_recurring_blocks").update(patch).eq("id", id); reload(); };
+  const deleteBlock = async (id: string) => { await supabase.from("scheduling_recurring_blocks").delete().eq("id", id); reload(); };
 
   const bookingUrl = (slug: string) => `${window.location.origin}/book/${slug}`;
   const copyUrl = (slug: string) => { navigator.clipboard.writeText(bookingUrl(slug)); toast.success("Link copied"); };
@@ -357,6 +366,34 @@ const AdminScheduling = () => {
               </div>
             </Card>
           ))}
+
+          <Card className="p-4 border-amber-500/30 bg-amber-500/5">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <h3 className="font-semibold">Standing meetings (recurring blocks)</h3>
+                <p className="text-xs text-muted-foreground">Recurring weekly time slots when you are NOT available (team standups, prayer time, etc.). These block availability every week.</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={addBlock}><Plus className="w-3 h-3 mr-1" /> Add block</Button>
+            </div>
+            <div className="space-y-2 mt-3">
+              {blocks.length === 0 && <p className="text-sm text-muted-foreground italic">No standing meetings configured.</p>}
+              {blocks.map((b) => (
+                <div key={b.id} className="flex flex-wrap items-center gap-2 bg-background border rounded p-2">
+                  <Select value={String(b.day_of_week)} onValueChange={(v) => updateBlock(b.id, { day_of_week: parseInt(v) })}>
+                    <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {DAYS.map((d, i) => <SelectItem key={i} value={String(i)}>{d}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <Input type="time" value={b.start_time?.slice(0,5)} onChange={(e) => updateBlock(b.id, { start_time: e.target.value })} className="w-32" />
+                  <span>—</span>
+                  <Input type="time" value={b.end_time?.slice(0,5)} onChange={(e) => updateBlock(b.id, { end_time: e.target.value })} className="w-32" />
+                  <Input placeholder="Label (e.g. Team standup)" value={b.label || ""} onChange={(e) => setBlocks(blocks.map(x => x.id === b.id ? { ...x, label: e.target.value } : x))} onBlur={(e) => updateBlock(b.id, { label: e.target.value })} className="flex-1 min-w-[180px]" />
+                  <Button size="sm" variant="ghost" onClick={() => deleteBlock(b.id)}><Trash2 className="w-4 h-4" /></Button>
+                </div>
+              ))}
+            </div>
+          </Card>
         </TabsContent>
 
         <TabsContent value="bookings" className="space-y-3">
