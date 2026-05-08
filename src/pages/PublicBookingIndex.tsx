@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +24,13 @@ import {
   Target,
   Compass,
   Rocket,
+  Briefcase,
+  GraduationCap,
+  Church,
+  ChevronLeft,
 } from "lucide-react";
+
+type Brand = "coaching" | "consulting" | "faith";
 
 interface Host {
   id: string;
@@ -44,10 +50,38 @@ interface EventType {
   location_type: string | null;
   price_cents: number | null;
   host_id: string;
+  brand?: Brand | null;
   _fallback?: boolean;
   _icon?: React.ReactNode;
   _accent?: string;
 }
+
+const BRANDS: Record<
+  Brand,
+  { label: string; tagline: string; icon: React.ReactNode; color: string; ring: string }
+> = {
+  coaching: {
+    label: "Coaching",
+    tagline: "Personal growth, leadership, and clarity",
+    icon: <GraduationCap className="w-6 h-6" />,
+    color: "text-amber-500",
+    ring: "ring-amber-500/40 hover:border-amber-500/60",
+  },
+  consulting: {
+    label: "Consulting",
+    tagline: "Compliance, operations, and business strategy",
+    icon: <Briefcase className="w-6 h-6" />,
+    color: "text-teal-500",
+    ring: "ring-teal-500/40 hover:border-teal-500/60",
+  },
+  faith: {
+    label: "Sacred Greeks",
+    tagline: "Faith-based fraternity and sorority leadership",
+    icon: <Church className="w-6 h-6" />,
+    color: "text-yellow-500",
+    ring: "ring-yellow-500/40 hover:border-yellow-500/60",
+  },
+};
 
 const fallbackEvents: EventType[] = [
   {
@@ -60,6 +94,7 @@ const fallbackEvents: EventType[] = [
     location_type: "google_meet",
     price_cents: null,
     host_id: "fallback",
+    brand: "coaching",
     _fallback: true,
     _icon: <Compass className="w-5 h-5" />,
     _accent: "text-amber-500",
@@ -74,6 +109,7 @@ const fallbackEvents: EventType[] = [
     location_type: "zoom",
     price_cents: 19700,
     host_id: "fallback",
+    brand: "consulting",
     _fallback: true,
     _icon: <Target className="w-5 h-5" />,
     _accent: "text-teal-500",
@@ -88,6 +124,7 @@ const fallbackEvents: EventType[] = [
     location_type: "phone",
     price_cents: null,
     host_id: "fallback",
+    brand: "faith",
     _fallback: true,
     _icon: <Rocket className="w-5 h-5" />,
     _accent: "text-yellow-500",
@@ -123,21 +160,44 @@ const locationLabel = (t: string | null) => {
   }
 };
 
-type FilterKey = "all" | "free" | "paid" | "short" | "long";
-
-const filters: { key: FilterKey; label: string }[] = [
-  { key: "all", label: "All meetings" },
-  { key: "free", label: "Free" },
-  { key: "paid", label: "Paid" },
-  { key: "short", label: "Under 30 min" },
-  { key: "long", label: "30 min and up" },
-];
+const SEGMENT_KEY = "book_brand_segment";
 
 const PublicBookingIndex = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [hosts, setHosts] = useState<Host[]>([]);
   const [events, setEvents] = useState<EventType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<FilterKey>("all");
+
+  // Brand: read from URL first, then sessionStorage, else null (show picker)
+  const urlBrand = searchParams.get("brand") as Brand | null;
+  const [brand, setBrandState] = useState<Brand | null>(() => {
+    if (urlBrand && BRANDS[urlBrand]) return urlBrand;
+    const stored = (typeof window !== "undefined"
+      ? sessionStorage.getItem(SEGMENT_KEY)
+      : null) as Brand | null;
+    return stored && BRANDS[stored] ? stored : null;
+  });
+
+  const setBrand = (b: Brand | null) => {
+    setBrandState(b);
+    if (b) {
+      sessionStorage.setItem(SEGMENT_KEY, b);
+      setSearchParams({ brand: b }, { replace: true });
+    } else {
+      sessionStorage.removeItem(SEGMENT_KEY);
+      const next = new URLSearchParams(searchParams);
+      next.delete("brand");
+      setSearchParams(next, { replace: true });
+    }
+  };
+
+  // Sync if URL changes externally
+  useEffect(() => {
+    if (urlBrand && BRANDS[urlBrand] && urlBrand !== brand) {
+      setBrandState(urlBrand);
+      sessionStorage.setItem(SEGMENT_KEY, urlBrand);
+    }
+  }, [urlBrand]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     (async () => {
@@ -148,183 +208,228 @@ const PublicBookingIndex = () => {
           .eq("active", true),
         supabase
           .from("event_types")
-          .select("id,slug,title,description,duration_minutes,location_type,price_cents,host_id")
+          .select(
+            "id,slug,title,description,duration_minutes,location_type,price_cents,host_id,brand"
+          )
           .eq("active", true)
           .order("duration_minutes"),
       ]);
       setHosts(h || []);
-      setEvents(e || []);
+      setEvents((e as EventType[]) || []);
       setLoading(false);
     })();
   }, []);
 
   const primaryHost = hosts[0];
 
-  const allOptions = useMemo<EventType[]>(() => {
-    // Always show exactly 3 balanced tiles: real events first, then fallbacks.
-    const titles = new Set(events.map((e) => e.title.toLowerCase()));
-    const filler = fallbackEvents.filter((f) => !titles.has(f.title.toLowerCase()));
-    return [...events, ...filler].slice(0, 3);
-  }, [events]);
+  const filtered = useMemo<EventType[]>(() => {
+    if (!brand) return [];
+    const real = events.filter((et) => (et.brand || "coaching") === brand);
+    if (real.length > 0) return real;
+    // Fallback tile for brands with no real events configured yet
+    return fallbackEvents.filter((f) => f.brand === brand);
+  }, [events, brand]);
 
-  const filtered = useMemo(() => {
-    return allOptions.filter((et) => {
-      switch (filter) {
-        case "free":
-          return !et.price_cents;
-        case "paid":
-          return !!et.price_cents;
-        case "short":
-          return et.duration_minutes < 30;
-        case "long":
-          return et.duration_minutes >= 30;
-        default:
-          return true;
-      }
-    });
-  }, [allOptions, filter]);
+  const brandMeta = brand ? BRANDS[brand] : null;
 
   return (
     <main className="min-h-screen bg-background">
       <Helmet>
-        <title>Book a Meeting with Dr. Lyman Montgomery | Coach Lyman</title>
+        <title>
+          {brandMeta
+            ? `Book a ${brandMeta.label} Meeting | Coach Lyman`
+            : "Book a Meeting with Dr. Lyman Montgomery | Coach Lyman"}
+        </title>
         <meta
           name="description"
-          content="Choose a meeting type and pick a time that works for you. Coaching, strategy, and discovery calls with Dr. Lyman Montgomery."
+          content="Choose what you need help with — coaching, consulting, or Sacred Greeks — then pick a time that works for you."
         />
         <link rel="canonical" href="https://www.coachlyman.com/book" />
       </Helmet>
 
       <section className="container mx-auto px-4 py-12 md:py-20 max-w-5xl">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center max-w-2xl mx-auto mb-10 md:mb-14"
-        >
-          {primaryHost?.avatar_url && (
-            <img
-              src={primaryHost.avatar_url}
-              alt={primaryHost.display_name}
-              className="w-24 h-24 rounded-full object-cover object-top mx-auto mb-5 ring-4 ring-accent/30"
-              loading="eager"
-            />
-          )}
-          <p className="inline-flex items-center gap-1.5 text-accent font-bold uppercase tracking-[0.2em] text-xs mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Book a Meeting
-          </p>
-          <h1 className="font-heading text-3xl md:text-5xl font-bold mb-4">
-            Pick the conversation that fits your moment
-          </h1>
-          <p className="text-muted-foreground text-base md:text-lg">
-            {primaryHost?.bio ||
-              "Choose a meeting type below, then pick a time that works for you. You will get a confirmation email with all the details."}
-          </p>
-        </motion.div>
-
-        {/* Interactive filter chips */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {filters.map((f) => {
-            const active = filter === f.key;
-            return (
-              <button
-                key={f.key}
-                onClick={() => setFilter(f.key)}
-                className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${
-                  active
-                    ? "bg-accent text-accent-foreground border-accent shadow-md scale-105"
-                    : "bg-background text-muted-foreground border-border hover:border-accent/60 hover:text-foreground"
-                }`}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {loading ? (
-          <p className="text-center text-muted-foreground">Loading meeting types...</p>
-        ) : filtered.length === 0 ? (
-          <Card className="p-8 text-center">
-            <p className="text-muted-foreground">
-              No meetings match this filter. Try another option above.
-            </p>
-          </Card>
-        ) : (
+        {/* SEGMENT PICKER */}
+        {!brand && (
           <motion.div
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"
-            initial="hidden"
-            animate="show"
-            variants={{
-              hidden: {},
-              show: { transition: { staggerChildren: 0.08 } },
-            }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
           >
-            {filtered.map((et) => (
-              <motion.div
-                key={et.id}
-                variants={{
-                  hidden: { opacity: 0, y: 16 },
-                  show: { opacity: 1, y: 0 },
-                }}
-                whileHover={{ y: -4 }}
-                transition={{ type: "spring", stiffness: 280, damping: 22 }}
-              >
-                <Card className="p-6 hover:border-accent/60 hover:shadow-xl transition-all group flex flex-col h-full relative overflow-hidden">
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent/0 via-accent to-accent/0 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              {primaryHost?.avatar_url && (
+                <img
+                  src={primaryHost.avatar_url}
+                  alt={primaryHost.display_name}
+                  className="w-24 h-24 rounded-full object-cover object-top mx-auto mb-5 ring-4 ring-accent/30"
+                  loading="eager"
+                />
+              )}
+              <p className="inline-flex items-center gap-1.5 text-accent font-bold uppercase tracking-[0.2em] text-xs mb-3">
+                <Sparkles className="w-3.5 h-3.5" /> Book a Meeting
+              </p>
+              <h1 className="font-heading text-3xl md:text-5xl font-bold mb-4">
+                What do you need help with?
+              </h1>
+              <p className="text-muted-foreground text-base md:text-lg">
+                Pick the area that fits you best. We'll show only the meeting types
+                that match.
+              </p>
+            </div>
 
-                  <div className="flex items-start justify-between mb-3">
-                    <div className={`p-2 rounded-lg bg-accent/10 ${et._accent || "text-accent"}`}>
-                      {et._icon || <Calendar className="w-5 h-5" />}
+            <div className="grid md:grid-cols-3 gap-4">
+              {(Object.keys(BRANDS) as Brand[]).map((b) => {
+                const meta = BRANDS[b];
+                return (
+                  <motion.button
+                    key={b}
+                    whileHover={{ y: -4 }}
+                    transition={{ type: "spring", stiffness: 280, damping: 22 }}
+                    onClick={() => setBrand(b)}
+                    className={`text-left p-6 rounded-xl border bg-card hover:shadow-xl transition-all ring-1 ${meta.ring}`}
+                  >
+                    <div
+                      className={`p-3 rounded-lg bg-accent/10 inline-flex mb-4 ${meta.color}`}
+                    >
+                      {meta.icon}
                     </div>
-                    {et._fallback && (
-                      <Badge variant="outline" className="text-[10px]">
-                        Popular
-                      </Badge>
-                    )}
-                  </div>
-
-                  <h2 className="font-heading text-xl font-semibold mb-2 group-hover:text-accent transition-colors">
-                    {et.title}
-                  </h2>
-                  {et.description && (
-                    <p className="text-sm text-muted-foreground mb-4 line-clamp-3 flex-1">
-                      {et.description}
+                    <h2 className="font-heading text-xl font-semibold mb-2">
+                      {meta.label}
+                    </h2>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      {meta.tagline}
                     </p>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-5">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" /> {et.duration_minutes} min
+                    <span className="inline-flex items-center text-sm font-medium text-accent">
+                      See meetings <ArrowRight className="w-4 h-4 ml-1.5" />
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      {locationIcon(et.location_type)} {locationLabel(et.location_type)}
-                    </span>
-                    {et.price_cents ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                        <DollarSign className="w-3.5 h-3.5" />
-                        {(et.price_cents / 100).toLocaleString("en-US", {
-                          style: "currency",
-                          currency: "USD",
-                        })}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
-                        Free
-                      </span>
-                    )}
-                  </div>
-
-                  <Button asChild className="w-full group/btn mt-auto">
-                    <Link to={`/book/${et.slug}`}>
-                      Pick a time
-                      <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
-                    </Link>
-                  </Button>
-                </Card>
-              </motion.div>
-            ))}
+                  </motion.button>
+                );
+              })}
+            </div>
           </motion.div>
+        )}
+
+        {/* MEETING LIST FOR SELECTED BRAND */}
+        {brand && brandMeta && (
+          <>
+            <button
+              onClick={() => setBrand(null)}
+              className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" /> Change category
+            </button>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center max-w-2xl mx-auto mb-10 md:mb-12"
+            >
+              <div
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 ${brandMeta.color} text-xs font-bold uppercase tracking-[0.18em] mb-3`}
+              >
+                {brandMeta.icon}
+                <span>{brandMeta.label}</span>
+              </div>
+              <h1 className="font-heading text-3xl md:text-5xl font-bold mb-3">
+                Pick a meeting type
+              </h1>
+              <p className="text-muted-foreground text-base md:text-lg">
+                {brandMeta.tagline}
+              </p>
+            </motion.div>
+
+            {loading ? (
+              <p className="text-center text-muted-foreground">
+                Loading meeting types...
+              </p>
+            ) : filtered.length === 0 ? (
+              <Card className="p-8 text-center">
+                <p className="text-muted-foreground">
+                  No meetings configured here yet. Try another category.
+                </p>
+              </Card>
+            ) : (
+              <motion.div
+                className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"
+                initial="hidden"
+                animate="show"
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.08 } },
+                }}
+              >
+                {filtered.map((et) => (
+                  <motion.div
+                    key={et.id}
+                    variants={{
+                      hidden: { opacity: 0, y: 16 },
+                      show: { opacity: 1, y: 0 },
+                    }}
+                    whileHover={{ y: -4 }}
+                    transition={{ type: "spring", stiffness: 280, damping: 22 }}
+                  >
+                    <Card className="p-6 hover:border-accent/60 hover:shadow-xl transition-all group flex flex-col h-full relative overflow-hidden">
+                      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent/0 via-accent to-accent/0 opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                      <div className="flex items-start justify-between mb-3">
+                        <div
+                          className={`p-2 rounded-lg bg-accent/10 ${
+                            et._accent || brandMeta.color
+                          }`}
+                        >
+                          {et._icon || <Calendar className="w-5 h-5" />}
+                        </div>
+                        {et._fallback && (
+                          <Badge variant="outline" className="text-[10px]">
+                            Popular
+                          </Badge>
+                        )}
+                      </div>
+
+                      <h2 className="font-heading text-xl font-semibold mb-2 group-hover:text-accent transition-colors">
+                        {et.title}
+                      </h2>
+                      {et.description && (
+                        <p className="text-sm text-muted-foreground mb-4 line-clamp-3 flex-1">
+                          {et.description}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-5">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5" /> {et.duration_minutes} min
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          {locationIcon(et.location_type)}{" "}
+                          {locationLabel(et.location_type)}
+                        </span>
+                        {et.price_cents ? (
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                            <DollarSign className="w-3.5 h-3.5" />
+                            {(et.price_cents / 100).toLocaleString("en-US", {
+                              style: "currency",
+                              currency: "USD",
+                            })}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
+                            Free
+                          </span>
+                        )}
+                      </div>
+
+                      <Button asChild className="w-full group/btn mt-auto">
+                        <Link to={`/book/${et.slug}`}>
+                          Pick a time
+                          <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
+                        </Link>
+                      </Button>
+                    </Card>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </>
         )}
 
         {/* Interactive FAQ */}
