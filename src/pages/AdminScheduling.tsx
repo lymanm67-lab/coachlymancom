@@ -366,6 +366,34 @@ const AdminScheduling = () => {
               </div>
             </Card>
           ))}
+
+          <Card className="p-4 border-amber-500/30 bg-amber-500/5">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <h3 className="font-semibold">Standing meetings (recurring blocks)</h3>
+                <p className="text-xs text-muted-foreground">Recurring weekly time slots when you are NOT available (team standups, prayer time, etc.). These block availability every week.</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={addBlock}><Plus className="w-3 h-3 mr-1" /> Add block</Button>
+            </div>
+            <div className="space-y-2 mt-3">
+              {blocks.length === 0 && <p className="text-sm text-muted-foreground italic">No standing meetings configured.</p>}
+              {blocks.map((b) => (
+                <div key={b.id} className="flex flex-wrap items-center gap-2 bg-background border rounded p-2">
+                  <Select value={String(b.day_of_week)} onValueChange={(v) => updateBlock(b.id, { day_of_week: parseInt(v) })}>
+                    <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {DAYS.map((d, i) => <SelectItem key={i} value={String(i)}>{d}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <Input type="time" value={b.start_time?.slice(0,5)} onChange={(e) => updateBlock(b.id, { start_time: e.target.value })} className="w-32" />
+                  <span>—</span>
+                  <Input type="time" value={b.end_time?.slice(0,5)} onChange={(e) => updateBlock(b.id, { end_time: e.target.value })} className="w-32" />
+                  <Input placeholder="Label (e.g. Team standup)" value={b.label || ""} onChange={(e) => setBlocks(blocks.map(x => x.id === b.id ? { ...x, label: e.target.value } : x))} onBlur={(e) => updateBlock(b.id, { label: e.target.value })} className="flex-1 min-w-[180px]" />
+                  <Button size="sm" variant="ghost" onClick={() => deleteBlock(b.id)}><Trash2 className="w-4 h-4" /></Button>
+                </div>
+              ))}
+            </div>
+          </Card>
         </TabsContent>
 
         <TabsContent value="bookings" className="space-y-3">
