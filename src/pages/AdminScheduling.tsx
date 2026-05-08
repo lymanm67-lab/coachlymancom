@@ -115,7 +115,41 @@ const AdminScheduling = () => {
         )}
       </div>
 
-      <Tabs defaultValue="events">
+      <Card className="p-5 mb-6 bg-muted/30 border-accent/30">
+        <h2 className="font-semibold text-lg mb-2 flex items-center gap-2">
+          <Link2 className="w-4 h-4 text-accent" /> How sharing your booking link works
+        </h2>
+        <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside mb-4">
+          <li>Your <strong>host slug</strong> identifies you: <code className="bg-background px-1.5 py-0.5 rounded text-foreground">{host.slug}</code></li>
+          <li>Each <strong>event type</strong> below (e.g. "30 Minute Meeting") has its own slug like <code className="bg-background px-1.5 py-0.5 rounded text-foreground">discovery-call</code>.</li>
+          <li>Share the full URL: <code className="bg-background px-1.5 py-0.5 rounded text-foreground">https://www.coachlyman.com/book/&lt;event-slug&gt;</code></li>
+          <li>Clients pick a time, get a confirmation email, and the meeting drops onto your Google Calendar.</li>
+        </ol>
+        {eventTypes.filter((e) => e.active).length > 0 ? (
+          <div className="space-y-2">
+            <p className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Your active booking links</p>
+            {eventTypes.filter((e) => e.active).map((et) => {
+              const url = `https://www.coachlyman.com/book/${et.slug}`;
+              return (
+                <div key={et.id} className="flex items-center gap-2 bg-background rounded px-3 py-2 text-sm">
+                  <span className="font-medium min-w-0 truncate flex-1">{et.title}</span>
+                  <code className="text-xs text-muted-foreground truncate hidden sm:inline">{url}</code>
+                  <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(url); toast.success("Link copied"); }}>
+                    <Copy className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button size="sm" variant="ghost" asChild>
+                    <a href={url} target="_blank" rel="noreferrer"><ExternalLink className="w-3.5 h-3.5" /></a>
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground italic">Create an event type below to generate a shareable link.</p>
+        )}
+      </Card>
+
+
         <TabsList>
           <TabsTrigger value="events">Event Types</TabsTrigger>
           <TabsTrigger value="availability">Availability</TabsTrigger>
