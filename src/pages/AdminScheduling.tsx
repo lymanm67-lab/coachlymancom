@@ -156,6 +156,9 @@ const AdminScheduling = () => {
     toast.success(`${acct.outlook_email} is now primary`);
     reload();
   };
+
+  const addEventType = async () => {
+    const { error } = await supabase.from("event_types").insert({
       host_id: host.id, slug: `meeting-${Date.now()}`, title: "30 Minute Meeting", duration_minutes: 30,
     });
     if (error) toast.error(error.message); else reload();
