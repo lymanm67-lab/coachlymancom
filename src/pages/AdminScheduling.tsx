@@ -149,6 +149,7 @@ const AdminScheduling = () => {
         )}
       </Card>
 
+      <Tabs defaultValue="events">
 
         <TabsList>
           <TabsTrigger value="events">Event Types</TabsTrigger>
