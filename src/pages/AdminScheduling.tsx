@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Trash2, Plus, Calendar, Link2, ExternalLink, Copy, Save, Check } from "lucide-react";
 import { toast } from "sonner";
+import { ResponsesTab } from "@/components/admin/ResponsesTab";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
