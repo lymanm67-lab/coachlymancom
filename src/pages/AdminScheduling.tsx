@@ -21,6 +21,7 @@ const AdminScheduling = () => {
   const [eventTypes, setEventTypes] = useState<any[]>([]);
   const [rules, setRules] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
+  const [googleAccounts, setGoogleAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = async () => {
@@ -38,12 +39,13 @@ const AdminScheduling = () => {
     }
     setHost(h);
     if (h) {
-      const [{ data: ets }, { data: rs }, { data: bs }] = await Promise.all([
+      const [{ data: ets }, { data: rs }, { data: bs }, { data: gas }] = await Promise.all([
         supabase.from("event_types").select("*").eq("host_id", h.id).order("created_at"),
         supabase.from("availability_rules").select("*").eq("host_id", h.id).order("day_of_week"),
         supabase.from("bookings").select("*, event_types(title)").eq("host_id", h.id).order("start_at", { ascending: false }).limit(100),
+        supabase.from("host_google_accounts").select("id, google_email, is_primary, connected_at").eq("host_id", h.id).order("connected_at"),
       ]);
-      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []);
+      setEventTypes(ets || []); setRules(rs || []); setBookings(bs || []); setGoogleAccounts(gas || []);
     }
     setLoading(false);
   };
@@ -67,6 +69,39 @@ const AdminScheduling = () => {
     }
     if (oauthWindow) oauthWindow.location.href = data.url;
     else window.location.href = data.url;
+  };
+
+  const disconnectGoogleAccount = async (acctId: string, wasPrimary: boolean) => {
+    if (!confirm("Disconnect this Google account? Booked events stay on the calendar; future busy times stop syncing.")) return;
+    const { error } = await supabase.from("host_google_accounts").delete().eq("id", acctId);
+    if (error) { toast.error(error.message); return; }
+    if (wasPrimary) {
+      // Promote oldest remaining to primary
+      const { data: remaining } = await supabase.from("host_google_accounts")
+        .select("id, refresh_token").eq("host_id", host.id).order("connected_at").limit(1);
+      if (remaining && remaining.length > 0) {
+        await supabase.from("host_google_accounts").update({ is_primary: true }).eq("id", remaining[0].id);
+        await supabase.from("scheduling_hosts").update({ google_refresh_token: remaining[0].refresh_token }).eq("id", host.id);
+      } else {
+        await supabase.from("scheduling_hosts").update({ google_refresh_token: null }).eq("id", host.id);
+      }
+    }
+    toast.success("Disconnected");
+    reload();
+  };
+
+  const setPrimaryGoogleAccount = async (acctId: string) => {
+    const acct = googleAccounts.find((a) => a.id === acctId);
+    if (!acct) return;
+    // Need refresh token — refetch
+    const { data: full } = await supabase.from("host_google_accounts")
+      .select("refresh_token").eq("id", acctId).maybeSingle();
+    if (!full) return;
+    await supabase.from("host_google_accounts").update({ is_primary: false }).eq("host_id", host.id);
+    await supabase.from("host_google_accounts").update({ is_primary: true }).eq("id", acctId);
+    await supabase.from("scheduling_hosts").update({ google_refresh_token: full.refresh_token }).eq("id", host.id);
+    toast.success(`${acct.google_email} is now primary`);
+    reload();
   };
 
   const addEventType = async () => {
@@ -108,12 +143,32 @@ const AdminScheduling = () => {
           <h1 className="text-3xl font-bold flex items-center gap-2"><Calendar className="w-7 h-7" /> Scheduling</h1>
           <p className="text-muted-foreground">Calendly-style booking links for your team.</p>
         </div>
-        {!host.google_refresh_token ? (
-          <Button onClick={connectGoogle}><Link2 className="w-4 h-4 mr-2" /> Connect Google Calendar</Button>
-        ) : (
-          <span className="text-sm text-green-600">✓ Google Calendar connected</span>
-        )}
+        <Button onClick={connectGoogle} variant={googleAccounts.length === 0 ? "default" : "outline"}>
+          <Link2 className="w-4 h-4 mr-2" /> {googleAccounts.length === 0 ? "Connect Google Calendar" : "Add another Google account"}
+        </Button>
       </div>
+
+      {googleAccounts.length > 0 && (
+        <Card className="p-4 mb-6">
+          <h2 className="font-semibold mb-3 flex items-center gap-2"><Calendar className="w-4 h-4" /> Connected Google Calendars ({googleAccounts.length})</h2>
+          <p className="text-xs text-muted-foreground mb-3">Busy times from <strong>all</strong> accounts block your availability. New bookings are written to the <strong>primary</strong> account.</p>
+          <div className="space-y-2">
+            {googleAccounts.map((acct) => (
+              <div key={acct.id} className="flex items-center gap-2 bg-background border rounded px-3 py-2 text-sm">
+                <span className="font-medium flex-1 truncate">{acct.google_email}</span>
+                {acct.is_primary ? (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/15 text-green-600 font-semibold">Primary</span>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={() => setPrimaryGoogleAccount(acct.id)}>Make primary</Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => disconnectGoogleAccount(acct.id, acct.is_primary)}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Card className="p-5 mb-6 bg-muted/30 border-accent/30">
         <h2 className="font-semibold text-lg mb-2 flex items-center gap-2">

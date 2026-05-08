@@ -85,8 +85,19 @@ serve(async (req) => {
       .gte("start_at", startDate.toISOString()).lte("start_at", endDate.toISOString());
 
     let busy: Array<{start: string; end: string}> = (bookings ?? []).map((b: any) => ({ start: b.start_at, end: b.end_at }));
-    if (host.google_refresh_token) {
-      const gbusy = await getGoogleBusy(host.google_refresh_token, host.google_calendar_id || "primary", startDate.toISOString(), endDate.toISOString());
+
+    // Pull all connected Google accounts for this host and merge busy times
+    const { data: gAccounts } = await supabase
+      .from("host_google_accounts")
+      .select("refresh_token, calendar_id")
+      .eq("host_id", host.id);
+
+    const accountList = (gAccounts && gAccounts.length > 0)
+      ? gAccounts
+      : (host.google_refresh_token ? [{ refresh_token: host.google_refresh_token, calendar_id: host.google_calendar_id || "primary" }] : []);
+
+    for (const acct of accountList) {
+      const gbusy = await getGoogleBusy(acct.refresh_token, acct.calendar_id || "primary", startDate.toISOString(), endDate.toISOString());
       busy = busy.concat(gbusy);
     }
 

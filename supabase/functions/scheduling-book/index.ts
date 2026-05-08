@@ -98,10 +98,21 @@ serve(async (req) => {
     // Free path: create Google event + emails
     let meetUrl: string | null = null;
     let googleEventId: string | null = null;
-    if (host.google_refresh_token) {
-      const accessToken = await refreshGoogleToken(host.google_refresh_token);
+    // Resolve booking calendar: prefer primary entry from host_google_accounts, fall back to legacy host fields
+    const { data: primaryAcct } = await supabase
+      .from("host_google_accounts")
+      .select("refresh_token, calendar_id")
+      .eq("host_id", host.id)
+      .eq("is_primary", true)
+      .maybeSingle();
+
+    const bookingRefreshToken = primaryAcct?.refresh_token || host.google_refresh_token;
+    const bookingCalendarId = primaryAcct?.calendar_id || host.google_calendar_id || "primary";
+
+    if (bookingRefreshToken) {
+      const accessToken = await refreshGoogleToken(bookingRefreshToken);
       if (accessToken) {
-        const gEvent = await createGoogleEvent(accessToken, host.google_calendar_id || "primary", {
+        const gEvent = await createGoogleEvent(accessToken, bookingCalendarId, {
           summary: `${event.title} with ${guest_name}`,
           description: `${event.description || ""}\n\nGuest: ${guest_name} <${guest_email}>${guest_phone ? `\nPhone: ${guest_phone}` : ""}${notes ? `\n\nNotes: ${notes}` : ""}`,
           start: { dateTime: start.toISOString() },

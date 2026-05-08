@@ -55,10 +55,42 @@ serve(async (req) => {
       return new Response(`No refresh token returned. Try removing app access at https://myaccount.google.com/permissions and retry. Detail: ${JSON.stringify(tokens)}`, { status: 400 });
     }
 
+    // Fetch the connected Google account's email
+    let googleEmail = "unknown";
+    try {
+      const uiRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+        headers: { Authorization: `Bearer ${tokens.access_token}` },
+      });
+      if (uiRes.ok) {
+        const ui = await uiRes.json();
+        if (ui.email) googleEmail = ui.email;
+      }
+    } catch (_e) { /* ignore */ }
+
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: existing } = await supabase.from("scheduling_hosts").select("id").eq("user_id", userId).maybeSingle();
     if (existing) {
-      await supabase.from("scheduling_hosts").update({ google_refresh_token: tokens.refresh_token }).eq("id", existing.id);
+      // Determine if this should be primary (first account)
+      const { data: existingAccounts } = await supabase
+        .from("host_google_accounts")
+        .select("id, is_primary")
+        .eq("host_id", existing.id);
+      const isPrimary = !existingAccounts || existingAccounts.length === 0;
+
+      // Upsert account row (replace token if same email reconnected)
+      await supabase.from("host_google_accounts").upsert({
+        host_id: existing.id,
+        google_email: googleEmail,
+        refresh_token: tokens.refresh_token,
+        calendar_id: "primary",
+        is_primary: isPrimary,
+        connected_at: new Date().toISOString(),
+      }, { onConflict: "host_id,google_email" });
+
+      // Keep legacy single-account fields in sync with the primary account for backwards compatibility
+      if (isPrimary) {
+        await supabase.from("scheduling_hosts").update({ google_refresh_token: tokens.refresh_token }).eq("id", existing.id);
+      }
     }
 
     const origin = state.return_origin || "https://www.coachlyman.com";

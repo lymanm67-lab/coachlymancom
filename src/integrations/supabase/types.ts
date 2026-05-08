@@ -6115,6 +6115,47 @@ export type Database = {
         }
         Relationships: []
       }
+      host_google_accounts: {
+        Row: {
+          calendar_id: string
+          connected_at: string
+          created_at: string
+          google_email: string
+          host_id: string
+          id: string
+          is_primary: boolean
+          refresh_token: string
+        }
+        Insert: {
+          calendar_id?: string
+          connected_at?: string
+          created_at?: string
+          google_email: string
+          host_id: string
+          id?: string
+          is_primary?: boolean
+          refresh_token: string
+        }
+        Update: {
+          calendar_id?: string
+          connected_at?: string
+          created_at?: string
+          google_email?: string
+          host_id?: string
+          id?: string
+          is_primary?: boolean
+          refresh_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "host_google_accounts_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "scheduling_hosts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           amount_cents: number
