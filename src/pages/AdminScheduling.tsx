@@ -294,7 +294,7 @@ const AdminScheduling = () => {
         )}
       </Card>
 
-      <Tabs defaultValue="events">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
 
         <TabsList>
           <TabsTrigger value="events">Event Types</TabsTrigger>
