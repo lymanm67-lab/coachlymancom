@@ -187,6 +187,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/book", element: <P><PublicBookingIndex /></P> },
   { path: "/book/:slug", element: <PublicBooking /> },
   { path: "/booking/:token/manage", element: <BookingManage /> },
+  { path: "/survey/:token", element: <P><PublicSurvey /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {
