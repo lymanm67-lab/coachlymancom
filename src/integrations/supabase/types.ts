@@ -2262,6 +2262,7 @@ export type Database = {
           id: string
           meet_url: string | null
           notes: string | null
+          outlook_event_id: string | null
           reminder_1h_sent: boolean
           reminder_24h_sent: boolean
           reschedule_token: string
@@ -2285,6 +2286,7 @@ export type Database = {
           id?: string
           meet_url?: string | null
           notes?: string | null
+          outlook_event_id?: string | null
           reminder_1h_sent?: boolean
           reminder_24h_sent?: boolean
           reschedule_token?: string
@@ -2308,6 +2310,7 @@ export type Database = {
           id?: string
           meet_url?: string | null
           notes?: string | null
+          outlook_event_id?: string | null
           reminder_1h_sent?: boolean
           reminder_24h_sent?: boolean
           reschedule_token?: string
@@ -8706,6 +8709,10 @@ export type Database = {
           google_calendar_id: string | null
           google_refresh_token: string | null
           id: string
+          outlook_calendar_id: string | null
+          outlook_connected_at: string | null
+          outlook_email: string | null
+          outlook_refresh_token: string | null
           slug: string
           timezone: string
           updated_at: string
@@ -8720,6 +8727,10 @@ export type Database = {
           google_calendar_id?: string | null
           google_refresh_token?: string | null
           id?: string
+          outlook_calendar_id?: string | null
+          outlook_connected_at?: string | null
+          outlook_email?: string | null
+          outlook_refresh_token?: string | null
           slug: string
           timezone?: string
           updated_at?: string
@@ -8734,6 +8745,10 @@ export type Database = {
           google_calendar_id?: string | null
           google_refresh_token?: string | null
           id?: string
+          outlook_calendar_id?: string | null
+          outlook_connected_at?: string | null
+          outlook_email?: string | null
+          outlook_refresh_token?: string | null
           slug?: string
           timezone?: string
           updated_at?: string
