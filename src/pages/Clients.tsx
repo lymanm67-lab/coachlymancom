@@ -267,6 +267,14 @@ const Clients = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 flex-shrink-0">
+                      <Button
+                        size="sm"
+                        variant={activityFor === client.id ? "default" : "outline"}
+                        onClick={() => setActivityFor(activityFor === client.id ? null : client.id)}
+                        title="Show video activity"
+                      >
+                        <Video className="w-3.5 h-3.5 mr-1" />Videos
+                      </Button>
                       <Button size="sm" variant="outline" onClick={() => openEdit(client)}>
                         <Pencil className="w-3.5 h-3.5 mr-1" />Edit
                       </Button>
@@ -275,6 +283,12 @@ const Clients = () => {
                       </Button>
                     </div>
                   </div>
+                  {activityFor === client.id && (
+                    <div className="mt-4 pt-4 border-t">
+                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Quick Send video activity</p>
+                      <QuickSendActivity email={client.email} limit={20} />
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))
