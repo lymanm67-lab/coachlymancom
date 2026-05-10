@@ -1,9 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Helmet } from "react-helmet-async";
 import { Loader2, Play } from "lucide-react";
+
+const VIEWER_TOKEN_KEY = "qsv_viewer_token";
+function getViewerToken(): string {
+  try {
+    let t = localStorage.getItem(VIEWER_TOKEN_KEY);
+    if (!t) {
+      t = (crypto as any).randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now();
+      localStorage.setItem(VIEWER_TOKEN_KEY, t);
+    }
+    return t;
+  } catch {
+    return Math.random().toString(36).slice(2) + Date.now();
+  }
+}
 
 interface PublicVideo {
   id: string;
