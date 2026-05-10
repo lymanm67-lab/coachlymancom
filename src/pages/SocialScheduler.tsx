@@ -83,6 +83,27 @@ const SocialScheduler = () => {
 
   useEffect(() => { if (isAdmin) loadAll(); }, [isAdmin]);
 
+  // Pick up prefill handoff from Viral Lab
+  useEffect(() => {
+    if (!isAdmin) return;
+    const raw = sessionStorage.getItem("scheduler_prefill");
+    if (!raw) return;
+    try {
+      const { content: c, platform: pf } = JSON.parse(raw);
+      if (c) setContent(c);
+      sessionStorage.removeItem("scheduler_prefill");
+      // Auto-pick first matching connection if available
+      setTimeout(() => {
+        if (pf) {
+          const match = connections.find(x => x.platform === pf);
+          if (match) setPickedConnIds([match.id]);
+        }
+        setOpen(true);
+      }, 300);
+    } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, connections.length]);
+
   if (checking || !isAdmin) {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   }
