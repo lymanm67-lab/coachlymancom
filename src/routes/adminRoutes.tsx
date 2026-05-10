@@ -127,6 +127,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/remix", element: <P><RemixStudio /></P> },
   { path: "/admin/scheduler", element: <P><SocialScheduler /></P> },
   { path: "/admin/viral-lab", element: <P><ViralLab /></P> },
+  { path: "/admin/quick-send", element: <P><QuickSendStudio /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
