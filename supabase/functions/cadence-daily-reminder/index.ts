@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     // Fetch today's tasks
     const { data: tasks, error: tErr } = await supabase
       .from("content_cadence_tasks")
-      .select("title, description, link, completed, tier")
+      .select("title, description, link, completed, tier, complete_token")
       .eq("week_start", week_start)
       .eq("day_of_week", today)
       .order("tier", { ascending: true });
@@ -79,12 +79,16 @@ Deno.serve(async (req) => {
     }
 
     const dashboardUrl = "https://www.coachlyman.com/admin/dashboard";
+    const completeBase = `${url}/functions/v1/cadence-complete-task?token=`;
     const tasksHtml = incomplete.map(t => `
       <tr>
-        <td style="padding:10px 0;border-bottom:1px solid #eee;">
+        <td style="padding:12px 0;border-bottom:1px solid #eee;">
           <div style="font-weight:600;color:#1a1a2e;">${escapeHtml(t.title)}</div>
           ${t.description ? `<div style="font-size:13px;color:#555;margin-top:3px;">${escapeHtml(t.description)}</div>` : ""}
-          ${t.link ? `<a href="https://www.coachlyman.com${t.link}" style="font-size:12px;color:#3b82f6;">Open &rarr;</a>` : ""}
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="${completeBase}${t.complete_token}" style="display:inline-block;background:#16a34a;color:#fff;padding:6px 12px;border-radius:4px;text-decoration:none;font-size:12px;font-weight:600;">✓ Mark done</a>
+            ${t.link ? `<a href="https://www.coachlyman.com${t.link}" style="display:inline-block;background:#f1f5f9;color:#0f172a;padding:6px 12px;border-radius:4px;text-decoration:none;font-size:12px;font-weight:600;">Open &rarr;</a>` : ""}
+          </div>
         </td>
       </tr>`).join("");
 
