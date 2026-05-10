@@ -1,0 +1,1 @@
+ALTER TABLE public.quick_send_videos ADD COLUMN IF NOT EXISTS gif_render_id text;
