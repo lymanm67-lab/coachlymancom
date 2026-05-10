@@ -5,8 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Copy, Sparkles, Loader2, FileText, MessageSquare, Mail, Mic, BookOpen, Globe } from "lucide-react";
+import { Copy, Sparkles, Loader2, FileText, MessageSquare, Mail, Mic, BookOpen, Globe, Recycle, ArrowRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { Link } from "react-router-dom";
 import { BRANDS } from "./constants";
 
 const CONTENT_TYPES = [
