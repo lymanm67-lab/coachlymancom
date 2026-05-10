@@ -59,6 +59,7 @@ const BOPABrandingAudit = lazy(() => import("@/pages/BOPABrandingAudit"));
 const AdminFlipbooks = lazy(() => import("@/pages/AdminFlipbooks"));
 const AdminScheduling = lazy(() => import("@/pages/AdminScheduling"));
 const RemixStudio = lazy(() => import("@/pages/RemixStudio"));
+const SocialScheduler = lazy(() => import("@/pages/SocialScheduler"));
 
 const P = PageTransition;
 
