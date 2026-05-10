@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.cadence-daily-reminder]
 verify_jwt = false
+
+[functions.cadence-complete-task]
+verify_jwt = false

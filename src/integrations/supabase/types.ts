@@ -3814,6 +3814,7 @@ export type Database = {
       }
       content_cadence_tasks: {
         Row: {
+          complete_token: string
           completed: boolean
           completed_at: string | null
           created_at: string
@@ -3830,6 +3831,7 @@ export type Database = {
           week_start: string
         }
         Insert: {
+          complete_token?: string
           completed?: boolean
           completed_at?: string | null
           created_at?: string
@@ -3846,6 +3848,7 @@ export type Database = {
           week_start: string
         }
         Update: {
+          complete_token?: string
           completed?: boolean
           completed_at?: string | null
           created_at?: string
