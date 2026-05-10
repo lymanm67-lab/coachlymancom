@@ -61,6 +61,7 @@ const AdminScheduling = lazy(() => import("@/pages/AdminScheduling"));
 const RemixStudio = lazy(() => import("@/pages/RemixStudio"));
 const SocialScheduler = lazy(() => import("@/pages/SocialScheduler"));
 const ViralLab = lazy(() => import("@/pages/ViralLab"));
+const QuickSendStudio = lazy(() => import("@/pages/QuickSendStudio"));
 
 const P = PageTransition;
 
