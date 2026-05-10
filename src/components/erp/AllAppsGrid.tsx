@@ -43,6 +43,7 @@ const categories: Category[] = [
     apps: [
       { name: "Marketing Dept", path: "/admin/marketing", description: "Campaign HQ", type: "admin" },
       { name: "Social Scheduler", path: "/admin/scheduler", description: "Social media calendar", type: "admin" },
+      { name: "Viral Lab", path: "/admin/viral-lab", description: "Hook templates + AI reel coach", type: "admin" },
       { name: "SEO Dashboard", path: "/seo-dashboard", description: "SEO tracking", type: "admin" },
       { name: "Broadcasts", path: "/admin/broadcasts", description: "Email & SMS", type: "admin" },
       { name: "A/B Testing", path: "/admin/ab-testing", description: "Split tests", type: "admin" },
