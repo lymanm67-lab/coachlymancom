@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Helmet } from "react-helmet-async";
-import { Loader2, Play, Lock } from "lucide-react";
+import { Loader2, Play, Lock, Search } from "lucide-react";
 
 const VIEWER_TOKEN_KEY = "qsv_viewer_token";
 function getViewerToken(): string {
@@ -20,6 +20,12 @@ function getViewerToken(): string {
   }
 }
 
+interface TranscriptSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
 interface PublicVideo {
   id: string;
   slug: string;
@@ -30,9 +36,89 @@ interface PublicVideo {
   gif_preview_url: string | null;
   captions_url: string | null;
   transcript_text: string | null;
+  transcript_segments: TranscriptSegment[] | null;
   cta_label: string;
   cta_url: string;
   expires_at?: string | null;
+}
+
+function formatTime(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function highlight(text: string, query: string) {
+  if (!query.trim()) return text;
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig");
+  const parts = text.split(re);
+  return parts.map((p, i) =>
+    re.test(p) ? <mark key={i} className="bg-accent/40 text-foreground rounded px-0.5">{p}</mark> : <span key={i}>{p}</span>
+  );
+}
+
+function TranscriptPanel({
+  segments,
+  fullText,
+  onJump,
+}: {
+  segments: TranscriptSegment[];
+  fullText: string;
+  onJump: (sec: number) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const hasSegments = segments && segments.length > 0;
+  const filtered = hasSegments && query.trim()
+    ? segments.filter((s) => s.text.toLowerCase().includes(query.toLowerCase()))
+    : segments;
+
+  return (
+    <details className="mt-8 border border-border rounded-xl p-4 bg-card/40" open={!!query}>
+      <summary className="cursor-pointer font-semibold text-sm text-muted-foreground hover:text-foreground transition-colors">
+        Read transcript {hasSegments && "· search & jump to a moment"}
+      </summary>
+
+      {hasSegments && (
+        <div className="relative mt-3">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search transcript…"
+            className="pl-9"
+          />
+        </div>
+      )}
+
+      {hasSegments ? (
+        <div className="mt-3 max-h-80 overflow-y-auto space-y-1 pr-2">
+          {filtered.length === 0 ? (
+            <p className="text-sm text-muted-foreground italic py-4">No matches for "{query}".</p>
+          ) : (
+            filtered.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onJump(s.start)}
+                className="w-full text-left flex gap-3 items-start py-2 px-2 rounded-lg hover:bg-accent/10 transition-colors group"
+              >
+                <span className="text-xs font-mono text-accent shrink-0 mt-0.5 group-hover:underline">
+                  {formatTime(s.start)}
+                </span>
+                <span className="text-sm leading-relaxed text-foreground/90">
+                  {highlight(s.text, query)}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      ) : (
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+          {fullText}
+        </p>
+      )}
+    </details>
+  );
 }
 
 const QuickSendView = () => {
@@ -55,7 +141,7 @@ const QuickSendView = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from("quick_send_videos")
-        .select("id, slug, title, video_url, mp4_url, thumbnail_url, gif_preview_url, captions_url, transcript_text, cta_label, cta_url, expires_at")
+        .select("id, slug, title, video_url, mp4_url, thumbnail_url, gif_preview_url, captions_url, transcript_text, transcript_segments, cta_label, cta_url, expires_at")
         .eq("slug", slug)
         .eq("is_archived", false)
         .maybeSingle();
@@ -68,7 +154,7 @@ const QuickSendView = () => {
         else if (errCode === "wrong_password") setNeedsPassword(true);
         else setError("Video not found.");
       } else {
-        setVideo(data as PublicVideo);
+        setVideo(data as unknown as PublicVideo);
       }
       setLoading(false);
     })();
@@ -241,14 +327,16 @@ const QuickSendView = () => {
               </div>
 
               {video.transcript_text && (
-                <details className="mt-8 border border-border rounded-xl p-4 bg-card/40">
-                  <summary className="cursor-pointer font-semibold text-sm text-muted-foreground hover:text-foreground transition-colors">
-                    Read transcript
-                  </summary>
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                    {video.transcript_text}
-                  </p>
-                </details>
+                <TranscriptPanel
+                  segments={video.transcript_segments ?? []}
+                  fullText={video.transcript_text}
+                  onJump={(t) => {
+                    const v = videoRef.current;
+                    if (!v) return;
+                    v.currentTime = t;
+                    v.play().catch(() => {});
+                  }}
+                />
               )}
             </div>
           )}
