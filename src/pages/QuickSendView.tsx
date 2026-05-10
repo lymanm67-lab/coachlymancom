@@ -20,6 +20,12 @@ function getViewerToken(): string {
   }
 }
 
+interface TranscriptSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
 interface PublicVideo {
   id: string;
   slug: string;
@@ -30,9 +36,25 @@ interface PublicVideo {
   gif_preview_url: string | null;
   captions_url: string | null;
   transcript_text: string | null;
+  transcript_segments: TranscriptSegment[] | null;
   cta_label: string;
   cta_url: string;
   expires_at?: string | null;
+}
+
+function formatTime(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function highlight(text: string, query: string) {
+  if (!query.trim()) return text;
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig");
+  const parts = text.split(re);
+  return parts.map((p, i) =>
+    re.test(p) ? <mark key={i} className="bg-accent/40 text-foreground rounded px-0.5">{p}</mark> : <span key={i}>{p}</span>
+  );
 }
 
 const QuickSendView = () => {
