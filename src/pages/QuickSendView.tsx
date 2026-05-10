@@ -57,6 +57,70 @@ function highlight(text: string, query: string) {
   );
 }
 
+function TranscriptPanel({
+  segments,
+  fullText,
+  onJump,
+}: {
+  segments: TranscriptSegment[];
+  fullText: string;
+  onJump: (sec: number) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const hasSegments = segments && segments.length > 0;
+  const filtered = hasSegments && query.trim()
+    ? segments.filter((s) => s.text.toLowerCase().includes(query.toLowerCase()))
+    : segments;
+
+  return (
+    <details className="mt-8 border border-border rounded-xl p-4 bg-card/40" open={!!query}>
+      <summary className="cursor-pointer font-semibold text-sm text-muted-foreground hover:text-foreground transition-colors">
+        Read transcript {hasSegments && "· search & jump to a moment"}
+      </summary>
+
+      {hasSegments && (
+        <div className="relative mt-3">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search transcript…"
+            className="pl-9"
+          />
+        </div>
+      )}
+
+      {hasSegments ? (
+        <div className="mt-3 max-h-80 overflow-y-auto space-y-1 pr-2">
+          {filtered.length === 0 ? (
+            <p className="text-sm text-muted-foreground italic py-4">No matches for "{query}".</p>
+          ) : (
+            filtered.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onJump(s.start)}
+                className="w-full text-left flex gap-3 items-start py-2 px-2 rounded-lg hover:bg-accent/10 transition-colors group"
+              >
+                <span className="text-xs font-mono text-accent shrink-0 mt-0.5 group-hover:underline">
+                  {formatTime(s.start)}
+                </span>
+                <span className="text-sm leading-relaxed text-foreground/90">
+                  {highlight(s.text, query)}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      ) : (
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+          {fullText}
+        </p>
+      )}
+    </details>
+  );
+}
+
 const QuickSendView = () => {
   const { slug } = useParams<{ slug: string }>();
   const [params] = useSearchParams();
