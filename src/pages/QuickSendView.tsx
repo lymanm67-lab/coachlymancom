@@ -66,6 +66,48 @@ const QuickSendView = () => {
     catch { return null; }
   })();
 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const lastSentRef = useRef<{ secs: number; pct: number }>({ secs: 0, pct: 0 });
+
+  const track = async (extra: { cta_clicked?: boolean } = {}) => {
+    if (!slug) return;
+    const v = videoRef.current;
+    const watch_seconds = v ? Math.floor(v.currentTime) : 0;
+    const watched_pct = v && v.duration ? (v.currentTime / v.duration) * 100 : 0;
+    try {
+      await supabase.functions.invoke("qsv-track", {
+        body: {
+          slug,
+          viewer_token: getViewerToken(),
+          email_hint: decodedRecipient,
+          watch_seconds,
+          watched_pct,
+          cta_clicked: extra.cta_clicked ?? false,
+        },
+      });
+    } catch (e) {
+      console.warn("qsv-track failed", e);
+    }
+  };
+
+  // Fire initial impression and a 10s heartbeat
+  useEffect(() => {
+    if (!video) return;
+    track();
+    const id = window.setInterval(() => {
+      const v = videoRef.current;
+      if (!v || v.paused) return;
+      const secs = Math.floor(v.currentTime);
+      const pct = v.duration ? (v.currentTime / v.duration) * 100 : 0;
+      if (secs - lastSentRef.current.secs >= 10 || pct - lastSentRef.current.pct >= 10) {
+        lastSentRef.current = { secs, pct };
+        track();
+      }
+    }, 5000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [video?.id]);
+
   return (
     <>
       <Helmet>
