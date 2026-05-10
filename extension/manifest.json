@@ -1,21 +1,22 @@
 {
   "manifest_version": 3,
-  "name": "CoachLyman Teleprompter",
-  "version": "1.0.0",
-  "description": "One-click access to the CoachLyman Teleprompter — voice-driven scrolling, camera overlay, recording, and remote control.",
-  "permissions": ["storage"],
+  "name": "CoachLyman Teleprompter + Quick Send",
+  "version": "1.1.0",
+  "description": "One-click teleprompter, plus an Insert Video button inside Gmail Compose for sending Quick Send videos.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://mail.google.com/*", "https://www.coachlyman.com/*"],
   "action": {
     "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icon.png",
-      "48": "icon.png",
-      "128": "icon.png"
-    },
+    "default_icon": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
     "default_title": "Open CoachLyman Teleprompter"
   },
-  "icons": {
-    "16": "icon.png",
-    "48": "icon.png",
-    "128": "icon.png"
-  }
+  "icons": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["gmail-inject.js"],
+      "css": ["gmail-inject.css"],
+      "run_at": "document_idle"
+    }
+  ]
 }
