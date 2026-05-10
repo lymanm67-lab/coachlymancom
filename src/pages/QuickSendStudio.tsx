@@ -19,6 +19,8 @@ interface Video {
   title: string;
   video_url: string | null;
   thumbnail_url: string | null;
+  gif_preview_url: string | null;
+  processing_status: string | null;
   cta_label: string;
   cta_url: string;
   recipient_hint: string | null;
@@ -59,7 +61,7 @@ const QuickSendStudio = () => {
     setLoadingVideos(true);
     const { data, error } = await supabase
       .from("quick_send_videos")
-      .select("id, slug, title, video_url, thumbnail_url, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash")
+      .select("id, slug, title, video_url, thumbnail_url, gif_preview_url, processing_status, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash")
       .eq("is_archived", false)
       .order("created_at", { ascending: false })
       .limit(50);
