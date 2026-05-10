@@ -121,7 +121,7 @@ const QuickSendStudio = () => {
 
       const passwordHash = password ? await sha256(password) : null;
 
-      const { error: insErr } = await supabase.from("quick_send_videos").insert({
+      const { data: inserted, error: insErr } = await supabase.from("quick_send_videos").insert({
         slug,
         owner_id: userId,
         title: title.trim(),
@@ -135,9 +135,15 @@ const QuickSendStudio = () => {
         recipient_hint: recipient.trim() || null,
         expires_at: computeExpiresAt(),
         password_hash: passwordHash,
-        processing_status: "ready",
-      });
+        processing_status: "gif_processing",
+      }).select("id").maybeSingle();
       if (insErr) throw insErr;
+
+      // Fire-and-forget animated GIF preview generation
+      if (inserted?.id) {
+        supabase.functions.invoke("qsv-postprocess", { body: { video_id: inserted.id } })
+          .catch((e) => console.warn("qsv-postprocess failed", e));
+      }
 
       const baseUrl = `${window.location.origin}/v/${slug}`;
       const recipientUrl = recipient.trim()
