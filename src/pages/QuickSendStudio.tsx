@@ -62,7 +62,7 @@ const QuickSendStudio = () => {
     setLoadingVideos(true);
     const { data, error } = await supabase
       .from("quick_send_videos")
-      .select("id, slug, title, video_url, thumbnail_url, gif_preview_url, processing_status, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash")
+      .select("id, slug, title, video_url, thumbnail_url, gif_preview_url, processing_status, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash, transcript_text")
       .eq("is_archived", false)
       .order("created_at", { ascending: false })
       .limit(50);
