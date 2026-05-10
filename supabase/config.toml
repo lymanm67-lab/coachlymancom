@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.qsv-unlock]
 verify_jwt = false
+
+[functions.qsv-postprocess]
+verify_jwt = false
+
+[functions.qsv-gif-callback]
+verify_jwt = false
