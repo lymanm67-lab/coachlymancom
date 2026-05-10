@@ -147,6 +147,7 @@ const QuickSendStudio = () => {
           <TabsList>
             <TabsTrigger value="record">Record</TabsTrigger>
             <TabsTrigger value="inbox">My Videos ({videos.length})</TabsTrigger>
+            <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
 
           <TabsContent value="record" className="space-y-6 pt-6">
