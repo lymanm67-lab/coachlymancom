@@ -53,6 +53,7 @@ const Clients = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [activityFor, setActivityFor] = useState<string | null>(null);
 
   const fetchClients = async () => {
     setLoading(true);
