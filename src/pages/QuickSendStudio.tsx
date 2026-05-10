@@ -145,6 +145,9 @@ const QuickSendStudio = () => {
       if (inserted?.id) {
         supabase.functions.invoke("qsv-postprocess", { body: { video_id: inserted.id } })
           .catch((e) => console.warn("qsv-postprocess failed", e));
+        // Fire-and-forget Whisper transcription + captions
+        supabase.functions.invoke("qsv-transcribe", { body: { video_id: inserted.id } })
+          .catch((e) => console.warn("qsv-transcribe failed", e));
       }
 
       const baseUrl = `${window.location.origin}/v/${slug}`;
