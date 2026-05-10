@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Helmet } from "react-helmet-async";
-import { Loader2, Play } from "lucide-react";
+import { Loader2, Play, Lock } from "lucide-react";
 
 const VIEWER_TOKEN_KEY = "qsv_viewer_token";
 function getViewerToken(): string {
@@ -24,9 +25,13 @@ interface PublicVideo {
   slug: string;
   title: string;
   video_url: string | null;
+  mp4_url: string | null;
   thumbnail_url: string | null;
+  gif_preview_url: string | null;
+  captions_url: string | null;
   cta_label: string;
   cta_url: string;
+  expires_at?: string | null;
 }
 
 const QuickSendView = () => {
@@ -37,6 +42,10 @@ const QuickSendView = () => {
   const [video, setVideo] = useState<PublicVideo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -45,13 +54,18 @@ const QuickSendView = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from("quick_send_videos")
-        .select("id, slug, title, video_url, thumbnail_url, cta_label, cta_url")
+        .select("id, slug, title, video_url, mp4_url, thumbnail_url, gif_preview_url, captions_url, cta_label, cta_url, expires_at")
         .eq("slug", slug)
         .eq("is_archived", false)
         .maybeSingle();
       if (cancelled) return;
       if (error || !data) {
-        setError("Video not found.");
+        // RLS hides expired videos -> probe via unlock endpoint to distinguish
+        const probe = await supabase.functions.invoke("qsv-unlock", { body: { slug, password: "__probe__" } });
+        const errCode = (probe.data as any)?.error;
+        if (errCode === "expired") setExpired(true);
+        else if (errCode === "wrong_password") setNeedsPassword(true);
+        else setError("Video not found.");
       } else {
         setVideo(data as PublicVideo);
       }
@@ -59,6 +73,17 @@ const QuickSendView = () => {
     })();
     return () => { cancelled = true; };
   }, [slug]);
+
+  const tryUnlock = async () => {
+    if (!slug) return;
+    setUnlocking(true);
+    const { data } = await supabase.functions.invoke("qsv-unlock", { body: { slug, password } });
+    setUnlocking(false);
+    const result = data as any;
+    if (result?.video) { setVideo(result.video); setNeedsPassword(false); }
+    else if (result?.error === "expired") setExpired(true);
+    else setError("Wrong password — try again.");
+  };
 
   const decodedRecipient = (() => {
     if (!recipientHint) return null;
@@ -85,12 +110,9 @@ const QuickSendView = () => {
           cta_clicked: extra.cta_clicked ?? false,
         },
       });
-    } catch (e) {
-      console.warn("qsv-track failed", e);
-    }
+    } catch (e) { console.warn("qsv-track failed", e); }
   };
 
-  // Fire initial impression and a 10s heartbeat
   useEffect(() => {
     if (!video) return;
     track();
@@ -108,11 +130,23 @@ const QuickSendView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video?.id]);
 
+  const ogImage = video?.gif_preview_url || video?.thumbnail_url || "https://www.coachlyman.com/og-image.jpg";
+  const ogUrl = `https://www.coachlyman.com/v/${slug ?? ""}`;
+
   return (
     <>
       <Helmet>
         <title>{video?.title || "Quick Video"} | Coach Lyman</title>
         <meta name="robots" content="noindex,nofollow" />
+        <meta property="og:type" content="video.other" />
+        <meta property="og:title" content={video?.title || "Quick Video"} />
+        <meta property="og:description" content="A personal video message from Coach Lyman." />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:url" content={ogUrl} />
+        <meta name="twitter:card" content={video?.mp4_url ? "player" : "summary_large_image"} />
+        <meta name="twitter:title" content={video?.title || "Quick Video"} />
+        <meta name="twitter:image" content={ogImage} />
+        {video?.mp4_url && <meta name="twitter:player" content={ogUrl} />}
       </Helmet>
 
       <div className="min-h-screen bg-[hsl(var(--background))] text-foreground">
@@ -132,6 +166,29 @@ const QuickSendView = () => {
             <div className="flex items-center justify-center py-24">
               <Loader2 className="w-8 h-8 animate-spin text-accent" />
             </div>
+          ) : expired ? (
+            <div className="text-center py-24">
+              <h1 className="text-2xl font-bold mb-2">This video has expired</h1>
+              <p className="text-muted-foreground">The sender set a time limit on this link. Reach out for a fresh copy.</p>
+            </div>
+          ) : needsPassword ? (
+            <div className="max-w-md mx-auto py-16 space-y-4 text-center">
+              <Lock className="w-10 h-10 mx-auto text-accent" />
+              <h1 className="text-2xl font-bold">Password protected</h1>
+              <p className="text-muted-foreground text-sm">Enter the password the sender shared with you.</p>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && tryUnlock()}
+                placeholder="Password"
+              />
+              <Button onClick={tryUnlock} disabled={unlocking || !password} className="w-full">
+                {unlocking && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Unlock Video
+              </Button>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+            </div>
           ) : error || !video ? (
             <div className="text-center py-24">
               <h1 className="text-2xl font-bold mb-2">Video not available</h1>
@@ -145,16 +202,22 @@ const QuickSendView = () => {
               <h1 className="font-heading text-3xl md:text-4xl font-bold leading-tight">{video.title}</h1>
 
               <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-2xl">
-                {video.video_url ? (
+                {(video.mp4_url || video.video_url) ? (
                   <video
                     ref={videoRef}
-                    src={video.video_url}
                     poster={video.thumbnail_url ?? undefined}
                     controls
                     autoPlay
                     playsInline
                     className="w-full aspect-video"
-                  />
+                    crossOrigin="anonymous"
+                  >
+                    {video.mp4_url && <source src={video.mp4_url} type="video/mp4" />}
+                    {video.video_url && <source src={video.video_url} />}
+                    {video.captions_url && (
+                      <track kind="captions" src={video.captions_url} srcLang="en" label="English" default />
+                    )}
+                  </video>
                 ) : (
                   <div className="aspect-video flex items-center justify-center text-muted-foreground">
                     <Play className="w-12 h-12" />

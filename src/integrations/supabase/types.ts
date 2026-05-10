@@ -7400,6 +7400,7 @@ export type Database = {
           location: string | null
           primary_pathway: string | null
           professional_background: string | null
+          qsv_notify_threshold: string
           updated_at: string
           user_id: string
           website: string | null
@@ -7418,6 +7419,7 @@ export type Database = {
           location?: string | null
           primary_pathway?: string | null
           professional_background?: string | null
+          qsv_notify_threshold?: string
           updated_at?: string
           user_id: string
           website?: string | null
@@ -7436,6 +7438,7 @@ export type Database = {
           location?: string | null
           primary_pathway?: string | null
           professional_background?: string | null
+          qsv_notify_threshold?: string
           updated_at?: string
           user_id?: string
           website?: string | null
@@ -8473,17 +8476,24 @@ export type Database = {
       }
       quick_send_videos: {
         Row: {
+          captions_url: string | null
           created_at: string
           cta_label: string
           cta_url: string
           duration_sec: number | null
+          expires_at: string | null
           gif_preview_url: string | null
           id: string
           is_archived: boolean
+          mp4_url: string | null
           owner_id: string
+          password_hash: string | null
+          processing_error: string | null
+          processing_status: string
           recipient_hint: string | null
           slug: string
           thumbnail_url: string | null
+          thumbnail_variants: Json
           title: string
           unique_view_count: number
           updated_at: string
@@ -8491,17 +8501,24 @@ export type Database = {
           view_count: number
         }
         Insert: {
+          captions_url?: string | null
           created_at?: string
           cta_label?: string
           cta_url?: string
           duration_sec?: number | null
+          expires_at?: string | null
           gif_preview_url?: string | null
           id?: string
           is_archived?: boolean
+          mp4_url?: string | null
           owner_id: string
+          password_hash?: string | null
+          processing_error?: string | null
+          processing_status?: string
           recipient_hint?: string | null
           slug: string
           thumbnail_url?: string | null
+          thumbnail_variants?: Json
           title?: string
           unique_view_count?: number
           updated_at?: string
@@ -8509,17 +8526,24 @@ export type Database = {
           view_count?: number
         }
         Update: {
+          captions_url?: string | null
           created_at?: string
           cta_label?: string
           cta_url?: string
           duration_sec?: number | null
+          expires_at?: string | null
           gif_preview_url?: string | null
           id?: string
           is_archived?: boolean
+          mp4_url?: string | null
           owner_id?: string
+          password_hash?: string | null
+          processing_error?: string | null
+          processing_status?: string
           recipient_hint?: string | null
           slug?: string
           thumbnail_url?: string | null
+          thumbnail_variants?: Json
           title?: string
           unique_view_count?: number
           updated_at?: string
@@ -8535,6 +8559,7 @@ export type Database = {
           email_hint: string | null
           id: string
           ip_hash: string | null
+          notified_at: string | null
           updated_at: string
           user_agent: string | null
           video_id: string
@@ -8549,6 +8574,7 @@ export type Database = {
           email_hint?: string | null
           id?: string
           ip_hash?: string | null
+          notified_at?: string | null
           updated_at?: string
           user_agent?: string | null
           video_id: string
@@ -8563,6 +8589,7 @@ export type Database = {
           email_hint?: string | null
           id?: string
           ip_hash?: string | null
+          notified_at?: string | null
           updated_at?: string
           user_agent?: string | null
           video_id?: string

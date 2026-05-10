@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, Copy, ExternalLink, Trash2, Sparkles } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
@@ -24,12 +25,19 @@ interface Video {
   view_count: number;
   unique_view_count: number;
   created_at: string;
+  expires_at: string | null;
+  password_hash: string | null;
 }
 
 const SLUG_LEN = 8;
 const SLUG_CHARS = "abcdefghijkmnpqrstuvwxyz23456789";
 const makeSlug = () =>
   Array.from({ length: SLUG_LEN }, () => SLUG_CHARS[Math.floor(Math.random() * SLUG_CHARS.length)]).join("");
+
+async function sha256(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
 
 const QuickSendStudio = () => {
   const { checking, isAdmin } = useRequireAdmin();
@@ -38,17 +46,20 @@ const QuickSendStudio = () => {
   const [ctaLabel, setCtaLabel] = useState("Book a Clarity Call");
   const [ctaUrl, setCtaUrl] = useState("/book");
   const [recipient, setRecipient] = useState("");
+  const [expiresIn, setExpiresIn] = useState("never"); // never | 1d | 7d | 30d
+  const [password, setPassword] = useState("");
   const [pending, setPending] = useState<RecorderResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [videos, setVideos] = useState<Video[]>([]);
   const [loadingVideos, setLoadingVideos] = useState(false);
   const [lastCreated, setLastCreated] = useState<{ slug: string; recipientUrl: string; baseUrl: string } | null>(null);
+  const [notifyThreshold, setNotifyThreshold] = useState("cta_only");
 
   const loadVideos = async () => {
     setLoadingVideos(true);
     const { data, error } = await supabase
       .from("quick_send_videos")
-      .select("id, slug, title, video_url, thumbnail_url, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at")
+      .select("id, slug, title, video_url, thumbnail_url, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash")
       .eq("is_archived", false)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -57,7 +68,31 @@ const QuickSendStudio = () => {
     setLoadingVideos(false);
   };
 
-  useEffect(() => { if (isAdmin) loadVideos(); }, [isAdmin]);
+  const loadProfile = async () => {
+    const { data: sess } = await supabase.auth.getSession();
+    const uid = sess.session?.user.id;
+    if (!uid) return;
+    const { data } = await supabase.from("profiles").select("qsv_notify_threshold").eq("user_id", uid).maybeSingle();
+    if (data?.qsv_notify_threshold) setNotifyThreshold(data.qsv_notify_threshold);
+  };
+
+  useEffect(() => { if (isAdmin) { loadVideos(); loadProfile(); } }, [isAdmin]);
+
+  const updateNotifyThreshold = async (val: string) => {
+    setNotifyThreshold(val);
+    const { data: sess } = await supabase.auth.getSession();
+    const uid = sess.session?.user.id;
+    if (!uid) return;
+    const { error } = await supabase.from("profiles").update({ qsv_notify_threshold: val }).eq("user_id", uid);
+    if (error) toast.error(error.message);
+    else toast.success("Notification preference saved");
+  };
+
+  const computeExpiresAt = (): string | null => {
+    if (expiresIn === "never") return null;
+    const days = expiresIn === "1d" ? 1 : expiresIn === "7d" ? 7 : 30;
+    return new Date(Date.now() + days * 86400_000).toISOString();
+  };
 
   const save = async () => {
     if (!pending) return;
@@ -73,29 +108,34 @@ const QuickSendStudio = () => {
 
       const upload = async (path: string, blob: Blob, type: string) => {
         const { error } = await supabase.storage.from("quick-send").upload(path, blob, {
-          contentType: type,
-          cacheControl: "3600",
-          upsert: false,
+          contentType: type, cacheControl: "3600", upsert: false,
         });
         if (error) throw error;
         const { data } = supabase.storage.from("quick-send").getPublicUrl(path);
         return data.publicUrl;
       };
 
-      const videoUrl = await upload(`${folder}/video.webm`, pending.blob, "video/webm");
+      const ext = pending.blob.type.includes("mp4") ? "mp4" : "webm";
+      const videoUrl = await upload(`${folder}/video.${ext}`, pending.blob, pending.blob.type || "video/webm");
       const thumbUrl = await upload(`${folder}/thumb.jpg`, pending.thumbnailBlob, "image/jpeg");
+
+      const passwordHash = password ? await sha256(password) : null;
 
       const { error: insErr } = await supabase.from("quick_send_videos").insert({
         slug,
         owner_id: userId,
         title: title.trim(),
         video_url: videoUrl,
+        mp4_url: ext === "mp4" ? videoUrl : null,
         thumbnail_url: thumbUrl,
         gif_preview_url: thumbUrl,
         duration_sec: pending.durationSec,
         cta_label: ctaLabel.trim() || "Book a Clarity Call",
         cta_url: ctaUrl.trim() || "/book",
         recipient_hint: recipient.trim() || null,
+        expires_at: computeExpiresAt(),
+        password_hash: passwordHash,
+        processing_status: "ready",
       });
       if (insErr) throw insErr;
 
@@ -105,28 +145,30 @@ const QuickSendStudio = () => {
         : baseUrl;
 
       setLastCreated({ slug, baseUrl, recipientUrl });
-      setPending(null);
-      setTitle("");
-      setRecipient("");
+      setPending(null); setTitle(""); setRecipient(""); setPassword(""); setExpiresIn("never");
       toast.success("Video published");
       loadVideos();
     } catch (err: any) {
       toast.error(err.message || "Save failed");
-    } finally {
-      setSaving(false);
-    }
+    } finally { setSaving(false); }
   };
 
-  const copy = async (text: string) => {
-    await navigator.clipboard.writeText(text);
-    toast.success("Copied");
-  };
+  const copy = async (text: string) => { await navigator.clipboard.writeText(text); toast.success("Copied"); };
 
   const archive = async (id: string) => {
     if (!confirm("Archive this video? The link will stop working.")) return;
     const { error } = await supabase.from("quick_send_videos").update({ is_archived: true }).eq("id", id);
     if (error) toast.error(error.message);
     else { toast.success("Archived"); loadVideos(); }
+  };
+
+  const shareLinkedIn = (url: string, title: string) => {
+    const u = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+    window.open(u, "_blank", "noopener,width=600,height=600");
+  };
+  const shareTwitter = (url: string, title: string) => {
+    const u = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
+    window.open(u, "_blank", "noopener,width=600,height=600");
   };
 
   if (checking) return <div className="p-8 text-muted-foreground">Loading…</div>;
@@ -136,12 +178,26 @@ const QuickSendStudio = () => {
     <>
       <Helmet><title>Quick Send Video Studio | Coach Lyman</title></Helmet>
       <div className="container max-w-5xl py-8 px-4 space-y-6">
-        <header>
-          <h1 className="font-heading text-3xl font-bold flex items-center gap-2">
-            <Sparkles className="w-7 h-7 text-accent" />
-            Quick Send Video
-          </h1>
-          <p className="text-muted-foreground mt-1">Record a webcam or screen video, get a branded shareable link with your CTA.</p>
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-3xl font-bold flex items-center gap-2">
+              <Sparkles className="w-7 h-7 text-accent" />
+              Quick Send Video
+            </h1>
+            <p className="text-muted-foreground mt-1">Record a webcam or screen video, get a branded shareable link with your CTA.</p>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <Bell className="w-4 h-4 text-muted-foreground" />
+            <Select value={notifyThreshold} onValueChange={updateNotifyThreshold}>
+              <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="off">No notifications</SelectItem>
+                <SelectItem value="any">Any view</SelectItem>
+                <SelectItem value="half">Watched 50%+</SelectItem>
+                <SelectItem value="cta_only">Clicked CTA only</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </header>
 
         <Tabs value={tab} onValueChange={setTab}>
@@ -175,15 +231,29 @@ const QuickSendStudio = () => {
                       <Label>CTA URL</Label>
                       <Input value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} />
                     </div>
+                    <div>
+                      <Label className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Expires</Label>
+                      <Select value={expiresIn} onValueChange={setExpiresIn}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="never">Never</SelectItem>
+                          <SelectItem value="1d">In 24 hours</SelectItem>
+                          <SelectItem value="7d">In 7 days</SelectItem>
+                          <SelectItem value="30d">In 30 days</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="flex items-center gap-1"><Lock className="w-3.5 h-3.5" /> Password (optional)</Label>
+                      <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave blank for no password" />
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <Button onClick={save} disabled={saving}>
                       {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                       Publish & Get Link
                     </Button>
-                    <Button variant="outline" onClick={() => setPending(null)} disabled={saving}>
-                      Discard
-                    </Button>
+                    <Button variant="outline" onClick={() => setPending(null)} disabled={saving}>Discard</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -221,6 +291,7 @@ const QuickSendStudio = () => {
               <div className="grid md:grid-cols-2 gap-4">
                 {videos.map((v) => {
                   const url = `${window.location.origin}/v/${v.slug}`;
+                  const isExpired = v.expires_at && new Date(v.expires_at) < new Date();
                   return (
                     <Card key={v.id}>
                       <CardContent className="p-4 space-y-3">
@@ -230,14 +301,25 @@ const QuickSendStudio = () => {
                           </a>
                         )}
                         <div>
-                          <p className="font-semibold truncate">{v.title}</p>
+                          <p className="font-semibold truncate flex items-center gap-2">
+                            {v.title}
+                            {v.password_hash && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                            {isExpired && <span className="text-xs text-destructive">Expired</span>}
+                          </p>
                           {v.recipient_hint && <p className="text-xs text-muted-foreground truncate">To: {v.recipient_hint}</p>}
                           <p className="text-xs text-muted-foreground mt-1">
                             {v.view_count} views · {v.unique_view_count} unique · {new Date(v.created_at).toLocaleDateString()}
+                            {v.expires_at && !isExpired && ` · expires ${new Date(v.expires_at).toLocaleDateString()}`}
                           </p>
                         </div>
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="outline" onClick={() => copy(url)}><Copy className="w-3.5 h-3.5 mr-1" /> Copy link</Button>
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" variant="outline" onClick={() => copy(url)}><Copy className="w-3.5 h-3.5 mr-1" /> Copy</Button>
+                          <Button size="sm" variant="outline" onClick={() => shareLinkedIn(url, v.title)} title="Share to LinkedIn">
+                            <Linkedin className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => shareTwitter(url, v.title)} title="Share to X">
+                            <Twitter className="w-3.5 h-3.5" />
+                          </Button>
                           <Button size="sm" variant="ghost" asChild><a href={url} target="_blank" rel="noreferrer"><ExternalLink className="w-3.5 h-3.5" /></a></Button>
                           <Button size="sm" variant="ghost" onClick={() => archive(v.id)} className="ml-auto text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button>
                         </div>

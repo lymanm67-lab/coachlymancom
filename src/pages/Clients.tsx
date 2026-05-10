@@ -10,11 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Users, Plus, Pencil, Trash2, DollarSign, X } from "lucide-react";
+import { Users, Plus, Pencil, Trash2, DollarSign, X, Video } from "lucide-react";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { BusinessCardScanner } from "@/components/clients/BusinessCardScanner";
 import { BulkContactImporter } from "@/components/clients/BulkContactImporter";
+import QuickSendActivity from "@/components/quick-send/QuickSendActivity";
 
 const SERVICE_TYPES = ["Speaking", "Consulting", "Book Sales", "Coaching", "Compliance"];
 
@@ -52,6 +53,7 @@ const Clients = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [activityFor, setActivityFor] = useState<string | null>(null);
 
   const fetchClients = async () => {
     setLoading(true);
@@ -265,6 +267,14 @@ const Clients = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 flex-shrink-0">
+                      <Button
+                        size="sm"
+                        variant={activityFor === client.id ? "default" : "outline"}
+                        onClick={() => setActivityFor(activityFor === client.id ? null : client.id)}
+                        title="Show video activity"
+                      >
+                        <Video className="w-3.5 h-3.5 mr-1" />Videos
+                      </Button>
                       <Button size="sm" variant="outline" onClick={() => openEdit(client)}>
                         <Pencil className="w-3.5 h-3.5 mr-1" />Edit
                       </Button>
@@ -273,6 +283,12 @@ const Clients = () => {
                       </Button>
                     </div>
                   </div>
+                  {activityFor === client.id && (
+                    <div className="mt-4 pt-4 border-t">
+                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Quick Send video activity</p>
+                      <QuickSendActivity email={client.email} limit={20} />
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))

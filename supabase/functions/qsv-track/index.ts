@@ -16,6 +16,56 @@ async function sha256(text: string): Promise<string> {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+
+async function sendNotification(opts: {
+  to: string;
+  videoTitle: string;
+  slug: string;
+  recipient: string | null;
+  watchedPct: number;
+  ctaClicked: boolean;
+}) {
+  const lovableKey = Deno.env.get("LOVABLE_API_KEY");
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  if (!lovableKey || !resendKey) return;
+
+  const reason = opts.ctaClicked
+    ? "clicked your call to action"
+    : `watched ${Math.round(opts.watchedPct)}% of your video`;
+  const who = opts.recipient || "Someone";
+  const subject = `${who} ${reason}: ${opts.videoTitle}`;
+
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;max-width:540px">
+      <h2 style="color:#0f172a">${who} engaged with your Quick Send video</h2>
+      <p><strong>${opts.videoTitle}</strong></p>
+      <p>${opts.ctaClicked ? "🎯 They clicked your CTA." : `📹 They watched ${Math.round(opts.watchedPct)}% so far.`}</p>
+      <p><a href="https://www.coachlyman.com/v/${opts.slug}" style="background:#3b82f6;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">View video</a></p>
+      <p style="color:#64748b;font-size:12px">Manage notifications in Quick Send Studio.</p>
+    </div>
+  `;
+
+  try {
+    await fetch(`${GATEWAY_URL}/emails`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${lovableKey}`,
+        "X-Connection-Api-Key": resendKey,
+      },
+      body: JSON.stringify({
+        from: "Quick Send <notify@coachlyman.com>",
+        to: [opts.to],
+        subject,
+        html,
+      }),
+    });
+  } catch (e) {
+    console.warn("notify failed", e);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -37,7 +87,7 @@ Deno.serve(async (req) => {
 
     const { data: video, error: vErr } = await supabase
       .from("quick_send_videos")
-      .select("id, view_count, unique_view_count")
+      .select("id, title, owner_id, view_count, unique_view_count")
       .eq("slug", slug)
       .maybeSingle();
     if (vErr || !video) return json({ error: "video not found" }, 404);
@@ -47,16 +97,20 @@ Deno.serve(async (req) => {
     const ua = req.headers.get("user-agent") ?? null;
     const ipHash = await sha256(ip + "|" + viewerToken);
 
-    // Find existing row for this viewer_token + video
     const { data: existing } = await supabase
       .from("quick_send_views")
-      .select("id, watch_seconds, cta_clicked")
+      .select("id, watch_seconds, cta_clicked, notified_at")
       .eq("video_id", video.id)
       .eq("viewer_token", viewerToken)
       .maybeSingle();
 
     let isNewViewer = false;
+    let viewRowId: string | null = null;
+    let alreadyNotified = false;
+
     if (existing) {
+      viewRowId = existing.id;
+      alreadyNotified = !!existing.notified_at && !ctaClicked;
       await supabase.from("quick_send_views").update({
         watch_seconds: Math.max(existing.watch_seconds, watchSeconds),
         watched_pct: watchedPct,
@@ -66,7 +120,7 @@ Deno.serve(async (req) => {
       }).eq("id", existing.id);
     } else {
       isNewViewer = true;
-      await supabase.from("quick_send_views").insert({
+      const { data: ins } = await supabase.from("quick_send_views").insert({
         video_id: video.id,
         viewer_token: viewerToken,
         email_hint: emailHint,
@@ -76,15 +130,51 @@ Deno.serve(async (req) => {
         watch_seconds: watchSeconds,
         watched_pct: watchedPct,
         cta_clicked: ctaClicked,
-      });
+      }).select("id").single();
+      viewRowId = ins?.id ?? null;
     }
 
-    // Increment counters on first event of this viewer
     if (isNewViewer) {
       await supabase.from("quick_send_videos").update({
         view_count: (video.view_count ?? 0) + 1,
         unique_view_count: (video.unique_view_count ?? 0) + 1,
       }).eq("id", video.id);
+    }
+
+    // Notification logic
+    if (!alreadyNotified && viewRowId) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("qsv_notify_threshold")
+        .eq("user_id", video.owner_id)
+        .maybeSingle();
+      const threshold = profile?.qsv_notify_threshold ?? "cta_only";
+
+      const shouldNotify =
+        threshold !== "off" &&
+        (
+          (threshold === "any" && isNewViewer) ||
+          (threshold === "half" && watchedPct >= 50) ||
+          (threshold === "cta_only" && ctaClicked)
+        );
+
+      if (shouldNotify) {
+        const { data: ownerAuth } = await supabase.auth.admin.getUserById(video.owner_id);
+        const ownerEmail = ownerAuth?.user?.email;
+        if (ownerEmail) {
+          await sendNotification({
+            to: ownerEmail,
+            videoTitle: video.title,
+            slug,
+            recipient: emailHint,
+            watchedPct,
+            ctaClicked,
+          });
+          await supabase.from("quick_send_views")
+            .update({ notified_at: new Date().toISOString() })
+            .eq("id", viewRowId);
+        }
+      }
     }
 
     return json({ ok: true });
