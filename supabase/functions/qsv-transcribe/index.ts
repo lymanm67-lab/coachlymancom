@@ -108,9 +108,16 @@ Deno.serve(async (req) => {
 
     const { data: pub } = supabase.storage.from("quick-send").getPublicUrl(captionsPath);
 
+    const compactSegments = segments.map((s) => ({
+      start: Number(s.start?.toFixed?.(2) ?? s.start),
+      end: Number(s.end?.toFixed?.(2) ?? s.end),
+      text: (s.text || "").trim(),
+    }));
+
     await supabase.from("quick_send_videos").update({
       captions_url: pub.publicUrl,
       transcript_text: text.trim() || null,
+      transcript_segments: compactSegments.length ? compactSegments : null,
     }).eq("id", video.id);
 
     return new Response(JSON.stringify({ ok: true, captions_url: pub.publicUrl, length: text.length }), {
