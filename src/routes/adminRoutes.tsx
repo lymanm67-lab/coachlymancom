@@ -60,6 +60,7 @@ const AdminFlipbooks = lazy(() => import("@/pages/AdminFlipbooks"));
 const AdminScheduling = lazy(() => import("@/pages/AdminScheduling"));
 const RemixStudio = lazy(() => import("@/pages/RemixStudio"));
 const SocialScheduler = lazy(() => import("@/pages/SocialScheduler"));
+const ViralLab = lazy(() => import("@/pages/ViralLab"));
 
 const P = PageTransition;
 
@@ -124,6 +125,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/scheduling", element: <P><AdminScheduling /></P> },
   { path: "/admin/remix", element: <P><RemixStudio /></P> },
   { path: "/admin/scheduler", element: <P><SocialScheduler /></P> },
+  { path: "/admin/viral-lab", element: <P><ViralLab /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },

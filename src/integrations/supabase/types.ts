@@ -10150,6 +10150,90 @@ export type Database = {
           },
         ]
       }
+      viral_coach_runs: {
+        Row: {
+          cache_hit: boolean
+          created_at: string
+          goal: string
+          id: string
+          input_script: string | null
+          input_thumbnail_url: string | null
+          input_video_url: string | null
+          platform: string
+          result: Json
+          user_id: string
+        }
+        Insert: {
+          cache_hit?: boolean
+          created_at?: string
+          goal: string
+          id?: string
+          input_script?: string | null
+          input_thumbnail_url?: string | null
+          input_video_url?: string | null
+          platform: string
+          result: Json
+          user_id: string
+        }
+        Update: {
+          cache_hit?: boolean
+          created_at?: string
+          goal?: string
+          id?: string
+          input_script?: string | null
+          input_thumbnail_url?: string | null
+          input_video_url?: string | null
+          platform?: string
+          result?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      viral_templates: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_featured: boolean
+          pillar: string
+          platform: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+          uses_count: number
+        }
+        Insert: {
+          body: string
+          category: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_featured?: boolean
+          pillar?: string
+          platform: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          uses_count?: number
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_featured?: boolean
+          pillar?: string
+          platform?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          uses_count?: number
+        }
+        Relationships: []
+      }
       webinar_registrations: {
         Row: {
           agency_name: string
