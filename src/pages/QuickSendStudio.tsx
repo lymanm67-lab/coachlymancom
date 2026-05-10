@@ -304,8 +304,25 @@ const QuickSendStudio = () => {
                     <Card key={v.id}>
                       <CardContent className="p-4 space-y-3">
                         {v.thumbnail_url && (
-                          <a href={url} target="_blank" rel="noreferrer">
-                            <img src={v.thumbnail_url} alt={v.title} className="w-full aspect-video object-cover rounded-md border border-border" />
+                          <a href={url} target="_blank" rel="noreferrer" className="block relative group">
+                            <img
+                              src={v.thumbnail_url}
+                              alt={v.title}
+                              className="w-full aspect-video object-cover rounded-md border border-border group-hover:opacity-0 transition-opacity"
+                            />
+                            {v.gif_preview_url && v.gif_preview_url !== v.thumbnail_url && (
+                              <img
+                                src={v.gif_preview_url}
+                                alt=""
+                                aria-hidden
+                                className="absolute inset-0 w-full aspect-video object-cover rounded-md border border-border opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                              />
+                            )}
+                            {v.processing_status === "gif_processing" && (
+                              <span className="absolute top-2 right-2 text-[10px] uppercase tracking-wide bg-background/80 text-muted-foreground px-2 py-0.5 rounded">
+                                GIF rendering…
+                              </span>
+                            )}
                           </a>
                         )}
                         <div>
