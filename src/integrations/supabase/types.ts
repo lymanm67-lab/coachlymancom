@@ -8559,6 +8559,7 @@ export type Database = {
           email_hint: string | null
           id: string
           ip_hash: string | null
+          notified_at: string | null
           updated_at: string
           user_agent: string | null
           video_id: string
@@ -8573,6 +8574,7 @@ export type Database = {
           email_hint?: string | null
           id?: string
           ip_hash?: string | null
+          notified_at?: string | null
           updated_at?: string
           user_agent?: string | null
           video_id: string
@@ -8587,6 +8589,7 @@ export type Database = {
           email_hint?: string | null
           id?: string
           ip_hash?: string | null
+          notified_at?: string | null
           updated_at?: string
           user_agent?: string | null
           video_id?: string
