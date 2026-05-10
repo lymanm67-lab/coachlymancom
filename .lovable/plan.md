@@ -1,92 +1,103 @@
 
-# Quick Send: Finish-the-Job Roadmap
+# Content Feature Priority & Cadence
 
-Eight remaining items grouped into four shippable phases. Each phase is independently testable and reversible.
-
----
-
-## Phase 4 — Deliverability Polish (the "make it actually send well" phase)
-Goal: videos look great in every inbox and feed.
-
-1. **Animated GIF preview** (3–4s loop, ~480px)
-   - On upload, edge function `qsv-postprocess` uses ffmpeg WASM (or a Replicate/Shotstack call — we already have both keys) to extract a 3-second GIF from the first 5s.
-   - Store at `quick-send/gifs/{slug}.gif`; add `gif_url` column to `quick_send_videos`.
-   - Gmail picker + Insert Video card swap static JPEG → GIF when present.
-
-2. **MP4 transcode / normalization**
-   - Same `qsv-postprocess` function: re-encode WebM → H.264 MP4 (faststart) so iOS Mail / Outlook can play inline.
-   - Add `mp4_url` column; `<video>` tag prefers `mp4_url`, falls back to original.
-   - Mark `processing_status` (`pending|ready|failed`) so the UI shows a spinner until done.
-
-**Deliverable:** Videos recorded today are emailable to Apple Mail users without "can't play" errors and show motion previews in Gmail/LinkedIn.
+You have ~20 content-producing features. The trap is treating them as equals. They're not. Below they're ranked by **leverage** (revenue impact × repeatability × distribution reach), then mapped to a weekly rhythm so you actually use them.
 
 ---
 
-## Phase 5 — CRM Timeline + Seen Notifications
-Goal: views show up where you actually do sales work, and you get pinged on hot ones.
+## Tier 1 — Daily / Always-On (the revenue engine)
 
-3. **CRM contact timeline integration**
-   - Find the existing CRM contact detail page (likely `Clients.tsx` or a contact drawer — I'll confirm during build).
-   - Mount `<QuickSendActivity email={contact.email} />` as a "Video Activity" tab/section.
-   - Add a count badge ("3 video views") on the contact row.
+These touch leads every single day. If only 3 things ship, ship these.
 
-4. **"Seen" notifications**
-   - Database trigger on `quick_send_views`: when `watched_pct ≥ 50` OR `cta_clicked = true`, enqueue a notification.
-   - New edge function `qsv-notify` sends Resend email to the video owner ("📹 Jane watched 73% of 'Q4 Pitch' just now").
-   - Owner setting: notification threshold (off / any view / ≥50% / CTA only) stored on `profiles`.
+1. **AI Content Worker** (auto SEO articles Mon/Thu, Mastodon syndication)
+   - **Why #1:** Compounds in Google. Runs on autopilot. Already scheduled.
+   - **Use:** Let it run. Review drafts Mon AM. Make sure CTA blocks point to current funnel.
 
-**Deliverable:** Open a contact in CRM → see every video they've watched. Get an email the moment a hot lead engages.
+2. **Quick Send Studio** (1-to-1 personal video w/ GIF preview, captions, transcript search)
+   - **Why #2:** Highest reply rate of any outbound. 5-min effort, deal-closing impact.
+   - **Use:** 3–5 sends/day to warm leads, booked-call no-shows, proposal follow-ups.
 
----
+3. **Email Marketing System** (broadcasts + sequences + SMS)
+   - **Why #3:** You own the list. Free distribution.
+   - **Use:** 1 broadcast/week minimum (Tue or Thu AM). Always link to a funnel, never a homepage.
 
-## Phase 6 — Sharing Reach
-Goal: Quick Send isn't email-only.
-
-5. **LinkedIn share**
-   - "Share to LinkedIn" button on `/admin/quick-send` video row → opens LinkedIn share intent with `/v/:slug` URL pre-populated.
-   - Add OG image meta on `/v/:slug` (uses `thumbnail_url` or new GIF) so the unfurl looks pro.
-
-6. **X (Twitter) share**
-   - Same pattern: `https://twitter.com/intent/tweet?url=...&text=...`
-   - Twitter Card meta tags on `/v/:slug` (player card if MP4 available, summary_large_image otherwise).
-
-**Deliverable:** One-click share to LinkedIn/X with proper unfurls and tracking links.
+4. **AI Concierge Clair** (site chat widget)
+   - **Why #4:** Captures intent 24/7 while you sleep.
+   - **Use:** Audit transcripts weekly; turn top 5 questions into next week's content.
 
 ---
 
-## Phase 7 — Pro Controls
-Goal: enterprise-grade safety + smarter sending.
+## Tier 2 — Weekly (the authority builder)
 
-7. **Per-link expiration + optional password**
-   - Add `expires_at`, `password_hash` columns to `quick_send_videos`.
-   - `/v/:slug` checks expiration → shows "This video has expired" page.
-   - If password set → show password prompt before video loads (validated server-side via `qsv-track` or new `qsv-unlock` function).
-   - UI in QuickSendStudio: "Set expiration" date picker + "Require password" toggle per video.
+5. **Social Workflow Builder + Social Creator** (manual copy-paste w/ Gemini)
+   - **Use:** Repurpose Monday's blog into 5 posts (LinkedIn, X, IG, Threads, Mastodon). Schedule via builder. **Wed.**
 
-8. **A/B thumbnails + AI subject line + captions**
-   - **A/B thumbnails:** record stores 3 frames at upload (10%, 50%, 90%); user picks best, or rotate randomly and track CTR per thumbnail variant.
-   - **AI subject line:** button in picker → calls `engagement-ai` (existing unified handler) with video title + recipient context → returns 3 subject suggestions.
-   - **Captions:** `qsv-postprocess` calls Whisper (via OpenAI key, already set) → stores VTT at `quick-send/captions/{slug}.vtt` → `<track>` tag on player.
+6. **Image Generation Suite** (thumbnails, social graphics)
+   - **Use:** One per blog, one per broadcast, one per social carousel. Batch on **Mon**.
 
-**Deliverable:** Senders can lock down videos, optimize thumbnails, write subject lines in one click, and ship accessible (captioned) video.
+7. **Sales Funnels (28 pillar-aware)** + **ROI Calculators**
+   - **Use:** Pick ONE funnel/month to push. All ads, emails, and social drive to it. Don't rotate weekly — momentum compounds.
+
+8. **Reputation Management** (review requests + cron follow-ups)
+   - **Use:** Trigger after every client win, certification, or completed call. Set-and-forget.
 
 ---
 
-## Technical notes (for the build agent)
+## Tier 3 — Bi-weekly / Monthly (the trust assets)
 
-- **Storage:** all new artifacts go to existing `quick-send` bucket (already public). New paths: `gifs/`, `mp4/`, `captions/`, `frames/`.
-- **Schema deltas:** `gif_url`, `mp4_url`, `processing_status`, `expires_at`, `password_hash`, `thumbnail_variants jsonb` on `quick_send_videos`. New `quick_send_notifications` queue table or reuse Resend directly.
-- **Edge functions:** `qsv-postprocess` (transcode + GIF + captions, kicked off after upload), `qsv-notify` (triggered by view), optionally `qsv-unlock` (password check).
-- **AI cost discipline:** Whisper + subject-line gen go through quota / cache pattern per project Core rule.
-- **Reuses:** existing `engagement-ai`, Resend infra, OpenAI key, Shotstack/Replicate keys, `quick-send` bucket, `useRequireAdmin`.
+9. **Podcast (Jellypod) + Baby Podcast Pipeline (Hedra)**
+   - **Use:** 2 episodes/month. Pull topics from Clair's chat logs and top-performing blogs. Pin to homepage.
+
+10. **Video Reels Generator** (audio → IG/YT/TikTok reels)
+    - **Use:** Cut 4 reels from each podcast episode. Schedule across 2 weeks.
+
+11. **VSL Production / AI Avatar Studio**
+    - **Use:** One new VSL per active funnel push. Refresh quarterly. Photorealistic, default presenter, no on-screen text per house rules.
+
+12. **Audio Wisdom Library** (TTS audiobooks)
+    - **Use:** Convert top 1 blog/month into a chapter. Drives subscription conversions.
 
 ---
 
-## Phasing rationale
+## Tier 4 — Campaign-Triggered Only (don't force it)
 
-- Phase 4 unlocks real-world usability (motion preview + iOS playback) — highest ROI first.
-- Phase 5 makes the data actionable inside daily sales workflow.
-- Phase 6 expands distribution beyond email.
-- Phase 7 layers pro features that justify upsell pricing.
+13. **Interactive Ebooks / Lead Magnets** — when launching a new funnel.
+14. **Campaign Launchpad (Ad Simulator)** — before any paid spend.
+15. **Live Engagement Polling** — only during webinars, summits, live talks.
+16. **EnGAGE Me Suite / Masks Assessment / Courage Score** — as funnel lead magnets, not standalone.
+17. **Documents Hub (Proposals/Agreements)** — per deal.
+18. **Affiliate Showcase / Referrals** — quarterly push.
 
-Reply **"phase 4"** to kick off, or pick a different phase to start with.
+---
+
+## Tier 5 — Internal Tools (don't confuse with content)
+
+AI Toolbox, AI Workers, Worker History, Image Generator Page, Remix Studio, Admin Dashboard. These **make** content; they aren't content themselves.
+
+---
+
+## Recommended Weekly Rhythm
+
+```text
+MON   Review Worker blog draft → publish → batch images → pull social hooks
+TUE   Email broadcast (links to active funnel) → 3 Quick Send videos
+WED   Social Creator: schedule 5 posts from Mon's blog → 3 Quick Sends
+THU   2nd Worker blog → email follow-up → 3 Quick Sends
+FRI   Audit Clair transcripts → log topics for next week → reputation review pulls
+WKND  Podcast record (every other week) → reels batch
+```
+
+## Monthly Anchors
+- **Week 1:** Pick the month's "hero funnel". Everything points here.
+- **Week 2:** Publish/refresh that funnel's VSL.
+- **Week 3:** Podcast episode + reels burst.
+- **Week 4:** Review analytics → kill what's flat → double the winner.
+
+---
+
+## The One Rule
+**Every piece of content must link to the active monthly hero funnel.** Otherwise you're producing assets, not building a business.
+
+---
+
+Want me to (a) build a dashboard widget that shows this week's content schedule against what's actually shipped, (b) wire automated reminders into your task tracker, or (c) just leave this as your reference doc?
