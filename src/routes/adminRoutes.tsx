@@ -123,6 +123,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/flipbooks", element: <P><AdminFlipbooks /></P> },
   { path: "/admin/scheduling", element: <P><AdminScheduling /></P> },
   { path: "/admin/remix", element: <P><RemixStudio /></P> },
+  { path: "/admin/scheduler", element: <P><SocialScheduler /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
