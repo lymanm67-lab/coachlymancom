@@ -8471,6 +8471,63 @@ export type Database = {
         }
         Relationships: []
       }
+      quick_send_videos: {
+        Row: {
+          created_at: string
+          cta_label: string
+          cta_url: string
+          duration_sec: number | null
+          gif_preview_url: string | null
+          id: string
+          is_archived: boolean
+          owner_id: string
+          recipient_hint: string | null
+          slug: string
+          thumbnail_url: string | null
+          title: string
+          unique_view_count: number
+          updated_at: string
+          video_url: string | null
+          view_count: number
+        }
+        Insert: {
+          created_at?: string
+          cta_label?: string
+          cta_url?: string
+          duration_sec?: number | null
+          gif_preview_url?: string | null
+          id?: string
+          is_archived?: boolean
+          owner_id: string
+          recipient_hint?: string | null
+          slug: string
+          thumbnail_url?: string | null
+          title?: string
+          unique_view_count?: number
+          updated_at?: string
+          video_url?: string | null
+          view_count?: number
+        }
+        Update: {
+          created_at?: string
+          cta_label?: string
+          cta_url?: string
+          duration_sec?: number | null
+          gif_preview_url?: string | null
+          id?: string
+          is_archived?: boolean
+          owner_id?: string
+          recipient_hint?: string | null
+          slug?: string
+          thumbnail_url?: string | null
+          title?: string
+          unique_view_count?: number
+          updated_at?: string
+          video_url?: string | null
+          view_count?: number
+        }
+        Relationships: []
+      }
       referral_codes: {
         Row: {
           code: string

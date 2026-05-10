@@ -6,6 +6,7 @@ import PageTransition from "@/components/PageTransition";
 import Index from "@/pages/Index";
 
 const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
+const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
 const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
 const SacredGreeksEmbed = lazy(() => import("@/pages/SacredGreeksEmbed"));
@@ -188,6 +189,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/book/:slug", element: <PublicBooking /> },
   { path: "/booking/:token/manage", element: <BookingManage /> },
   { path: "/survey/:token", element: <P><PublicSurvey /></P> },
+  { path: "/v/:slug", element: <QuickSendView /> },
 ];
 
 export const catchAllRoute: RouteConfig = {
