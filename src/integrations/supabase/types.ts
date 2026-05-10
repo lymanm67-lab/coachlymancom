@@ -3812,6 +3812,57 @@ export type Database = {
         }
         Relationships: []
       }
+      content_cadence_tasks: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          day_of_week: string
+          day_order: number
+          description: string | null
+          feature_key: string
+          id: string
+          link: string | null
+          notes: string | null
+          tier: number
+          title: string
+          updated_at: string
+          week_start: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_of_week: string
+          day_order?: number
+          description?: string | null
+          feature_key: string
+          id?: string
+          link?: string | null
+          notes?: string | null
+          tier?: number
+          title: string
+          updated_at?: string
+          week_start: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          day_of_week?: string
+          day_order?: number
+          description?: string | null
+          feature_key?: string
+          id?: string
+          link?: string | null
+          notes?: string | null
+          tier?: number
+          title?: string
+          updated_at?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
       content_engagements: {
         Row: {
           content_category: string | null
