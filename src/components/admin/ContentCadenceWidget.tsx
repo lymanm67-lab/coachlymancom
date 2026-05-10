@@ -100,7 +100,28 @@ export default function ContentCadenceWidget() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const channel = supabase
+      .channel(`cadence-${weekStart}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "content_cadence_tasks", filter: `week_start=eq.${weekStart}` },
+        (payload) => {
+          setTasks(prev => {
+            if (payload.eventType === "DELETE") {
+              return prev.filter(t => t.id !== (payload.old as any).id);
+            }
+            const row = payload.new as CadenceTask;
+            const exists = prev.some(t => t.id === row.id);
+            if (exists) return prev.map(t => t.id === row.id ? { ...t, ...row } : t);
+            return [...prev, row].sort((a, b) => a.day_order - b.day_order || a.tier - b.tier);
+          });
+        }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [weekStart]);
 
   const grouped = useMemo(() => {
     const map: Record<string, CadenceTask[]> = {};
