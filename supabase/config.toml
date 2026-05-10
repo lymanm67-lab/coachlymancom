@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.qsv-transcribe]
 verify_jwt = false
+
+[functions.seed-weekly-cadence]
+verify_jwt = false
