@@ -90,7 +90,7 @@ const QuickSendView = () => {
         else if (errCode === "wrong_password") setNeedsPassword(true);
         else setError("Video not found.");
       } else {
-        setVideo(data as PublicVideo);
+        setVideo(data as unknown as PublicVideo);
       }
       setLoading(false);
     })();
