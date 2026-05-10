@@ -361,7 +361,20 @@ const QuickSendStudio = () => {
                             <Twitter className="w-3.5 h-3.5" />
                           </Button>
                           <Button size="sm" variant="ghost" asChild><a href={url} target="_blank" rel="noreferrer"><ExternalLink className="w-3.5 h-3.5" /></a></Button>
-                          <Button size="sm" variant="ghost" onClick={() => archive(v.id)} className="ml-auto text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => retranscribe(v.id, !!v.transcript_text)}
+                            disabled={retranscribing === v.id}
+                            title={v.transcript_text ? "Re-run Whisper transcription" : "Generate transcript with Whisper"}
+                            className="ml-auto"
+                          >
+                            {retranscribing === v.id
+                              ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              : <Captions className="w-3.5 h-3.5" />}
+                            <span className="ml-1 hidden sm:inline">{v.transcript_text ? "Re-transcribe" : "Transcribe"}</span>
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => archive(v.id)} className="text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button>
                         </div>
                       </CardContent>
                     </Card>
