@@ -29,6 +29,7 @@ interface Video {
   created_at: string;
   expires_at: string | null;
   password_hash: string | null;
+  transcript_text: string | null;
 }
 
 const SLUG_LEN = 8;
