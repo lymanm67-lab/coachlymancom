@@ -239,6 +239,17 @@ const QuickSendView = () => {
                   </a>
                 </Button>
               </div>
+
+              {video.transcript_text && (
+                <details className="mt-8 border border-border rounded-xl p-4 bg-card/40">
+                  <summary className="cursor-pointer font-semibold text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    Read transcript
+                  </summary>
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+                    {video.transcript_text}
+                  </p>
+                </details>
+              )}
             </div>
           )}
         </main>
