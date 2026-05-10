@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Helmet } from "react-helmet-async";
-import { Loader2, Play, Lock } from "lucide-react";
+import { Loader2, Play, Lock, Search } from "lucide-react";
 
 const VIEWER_TOKEN_KEY = "qsv_viewer_token";
 function getViewerToken(): string {
