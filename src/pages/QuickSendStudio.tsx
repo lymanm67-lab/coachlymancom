@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Recorder, type RecorderResult } from "@/components/quick-send/Recorder";
+import QuickSendActivity from "@/components/quick-send/QuickSendActivity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
