@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar } from "lucide-react";
+import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
@@ -29,6 +29,7 @@ interface Video {
   created_at: string;
   expires_at: string | null;
   password_hash: string | null;
+  transcript_text: string | null;
 }
 
 const SLUG_LEN = 8;
@@ -61,7 +62,7 @@ const QuickSendStudio = () => {
     setLoadingVideos(true);
     const { data, error } = await supabase
       .from("quick_send_videos")
-      .select("id, slug, title, video_url, thumbnail_url, gif_preview_url, processing_status, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash")
+      .select("id, slug, title, video_url, thumbnail_url, gif_preview_url, processing_status, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash, transcript_text")
       .eq("is_archived", false)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -173,6 +174,17 @@ const QuickSendStudio = () => {
     else { toast.success("Archived"); loadVideos(); }
   };
 
+  const [retranscribing, setRetranscribing] = useState<string | null>(null);
+  const retranscribe = async (id: string, hasExisting: boolean) => {
+    if (hasExisting && !confirm("Re-run Whisper transcription? This will overwrite the current transcript and captions.")) return;
+    setRetranscribing(id);
+    const t = toast.loading("Re-transcribing video…");
+    const { error } = await supabase.functions.invoke("qsv-transcribe", { body: { video_id: id } });
+    setRetranscribing(null);
+    toast.dismiss(t);
+    if (error) toast.error(error.message || "Transcription failed");
+    else { toast.success("Transcript regenerated"); loadVideos(); }
+  };
   const shareLinkedIn = (url: string, title: string) => {
     const u = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
     window.open(u, "_blank", "noopener,width=600,height=600");
@@ -349,7 +361,20 @@ const QuickSendStudio = () => {
                             <Twitter className="w-3.5 h-3.5" />
                           </Button>
                           <Button size="sm" variant="ghost" asChild><a href={url} target="_blank" rel="noreferrer"><ExternalLink className="w-3.5 h-3.5" /></a></Button>
-                          <Button size="sm" variant="ghost" onClick={() => archive(v.id)} className="ml-auto text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => retranscribe(v.id, !!v.transcript_text)}
+                            disabled={retranscribing === v.id}
+                            title={v.transcript_text ? "Re-run Whisper transcription" : "Generate transcript with Whisper"}
+                            className="ml-auto"
+                          >
+                            {retranscribing === v.id
+                              ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              : <Captions className="w-3.5 h-3.5" />}
+                            <span className="ml-1 hidden sm:inline">{v.transcript_text ? "Re-transcribe" : "Transcribe"}</span>
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => archive(v.id)} className="text-destructive"><Trash2 className="w-3.5 h-3.5" /></Button>
                         </div>
                       </CardContent>
                     </Card>
