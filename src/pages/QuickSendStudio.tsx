@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Recorder, type RecorderResult } from "@/components/quick-send/Recorder";
+import QuickSendActivity from "@/components/quick-send/QuickSendActivity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -147,6 +148,7 @@ const QuickSendStudio = () => {
           <TabsList>
             <TabsTrigger value="record">Record</TabsTrigger>
             <TabsTrigger value="inbox">My Videos ({videos.length})</TabsTrigger>
+            <TabsTrigger value="activity">Activity</TabsTrigger>
           </TabsList>
 
           <TabsContent value="record" className="space-y-6 pt-6">
@@ -245,6 +247,13 @@ const QuickSendStudio = () => {
                 })}
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="activity" className="space-y-4 pt-6">
+            <p className="text-sm text-muted-foreground">
+              Real-time view + click events on your shared videos. Use the recipient field when generating a link to attribute views to a contact.
+            </p>
+            <QuickSendActivity limit={50} />
           </TabsContent>
         </Tabs>
       </div>

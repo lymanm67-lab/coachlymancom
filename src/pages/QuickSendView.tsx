@@ -1,9 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Helmet } from "react-helmet-async";
 import { Loader2, Play } from "lucide-react";
+
+const VIEWER_TOKEN_KEY = "qsv_viewer_token";
+function getViewerToken(): string {
+  try {
+    let t = localStorage.getItem(VIEWER_TOKEN_KEY);
+    if (!t) {
+      t = (crypto as any).randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now();
+      localStorage.setItem(VIEWER_TOKEN_KEY, t);
+    }
+    return t;
+  } catch {
+    return Math.random().toString(36).slice(2) + Date.now();
+  }
+}
 
 interface PublicVideo {
   id: string;
@@ -52,6 +66,48 @@ const QuickSendView = () => {
     catch { return null; }
   })();
 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const lastSentRef = useRef<{ secs: number; pct: number }>({ secs: 0, pct: 0 });
+
+  const track = async (extra: { cta_clicked?: boolean } = {}) => {
+    if (!slug) return;
+    const v = videoRef.current;
+    const watch_seconds = v ? Math.floor(v.currentTime) : 0;
+    const watched_pct = v && v.duration ? (v.currentTime / v.duration) * 100 : 0;
+    try {
+      await supabase.functions.invoke("qsv-track", {
+        body: {
+          slug,
+          viewer_token: getViewerToken(),
+          email_hint: decodedRecipient,
+          watch_seconds,
+          watched_pct,
+          cta_clicked: extra.cta_clicked ?? false,
+        },
+      });
+    } catch (e) {
+      console.warn("qsv-track failed", e);
+    }
+  };
+
+  // Fire initial impression and a 10s heartbeat
+  useEffect(() => {
+    if (!video) return;
+    track();
+    const id = window.setInterval(() => {
+      const v = videoRef.current;
+      if (!v || v.paused) return;
+      const secs = Math.floor(v.currentTime);
+      const pct = v.duration ? (v.currentTime / v.duration) * 100 : 0;
+      if (secs - lastSentRef.current.secs >= 10 || pct - lastSentRef.current.pct >= 10) {
+        lastSentRef.current = { secs, pct };
+        track();
+      }
+    }, 5000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [video?.id]);
+
   return (
     <>
       <Helmet>
@@ -91,6 +147,7 @@ const QuickSendView = () => {
               <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-2xl">
                 {video.video_url ? (
                   <video
+                    ref={videoRef}
                     src={video.video_url}
                     poster={video.thumbnail_url ?? undefined}
                     controls
@@ -108,7 +165,12 @@ const QuickSendView = () => {
               <div className="text-center pt-4">
                 <p className="text-muted-foreground mb-4">Ready to take the next step?</p>
                 <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6">
-                  <a href={video.cta_url} target={video.cta_url.startsWith("http") ? "_blank" : "_self"} rel="noreferrer">
+                  <a
+                    href={video.cta_url}
+                    target={video.cta_url.startsWith("http") ? "_blank" : "_self"}
+                    rel="noreferrer"
+                    onClick={() => track({ cta_clicked: true })}
+                  >
                     {video.cta_label} →
                   </a>
                 </Button>

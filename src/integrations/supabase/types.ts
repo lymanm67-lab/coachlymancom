@@ -8528,6 +8528,59 @@ export type Database = {
         }
         Relationships: []
       }
+      quick_send_views: {
+        Row: {
+          country: string | null
+          cta_clicked: boolean
+          email_hint: string | null
+          id: string
+          ip_hash: string | null
+          updated_at: string
+          user_agent: string | null
+          video_id: string
+          viewed_at: string
+          viewer_token: string
+          watch_seconds: number
+          watched_pct: number
+        }
+        Insert: {
+          country?: string | null
+          cta_clicked?: boolean
+          email_hint?: string | null
+          id?: string
+          ip_hash?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          video_id: string
+          viewed_at?: string
+          viewer_token: string
+          watch_seconds?: number
+          watched_pct?: number
+        }
+        Update: {
+          country?: string | null
+          cta_clicked?: boolean
+          email_hint?: string | null
+          id?: string
+          ip_hash?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          video_id?: string
+          viewed_at?: string
+          viewer_token?: string
+          watch_seconds?: number
+          watched_pct?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_send_views_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "quick_send_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referral_codes: {
         Row: {
           code: string
