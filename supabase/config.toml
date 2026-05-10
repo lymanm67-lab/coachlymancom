@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.seed-weekly-cadence]
 verify_jwt = false
+
+[functions.cadence-daily-reminder]
+verify_jwt = false
