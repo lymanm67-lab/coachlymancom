@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar } from "lucide-react";
+import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
