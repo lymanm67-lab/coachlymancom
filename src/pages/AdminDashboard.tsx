@@ -584,6 +584,11 @@ const AdminDashboard = () => {
               </CardContent>
             </Card>
 
+            {/* Content Cadence Widget */}
+            <div className="mb-8">
+              <ContentCadenceWidget />
+            </div>
+
             {/* Welcome Email Test */}
             <Card className="mb-8">
               <CardHeader className="pb-3">
