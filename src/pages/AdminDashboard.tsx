@@ -13,6 +13,7 @@ import { Loader2, Plus, BookOpen, AlertTriangle, FileText, Trash2, Calendar, Che
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
+import ContentCadenceWidget from "@/components/admin/ContentCadenceWidget";
 
 const AdminDashboard = () => {
   const { toast } = useToast();
