@@ -247,6 +247,13 @@ const QuickSendStudio = () => {
               </div>
             )}
           </TabsContent>
+
+          <TabsContent value="activity" className="space-y-4 pt-6">
+            <p className="text-sm text-muted-foreground">
+              Real-time view + click events on your shared videos. Use the recipient field when generating a link to attribute views to a contact.
+            </p>
+            <QuickSendActivity limit={50} />
+          </TabsContent>
         </Tabs>
       </div>
     </>
