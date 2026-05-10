@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.qsv-gif-callback]
 verify_jwt = false
+
+[functions.qsv-transcribe]
+verify_jwt = false
