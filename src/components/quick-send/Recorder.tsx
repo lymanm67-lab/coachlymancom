@@ -65,9 +65,14 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
     if (!streamRef.current) return;
 
     chunksRef.current = [];
-    const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
-      ? "video/webm;codecs=vp9,opus"
-      : "video/webm";
+    // Prefer MP4 (Safari, Edge) for cross-platform inline playback; fall back to WebM
+    const candidates = [
+      "video/mp4;codecs=h264,aac",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm",
+    ];
+    const mime = candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
     const rec = new MediaRecorder(streamRef.current, { mimeType: mime, videoBitsPerSecond: 2_500_000 });
     recorderRef.current = rec;
 
@@ -78,7 +83,7 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
     rec.onstop = async () => {
       setBusy(true);
       try {
-        const blob = new Blob(chunksRef.current, { type: "video/webm" });
+        const blob = new Blob(chunksRef.current, { type: mime });
         const durationSec = Math.round((Date.now() - startedAtRef.current) / 1000);
         const thumbnailBlob = await captureThumbnail(blob);
         onComplete({ blob, thumbnailBlob, durationSec });
