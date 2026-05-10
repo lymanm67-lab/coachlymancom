@@ -147,6 +147,7 @@ const QuickSendView = () => {
               <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-2xl">
                 {video.video_url ? (
                   <video
+                    ref={videoRef}
                     src={video.video_url}
                     poster={video.thumbnail_url ?? undefined}
                     controls
@@ -164,7 +165,12 @@ const QuickSendView = () => {
               <div className="text-center pt-4">
                 <p className="text-muted-foreground mb-4">Ready to take the next step?</p>
                 <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6">
-                  <a href={video.cta_url} target={video.cta_url.startsWith("http") ? "_blank" : "_self"} rel="noreferrer">
+                  <a
+                    href={video.cta_url}
+                    target={video.cta_url.startsWith("http") ? "_blank" : "_self"}
+                    rel="noreferrer"
+                    onClick={() => track({ cta_clicked: true })}
+                  >
                     {video.cta_label} →
                   </a>
                 </Button>
