@@ -19,6 +19,8 @@ interface Video {
   title: string;
   video_url: string | null;
   thumbnail_url: string | null;
+  gif_preview_url: string | null;
+  processing_status: string | null;
   cta_label: string;
   cta_url: string;
   recipient_hint: string | null;
@@ -59,7 +61,7 @@ const QuickSendStudio = () => {
     setLoadingVideos(true);
     const { data, error } = await supabase
       .from("quick_send_videos")
-      .select("id, slug, title, video_url, thumbnail_url, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash")
+      .select("id, slug, title, video_url, thumbnail_url, gif_preview_url, processing_status, cta_label, cta_url, recipient_hint, view_count, unique_view_count, created_at, expires_at, password_hash")
       .eq("is_archived", false)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -121,7 +123,7 @@ const QuickSendStudio = () => {
 
       const passwordHash = password ? await sha256(password) : null;
 
-      const { error: insErr } = await supabase.from("quick_send_videos").insert({
+      const { data: inserted, error: insErr } = await supabase.from("quick_send_videos").insert({
         slug,
         owner_id: userId,
         title: title.trim(),
@@ -135,9 +137,15 @@ const QuickSendStudio = () => {
         recipient_hint: recipient.trim() || null,
         expires_at: computeExpiresAt(),
         password_hash: passwordHash,
-        processing_status: "ready",
-      });
+        processing_status: "gif_processing",
+      }).select("id").maybeSingle();
       if (insErr) throw insErr;
+
+      // Fire-and-forget animated GIF preview generation
+      if (inserted?.id) {
+        supabase.functions.invoke("qsv-postprocess", { body: { video_id: inserted.id } })
+          .catch((e) => console.warn("qsv-postprocess failed", e));
+      }
 
       const baseUrl = `${window.location.origin}/v/${slug}`;
       const recipientUrl = recipient.trim()
@@ -296,8 +304,25 @@ const QuickSendStudio = () => {
                     <Card key={v.id}>
                       <CardContent className="p-4 space-y-3">
                         {v.thumbnail_url && (
-                          <a href={url} target="_blank" rel="noreferrer">
-                            <img src={v.thumbnail_url} alt={v.title} className="w-full aspect-video object-cover rounded-md border border-border" />
+                          <a href={url} target="_blank" rel="noreferrer" className="block relative group">
+                            <img
+                              src={v.thumbnail_url}
+                              alt={v.title}
+                              className="w-full aspect-video object-cover rounded-md border border-border group-hover:opacity-0 transition-opacity"
+                            />
+                            {v.gif_preview_url && v.gif_preview_url !== v.thumbnail_url && (
+                              <img
+                                src={v.gif_preview_url}
+                                alt=""
+                                aria-hidden
+                                className="absolute inset-0 w-full aspect-video object-cover rounded-md border border-border opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                              />
+                            )}
+                            {v.processing_status === "gif_processing" && (
+                              <span className="absolute top-2 right-2 text-[10px] uppercase tracking-wide bg-background/80 text-muted-foreground px-2 py-0.5 rounded">
+                                GIF rendering…
+                              </span>
+                            )}
                           </a>
                         )}
                         <div>

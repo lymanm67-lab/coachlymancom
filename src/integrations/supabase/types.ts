@@ -8483,6 +8483,7 @@ export type Database = {
           duration_sec: number | null
           expires_at: string | null
           gif_preview_url: string | null
+          gif_render_id: string | null
           id: string
           is_archived: boolean
           mp4_url: string | null
@@ -8508,6 +8509,7 @@ export type Database = {
           duration_sec?: number | null
           expires_at?: string | null
           gif_preview_url?: string | null
+          gif_render_id?: string | null
           id?: string
           is_archived?: boolean
           mp4_url?: string | null
@@ -8533,6 +8535,7 @@ export type Database = {
           duration_sec?: number | null
           expires_at?: string | null
           gif_preview_url?: string | null
+          gif_render_id?: string | null
           id?: string
           is_archived?: boolean
           mp4_url?: string | null
