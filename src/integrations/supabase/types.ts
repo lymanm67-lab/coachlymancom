@@ -8496,6 +8496,7 @@ export type Database = {
           thumbnail_url: string | null
           thumbnail_variants: Json
           title: string
+          transcript_text: string | null
           unique_view_count: number
           updated_at: string
           video_url: string | null
@@ -8522,6 +8523,7 @@ export type Database = {
           thumbnail_url?: string | null
           thumbnail_variants?: Json
           title?: string
+          transcript_text?: string | null
           unique_view_count?: number
           updated_at?: string
           video_url?: string | null
@@ -8548,6 +8550,7 @@ export type Database = {
           thumbnail_url?: string | null
           thumbnail_variants?: Json
           title?: string
+          transcript_text?: string | null
           unique_view_count?: number
           updated_at?: string
           video_url?: string | null

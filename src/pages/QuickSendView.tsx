@@ -29,6 +29,7 @@ interface PublicVideo {
   thumbnail_url: string | null;
   gif_preview_url: string | null;
   captions_url: string | null;
+  transcript_text: string | null;
   cta_label: string;
   cta_url: string;
   expires_at?: string | null;
@@ -54,7 +55,7 @@ const QuickSendView = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from("quick_send_videos")
-        .select("id, slug, title, video_url, mp4_url, thumbnail_url, gif_preview_url, captions_url, cta_label, cta_url, expires_at")
+        .select("id, slug, title, video_url, mp4_url, thumbnail_url, gif_preview_url, captions_url, transcript_text, cta_label, cta_url, expires_at")
         .eq("slug", slug)
         .eq("is_archived", false)
         .maybeSingle();
@@ -238,6 +239,17 @@ const QuickSendView = () => {
                   </a>
                 </Button>
               </div>
+
+              {video.transcript_text && (
+                <details className="mt-8 border border-border rounded-xl p-4 bg-card/40">
+                  <summary className="cursor-pointer font-semibold text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    Read transcript
+                  </summary>
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+                    {video.transcript_text}
+                  </p>
+                </details>
+              )}
             </div>
           )}
         </main>
