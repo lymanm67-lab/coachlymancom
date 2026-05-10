@@ -174,6 +174,17 @@ const QuickSendStudio = () => {
     else { toast.success("Archived"); loadVideos(); }
   };
 
+  const [retranscribing, setRetranscribing] = useState<string | null>(null);
+  const retranscribe = async (id: string, hasExisting: boolean) => {
+    if (hasExisting && !confirm("Re-run Whisper transcription? This will overwrite the current transcript and captions.")) return;
+    setRetranscribing(id);
+    const t = toast.loading("Re-transcribing video…");
+    const { error } = await supabase.functions.invoke("qsv-transcribe", { body: { video_id: id } });
+    setRetranscribing(null);
+    toast.dismiss(t);
+    if (error) toast.error(error.message || "Transcription failed");
+    else { toast.success("Transcript regenerated"); loadVideos(); }
+  };
   const shareLinkedIn = (url: string, title: string) => {
     const u = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
     window.open(u, "_blank", "noopener,width=600,height=600");
