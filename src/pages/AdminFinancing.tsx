@@ -39,14 +39,20 @@ const AdminFinancing = () => {
   const [bnpl, setBnpl] = useState<BnplCheck | null>(null);
   const [bnplLoading, setBnplLoading] = useState(false);
   const [bnplError, setBnplError] = useState<string | null>(null);
+  const [bnplHint, setBnplHint] = useState<string | null>(null);
 
   const checkBnpl = async () => {
     setBnplLoading(true);
     setBnplError(null);
+    setBnplHint(null);
     const { data, error } = await supabase.functions.invoke("check-stripe-bnpl-eligibility");
     setBnplLoading(false);
     if (error) return setBnplError(error.message);
-    if ((data as any)?.error) return setBnplError((data as any).error);
+    if ((data as any)?.error) {
+      setBnplError((data as any).error);
+      setBnplHint((data as any).hint || null);
+      return;
+    }
     setBnpl(data as BnplCheck);
   };
 
