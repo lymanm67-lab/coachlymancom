@@ -63,6 +63,7 @@ const SocialScheduler = lazy(() => import("@/pages/SocialScheduler"));
 const ViralLab = lazy(() => import("@/pages/ViralLab"));
 const QuickSendStudio = lazy(() => import("@/pages/QuickSendStudio"));
 const QuickSendPicker = lazy(() => import("@/pages/QuickSendPicker"));
+const SalesCoach = lazy(() => import("@/pages/SalesCoach"));
 
 const P = PageTransition;
 
@@ -130,6 +131,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/viral-lab", element: <P><ViralLab /></P> },
   { path: "/admin/quick-send", element: <P><QuickSendStudio /></P> },
   { path: "/admin/quick-send/picker", element: <P><QuickSendPicker /></P> },
+  { path: "/admin/sales-coach", element: <P><SalesCoach /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },

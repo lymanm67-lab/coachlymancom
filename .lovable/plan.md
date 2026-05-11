@@ -1,103 +1,92 @@
 
-# Content Feature Priority & Cadence
+# Port COD Enhancements From Focused Driven Coach Into Coach Lyman
 
-You have ~20 content-producing features. The trap is treating them as equals. They're not. Below they're ranked by **leverage** (revenue impact × repeatability × distribution reach), then mapped to a weekly rhythm so you actually use them.
+The other app (Focused Driven Coach) already shipped the 4 tools we identified as COD gaps. Goal: replicate them inside this Coach Lyman ERP, adapted to your existing patterns (admin-gated routes, ERP module hub, dark navy theme, AI cost controls, FocusOS Capital instead of new financing).
 
----
+## What Exists in Focused Driven Coach (source of truth)
 
-## Tier 1 — Daily / Always-On (the revenue engine)
+| Tool | Page | Edge Function | Table |
+|---|---|---|---|
+| AI Sales Coach | `growth-accelerator/SalesCoach.tsx` | `sales-coach-analyze` | `sales_call_reviews` |
+| Auction Campaign Playbook | `growth-accelerator/AuctionPlaybook.tsx` | `auction-campaign-generate` | `auction_campaigns` |
+| Slide Deck Generator | `growth-accelerator/DeckGenerator.tsx` | `deck-generate` | `generated_decks` |
+| Financing & Card-Decline Recovery | `growth-accelerator/Financing.tsx` | `recover-failed-charge` | `failed_charge_recoveries` |
 
-These touch leads every single day. If only 3 things ship, ship these.
+## What to Build Here (4 modules)
 
-1. **AI Content Worker** (auto SEO articles Mon/Thu, Mastodon syndication)
-   - **Why #1:** Compounds in Google. Runs on autopilot. Already scheduled.
-   - **Use:** Let it run. Review drafts Mon AM. Make sure CTA blocks point to current funnel.
+### 1. AI Sales Coach — `/admin/sales-coach`
+- Upload audio or paste transcript.
+- Edge function `sales-coach-analyze` scoring rapport, discovery, objection handling, close strength, talk-ratio (Lovable AI, `google/gemini-2.5-pro`, structured output).
+- Stores results in `sales_call_reviews`.
+- Dashboard chart: close-rate trend over time.
+- Add to ERP Control Center sidebar (Coaching pillar — Gold accent).
 
-2. **Quick Send Studio** (1-to-1 personal video w/ GIF preview, captions, transcript search)
-   - **Why #2:** Highest reply rate of any outbound. 5-min effort, deal-closing impact.
-   - **Use:** 3–5 sends/day to warm leads, booked-call no-shows, proposal follow-ups.
+### 2. Auction Campaign Playbook — `/admin/auction-playbook`
+- Wizard: offer name, list size, target revenue, start date.
+- Generates 7-email sequence + 5 social posts via the existing `engagement-ai` handler with new `auction_campaign` workflow type (reusing your unified AI handler instead of porting `storysmith-draft`).
+- Static playbook doc (positioning, scarcity tactics, post-mortem checklist).
+- Stores in `auction_campaigns`.
 
-3. **Email Marketing System** (broadcasts + sequences + SMS)
-   - **Why #3:** You own the list. Free distribution.
-   - **Use:** 1 broadcast/week minimum (Tue or Thu AM). Always link to a funnel, never a homepage.
+### 3. Deck Generator — `/admin/deck-generator`
+- Input: outline + audience + goal.
+- Edge function `deck-generate` → structured JSON (title, sections, bullets, speaker notes, suggested visuals).
+- Renders in 1920×1080 in-app slide editor; PDF export via print stylesheet.
+- Stores in `generated_decks`.
 
-4. **AI Concierge Clair** (site chat widget)
-   - **Why #4:** Captures intent 24/7 while you sleep.
-   - **Use:** Audit transcripts weekly; turn top 5 questions into next week's content.
+### 4. Financing Recovery — extend FocusOS Capital
+- You already have FocusOS Capital, so do NOT add a separate financing page.
+- Add a "Card Decline Recovery" tab inside the existing FocusOS Capital admin view.
+- Edge function `recover-failed-charge` lists failed Stripe `payment_intents` (last 90 days) with one-click retry; sends recovery email via existing Resend infrastructure.
+- BNPL config note pointing at `create-payment` and `credits-checkout` for Affirm/Klarna/Afterpay enable.
 
----
+## Adaptations to Coach Lyman Conventions
 
-## Tier 2 — Weekly (the authority builder)
+- Routes: `/admin/*` (matches existing admin pattern), wrapped with `useRequireAdmin` (not GrowthAcceleratorGate).
+- AI calls: route through `engagement-ai` unified handler where possible; new edge functions follow AI Cost Controls (quota 100/user/day, 24h SHA-256 cache, confirm-before-batch).
+- Storage bucket: `sales-call-audio` (private, admin-only).
+- ERP Hub: register all 4 as modules with proper pillar colors (Coaching = Gold).
+- Floating "Back to ERP" button on every new page.
+- Dark navy theme + Plus Jakarta Sans.
 
-5. **Social Workflow Builder + Social Creator** (manual copy-paste w/ Gemini)
-   - **Use:** Repurpose Monday's blog into 5 posts (LinkedIn, X, IG, Threads, Mastodon). Schedule via builder. **Wed.**
-
-6. **Image Generation Suite** (thumbnails, social graphics)
-   - **Use:** One per blog, one per broadcast, one per social carousel. Batch on **Mon**.
-
-7. **Sales Funnels (28 pillar-aware)** + **ROI Calculators**
-   - **Use:** Pick ONE funnel/month to push. All ads, emails, and social drive to it. Don't rotate weekly — momentum compounds.
-
-8. **Reputation Management** (review requests + cron follow-ups)
-   - **Use:** Trigger after every client win, certification, or completed call. Set-and-forget.
-
----
-
-## Tier 3 — Bi-weekly / Monthly (the trust assets)
-
-9. **Podcast (Jellypod) + Baby Podcast Pipeline (Hedra)**
-   - **Use:** 2 episodes/month. Pull topics from Clair's chat logs and top-performing blogs. Pin to homepage.
-
-10. **Video Reels Generator** (audio → IG/YT/TikTok reels)
-    - **Use:** Cut 4 reels from each podcast episode. Schedule across 2 weeks.
-
-11. **VSL Production / AI Avatar Studio**
-    - **Use:** One new VSL per active funnel push. Refresh quarterly. Photorealistic, default presenter, no on-screen text per house rules.
-
-12. **Audio Wisdom Library** (TTS audiobooks)
-    - **Use:** Convert top 1 blog/month into a chapter. Drives subscription conversions.
-
----
-
-## Tier 4 — Campaign-Triggered Only (don't force it)
-
-13. **Interactive Ebooks / Lead Magnets** — when launching a new funnel.
-14. **Campaign Launchpad (Ad Simulator)** — before any paid spend.
-15. **Live Engagement Polling** — only during webinars, summits, live talks.
-16. **EnGAGE Me Suite / Masks Assessment / Courage Score** — as funnel lead magnets, not standalone.
-17. **Documents Hub (Proposals/Agreements)** — per deal.
-18. **Affiliate Showcase / Referrals** — quarterly push.
-
----
-
-## Tier 5 — Internal Tools (don't confuse with content)
-
-AI Toolbox, AI Workers, Worker History, Image Generator Page, Remix Studio, Admin Dashboard. These **make** content; they aren't content themselves.
-
----
-
-## Recommended Weekly Rhythm
+## Database Migration (one)
 
 ```text
-MON   Review Worker blog draft → publish → batch images → pull social hooks
-TUE   Email broadcast (links to active funnel) → 3 Quick Send videos
-WED   Social Creator: schedule 5 posts from Mon's blog → 3 Quick Sends
-THU   2nd Worker blog → email follow-up → 3 Quick Sends
-FRI   Audit Clair transcripts → log topics for next week → reputation review pulls
-WKND  Podcast record (every other week) → reels batch
+sales_call_reviews   (user_id, closer_name, call_date, transcript, audio_url,
+                      rubric_scores jsonb, feedback, close_outcome) — RLS owner
+
+auction_campaigns    (user_id, name, offer, start_at, end_at,
+                      generated_assets jsonb, status, revenue_actual) — RLS owner
+
+generated_decks      (user_id, title, outline_input, deck_json jsonb,
+                      audience, goal) — RLS owner
+
+failed_charge_recoveries (user_id, stripe_payment_intent_id, amount,
+                          customer_email, status, last_attempt_at) — RLS owner
+
+storage bucket: sales-call-audio (private)
 ```
 
-## Monthly Anchors
-- **Week 1:** Pick the month's "hero funnel". Everything points here.
-- **Week 2:** Publish/refresh that funnel's VSL.
-- **Week 3:** Podcast episode + reels burst.
-- **Week 4:** Review analytics → kill what's flat → double the winner.
+## New Edge Functions
 
----
+| Function | Purpose |
+|---|---|
+| `sales-coach-analyze` | Lovable AI structured analysis (Gemini 2.5 Pro) |
+| `deck-generate` | Lovable AI → structured deck JSON |
+| `recover-failed-charge` | Stripe failed PI fetch + retry + Resend email |
+| `auction-campaign-generate` | Wraps `engagement-ai` with auction prompt set |
 
-## The One Rule
-**Every piece of content must link to the active monthly hero funnel.** Otherwise you're producing assets, not building a business.
+All four follow Cost Controls memory: quota check, response cache, JWT verify.
 
----
+## Footprint
+~14 new files (4 pages, 4 edge functions, 1 migration, ~5 small components/hooks), ~3 edits (ERP Control Center registry, sidebar, App routes). **Large scope** — full Plan Mode build.
 
-Want me to (a) build a dashboard widget that shows this week's content schedule against what's actually shipped, (b) wire automated reminders into your task tracker, or (c) just leave this as your reference doc?
+## Out of Scope (v1)
+- Real-time call transcription (upload only).
+- Native PPTX export (PDF print only).
+- Auction auto-send (assets only; sending stays in your existing email tools).
+- Andromeda image-ad generator.
+
+## Open Question Before Build
+The Focused Driven Coach edge functions use `storysmith-draft` and Coach-specific schemas. Confirm before I build:
+1. **Port code 1:1 or rewrite for Coach Lyman patterns?** Recommend rewrite — your `engagement-ai` unified handler, AI cost controls, and `useRequireAdmin` differ enough that direct copy will break.
+2. **Financing**: confirm the "extend FocusOS Capital" approach instead of a standalone page.
