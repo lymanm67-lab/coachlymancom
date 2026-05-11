@@ -11,7 +11,7 @@ import { CreditCard, ExternalLink, Save, AlertCircle, CheckCircle2, XCircle, Ref
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type BnplCheck = {
-  account: { id: string; country: string; default_currency: string; charges_enabled: boolean; payouts_enabled: boolean };
+  account: { id: string; country: string; default_currency: string; charges_enabled: boolean; payouts_enabled: boolean } | null;
   configuration: { id: string; name: string; is_default: boolean } | null;
   methods: { id: string; label: string; available: boolean; preference: string | null; status_reason: string | null }[];
 };
