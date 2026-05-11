@@ -51,7 +51,7 @@ const AdminTracks = () => {
       .from("learning_tracks")
       .select("*")
       .order("display_order", { ascending: true });
-    setTracks((data as Track[]) || []);
+    setTracks((data as unknown as unknown as Track[]) || []);
     setLoading(false);
   };
 

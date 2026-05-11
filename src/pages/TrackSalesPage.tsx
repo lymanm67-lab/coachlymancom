@@ -46,7 +46,7 @@ const TrackSalesPage = () => {
       .eq("published", true)
       .maybeSingle()
       .then(({ data }) => {
-        setTrack(data as Track | null);
+        setTrack(data as unknown as unknown as Track | null);
         setLoading(false);
       });
   }, [slug]);

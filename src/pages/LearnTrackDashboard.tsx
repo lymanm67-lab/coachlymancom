@@ -49,7 +49,7 @@ const LearnTrackDashboard = () => {
         setLoading(false);
         return;
       }
-      setTrack(trackData as Track);
+      setTrack(trackData as unknown as Track);
 
       const { data: session } = await supabase.auth.getSession();
       if (!session?.session) {

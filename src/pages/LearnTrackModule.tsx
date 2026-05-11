@@ -33,7 +33,7 @@ const LearnTrackModule = () => {
         .eq("slug", slug)
         .maybeSingle();
       if (!t) { setLoading(false); return; }
-      setTrack(t as Track);
+      setTrack(t as unknown as Track);
 
       const { data: session } = await supabase.auth.getSession();
       if (!session?.session) {
