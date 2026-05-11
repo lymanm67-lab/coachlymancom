@@ -54,6 +54,9 @@ const categories: Category[] = [
     id: "funnels", label: "Sales & Funnels", icon: Target, colorClass: "text-rose-400",
     apps: [
       { name: "AI Sales Coach", path: "/admin/sales-coach", description: "Score call transcripts (COD rubric)", type: "admin" },
+      { name: "Auction Campaign Playbook", path: "/admin/auction-playbook", description: "96-hour scarcity launch generator", type: "admin" },
+      { name: "Deck Generator", path: "/admin/deck-generator", description: "Outline → conversion deck in 90s", type: "admin" },
+      { name: "Card Decline Recovery", path: "/admin/financing-recovery", description: "Recover failed Stripe charges", type: "admin" },
       { name: "Funnel Manager", path: "/admin/funnels", description: "Manage funnels", type: "admin" },
       { name: "Funnel Analytics", path: "/admin/funnel-analytics", description: "Performance data", type: "admin" },
       { name: "Strategy Call", path: "/strategy-call", description: "Booking page", type: "public" },

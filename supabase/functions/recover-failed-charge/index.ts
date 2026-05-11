@@ -70,10 +70,11 @@ serve(async (req) => {
       // Cache to failed_charge_recoveries (best effort)
       for (const pi of failed) {
         await supabase.from("failed_charge_recoveries").upsert({
+          user_id: userId,
           stripe_payment_intent_id: pi.id,
           customer_email: pi.receipt_email || pi.charges?.data?.[0]?.billing_details?.email || null,
           customer_name: pi.charges?.data?.[0]?.billing_details?.name || null,
-          amount_cents: pi.amount,
+          amount: pi.amount,
           currency: pi.currency,
           failure_reason: pi.last_payment_error?.message || pi.cancellation_reason || pi.status,
           status: "open",
@@ -118,7 +119,7 @@ serve(async (req) => {
       }
 
       await supabase.from("failed_charge_recoveries")
-        .update({ status: "contacted", recovered_at: new Date().toISOString() })
+        .update({ status: "contacted", recovery_email_sent_at: new Date().toISOString() })
         .eq("stripe_payment_intent_id", payment_intent_id);
 
       return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -133,7 +134,11 @@ serve(async (req) => {
       const result = await stripe(`payment_intents/${payment_intent_id}/confirm`, { method: "POST" });
       if (result.status === "succeeded") {
         await supabase.from("failed_charge_recoveries")
-          .update({ status: "recovered", recovered_at: new Date().toISOString() })
+          .update({ status: "recovered", last_attempt_at: new Date().toISOString() })
+          .eq("stripe_payment_intent_id", payment_intent_id);
+      } else {
+        await supabase.from("failed_charge_recoveries")
+          .update({ last_attempt_at: new Date().toISOString() })
           .eq("stripe_payment_intent_id", payment_intent_id);
       }
       return new Response(JSON.stringify({ status: result.status, payment_intent: result }), {
