@@ -5504,6 +5504,60 @@ export type Database = {
           },
         ]
       }
+      financing_options: {
+        Row: {
+          application_url: string | null
+          apr_estimate: string | null
+          created_at: string
+          description: string | null
+          display_name: string
+          display_order: number
+          enabled: boolean
+          id: string
+          max_amount_cents: number
+          min_amount_cents: number
+          notes: string | null
+          provider: string
+          term_months_max: number | null
+          term_months_min: number | null
+          updated_at: string
+        }
+        Insert: {
+          application_url?: string | null
+          apr_estimate?: string | null
+          created_at?: string
+          description?: string | null
+          display_name: string
+          display_order?: number
+          enabled?: boolean
+          id?: string
+          max_amount_cents?: number
+          min_amount_cents?: number
+          notes?: string | null
+          provider: string
+          term_months_max?: number | null
+          term_months_min?: number | null
+          updated_at?: string
+        }
+        Update: {
+          application_url?: string | null
+          apr_estimate?: string | null
+          created_at?: string
+          description?: string | null
+          display_name?: string
+          display_order?: number
+          enabled?: boolean
+          id?: string
+          max_amount_cents?: number
+          min_amount_cents?: number
+          notes?: string | null
+          provider?: string
+          term_months_max?: number | null
+          term_months_min?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       flipbook_views: {
         Row: {
           created_at: string
@@ -6543,6 +6597,119 @@ export type Database = {
           last_activity_at?: string | null
           score?: number
           signals?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      learning_track_progress: {
+        Row: {
+          certificate_issued_at: string | null
+          completed_at: string | null
+          completed_module_indices: number[]
+          created_at: string
+          current_module_index: number
+          id: string
+          last_accessed_at: string
+          started_at: string
+          track_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          certificate_issued_at?: string | null
+          completed_at?: string | null
+          completed_module_indices?: number[]
+          created_at?: string
+          current_module_index?: number
+          id?: string
+          last_accessed_at?: string
+          started_at?: string
+          track_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          certificate_issued_at?: string | null
+          completed_at?: string | null
+          completed_module_indices?: number[]
+          created_at?: string
+          current_module_index?: number
+          id?: string
+          last_accessed_at?: string
+          started_at?: string
+          track_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_track_progress_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "learning_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_tracks: {
+        Row: {
+          certificate_template: string | null
+          created_at: string
+          description: string | null
+          display_order: number
+          drip_days: number
+          duration_minutes: number | null
+          hero_image_url: string | null
+          id: string
+          level: string | null
+          modules: Json
+          outcomes: Json | null
+          pillar: string
+          price_cents: number
+          published: boolean
+          slug: string
+          stripe_price_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          certificate_template?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          drip_days?: number
+          duration_minutes?: number | null
+          hero_image_url?: string | null
+          id?: string
+          level?: string | null
+          modules?: Json
+          outcomes?: Json | null
+          pillar?: string
+          price_cents?: number
+          published?: boolean
+          slug: string
+          stripe_price_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          certificate_template?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          drip_days?: number
+          duration_minutes?: number | null
+          hero_image_url?: string | null
+          id?: string
+          level?: string | null
+          modules?: Json
+          outcomes?: Json | null
+          pillar?: string
+          price_cents?: number
+          published?: boolean
+          slug?: string
+          stripe_price_id?: string | null
+          title?: string
           updated_at?: string
         }
         Relationships: []
