@@ -53,6 +53,7 @@ const categories: Category[] = [
   {
     id: "funnels", label: "Sales & Funnels", icon: Target, colorClass: "text-rose-400",
     apps: [
+      { name: "AI Sales Coach", path: "/admin/sales-coach", description: "Score call transcripts (COD rubric)", type: "admin" },
       { name: "Funnel Manager", path: "/admin/funnels", description: "Manage funnels", type: "admin" },
       { name: "Funnel Analytics", path: "/admin/funnel-analytics", description: "Performance data", type: "admin" },
       { name: "Strategy Call", path: "/strategy-call", description: "Booking page", type: "public" },
