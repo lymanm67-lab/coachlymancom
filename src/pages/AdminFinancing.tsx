@@ -92,6 +92,77 @@ const AdminFinancing = () => {
           </div>
         </div>
 
+        <Card className="bg-card/50 border-primary/20">
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <div>
+              <CardTitle className="text-lg">Stripe BNPL Eligibility</CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">
+                Live status from your Stripe account's default payment method configuration.
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={checkBnpl} disabled={bnplLoading}>
+              <RefreshCw className={`h-3.5 w-3.5 mr-2 ${bnplLoading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {bnplError && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{bnplError}</AlertDescription>
+              </Alert>
+            )}
+            {bnpl && (
+              <>
+                <div className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+                  <span>Account: <code className="text-foreground">{bnpl.account.id}</code></span>
+                  <span>Country: <strong className="text-foreground uppercase">{bnpl.account.country}</strong></span>
+                  <span>Currency: <strong className="text-foreground uppercase">{bnpl.account.default_currency}</strong></span>
+                  <span>Charges: {bnpl.account.charges_enabled ? "✅" : "❌"}</span>
+                  <span>Payouts: {bnpl.account.payouts_enabled ? "✅" : "❌"}</span>
+                  {bnpl.configuration && <span>Config: <code className="text-foreground">{bnpl.configuration.name}</code></span>}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {bnpl.methods.map((m) => {
+                    const enabled = m.available && m.preference === "on";
+                    const ineligible = !m.available;
+                    return (
+                      <div
+                        key={m.id}
+                        className={`flex items-center justify-between rounded-md border px-3 py-2 ${
+                          enabled
+                            ? "border-emerald-500/40 bg-emerald-500/5"
+                            : ineligible
+                              ? "border-destructive/40 bg-destructive/5"
+                              : "border-amber-500/40 bg-amber-500/5"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          {enabled ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                          ) : (
+                            <XCircle className={`h-4 w-4 ${ineligible ? "text-destructive" : "text-amber-500"}`} />
+                          )}
+                          <span className="font-medium text-sm">{m.label}</span>
+                        </div>
+                        <Badge variant="outline" className="text-[10px]">
+                          {ineligible ? "Ineligible" : enabled ? "Live" : "Off"}
+                        </Badge>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  <strong>Live</strong> = Stripe approved + turned on. <strong>Off</strong> = approved but disabled in dashboard. <strong>Ineligible</strong> = Stripe will not offer this method (business category, country, or currency restriction).
+                </p>
+              </>
+            )}
+            {!bnpl && !bnplError && bnplLoading && (
+              <p className="text-sm text-muted-foreground">Checking Stripe...</p>
+            )}
+          </CardContent>
+        </Card>
+
         <Alert className="border-primary/40 bg-primary/5">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Stripe BNPL is automatic</AlertTitle>
