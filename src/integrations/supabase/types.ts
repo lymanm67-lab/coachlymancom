@@ -1417,6 +1417,57 @@ export type Database = {
         }
         Relationships: []
       }
+      auction_campaigns: {
+        Row: {
+          created_at: string
+          end_at: string | null
+          generated_assets: Json | null
+          id: string
+          list_size: number | null
+          name: string
+          notes: string | null
+          offer: string | null
+          revenue_actual: number | null
+          start_at: string | null
+          status: string
+          target_revenue: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          end_at?: string | null
+          generated_assets?: Json | null
+          id?: string
+          list_size?: number | null
+          name: string
+          notes?: string | null
+          offer?: string | null
+          revenue_actual?: number | null
+          start_at?: string | null
+          status?: string
+          target_revenue?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          end_at?: string | null
+          generated_assets?: Json | null
+          id?: string
+          list_size?: number | null
+          name?: string
+          notes?: string | null
+          offer?: string | null
+          revenue_actual?: number | null
+          start_at?: string | null
+          status?: string
+          target_revenue?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audience_personas: {
         Row: {
           ai_summary: string | null
@@ -5255,6 +5306,54 @@ export type Database = {
         }
         Relationships: []
       }
+      failed_charge_recoveries: {
+        Row: {
+          amount: number | null
+          created_at: string
+          currency: string | null
+          customer_email: string | null
+          customer_name: string | null
+          failure_reason: string | null
+          id: string
+          last_attempt_at: string | null
+          recovery_email_sent_at: string | null
+          status: string
+          stripe_payment_intent_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          customer_email?: string | null
+          customer_name?: string | null
+          failure_reason?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          recovery_email_sent_at?: string | null
+          status?: string
+          stripe_payment_intent_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          currency?: string | null
+          customer_email?: string | null
+          customer_name?: string | null
+          failure_reason?: string | null
+          id?: string
+          last_attempt_at?: string | null
+          recovery_email_sent_at?: string | null
+          status?: string
+          stripe_payment_intent_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       financial_documents: {
         Row: {
           category: string
@@ -6037,6 +6136,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      generated_decks: {
+        Row: {
+          audience: string | null
+          created_at: string
+          deck_json: Json | null
+          goal: string | null
+          id: string
+          outline_input: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          audience?: string | null
+          created_at?: string
+          deck_json?: Json | null
+          goal?: string | null
+          id?: string
+          outline_input?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          audience?: string | null
+          created_at?: string
+          deck_json?: Json | null
+          goal?: string | null
+          id?: string
+          outline_input?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       gift_claims: {
         Row: {
@@ -9013,6 +9148,54 @@ export type Database = {
           service_type?: string | null
           status?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      sales_call_reviews: {
+        Row: {
+          audio_url: string | null
+          call_date: string | null
+          close_outcome: string | null
+          closer_name: string | null
+          created_at: string
+          feedback: string | null
+          id: string
+          next_drill: string | null
+          overall_score: number | null
+          rubric_scores: Json | null
+          transcript: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          audio_url?: string | null
+          call_date?: string | null
+          close_outcome?: string | null
+          closer_name?: string | null
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          next_drill?: string | null
+          overall_score?: number | null
+          rubric_scores?: Json | null
+          transcript?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          audio_url?: string | null
+          call_date?: string | null
+          close_outcome?: string | null
+          closer_name?: string | null
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          next_drill?: string | null
+          overall_score?: number | null
+          rubric_scores?: Json | null
+          transcript?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
