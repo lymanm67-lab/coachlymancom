@@ -70,9 +70,19 @@ serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
     );
   } catch (e: any) {
-    return new Response(JSON.stringify({ error: e.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
-    });
+    const msg: string = e?.message || String(e);
+    const isPermission = /permission|rak_/i.test(msg);
+    return new Response(
+      JSON.stringify({
+        error: msg,
+        hint: isPermission
+          ? "Your Stripe restricted key is missing read permissions. In Stripe Dashboard → Developers → API keys → edit the key and grant: 'Payment Method Configurations: Read' and 'Account: Read'. Or use a Standard secret key."
+          : null,
+      }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      },
+    );
   }
 });
