@@ -115,7 +115,11 @@ const AdminFinancing = () => {
             {bnplError && (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{bnplError}</AlertDescription>
+                <AlertTitle>Stripe check failed</AlertTitle>
+                <AlertDescription className="space-y-2">
+                  <p className="text-xs font-mono break-all">{bnplError}</p>
+                  {bnplHint && <p className="text-sm">{bnplHint}</p>}
+                </AlertDescription>
               </Alert>
             )}
             {bnpl && (
