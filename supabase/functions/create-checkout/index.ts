@@ -74,11 +74,20 @@ serve(async (req) => {
           quantity: 1,
         }];
 
+    // Enable BNPL/financing options for one-time payments above $50.
+    // Stripe auto-displays only the methods enabled in your dashboard + within their amount limits.
+    const isOneTime = (mode || "payment") === "payment";
+    const enableBNPL = isOneTime && body.enable_bnpl !== false && (amount_cents ?? 0) >= 5000;
+    const paymentMethodTypes = enableBNPL
+      ? ["card", "affirm", "klarna", "afterpay_clearpay"]
+      : undefined;
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : customer_email || undefined,
       line_items,
       mode: mode || "payment",
+      ...(paymentMethodTypes ? { payment_method_types: paymentMethodTypes as any } : {}),
       success_url: success_url || `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: cancel_url || `${origin}/payment-canceled`,
     });
