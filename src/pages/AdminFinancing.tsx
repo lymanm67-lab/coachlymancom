@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
-import { CreditCard, ExternalLink, Save, AlertCircle } from "lucide-react";
+import { CreditCard, ExternalLink, Save, AlertCircle, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+type BnplCheck = {
+  account: { id: string; country: string; default_currency: string; charges_enabled: boolean; payouts_enabled: boolean };
+  configuration: { id: string; name: string; is_default: boolean } | null;
+  methods: { id: string; label: string; available: boolean; preference: string | null; status_reason: string | null }[];
+};
 
 type FinancingOption = {
   id: string;
