@@ -115,11 +115,17 @@ const AdminFinancing = () => {
             {bnpl && (
               <>
                 <div className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
-                  <span>Account: <code className="text-foreground">{bnpl.account.id}</code></span>
-                  <span>Country: <strong className="text-foreground uppercase">{bnpl.account.country}</strong></span>
-                  <span>Currency: <strong className="text-foreground uppercase">{bnpl.account.default_currency}</strong></span>
-                  <span>Charges: {bnpl.account.charges_enabled ? "✅" : "❌"}</span>
-                  <span>Payouts: {bnpl.account.payouts_enabled ? "✅" : "❌"}</span>
+                  {bnpl.account ? (
+                    <>
+                      <span>Account: <code className="text-foreground">{bnpl.account.id}</code></span>
+                      <span>Country: <strong className="text-foreground uppercase">{bnpl.account.country}</strong></span>
+                      <span>Currency: <strong className="text-foreground uppercase">{bnpl.account.default_currency}</strong></span>
+                      <span>Charges: {bnpl.account.charges_enabled ? "✅" : "❌"}</span>
+                      <span>Payouts: {bnpl.account.payouts_enabled ? "✅" : "❌"}</span>
+                    </>
+                  ) : (
+                    <span className="italic">Account details unavailable (restricted Stripe key)</span>
+                  )}
                   {bnpl.configuration && <span>Config: <code className="text-foreground">{bnpl.configuration.name}</code></span>}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
