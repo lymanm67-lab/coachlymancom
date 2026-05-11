@@ -52,14 +52,16 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        account: {
-          id: account.id,
-          country: account.country,
-          default_currency: account.default_currency,
-          business_type: account.business_type,
-          charges_enabled: account.charges_enabled,
-          payouts_enabled: account.payouts_enabled,
-        },
+        account: account
+          ? {
+              id: account.id,
+              country: account.country,
+              default_currency: account.default_currency,
+              business_type: account.business_type,
+              charges_enabled: account.charges_enabled,
+              payouts_enabled: account.payouts_enabled,
+            }
+          : null,
         configuration: defaultConfig
           ? { id: defaultConfig.id, name: defaultConfig.name, is_default: (defaultConfig as any).is_default }
           : null,
