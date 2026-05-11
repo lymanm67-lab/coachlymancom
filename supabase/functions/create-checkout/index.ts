@@ -82,17 +82,36 @@ serve(async (req) => {
       ? ["card", "affirm", "klarna", "afterpay_clearpay"]
       : undefined;
 
-    const session = await stripe.checkout.sessions.create({
+    const buildParams = (pmTypes?: string[]) => ({
       customer: customerId,
       customer_email: customerId ? undefined : customer_email || undefined,
       line_items,
       mode: mode || "payment",
-      ...(paymentMethodTypes ? { payment_method_types: paymentMethodTypes as any } : {}),
+      ...(pmTypes ? { payment_method_types: pmTypes as any } : {}),
       success_url: success_url || `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: cancel_url || `${origin}/payment-canceled`,
     });
 
-    return new Response(JSON.stringify({ url: session.url, payment_method_types: session.payment_method_types, amount_total: session.amount_total }), {
+    let session;
+    let bnplFallback = false;
+    try {
+      session = await stripe.checkout.sessions.create(buildParams(paymentMethodTypes));
+    } catch (e: any) {
+      if (paymentMethodTypes && /payment method type/i.test(e?.message || "")) {
+        console.warn("[CREATE-CHECKOUT] BNPL not activated, retrying card-only:", e.message);
+        bnplFallback = true;
+        session = await stripe.checkout.sessions.create(buildParams(undefined));
+      } else {
+        throw e;
+      }
+    }
+
+    return new Response(JSON.stringify({
+      url: session.url,
+      payment_method_types: session.payment_method_types,
+      amount_total: session.amount_total,
+      bnpl_fallback: bnplFallback,
+    }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });
