@@ -92,7 +92,7 @@ serve(async (req) => {
       cancel_url: cancel_url || `${origin}/payment-canceled`,
     });
 
-    return new Response(JSON.stringify({ url: session.url }), {
+    return new Response(JSON.stringify({ url: session.url, payment_method_types: session.payment_method_types, amount_total: session.amount_total }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });
