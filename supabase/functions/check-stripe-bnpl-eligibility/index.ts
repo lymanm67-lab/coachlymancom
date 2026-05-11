@@ -25,8 +25,13 @@ serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    // Get account info
-    const account = await stripe.accounts.retrieve();
+    // Get account info (optional — restricted keys may lack permission)
+    let account: any = null;
+    try {
+      account = await stripe.accounts.retrieve();
+    } catch (_e) {
+      account = null;
+    }
 
     // Get default payment method configuration
     const configs = await stripe.paymentMethodConfigurations.list({ limit: 10 });
