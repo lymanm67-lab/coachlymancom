@@ -57,6 +57,7 @@ const categories: Category[] = [
       { name: "Auction Campaign Playbook", path: "/admin/auction-playbook", description: "96-hour scarcity launch generator", type: "admin" },
       { name: "Deck Generator", path: "/admin/deck-generator", description: "Outline → conversion deck in 90s", type: "admin" },
       { name: "Card Decline Recovery", path: "/admin/financing-recovery", description: "Recover failed Stripe charges", type: "admin" },
+      { name: "Client Financing", path: "/admin/financing", description: "Affirm, Klarna, Afterpay, BNPL config", type: "admin" },
       { name: "Funnel Manager", path: "/admin/funnels", description: "Manage funnels", type: "admin" },
       { name: "Funnel Analytics", path: "/admin/funnel-analytics", description: "Performance data", type: "admin" },
       { name: "Strategy Call", path: "/strategy-call", description: "Booking page", type: "public" },
@@ -85,6 +86,8 @@ const categories: Category[] = [
     apps: [
       { name: "Network", path: "/network", description: "Community home", type: "public" },
       { name: "Courses", path: "/admin/courses", description: "Course management", type: "admin" },
+      { name: "Learning Tracks", path: "/admin/tracks", description: "Build packaged tracks (Coursiv-style)", type: "admin" },
+      { name: "Tracks Catalog", path: "/tracks", description: "Public learning track catalog", type: "public" },
       { name: "Events", path: "/admin/events", description: "Event management", type: "admin" },
       { name: "Affiliates", path: "/admin/affiliates", description: "Partner management", type: "admin" },
     ],

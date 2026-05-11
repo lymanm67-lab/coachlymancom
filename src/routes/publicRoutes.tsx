@@ -34,6 +34,10 @@ const ROICalculatorPage = lazy(() => import("@/pages/ROICalculator"));
 const Products = lazy(() => import("@/pages/Products"));
 const Gifts = lazy(() => import("@/pages/Gifts"));
 const GiftShop = lazy(() => import("@/pages/GiftShop"));
+const TracksIndex = lazy(() => import("@/pages/TracksIndex"));
+const TrackSalesPage = lazy(() => import("@/pages/TrackSalesPage"));
+const LearnTrackDashboard = lazy(() => import("@/pages/LearnTrackDashboard"));
+const LearnTrackModule = lazy(() => import("@/pages/LearnTrackModule"));
 const DODDEbook = lazy(() => import("@/pages/DODDEbook"));
 const IWillEbook = lazy(() => import("@/pages/IWillEbook"));
 const SacredGreeksEbook = lazy(() => import("@/pages/SacredGreeksEbook"));
@@ -103,6 +107,10 @@ export interface RouteConfig {
 
 export const publicRoutes: RouteConfig[] = [
   { path: "/", element: <P><Index /></P> },
+  { path: "/tracks", element: <P><TracksIndex /></P> },
+  { path: "/tracks/:slug", element: <P><TrackSalesPage /></P> },
+  { path: "/learn/:slug", element: <P><LearnTrackDashboard /></P> },
+  { path: "/learn/:slug/module/:index", element: <P><LearnTrackModule /></P> },
   { path: "/sacred-not-sinful", element: <P><SacredNotSinful /></P> },
   { path: "/focus-driven-coaching", element: <P><FocusDrivenCoaching /></P> },
   { path: "/coaching-for-coaches", element: <P><CoachingForCoaches /></P> },
