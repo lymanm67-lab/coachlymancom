@@ -14,7 +14,7 @@ import { Gavel, Loader2, Sparkles, Mail, Share2 } from "lucide-react";
 interface Email { send_at_label: string; subject: string; preview: string; body: string; }
 interface SocialPost { platform: string; hook: string; body: string; cta: string; }
 interface CampaignData { landing_hook: string; emails: Email[]; social_posts: SocialPost[]; }
-interface CampaignRow { id: string; offer_name: string; audience: string; transformation: string; price: string | null; assets: CampaignData | null; created_at: string; }
+interface CampaignRow { id: string; name: string; offer: string | null; notes: string | null; generated_assets: CampaignData | null; created_at: string; }
 
 const AuctionPlaybook = () => {
   const { checking, isAdmin } = useRequireAdmin();
@@ -49,9 +49,14 @@ const AuctionPlaybook = () => {
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
 
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
       const { data: row, error: insErr } = await supabase.from("auction_campaigns").insert({
-        offer_name: offerName, audience, transformation, price: price || null,
-        urgency_reason: urgency || null, assets: data,
+        user_id: user.id,
+        name: offerName,
+        offer: transformation,
+        notes: JSON.stringify({ audience, price, urgency }),
+        generated_assets: data as any,
       }).select().single();
       if (insErr) throw insErr;
 
@@ -104,7 +109,7 @@ const AuctionPlaybook = () => {
               {campaigns.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
               {campaigns.map(c => (
                 <button key={c.id} onClick={() => setActive(c)} className={`w-full text-left p-3 rounded-lg border transition ${active?.id === c.id ? "border-amber-400 bg-amber-500/5" : "border-border hover:bg-muted"}`}>
-                  <p className="font-medium text-sm">{c.offer_name}</p>
+                  <p className="font-medium text-sm">{c.name}</p>
                   <p className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleString()}</p>
                 </button>
               ))}
@@ -112,17 +117,17 @@ const AuctionPlaybook = () => {
           </Card>
         </div>
 
-        {active?.assets && (
+        {active?.generated_assets && (
           <div className="mt-8 space-y-6">
             <Card>
               <CardHeader><CardTitle className="text-lg">Landing Page Hook</CardTitle></CardHeader>
-              <CardContent><p className="text-xl font-medium">{active.assets.landing_hook}</p></CardContent>
+              <CardContent><p className="text-xl font-medium">{active.generated_assets.landing_hook}</p></CardContent>
             </Card>
 
             <Card>
               <CardHeader><CardTitle className="text-lg flex items-center gap-2"><Mail className="w-5 h-5" /> Email Sequence (7)</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                {active.assets.emails.map((em, i) => (
+                {active.generated_assets.emails.map((em, i) => (
                   <div key={i} className="border rounded-lg p-4 bg-card/50">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-semibold uppercase text-amber-400">{em.send_at_label}</span>
@@ -138,7 +143,7 @@ const AuctionPlaybook = () => {
             <Card>
               <CardHeader><CardTitle className="text-lg flex items-center gap-2"><Share2 className="w-5 h-5" /> Social Posts (5)</CardTitle></CardHeader>
               <CardContent className="grid md:grid-cols-2 gap-4">
-                {active.assets.social_posts.map((p, i) => (
+                {active.generated_assets.social_posts.map((p, i) => (
                   <div key={i} className="border rounded-lg p-4 bg-card/50">
                     <span className="text-xs font-semibold uppercase text-amber-400">{p.platform}</span>
                     <p className="font-bold mt-1">{p.hook}</p>

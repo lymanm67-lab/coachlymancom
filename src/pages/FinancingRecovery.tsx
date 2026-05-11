@@ -14,12 +14,12 @@ interface Recovery {
   stripe_payment_intent_id: string;
   customer_email: string | null;
   customer_name: string | null;
-  amount_cents: number | null;
+  amount: number | null;
   currency: string | null;
   failure_reason: string | null;
   status: string | null;
   created_at: string;
-  recovered_at: string | null;
+  recovery_email_sent_at: string | null;
 }
 
 const FinancingRecovery = () => {
@@ -83,7 +83,7 @@ const FinancingRecovery = () => {
   };
 
   const fmtMoney = (cents: number | null, cur: string | null) =>
-    cents == null ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: (cur || "usd").toUpperCase() }).format(cents / 100);
+    cents == null ? "n/a" : new Intl.NumberFormat("en-US", { style: "currency", currency: (cur || "usd").toUpperCase() }).format(cents / 100);
 
   if (checking) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin" /></div>;
   if (!isAdmin) return null;
@@ -117,7 +117,7 @@ const FinancingRecovery = () => {
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{r.customer_name || r.customer_email || "Unknown customer"}</p>
                         {r.customer_email && r.customer_name && <p className="text-xs text-muted-foreground">{r.customer_email}</p>}
-                        <p className="text-sm mt-1"><span className="font-mono text-amber-400">{fmtMoney(r.amount_cents, r.currency)}</span> · <span className="text-muted-foreground">{r.failure_reason || "unknown reason"}</span></p>
+                        <p className="text-sm mt-1"><span className="font-mono text-amber-400">{fmtMoney(r.amount, r.currency)}</span> · <span className="text-muted-foreground">{r.failure_reason || "unknown reason"}</span></p>
                         <p className="text-[10px] text-muted-foreground mt-1">{r.stripe_payment_intent_id}</p>
                       </div>
                       <div className="flex flex-col items-end gap-2">

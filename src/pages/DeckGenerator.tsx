@@ -13,7 +13,7 @@ import { Presentation, Loader2, Sparkles, ChevronLeft, ChevronRight } from "luci
 
 interface Slide { type: string; headline: string; subhead?: string; bullets?: string[]; note?: string; }
 interface DeckData { title: string; subtitle?: string; slides: Slide[]; }
-interface DeckRow { id: string; title: string; outline: string; deck_data: DeckData | null; created_at: string; }
+interface DeckRow { id: string; title: string; outline_input: string | null; deck_json: DeckData | null; created_at: string; }
 
 const DeckGenerator = () => {
   const { checking, isAdmin } = useRequireAdmin();
@@ -46,8 +46,16 @@ const DeckGenerator = () => {
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
 
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+      const deckData = data as DeckData;
       const { data: row, error: insErr } = await supabase.from("generated_decks").insert({
-        title: (data as DeckData).title, outline, deck_data: data,
+        user_id: user.id,
+        title: deckData.title,
+        outline_input: outline,
+        audience: audience || null,
+        goal: goal || null,
+        deck_json: deckData as any,
       }).select().single();
       if (insErr) throw insErr;
       setActive(row as unknown as DeckRow);
@@ -66,7 +74,7 @@ const DeckGenerator = () => {
   if (checking) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin" /></div>;
   if (!isAdmin) return null;
 
-  const slide = active?.deck_data?.slides[slideIdx];
+  const slide = active?.deck_json?.slides[slideIdx];
 
   return (
     <div className="min-h-screen bg-background">
@@ -110,13 +118,13 @@ const DeckGenerator = () => {
           </Card>
         </div>
 
-        {active?.deck_data && slide && (
+        {active?.deck_json && slide && (
           <div className="mt-8">
             <div className="flex items-center justify-between mb-3 print:hidden">
-              <p className="text-sm text-muted-foreground">Slide {slideIdx + 1} of {active.deck_data.slides.length}</p>
+              <p className="text-sm text-muted-foreground">Slide {slideIdx + 1} of {active.deck_json.slides.length}</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={() => setSlideIdx(i => Math.max(0, i - 1))} disabled={slideIdx === 0}><ChevronLeft className="w-4 h-4" /></Button>
-                <Button size="sm" variant="outline" onClick={() => setSlideIdx(i => Math.min(active.deck_data!.slides.length - 1, i + 1))} disabled={slideIdx === active.deck_data.slides.length - 1}><ChevronRight className="w-4 h-4" /></Button>
+                <Button size="sm" variant="outline" onClick={() => setSlideIdx(i => Math.min(active.deck_json!.slides.length - 1, i + 1))} disabled={slideIdx === active.deck_json.slides.length - 1}><ChevronRight className="w-4 h-4" /></Button>
                 <Button size="sm" variant="outline" onClick={exportPrint}>Print / PDF</Button>
               </div>
             </div>
