@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
-import { CreditCard, ExternalLink, Save, AlertCircle } from "lucide-react";
+import { CreditCard, ExternalLink, Save, AlertCircle, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+type BnplCheck = {
+  account: { id: string; country: string; default_currency: string; charges_enabled: boolean; payouts_enabled: boolean } | null;
+  configuration: { id: string; name: string; is_default: boolean } | null;
+  methods: { id: string; label: string; available: boolean; preference: string | null; status_reason: string | null }[];
+};
 
 type FinancingOption = {
   id: string;
@@ -30,6 +36,29 @@ const AdminFinancing = () => {
   const [options, setOptions] = useState<FinancingOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [bnpl, setBnpl] = useState<BnplCheck | null>(null);
+  const [bnplLoading, setBnplLoading] = useState(false);
+  const [bnplError, setBnplError] = useState<string | null>(null);
+  const [bnplHint, setBnplHint] = useState<string | null>(null);
+
+  const checkBnpl = async () => {
+    setBnplLoading(true);
+    setBnplError(null);
+    setBnplHint(null);
+    const { data, error } = await supabase.functions.invoke("check-stripe-bnpl-eligibility");
+    setBnplLoading(false);
+    if (error) return setBnplError(error.message);
+    if ((data as any)?.error) {
+      setBnplError((data as any).error);
+      setBnplHint((data as any).hint || null);
+      return;
+    }
+    setBnpl(data as BnplCheck);
+  };
+
+  useEffect(() => {
+    checkBnpl();
+  }, []);
 
   const load = async () => {
     setLoading(true);
@@ -68,6 +97,87 @@ const AdminFinancing = () => {
             </p>
           </div>
         </div>
+
+        <Card className="bg-card/50 border-primary/20">
+          <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+            <div>
+              <CardTitle className="text-lg">Stripe BNPL Eligibility</CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">
+                Live status from your Stripe account's default payment method configuration.
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={checkBnpl} disabled={bnplLoading}>
+              <RefreshCw className={`h-3.5 w-3.5 mr-2 ${bnplLoading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {bnplError && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Stripe check failed</AlertTitle>
+                <AlertDescription className="space-y-2">
+                  <p className="text-xs font-mono break-all">{bnplError}</p>
+                  {bnplHint && <p className="text-sm">{bnplHint}</p>}
+                </AlertDescription>
+              </Alert>
+            )}
+            {bnpl && (
+              <>
+                <div className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+                  {bnpl.account ? (
+                    <>
+                      <span>Account: <code className="text-foreground">{bnpl.account.id}</code></span>
+                      <span>Country: <strong className="text-foreground uppercase">{bnpl.account.country}</strong></span>
+                      <span>Currency: <strong className="text-foreground uppercase">{bnpl.account.default_currency}</strong></span>
+                      <span>Charges: {bnpl.account.charges_enabled ? "✅" : "❌"}</span>
+                      <span>Payouts: {bnpl.account.payouts_enabled ? "✅" : "❌"}</span>
+                    </>
+                  ) : (
+                    <span className="italic">Account details unavailable (restricted Stripe key)</span>
+                  )}
+                  {bnpl.configuration && <span>Config: <code className="text-foreground">{bnpl.configuration.name}</code></span>}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {bnpl.methods.map((m) => {
+                    const enabled = m.available && m.preference === "on";
+                    const ineligible = !m.available;
+                    return (
+                      <div
+                        key={m.id}
+                        className={`flex items-center justify-between rounded-md border px-3 py-2 ${
+                          enabled
+                            ? "border-emerald-500/40 bg-emerald-500/5"
+                            : ineligible
+                              ? "border-destructive/40 bg-destructive/5"
+                              : "border-amber-500/40 bg-amber-500/5"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          {enabled ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                          ) : (
+                            <XCircle className={`h-4 w-4 ${ineligible ? "text-destructive" : "text-amber-500"}`} />
+                          )}
+                          <span className="font-medium text-sm">{m.label}</span>
+                        </div>
+                        <Badge variant="outline" className="text-[10px]">
+                          {ineligible ? "Ineligible" : enabled ? "Live" : "Off"}
+                        </Badge>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  <strong>Live</strong> = Stripe approved + turned on. <strong>Off</strong> = approved but disabled in dashboard. <strong>Ineligible</strong> = Stripe will not offer this method (business category, country, or currency restriction).
+                </p>
+              </>
+            )}
+            {!bnpl && !bnplError && bnplLoading && (
+              <p className="text-sm text-muted-foreground">Checking Stripe...</p>
+            )}
+          </CardContent>
+        </Card>
 
         <Alert className="border-primary/40 bg-primary/5">
           <AlertCircle className="h-4 w-4" />
