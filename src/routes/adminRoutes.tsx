@@ -64,6 +64,9 @@ const ViralLab = lazy(() => import("@/pages/ViralLab"));
 const QuickSendStudio = lazy(() => import("@/pages/QuickSendStudio"));
 const QuickSendPicker = lazy(() => import("@/pages/QuickSendPicker"));
 const SalesCoach = lazy(() => import("@/pages/SalesCoach"));
+const AuctionPlaybook = lazy(() => import("@/pages/AuctionPlaybook"));
+const DeckGenerator = lazy(() => import("@/pages/DeckGenerator"));
+const FinancingRecovery = lazy(() => import("@/pages/FinancingRecovery"));
 
 const P = PageTransition;
 
@@ -132,6 +135,9 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/quick-send", element: <P><QuickSendStudio /></P> },
   { path: "/admin/quick-send/picker", element: <P><QuickSendPicker /></P> },
   { path: "/admin/sales-coach", element: <P><SalesCoach /></P> },
+  { path: "/admin/auction-playbook", element: <P><AuctionPlaybook /></P> },
+  { path: "/admin/deck-generator", element: <P><DeckGenerator /></P> },
+  { path: "/admin/financing-recovery", element: <P><FinancingRecovery /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
