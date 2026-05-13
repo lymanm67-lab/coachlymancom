@@ -201,13 +201,13 @@ const QuickSendStudio = () => {
 
   return (
     <>
-      <Helmet><title>Quick Send Video Studio | Coach Lyman</title></Helmet>
+      <Helmet><title>ScreenDrop Studio | Coach Lyman</title></Helmet>
       <div className="container max-w-5xl py-8 px-4 space-y-6">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-heading text-3xl font-bold flex items-center gap-2">
               <Sparkles className="w-7 h-7 text-accent" />
-              Quick Send Video
+              ScreenDrop Studio
             </h1>
             <p className="text-muted-foreground mt-1">Record a webcam or screen video, get a branded shareable link with your CTA.</p>
           </div>
