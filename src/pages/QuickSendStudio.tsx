@@ -3,13 +3,14 @@ import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Recorder, type RecorderResult } from "@/components/quick-send/Recorder";
 import QuickSendActivity from "@/components/quick-send/QuickSendActivity";
+import QuickSendVideoAnalytics from "@/components/quick-send/QuickSendVideoAnalytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions } from "lucide-react";
+import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
