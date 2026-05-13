@@ -207,7 +207,7 @@ const QuickSendStudio = () => {
           <div>
             <h1 className="font-heading text-3xl font-bold flex items-center gap-2">
               <Sparkles className="w-7 h-7 text-accent" />
-              Quick Send Video
+              ScreenDrop Studio
             </h1>
             <p className="text-muted-foreground mt-1">Record a webcam or screen video, get a branded shareable link with your CTA.</p>
           </div>
