@@ -3,13 +3,14 @@ import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { Recorder, type RecorderResult } from "@/components/quick-send/Recorder";
 import QuickSendActivity from "@/components/quick-send/QuickSendActivity";
+import QuickSendVideoAnalytics from "@/components/quick-send/QuickSendVideoAnalytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions } from "lucide-react";
+import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
@@ -57,6 +58,7 @@ const QuickSendStudio = () => {
   const [loadingVideos, setLoadingVideos] = useState(false);
   const [lastCreated, setLastCreated] = useState<{ slug: string; recipientUrl: string; baseUrl: string } | null>(null);
   const [notifyThreshold, setNotifyThreshold] = useState("cta_only");
+  const [analyticsFor, setAnalyticsFor] = useState<{ id: string; title: string } | null>(null);
 
   const loadVideos = async () => {
     setLoadingVideos(true);
@@ -364,10 +366,19 @@ const QuickSendStudio = () => {
                           <Button
                             size="sm"
                             variant="outline"
+                            onClick={() => setAnalyticsFor({ id: v.id, title: v.title })}
+                            title="View per-viewer analytics"
+                            className="ml-auto"
+                          >
+                            <BarChart3 className="w-3.5 h-3.5" />
+                            <span className="ml-1 hidden sm:inline">Analytics</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
                             onClick={() => retranscribe(v.id, !!v.transcript_text)}
                             disabled={retranscribing === v.id}
                             title={v.transcript_text ? "Re-run Whisper transcription" : "Generate transcript with Whisper"}
-                            className="ml-auto"
                           >
                             {retranscribing === v.id
                               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -392,6 +403,12 @@ const QuickSendStudio = () => {
           </TabsContent>
         </Tabs>
       </div>
+      <QuickSendVideoAnalytics
+        videoId={analyticsFor?.id ?? null}
+        videoTitle={analyticsFor?.title}
+        open={!!analyticsFor}
+        onOpenChange={(o) => !o && setAnalyticsFor(null)}
+      />
     </>
   );
 };
