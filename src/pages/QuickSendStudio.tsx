@@ -201,7 +201,7 @@ const QuickSendStudio = () => {
 
   return (
     <>
-      <Helmet><title>Quick Send Video Studio | Coach Lyman</title></Helmet>
+      <Helmet><title>ScreenDrop Studio | Coach Lyman</title></Helmet>
       <div className="container max-w-5xl py-8 px-4 space-y-6">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
