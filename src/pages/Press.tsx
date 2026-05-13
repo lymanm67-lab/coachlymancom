@@ -375,7 +375,7 @@ const Press = () => {
   return (
     <>
       <Helmet>
-        <title>Press & Media | Dr. Lyman Montgomery — Interviews, Podcasts, Articles</title>
+        <title>Press & Media | Dr. Lyman Montgomery Interviews</title>
         <meta name="description" content="Explore Dr. Lyman Montgomery's media features: interviews in Resolute Magazine, podcast appearances, Medium articles on faith & Greek life, compliance leadership, and published books." />
         <meta name="keywords" content="Dr. Lyman Montgomery, press, media, interviews, podcasts, Sacred Greeks, BGLO, Black Greek letter organizations, faith and fraternity, compliance, leadership coaching, Medium articles, DODD compliance, Ohio DODD, FDCA, Focused-Driven Compliance, TechBullion, Time Business News" />
         <link rel="canonical" href="https://www.coachlyman.com/press" />

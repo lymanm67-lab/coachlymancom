@@ -88,6 +88,12 @@ const Pricing = () => (
       <title>Plans & Pricing | Coach Lyman Montgomery</title>
       <meta name="description" content="Compare Coach Lyman's leadership development plans. Free Explorer tier, Pro Leader coaching access, and Enterprise team solutions with custom pricing." />
       <link rel="canonical" href="https://www.coachlyman.com/pricing" />
+      <meta property="og:title" content="Plans & Pricing | Coach Lyman Montgomery" />
+      <meta property="og:description" content="Compare Coach Lyman's leadership development plans. Free Explorer, Pro Leader, and Enterprise tiers." />
+      <meta property="og:url" content="https://www.coachlyman.com/pricing" />
+      <meta property="og:type" content="website" />
+      <meta property="og:image" content="https://www.coachlyman.com/og-image.jpg" />
+      <link rel="canonical" href="https://www.coachlyman.com/pricing" />
       <script type="application/ld+json">{`
         {
           "@context": "https://schema.org",

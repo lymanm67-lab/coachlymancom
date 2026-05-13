@@ -210,27 +210,8 @@ serve(async (req) => {
       }
     }
 
-    // Dynamic podcast episodes from Jellypod
-    for (const ep of podcastEpisodes) {
-      xml += `  <url>
-    <loc>${ep.url}</loc>
-    <lastmod>${ep.date}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-`;
-    }
-
-    // Podcast platform links
-    for (const link of PODCAST_LINKS) {
-      xml += `  <url>
-    <loc>${link}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-`;
-    }
+    // External podcast URLs (Jellypod episodes, Apple/Spotify/Buzzsprout) intentionally
+    // excluded — sitemaps must only list URLs on the same host (www.coachlyman.com).
 
     xml += `</urlset>`;
 
