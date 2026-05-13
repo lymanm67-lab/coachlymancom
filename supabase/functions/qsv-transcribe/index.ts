@@ -114,13 +114,50 @@ Deno.serve(async (req) => {
       text: (s.text || "").trim(),
     }));
 
+    // Generate short AI summary via Lovable AI Gateway (best-effort)
+    let summary: string | null = null;
+    const lovableKey = Deno.env.get("LOVABLE_API_KEY");
+    const cleanText = text.trim();
+    if (lovableKey && cleanText.length > 80) {
+      try {
+        const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${lovableKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "google/gemini-3-flash-preview",
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You summarize short videos for busy viewers. Output 2-4 tight sentences (max 60 words) capturing the core message and any call to action. No preamble, no markdown, no dashes.",
+              },
+              { role: "user", content: cleanText.slice(0, 8000) },
+            ],
+            temperature: 0.4,
+          }),
+        });
+        if (aiRes.ok) {
+          const aiJson = await aiRes.json();
+          summary = aiJson?.choices?.[0]?.message?.content?.trim() || null;
+        } else {
+          console.warn("AI summary failed", aiRes.status, await aiRes.text());
+        }
+      } catch (e) {
+        console.warn("AI summary error", e);
+      }
+    }
+
     await supabase.from("quick_send_videos").update({
       captions_url: pub.publicUrl,
-      transcript_text: text.trim() || null,
+      transcript_text: cleanText || null,
       transcript_segments: compactSegments.length ? compactSegments : null,
+      transcript_summary: summary,
     }).eq("id", video.id);
 
-    return new Response(JSON.stringify({ ok: true, captions_url: pub.publicUrl, length: text.length }), {
+    return new Response(JSON.stringify({ ok: true, captions_url: pub.publicUrl, length: text.length, summary }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
