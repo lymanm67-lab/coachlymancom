@@ -48,7 +48,7 @@ const Blog = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Blog | Leadership, Coaching, and Compliance Insights | Dr. Lyman Montgomery</title>
+        <title>Blog | Leadership & Compliance Insights | Coach Lyman</title>
         <meta name="description" content="Insights on leadership coaching, DODD compliance, faith integration, and personal growth from Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/blog" />
         <meta property="og:title" content="Blog | Dr. Lyman Montgomery" />
