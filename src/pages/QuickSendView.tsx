@@ -327,6 +327,13 @@ const QuickSendView = () => {
                 </Button>
               </div>
 
+              {video.transcript_summary && (
+                <div className="mt-8 rounded-xl border border-accent/30 bg-accent/5 p-4">
+                  <p className="text-xs uppercase tracking-wide text-accent font-semibold mb-2">AI summary</p>
+                  <p className="text-sm leading-relaxed text-foreground/90 whitespace-pre-wrap">{video.transcript_summary}</p>
+                </div>
+              )}
+
               {video.transcript_text && (
                 <TranscriptPanel
                   segments={video.transcript_segments ?? []}
