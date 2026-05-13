@@ -366,10 +366,19 @@ const QuickSendStudio = () => {
                           <Button
                             size="sm"
                             variant="outline"
+                            onClick={() => setAnalyticsFor({ id: v.id, title: v.title })}
+                            title="View per-viewer analytics"
+                            className="ml-auto"
+                          >
+                            <BarChart3 className="w-3.5 h-3.5" />
+                            <span className="ml-1 hidden sm:inline">Analytics</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
                             onClick={() => retranscribe(v.id, !!v.transcript_text)}
                             disabled={retranscribing === v.id}
                             title={v.transcript_text ? "Re-run Whisper transcription" : "Generate transcript with Whisper"}
-                            className="ml-auto"
                           >
                             {retranscribing === v.id
                               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
