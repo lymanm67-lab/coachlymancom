@@ -37,6 +37,7 @@ interface PublicVideo {
   captions_url: string | null;
   transcript_text: string | null;
   transcript_segments: TranscriptSegment[] | null;
+  transcript_summary: string | null;
   cta_label: string;
   cta_url: string;
   expires_at?: string | null;
