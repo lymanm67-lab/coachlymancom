@@ -63,6 +63,7 @@ const SocialScheduler = lazy(() => import("@/pages/SocialScheduler"));
 const ViralLab = lazy(() => import("@/pages/ViralLab"));
 const QuickSendStudio = lazy(() => import("@/pages/QuickSendStudio"));
 const QuickSendPicker = lazy(() => import("@/pages/QuickSendPicker"));
+const ScreenDropPopout = lazy(() => import("@/pages/ScreenDropPopout"));
 const SalesCoach = lazy(() => import("@/pages/SalesCoach"));
 const AuctionPlaybook = lazy(() => import("@/pages/AuctionPlaybook"));
 const DeckGenerator = lazy(() => import("@/pages/DeckGenerator"));
