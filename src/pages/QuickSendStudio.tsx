@@ -212,6 +212,21 @@ const QuickSendStudio = () => {
             <p className="text-muted-foreground mt-1">Record a webcam or screen video, get a branded shareable link with your CTA.</p>
           </div>
           <div className="flex items-center gap-2 text-sm">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const w = window.open(
+                  "/admin/screendrop/popout",
+                  "screendrop_popup",
+                  "popup=yes,width=520,height=720,left=120,top=80,alwaysRaised=yes"
+                );
+                if (!w) toast.error("Popup blocked. Allow popups for this site, then try again.");
+              }}
+              title="Open recorder in a floating window you can drag over any app"
+            >
+              <ExternalLink className="w-4 h-4 mr-2" /> Floating Window
+            </Button>
             <Bell className="w-4 h-4 text-muted-foreground" />
             <Select value={notifyThreshold} onValueChange={updateNotifyThreshold}>
               <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
