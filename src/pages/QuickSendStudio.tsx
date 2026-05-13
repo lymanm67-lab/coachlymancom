@@ -58,6 +58,7 @@ const QuickSendStudio = () => {
   const [loadingVideos, setLoadingVideos] = useState(false);
   const [lastCreated, setLastCreated] = useState<{ slug: string; recipientUrl: string; baseUrl: string } | null>(null);
   const [notifyThreshold, setNotifyThreshold] = useState("cta_only");
+  const [analyticsFor, setAnalyticsFor] = useState<{ id: string; title: string } | null>(null);
 
   const loadVideos = async () => {
     setLoadingVideos(true);
