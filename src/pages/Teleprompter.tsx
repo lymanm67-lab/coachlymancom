@@ -296,6 +296,19 @@ const Teleprompter = () => {
                 >
                   <Maximize className="w-3 h-3 mr-1" /> New Window
                 </Button>
+                <Button
+                  onClick={() => {
+                    const w = window.open("/admin/screendrop/popout", "screendrop_popup",
+                      "popup=yes,width=520,height=720,left=620,top=80,alwaysRaised=yes");
+                    if (!w) { toast({ title: "Popup blocked", description: "Allow popups for this site, then try again.", variant: "destructive" }); return; }
+                    toast({ title: "ScreenDrop opened", description: "Floating recorder window. Pair it with the teleprompter pop-out to record while you read." });
+                  }}
+                  variant="outline" size="sm"
+                  className="border-pink-300/40 text-pink-200 hover:bg-pink-300/10 text-xs"
+                  title="Open ScreenDrop recorder in a floating window alongside the teleprompter"
+                >
+                  <Circle className="w-3 h-3 mr-1 fill-pink-400 text-pink-400" /> Record (ScreenDrop)
+                </Button>
               </div>
 
               {showHowTo && <TeleprompterHowTo onClose={() => setShowHowTo(false)} />}

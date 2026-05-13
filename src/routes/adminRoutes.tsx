@@ -63,6 +63,7 @@ const SocialScheduler = lazy(() => import("@/pages/SocialScheduler"));
 const ViralLab = lazy(() => import("@/pages/ViralLab"));
 const QuickSendStudio = lazy(() => import("@/pages/QuickSendStudio"));
 const QuickSendPicker = lazy(() => import("@/pages/QuickSendPicker"));
+const ScreenDropPopout = lazy(() => import("@/pages/ScreenDropPopout"));
 const SalesCoach = lazy(() => import("@/pages/SalesCoach"));
 const AuctionPlaybook = lazy(() => import("@/pages/AuctionPlaybook"));
 const DeckGenerator = lazy(() => import("@/pages/DeckGenerator"));
@@ -136,6 +137,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/viral-lab", element: <P><ViralLab /></P> },
   { path: "/admin/quick-send", element: <P><QuickSendStudio /></P> },
   { path: "/admin/quick-send/picker", element: <P><QuickSendPicker /></P> },
+  { path: "/admin/screendrop/popout", element: <ScreenDropPopout /> },
   { path: "/admin/sales-coach", element: <P><SalesCoach /></P> },
   { path: "/admin/auction-playbook", element: <P><AuctionPlaybook /></P> },
   { path: "/admin/deck-generator", element: <P><DeckGenerator /></P> },
