@@ -12,7 +12,7 @@ interface AppLayoutProps {
 }
 
 // Routes that render full-screen without layout chrome
-const FULLSCREEN_ROUTES = ["/teleprompter", "/teleprompter/remote", "/prism-budget"];
+const FULLSCREEN_ROUTES = ["/teleprompter", "/teleprompter/remote", "/prism-budget", "/admin/screendrop/popout"];
 const FULLSCREEN_PREFIX = ["/rejection-advantage"];
 
 const AppLayout = ({ children }: AppLayoutProps) => {
