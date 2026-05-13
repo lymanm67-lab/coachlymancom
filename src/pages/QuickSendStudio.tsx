@@ -403,6 +403,12 @@ const QuickSendStudio = () => {
           </TabsContent>
         </Tabs>
       </div>
+      <QuickSendVideoAnalytics
+        videoId={analyticsFor?.id ?? null}
+        videoTitle={analyticsFor?.title}
+        open={!!analyticsFor}
+        onOpenChange={(o) => !o && setAnalyticsFor(null)}
+      />
     </>
   );
 };
