@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, Monitor, Square, Circle, Loader2 } from "lucide-react";
+import { Camera, Monitor, Square, Circle, Loader2, Pause, Play, Layers } from "lucide-react";
 import { toast } from "sonner";
 
-type Mode = "webcam" | "screen";
+type Mode = "webcam" | "screen" | "screen+cam";
 const MAX_SECONDS = 300; // 5 min
 
 export interface RecorderResult {
@@ -19,14 +19,23 @@ interface Props {
 
 export const Recorder = ({ onComplete, disabled }: Props) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const camVideoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const camStreamRef = useRef<MediaStream | null>(null);
+  const screenStreamRef = useRef<MediaStream | null>(null);
+  const compositeStreamRef = useRef<MediaStream | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const compositeRafRef = useRef<number | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startedAtRef = useRef<number>(0);
+  const accumulatedRef = useRef<number>(0); // ms accumulated across pauses
+  const pauseStartRef = useRef<number>(0);
   const tickRef = useRef<number | null>(null);
 
   const [mode, setMode] = useState<Mode>("webcam");
   const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState(false);
 
@@ -34,23 +43,130 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
 
   const stopStream = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
+    camStreamRef.current?.getTracks().forEach((t) => t.stop());
+    screenStreamRef.current?.getTracks().forEach((t) => t.stop());
+    compositeStreamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+    camStreamRef.current = null;
+    screenStreamRef.current = null;
+    compositeStreamRef.current = null;
+    if (compositeRafRef.current) {
+      cancelAnimationFrame(compositeRafRef.current);
+      compositeRafRef.current = null;
+    }
     if (videoRef.current) videoRef.current.srcObject = null;
+    if (camVideoRef.current) camVideoRef.current.srcObject = null;
     if (tickRef.current) {
       window.clearInterval(tickRef.current);
       tickRef.current = null;
     }
   };
 
+  const buildCompositeStream = async (): Promise<MediaStream> => {
+    const screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } as any, audio: true });
+    const cam = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: true });
+    screenStreamRef.current = screen;
+    camStreamRef.current = cam;
+
+    const screenVideo = document.createElement("video");
+    screenVideo.srcObject = screen;
+    screenVideo.muted = true;
+    screenVideo.playsInline = true;
+    await screenVideo.play();
+
+    const camVideo = document.createElement("video");
+    camVideo.srcObject = cam;
+    camVideo.muted = true;
+    camVideo.playsInline = true;
+    await camVideo.play();
+
+    const settings = screen.getVideoTracks()[0].getSettings();
+    const w = settings.width || 1280;
+    const h = settings.height || 720;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    canvasRef.current = canvas;
+    const ctx = canvas.getContext("2d")!;
+
+    const draw = () => {
+      ctx.drawImage(screenVideo, 0, 0, w, h);
+      // Cam bubble: bottom-right, circular, ~22% of width capped 360px
+      const bubble = Math.min(360, Math.round(w * 0.22));
+      const margin = Math.round(w * 0.02);
+      const cx = w - margin - bubble / 2;
+      const cy = h - margin - bubble / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, bubble / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.shadowColor = "rgba(0,0,0,0.6)";
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = "#000";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.clip();
+      // cover-fit cam (assume 4:3)
+      const cAspect = (camVideo.videoWidth || 4) / (camVideo.videoHeight || 3);
+      let cw = bubble, ch = bubble;
+      if (cAspect > 1) { cw = bubble * cAspect; }
+      else { ch = bubble / cAspect; }
+      ctx.drawImage(camVideo, cx - cw / 2, cy - ch / 2, cw, ch);
+      ctx.restore();
+      // ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, bubble / 2, 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(3, bubble * 0.02);
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.stroke();
+      compositeRafRef.current = requestAnimationFrame(draw);
+    };
+    draw();
+
+    const canvasStream = (canvas as any).captureStream(30) as MediaStream;
+    // Mix audio: cam mic + screen audio (if present)
+    const ac = new AudioContext();
+    const dest = ac.createMediaStreamDestination();
+    const camAudio = cam.getAudioTracks();
+    if (camAudio.length) ac.createMediaStreamSource(new MediaStream([camAudio[0]])).connect(dest);
+    const scrAudio = screen.getAudioTracks();
+    if (scrAudio.length) ac.createMediaStreamSource(new MediaStream([scrAudio[0]])).connect(dest);
+
+    const composite = new MediaStream([
+      canvasStream.getVideoTracks()[0],
+      ...dest.stream.getAudioTracks(),
+    ]);
+    compositeStreamRef.current = composite;
+
+    // If user stops sharing screen via browser UI, stop everything
+    screen.getVideoTracks()[0].addEventListener("ended", () => {
+      if (recorderRef.current && recorderRef.current.state !== "inactive") stop();
+      else stopStream();
+    });
+
+    // also bind cam preview overlay
+    if (camVideoRef.current) {
+      camVideoRef.current.srcObject = cam;
+      camVideoRef.current.muted = true;
+      await camVideoRef.current.play().catch(() => {});
+    }
+    return composite;
+  };
+
   const startStream = async () => {
     stopStream();
     try {
-      const stream =
-        mode === "webcam"
-          ? await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true })
-          : await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      let stream: MediaStream;
+      if (mode === "webcam") {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
+      } else if (mode === "screen") {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      } else {
+        stream = await buildCompositeStream();
+      }
       streamRef.current = stream;
       if (videoRef.current) {
+        // For composite mode, preview the canvas via the composite stream
         videoRef.current.srcObject = stream;
         videoRef.current.muted = true;
         await videoRef.current.play().catch(() => {});
@@ -65,7 +181,6 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
     if (!streamRef.current) return;
 
     chunksRef.current = [];
-    // Prefer MP4 (Safari, Edge) for cross-platform inline playback; fall back to WebM
     const candidates = [
       "video/mp4;codecs=h264,aac",
       "video/mp4",
@@ -84,7 +199,8 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
       setBusy(true);
       try {
         const blob = new Blob(chunksRef.current, { type: mime });
-        const durationSec = Math.round((Date.now() - startedAtRef.current) / 1000);
+        const totalMs = accumulatedRef.current + (Date.now() - startedAtRef.current);
+        const durationSec = Math.round(totalMs / 1000);
         const thumbnailBlob = await captureThumbnail(blob);
         onComplete({ blob, thumbnailBlob, durationSec });
       } catch (err: any) {
@@ -94,15 +210,34 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
       }
     };
 
+    accumulatedRef.current = 0;
     startedAtRef.current = Date.now();
     rec.start(1000);
     setRecording(true);
+    setPaused(false);
     setElapsed(0);
     tickRef.current = window.setInterval(() => {
-      const e = Math.round((Date.now() - startedAtRef.current) / 1000);
+      if (paused) return;
+      const totalMs = accumulatedRef.current + (Date.now() - startedAtRef.current);
+      const e = Math.round(totalMs / 1000);
       setElapsed(e);
       if (e >= MAX_SECONDS) stop();
     }, 500);
+  };
+
+  const togglePause = () => {
+    const rec = recorderRef.current;
+    if (!rec || rec.state === "inactive") return;
+    if (rec.state === "recording") {
+      rec.pause();
+      pauseStartRef.current = Date.now();
+      accumulatedRef.current += Date.now() - startedAtRef.current;
+      setPaused(true);
+    } else if (rec.state === "paused") {
+      rec.resume();
+      startedAtRef.current = Date.now();
+      setPaused(false);
+    }
   };
 
   const stop = () => {
@@ -110,6 +245,7 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
       recorderRef.current.stop();
     }
     setRecording(false);
+    setPaused(false);
     if (tickRef.current) {
       window.clearInterval(tickRef.current);
       tickRef.current = null;
@@ -121,7 +257,7 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant={mode === "webcam" ? "default" : "outline"}
@@ -140,20 +276,31 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
         >
           <Monitor className="w-4 h-4 mr-2" /> Screen
         </Button>
+        <Button
+          type="button"
+          variant={mode === "screen+cam" ? "default" : "outline"}
+          size="sm"
+          onClick={() => { setMode("screen+cam"); stopStream(); }}
+          disabled={recording || disabled}
+        >
+          <Layers className="w-4 h-4 mr-2" /> Screen + Cam
+        </Button>
       </div>
 
       <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-black">
         <video ref={videoRef} className="h-full w-full object-cover" playsInline />
         {!streamRef.current && !recording && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-            Click Preview to enable {mode === "webcam" ? "camera" : "screen sharing"}
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground text-center px-4">
+            Click Preview to enable {mode === "webcam" ? "camera" : mode === "screen" ? "screen sharing" : "screen + camera bubble"}
           </div>
         )}
         {recording && (
           <div className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-red-600/90 px-3 py-1 text-xs font-semibold text-white">
-            <Circle className="w-2 h-2 fill-white animate-pulse" /> REC {mm}:{ss}
+            <Circle className={`w-2 h-2 fill-white ${paused ? "" : "animate-pulse"}`} /> {paused ? "PAUSED" : "REC"} {mm}:{ss}
           </div>
         )}
+        {/* Hidden cam preview element kept around for composite mode */}
+        <video ref={camVideoRef} className="hidden" playsInline />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -168,9 +315,14 @@ export const Recorder = ({ onComplete, disabled }: Props) => {
             </Button>
           </>
         ) : (
-          <Button type="button" onClick={stop} variant="destructive">
-            <Square className="w-4 h-4 mr-2" /> Stop ({mm}:{ss} / 05:00)
-          </Button>
+          <>
+            <Button type="button" onClick={togglePause} variant="outline">
+              {paused ? <><Play className="w-4 h-4 mr-2" /> Resume</> : <><Pause className="w-4 h-4 mr-2" /> Pause</>}
+            </Button>
+            <Button type="button" onClick={stop} variant="destructive">
+              <Square className="w-4 h-4 mr-2" /> Stop ({mm}:{ss} / 05:00)
+            </Button>
+          </>
         )}
       </div>
     </div>
