@@ -61,8 +61,6 @@ async function findFromIcfProfile(name: string, location: string): Promise<{ ema
   const cleanName = name.replace(/^(Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Prof\.?)\s+/i, "").trim();
   const queries = [
     `"${cleanName}" ${location} ICF coach email contact`,
-    `"${cleanName}" coach contact email ${location}`,
-    `${cleanName} ${location} coachingfederation.org`,
   ];
   const tried = new Set<string>();
   const isBadHost = (u: string) => /linkedin\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|youtube\.com|tiktok\.com/i.test(u);
