@@ -169,7 +169,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ results, total: urls.length, ok: results.filter(r => r.status === "ok").length }), {
+    return new Response(JSON.stringify({ results, total: urls.length, discovered: discovered.length, ok: results.filter(r => r.status === "ok").length }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
