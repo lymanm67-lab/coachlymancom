@@ -381,6 +381,17 @@ Deno.serve(async (req) => {
             }
             if (!foundPhone && lookup.phone) foundPhone = lookup.phone;
           }
+          // Final fallback: visit ICF profile and pull email from page
+          if (!foundEmail && sourceLabel === "ICF Directory") {
+            const icf = await findFromIcfProfile(coach.name, location);
+            if (icf.email) {
+              foundEmail = icf.email.toLowerCase().trim();
+              enrichSource = "icf-profile";
+              enrichedCount++;
+            }
+            if (!foundPhone && icf.phone) foundPhone = icf.phone;
+            if (!coach.website && icf.website) coach.website = icf.website;
+          }
           const email = foundEmail || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
           const tags = [sourceLabel];
           if (coach.credential && coach.credential.toLowerCase() !== "none") tags.push(coach.credential);
