@@ -55,6 +55,41 @@ async function findEmail(name: string, location: string, website: string): Promi
   return { email: null, phone: null, source: "none" };
 }
 
+// Search ICF site for a coach profile, scrape it, and AI-extract email/phone/website
+async function findFromIcfProfile(name: string, location: string): Promise<{ email: string | null; phone: string | null; website: string | null; profileUrl: string | null }> {
+  if (!FIRECRAWL_KEY || !LOVABLE_KEY) return { email: null, phone: null, website: null, profileUrl: null };
+  try {
+    const query = `${name} ${location} site:coachingfederation.org`;
+    const sRes = await fetch("https://api.firecrawl.dev/v2/search", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query, limit: 3 }),
+    });
+    if (!sRes.ok) return { email: null, phone: null, website: null, profileUrl: null };
+    const sJson = await sRes.json();
+    const results = sJson?.data?.web || sJson?.data || sJson?.web || [];
+    const profile = (Array.isArray(results) ? results : []).find((r: any) => /coachcstkey=/i.test(r?.url || ""));
+    const profileUrl = profile?.url || results?.[0]?.url || null;
+    if (!profileUrl) return { email: null, phone: null, website: null, profileUrl: null };
+
+    const md = await scrapeProfile(profileUrl);
+    if (!md) return { email: null, phone: null, website: null, profileUrl };
+
+    // Quick regex first (cheap)
+    const emailMatch = md.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+    const phoneMatch = md.match(/(\+?\d[\d\s().-]{8,}\d)/);
+    const websiteMatch = md.match(/https?:\/\/(?!apps\.coachingfederation\.org)[^\s)"']+/i);
+    return {
+      email: emailMatch?.[0] || null,
+      phone: phoneMatch?.[0] || null,
+      website: websiteMatch?.[0] || null,
+      profileUrl,
+    };
+  } catch (_) {
+    return { email: null, phone: null, website: null, profileUrl: null };
+  }
+}
+
 
 interface CoachData {
   name: string;
