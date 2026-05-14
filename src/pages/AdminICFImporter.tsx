@@ -199,6 +199,15 @@ const AdminICFImporter = () => {
               rows={8}
               className="text-xs"
             />
+            <label className="flex items-center gap-2 text-xs cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={enrichEmail}
+                onChange={e => setEnrichEmail(e.target.checked)}
+                className="rounded border-border"
+              />
+              <span>Find email addresses via Apollo / Hunter (uses enrichment credits)</span>
+            </label>
           </div>
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">Max 100 URLs per batch. Tagged as "{source}".</p>
