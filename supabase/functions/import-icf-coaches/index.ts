@@ -82,7 +82,7 @@ async function findFromIcfProfile(name: string, location: string): Promise<{ ema
         const bIcf = /coachingfederation\.org/i.test(b.url) ? 0 : 1;
         return aIcf - bIcf;
       });
-      for (const r of list.slice(0, 3)) {
+      for (const r of list.slice(0, 2)) {
         tried.add(r.url);
         const md = await scrapeProfile(r.url);
         if (!md) continue;
