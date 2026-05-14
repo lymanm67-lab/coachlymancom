@@ -1,0 +1,152 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const FIRECRAWL_KEY = Deno.env.get("FIRECRAWL_API_KEY");
+const LOVABLE_KEY = Deno.env.get("LOVABLE_API_KEY");
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+interface CoachData {
+  name: string;
+  email: string;
+  phone: string;
+  website: string;
+  city: string;
+  state: string;
+  country: string;
+  credential: string;
+  themes: string;
+  methods: string;
+}
+
+async function scrapeProfile(url: string): Promise<string> {
+  const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: true, waitFor: 2000 }),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(`Firecrawl ${res.status}: ${JSON.stringify(json).slice(0, 200)}`);
+  return json.data?.markdown || json.markdown || "";
+}
+
+async function extractCoach(markdown: string, sourceUrl: string): Promise<CoachData | null> {
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${LOVABLE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        { role: "system", content: "Extract ICF coach profile data. Return only valid JSON." },
+        {
+          role: "user",
+          content: `Extract from this ICF coach profile (source: ${sourceUrl}):\n\n${markdown.slice(0, 8000)}\n\nReturn JSON: {name, email, phone, website, city, state, country, credential (ACC/PCC/MCC), themes, methods}. Empty string if missing.`,
+        },
+      ],
+      tools: [{
+        type: "function",
+        function: {
+          name: "save_coach",
+          parameters: {
+            type: "object",
+            properties: {
+              name: { type: "string" }, email: { type: "string" }, phone: { type: "string" },
+              website: { type: "string" }, city: { type: "string" }, state: { type: "string" },
+              country: { type: "string" }, credential: { type: "string" },
+              themes: { type: "string" }, methods: { type: "string" },
+            },
+            required: ["name", "email", "phone", "website", "city", "state", "country", "credential", "themes", "methods"],
+            additionalProperties: false,
+          },
+        },
+      }],
+      tool_choice: { type: "function", function: { name: "save_coach" } },
+    }),
+  });
+  if (!res.ok) throw new Error(`AI ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+  if (!args) return null;
+  return JSON.parse(args);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    if (!FIRECRAWL_KEY || !LOVABLE_KEY) throw new Error("Missing API keys");
+
+    // Auth: require admin
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
+    const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user } } = await userClient.auth.getUser();
+    if (!user) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
+    const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
+    if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
+
+    const { urls } = await req.json();
+    if (!Array.isArray(urls) || urls.length === 0) {
+      return new Response(JSON.stringify({ error: "urls array required" }), { status: 400, headers: corsHeaders });
+    }
+    if (urls.length > 50) {
+      return new Response(JSON.stringify({ error: "Max 50 URLs per batch" }), { status: 400, headers: corsHeaders });
+    }
+
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+    const results: Array<{ url: string; status: string; name?: string; error?: string }> = [];
+
+    for (const url of urls) {
+      try {
+        const md = await scrapeProfile(url);
+        if (!md) { results.push({ url, status: "error", error: "no content" }); continue; }
+        const coach = await extractCoach(md, url);
+        if (!coach || !coach.name) { results.push({ url, status: "error", error: "no data extracted" }); continue; }
+
+        const email = coach.email?.toLowerCase().trim() || `icf-${crypto.randomUUID().slice(0, 8)}@no-email.icf`;
+        const tags = ["ICF Directory"];
+        if (coach.credential) tags.push(coach.credential);
+        const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
+        const notes = [
+          `Source: ${url}`,
+          coach.themes && `Themes: ${coach.themes}`,
+          coach.methods && `Methods: ${coach.methods}`,
+          coach.website && `Website: ${coach.website}`,
+        ].filter(Boolean).join("\n");
+
+        const { error } = await admin.from("clients").upsert({
+          name: coach.name,
+          email,
+          phone: coach.phone || null,
+          address: location || null,
+          state: coach.state || null,
+          job_title: coach.credential ? `ICF ${coach.credential} Coach` : "ICF Coach",
+          lead_source: "ICF Directory",
+          tags,
+          notes,
+          pipeline_stage: "lead",
+        }, { onConflict: "email" });
+
+        if (error) results.push({ url, status: "error", name: coach.name, error: error.message });
+        else results.push({ url, status: "ok", name: coach.name });
+      } catch (e) {
+        results.push({ url, status: "error", error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+
+    return new Response(JSON.stringify({ results, total: urls.length, ok: results.filter(r => r.status === "ok").length }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : String(e) }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
