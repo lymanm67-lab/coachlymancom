@@ -8,8 +8,53 @@ const corsHeaders = {
 
 const FIRECRAWL_KEY = Deno.env.get("FIRECRAWL_API_KEY");
 const LOVABLE_KEY = Deno.env.get("LOVABLE_API_KEY");
+const APOLLO_KEY = Deno.env.get("APOLLO_API_KEY");
+const HUNTER_KEY = Deno.env.get("HUNTER_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+async function findEmail(name: string, location: string, website: string): Promise<{ email: string | null; phone: string | null; source: string }> {
+  const [first, ...rest] = (name || "").trim().split(/\s+/).filter(Boolean);
+  const last = rest.join(" ");
+  if (!first || !last) return { email: null, phone: null, source: "none" };
+
+  // 1) Apollo people/match (per memory: try Apollo/Hunter FIRST)
+  if (APOLLO_KEY) {
+    try {
+      const body: Record<string, unknown> = { first_name: first, last_name: last, reveal_personal_emails: true };
+      if (website) body.domain = website.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      const res = await fetch("https://api.apollo.io/api/v1/people/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Api-Key": APOLLO_KEY, "Cache-Control": "no-cache" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const p = data.person;
+        const email = p?.email || p?.personal_emails?.[0] || null;
+        const phone = p?.phone_numbers?.[0]?.sanitized_number || null;
+        if (email) return { email, phone, source: "apollo" };
+      }
+    } catch (_) { /* fall through */ }
+  }
+
+  // 2) Hunter email-finder (only useful if we have a domain)
+  if (HUNTER_KEY && website) {
+    try {
+      const domain = website.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      const url = `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const email = data?.data?.email || null;
+        if (email) return { email, phone: null, source: "hunter" };
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  return { email: null, phone: null, source: "none" };
+}
+
 
 interface CoachData {
   name: string;
