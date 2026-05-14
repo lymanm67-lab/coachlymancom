@@ -125,6 +125,56 @@ async function extractCoach(markdown: string, sourceUrl: string, source: string)
   return JSON.parse(args);
 }
 
+async function extractCoachesFromListing(markdown: string, sourceUrl: string, source: string, max: number): Promise<CoachData[]> {
+  // Listing pages often render many cards; chunk to stay under model limits
+  const text = markdown.slice(0, 30000);
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${LOVABLE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        { role: "system", content: "Extract a list of coach cards from a directory listing page. Each card typically contains a name, optional credential (ACC/PCC/MCC), price/rate, and city/state/country. Return only valid JSON." },
+        { role: "user", content: `Source: ${source} (${sourceUrl})\n\nExtract up to ${max} coaches from this listing markdown:\n\n${text}\n\nReturn an array. Empty string for missing fields. Do NOT invent emails/phones/websites.` },
+      ],
+      tools: [{
+        type: "function",
+        function: {
+          name: "save_coaches",
+          parameters: {
+            type: "object",
+            properties: {
+              coaches: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    name: { type: "string" }, email: { type: "string" }, phone: { type: "string" },
+                    website: { type: "string" }, city: { type: "string" }, state: { type: "string" },
+                    country: { type: "string" }, credential: { type: "string" },
+                    themes: { type: "string" }, methods: { type: "string" },
+                  },
+                  required: ["name", "email", "phone", "website", "city", "state", "country", "credential", "themes", "methods"],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ["coaches"],
+            additionalProperties: false,
+          },
+        },
+      }],
+      tool_choice: { type: "function", function: { name: "save_coaches" } },
+    }),
+  });
+  if (!res.ok) throw new Error(`AI ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+  if (!args) return [];
+  const parsed = JSON.parse(args);
+  return (parsed.coaches || []).slice(0, max);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
