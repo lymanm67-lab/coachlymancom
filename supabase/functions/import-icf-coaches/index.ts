@@ -125,6 +125,56 @@ async function extractCoach(markdown: string, sourceUrl: string, source: string)
   return JSON.parse(args);
 }
 
+async function extractCoachesFromListing(markdown: string, sourceUrl: string, source: string, max: number): Promise<CoachData[]> {
+  // Listing pages often render many cards; chunk to stay under model limits
+  const text = markdown.slice(0, 30000);
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${LOVABLE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        { role: "system", content: "Extract a list of coach cards from a directory listing page. Each card typically contains a name, optional credential (ACC/PCC/MCC), price/rate, and city/state/country. Return only valid JSON." },
+        { role: "user", content: `Source: ${source} (${sourceUrl})\n\nExtract up to ${max} coaches from this listing markdown:\n\n${text}\n\nReturn an array. Empty string for missing fields. Do NOT invent emails/phones/websites.` },
+      ],
+      tools: [{
+        type: "function",
+        function: {
+          name: "save_coaches",
+          parameters: {
+            type: "object",
+            properties: {
+              coaches: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    name: { type: "string" }, email: { type: "string" }, phone: { type: "string" },
+                    website: { type: "string" }, city: { type: "string" }, state: { type: "string" },
+                    country: { type: "string" }, credential: { type: "string" },
+                    themes: { type: "string" }, methods: { type: "string" },
+                  },
+                  required: ["name", "email", "phone", "website", "city", "state", "country", "credential", "themes", "methods"],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ["coaches"],
+            additionalProperties: false,
+          },
+        },
+      }],
+      tool_choice: { type: "function", function: { name: "save_coaches" } },
+    }),
+  });
+  if (!res.ok) throw new Error(`AI ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+  if (!args) return [];
+  const parsed = JSON.parse(args);
+  return (parsed.coaches || []).slice(0, max);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -148,28 +198,57 @@ Deno.serve(async (req) => {
     let urls: string[] = Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : [];
     let discovered: string[] = [];
 
-    // Discovery mode: scrape a listing page, extract profile URLs
+    let listingMarkdown = "";
+    let listingCap = 50;
+
+    // Discovery mode: scrape a listing page, extract profile URLs OR fall back to listing-based extraction
     if (listingUrl && typeof listingUrl === "string") {
-      const cap = Math.min(Math.max(parseInt(maxCount) || 50, 1), 100);
+      listingCap = Math.min(Math.max(parseInt(maxCount) || 50, 1), 100);
       const dRes = await fetch("https://api.firecrawl.dev/v2/scrape", {
         method: "POST",
         headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ url: listingUrl, formats: ["links"], waitFor: 4000, onlyMainContent: false }),
+        body: JSON.stringify({ url: listingUrl, formats: ["markdown", "links", "html"], waitFor: 8000, onlyMainContent: false }),
       });
       const dJson = await dRes.json();
       if (!dRes.ok) throw new Error(`Listing scrape failed: ${JSON.stringify(dJson).slice(0, 200)}`);
       const profileLinks = collectCandidateUrls(dJson, listingUrl).filter(isProfileUrl);
-      discovered = Array.from(new Set(profileLinks)).slice(0, cap);
+      discovered = Array.from(new Set(profileLinks)).slice(0, listingCap);
       urls = [...urls, ...discovered];
+      listingMarkdown = dJson?.data?.markdown || dJson?.markdown || dJson?.data?.html || dJson?.html || "";
+    }
+
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+    const results: Array<{ url: string; status: string; name?: string; error?: string }> = [];
+
+    // Fallback: no individual profile URLs found, extract coach cards directly from listing markdown
+    if (urls.length === 0 && listingMarkdown) {
+      const coaches = await extractCoachesFromListing(listingMarkdown, listingUrl as string, sourceLabel, listingCap);
+      if (coaches.length === 0) {
+        return new Response(JSON.stringify({ error: "No coach cards could be extracted from listing", discovered: 0 }), { status: 400, headers: corsHeaders });
+      }
+      for (const coach of coaches) {
+        try {
+          const { error } = await admin.from("coaches_directory").upsert({
+            name: coach.name, email: coach.email || null, phone: coach.phone || null,
+            website: coach.website || null, city: coach.city || null, state: coach.state || null,
+            country: coach.country || null, credential: coach.credential || null,
+            themes: coach.themes || null, methods: coach.methods || null,
+            source: sourceLabel, source_url: listingUrl,
+          }, { onConflict: "name,source" });
+          results.push({ url: listingUrl as string, status: error ? "error" : "ok", name: coach.name, error: error?.message });
+        } catch (e) {
+          results.push({ url: listingUrl as string, status: "error", error: (e as Error).message, name: coach.name });
+        }
+      }
+      return new Response(JSON.stringify({ discovered: 0, total: coaches.length, mode: "listing", results }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     if (urls.length === 0) {
       return new Response(JSON.stringify({ error: "No URLs provided or discovered", discovered: 0 }), { status: 400, headers: corsHeaders });
     }
     if (urls.length > 100) urls = urls.slice(0, 100);
-
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const results: Array<{ url: string; status: string; name?: string; error?: string }> = [];
 
     for (const url of urls) {
       try {
