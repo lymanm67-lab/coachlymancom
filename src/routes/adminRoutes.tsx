@@ -70,6 +70,7 @@ const DeckGenerator = lazy(() => import("@/pages/DeckGenerator"));
 const FinancingRecovery = lazy(() => import("@/pages/FinancingRecovery"));
 const AdminFinancing = lazy(() => import("@/pages/AdminFinancing"));
 const AdminTracks = lazy(() => import("@/pages/AdminTracks"));
+const AdminICFImporter = lazy(() => import("@/pages/AdminICFImporter"));
 
 const P = PageTransition;
 
