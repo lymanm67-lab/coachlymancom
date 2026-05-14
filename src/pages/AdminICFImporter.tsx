@@ -84,6 +84,7 @@ const AdminICFImporter = () => {
   const [listingUrl, setListingUrl] = useState("");
   const [maxCount, setMaxCount] = useState(25);
   const [pastedText, setPastedText] = useState("");
+  const [enrichEmail, setEnrichEmail] = useState(true);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
 
@@ -102,14 +103,16 @@ const AdminICFImporter = () => {
         body: {
           urls: list,
           source,
+          enrichEmail,
           ...(hasListing ? { listingUrl: listingUrl.trim(), maxCount } : {}),
           ...(hasPasted ? { pastedText: pastedText.trim(), maxCount } : {}),
         },
       });
       if (error) throw error;
       setResults(data.results || []);
-      const mode = data.mode ? ` [${data.mode} mode]` : "";
-      toast.success(`Imported ${data.ok}/${data.total} from ${source}${mode}`);
+      const mode = data.mode ? ` [${data.mode}]` : "";
+      const enriched = data.enriched ? ` · ${data.enriched} emails found` : "";
+      toast.success(`Imported ${data.ok}/${data.total} from ${source}${mode}${enriched}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed");
     } finally {
@@ -196,6 +199,15 @@ const AdminICFImporter = () => {
               rows={8}
               className="text-xs"
             />
+            <label className="flex items-center gap-2 text-xs cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={enrichEmail}
+                onChange={e => setEnrichEmail(e.target.checked)}
+                className="rounded border-border"
+              />
+              <span>Find email addresses via Apollo / Hunter (uses enrichment credits)</span>
+            </label>
           </div>
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">Max 100 URLs per batch. Tagged as "{source}".</p>

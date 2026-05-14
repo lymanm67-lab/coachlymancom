@@ -8,8 +8,53 @@ const corsHeaders = {
 
 const FIRECRAWL_KEY = Deno.env.get("FIRECRAWL_API_KEY");
 const LOVABLE_KEY = Deno.env.get("LOVABLE_API_KEY");
+const APOLLO_KEY = Deno.env.get("APOLLO_API_KEY");
+const HUNTER_KEY = Deno.env.get("HUNTER_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+async function findEmail(name: string, location: string, website: string): Promise<{ email: string | null; phone: string | null; source: string }> {
+  const [first, ...rest] = (name || "").trim().split(/\s+/).filter(Boolean);
+  const last = rest.join(" ");
+  if (!first || !last) return { email: null, phone: null, source: "none" };
+
+  // 1) Apollo people/match (per memory: try Apollo/Hunter FIRST)
+  if (APOLLO_KEY) {
+    try {
+      const body: Record<string, unknown> = { first_name: first, last_name: last, reveal_personal_emails: true };
+      if (website) body.domain = website.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      const res = await fetch("https://api.apollo.io/api/v1/people/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Api-Key": APOLLO_KEY, "Cache-Control": "no-cache" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const p = data.person;
+        const email = p?.email || p?.personal_emails?.[0] || null;
+        const phone = p?.phone_numbers?.[0]?.sanitized_number || null;
+        if (email) return { email, phone, source: "apollo" };
+      }
+    } catch (_) { /* fall through */ }
+  }
+
+  // 2) Hunter email-finder (only useful if we have a domain)
+  if (HUNTER_KEY && website) {
+    try {
+      const domain = website.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      const url = `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const email = data?.data?.email || null;
+        if (email) return { email, phone: null, source: "hunter" };
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  return { email: null, phone: null, source: "none" };
+}
+
 
 interface CoachData {
   name: string;
@@ -192,7 +237,7 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls: rawUrls, source, listingUrl, maxCount, pastedText } = await req.json();
+    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true } = await req.json();
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
 
     let urls: string[] = Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : [];
@@ -231,20 +276,35 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: "No coaches found in pasted text or listing" }), { status: 400, headers: corsHeaders });
       }
       const slug = sourceLabel.toLowerCase().replace(/[^a-z0-9]/g, "");
+      let enrichedCount = 0;
       for (const coach of coaches) {
         try {
-          const email = coach.email?.toLowerCase().trim() || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
+          const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
+          let foundEmail = coach.email?.toLowerCase().trim() || "";
+          let foundPhone = coach.phone || "";
+          let enrichSource = "";
+          if (!foundEmail && enrichEmail) {
+            const lookup = await findEmail(coach.name, location, coach.website || "");
+            if (lookup.email) {
+              foundEmail = lookup.email.toLowerCase().trim();
+              enrichSource = lookup.source;
+              enrichedCount++;
+            }
+            if (!foundPhone && lookup.phone) foundPhone = lookup.phone;
+          }
+          const email = foundEmail || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
           const tags = [sourceLabel];
           if (coach.credential && coach.credential.toLowerCase() !== "none") tags.push(coach.credential);
-          const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
+          if (enrichSource) tags.push(`enriched:${enrichSource}`);
           const notes = [
             `Source: ${sourceLabel} (${pastedText ? "pasted text" : listingUrl})`,
+            enrichSource && `Email enriched via ${enrichSource}`,
             coach.themes && `Themes: ${coach.themes}`,
             coach.methods && `Methods: ${coach.methods}`,
             coach.website && `Website: ${coach.website}`,
           ].filter(Boolean).join("\n");
           const { error } = await admin.from("clients").upsert({
-            name: coach.name, email, phone: coach.phone || null,
+            name: coach.name, email, phone: foundPhone || null,
             address: location || null, state: coach.state || null,
             job_title: coach.credential && coach.credential.toLowerCase() !== "none" ? `${coach.credential} Coach` : "Life/Business Coach",
             lead_source: sourceLabel, tags, notes, pipeline_stage: "lead",
@@ -255,7 +315,7 @@ Deno.serve(async (req) => {
         }
       }
       const okCount = results.filter(r => r.status === "ok").length;
-      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, mode: pastedText ? "pasted" : "listing" }), {
+      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, enriched: enrichedCount, mode: pastedText ? "pasted" : "listing" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
