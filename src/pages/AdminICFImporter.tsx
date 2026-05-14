@@ -81,6 +81,8 @@ const AdminICFImporter = () => {
   useRequireAdmin();
   const [source, setSource] = useState<string>("ICF Directory");
   const [urls, setUrls] = useState(ICF_DEFAULT);
+  const [listingUrl, setListingUrl] = useState("");
+  const [maxCount, setMaxCount] = useState(25);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
 
@@ -88,17 +90,23 @@ const AdminICFImporter = () => {
 
   const runImport = async () => {
     const list = urls.split(/\s+/).map(u => u.trim()).filter(u => u.startsWith("http"));
-    if (list.length === 0) { toast.error("Paste at least one profile URL"); return; }
-    if (list.length > 50) { toast.error("Max 50 URLs per batch"); return; }
+    const hasListing = listingUrl.trim().startsWith("http");
+    if (list.length === 0 && !hasListing) { toast.error("Paste profile URLs OR a listing/search URL"); return; }
+    if (list.length > 100) { toast.error("Max 100 URLs per batch"); return; }
 
     setLoading(true); setResults([]);
     try {
       const { data, error } = await supabase.functions.invoke("import-icf-coaches", {
-        body: { urls: list, source },
+        body: {
+          urls: list,
+          source,
+          ...(hasListing ? { listingUrl: listingUrl.trim(), maxCount } : {}),
+        },
       });
       if (error) throw error;
       setResults(data.results || []);
-      toast.success(`Imported ${data.ok}/${data.total} coaches from ${source}`);
+      const disc = data.discovered ? ` (${data.discovered} discovered from listing)` : "";
+      toast.success(`Imported ${data.ok}/${data.total} from ${source}${disc}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed");
     } finally {
