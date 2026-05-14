@@ -86,7 +86,29 @@ const AdminICFImporter = () => {
   const [pastedText, setPastedText] = useState("");
   const [enrichEmail, setEnrichEmail] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [backfilling, setBackfilling] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
+
+  const runBackfill = async () => {
+    setBackfilling(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("import-icf-coaches", {
+        body: { mode: "backfill", source, limit: 25 },
+      });
+      if (error) throw error;
+      toast.success(`Backfill: ${data.enriched}/${data.scanned} got real emails from ${source} profiles`);
+      setResults((data.results || []).map((r: any) => ({
+        url: r.email || "—",
+        name: r.name,
+        status: r.status === "ok" ? "ok" as const : "error" as const,
+        error: r.error || (r.status === "skip" ? "no email on profile" : undefined),
+      })));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Backfill failed");
+    } finally {
+      setBackfilling(false);
+    }
+  };
 
   const dir = DIRECTORIES[source];
 
