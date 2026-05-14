@@ -231,12 +231,18 @@ const AdminICFImporter = () => {
               <span>Find email addresses via Apollo / Hunter (uses enrichment credits)</span>
             </label>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-xs text-muted-foreground">Max 100 URLs per batch. Tagged as "{source}".</p>
-            <Button onClick={runImport} disabled={loading}>
-              {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-              Import to Clients
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={runBackfill} disabled={backfilling || loading} title="Visit each existing coach's ICF profile and pull their email">
+                {backfilling ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                Backfill emails (25)
+              </Button>
+              <Button onClick={runImport} disabled={loading || backfilling}>
+                {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+                Import to Clients
+              </Button>
+            </div>
           </div>
         </Card>
 
