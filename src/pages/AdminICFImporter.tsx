@@ -150,15 +150,38 @@ const AdminICFImporter = () => {
 
           <p className="text-xs text-muted-foreground">{dir.hint}{dir.example && ` Example: ${dir.example}`}</p>
 
+          <div className="rounded-md border border-border/60 bg-muted/30 p-3 space-y-2">
+            <p className="text-xs font-semibold">Auto-discover from listing/search URL (optional)</p>
+            <p className="text-xs text-muted-foreground">
+              Paste a filtered ICF/Noomii/etc. search results URL. We'll scrape it, find profile links, and import the first N.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+              <Input
+                className="md:col-span-3 text-xs"
+                placeholder="https://apps.coachingfederation.org/eweb/...?webcode=ccfcoachfinder&..."
+                value={listingUrl}
+                onChange={e => setListingUrl(e.target.value)}
+              />
+              <Input
+                type="number"
+                min={1}
+                max={100}
+                value={maxCount}
+                onChange={e => setMaxCount(Math.min(100, Math.max(1, parseInt(e.target.value) || 25)))}
+                placeholder="Max coaches"
+              />
+            </div>
+          </div>
+
           <Textarea
             value={urls}
             onChange={e => setUrls(e.target.value)}
-            placeholder="Paste profile URLs, one per line"
-            rows={8}
+            placeholder="OR paste profile URLs directly, one per line"
+            rows={6}
             className="font-mono text-xs"
           />
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">Max 50 URLs per batch. Tagged as "{source}".</p>
+            <p className="text-xs text-muted-foreground">Max 100 URLs per batch. Tagged as "{source}".</p>
             <Button onClick={runImport} disabled={loading}>
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
               Import to Clients
