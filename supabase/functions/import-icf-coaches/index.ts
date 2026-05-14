@@ -55,6 +55,41 @@ async function findEmail(name: string, location: string, website: string): Promi
   return { email: null, phone: null, source: "none" };
 }
 
+// Search ICF site for a coach profile, scrape it, and AI-extract email/phone/website
+async function findFromIcfProfile(name: string, location: string): Promise<{ email: string | null; phone: string | null; website: string | null; profileUrl: string | null }> {
+  if (!FIRECRAWL_KEY || !LOVABLE_KEY) return { email: null, phone: null, website: null, profileUrl: null };
+  try {
+    const query = `${name} ${location} site:coachingfederation.org`;
+    const sRes = await fetch("https://api.firecrawl.dev/v2/search", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query, limit: 3 }),
+    });
+    if (!sRes.ok) return { email: null, phone: null, website: null, profileUrl: null };
+    const sJson = await sRes.json();
+    const results = sJson?.data?.web || sJson?.data || sJson?.web || [];
+    const profile = (Array.isArray(results) ? results : []).find((r: any) => /coachcstkey=/i.test(r?.url || ""));
+    const profileUrl = profile?.url || results?.[0]?.url || null;
+    if (!profileUrl) return { email: null, phone: null, website: null, profileUrl: null };
+
+    const md = await scrapeProfile(profileUrl);
+    if (!md) return { email: null, phone: null, website: null, profileUrl };
+
+    // Quick regex first (cheap)
+    const emailMatch = md.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+    const phoneMatch = md.match(/(\+?\d[\d\s().-]{8,}\d)/);
+    const websiteMatch = md.match(/https?:\/\/(?!apps\.coachingfederation\.org)[^\s)"']+/i);
+    return {
+      email: emailMatch?.[0] || null,
+      phone: phoneMatch?.[0] || null,
+      website: websiteMatch?.[0] || null,
+      profileUrl,
+    };
+  } catch (_) {
+    return { email: null, phone: null, website: null, profileUrl: null };
+  }
+}
+
 
 interface CoachData {
   name: string;
@@ -237,7 +272,53 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true } = await req.json();
+    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true, mode, limit: backfillLimit } = await req.json();
+
+    // BACKFILL MODE: visit ICF profiles for existing coaches with placeholder emails
+    if (mode === "backfill") {
+      const cap = Math.min(Math.max(parseInt(backfillLimit) || 25, 1), 50);
+      const adminCli = createClient(SUPABASE_URL, SERVICE_ROLE);
+      const { data: rows, error: fetchErr } = await adminCli
+        .from("clients")
+        .select("id, name, email, phone, address, state, notes, tags")
+        .eq("lead_source", (typeof source === "string" && source.trim()) || "ICF Directory")
+        .like("email", "%@no-email.directory")
+        .limit(cap);
+      if (fetchErr) throw new Error(`Backfill fetch failed: ${fetchErr.message}`);
+
+      const updates: Array<{ name: string; status: string; email?: string; error?: string }> = [];
+      let enriched = 0;
+      for (const row of rows || []) {
+        try {
+          const loc = row.address || row.state || "";
+          const found = await findFromIcfProfile(row.name, loc);
+          if (found.email) {
+            const newTags = Array.from(new Set([...(row.tags || []), "enriched:icf-profile"]));
+            const newNotes = [row.notes, `Backfilled email from ICF profile: ${found.profileUrl}`].filter(Boolean).join("\n");
+            const { error: upErr } = await adminCli.from("clients").update({
+              email: found.email.toLowerCase().trim(),
+              phone: row.phone || found.phone || null,
+              tags: newTags,
+              notes: newNotes,
+            }).eq("id", row.id);
+            if (upErr) {
+              updates.push({ name: row.name, status: "error", error: upErr.message });
+            } else {
+              enriched++;
+              updates.push({ name: row.name, status: "ok", email: found.email });
+            }
+          } else {
+            updates.push({ name: row.name, status: "skip", error: found.profileUrl ? "no email on profile" : "profile not found" });
+          }
+        } catch (e) {
+          updates.push({ name: row.name, status: "error", error: (e as Error).message });
+        }
+      }
+      return new Response(JSON.stringify({ mode: "backfill", scanned: rows?.length || 0, enriched, results: updates }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
 
     const hasPasted = typeof pastedText === "string" && pastedText.trim().length > 20;
@@ -299,6 +380,17 @@ Deno.serve(async (req) => {
               enrichedCount++;
             }
             if (!foundPhone && lookup.phone) foundPhone = lookup.phone;
+          }
+          // Final fallback: visit ICF profile and pull email from page
+          if (!foundEmail && sourceLabel === "ICF Directory") {
+            const icf = await findFromIcfProfile(coach.name, location);
+            if (icf.email) {
+              foundEmail = icf.email.toLowerCase().trim();
+              enrichSource = "icf-profile";
+              enrichedCount++;
+            }
+            if (!foundPhone && icf.phone) foundPhone = icf.phone;
+            if (!coach.website && icf.website) coach.website = icf.website;
           }
           const email = foundEmail || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
           const tags = [sourceLabel];

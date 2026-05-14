@@ -86,7 +86,29 @@ const AdminICFImporter = () => {
   const [pastedText, setPastedText] = useState("");
   const [enrichEmail, setEnrichEmail] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [backfilling, setBackfilling] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
+
+  const runBackfill = async () => {
+    setBackfilling(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("import-icf-coaches", {
+        body: { mode: "backfill", source, limit: 25 },
+      });
+      if (error) throw error;
+      toast.success(`Backfill: ${data.enriched}/${data.scanned} got real emails from ${source} profiles`);
+      setResults((data.results || []).map((r: any) => ({
+        url: r.email || "—",
+        name: r.name,
+        status: r.status === "ok" ? "ok" as const : "error" as const,
+        error: r.error || (r.status === "skip" ? "no email on profile" : undefined),
+      })));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Backfill failed");
+    } finally {
+      setBackfilling(false);
+    }
+  };
 
   const dir = DIRECTORIES[source];
 
@@ -209,12 +231,18 @@ const AdminICFImporter = () => {
               <span>Find email addresses via Apollo / Hunter (uses enrichment credits)</span>
             </label>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-xs text-muted-foreground">Max 100 URLs per batch. Tagged as "{source}".</p>
-            <Button onClick={runImport} disabled={loading}>
-              {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-              Import to Clients
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={runBackfill} disabled={backfilling || loading} title="Visit each existing coach's ICF profile and pull their email">
+                {backfilling ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                Backfill emails (25)
+              </Button>
+              <Button onClick={runImport} disabled={loading || backfilling}>
+                {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+                Import to Clients
+              </Button>
+            </div>
           </div>
         </Card>
 
