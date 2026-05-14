@@ -240,13 +240,19 @@ Deno.serve(async (req) => {
     const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true } = await req.json();
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
 
-    let urls: string[] = Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : [];
+    const hasPasted = typeof pastedText === "string" && pastedText.trim().length > 20;
+
+    // PRIORITY: pasted text wins over URLs (so default URL doesn't block paste mode)
+    let urls: string[] = hasPasted
+      ? []
+      : (Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : []);
     let discovered: string[] = [];
 
     let listingMarkdown = "";
     const listingCap = Math.min(Math.max(parseInt(maxCount) || 50, 1), 100);
+    console.log("[import-icf-coaches] mode:", { hasPasted, urlsIn: urls.length, hasListing: !!listingUrl, source: sourceLabel });
 
-    if (listingUrl && typeof listingUrl === "string") {
+    if (!hasPasted && listingUrl && typeof listingUrl === "string") {
       const dRes = await fetch("https://api.firecrawl.dev/v2/scrape", {
         method: "POST",
         headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
