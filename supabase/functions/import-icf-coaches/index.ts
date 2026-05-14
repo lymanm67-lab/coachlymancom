@@ -192,18 +192,16 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls: rawUrls, source, listingUrl, maxCount } = await req.json();
+    const { urls: rawUrls, source, listingUrl, maxCount, pastedText } = await req.json();
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
 
     let urls: string[] = Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : [];
     let discovered: string[] = [];
 
     let listingMarkdown = "";
-    let listingCap = 50;
+    const listingCap = Math.min(Math.max(parseInt(maxCount) || 50, 1), 100);
 
-    // Discovery mode: scrape a listing page, extract profile URLs OR fall back to listing-based extraction
     if (listingUrl && typeof listingUrl === "string") {
-      listingCap = Math.min(Math.max(parseInt(maxCount) || 50, 1), 100);
       const dRes = await fetch("https://api.firecrawl.dev/v2/scrape", {
         method: "POST",
         headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
@@ -217,30 +215,47 @@ Deno.serve(async (req) => {
       listingMarkdown = dJson?.data?.markdown || dJson?.markdown || dJson?.data?.html || dJson?.html || "";
     }
 
+    // Pasted-text mode: user copied the raw card text from the directory page
+    if (typeof pastedText === "string" && pastedText.trim() && urls.length === 0) {
+      listingMarkdown = pastedText.trim();
+    }
+
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
     const results: Array<{ url: string; status: string; name?: string; error?: string }> = [];
 
-    // Fallback: no individual profile URLs found, extract coach cards directly from listing markdown
+    // Fallback: no profile URLs, AI-extract coach cards from raw text/markdown
     if (urls.length === 0 && listingMarkdown) {
-      const coaches = await extractCoachesFromListing(listingMarkdown, listingUrl as string, sourceLabel, listingCap);
+      const refUrl = listingUrl || "pasted-text";
+      const coaches = await extractCoachesFromListing(listingMarkdown, refUrl, sourceLabel, listingCap);
       if (coaches.length === 0) {
-        return new Response(JSON.stringify({ error: "No coach cards could be extracted from listing", discovered: 0 }), { status: 400, headers: corsHeaders });
+        return new Response(JSON.stringify({ error: "No coaches found in pasted text or listing" }), { status: 400, headers: corsHeaders });
       }
+      const slug = sourceLabel.toLowerCase().replace(/[^a-z0-9]/g, "");
       for (const coach of coaches) {
         try {
-          const { error } = await admin.from("coaches_directory").upsert({
-            name: coach.name, email: coach.email || null, phone: coach.phone || null,
-            website: coach.website || null, city: coach.city || null, state: coach.state || null,
-            country: coach.country || null, credential: coach.credential || null,
-            themes: coach.themes || null, methods: coach.methods || null,
-            source: sourceLabel, source_url: listingUrl,
-          }, { onConflict: "name,source" });
-          results.push({ url: listingUrl as string, status: error ? "error" : "ok", name: coach.name, error: error?.message });
+          const email = coach.email?.toLowerCase().trim() || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
+          const tags = [sourceLabel];
+          if (coach.credential && coach.credential.toLowerCase() !== "none") tags.push(coach.credential);
+          const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
+          const notes = [
+            `Source: ${sourceLabel} (${pastedText ? "pasted text" : listingUrl})`,
+            coach.themes && `Themes: ${coach.themes}`,
+            coach.methods && `Methods: ${coach.methods}`,
+            coach.website && `Website: ${coach.website}`,
+          ].filter(Boolean).join("\n");
+          const { error } = await admin.from("clients").upsert({
+            name: coach.name, email, phone: coach.phone || null,
+            address: location || null, state: coach.state || null,
+            job_title: coach.credential && coach.credential.toLowerCase() !== "none" ? `${coach.credential} Coach` : "Life/Business Coach",
+            lead_source: sourceLabel, tags, notes, pipeline_stage: "lead",
+          }, { onConflict: "email" });
+          results.push({ url: refUrl, status: error ? "error" : "ok", name: coach.name, error: error?.message });
         } catch (e) {
-          results.push({ url: listingUrl as string, status: "error", error: (e as Error).message, name: coach.name });
+          results.push({ url: refUrl, status: "error", error: (e as Error).message, name: coach.name });
         }
       }
-      return new Response(JSON.stringify({ discovered: 0, total: coaches.length, mode: "listing", results }), {
+      const okCount = results.filter(r => r.status === "ok").length;
+      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, mode: pastedText ? "pasted" : "listing" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

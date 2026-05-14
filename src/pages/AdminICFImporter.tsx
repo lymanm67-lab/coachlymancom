@@ -83,6 +83,7 @@ const AdminICFImporter = () => {
   const [urls, setUrls] = useState(ICF_DEFAULT);
   const [listingUrl, setListingUrl] = useState("");
   const [maxCount, setMaxCount] = useState(25);
+  const [pastedText, setPastedText] = useState("");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
 
@@ -91,7 +92,8 @@ const AdminICFImporter = () => {
   const runImport = async () => {
     const list = urls.split(/\s+/).map(u => u.trim()).filter(u => u.startsWith("http"));
     const hasListing = listingUrl.trim().startsWith("http");
-    if (list.length === 0 && !hasListing) { toast.error("Paste profile URLs OR a listing/search URL"); return; }
+    const hasPasted = pastedText.trim().length > 20;
+    if (list.length === 0 && !hasListing && !hasPasted) { toast.error("Paste profile URLs, a listing URL, or raw card text"); return; }
     if (list.length > 100) { toast.error("Max 100 URLs per batch"); return; }
 
     setLoading(true); setResults([]);
@@ -101,12 +103,13 @@ const AdminICFImporter = () => {
           urls: list,
           source,
           ...(hasListing ? { listingUrl: listingUrl.trim(), maxCount } : {}),
+          ...(hasPasted ? { pastedText: pastedText.trim(), maxCount } : {}),
         },
       });
       if (error) throw error;
       setResults(data.results || []);
-      const disc = data.discovered ? ` (${data.discovered} discovered from listing)` : "";
-      toast.success(`Imported ${data.ok}/${data.total} from ${source}${disc}`);
+      const mode = data.mode ? ` [${data.mode} mode]` : "";
+      toast.success(`Imported ${data.ok}/${data.total} from ${source}${mode}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed");
     } finally {
@@ -177,9 +180,23 @@ const AdminICFImporter = () => {
             value={urls}
             onChange={e => setUrls(e.target.value)}
             placeholder="OR paste profile URLs directly, one per line"
-            rows={6}
+            rows={5}
             className="font-mono text-xs"
           />
+
+          <div className="rounded-md border border-border/60 bg-muted/30 p-3 space-y-2">
+            <p className="text-xs font-semibold">OR paste raw text from the directory page</p>
+            <p className="text-xs text-muted-foreground">
+              Select the coach cards on the page (Ctrl/Cmd+A on the results area) and paste below. AI extracts name, credential, rate, and location into Clients (no website scrape needed). Limit set by "Max coaches" above.
+            </p>
+            <Textarea
+              value={pastedText}
+              onChange={e => setPastedText(e.target.value)}
+              placeholder={"James Abate, ACC\n$150-249 per hour\nHuntersville, NC UNITED STATES\n\nMr. Vito Abate\nLess than $150/hour\nwaltham, MA UNITED STATES\n..."}
+              rows={8}
+              className="text-xs"
+            />
+          </div>
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted-foreground">Max 100 URLs per batch. Tagged as "{source}".</p>
             <Button onClick={runImport} disabled={loading}>
