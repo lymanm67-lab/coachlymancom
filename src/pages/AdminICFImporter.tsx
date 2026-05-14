@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -87,7 +87,19 @@ const AdminICFImporter = () => {
   const [enrichEmail, setEnrichEmail] = useState(true);
   const [loading, setLoading] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
+  const [placeholderCount, setPlaceholderCount] = useState<number | null>(null);
   const [results, setResults] = useState<ImportResult[]>([]);
+
+  const refreshPlaceholderCount = useCallback(async () => {
+    const { count } = await supabase
+      .from("clients")
+      .select("id", { count: "exact", head: true })
+      .eq("lead_source", source)
+      .like("email", "%@no-email.directory");
+    setPlaceholderCount(count ?? 0);
+  }, [source]);
+
+  useEffect(() => { refreshPlaceholderCount(); }, [refreshPlaceholderCount]);
 
   const runBackfill = async () => {
     setBackfilling(true);
@@ -103,6 +115,7 @@ const AdminICFImporter = () => {
         status: r.status === "ok" ? "ok" as const : "error" as const,
         error: r.error || (r.status === "skip" ? "no email on profile" : undefined),
       })));
+      await refreshPlaceholderCount();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Backfill failed");
     } finally {
@@ -236,7 +249,7 @@ const AdminICFImporter = () => {
             <div className="flex gap-2">
               <Button variant="outline" onClick={runBackfill} disabled={backfilling || loading} title="Visit each existing coach's ICF profile and pull their email">
                 {backfilling ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-                Backfill emails (25)
+                Backfill emails ({placeholderCount ?? "…"} left)
               </Button>
               <Button onClick={runImport} disabled={loading || backfilling}>
                 {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
