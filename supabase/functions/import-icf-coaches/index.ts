@@ -92,14 +92,37 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls, source } = await req.json();
+    const { urls: rawUrls, source, listingUrl, maxCount } = await req.json();
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
-    if (!Array.isArray(urls) || urls.length === 0) {
-      return new Response(JSON.stringify({ error: "urls array required" }), { status: 400, headers: corsHeaders });
+
+    let urls: string[] = Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : [];
+    let discovered: string[] = [];
+
+    // Discovery mode: scrape a listing page, extract profile URLs
+    if (listingUrl && typeof listingUrl === "string") {
+      const cap = Math.min(Math.max(parseInt(maxCount) || 50, 1), 100);
+      const dRes = await fetch("https://api.firecrawl.dev/v2/scrape", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ url: listingUrl, formats: ["links"], waitFor: 4000, onlyMainContent: false }),
+      });
+      const dJson = await dRes.json();
+      if (!dRes.ok) throw new Error(`Listing scrape failed: ${JSON.stringify(dJson).slice(0, 200)}`);
+      const links: string[] = dJson.data?.links || dJson.links || [];
+      // Match ICF profile URLs (coachcstkey param) or generic profile patterns
+      const profileLinks = links.filter((l) =>
+        /coachcstkey=/i.test(l) ||
+        /\/coach(?:es)?\/[^/?#]+/i.test(l) ||
+        /\/profile\/[^/?#]+/i.test(l)
+      );
+      discovered = Array.from(new Set(profileLinks)).slice(0, cap);
+      urls = [...urls, ...discovered];
     }
-    if (urls.length > 50) {
-      return new Response(JSON.stringify({ error: "Max 50 URLs per batch" }), { status: 400, headers: corsHeaders });
+
+    if (urls.length === 0) {
+      return new Response(JSON.stringify({ error: "No URLs provided or discovered", discovered: 0 }), { status: 400, headers: corsHeaders });
     }
+    if (urls.length > 100) urls = urls.slice(0, 100);
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
     const results: Array<{ url: string; status: string; name?: string; error?: string }> = [];
