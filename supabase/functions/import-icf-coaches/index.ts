@@ -276,20 +276,35 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: "No coaches found in pasted text or listing" }), { status: 400, headers: corsHeaders });
       }
       const slug = sourceLabel.toLowerCase().replace(/[^a-z0-9]/g, "");
+      let enrichedCount = 0;
       for (const coach of coaches) {
         try {
-          const email = coach.email?.toLowerCase().trim() || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
+          const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
+          let foundEmail = coach.email?.toLowerCase().trim() || "";
+          let foundPhone = coach.phone || "";
+          let enrichSource = "";
+          if (!foundEmail && enrichEmail) {
+            const lookup = await findEmail(coach.name, location, coach.website || "");
+            if (lookup.email) {
+              foundEmail = lookup.email.toLowerCase().trim();
+              enrichSource = lookup.source;
+              enrichedCount++;
+            }
+            if (!foundPhone && lookup.phone) foundPhone = lookup.phone;
+          }
+          const email = foundEmail || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
           const tags = [sourceLabel];
           if (coach.credential && coach.credential.toLowerCase() !== "none") tags.push(coach.credential);
-          const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
+          if (enrichSource) tags.push(`enriched:${enrichSource}`);
           const notes = [
             `Source: ${sourceLabel} (${pastedText ? "pasted text" : listingUrl})`,
+            enrichSource && `Email enriched via ${enrichSource}`,
             coach.themes && `Themes: ${coach.themes}`,
             coach.methods && `Methods: ${coach.methods}`,
             coach.website && `Website: ${coach.website}`,
           ].filter(Boolean).join("\n");
           const { error } = await admin.from("clients").upsert({
-            name: coach.name, email, phone: coach.phone || null,
+            name: coach.name, email, phone: foundPhone || null,
             address: location || null, state: coach.state || null,
             job_title: coach.credential && coach.credential.toLowerCase() !== "none" ? `${coach.credential} Coach` : "Life/Business Coach",
             lead_source: sourceLabel, tags, notes, pipeline_stage: "lead",
@@ -300,7 +315,7 @@ Deno.serve(async (req) => {
         }
       }
       const okCount = results.filter(r => r.status === "ok").length;
-      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, mode: pastedText ? "pasted" : "listing" }), {
+      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, enriched: enrichedCount, mode: pastedText ? "pasted" : "listing" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
