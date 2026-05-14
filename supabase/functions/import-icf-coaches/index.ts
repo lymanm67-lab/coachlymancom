@@ -24,6 +24,55 @@ interface CoachData {
   methods: string;
 }
 
+function normalizeUrl(value: unknown, baseUrl: string): string | null {
+  if (typeof value !== "string") return null;
+  const cleaned = value.trim().replace(/&amp;/g, "&");
+  if (!cleaned || cleaned.startsWith("javascript:") || cleaned.startsWith("mailto:") || cleaned.startsWith("tel:")) return null;
+  try {
+    return new URL(cleaned, baseUrl).toString();
+  } catch {
+    return null;
+  }
+}
+
+function collectCandidateUrls(payload: unknown, baseUrl: string): string[] {
+  const candidates = new Set<string>();
+  const add = (value: unknown) => {
+    const normalized = normalizeUrl(value, baseUrl);
+    if (normalized) candidates.add(normalized);
+  };
+
+  const visit = (value: unknown) => {
+    if (!value) return;
+    if (typeof value === "string") {
+      add(value);
+      for (const match of value.matchAll(/href=["']([^"']+)["']/gi)) add(match[1]);
+      for (const match of value.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) add(match[1]);
+      for (const match of value.matchAll(/https?:\/\/[^\s)"'<>]+/gi)) add(match[0]);
+      for (const match of value.matchAll(/CCFDynamicPage\.aspx\?[^\s)"'<>]*coachcstkey=[^\s)"'<>]+/gi)) add(match[0]);
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (typeof value === "object") {
+      Object.values(value as Record<string, unknown>).forEach(visit);
+    }
+  };
+
+  visit(payload);
+  return Array.from(candidates);
+}
+
+function isProfileUrl(url: string): boolean {
+  return /coachcstkey=/i.test(url) ||
+    /\/coach(?:es)?\/[^/?#]+/i.test(url) ||
+    /\/profile\/[^/?#]+/i.test(url) ||
+    /\/users\/[^/?#]+/i.test(url) ||
+    /\/find-a-coach\/[^/?#]+/i.test(url);
+}
+
 async function scrapeProfile(url: string): Promise<string> {
   const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
