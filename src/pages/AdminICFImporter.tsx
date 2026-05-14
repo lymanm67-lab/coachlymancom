@@ -83,6 +83,7 @@ const AdminICFImporter = () => {
   const [urls, setUrls] = useState(ICF_DEFAULT);
   const [listingUrl, setListingUrl] = useState("");
   const [maxCount, setMaxCount] = useState(25);
+  const [pastedText, setPastedText] = useState("");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
 
@@ -91,7 +92,8 @@ const AdminICFImporter = () => {
   const runImport = async () => {
     const list = urls.split(/\s+/).map(u => u.trim()).filter(u => u.startsWith("http"));
     const hasListing = listingUrl.trim().startsWith("http");
-    if (list.length === 0 && !hasListing) { toast.error("Paste profile URLs OR a listing/search URL"); return; }
+    const hasPasted = pastedText.trim().length > 20;
+    if (list.length === 0 && !hasListing && !hasPasted) { toast.error("Paste profile URLs, a listing URL, or raw card text"); return; }
     if (list.length > 100) { toast.error("Max 100 URLs per batch"); return; }
 
     setLoading(true); setResults([]);
@@ -101,12 +103,13 @@ const AdminICFImporter = () => {
           urls: list,
           source,
           ...(hasListing ? { listingUrl: listingUrl.trim(), maxCount } : {}),
+          ...(hasPasted ? { pastedText: pastedText.trim(), maxCount } : {}),
         },
       });
       if (error) throw error;
       setResults(data.results || []);
-      const disc = data.discovered ? ` (${data.discovered} discovered from listing)` : "";
-      toast.success(`Imported ${data.ok}/${data.total} from ${source}${disc}`);
+      const mode = data.mode ? ` [${data.mode} mode]` : "";
+      toast.success(`Imported ${data.ok}/${data.total} from ${source}${mode}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed");
     } finally {
