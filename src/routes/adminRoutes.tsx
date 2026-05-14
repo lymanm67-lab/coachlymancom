@@ -145,6 +145,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/financing-recovery", element: <P><FinancingRecovery /></P> },
   { path: "/admin/financing", element: <P><AdminFinancing /></P> },
   { path: "/admin/tracks", element: <P><AdminTracks /></P> },
+  { path: "/admin/icf-importer", element: <P><AdminICFImporter /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
