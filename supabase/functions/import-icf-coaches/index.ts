@@ -272,7 +272,53 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true } = await req.json();
+    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true, mode, limit: backfillLimit } = await req.json();
+
+    // BACKFILL MODE: visit ICF profiles for existing coaches with placeholder emails
+    if (mode === "backfill") {
+      const cap = Math.min(Math.max(parseInt(backfillLimit) || 25, 1), 50);
+      const adminCli = createClient(SUPABASE_URL, SERVICE_ROLE);
+      const { data: rows, error: fetchErr } = await adminCli
+        .from("clients")
+        .select("id, name, email, phone, address, state, notes, tags")
+        .eq("lead_source", (typeof source === "string" && source.trim()) || "ICF Directory")
+        .like("email", "%@no-email.directory")
+        .limit(cap);
+      if (fetchErr) throw new Error(`Backfill fetch failed: ${fetchErr.message}`);
+
+      const updates: Array<{ name: string; status: string; email?: string; error?: string }> = [];
+      let enriched = 0;
+      for (const row of rows || []) {
+        try {
+          const loc = row.address || row.state || "";
+          const found = await findFromIcfProfile(row.name, loc);
+          if (found.email) {
+            const newTags = Array.from(new Set([...(row.tags || []), "enriched:icf-profile"]));
+            const newNotes = [row.notes, `Backfilled email from ICF profile: ${found.profileUrl}`].filter(Boolean).join("\n");
+            const { error: upErr } = await adminCli.from("clients").update({
+              email: found.email.toLowerCase().trim(),
+              phone: row.phone || found.phone || null,
+              tags: newTags,
+              notes: newNotes,
+            }).eq("id", row.id);
+            if (upErr) {
+              updates.push({ name: row.name, status: "error", error: upErr.message });
+            } else {
+              enriched++;
+              updates.push({ name: row.name, status: "ok", email: found.email });
+            }
+          } else {
+            updates.push({ name: row.name, status: "skip", error: found.profileUrl ? "no email on profile" : "profile not found" });
+          }
+        } catch (e) {
+          updates.push({ name: row.name, status: "error", error: (e as Error).message });
+        }
+      }
+      return new Response(JSON.stringify({ mode: "backfill", scanned: rows?.length || 0, enriched, results: updates }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
 
     const hasPasted = typeof pastedText === "string" && pastedText.trim().length > 20;
