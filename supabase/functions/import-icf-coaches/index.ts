@@ -35,17 +35,17 @@ async function scrapeProfile(url: string): Promise<string> {
   return json.data?.markdown || json.markdown || "";
 }
 
-async function extractCoach(markdown: string, sourceUrl: string): Promise<CoachData | null> {
+async function extractCoach(markdown: string, sourceUrl: string, source: string): Promise<CoachData | null> {
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${LOVABLE_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: "google/gemini-2.5-flash",
       messages: [
-        { role: "system", content: "Extract ICF coach profile data. Return only valid JSON." },
+        { role: "system", content: "Extract life/business coach profile data from any directory listing. Return only valid JSON." },
         {
           role: "user",
-          content: `Extract from this ICF coach profile (source: ${sourceUrl}):\n\n${markdown.slice(0, 8000)}\n\nReturn JSON: {name, email, phone, website, city, state, country, credential (ACC/PCC/MCC), themes, methods}. Empty string if missing.`,
+          content: `Extract from this coach profile on ${source} (source URL: ${sourceUrl}):\n\n${markdown.slice(0, 8000)}\n\nReturn JSON: {name, email, phone, website, city, state, country, credential (e.g. ACC/PCC/MCC/CPC/none), themes (specialties/niches), methods (modalities)}. Empty string if missing.`,
         },
       ],
       tools: [{
