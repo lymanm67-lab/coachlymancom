@@ -240,13 +240,19 @@ Deno.serve(async (req) => {
     const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true } = await req.json();
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
 
-    let urls: string[] = Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : [];
+    const hasPasted = typeof pastedText === "string" && pastedText.trim().length > 20;
+
+    // PRIORITY: pasted text wins over URLs (so default URL doesn't block paste mode)
+    let urls: string[] = hasPasted
+      ? []
+      : (Array.isArray(rawUrls) ? rawUrls.filter((u) => typeof u === "string" && u.trim()) : []);
     let discovered: string[] = [];
 
     let listingMarkdown = "";
     const listingCap = Math.min(Math.max(parseInt(maxCount) || 50, 1), 100);
+    console.log("[import-icf-coaches] mode:", { hasPasted, urlsIn: urls.length, hasListing: !!listingUrl, source: sourceLabel });
 
-    if (listingUrl && typeof listingUrl === "string") {
+    if (!hasPasted && listingUrl && typeof listingUrl === "string") {
       const dRes = await fetch("https://api.firecrawl.dev/v2/scrape", {
         method: "POST",
         headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
@@ -261,7 +267,7 @@ Deno.serve(async (req) => {
     }
 
     // Pasted-text mode: user copied the raw card text from the directory page
-    if (typeof pastedText === "string" && pastedText.trim() && urls.length === 0) {
+    if (hasPasted) {
       listingMarkdown = pastedText.trim();
     }
 
@@ -271,7 +277,9 @@ Deno.serve(async (req) => {
     // Fallback: no profile URLs, AI-extract coach cards from raw text/markdown
     if (urls.length === 0 && listingMarkdown) {
       const refUrl = listingUrl || "pasted-text";
+      console.log("[import-icf-coaches] extracting from text, length:", listingMarkdown.length);
       const coaches = await extractCoachesFromListing(listingMarkdown, refUrl, sourceLabel, listingCap);
+      console.log("[import-icf-coaches] AI returned coaches:", coaches.length);
       if (coaches.length === 0) {
         return new Response(JSON.stringify({ error: "No coaches found in pasted text or listing" }), { status: 400, headers: corsHeaders });
       }
