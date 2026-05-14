@@ -3,7 +3,8 @@ import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { Loader2, Download, CheckCircle2, XCircle } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, Download, CheckCircle2, XCircle, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { toast } from "sonner";
@@ -15,25 +16,88 @@ interface ImportResult {
   error?: string;
 }
 
-const DEFAULT_URL = "https://apps.coachingfederation.org/eweb/CCFDynamicPage.aspx?webcode=ccfcoachprofileview&coachcstkey=C4E82541-D8DC-48FB-A821-A91E82496EA5";
+interface Directory {
+  label: string;
+  searchUrl: string;
+  hint: string;
+  example?: string;
+}
+
+const DIRECTORIES: Record<string, Directory> = {
+  "ICF Directory": {
+    label: "ICF (International Coaching Federation)",
+    searchUrl: "https://apps.coachingfederation.org/eweb/CCFDynamicPage.aspx?webcode=ccfcoachfinder",
+    hint: "Search ICF, open each profile, copy URL.",
+    example: "https://apps.coachingfederation.org/eweb/CCFDynamicPage.aspx?webcode=ccfcoachprofileview&coachcstkey=...",
+  },
+  "Noomii": {
+    label: "Noomii",
+    searchUrl: "https://www.noomii.com/coaches",
+    hint: "Browse Noomii by city/specialty, copy each coach profile URL.",
+    example: "https://www.noomii.com/coach/12345-coach-name",
+  },
+  "LifeCoachHub": {
+    label: "LifeCoachHub",
+    searchUrl: "https://www.lifecoachhub.com/coaches",
+    hint: "Filter by location/niche, copy profile URLs.",
+    example: "https://www.lifecoachhub.com/coach/coach-name",
+  },
+  "CoachFinder": {
+    label: "CoachFinder",
+    searchUrl: "https://www.coachfinder.com/find-a-coach",
+    hint: "Find coaches by category, copy profile links.",
+  },
+  "ICA Coach Directory": {
+    label: "ICA (International Coach Academy)",
+    searchUrl: "https://coachcampus.com/coach-directory/",
+    hint: "Browse ICA grads, copy each profile URL.",
+  },
+  "BetterUp Coaches": {
+    label: "BetterUp Coaches",
+    searchUrl: "https://www.betterup.com/coaches",
+    hint: "BetterUp coach profile URLs.",
+  },
+  "CoachingFederation Coach.me": {
+    label: "Coach.me",
+    searchUrl: "https://www.coach.me/coaches",
+    hint: "Coach.me profile URLs.",
+  },
+  "EMCC Global": {
+    label: "EMCC Global",
+    searchUrl: "https://www.emccglobal.org/leadership-development/find-a-mentor-coach/",
+    hint: "European Mentoring & Coaching Council directory.",
+  },
+  "Other": {
+    label: "Other directory",
+    searchUrl: "https://www.google.com/search?q=top+life+coach+directories+united+states",
+    hint: "Any other coaching directory profile URLs.",
+  },
+};
+
+const ICF_DEFAULT = "https://apps.coachingfederation.org/eweb/CCFDynamicPage.aspx?webcode=ccfcoachprofileview&coachcstkey=C4E82541-D8DC-48FB-A821-A91E82496EA5";
 
 const AdminICFImporter = () => {
   useRequireAdmin();
-  const [urls, setUrls] = useState(DEFAULT_URL);
+  const [source, setSource] = useState<string>("ICF Directory");
+  const [urls, setUrls] = useState(ICF_DEFAULT);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
 
+  const dir = DIRECTORIES[source];
+
   const runImport = async () => {
     const list = urls.split(/\s+/).map(u => u.trim()).filter(u => u.startsWith("http"));
-    if (list.length === 0) { toast.error("Paste at least one ICF profile URL"); return; }
+    if (list.length === 0) { toast.error("Paste at least one profile URL"); return; }
     if (list.length > 50) { toast.error("Max 50 URLs per batch"); return; }
 
     setLoading(true); setResults([]);
     try {
-      const { data, error } = await supabase.functions.invoke("import-icf-coaches", { body: { urls: list } });
+      const { data, error } = await supabase.functions.invoke("import-icf-coaches", {
+        body: { urls: list, source },
+      });
       if (error) throw error;
       setResults(data.results || []);
-      toast.success(`Imported ${data.ok}/${data.total} coaches into clients`);
+      toast.success(`Imported ${data.ok}/${data.total} coaches from ${source}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed");
     } finally {
@@ -43,27 +107,49 @@ const AdminICFImporter = () => {
 
   return (
     <div className="min-h-screen bg-background p-6">
-      <Helmet><title>ICF Coach Importer | Coach Lyman</title></Helmet>
+      <Helmet><title>Coach Directory Importer | Coach Lyman</title></Helmet>
       <div className="max-w-3xl mx-auto space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">ICF Directory Importer</h1>
+          <h1 className="text-3xl font-bold">Coach Directory Importer</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Paste ICF coach profile URLs (one per line). Each will be scraped, parsed, and inserted into your Clients table with lead source "ICF Directory".
+            Import coaches from ICF, Noomii, LifeCoachHub, CoachFinder, ICA, BetterUp, Coach.me, EMCC, or any other directory. Each URL is scraped, parsed by AI, and inserted into your Clients table.
           </p>
         </div>
 
-        <Card className="p-4 space-y-3">
+        <Card className="p-4 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="md:col-span-2">
+              <label className="text-xs font-medium text-muted-foreground mb-1 block">Source directory</label>
+              <Select value={source} onValueChange={setSource}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(DIRECTORIES).map(([key, d]) => (
+                    <SelectItem key={key} value={key}>{d.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-end">
+              <Button asChild variant="outline" className="w-full">
+                <a href={dir.searchUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  Open {source}
+                </a>
+              </Button>
+            </div>
+          </div>
+
+          <p className="text-xs text-muted-foreground">{dir.hint}{dir.example && ` Example: ${dir.example}`}</p>
+
           <Textarea
             value={urls}
             onChange={e => setUrls(e.target.value)}
-            placeholder="https://apps.coachingfederation.org/eweb/CCFDynamicPage.aspx?..."
+            placeholder="Paste profile URLs, one per line"
             rows={8}
             className="font-mono text-xs"
           />
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">
-              Tip: Search the ICF directory in your browser, copy each profile URL, paste here. Max 50 per batch.
-            </p>
+            <p className="text-xs text-muted-foreground">Max 50 URLs per batch. Tagged as "{source}".</p>
             <Button onClick={runImport} disabled={loading}>
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
               Import to Clients
@@ -73,7 +159,9 @@ const AdminICFImporter = () => {
 
         {results.length > 0 && (
           <Card className="p-4">
-            <h2 className="font-semibold mb-3 text-sm">Results</h2>
+            <h2 className="font-semibold mb-3 text-sm">
+              Results: {results.filter(r => r.status === "ok").length} / {results.length} imported
+            </h2>
             <div className="space-y-1.5 max-h-96 overflow-y-auto">
               {results.map((r, i) => (
                 <div key={i} className="flex items-start gap-2 text-xs border-b border-border/40 pb-1.5">
