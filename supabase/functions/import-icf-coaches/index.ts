@@ -157,13 +157,7 @@ Deno.serve(async (req) => {
       });
       const dJson = await dRes.json();
       if (!dRes.ok) throw new Error(`Listing scrape failed: ${JSON.stringify(dJson).slice(0, 200)}`);
-      const links: string[] = dJson.data?.links || dJson.links || [];
-      // Match ICF profile URLs (coachcstkey param) or generic profile patterns
-      const profileLinks = links.filter((l) =>
-        /coachcstkey=/i.test(l) ||
-        /\/coach(?:es)?\/[^/?#]+/i.test(l) ||
-        /\/profile\/[^/?#]+/i.test(l)
-      );
+      const profileLinks = collectCandidateUrls(dJson, listingUrl).filter(isProfileUrl);
       discovered = Array.from(new Set(profileLinks)).slice(0, cap);
       urls = [...urls, ...discovered];
     }
