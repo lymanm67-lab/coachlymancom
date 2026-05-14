@@ -92,7 +92,8 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls } = await req.json();
+    const { urls, source } = await req.json();
+    const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
     if (!Array.isArray(urls) || urls.length === 0) {
       return new Response(JSON.stringify({ error: "urls array required" }), { status: 400, headers: corsHeaders });
     }
@@ -107,15 +108,17 @@ Deno.serve(async (req) => {
       try {
         const md = await scrapeProfile(url);
         if (!md) { results.push({ url, status: "error", error: "no content" }); continue; }
-        const coach = await extractCoach(md, url);
+        const coach = await extractCoach(md, url, sourceLabel);
         if (!coach || !coach.name) { results.push({ url, status: "error", error: "no data extracted" }); continue; }
 
-        const email = coach.email?.toLowerCase().trim() || `icf-${crypto.randomUUID().slice(0, 8)}@no-email.icf`;
-        const tags = ["ICF Directory"];
-        if (coach.credential) tags.push(coach.credential);
+        const slug = sourceLabel.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const email = coach.email?.toLowerCase().trim() || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
+        const tags = [sourceLabel];
+        if (coach.credential && coach.credential.toLowerCase() !== "none") tags.push(coach.credential);
         const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
         const notes = [
           `Source: ${url}`,
+          `Directory: ${sourceLabel}`,
           coach.themes && `Themes: ${coach.themes}`,
           coach.methods && `Methods: ${coach.methods}`,
           coach.website && `Website: ${coach.website}`,
@@ -127,8 +130,10 @@ Deno.serve(async (req) => {
           phone: coach.phone || null,
           address: location || null,
           state: coach.state || null,
-          job_title: coach.credential ? `ICF ${coach.credential} Coach` : "ICF Coach",
-          lead_source: "ICF Directory",
+          job_title: coach.credential && coach.credential.toLowerCase() !== "none"
+            ? `${coach.credential} Coach`
+            : "Life/Business Coach",
+          lead_source: sourceLabel,
           tags,
           notes,
           pipeline_stage: "lead",
