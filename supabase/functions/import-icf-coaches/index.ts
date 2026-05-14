@@ -57,34 +57,50 @@ async function findEmail(name: string, location: string, website: string): Promi
 
 // Search ICF site for a coach profile, scrape it, and AI-extract email/phone/website
 async function findFromIcfProfile(name: string, location: string): Promise<{ email: string | null; phone: string | null; website: string | null; profileUrl: string | null }> {
-  if (!FIRECRAWL_KEY || !LOVABLE_KEY) return { email: null, phone: null, website: null, profileUrl: null };
+  if (!FIRECRAWL_KEY) return { email: null, phone: null, website: null, profileUrl: null };
+  const cleanName = name.replace(/^(Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Prof\.?)\s+/i, "").trim();
+  const queries = [
+    `"${cleanName}" ${location} ICF coach email contact`,
+  ];
+  const tried = new Set<string>();
+  const isBadHost = (u: string) => /linkedin\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|youtube\.com|tiktok\.com/i.test(u);
+  const isPlaceholder = (e: string) => /(example|sentry|wixpress|domain|yourname|your\.email|noreply|no-reply)/i.test(e) || /\.(png|jpg|jpeg|gif|svg|webp)$/i.test(e);
   try {
-    const query = `${name} ${location} site:coachingfederation.org`;
-    const sRes = await fetch("https://api.firecrawl.dev/v2/search", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ query, limit: 3 }),
-    });
-    if (!sRes.ok) return { email: null, phone: null, website: null, profileUrl: null };
-    const sJson = await sRes.json();
-    const results = sJson?.data?.web || sJson?.data || sJson?.web || [];
-    const profile = (Array.isArray(results) ? results : []).find((r: any) => /coachcstkey=/i.test(r?.url || ""));
-    const profileUrl = profile?.url || results?.[0]?.url || null;
-    if (!profileUrl) return { email: null, phone: null, website: null, profileUrl: null };
-
-    const md = await scrapeProfile(profileUrl);
-    if (!md) return { email: null, phone: null, website: null, profileUrl };
-
-    // Quick regex first (cheap)
-    const emailMatch = md.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-    const phoneMatch = md.match(/(\+?\d[\d\s().-]{8,}\d)/);
-    const websiteMatch = md.match(/https?:\/\/(?!apps\.coachingfederation\.org)[^\s)"']+/i);
-    return {
-      email: emailMatch?.[0] || null,
-      phone: phoneMatch?.[0] || null,
-      website: websiteMatch?.[0] || null,
-      profileUrl,
-    };
+    for (const query of queries) {
+      const sRes = await fetch("https://api.firecrawl.dev/v2/search", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ query, limit: 5 }),
+      });
+      if (!sRes.ok) continue;
+      const sJson = await sRes.json();
+      const results = sJson?.data?.web || sJson?.data || sJson?.web || [];
+      const list = (Array.isArray(results) ? results : []).filter((r: any) => r?.url && !isBadHost(r.url) && !tried.has(r.url));
+      // Prefer any coachingfederation.org first, otherwise top results
+      list.sort((a: any, b: any) => {
+        const aIcf = /coachingfederation\.org/i.test(a.url) ? 0 : 1;
+        const bIcf = /coachingfederation\.org/i.test(b.url) ? 0 : 1;
+        return aIcf - bIcf;
+      });
+      for (const r of list.slice(0, 2)) {
+        tried.add(r.url);
+        const md = await scrapeProfile(r.url);
+        if (!md) continue;
+        const emails = (md.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).filter((e) => !isPlaceholder(e));
+        if (emails.length === 0) continue;
+        // Prefer emails whose local-part contains part of the name
+        const first = cleanName.split(/\s+/)[0]?.toLowerCase() || "";
+        const last = cleanName.split(/\s+/).slice(-1)[0]?.toLowerCase() || "";
+        const ranked = emails.sort((a, b) => {
+          const score = (e: string) => (e.toLowerCase().includes(last) ? 2 : 0) + (e.toLowerCase().includes(first) ? 1 : 0);
+          return score(b) - score(a);
+        });
+        const phoneMatch = md.match(/(\+?\d[\d\s().-]{8,}\d)/);
+        const websiteMatch = md.match(/https?:\/\/(?!apps\.coachingfederation\.org)[^\s)"']+/i);
+        return { email: ranked[0], phone: phoneMatch?.[0] || null, website: websiteMatch?.[0] || null, profileUrl: r.url };
+      }
+    }
+    return { email: null, phone: null, website: null, profileUrl: null };
   } catch (_) {
     return { email: null, phone: null, website: null, profileUrl: null };
   }
