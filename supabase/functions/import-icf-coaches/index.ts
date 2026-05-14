@@ -267,7 +267,7 @@ Deno.serve(async (req) => {
     }
 
     // Pasted-text mode: user copied the raw card text from the directory page
-    if (typeof pastedText === "string" && pastedText.trim() && urls.length === 0) {
+    if (hasPasted) {
       listingMarkdown = pastedText.trim();
     }
 
@@ -277,7 +277,9 @@ Deno.serve(async (req) => {
     // Fallback: no profile URLs, AI-extract coach cards from raw text/markdown
     if (urls.length === 0 && listingMarkdown) {
       const refUrl = listingUrl || "pasted-text";
+      console.log("[import-icf-coaches] extracting from text, length:", listingMarkdown.length);
       const coaches = await extractCoachesFromListing(listingMarkdown, refUrl, sourceLabel, listingCap);
+      console.log("[import-icf-coaches] AI returned coaches:", coaches.length);
       if (coaches.length === 0) {
         return new Response(JSON.stringify({ error: "No coaches found in pasted text or listing" }), { status: 400, headers: corsHeaders });
       }
