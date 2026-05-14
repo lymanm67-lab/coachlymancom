@@ -28,6 +28,7 @@ function normalizeUrl(value: unknown, baseUrl: string): string | null {
   if (typeof value !== "string") return null;
   const cleaned = value.trim().replace(/&amp;/g, "&");
   if (!cleaned || cleaned.startsWith("javascript:") || cleaned.startsWith("mailto:") || cleaned.startsWith("tel:")) return null;
+  if (!/^(https?:\/\/|\/|\.\/|\.\.\/|CCFDynamicPage\.aspx\?)/i.test(cleaned)) return null;
   try {
     return new URL(cleaned, baseUrl).toString();
   } catch {
