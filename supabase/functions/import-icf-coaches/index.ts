@@ -305,7 +305,9 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true, mode, limit: backfillLimit, titles: bodyTitles, locations: bodyLocations, perPage: bodyPerPage } = await req.json();
+    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true, mode, limit: backfillLimit, titles: bodyTitles, locations: bodyLocations, perPage: bodyPerPage, enrichCap: bodyEnrichCap } = await req.json();
+    const enrichCap = Math.min(Math.max(parseInt(String(bodyEnrichCap)) || 1000, 1), 2000);
+    let enrichCalls = 0;
 
     // BACKFILL MODE: visit ICF profiles for existing coaches with placeholder emails
     if (mode === "backfill") {
