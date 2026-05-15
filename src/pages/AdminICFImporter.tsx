@@ -244,6 +244,33 @@ const AdminICFImporter = () => {
               <span>Find email addresses via Apollo / Hunter (uses enrichment credits)</span>
             </label>
           </div>
+          <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
+            <p className="text-xs font-semibold">Skip scraping — pull coaches from Apollo by title</p>
+            <p className="text-xs text-muted-foreground">
+              ICF's directory is a JavaScript app that often blocks scrapers. If the listing returns 0 coaches, use this instead. Searches Apollo for people whose title contains "ICF Coach", "Certified Coach", "Executive Coach", "Life Coach", or "Business Coach". Imports up to "Max coaches" results with verified emails.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                setLoading(true); setResults([]);
+                try {
+                  const { data, error } = await supabase.functions.invoke("import-icf-coaches", {
+                    body: { mode: "apollo-title", source: "Apollo Coach Search", perPage: Math.min(maxCount, 100), limit: maxCount },
+                  });
+                  if (error) throw error;
+                  setResults(data.results || []);
+                  toast.success(`Apollo: imported ${data.ok}/${data.total} coaches`);
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : "Apollo search failed");
+                } finally { setLoading(false); }
+              }}
+              disabled={loading || backfilling}
+            >
+              Use Apollo title search instead
+            </Button>
+          </div>
+
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-xs text-muted-foreground">Max 100 URLs per batch. Tagged as "{source}".</p>
             <div className="flex gap-2">
