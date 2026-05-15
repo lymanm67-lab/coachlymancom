@@ -10,7 +10,8 @@ type Provider =
   | "heygen"
   | "replicate"
   | "hedra"
-  | "manus";
+  | "manus"
+  | "gamma";
 
 const PROVIDERS: Provider[] = [
   "openai",
@@ -22,6 +23,7 @@ const PROVIDERS: Provider[] = [
   "replicate",
   "hedra",
   "manus",
+  "gamma",
 ];
 
 const SECRET_NAMES: Record<Provider, string> = {
@@ -34,6 +36,7 @@ const SECRET_NAMES: Record<Provider, string> = {
   replicate: "REPLICATE_API_TOKEN",
   hedra: "HEDRA_API_KEY",
   manus: "MANUS_API_KEY",
+  gamma: "GAMMA_API_KEY",
 };
 
 async function pingProvider(
@@ -119,6 +122,14 @@ async function pingProvider(
             max_tokens: 1,
           }),
         });
+        break;
+      case "gamma":
+        // GET a non-existent generation: 404 = key valid, 401/403 = bad key.
+        resp = await fetch(
+          "https://public-api.gamma.app/v0.2/generations/00000000-0000-0000-0000-000000000000",
+          { headers: { "X-API-KEY": key } },
+        );
+        if (resp.status === 404) return { ok: true };
         break;
     }
     if (resp.ok) return { ok: true };
