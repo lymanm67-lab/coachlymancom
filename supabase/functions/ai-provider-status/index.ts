@@ -123,6 +123,14 @@ async function pingProvider(
           }),
         });
         break;
+      case "gamma":
+        // GET a non-existent generation: 404 = key valid, 401/403 = bad key.
+        resp = await fetch(
+          "https://public-api.gamma.app/v0.2/generations/00000000-0000-0000-0000-000000000000",
+          { headers: { "X-API-KEY": key } },
+        );
+        if (resp.status === 404) return { ok: true };
+        break;
     }
     if (resp.ok) return { ok: true };
     const text = await resp.text().catch(() => "");
