@@ -1318,6 +1318,39 @@ export type Database = {
           },
         ]
       }
+      ai_provider_settings: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          last_error: string | null
+          last_status: string
+          last_tested_at: string | null
+          provider: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_status?: string
+          last_tested_at?: string | null
+          provider: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_status?: string
+          last_tested_at?: string | null
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_response_cache: {
         Row: {
           cache_key: string

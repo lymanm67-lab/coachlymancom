@@ -77,6 +77,7 @@ const categories: Category[] = [
     id: "ai", label: "AI & Automation", icon: Bot, colorClass: "text-cyan-400",
     apps: [
       { name: "AI Workers", path: "/ai-workers", description: "AI agents", type: "admin" },
+      { name: "AI Provider Settings", path: "/admin/ai-settings", description: "Toggle providers, test keys", type: "admin" },
       { name: "Workflow Office", path: "/workflow-office-system", description: "Automation", type: "admin" },
       { name: "EngageMe Suite", path: "/engage-me-suite", description: "Engagement", type: "tool" },
     ],
