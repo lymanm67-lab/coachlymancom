@@ -520,7 +520,8 @@ Deno.serve(async (req) => {
           let foundEmail = coach.email?.toLowerCase().trim() || "";
           let foundPhone = coach.phone || "";
           let enrichSource = "";
-          if (!foundEmail && enrichEmail) {
+          if (!foundEmail && enrichEmail && enrichCalls < enrichCap) {
+            enrichCalls++;
             const lookup = await findEmail(coach.name, location, coach.website || "");
             if (lookup.email) {
               foundEmail = lookup.email.toLowerCase().trim();
@@ -530,7 +531,8 @@ Deno.serve(async (req) => {
             if (!foundPhone && lookup.phone) foundPhone = lookup.phone;
           }
           // Final fallback: visit ICF profile and pull email from page
-          if (!foundEmail && sourceLabel === "ICF Directory") {
+          if (!foundEmail && sourceLabel === "ICF Directory" && enrichCalls < enrichCap) {
+            enrichCalls++;
             const icf = await findFromIcfProfile(coach.name, location);
             if (icf.email) {
               foundEmail = icf.email.toLowerCase().trim();
