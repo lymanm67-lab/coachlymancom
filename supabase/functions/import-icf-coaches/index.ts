@@ -372,7 +372,7 @@ Deno.serve(async (req) => {
         page: 1,
         reveal_personal_emails: true,
       };
-      if (locations.length > 0) apolloBody.person_locations = locations;
+      apolloBody.person_locations = locations.length > 0 ? locations : ["United States"];
 
       const apolloRes = await fetch("https://api.apollo.io/api/v1/mixed_people/search", {
         method: "POST",
