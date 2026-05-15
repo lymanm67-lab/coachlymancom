@@ -43,6 +43,8 @@ const META: Record<Provider, { label: string; secret: string; description: strin
   gamma: { label: "Gamma", secret: "GAMMA_API_KEY", description: "AI presentation and deck generator (gamma.app)." },
 };
 
+const ALL_PROVIDERS = Object.keys(META) as Provider[];
+
 function StatusBadge({ status }: { status: Row["last_status"] }) {
   if (status === "ok") {
     return (
