@@ -158,142 +158,155 @@ export default function AISettings() {
         </Button>
       </div>
 
-      <Card className="mb-6">
-        <CardHeader
-          className="cursor-pointer select-none"
-          onClick={() => setGuideOpen((v) => !v)}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <CardTitle className="text-base">Which AI provider to use</CardTitle>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={guideOpen ? "Collapse" : "Expand"}
-              aria-expanded={guideOpen}
-              onClick={(e) => {
-                e.stopPropagation();
-                setGuideOpen((v) => !v);
-              }}
+      <Tabs defaultValue="providers" className="w-full">
+        <TabsList>
+          <TabsTrigger value="providers">Providers</TabsTrigger>
+          <TabsTrigger value="manus">Manus Cloud Computer</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="providers" className="mt-6">
+          <Card className="mb-6">
+            <CardHeader
+              className="cursor-pointer select-none"
+              onClick={() => setGuideOpen((v) => !v)}
             >
-              {guideOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </Button>
-          </div>
-        </CardHeader>
-        {guideOpen && (
-          <CardContent className="grid gap-3 md:grid-cols-2">
-            {ALL_PROVIDERS.map((p) => {
-              const meta = META[p];
-              return (
-                <div key={`guide-${p}`} className="rounded-lg border border-border/70 bg-muted/20 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-sm font-semibold">{meta.label}</h2>
-                    <div className="flex flex-wrap justify-end gap-1">
-                      {meta.projectTypes.map((type) => (
-                        <Badge key={type} variant="secondary" className="text-[10px]">
-                          {type}
-                        </Badge>
-                      ))}
+              <div className="flex items-center justify-between gap-3">
+                <CardTitle className="text-base">Which AI provider to use</CardTitle>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={guideOpen ? "Collapse" : "Expand"}
+                  aria-expanded={guideOpen}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setGuideOpen((v) => !v);
+                  }}
+                >
+                  {guideOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </Button>
+              </div>
+            </CardHeader>
+            {guideOpen && (
+              <CardContent className="grid gap-3 md:grid-cols-2">
+                {ALL_PROVIDERS.map((p) => {
+                  const meta = META[p];
+                  return (
+                    <div key={`guide-${p}`} className="rounded-lg border border-border/70 bg-muted/20 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <h2 className="text-sm font-semibold">{meta.label}</h2>
+                        <div className="flex flex-wrap justify-end gap-1">
+                          {meta.projectTypes.map((type) => (
+                            <Badge key={type} variant="secondary" className="text-[10px]">
+                              {type}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="mt-2 text-sm text-muted-foreground">{meta.bestFor}</p>
                     </div>
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">{meta.bestFor}</p>
-                </div>
-              );
-            })}
-          </CardContent>
-        )}
-      </Card>
+                  );
+                })}
+              </CardContent>
+            )}
+          </Card>
 
-      {loading ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 w-full" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {ALL_PROVIDERS.map((p) => {
-            const row = rows.find((r) => r.provider === p) ?? {
-              provider: p,
-              enabled: true,
-              last_status: "untested" as const,
-              last_tested_at: null,
-              last_error: null,
-            };
-            const meta = META[p];
-            return (
-              <Card key={p}>
-                <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-lg">{meta.label}</CardTitle>
-                  <Switch
-                    checked={row.enabled}
-                    onCheckedChange={(v) => toggleEnabled(p, v)}
-                    aria-label={`Enable ${meta.label}`}
-                  />
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <p className="text-sm text-muted-foreground">{meta.description}</p>
-                  <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Best use:</span> {meta.bestFor}</p>
-                  <div className="flex items-center gap-2 flex-wrap text-sm">
-                    <StatusBadge status={row.last_status} />
-                    <code className="text-xs bg-muted px-2 py-0.5 rounded">{meta.secret}</code>
-                    {row.last_tested_at && (
-                      <span className="text-xs text-muted-foreground">
-                        tested {new Date(row.last_tested_at).toLocaleString()}
-                      </span>
-                    )}
-                  </div>
-                  {row.last_error && (
-                    <p className="text-xs text-red-600 break-words">{row.last_error}</p>
-                  )}
-                  <div className="flex gap-2 pt-1">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => testOne(p)}
-                      disabled={!!testing[p]}
-                    >
-                      <RefreshCw className={`h-3 w-3 mr-1 ${testing[p] ? "animate-spin" : ""}`} />
-                      Test now
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      asChild
-                    >
-                      <a
-                        href="https://supabase.com/dashboard"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Add or rotate the key in Lovable Cloud secrets"
-                      >
-                        <KeyRound className="h-3 w-3 mr-1" />
-                        Manage key
-                        <ExternalLink className="h-3 w-3 ml-1" />
-                      </a>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+          {loading ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-40 w-full" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {ALL_PROVIDERS.map((p) => {
+                const row = rows.find((r) => r.provider === p) ?? {
+                  provider: p,
+                  enabled: true,
+                  last_status: "untested" as const,
+                  last_tested_at: null,
+                  last_error: null,
+                };
+                const meta = META[p];
+                return (
+                  <Card key={p}>
+                    <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
+                      <CardTitle className="text-lg">{meta.label}</CardTitle>
+                      <Switch
+                        checked={row.enabled}
+                        onCheckedChange={(v) => toggleEnabled(p, v)}
+                        aria-label={`Enable ${meta.label}`}
+                      />
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <p className="text-sm text-muted-foreground">{meta.description}</p>
+                      <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Best use:</span> {meta.bestFor}</p>
+                      <div className="flex items-center gap-2 flex-wrap text-sm">
+                        <StatusBadge status={row.last_status} />
+                        <code className="text-xs bg-muted px-2 py-0.5 rounded">{meta.secret}</code>
+                        {row.last_tested_at && (
+                          <span className="text-xs text-muted-foreground">
+                            tested {new Date(row.last_tested_at).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                      {row.last_error && (
+                        <p className="text-xs text-red-600 break-words">{row.last_error}</p>
+                      )}
+                      <div className="flex gap-2 pt-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => testOne(p)}
+                          disabled={!!testing[p]}
+                        >
+                          <RefreshCw className={`h-3 w-3 mr-1 ${testing[p] ? "animate-spin" : ""}`} />
+                          Test now
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          asChild
+                        >
+                          <a
+                            href="https://supabase.com/dashboard"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Add or rotate the key in Lovable Cloud secrets"
+                          >
+                            <KeyRound className="h-3 w-3 mr-1" />
+                            Manage key
+                            <ExternalLink className="h-3 w-3 ml-1" />
+                          </a>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
 
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle className="text-base">How keys are managed</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>
-            Keys are stored as encrypted secrets in Lovable Cloud and are only readable by edge functions on the server.
-            They are never exposed to the browser.
-          </p>
-          <p>
-            To add or rotate a key, open Lovable Cloud secrets, paste the value, and run "Test now" here to verify.
-          </p>
-        </CardContent>
-      </Card>
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle className="text-base">How keys are managed</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground space-y-2">
+              <p>
+                Keys are stored as encrypted secrets in Lovable Cloud and are only readable by edge functions on the server.
+                They are never exposed to the browser.
+              </p>
+              <p>
+                To add or rotate a key, open Lovable Cloud secrets, paste the value, and run "Test now" here to verify.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="manus" className="mt-6">
+          <ManusPanel />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
