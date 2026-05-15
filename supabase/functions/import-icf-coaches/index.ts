@@ -450,13 +450,16 @@ Deno.serve(async (req) => {
       const scrapeBody: Record<string, unknown> = {
         url: listingUrl,
         formats: ["markdown", "links", "html"],
-        onlyMainContent: false,
+        // ICF filter sidebar dominates raw markdown; main-content drop nav/filters and leaves coach cards
+        onlyMainContent: isIcf ? true : false,
       };
       if (isIcf) {
         // ICF listing is a JS-rendered iMIS/eWeb app; need stealth + scroll actions
         scrapeBody.proxy = "stealth";
         scrapeBody.actions = [
-          { type: "wait", milliseconds: 5000 },
+          { type: "wait", milliseconds: 6000 },
+          { type: "scroll", direction: "down" },
+          { type: "wait", milliseconds: 2500 },
           { type: "scroll", direction: "down" },
           { type: "wait", milliseconds: 2500 },
           { type: "scroll", direction: "down" },
@@ -465,6 +468,7 @@ Deno.serve(async (req) => {
       } else {
         scrapeBody.waitFor = 8000;
       }
+      console.log("[import-icf-coaches] scrape request:", { url: listingUrl, isIcf, onlyMainContent: scrapeBody.onlyMainContent });
       const dRes = await fetch("https://api.firecrawl.dev/v2/scrape", {
         method: "POST",
         headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
