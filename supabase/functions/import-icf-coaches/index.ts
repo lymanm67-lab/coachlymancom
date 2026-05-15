@@ -354,7 +354,7 @@ Deno.serve(async (req) => {
           updates.push({ name: row.name, status: "error", error: (e as Error).message });
         }
       }
-      return new Response(JSON.stringify({ mode: "backfill", scanned: rows?.length || 0, enriched, results: updates }), {
+      return new Response(JSON.stringify({ mode: "backfill", scanned: rows?.length || 0, enriched, enrichCalls, enrichCap, results: updates }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
