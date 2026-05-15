@@ -80,9 +80,13 @@ async function pingProvider(
         });
         break;
       case "fal":
-        resp = await fetch("https://rest.alpha.fal.ai/applications", {
-          headers: { Authorization: `Key ${key}` },
-        });
+        // Status endpoint for a non-existent request: 404 means key was accepted, 401 means bad key.
+        // Avoids the deprecated /applications endpoint that redirect-loops.
+        resp = await fetch(
+          "https://queue.fal.run/fal-ai/fast-sdxl/requests/00000000-0000-0000-0000-000000000000/status",
+          { headers: { Authorization: `Key ${key}` }, redirect: "manual" },
+        );
+        if (resp.status === 404) return { ok: true };
         break;
       case "heygen":
         resp = await fetch("https://api.heygen.com/v2/voices", {
