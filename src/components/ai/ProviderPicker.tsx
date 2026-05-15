@@ -1,11 +1,12 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AI_PROVIDERS, AIProvider } from "@/hooks/useAIRouter";
-import { Sparkles, Globe, Bot } from "lucide-react";
+import { Sparkles, Globe, Bot, Brain } from "lucide-react";
 
 const ICONS: Record<AIProvider, typeof Bot> = {
   lovable: Bot,
   openai: Sparkles,
   perplexity: Globe,
+  manus: Brain,
 };
 
 interface Props {

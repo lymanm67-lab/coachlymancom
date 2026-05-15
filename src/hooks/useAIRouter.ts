@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 const URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-router`;
 
-export type AIProvider = "lovable" | "openai" | "perplexity";
+export type AIProvider = "lovable" | "openai" | "perplexity" | "manus";
 
 export interface AIProviderOption {
   id: AIProvider;
@@ -45,6 +45,16 @@ export const AI_PROVIDERS: AIProviderOption[] = [
       { id: "sonar", label: "Sonar (fast)" },
       { id: "sonar-pro", label: "Sonar Pro" },
       { id: "sonar-reasoning", label: "Sonar Reasoning" },
+    ],
+  },
+  {
+    id: "manus",
+    label: "Manus (AI Agent)",
+    description: "Autonomous task agent — manus.im",
+    defaultModel: "manus-1",
+    models: [
+      { id: "manus-1", label: "Manus 1 (default)" },
+      { id: "manus-pro", label: "Manus Pro" },
     ],
   },
 ];
