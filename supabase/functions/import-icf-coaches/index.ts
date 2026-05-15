@@ -352,6 +352,85 @@ Deno.serve(async (req) => {
       });
     }
 
+    // APOLLO TITLE SEARCH MODE: skip scraping; pull coaches by job title from Apollo
+    if (mode === "apollo-title") {
+      if (!APOLLO_KEY) {
+        return new Response(JSON.stringify({ error: "APOLLO_API_KEY not configured" }), { status: 400, headers: corsHeaders });
+      }
+      const titles = Array.isArray(bodyTitles) && bodyTitles.length > 0
+        ? bodyTitles.filter((t) => typeof t === "string")
+        : ["ICF Coach", "Certified Coach", "Executive Coach", "Life Coach", "Business Coach"];
+      const locations = Array.isArray(bodyLocations) ? bodyLocations.filter((l) => typeof l === "string") : [];
+      const perPage = Math.min(Math.max(parseInt(String(bodyPerPage)) || 25, 1), 100);
+      const cap = Math.min(Math.max(parseInt(String(backfillLimit ?? maxCount)) || 25, 1), 100);
+      const sourceLabelApollo = (typeof source === "string" && source.trim()) ? source.trim() : "Apollo Coach Search";
+      const adminCli = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+      const apolloBody: Record<string, unknown> = {
+        person_titles: titles,
+        per_page: perPage,
+        page: 1,
+        reveal_personal_emails: true,
+      };
+      if (locations.length > 0) apolloBody.person_locations = locations;
+
+      const apolloRes = await fetch("https://api.apollo.io/api/v1/mixed_people/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Api-Key": APOLLO_KEY, "Cache-Control": "no-cache" },
+        body: JSON.stringify(apolloBody),
+      });
+      if (!apolloRes.ok) {
+        const errTxt = await apolloRes.text();
+        return new Response(JSON.stringify({ error: `Apollo ${apolloRes.status}: ${errTxt.slice(0, 300)}` }), { status: 502, headers: corsHeaders });
+      }
+      const apolloJson = await apolloRes.json();
+      const people = (apolloJson?.people || []).slice(0, cap);
+      const apolloResults: Array<{ url: string; status: string; name?: string; error?: string }> = [];
+      let okCount = 0;
+      const slug = sourceLabelApollo.toLowerCase().replace(/[^a-z0-9]/g, "");
+      for (const p of people) {
+        const name = [p.first_name, p.last_name].filter(Boolean).join(" ").trim();
+        if (!name) continue;
+        const email = (p.email || p.personal_emails?.[0] || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`).toLowerCase().trim();
+        const phone = p.phone_numbers?.[0]?.sanitized_number || null;
+        const city = p.city || "";
+        const state = p.state || "";
+        const country = p.country || "";
+        const location = [city, state, country].filter(Boolean).join(", ");
+        const title = p.title || "Coach";
+        const website = p.organization?.website_url || "";
+        const tags = [sourceLabelApollo, "enriched:apollo-title"];
+        const notes = [
+          `Source: Apollo title search (${titles.join(" | ")})`,
+          location && `Location: ${location}`,
+          title && `Title: ${title}`,
+          website && `Org website: ${website}`,
+          p.linkedin_url && `LinkedIn: ${p.linkedin_url}`,
+        ].filter(Boolean).join("\n");
+        const { error } = await adminCli.from("clients").upsert({
+          name, email, phone,
+          address: location || null,
+          state: state || null,
+          job_title: title,
+          lead_source: sourceLabelApollo,
+          tags, notes, pipeline_stage: "lead",
+        }, { onConflict: "email" });
+        if (error) {
+          apolloResults.push({ url: p.linkedin_url || email, status: "error", name, error: error.message });
+        } else {
+          okCount++;
+          apolloResults.push({ url: p.linkedin_url || email, status: "ok", name });
+        }
+      }
+      return new Response(JSON.stringify({
+        mode: "apollo-title",
+        total: people.length,
+        ok: okCount,
+        discovered: apolloJson?.pagination?.total_entries || people.length,
+        results: apolloResults,
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const sourceLabel = (typeof source === "string" && source.trim()) ? source.trim() : "ICF Directory";
 
     const hasPasted = typeof pastedText === "string" && pastedText.trim().length > 20;
