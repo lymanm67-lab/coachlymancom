@@ -110,23 +110,14 @@ async function pingProvider(
         });
         break;
       case "manus":
-        resp = await fetch("https://api.manus.im/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${key}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "manus-1",
-            messages: [{ role: "user", content: "hi" }],
-            max_tokens: 1,
-          }),
+        resp = await fetch("https://api.manus.ai/v2/task.list?limit=1", {
+          headers: { "x-manus-api-key": key },
         });
         break;
       case "gamma":
         // GET a non-existent generation: 404 = key valid, 401/403 = bad key.
         resp = await fetch(
-          "https://public-api.gamma.app/v0.2/generations/00000000-0000-0000-0000-000000000000",
+          "https://public-api.gamma.app/v1.0/generations/00000000-0000-0000-0000-000000000000",
           { headers: { "X-API-KEY": key } },
         );
         if (resp.status === 404) return { ok: true };
