@@ -247,7 +247,7 @@ const AdminICFImporter = () => {
           <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
             <p className="text-xs font-semibold">Skip scraping — pull coaches from Apollo by title</p>
             <p className="text-xs text-muted-foreground">
-              ICF's directory is a JavaScript app that often blocks scrapers. If the listing returns 0 coaches, use this instead. Searches Apollo for people whose title contains "ICF Coach", "Certified Coach", "Executive Coach", "Life Coach", or "Business Coach". Imports up to "Max coaches" results with verified emails.
+              ICF's directory is a JavaScript app that often blocks scrapers. If the listing returns 0 coaches, use this instead. Searches Apollo for people in the <strong>United States</strong> whose title contains "ICF Coach", "Certified Coach", "Executive Coach", "Life Coach", or "Business Coach". Imports up to "Max coaches" results with verified emails.
             </p>
             <Button
               variant="outline"
@@ -256,7 +256,7 @@ const AdminICFImporter = () => {
                 setLoading(true); setResults([]);
                 try {
                   const { data, error } = await supabase.functions.invoke("import-icf-coaches", {
-                    body: { mode: "apollo-title", source: "Apollo Coach Search", perPage: Math.min(maxCount, 100), limit: maxCount },
+                    body: { mode: "apollo-title", source: "Apollo Coach Search", perPage: Math.min(maxCount, 100), limit: maxCount, locations: ["United States"] },
                   });
                   if (error) throw error;
                   setResults(data.results || []);
