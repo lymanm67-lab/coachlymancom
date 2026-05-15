@@ -372,7 +372,7 @@ Deno.serve(async (req) => {
         page: 1,
         reveal_personal_emails: true,
       };
-      if (locations.length > 0) apolloBody.person_locations = locations;
+      apolloBody.person_locations = locations.length > 0 ? locations : ["United States"];
 
       const apolloRes = await fetch("https://api.apollo.io/api/v1/mixed_people/search", {
         method: "POST",
@@ -495,8 +495,13 @@ Deno.serve(async (req) => {
     if (urls.length === 0 && listingMarkdown) {
       const refUrl = listingUrl || "pasted-text";
       console.log("[import-icf-coaches] extracting from text, length:", listingMarkdown.length);
-      const coaches = await extractCoachesFromListing(listingMarkdown, refUrl, sourceLabel, listingCap);
-      console.log("[import-icf-coaches] AI returned coaches:", coaches.length);
+      const allCoaches = await extractCoachesFromListing(listingMarkdown, refUrl, sourceLabel, listingCap);
+      const isUS = (c: string) => {
+        const v = (c || "").trim().toLowerCase();
+        return v === "" || v === "us" || v === "usa" || v === "u.s." || v === "u.s.a." || v === "united states" || v === "united states of america";
+      };
+      const coaches = allCoaches.filter((c) => isUS(c.country));
+      console.log("[import-icf-coaches] AI returned coaches:", allCoaches.length, "US-filtered:", coaches.length);
       if (coaches.length === 0) {
         return new Response(JSON.stringify({ error: "No coaches found in pasted text or listing" }), { status: 400, headers: corsHeaders });
       }
@@ -567,6 +572,9 @@ Deno.serve(async (req) => {
         if (!md) { results.push({ url, status: "error", error: "no content" }); continue; }
         const coach = await extractCoach(md, url, sourceLabel);
         if (!coach || !coach.name) { results.push({ url, status: "error", error: "no data extracted" }); continue; }
+        const _country = (coach.country || "").trim().toLowerCase();
+        const _isUS = _country === "" || _country === "us" || _country === "usa" || _country === "u.s." || _country === "u.s.a." || _country === "united states" || _country === "united states of america";
+        if (!_isUS) { results.push({ url, status: "skip", name: coach.name, error: `non-US (${coach.country})` }); continue; }
 
         const slug = sourceLabel.toLowerCase().replace(/[^a-z0-9]/g, "");
         const email = coach.email?.toLowerCase().trim() || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
