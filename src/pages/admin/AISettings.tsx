@@ -74,6 +74,7 @@ export default function AISettings() {
   const [loading, setLoading] = useState(true);
   const [testingAll, setTestingAll] = useState(false);
   const [testing, setTesting] = useState<Record<string, boolean>>({});
+  const [guideOpen, setGuideOpen] = useState(true);
 
   const load = async () => {
     setLoading(true);
