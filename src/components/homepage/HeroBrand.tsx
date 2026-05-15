@@ -7,6 +7,7 @@ import { staggerContainer, fadeUp, lineGrow, buttonSpring } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
 import { useAudienceSegment } from "@/hooks/useAudienceSegment";
 import { heroContent } from "@/lib/segmentContent";
+import TrustBarHero from "@/components/homepage/TrustBarHero";
 
 const MotionButton = motion.create(Button);
 
@@ -73,6 +74,8 @@ const HeroBrand = () => {
           >
             {c.subtext}
           </motion.p>
+
+          <TrustBarHero />
 
           <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 justify-center pt-2 max-w-md mx-auto">
             <Link to={c.primaryLink} className="flex-1">

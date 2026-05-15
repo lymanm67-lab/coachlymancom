@@ -14,6 +14,8 @@ import ClairChatWidget from "@/components/ClairChatWidget";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 // Lazy-load below-the-fold sections
+const ClaritySprintOffer = lazy(() => import("@/components/homepage/ClaritySprintOffer"));
+const ValueLadder = lazy(() => import("@/components/homepage/ValueLadder"));
 const AsSeenInBar = lazy(() => import("@/components/homepage/AsSeenInBar"));
 const TrustWidgets = lazy(() => import("@/components/homepage/TrustWidgets"));
 const AggregateMetrics = lazy(() => import("@/components/homepage/AggregateMetrics"));
@@ -162,6 +164,16 @@ const Index = () => {
       <Header />
       <main id="main-content" role="main">
         <HeroBrand />
+
+        {/* Scarcity-anchored free offer */}
+        <LazySection minHeight="320px">
+          <ClaritySprintOffer />
+        </LazySection>
+
+        {/* 5-rung value ladder */}
+        <LazySection minHeight="500px">
+          <ValueLadder />
+        </LazySection>
 
         {/* Rec #2: As Seen In media bar */}
         <LazySection minHeight="100px">
