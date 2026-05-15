@@ -495,8 +495,13 @@ Deno.serve(async (req) => {
     if (urls.length === 0 && listingMarkdown) {
       const refUrl = listingUrl || "pasted-text";
       console.log("[import-icf-coaches] extracting from text, length:", listingMarkdown.length);
-      const coaches = await extractCoachesFromListing(listingMarkdown, refUrl, sourceLabel, listingCap);
-      console.log("[import-icf-coaches] AI returned coaches:", coaches.length);
+      const allCoaches = await extractCoachesFromListing(listingMarkdown, refUrl, sourceLabel, listingCap);
+      const isUS = (c: string) => {
+        const v = (c || "").trim().toLowerCase();
+        return v === "" || v === "us" || v === "usa" || v === "u.s." || v === "u.s.a." || v === "united states" || v === "united states of america";
+      };
+      const coaches = allCoaches.filter((c) => isUS(c.country));
+      console.log("[import-icf-coaches] AI returned coaches:", allCoaches.length, "US-filtered:", coaches.length);
       if (coaches.length === 0) {
         return new Response(JSON.stringify({ error: "No coaches found in pasted text or listing" }), { status: 400, headers: corsHeaders });
       }
