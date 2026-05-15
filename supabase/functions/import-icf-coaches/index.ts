@@ -13,10 +13,20 @@ const HUNTER_KEY = Deno.env.get("HUNTER_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
+console.log("[import-icf-coaches] keys configured:", {
+  hunter: !!HUNTER_KEY,
+  apollo: !!APOLLO_KEY,
+  firecrawl: !!FIRECRAWL_KEY,
+  lovable: !!LOVABLE_KEY,
+});
+
 async function findEmail(name: string, location: string, website: string): Promise<{ email: string | null; phone: string | null; source: string }> {
   const [first, ...rest] = (name || "").trim().split(/\s+/).filter(Boolean);
   const last = rest.join(" ");
-  if (!first || !last) return { email: null, phone: null, source: "none" };
+  if (!first || !last) {
+    console.log("[findEmail] skip — incomplete name:", name);
+    return { email: null, phone: null, source: "none" };
+  }
 
   // 1) Hunter email-finder FIRST (paid plan, higher accuracy on work emails). Needs a domain.
   if (HUNTER_KEY && website) {
@@ -24,12 +34,15 @@ async function findEmail(name: string, location: string, website: string): Promi
       const domain = website.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
       const url = `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`;
       const res = await fetch(url);
+      const data = await res.json().catch(() => ({}));
+      console.log("[findEmail][hunter]", name, "domain:", domain, "status:", res.status, "email:", data?.data?.email || null, "score:", data?.data?.score ?? null);
       if (res.ok) {
-        const data = await res.json();
         const email = data?.data?.email || null;
         if (email) return { email, phone: null, source: "hunter" };
       }
-    } catch (_) { /* fall through */ }
+    } catch (e) { console.log("[findEmail][hunter] error:", (e as Error).message); }
+  } else {
+    console.log("[findEmail][hunter] skipped — hunter_key:", !!HUNTER_KEY, "website:", website || "(none)");
   }
 
   // 2) Apollo people/match fallback (free tier allows single-person match)
@@ -42,16 +55,16 @@ async function findEmail(name: string, location: string, website: string): Promi
         headers: { "Content-Type": "application/json", "X-Api-Key": APOLLO_KEY, "Cache-Control": "no-cache" },
         body: JSON.stringify(body),
       });
-      if (res.ok) {
-        const data = await res.json();
-        const p = data.person;
-        const email = p?.email || p?.personal_emails?.[0] || null;
-        const phone = p?.phone_numbers?.[0]?.sanitized_number || null;
-        if (email) return { email, phone, source: "apollo" };
-      }
-    } catch (_) { /* ignore */ }
+      const data = await res.json().catch(() => ({}));
+      const p = data?.person;
+      const email = p?.email || p?.personal_emails?.[0] || null;
+      const phone = p?.phone_numbers?.[0]?.sanitized_number || null;
+      console.log("[findEmail][apollo]", name, "status:", res.status, "email:", email, "phone:", phone, "err:", data?.error || null);
+      if (res.ok && email) return { email, phone, source: "apollo" };
+    } catch (e) { console.log("[findEmail][apollo] error:", (e as Error).message); }
   }
 
+  console.log("[findEmail] no email found for", name);
   return { email: null, phone: null, source: "none" };
 }
 
