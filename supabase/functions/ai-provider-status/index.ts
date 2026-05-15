@@ -10,7 +10,8 @@ type Provider =
   | "heygen"
   | "replicate"
   | "hedra"
-  | "manus";
+  | "manus"
+  | "gamma";
 
 const PROVIDERS: Provider[] = [
   "openai",
@@ -22,6 +23,7 @@ const PROVIDERS: Provider[] = [
   "replicate",
   "hedra",
   "manus",
+  "gamma",
 ];
 
 const SECRET_NAMES: Record<Provider, string> = {
@@ -34,6 +36,7 @@ const SECRET_NAMES: Record<Provider, string> = {
   replicate: "REPLICATE_API_TOKEN",
   hedra: "HEDRA_API_KEY",
   manus: "MANUS_API_KEY",
+  gamma: "GAMMA_API_KEY",
 };
 
 async function pingProvider(
