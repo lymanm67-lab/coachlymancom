@@ -305,7 +305,9 @@ Deno.serve(async (req) => {
     const { data: roleData } = await userClient.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
     if (!roleData) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: corsHeaders });
 
-    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true, mode, limit: backfillLimit, titles: bodyTitles, locations: bodyLocations, perPage: bodyPerPage } = await req.json();
+    const { urls: rawUrls, source, listingUrl, maxCount, pastedText, enrichEmail = true, mode, limit: backfillLimit, titles: bodyTitles, locations: bodyLocations, perPage: bodyPerPage, enrichCap: bodyEnrichCap } = await req.json();
+    const enrichCap = Math.min(Math.max(parseInt(String(bodyEnrichCap)) || 1000, 1), 2000);
+    let enrichCalls = 0;
 
     // BACKFILL MODE: visit ICF profiles for existing coaches with placeholder emails
     if (mode === "backfill") {
@@ -323,7 +325,12 @@ Deno.serve(async (req) => {
       let enriched = 0;
       for (const row of rows || []) {
         try {
+          if (enrichCalls >= enrichCap) {
+            updates.push({ name: row.name, status: "skip", error: `enrich cap ${enrichCap} reached` });
+            continue;
+          }
           const loc = row.address || row.state || "";
+          enrichCalls++;
           const found = await findFromIcfProfile(row.name, loc);
           if (found.email) {
             const newTags = Array.from(new Set([...(row.tags || []), "enriched:icf-profile"]));
@@ -347,7 +354,7 @@ Deno.serve(async (req) => {
           updates.push({ name: row.name, status: "error", error: (e as Error).message });
         }
       }
-      return new Response(JSON.stringify({ mode: "backfill", scanned: rows?.length || 0, enriched, results: updates }), {
+      return new Response(JSON.stringify({ mode: "backfill", scanned: rows?.length || 0, enriched, enrichCalls, enrichCap, results: updates }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -513,7 +520,8 @@ Deno.serve(async (req) => {
           let foundEmail = coach.email?.toLowerCase().trim() || "";
           let foundPhone = coach.phone || "";
           let enrichSource = "";
-          if (!foundEmail && enrichEmail) {
+          if (!foundEmail && enrichEmail && enrichCalls < enrichCap) {
+            enrichCalls++;
             const lookup = await findEmail(coach.name, location, coach.website || "");
             if (lookup.email) {
               foundEmail = lookup.email.toLowerCase().trim();
@@ -523,7 +531,8 @@ Deno.serve(async (req) => {
             if (!foundPhone && lookup.phone) foundPhone = lookup.phone;
           }
           // Final fallback: visit ICF profile and pull email from page
-          if (!foundEmail && sourceLabel === "ICF Directory") {
+          if (!foundEmail && sourceLabel === "ICF Directory" && enrichCalls < enrichCap) {
+            enrichCalls++;
             const icf = await findFromIcfProfile(coach.name, location);
             if (icf.email) {
               foundEmail = icf.email.toLowerCase().trim();
@@ -556,7 +565,7 @@ Deno.serve(async (req) => {
         }
       }
       const okCount = results.filter(r => r.status === "ok").length;
-      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, enriched: enrichedCount, mode: pastedText ? "pasted" : "listing" }), {
+      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, enriched: enrichedCount, enrichCalls, enrichCap, mode: pastedText ? "pasted" : "listing" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
