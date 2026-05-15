@@ -680,7 +680,7 @@ Deno.serve(async (req) => {
       }
       const slug = sourceLabel.toLowerCase().replace(/[^a-z0-9]/g, "");
       let enrichedCount = 0;
-      for (const coach of coaches) {
+      const processCoach = async (coach: typeof coaches[number]) => {
         try {
           const location = [coach.city, coach.state, coach.country].filter(Boolean).join(", ");
           let foundEmail = coach.email?.toLowerCase().trim() || "";
@@ -696,7 +696,6 @@ Deno.serve(async (req) => {
             }
             if (!foundPhone && lookup.phone) foundPhone = lookup.phone;
           }
-          // Final fallback: visit ICF profile and pull email from page
           if (!foundEmail && sourceLabel === "ICF Directory" && enrichCalls < enrichCap) {
             enrichCalls++;
             const icf = await findFromIcfProfile(coach.name, location);
@@ -729,6 +728,10 @@ Deno.serve(async (req) => {
         } catch (e) {
           results.push({ url: refUrl, status: "error", error: (e as Error).message, name: coach.name });
         }
+      };
+      const BATCH = 10;
+      for (let i = 0; i < coaches.length; i += BATCH) {
+        await Promise.all(coaches.slice(i, i + BATCH).map(processCoach));
       }
       const okCount = results.filter(r => r.status === "ok").length;
       return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, enriched: enrichedCount, enrichCalls, enrichCap, mode: pastedText ? "pasted" : "listing" }), {
