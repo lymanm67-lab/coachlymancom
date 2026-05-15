@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-type Provider = "lovable" | "openai" | "perplexity";
+type Provider = "lovable" | "openai" | "perplexity" | "manus";
 
 interface Body {
   provider: Provider;
@@ -24,12 +24,14 @@ const ENDPOINTS: Record<Provider, string> = {
   lovable: "https://ai.gateway.lovable.dev/v1/chat/completions",
   openai: "https://api.openai.com/v1/chat/completions",
   perplexity: "https://api.perplexity.ai/chat/completions",
+  manus: "https://api.manus.im/v1/chat/completions",
 };
 
 const DEFAULT_MODELS: Record<Provider, string> = {
   lovable: "google/gemini-3-flash-preview",
   openai: "gpt-4o-mini",
   perplexity: "sonar",
+  manus: "manus-1",
 };
 
 serve(async (req) => {
@@ -48,6 +50,7 @@ serve(async (req) => {
     const keyName =
       provider === "openai" ? "OPENAI_API_KEY" :
       provider === "perplexity" ? "PERPLEXITY_API_KEY" :
+      provider === "manus" ? "MANUS_API_KEY" :
       "LOVABLE_API_KEY";
     const apiKey = Deno.env.get(keyName);
     if (!apiKey) throw new Error(`${keyName} is not configured`);
