@@ -259,6 +259,7 @@ const AdminICFImporter = () => {
                     body: { mode: "apollo-title", source: "Apollo Coach Search", perPage: Math.min(maxCount, 100), limit: maxCount, locations: ["United States"] },
                   });
                   if (error) throw error;
+                  if (data?.error) { toast.error(data.error); return; }
                   setResults(data.results || []);
                   toast.success(`Apollo: imported ${data.ok}/${data.total} coaches`);
                 } catch (e) {
@@ -266,8 +267,10 @@ const AdminICFImporter = () => {
                 } finally { setLoading(false); }
               }}
               disabled={loading || backfilling}
+              title="Requires a paid Apollo plan (Basic or higher)"
             >
-              Use Apollo title search instead
+              Use Apollo title search instead (paid Apollo plan)
+            </Button>
             </Button>
           </div>
 
