@@ -1,0 +1,1 @@
+INSERT INTO public.ai_provider_settings (provider, enabled, last_status) VALUES ('gamma', true, 'untested') ON CONFLICT (provider) DO NOTHING;
