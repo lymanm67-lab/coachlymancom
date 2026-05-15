@@ -123,8 +123,9 @@ async function pingProvider(
         break;
       case "gamma":
         // GET a non-existent generation: 404 = key valid, 401/403 = bad key.
+        // Gamma generation IDs only allow letters and numbers.
         resp = await fetch(
-          "https://api.gamma.app/v1.0/generations/00000000-0000-0000-0000-000000000000",
+          "https://api.gamma.app/v1.0/generations/00000000000000000000000000000000",
           { headers: { "X-API-KEY": key } },
         );
         if (resp.status === 404) return { ok: true };
