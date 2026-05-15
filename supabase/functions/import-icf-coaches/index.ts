@@ -367,10 +367,29 @@ Deno.serve(async (req) => {
     console.log("[import-icf-coaches] mode:", { hasPasted, urlsIn: urls.length, hasListing: !!listingUrl, source: sourceLabel });
 
     if (!hasPasted && listingUrl && typeof listingUrl === "string") {
+      const isIcf = /coachingfederation\.org/i.test(listingUrl);
+      const scrapeBody: Record<string, unknown> = {
+        url: listingUrl,
+        formats: ["markdown", "links", "html"],
+        onlyMainContent: false,
+      };
+      if (isIcf) {
+        // ICF listing is a JS-rendered iMIS/eWeb app; need stealth + scroll actions
+        scrapeBody.proxy = "stealth";
+        scrapeBody.actions = [
+          { type: "wait", milliseconds: 5000 },
+          { type: "scroll", direction: "down" },
+          { type: "wait", milliseconds: 2500 },
+          { type: "scroll", direction: "down" },
+          { type: "wait", milliseconds: 2500 },
+        ];
+      } else {
+        scrapeBody.waitFor = 8000;
+      }
       const dRes = await fetch("https://api.firecrawl.dev/v2/scrape", {
         method: "POST",
         headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ url: listingUrl, formats: ["markdown", "links", "html"], waitFor: 8000, onlyMainContent: false }),
+        body: JSON.stringify(scrapeBody),
       });
       const dJson = await dRes.json();
       if (!dRes.ok) throw new Error(`Listing scrape failed: ${JSON.stringify(dJson).slice(0, 200)}`);
