@@ -325,7 +325,12 @@ Deno.serve(async (req) => {
       let enriched = 0;
       for (const row of rows || []) {
         try {
+          if (enrichCalls >= enrichCap) {
+            updates.push({ name: row.name, status: "skip", error: `enrich cap ${enrichCap} reached` });
+            continue;
+          }
           const loc = row.address || row.state || "";
+          enrichCalls++;
           const found = await findFromIcfProfile(row.name, loc);
           if (found.email) {
             const newTags = Array.from(new Set([...(row.tags || []), "enriched:icf-profile"]));
