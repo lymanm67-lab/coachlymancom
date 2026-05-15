@@ -480,6 +480,7 @@ Deno.serve(async (req) => {
       discovered = Array.from(new Set(profileLinks)).slice(0, listingCap);
       urls = [...urls, ...discovered];
       listingMarkdown = dJson?.data?.markdown || dJson?.markdown || dJson?.data?.html || dJson?.html || "";
+      console.log("[import-icf-coaches] listing markdown len:", listingMarkdown.length, "head:", listingMarkdown.slice(0, 600).replace(/\s+/g, " "));
     }
 
     // Pasted-text mode: user copied the raw card text from the directory page
