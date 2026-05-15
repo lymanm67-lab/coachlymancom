@@ -388,7 +388,11 @@ Deno.serve(async (req) => {
       });
       if (!apolloRes.ok) {
         const errTxt = await apolloRes.text();
-        return new Response(JSON.stringify({ error: `Apollo ${apolloRes.status}: ${errTxt.slice(0, 300)}` }), { status: 502, headers: corsHeaders });
+        let friendly = `Apollo ${apolloRes.status}: ${errTxt.slice(0, 300)}`;
+        if (apolloRes.status === 403 && /API_INACCESSIBLE|free plan/i.test(errTxt)) {
+          friendly = "Apollo title search requires a paid Apollo plan (Basic or higher). Your current API key is on the free tier, which blocks the people-search endpoint. Upgrade at app.apollo.io, or use the paste-text or listing-URL import paths instead.";
+        }
+        return new Response(JSON.stringify({ error: friendly }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const apolloJson = await apolloRes.json();
       const people = (apolloJson?.people || []).slice(0, cap);
