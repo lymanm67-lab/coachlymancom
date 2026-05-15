@@ -110,9 +110,16 @@ async function pingProvider(
         });
         break;
       case "manus":
-        resp = await fetch("https://api.manus.ai/v2/task.list?limit=1", {
-          headers: { "x-manus-api-key": key },
+        // POST with empty body: 400 = key valid (missing fields), 401/403 = bad key.
+        resp = await fetch("https://api.manus.ai/v2/task.create", {
+          method: "POST",
+          headers: {
+            "x-manus-api-key": key,
+            "Content-Type": "application/json",
+          },
+          body: "{}",
         });
+        if (resp.status === 400) return { ok: true };
         break;
       case "gamma":
         // GET a non-existent generation: 404 = key valid, 401/403 = bad key.
