@@ -244,10 +244,10 @@ const AdminICFImporter = () => {
               <span>Find email addresses via Apollo / Hunter (uses enrichment credits)</span>
             </label>
           </div>
-          <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
-            <p className="text-xs font-semibold">Skip scraping — pull coaches from Apollo by title</p>
+          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/5 p-3 space-y-2">
+            <p className="text-xs font-semibold">Skip scraping — discover coaches via Perplexity + Hunter</p>
             <p className="text-xs text-muted-foreground">
-              ICF's directory is a JavaScript app that often blocks scrapers. If the listing returns 0 coaches, use this instead. Searches Apollo for people in the <strong>United States</strong> whose title contains "ICF Coach", "Certified Coach", "Executive Coach", "Life Coach", or "Business Coach". Imports up to "Max coaches" results with verified emails.
+              Uses Perplexity (sonar-pro) to find real coaches matching your titles in the <strong>United States</strong>, then runs Hunter email-finder against each coach's website domain. No paid Apollo plan required. Imports up to "Max coaches" results.
             </p>
             <Button
               variant="outline"
@@ -256,20 +256,20 @@ const AdminICFImporter = () => {
                 setLoading(true); setResults([]);
                 try {
                   const { data, error } = await supabase.functions.invoke("import-icf-coaches", {
-                    body: { mode: "apollo-title", source: "Apollo Coach Search", perPage: Math.min(maxCount, 100), limit: maxCount, locations: ["United States"] },
+                    body: { mode: "perplexity-discover", source: "Perplexity Coach Search", maxCount, locations: ["United States"] },
                   });
                   if (error) throw error;
                   if (data?.error) { toast.error(data.error); return; }
                   setResults(data.results || []);
-                  toast.success(`Apollo: imported ${data.ok}/${data.total} coaches`);
+                  toast.success(`Imported ${data.ok}/${data.total} coaches (${data.withEmail} with verified email)`);
                 } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Apollo search failed");
+                  toast.error(e instanceof Error ? e.message : "Perplexity discovery failed");
                 } finally { setLoading(false); }
               }}
               disabled={loading || backfilling}
-              title="Requires a paid Apollo plan (Basic or higher)"
+              title="Uses Perplexity for discovery and Hunter for emails — no Apollo paid plan needed"
             >
-              Use Apollo title search instead (paid Apollo plan)
+              Discover via Perplexity + Hunter
             </Button>
           </div>
 

@@ -372,6 +372,145 @@ Deno.serve(async (req) => {
       });
     }
 
+    // PERPLEXITY DISCOVERY MODE: use Perplexity to find coach names + websites,
+    // then Hunter email-finder for emails. No Apollo needed.
+    if (mode === "perplexity-discover") {
+      const PPLX_KEY = Deno.env.get("PERPLEXITY_API_KEY");
+      if (!PPLX_KEY) {
+        return new Response(JSON.stringify({ error: "PERPLEXITY_API_KEY not configured" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      if (!HUNTER_KEY) {
+        return new Response(JSON.stringify({ error: "HUNTER_API_KEY not configured — needed to find email addresses" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const cap = Math.min(Math.max(parseInt(String(maxCount)) || 25, 1), 100);
+      const titles = Array.isArray(bodyTitles) && bodyTitles.length > 0
+        ? bodyTitles.filter((t) => typeof t === "string")
+        : ["ICF Coach", "Certified Coach", "Executive Coach", "Life Coach", "Business Coach"];
+      const locations = Array.isArray(bodyLocations) && bodyLocations.length > 0
+        ? bodyLocations.filter((l) => typeof l === "string")
+        : ["United States"];
+      const sourceLabelP = (typeof source === "string" && source.trim()) ? source.trim() : "Perplexity Coach Search";
+      const adminCli = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+      // Step 1: Perplexity discovery
+      const prompt = `Find ${cap} real, currently practicing professional coaches in ${locations.join(", ")} matching titles like ${titles.join(", ")}. For EACH coach return: full_name, company_or_practice_name, website_domain (e.g. "coachjane.com" — just the domain, no protocol or path), city, state, country, credential (ACC/PCC/MCC if known else ""), specialty (one short phrase). Use only public, verifiable info. Skip anyone without a real website domain.`;
+      console.log("[perplexity-discover] querying perplexity, cap:", cap);
+      const pplxRes = await fetch("https://api.perplexity.ai/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${PPLX_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "sonar-pro",
+          messages: [
+            { role: "system", content: "You are a B2B research assistant. Return only valid JSON matching the requested schema. Never invent websites or domains." },
+            { role: "user", content: prompt },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "coach_list",
+              schema: {
+                type: "object",
+                properties: {
+                  coaches: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        full_name: { type: "string" },
+                        company_or_practice_name: { type: "string" },
+                        website_domain: { type: "string" },
+                        city: { type: "string" },
+                        state: { type: "string" },
+                        country: { type: "string" },
+                        credential: { type: "string" },
+                        specialty: { type: "string" },
+                      },
+                      required: ["full_name", "website_domain"],
+                    },
+                  },
+                },
+                required: ["coaches"],
+              },
+            },
+          },
+        }),
+      });
+      if (!pplxRes.ok) {
+        const t = await pplxRes.text();
+        console.log("[perplexity-discover] perplexity error", pplxRes.status, t.slice(0, 300));
+        return new Response(JSON.stringify({ error: `Perplexity ${pplxRes.status}: ${t.slice(0, 300)}` }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const pplxJson = await pplxRes.json();
+      let coachList: any[] = [];
+      try {
+        const content = pplxJson?.choices?.[0]?.message?.content || "{}";
+        coachList = JSON.parse(content)?.coaches || [];
+      } catch (e) {
+        console.log("[perplexity-discover] JSON parse failed:", (e as Error).message);
+      }
+      console.log("[perplexity-discover] perplexity returned", coachList.length, "coaches");
+      const trimmed = coachList.slice(0, cap);
+
+      // Step 2: Hunter email-finder for each
+      const pResults: Array<{ url: string; status: string; name?: string; email?: string; error?: string }> = [];
+      let okCount = 0;
+      for (const c of trimmed) {
+        const name = String(c.full_name || "").trim();
+        const domainRaw = String(c.website_domain || "").trim();
+        const domain = domainRaw.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
+        if (!name || !domain) {
+          pResults.push({ url: domain || name, status: "skip", name, error: "missing name or domain" });
+          continue;
+        }
+        const [first, ...rest] = name.split(/\s+/).filter(Boolean);
+        const last = rest.join(" ");
+        let email: string | null = null;
+        try {
+          const hRes = await fetch(`https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`);
+          const hJson = await hRes.json().catch(() => ({}));
+          email = hJson?.data?.email || null;
+          console.log("[perplexity-discover][hunter]", name, "domain:", domain, "status:", hRes.status, "email:", email, "score:", hJson?.data?.score ?? null);
+        } catch (e) {
+          console.log("[perplexity-discover][hunter] error:", (e as Error).message);
+        }
+        const slug = sourceLabelP.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const finalEmail = (email || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`).toLowerCase().trim();
+        const location = [c.city, c.state, c.country].filter(Boolean).join(", ");
+        const tags = [sourceLabelP, email ? "enriched:hunter" : "enriched:perplexity-only"];
+        const notes = [
+          `Source: Perplexity discovery + Hunter email-finder`,
+          c.company_or_practice_name && `Company: ${c.company_or_practice_name}`,
+          domain && `Website: ${domain}`,
+          location && `Location: ${location}`,
+          c.specialty && `Specialty: ${c.specialty}`,
+          c.credential && `Credential: ${c.credential}`,
+        ].filter(Boolean).join("\n");
+        const { error } = await adminCli.from("clients").upsert({
+          name,
+          email: finalEmail,
+          phone: null,
+          address: location || null,
+          state: c.state || null,
+          job_title: c.specialty || "Coach",
+          lead_source: sourceLabelP,
+          tags, notes, pipeline_stage: "lead",
+        }, { onConflict: "email" });
+        if (error) {
+          pResults.push({ url: domain, status: "error", name, error: error.message });
+        } else {
+          okCount++;
+          pResults.push({ url: domain, status: email ? "ok" : "ok-no-email", name, email: email || undefined });
+        }
+      }
+      return new Response(JSON.stringify({
+        mode: "perplexity-discover",
+        total: trimmed.length,
+        ok: okCount,
+        withEmail: pResults.filter((r) => r.status === "ok").length,
+        results: pResults,
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     // APOLLO TITLE SEARCH MODE: skip scraping; pull coaches by job title from Apollo
     if (mode === "apollo-title") {
       if (!APOLLO_KEY) {
