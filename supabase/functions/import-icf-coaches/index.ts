@@ -18,7 +18,21 @@ async function findEmail(name: string, location: string, website: string): Promi
   const last = rest.join(" ");
   if (!first || !last) return { email: null, phone: null, source: "none" };
 
-  // 1) Apollo people/match (per memory: try Apollo/Hunter FIRST)
+  // 1) Hunter email-finder FIRST (paid plan, higher accuracy on work emails). Needs a domain.
+  if (HUNTER_KEY && website) {
+    try {
+      const domain = website.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      const url = `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const email = data?.data?.email || null;
+        if (email) return { email, phone: null, source: "hunter" };
+      }
+    } catch (_) { /* fall through */ }
+  }
+
+  // 2) Apollo people/match fallback (free tier allows single-person match)
   if (APOLLO_KEY) {
     try {
       const body: Record<string, unknown> = { first_name: first, last_name: last, reveal_personal_emails: true };
@@ -34,20 +48,6 @@ async function findEmail(name: string, location: string, website: string): Promi
         const email = p?.email || p?.personal_emails?.[0] || null;
         const phone = p?.phone_numbers?.[0]?.sanitized_number || null;
         if (email) return { email, phone, source: "apollo" };
-      }
-    } catch (_) { /* fall through */ }
-  }
-
-  // 2) Hunter email-finder (only useful if we have a domain)
-  if (HUNTER_KEY && website) {
-    try {
-      const domain = website.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-      const url = `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        const email = data?.data?.email || null;
-        if (email) return { email, phone: null, source: "hunter" };
       }
     } catch (_) { /* ignore */ }
   }
