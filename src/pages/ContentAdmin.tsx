@@ -716,6 +716,11 @@ const ContentAdmin = () => {
         <div className="space-y-6">
           <Suspense fallback={<LazyFallback />}><AudioStudioSection /></Suspense>
           <Suspense fallback={<LazyFallback />}><VideoReelsSection /></Suspense>
+          <section className="py-2">
+            <div className="container mx-auto px-4">
+              <Suspense fallback={<LazyFallback />}><CreatifyHandoff /></Suspense>
+            </div>
+          </section>
           <Suspense fallback={<LazyFallback />}><BabyPodcastPipeline /></Suspense>
           <section className="py-6">
             <div className="container mx-auto px-4">
