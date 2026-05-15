@@ -451,22 +451,28 @@ Deno.serve(async (req) => {
       console.log("[perplexity-discover] perplexity returned", coachList.length, "coaches");
       const trimmed = coachList.slice(0, cap);
 
-      // Step 2: Hunter email-finder for each
+      // Step 2: Hunter email-finder + upsert, parallelized in batches to avoid 150s timeout
       const pResults: Array<{ url: string; status: string; name?: string; email?: string; error?: string }> = [];
       let okCount = 0;
-      for (const c of trimmed) {
+      const processOne = async (c: any) => {
         const name = String(c.full_name || "").trim();
         const domainRaw = String(c.website_domain || "").trim();
         const domain = domainRaw.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
         if (!name || !domain) {
           pResults.push({ url: domain || name, status: "skip", name, error: "missing name or domain" });
-          continue;
+          return;
         }
         const [first, ...rest] = name.split(/\s+/).filter(Boolean);
         const last = rest.join(" ");
         let email: string | null = null;
         try {
-          const hRes = await fetch(`https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`);
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 8000);
+          const hRes = await fetch(
+            `https://api.hunter.io/v2/email-finder?domain=${encodeURIComponent(domain)}&first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&api_key=${HUNTER_KEY}`,
+            { signal: ctrl.signal },
+          );
+          clearTimeout(tid);
           const hJson = await hRes.json().catch(() => ({}));
           email = hJson?.data?.email || null;
           console.log("[perplexity-discover][hunter]", name, "domain:", domain, "status:", hRes.status, "email:", email, "score:", hJson?.data?.score ?? null);
@@ -501,6 +507,10 @@ Deno.serve(async (req) => {
           okCount++;
           pResults.push({ url: domain, status: email ? "ok" : "ok-no-email", name, email: email || undefined });
         }
+      };
+      const BATCH = 10;
+      for (let i = 0; i < trimmed.length; i += BATCH) {
+        await Promise.all(trimmed.slice(i, i + BATCH).map(processOne));
       }
       return new Response(JSON.stringify({
         mode: "perplexity-discover",
