@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManusPanel from "./ManusPanel";
+import AgentsHub from "./AgentsHub";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -158,11 +159,16 @@ export default function AISettings() {
         </Button>
       </div>
 
-      <Tabs defaultValue="providers" className="w-full">
+      <Tabs defaultValue="agents" className="w-full">
         <TabsList>
+          <TabsTrigger value="agents">Agents Hub</TabsTrigger>
           <TabsTrigger value="providers">Providers</TabsTrigger>
           <TabsTrigger value="manus">Manus Cloud Computer</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="agents" className="mt-6">
+          <AgentsHub />
+        </TabsContent>
 
         <TabsContent value="providers" className="mt-6">
           <Card className="mb-6">
