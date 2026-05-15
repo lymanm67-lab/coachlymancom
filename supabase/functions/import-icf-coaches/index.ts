@@ -171,10 +171,27 @@ function isProfileUrl(url: string): boolean {
 }
 
 async function scrapeProfile(url: string): Promise<string> {
+  const isIcf = /coachingfederation\.org/i.test(url);
+  const body: Record<string, unknown> = {
+    url,
+    formats: ["markdown"],
+    onlyMainContent: true,
+  };
+  if (isIcf) {
+    // ICF profiles render contact info via JS; use stealth proxy + actions to wait/scroll
+    body.proxy = "stealth";
+    body.actions = [
+      { type: "wait", milliseconds: 5000 },
+      { type: "scroll", direction: "down" },
+      { type: "wait", milliseconds: 2500 },
+    ];
+  } else {
+    body.waitFor = 2000;
+  }
   const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
     headers: { Authorization: `Bearer ${FIRECRAWL_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: true, waitFor: 2000 }),
+    body: JSON.stringify(body),
   });
   const json = await res.json();
   if (!res.ok) throw new Error(`Firecrawl ${res.status}: ${JSON.stringify(json).slice(0, 200)}`);
