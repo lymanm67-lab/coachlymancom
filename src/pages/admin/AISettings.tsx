@@ -30,17 +30,17 @@ interface Row {
   last_error: string | null;
 }
 
-const META: Record<Provider, { label: string; secret: string; description: string }> = {
-  openai: { label: "OpenAI", secret: "OPENAI_API_KEY", description: "GPT models for text and reasoning." },
-  anthropic: { label: "Anthropic Claude", secret: "ANTHROPIC_API_KEY", description: "Editorial layer and nuanced content." },
-  elevenlabs: { label: "ElevenLabs", secret: "ELEVENLABS_API_KEY", description: "Text to speech and voice cloning." },
-  perplexity: { label: "Perplexity", secret: "PERPLEXITY_API_KEY", description: "AI search and research." },
-  fal: { label: "FAL", secret: "FAL_KEY", description: "Image generation models." },
-  heygen: { label: "Heygen", secret: "HEYGEN_API_KEY", description: "AI video avatars." },
-  replicate: { label: "Replicate", secret: "REPLICATE_API_TOKEN", description: "Hosted open-source AI models." },
-  hedra: { label: "Hedra", secret: "HEDRA_API_KEY", description: "Avatar lip-sync video." },
-  manus: { label: "Manus", secret: "MANUS_API_KEY", description: "Autonomous AI agent (manus.im)." },
-  gamma: { label: "Gamma", secret: "GAMMA_API_KEY", description: "AI presentation and deck generator (gamma.app)." },
+const META: Record<Provider, { label: string; secret: string; description: string; bestFor: string; projectTypes: string[] }> = {
+  openai: { label: "OpenAI", secret: "OPENAI_API_KEY", description: "GPT models for text and reasoning.", bestFor: "General writing, coding help, structured reasoning, and multipurpose assistants.", projectTypes: ["Chatbots", "copywriting", "analysis"] },
+  anthropic: { label: "Anthropic Claude", secret: "ANTHROPIC_API_KEY", description: "Editorial layer and nuanced content.", bestFor: "Long form strategy, policy, coaching content, and careful review work.", projectTypes: ["Guides", "strategy docs", "quality review"] },
+  elevenlabs: { label: "ElevenLabs", secret: "ELEVENLABS_API_KEY", description: "Text to speech and voice cloning.", bestFor: "Natural voiceovers, audio lessons, podcast clips, and narrated funnels.", projectTypes: ["Audiobooks", "training audio", "VSL narration"] },
+  perplexity: { label: "Perplexity", secret: "PERPLEXITY_API_KEY", description: "AI search and research.", bestFor: "Current research, sourced summaries, market scans, and competitive intelligence.", projectTypes: ["Research briefs", "SEO research", "market reports"] },
+  fal: { label: "FAL", secret: "FAL_KEY", description: "Image generation models.", bestFor: "Fast image generation, thumbnails, creative assets, and visual experiments.", projectTypes: ["Social graphics", "hero images", "ad visuals"] },
+  heygen: { label: "Heygen", secret: "HEYGEN_API_KEY", description: "AI video avatars.", bestFor: "Presenter videos, spokesperson clips, onboarding videos, and product explainers.", projectTypes: ["VSLs", "training videos", "sales videos"] },
+  replicate: { label: "Replicate", secret: "REPLICATE_API_TOKEN", description: "Hosted open source AI models.", bestFor: "Specialized model experiments, image tools, transcription, and niche AI workflows.", projectTypes: ["Prototypes", "custom media", "model testing"] },
+  hedra: { label: "Hedra", secret: "HEDRA_API_KEY", description: "Avatar lip sync video.", bestFor: "Talking avatar clips, lip synced character videos, and short personality driven reels.", projectTypes: ["Reels", "avatar videos", "social clips"] },
+  manus: { label: "Manus", secret: "MANUS_API_KEY", description: "Autonomous AI agent (manus.im).", bestFor: "Multi step agent tasks, research workflows, planning, and hands off project execution.", projectTypes: ["Agent workflows", "research tasks", "project plans"] },
+  gamma: { label: "Gamma", secret: "GAMMA_API_KEY", description: "AI presentation and deck generator (gamma.app).", bestFor: "Slide decks, pitch presentations, training decks, and client facing visual reports.", projectTypes: ["Pitch decks", "workshops", "reports"] },
 };
 
 const ALL_PROVIDERS = Object.keys(META) as Provider[];
@@ -155,6 +155,32 @@ export default function AISettings() {
         </Button>
       </div>
 
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="text-base">Which AI provider to use</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3 md:grid-cols-2">
+          {ALL_PROVIDERS.map((p) => {
+            const meta = META[p];
+            return (
+              <div key={`guide-${p}`} className="rounded-lg border border-border/70 bg-muted/20 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-sm font-semibold">{meta.label}</h2>
+                  <div className="flex flex-wrap justify-end gap-1">
+                    {meta.projectTypes.map((type) => (
+                      <Badge key={type} variant="secondary" className="text-[10px]">
+                        {type}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">{meta.bestFor}</p>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -184,6 +210,7 @@ export default function AISettings() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <p className="text-sm text-muted-foreground">{meta.description}</p>
+                  <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Best use:</span> {meta.bestFor}</p>
                   <div className="flex items-center gap-2 flex-wrap text-sm">
                     <StatusBadge status={row.last_status} />
                     <code className="text-xs bg-muted px-2 py-0.5 rounded">{meta.secret}</code>
