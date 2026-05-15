@@ -9,7 +9,8 @@ type Provider =
   | "fal"
   | "heygen"
   | "replicate"
-  | "hedra";
+  | "hedra"
+  | "manus";
 
 const PROVIDERS: Provider[] = [
   "openai",
@@ -20,6 +21,7 @@ const PROVIDERS: Provider[] = [
   "heygen",
   "replicate",
   "hedra",
+  "manus",
 ];
 
 const SECRET_NAMES: Record<Provider, string> = {
@@ -31,6 +33,7 @@ const SECRET_NAMES: Record<Provider, string> = {
   heygen: "HEYGEN_API_KEY",
   replicate: "REPLICATE_API_TOKEN",
   hedra: "HEDRA_API_KEY",
+  manus: "MANUS_API_KEY",
 };
 
 async function pingProvider(
@@ -101,6 +104,20 @@ async function pingProvider(
       case "hedra":
         resp = await fetch("https://api.hedra.com/web-app/public/voices", {
           headers: { "X-API-Key": key },
+        });
+        break;
+      case "manus":
+        resp = await fetch("https://api.manus.im/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${key}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "manus-1",
+            messages: [{ role: "user", content: "hi" }],
+            max_tokens: 1,
+          }),
         });
         break;
     }
