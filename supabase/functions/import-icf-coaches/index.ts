@@ -572,6 +572,9 @@ Deno.serve(async (req) => {
         if (!md) { results.push({ url, status: "error", error: "no content" }); continue; }
         const coach = await extractCoach(md, url, sourceLabel);
         if (!coach || !coach.name) { results.push({ url, status: "error", error: "no data extracted" }); continue; }
+        const _country = (coach.country || "").trim().toLowerCase();
+        const _isUS = _country === "" || _country === "us" || _country === "usa" || _country === "u.s." || _country === "u.s.a." || _country === "united states" || _country === "united states of america";
+        if (!_isUS) { results.push({ url, status: "skip", name: coach.name, error: `non-US (${coach.country})` }); continue; }
 
         const slug = sourceLabel.toLowerCase().replace(/[^a-z0-9]/g, "");
         const email = coach.email?.toLowerCase().trim() || `${slug}-${crypto.randomUUID().slice(0, 8)}@no-email.directory`;
