@@ -18,7 +18,8 @@ type Provider =
   | "fal"
   | "heygen"
   | "replicate"
-  | "hedra";
+  | "hedra"
+  | "manus";
 
 interface Row {
   provider: Provider;
@@ -37,6 +38,7 @@ const META: Record<Provider, { label: string; secret: string; description: strin
   heygen: { label: "Heygen", secret: "HEYGEN_API_KEY", description: "AI video avatars." },
   replicate: { label: "Replicate", secret: "REPLICATE_API_TOKEN", description: "Hosted open-source AI models." },
   hedra: { label: "Hedra", secret: "HEDRA_API_KEY", description: "Avatar lip-sync video." },
+  manus: { label: "Manus", secret: "MANUS_API_KEY", description: "Autonomous AI agent (manus.im)." },
 };
 
 const ALL_PROVIDERS = Object.keys(META) as Provider[];
