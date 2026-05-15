@@ -565,7 +565,7 @@ Deno.serve(async (req) => {
         }
       }
       const okCount = results.filter(r => r.status === "ok").length;
-      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, enriched: enrichedCount, mode: pastedText ? "pasted" : "listing" }), {
+      return new Response(JSON.stringify({ results, total: coaches.length, discovered: 0, ok: okCount, enriched: enrichedCount, enrichCalls, enrichCap, mode: pastedText ? "pasted" : "listing" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
