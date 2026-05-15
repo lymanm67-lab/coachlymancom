@@ -55,6 +55,7 @@ const RecordSection = lazy(() => import("@/components/content-studio/RecordSecti
 const TrackSection = lazy(() => import("@/components/content-studio/TrackSection").then(m => ({ default: m.TrackSection })));
 const AudioStudioSection = lazy(() => import("@/components/content-studio/AudioStudioSection"));
 const VideoReelsSection = lazy(() => import("@/components/content-studio/VideoReelsSection"));
+const CreatifyHandoff = lazy(() => import("@/components/content-studio/CreatifyHandoff"));
 const BabyPodcastPipeline = lazy(() => import("@/components/content-studio/BabyPodcastPipeline"));
 const SocialContentCreator = lazy(() => import("@/components/content-studio/SocialContentCreator").then(m => ({ default: m.SocialContentCreator })));
 const OutreachPipeline = lazy(() => import("@/components/marketing/OutreachPipeline"));
@@ -715,6 +716,11 @@ const ContentAdmin = () => {
         <div className="space-y-6">
           <Suspense fallback={<LazyFallback />}><AudioStudioSection /></Suspense>
           <Suspense fallback={<LazyFallback />}><VideoReelsSection /></Suspense>
+          <section className="py-2">
+            <div className="container mx-auto px-4">
+              <Suspense fallback={<LazyFallback />}><CreatifyHandoff /></Suspense>
+            </div>
+          </section>
           <Suspense fallback={<LazyFallback />}><BabyPodcastPipeline /></Suspense>
           <section className="py-6">
             <div className="container mx-auto px-4">

@@ -4444,6 +4444,51 @@ export type Database = {
         }
         Relationships: []
       }
+      creatify_handoffs: {
+        Row: {
+          created_at: string
+          id: string
+          image_urls: string[]
+          mode: string
+          notes: string | null
+          output_url: string | null
+          reference_url: string | null
+          script: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_urls?: string[]
+          mode: string
+          notes?: string | null
+          output_url?: string | null
+          reference_url?: string | null
+          script?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_urls?: string[]
+          mode?: string
+          notes?: string | null
+          output_url?: string | null
+          reference_url?: string | null
+          script?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       credit_disputes: {
         Row: {
           account_name: string
