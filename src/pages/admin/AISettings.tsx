@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, XCircle, HelpCircle, KeyRound, RefreshCw, ExternalLink } from "lucide-react";
+import { CheckCircle2, XCircle, HelpCircle, KeyRound, RefreshCw, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -156,29 +156,49 @@ export default function AISettings() {
       </div>
 
       <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="text-base">Which AI provider to use</CardTitle>
+        <CardHeader
+          className="cursor-pointer select-none"
+          onClick={() => setGuideOpen((v) => !v)}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <CardTitle className="text-base">Which AI provider to use</CardTitle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={guideOpen ? "Collapse" : "Expand"}
+              aria-expanded={guideOpen}
+              onClick={(e) => {
+                e.stopPropagation();
+                setGuideOpen((v) => !v);
+              }}
+            >
+              {guideOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </Button>
+          </div>
         </CardHeader>
-        <CardContent className="grid gap-3 md:grid-cols-2">
-          {ALL_PROVIDERS.map((p) => {
-            const meta = META[p];
-            return (
-              <div key={`guide-${p}`} className="rounded-lg border border-border/70 bg-muted/20 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-sm font-semibold">{meta.label}</h2>
-                  <div className="flex flex-wrap justify-end gap-1">
-                    {meta.projectTypes.map((type) => (
-                      <Badge key={type} variant="secondary" className="text-[10px]">
-                        {type}
-                      </Badge>
-                    ))}
+        {guideOpen && (
+          <CardContent className="grid gap-3 md:grid-cols-2">
+            {ALL_PROVIDERS.map((p) => {
+              const meta = META[p];
+              return (
+                <div key={`guide-${p}`} className="rounded-lg border border-border/70 bg-muted/20 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-sm font-semibold">{meta.label}</h2>
+                    <div className="flex flex-wrap justify-end gap-1">
+                      {meta.projectTypes.map((type) => (
+                        <Badge key={type} variant="secondary" className="text-[10px]">
+                          {type}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
+                  <p className="mt-2 text-sm text-muted-foreground">{meta.bestFor}</p>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">{meta.bestFor}</p>
-              </div>
-            );
-          })}
-        </CardContent>
+              );
+            })}
+          </CardContent>
+        )}
       </Card>
 
       {loading ? (
