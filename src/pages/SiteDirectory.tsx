@@ -381,9 +381,67 @@ export default function SiteDirectory() {
   const query = q.toLowerCase().trim();
 
 
+  // Auto-discover any route not already listed in a curated group.
+  // Keeps the curated structure but ensures every new page added to the
+  // route configs automatically shows up here without manual edits.
+  const autoGroups = useMemo<Group[]>(() => {
+    const curated = new Set<string>();
+    GROUPS.forEach((g) => g.items.forEach((it) => curated.add(it.path)));
+
+    const humanize = (path: string) =>
+      path
+        .replace(/^\//, "")
+        .split("/")
+        .filter(Boolean)
+        .map((seg) =>
+          seg
+            .replace(/:/g, "")
+            .replace(/-/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase()),
+        )
+        .join(" / ") || "Home";
+
+    const toItems = (routes: { path: string }[]) =>
+      routes
+        .map((r) => r.path)
+        .filter((p) => !p.includes(":") && p !== "*" && !curated.has(p))
+        .sort()
+        .map((p) => ({ path: p, label: humanize(p) }));
+
+    const publicExtras = toItems(publicRoutes);
+    const adminExtras = toItems(adminRoutes);
+
+    const extras: Group[] = [];
+    if (publicExtras.length) {
+      extras.push({
+        id: "auto-public",
+        title: "More Pages",
+        subtitle: "Recently added public pages (auto-discovered).",
+        icon: Plus,
+        color: "text-emerald-400",
+        ring: "border-emerald-400/30 hover:border-emerald-400/60",
+        items: publicExtras,
+      });
+    }
+    if (adminExtras.length) {
+      extras.push({
+        id: "auto-admin",
+        title: "More Admin Pages",
+        subtitle: "Recently added admin pages (auto-discovered).",
+        icon: Plus,
+        color: "text-orange-400",
+        ring: "border-orange-400/30 hover:border-orange-400/60",
+        items: adminExtras,
+      });
+    }
+    return extras;
+  }, []);
+
+  const ALL_GROUPS = useMemo(() => [...GROUPS, ...autoGroups], [autoGroups]);
+
   const filteredGroups = useMemo(() => {
-    if (!query) return GROUPS;
-    return GROUPS
+    if (!query) return ALL_GROUPS;
+    return ALL_GROUPS
       .map((g) => ({
         ...g,
         items: g.items.filter(
@@ -395,9 +453,9 @@ export default function SiteDirectory() {
         ),
       }))
       .filter((g) => g.items.length > 0);
-  }, [query]);
+  }, [query, ALL_GROUPS]);
 
-  const totalItems = GROUPS.reduce((n, g) => n + g.items.length, 0);
+  const totalItems = ALL_GROUPS.reduce((n, g) => n + g.items.length, 0);
   const shownItems = filteredGroups.reduce((n, g) => n + g.items.length, 0);
 
   return (
