@@ -71,6 +71,7 @@ const categories: Category[] = [
       { name: "Audio Library", path: "/audio-library", description: "Audio hub", type: "public" },
       { name: "Image Generator", path: "/image-generator", description: "AI images", type: "tool" },
       { name: "Video Generator", path: "/video-generator", description: "AI video", type: "tool" },
+      { name: "Pitchloop Recorder", path: "/pitchloop", description: "Screen + face recorder with shareable library", type: "tool" },
     ],
   },
   {
