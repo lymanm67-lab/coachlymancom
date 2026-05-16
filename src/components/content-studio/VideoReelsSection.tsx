@@ -287,6 +287,9 @@ Return ONLY the hook text, nothing else.`,
   return (
     <section className="py-6">
       <div className="container mx-auto px-4">
+        <div className="mb-4">
+          <UnrestrictedLengthSection compact />
+        </div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <Film className="w-6 h-6 text-accent" />
