@@ -367,7 +367,16 @@ const GROUPS: Group[] = [
 
 export default function SiteDirectory() {
   const [q, setQ] = useState("");
-  const query = q.toLowerCase().trim();
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  const collapseAll = () => setCollapsed(new Set(GROUPS.map((g) => g.id)));
+  const expandAll = () => setCollapsed(new Set());
+
 
   const filteredGroups = useMemo(() => {
     if (!query) return GROUPS;
