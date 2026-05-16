@@ -24,6 +24,15 @@ export default function LoomRecorder() {
   const [micOn, setMicOn] = useState(true);
   const [pos, setPos] = useState({ x: 16, y: 16 });
   const [error, setError] = useState<string | null>(null);
+  const [camStream, setCamStream] = useState<MediaStream | null>(null);
+
+  // Attach cam stream to the <video> whenever it becomes available or the element mounts
+  useEffect(() => {
+    if (camVideoRef.current && camStream) {
+      camVideoRef.current.srcObject = camStream;
+      camVideoRef.current.play().catch(() => {});
+    }
+  }, [camStream, status]);
 
   // timer
   useEffect(() => {
