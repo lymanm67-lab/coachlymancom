@@ -73,7 +73,7 @@ export default function ClarityScoreResult() {
   return (
     <div className="min-h-screen bg-dark-section text-dark-section-foreground">
       <Helmet>
-        <title>Founder Clarity Score: {row.total_score}/100 ({row.tier}) | Coach Lyman</title>
+        <title>{`Founder Clarity Score: ${row.total_score}/100 (${row.tier}) | Coach Lyman`}</title>
         <meta name="description" content={`${row.name ?? "Founder"}'s clarity score: ${row.total_score}/100. Tier: ${row.tier}.`} />
         <meta property="og:title" content={`Founder Clarity Score: ${row.total_score}/100`} />
       </Helmet>
