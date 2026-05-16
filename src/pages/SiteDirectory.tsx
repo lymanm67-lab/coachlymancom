@@ -598,7 +598,7 @@ export default function SiteDirectory() {
         })}
 
         <p className="text-center text-xs text-muted-foreground pt-4">
-          Missing a page? Add it to <code className="font-mono">src/pages/SiteDirectory.tsx</code>.
+          New pages auto-appear under "More Pages". Drag them into a curated group by editing <code className="font-mono">src/pages/SiteDirectory.tsx</code>.
         </p>
       </div>
     </div>
