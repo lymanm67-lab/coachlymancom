@@ -3491,6 +3491,54 @@ export type Database = {
           },
         ]
       }
+      clarity_scores: {
+        Row: {
+          ai_feedback: string | null
+          answers: Json
+          created_at: string
+          dimension_scores: Json
+          email: string
+          id: string
+          name: string | null
+          pillar: string | null
+          recommendations: Json
+          share_token: string
+          tier: string
+          total_score: number
+          user_id: string | null
+        }
+        Insert: {
+          ai_feedback?: string | null
+          answers?: Json
+          created_at?: string
+          dimension_scores?: Json
+          email: string
+          id?: string
+          name?: string | null
+          pillar?: string | null
+          recommendations?: Json
+          share_token?: string
+          tier?: string
+          total_score?: number
+          user_id?: string | null
+        }
+        Update: {
+          ai_feedback?: string | null
+          answers?: Json
+          created_at?: string
+          dimension_scores?: Json
+          email?: string
+          id?: string
+          name?: string | null
+          pillar?: string | null
+          recommendations?: Json
+          share_token?: string
+          tier?: string
+          total_score?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       client_activities: {
         Row: {
           activity_type: string
