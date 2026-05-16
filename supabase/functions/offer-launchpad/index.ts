@@ -6,6 +6,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createAIGuard, corsHeaders } from "../_shared/aiGuard.ts";
+import { loadDefaultVoice, voicePromptBlock } from "../_shared/voice.ts";
 
 interface LaunchInput {
   offer_name: string;
