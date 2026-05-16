@@ -1,14 +1,18 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
+  DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
   Search, Compass, Sparkles, GraduationCap, Heart, Shield, Crown,
   Users, BookOpen, Wrench, ClipboardList, Target, Megaphone,
   Briefcase, FileText, BarChart3, Settings, UserCircle, Scale,
-  Rocket, ArrowRight, ChevronDown, Plus,
+  Rocket, ArrowRight, ChevronDown, Plus, MoreVertical, RotateCcw,
 } from "lucide-react";
 import { publicRoutes } from "@/routes/publicRoutes";
 import { adminRoutes } from "@/routes/adminRoutes";
