@@ -625,21 +625,76 @@ export default function SiteDirectory() {
                 {!isCollapsed && (
                   <CardContent id={`${g.id}-content`} className="p-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
-                      {g.items.map((it) => (
-                        <Link
-                          key={it.path}
-                          to={it.path}
-                          className="group flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent transition-colors border border-transparent hover:border-border"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium truncate">{it.label}</div>
-                            <div className="text-[10px] text-muted-foreground font-mono truncate">
-                              {it.path}
-                            </div>
+                      {g.items.map((it) => {
+                        const isOverridden = !!overrides[it.path];
+                        return (
+                          <div
+                            key={it.path}
+                            className="group relative flex items-center gap-1 rounded-md text-sm hover:bg-accent transition-colors border border-transparent hover:border-border"
+                          >
+                            <Link
+                              to={it.path}
+                              className="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2"
+                            >
+                              <div className="flex-1 min-w-0">
+                                <div className="font-medium truncate flex items-center gap-1.5">
+                                  {it.label}
+                                  {isOverridden && (
+                                    <span className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary/15 text-primary">
+                                      moved
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground font-mono truncate">
+                                  {it.path}
+                                </div>
+                              </div>
+                              <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                            </Link>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label="Move to group"
+                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1.5 mr-1 rounded hover:bg-background"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <MoreVertical className="w-3.5 h-3.5 text-muted-foreground" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="max-h-80 overflow-y-auto">
+                                <DropdownMenuLabel className="text-xs">Move to group</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {GROUPS.map((target) => {
+                                  const TIcon = target.icon;
+                                  return (
+                                    <DropdownMenuItem
+                                      key={target.id}
+                                      onClick={() => assign(it.path, target.id)}
+                                      className="text-xs gap-2"
+                                    >
+                                      <TIcon className={`w-3.5 h-3.5 ${target.color}`} />
+                                      {target.title}
+                                    </DropdownMenuItem>
+                                  );
+                                })}
+                                {isOverridden && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      onClick={() => unassign(it.path)}
+                                      className="text-xs gap-2 text-muted-foreground"
+                                    >
+                                      <RotateCcw className="w-3.5 h-3.5" />
+                                      Reset to auto-discovered
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-                        </Link>
-                      ))}
+                        );
+                      })}
                     </div>
                   </CardContent>
                 )}
@@ -649,7 +704,7 @@ export default function SiteDirectory() {
         })}
 
         <p className="text-center text-xs text-muted-foreground pt-4">
-          New pages auto-appear under "More Pages". Drag them into a curated group by editing <code className="font-mono">src/pages/SiteDirectory.tsx</code>.
+          New pages auto-appear under "More Pages". Hover any item and click the menu to move it into a curated group. Choices save to this browser.
         </p>
       </div>
     </div>
