@@ -99,6 +99,7 @@ const AudiencePollView = lazy(() => import("@/pages/AudiencePollView"));
 const EmbedPollResults = lazy(() => import("@/pages/EmbedPollResults"));
 const ClarityScore = lazy(() => import("@/pages/ClarityScore"));
 const ClarityScoreResult = lazy(() => import("@/pages/ClarityScoreResult"));
+const OfferLaunchpad = lazy(() => import("@/pages/OfferLaunchpad"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const P = PageTransition;
