@@ -376,6 +376,7 @@ export default function SiteDirectory() {
     });
   const collapseAll = () => setCollapsed(new Set(GROUPS.map((g) => g.id)));
   const expandAll = () => setCollapsed(new Set());
+  const query = q.toLowerCase().trim();
 
 
   const filteredGroups = useMemo(() => {
