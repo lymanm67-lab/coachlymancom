@@ -140,6 +140,32 @@ export function RecordSection() {
             <p className="text-sm text-muted-foreground">Record, capture, and produce content in multiple formats</p>
           </div>
 
+          {/* Pitchloop — featured screen + face recorder */}
+          <Card className="border-violet-500/40 bg-gradient-to-br from-violet-500/10 to-indigo-500/5">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Sparkles className="w-4 h-4 text-violet-400" />
+                    Pitchloop Recorder
+                    <Badge variant="outline" className="text-[10px] border-violet-400/50 text-violet-300">NEW</Badge>
+                  </CardTitle>
+                  <CardDescription className="text-xs mt-1">
+                    Screen + face-in-a-circle recorder. Auto-saves to a local library you can rename, play, download or share.
+                  </CardDescription>
+                </div>
+                <Button asChild size="sm" variant="secondary">
+                  <Link to="/pitchloop">
+                    Open full page <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  </Link>
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <PitchloopRecorder />
+            </CardContent>
+          </Card>
+
           {/* Primary tools */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Link to="/teleprompter">
