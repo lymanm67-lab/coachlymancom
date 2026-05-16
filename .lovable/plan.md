@@ -1,181 +1,105 @@
 
-# Three-Part Build: Score, Wizard, Speed Claim
+# Plan: Brand Voice Model, One-Click Creatify, Length Positioning
 
-Three connected pieces that together create a Denovo-style "wow" entry point while feeding existing funnels.
-
----
-
-## Part 1: Founder Clarity Score (quiz lead magnet)
-
-A 60-second, 7-question quiz that scores a visitor's business idea/offer on 5 dimensions, gives them a personalized PDF report, and routes them into the matching pillar funnel.
-
-### Quiz dimensions (each 0-20, total /100)
-1. **Clarity** — can they describe the offer in one sentence?
-2. **Audience** — do they know exactly who buys?
-3. **Offer Strength** — outcome, urgency, proof
-4. **Monetization** — pricing model and revenue path
-5. **Momentum** — current traction + courage to execute
-
-### Question flow (7 total, mostly choice-based)
-1. Which describes your stage? (Idea / Launched / Stuck / Scaling)
-2. Pick the pillar that fits best (Faith / Compliance / Coaching / Finance)
-3. One-line offer description (text, scored by AI)
-4. Who is your buyer? (multi-choice + "other")
-5. Current monthly revenue (range)
-6. Biggest blocker right now (choice)
-7. Email + name (gate to reveal score)
-
-### Output
-- Animated score reveal (0-100) with tier label: Spark / Builder / Operator / Scaler
-- 5-axis radar of dimension scores
-- 3 personalized next-step recommendations linking into existing funnels (Rejection Advantage, Workflow Office, Clarity Hub, Prism, etc.)
-- Email delivery of a branded PDF report via Resend
-- CTA: "Book a strategy call" or "Launch your funnel in under an hour" (links to Part 2 wizard)
-
-### Routing logic
-- Score 0-40 -> Rejection Advantage / I WILL framework funnel
-- Score 41-70 -> Workflow Office System funnel
-- Score 71-100 -> Enterprise lead capture / strategy call
-
-### Where it lives
-- Public route `/clarity-score`
-- Entry points: homepage hero secondary CTA, gateway, blog footer CTA, exit-intent
+Three tightly-scoped additions inspired by usenotch.ai — each higher-leverage than a direct clone.
 
 ---
 
-## Part 2: Offer Launchpad (one-prompt asset bundle wizard)
+## 1. Brand Voice Model (highest leverage)
 
-A single guided form where a user describes their offer once, and the system generates:
-- Pitch deck (5-7 slides) via existing DeckGenerator pipeline
-- Funnel landing page (draft saved to funnels table, pillar-themed)
-- VSL script (3-min, photorealistic specs, default presenter)
-- 5-email nurture sequence
-- 3 social post drafts (one per pillar style)
-- ROI calculator preset
+Upload 5–10 past pieces (posts, scripts, VSLs, emails). System distills a reusable "Voice Profile" that every future AI generator (VSL, email, social, Offer Launchpad) automatically applies.
 
-### Input form (single screen)
-- Offer name
-- One-sentence promise
-- Target audience
-- Pillar (Faith / Compliance / Coaching / Finance — drives theming)
-- Price point
-- Optional: existing brand assets, key proof points
+**Database**
+- `brand_voice_profiles` — `user_id`, `name`, `is_default`, `source_samples` (jsonb array of {title, text, type}), `voice_card` (jsonb: tone, cadence, vocabulary, signature phrases, taboo words, sentence-length stats, POV, examples), `updated_at`. RLS: owner + admin.
+- `brand_voice_samples` — optional split table if we want per-sample analytics; otherwise embed in `source_samples`.
 
-### Generation flow
-- Single edge function `offer-launchpad` orchestrates parallel calls to:
-  - Existing DeckGenerator logic
-  - `engagement-ai` for VSL script (uses VSL User Specs memory)
-  - `engagement-ai` for email sequence + social posts
-  - Direct insert into `funnels` table with pre-filled landing copy
-- Live progress UI showing each asset as it completes (streaming SSE)
-- Final "Launchpad Result" page with download/edit links for every asset
+**Edge function: `brand-voice-train`**
+- Input: array of {title, text} (paste or upload).
+- Uses Gemini 3 Flash with structured output (Zod schema) to produce a `voice_card`.
+- Quota-checked (100/day), cached by SHA-256 of concatenated samples (24h).
+- Returns the voice_card + saves profile.
 
-### Cost controls (per Core rules)
-- Quota check 100/user/day on the orchestrator
-- Cache by SHA-256 of input payload (24h)
-- Confirm-before-batch modal before kicking off (shows estimated credits)
+**Edge function helper: `_shared/voice.ts`**
+- `loadDefaultVoice(userId)` → returns voice_card or null.
+- `voicePromptBlock(voiceCard)` → returns a system-prompt fragment ("Write in this voice: …") to inject into existing generators.
 
-### Where it lives
-- Admin route `/admin/offer-launchpad` (gated by useRequireAdmin)
-- Public funnel-style route `/launchpad` for marketing demos (email-gated, generates limited preview: deck outline + VSL hook only)
+**Wire into existing generators**
+- `offer-launchpad`, `engagement-ai` (content mode), social creator, VSL script generator, email composer: prepend `voicePromptBlock` when user has a default profile. Add a "Use my voice" toggle (default on).
+
+**UI**
+- New page `/admin/brand-voice` — list profiles, "Train new voice" wizard (paste 5–10 samples or pick from existing posts/funnels via picker), preview voice card, set default.
+- Sidebar entry under Admin Hub → "Brand Voice".
+- Small "Voice: [Name] ▼" chip in Offer Launchpad + Content Studio header so user can switch/disable per generation.
 
 ---
 
-## Part 3: "Under an Hour" Speed Positioning
+## 2. One-Click Creatify Handoff from Reels Generator
 
-Marketing layer on top of Parts 1 + 2. No new product surface, just positioning + proof.
+Currently the Creatify handoff lives in Content Studio audio mode. Mirror it inside the Reels generator.
 
-### Homepage band
-- New section under hero: "From idea to live funnel in under an hour."
-- 4-step visual: Score (60s) -> Launchpad (15 min) -> Edit (20 min) -> Publish (5 min)
-- CTA primary: "Take the Clarity Score"
-- CTA secondary: "See the Launchpad"
-
-### Trust proof
-- Live counter (real query): "X offers launched this month" pulling from `funnels` table where created via launchpad
-- Optional timer widget on Launchpad result page showing actual elapsed minutes from form submit to publish
-
-### Copy assets to update
-- Hero subhead variant
-- Pricing page bullet
-- Meta description on `/`, `/clarity-score`, `/launchpad`
-- New JSON-LD on Launchpad page
+- Add a "Send to Creatify" button on each generated reel card and on the batch results screen.
+- Button copies a prebuilt prompt (hook + script + suggested visual style + aspect ratio) to clipboard, opens `creatify.ai` in a new tab, and shows a 3-step toast ("1. Paste prompt → 2. Pick avatar → 3. Render"). Matches the existing zero-API manual workflow per the Creatify Handoff memory.
+- No new backend. Pure frontend addition to the existing reels components.
 
 ---
 
-## Technical Section
+## 3. "Unrestricted Length" Positioning Hook
 
-### New routes
-```text
-/clarity-score                   (public quiz)
-/clarity-score/result/:token     (shareable result page)
-/launchpad                       (public preview wizard)
-/admin/offer-launchpad           (full admin version)
+Add a positioning module that runs across marketing surfaces.
+
+- New reusable component `<UnrestrictedLengthBadge />` and `<UnrestrictedLengthSection />`.
+- Copy: "Other tools give you 60-second clips. We give you full VSLs that close." with sub-bullets (no time caps, full sales arcs, multi-scene, hook → close).
+- Place on: `/launchpad` (preview page), homepage Guided Path section, Reels generator hero, Content Studio audio mode header.
+- Plain frontend; uses existing pillar styling.
+
+---
+
+## Technical Details
+
+**Files to create**
+- `supabase/migrations/<ts>_create_brand_voice_profiles.sql`
+- `supabase/functions/brand-voice-train/index.ts`
+- `supabase/functions/_shared/voice.ts`
+- `src/pages/admin/BrandVoiceAdmin.tsx`
+- `src/components/voice/VoiceTrainerWizard.tsx`
+- `src/components/voice/VoiceCardPreview.tsx`
+- `src/components/voice/VoiceSelectorChip.tsx`
+- `src/hooks/useDefaultVoice.ts`
+- `src/components/positioning/UnrestrictedLengthBadge.tsx`
+- `src/components/positioning/UnrestrictedLengthSection.tsx`
+
+**Files to edit**
+- `supabase/functions/offer-launchpad/index.ts` — inject voice block.
+- `supabase/functions/engagement-ai/index.ts` — inject voice block in content mode.
+- `src/components/AppSidebar.tsx` — add Brand Voice link.
+- `src/routes/adminRoutes.tsx` — register `/admin/brand-voice`.
+- Reels generator component (locate during build) — add Send-to-Creatify button.
+- `src/pages/OfferLaunchpad.tsx` + admin variant — add VoiceSelectorChip + positioning section.
+- Homepage / Content Studio — drop in `<UnrestrictedLengthSection />`.
+
+**Voice card schema (Zod)**
+```ts
+{
+  tone: string[],              // e.g. ["direct","motivating","plain-spoken"]
+  pov: "first" | "second" | "third",
+  cadence: { avg_sentence_words: number, rhythm: string },
+  vocabulary: { signature_phrases: string[], avoid: string[] },
+  formatting: { uses_lists: boolean, emoji: boolean, dashes: false },
+  hooks: string[],             // 3-5 example opening lines distilled from samples
+  closers: string[],           // 3-5 example CTAs/closes
+  notes: string                // free-text style summary
+}
 ```
+Forced `dashes: false` (project no-dash rule).
 
-### New tables (single migration)
-```text
-clarity_scores
-  id, email, name, pillar, dimension_scores jsonb,
-  total_score int, tier text, recommendations jsonb,
-  report_url text, created_at, share_token text
-
-offer_launches
-  id, user_id, input jsonb, status, deck_id, funnel_id,
-  vsl_script text, email_sequence jsonb, social_posts jsonb,
-  elapsed_seconds int, created_at, completed_at
-```
-Both: RLS — owner read/write, admin read-all, anon SELECT only via share_token for clarity_scores.
-
-### New edge functions
-- `clarity-score-grade` — AI scores the open-text answer + composes recommendations, sends PDF via Resend
-- `offer-launchpad` — orchestrator that streams progress and calls into existing generators
-
-Both follow AI Cost Controls (quota, cache, confirm).
-
-### Reused infrastructure
-- `engagement-ai` unified handler
-- DeckGenerator pipeline
-- Resend templates
-- ROI Calculator presets
-- Funnel landing template engine
-- Lead scoring (`compute_lead_score`) — both quiz and launchpad add signals
-
-### Files to add (high level)
-```text
-src/pages/ClarityScore.tsx
-src/pages/ClarityScoreResult.tsx
-src/pages/OfferLaunchpad.tsx
-src/pages/admin/OfferLaunchpadAdmin.tsx
-src/components/clarity/QuizFlow.tsx
-src/components/clarity/ScoreRadar.tsx
-src/components/launchpad/LaunchpadForm.tsx
-src/components/launchpad/AssetProgressList.tsx
-src/components/home/SpeedBand.tsx
-supabase/functions/clarity-score-grade/index.ts
-supabase/functions/offer-launchpad/index.ts
-```
-
-### Build order
-1. Migration + edge functions (Parts 1 + 2 backends)
-2. Quiz UI + result page + Resend PDF (Part 1 end-to-end)
-3. Launchpad admin form + orchestrator UI (Part 2 admin)
-4. Public Launchpad preview (Part 2 lite)
-5. Homepage SpeedBand + counter + meta updates (Part 3)
-6. Wire CTAs across existing funnels and gateway
-7. E2E test the full flow per Build-Test Cycle rule
-
-### Out of scope
-- Auto-publishing the generated funnel (user reviews + clicks publish)
-- New AI providers — uses existing Lovable AI Gateway
-- Branding kit / logo gen (skip per prior decision — Denovo's weakest fit for your audience)
+**AI cost controls** — all three rules from `mem://features/ai-cost-controls` apply to `brand-voice-train`: 100/user/day quota, 24h SHA-256 cache, confirm-before-batch (single training call is fine without confirm).
 
 ---
 
-## Why this works
-- **Reuses** every major system you already built (no duplication)
-- **Captures** Denovo's strongest UX ideas (score + one-prompt bundle + speed claim) without copying their wrong-for-you parts
-- **Feeds** existing funnels instead of replacing them
-- **Differentiates** with real depth: their output is generic; yours is pillar-aware and IP-branded (I WILL™, PROOF™, F.I.S.T)
+## Out of scope (for this plan)
+- Auto-retraining when new content is published (manual re-train only for v1).
+- Voice scoring/diff against samples.
+- Multi-language voice profiles.
+- Any change to Creatify's API (still manual handoff per existing memory).
 
-Estimated scope: ~14 new files, 1 migration, 2 edge functions. Recommend turning on Plan Mode (you're already in it) and approving in chunks (Part 1 -> Part 2 -> Part 3) rather than one mega-build.
+Reply "go" to build, or tell me which of the three to drop/sequence first.
