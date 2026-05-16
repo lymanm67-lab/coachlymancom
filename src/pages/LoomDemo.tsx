@@ -20,8 +20,8 @@ export default function LoomDemo() {
       <header className="border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white text-sm">L</span>
-            Loom-style Recorder
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white text-sm">P</span>
+            Pitchloop Recorder
           </div>
           <a href="/admin/ai-settings" className="text-sm text-slate-500 hover:text-slate-900">
             Back to AI Settings
@@ -32,7 +32,7 @@ export default function LoomDemo() {
       {/* Hero */}
       <section className="px-6 pt-12 pb-8 text-center max-w-2xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
-          Record your first Loom
+          Record your first Pitchloop
         </h1>
         <p className="mt-4 text-lg text-slate-600">
           One click. Pick a screen. Your face shows up in a circle. Stop and download.
