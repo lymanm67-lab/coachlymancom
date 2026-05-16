@@ -8,10 +8,28 @@ const SNIPPET = `import LoomRecorder from "@/components/LoomRecorder";
 
 export default function LoomDemo() {
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [showCode, setShowCode] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(SNIPPET);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
+  };
+  const copyLink = async () => {
+    const url = typeof window !== "undefined" ? `${window.location.origin}/pitchloop` : "/pitchloop";
+    await navigator.clipboard.writeText(url);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 1500);
+  };
+  const shareLink = async () => {
+    const url = typeof window !== "undefined" ? `${window.location.origin}/pitchloop` : "/pitchloop";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Pitchloop Recorder", text: "Record a screen + face video here:", url });
+      } catch {}
+    } else {
+      await copyLink();
+    }
   };
 
   return (
