@@ -598,6 +598,20 @@ Return ONLY the hook text, nothing else.`,
                           </a>
                         </Button>
                       )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Send to Creatify (manual handoff)"
+                        onClick={async () => {
+                          const platformAR = reel.platform === "youtube" ? "16:9" : "9:16";
+                          const payload = `REEL: ${reel.title}\nPlatform: ${reel.platform} (${platformAR})\nDuration target: ${reel.duration_seconds}s\nVisual style: ${reel.visual_style}\n\nSCRIPT / HOOK:\n${(reel as any).description ?? (reel as any).hook_text ?? ""}\n\nDIRECTION:\n- Photorealistic, no on-screen titles.\n- Default presenter unless brand asset provided.\n- Match brand voice; no em-dashes.`;
+                          try { await navigator.clipboard.writeText(payload); } catch {}
+                          toast.success("Script copied. Opening Creatify…", { description: "1. Paste in Creatify  2. Pick avatar  3. Render" });
+                          window.open("https://app.creatify.ai/projects/avatar", "_blank", "noopener,noreferrer");
+                        }}
+                      >
+                        <Send className="w-4 h-4 text-accent" />
+                      </Button>
                       <Button variant="ghost" size="icon" onClick={() => handleDeleteReel(reel.id)} className="text-destructive hover:text-destructive" title="Delete">
                         <Trash2 className="w-4 h-4" />
                       </Button>
