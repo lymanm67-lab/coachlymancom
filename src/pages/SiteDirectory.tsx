@@ -499,7 +499,7 @@ export default function SiteDirectory() {
           {/* Section jump chips */}
           {!query && (
             <div className="mt-5 flex flex-wrap gap-2">
-              {GROUPS.map((g) => (
+              {ALL_GROUPS.map((g) => (
                 <a
                   key={g.id}
                   href={`#${g.id}`}
