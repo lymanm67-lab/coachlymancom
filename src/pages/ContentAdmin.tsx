@@ -69,7 +69,12 @@ const SocialIntegrations = lazy(() => import("@/components/content-studio/Social
 const AIAutomations = lazy(() => import("@/components/content-studio/AIAutomations"));
 const SocialPostCalendar = lazy(() => import("@/components/content-studio/SocialPostCalendar").then(m => ({ default: m.SocialPostCalendar })));
 
-const LazyFallback = () => <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
+const LazyFallback = () => (
+  <div className="flex flex-col items-center justify-center py-16 gap-3 min-h-[40vh]">
+    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+    <p className="text-sm text-muted-foreground">Loading studio…</p>
+  </div>
+);
 
 const ContentAdmin = () => {
   const queryClient = useQueryClient();
