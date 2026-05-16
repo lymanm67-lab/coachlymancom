@@ -63,21 +63,48 @@ export default function LoomRecorder() {
           video: { width: 320, height: 320, facingMode: "user" },
           audio: micOn,
         });
-      } catch {
-        // continue without webcam
-      }
+    setError(null);
+    setStatus("starting");
+    let cam: MediaStream | null = null;
+    // Acquire webcam FIRST (inside the user-gesture context) so the bubble works.
+    try {
+      cam = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 480 }, height: { ideal: 480 }, facingMode: "user" },
+        audio: micOn,
+      });
+    } catch (e: any) {
+      console.warn("Webcam unavailable:", e);
+      setError(
+        e?.name === "NotAllowedError"
+          ? "Camera blocked. Allow camera access in your browser to see your face in the bubble."
+          : "Could not access your camera — recording without the face bubble."
+      );
+    }
+
+    try {
+      const screen = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 30 },
+        audio: true,
+      });
 
       screenStreamRef.current = screen;
       camStreamRef.current = cam;
+      setCamStream(cam);
 
       if (screenVideoRef.current) {
         screenVideoRef.current.srcObject = screen;
         screenVideoRef.current.play().catch(() => {});
       }
-      if (cam && camVideoRef.current) {
-        camVideoRef.current.srcObject = cam;
-        camVideoRef.current.play().catch(() => {});
-      }
+
+      // combine: screen video + (mic from cam if available, else screen audio)
+      const combined = new MediaStream();
+      screen.getVideoTracks().forEach((t) => combined.addTrack(t));
+      if (cam && micOn) cam.getAudioTracks().forEach((t) => combined.addTrack(t));
+      else screen.getAudioTracks().forEach((t) => combined.addTrack(t));
+
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+        ? "video/webm;codecs=vp9,opus"
+        : "video/webm";
 
       // combine: screen video + (mic from cam if available, else screen audio)
       const combined = new MediaStream();
