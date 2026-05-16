@@ -367,7 +367,7 @@ const GROUPS: Group[] = [
 
 export default function SiteDirectory() {
   const [q, setQ] = useState("");
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(GROUPS.map((g) => g.id)));
   const toggle = (id: string) =>
     setCollapsed((prev) => {
       const next = new Set(prev);
