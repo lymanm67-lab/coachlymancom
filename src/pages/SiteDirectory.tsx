@@ -374,6 +374,30 @@ const GROUPS: Group[] = [
 export default function SiteDirectory() {
   const [q, setQ] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(GROUPS.map((g) => g.id)));
+  const [overrides, setOverrides] = useState<Record<string, string>>(() => {
+    try {
+      const raw = localStorage.getItem("directoryOverrides");
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("directoryOverrides", JSON.stringify(overrides));
+    } catch {}
+  }, [overrides]);
+
+  const assign = (path: string, groupId: string) =>
+    setOverrides((prev) => ({ ...prev, [path]: groupId }));
+  const unassign = (path: string) =>
+    setOverrides((prev) => {
+      const next = { ...prev };
+      delete next[path];
+      return next;
+    });
+
   const toggle = (id: string) =>
     setCollapsed((prev) => {
       const next = new Set(prev);
