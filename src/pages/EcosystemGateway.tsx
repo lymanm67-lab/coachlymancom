@@ -207,7 +207,8 @@ const EcosystemGateway = () => {
                 preload="metadata"
                 poster={gatewayPoster}
               >
-                <source src="/videos/gateway-intro.mp4" type="video/mp4" />
+                <source src="/videos/coachlyman_loop_video.webm" type="video/webm" />
+                <source src="/videos/coachlyman_loop_video.mp4" type="video/mp4" />
                 Your browser does not support video playback.
               </video>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
