@@ -1,14 +1,18 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
+  DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
   Search, Compass, Sparkles, GraduationCap, Heart, Shield, Crown,
   Users, BookOpen, Wrench, ClipboardList, Target, Megaphone,
   Briefcase, FileText, BarChart3, Settings, UserCircle, Scale,
-  Rocket, ArrowRight, ChevronDown, Plus,
+  Rocket, ArrowRight, ChevronDown, Plus, MoreVertical, RotateCcw,
 } from "lucide-react";
 import { publicRoutes } from "@/routes/publicRoutes";
 import { adminRoutes } from "@/routes/adminRoutes";
@@ -370,6 +374,30 @@ const GROUPS: Group[] = [
 export default function SiteDirectory() {
   const [q, setQ] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(GROUPS.map((g) => g.id)));
+  const [overrides, setOverrides] = useState<Record<string, string>>(() => {
+    try {
+      const raw = localStorage.getItem("directoryOverrides");
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("directoryOverrides", JSON.stringify(overrides));
+    } catch {}
+  }, [overrides]);
+
+  const assign = (path: string, groupId: string) =>
+    setOverrides((prev) => ({ ...prev, [path]: groupId }));
+  const unassign = (path: string) =>
+    setOverrides((prev) => {
+      const next = { ...prev };
+      delete next[path];
+      return next;
+    });
+
   const toggle = (id: string) =>
     setCollapsed((prev) => {
       const next = new Set(prev);
@@ -437,7 +465,30 @@ export default function SiteDirectory() {
     return extras;
   }, []);
 
-  const ALL_GROUPS = useMemo(() => [...GROUPS, ...autoGroups], [autoGroups]);
+  // Apply user overrides: move auto-discovered items into their chosen curated group.
+  const ALL_GROUPS = useMemo<Group[]>(() => {
+    const valid = new Set([...GROUPS.map((g) => g.id), "auto-public", "auto-admin"]);
+    // Build a quick lookup of every item (auto + curated) and where it currently sits.
+    const merged = [...GROUPS, ...autoGroups].map((g) => ({ ...g, items: [...g.items] }));
+    const indexById = new Map(merged.map((g, i) => [g.id, i]));
+
+    Object.entries(overrides).forEach(([path, targetId]) => {
+      if (!valid.has(targetId) || !indexById.has(targetId)) return;
+      // Find current location
+      for (const grp of merged) {
+        const idx = grp.items.findIndex((it) => it.path === path);
+        if (idx >= 0) {
+          if (grp.id === targetId) return; // already there
+          const [moved] = grp.items.splice(idx, 1);
+          merged[indexById.get(targetId)!].items.push(moved);
+          return;
+        }
+      }
+    });
+
+    // Drop empty auto groups after moves
+    return merged.filter((g) => !g.id.startsWith("auto-") || g.items.length > 0);
+  }, [autoGroups, overrides]);
 
   const filteredGroups = useMemo(() => {
     if (!query) return ALL_GROUPS;
@@ -574,21 +625,76 @@ export default function SiteDirectory() {
                 {!isCollapsed && (
                   <CardContent id={`${g.id}-content`} className="p-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
-                      {g.items.map((it) => (
-                        <Link
-                          key={it.path}
-                          to={it.path}
-                          className="group flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent transition-colors border border-transparent hover:border-border"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium truncate">{it.label}</div>
-                            <div className="text-[10px] text-muted-foreground font-mono truncate">
-                              {it.path}
-                            </div>
+                      {g.items.map((it) => {
+                        const isOverridden = !!overrides[it.path];
+                        return (
+                          <div
+                            key={it.path}
+                            className="group relative flex items-center gap-1 rounded-md text-sm hover:bg-accent transition-colors border border-transparent hover:border-border"
+                          >
+                            <Link
+                              to={it.path}
+                              className="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2"
+                            >
+                              <div className="flex-1 min-w-0">
+                                <div className="font-medium truncate flex items-center gap-1.5">
+                                  {it.label}
+                                  {isOverridden && (
+                                    <span className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary/15 text-primary">
+                                      moved
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground font-mono truncate">
+                                  {it.path}
+                                </div>
+                              </div>
+                              <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                            </Link>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label="Move to group"
+                                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1.5 mr-1 rounded hover:bg-background"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <MoreVertical className="w-3.5 h-3.5 text-muted-foreground" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="max-h-80 overflow-y-auto">
+                                <DropdownMenuLabel className="text-xs">Move to group</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {GROUPS.map((target) => {
+                                  const TIcon = target.icon;
+                                  return (
+                                    <DropdownMenuItem
+                                      key={target.id}
+                                      onClick={() => assign(it.path, target.id)}
+                                      className="text-xs gap-2"
+                                    >
+                                      <TIcon className={`w-3.5 h-3.5 ${target.color}`} />
+                                      {target.title}
+                                    </DropdownMenuItem>
+                                  );
+                                })}
+                                {isOverridden && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      onClick={() => unassign(it.path)}
+                                      className="text-xs gap-2 text-muted-foreground"
+                                    >
+                                      <RotateCcw className="w-3.5 h-3.5" />
+                                      Reset to auto-discovered
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-                        </Link>
-                      ))}
+                        );
+                      })}
                     </div>
                   </CardContent>
                 )}
@@ -598,7 +704,7 @@ export default function SiteDirectory() {
         })}
 
         <p className="text-center text-xs text-muted-foreground pt-4">
-          New pages auto-appear under "More Pages". Drag them into a curated group by editing <code className="font-mono">src/pages/SiteDirectory.tsx</code>.
+          New pages auto-appear under "More Pages". Hover any item and click the menu to move it into a curated group. Choices save to this browser.
         </p>
       </div>
     </div>
