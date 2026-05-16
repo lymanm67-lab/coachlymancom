@@ -8,8 +8,10 @@ import {
   Search, Compass, Sparkles, GraduationCap, Heart, Shield, Crown,
   Users, BookOpen, Wrench, ClipboardList, Target, Megaphone,
   Briefcase, FileText, BarChart3, Settings, UserCircle, Scale,
-  Rocket, ArrowRight, ChevronDown,
+  Rocket, ArrowRight, ChevronDown, Plus,
 } from "lucide-react";
+import { publicRoutes } from "@/routes/publicRoutes";
+import { adminRoutes } from "@/routes/adminRoutes";
 
 type Item = { path: string; label: string; desc?: string };
 type Group = {
