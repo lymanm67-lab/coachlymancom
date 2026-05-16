@@ -13,6 +13,7 @@ const ImageGeneratorPage = lazy(() => import("@/pages/ImageGeneratorPage"));
 const VideoGeneratorPage = lazy(() => import("@/pages/VideoGeneratorPage"));
 const MediaGallery = lazy(() => import("@/pages/MediaGallery"));
 const TTSDemo = lazy(() => import("@/pages/TTSDemo"));
+const LoomDemo = lazy(() => import("@/pages/LoomDemo"));
 const Invoices = lazy(() => import("@/pages/Invoices"));
 const Clients = lazy(() => import("@/pages/Clients"));
 const SEODashboard = lazy(() => import("@/pages/SEODashboard"));
@@ -88,6 +89,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/video-generator", element: <P><VideoGeneratorPage /></P> },
   { path: "/media-gallery", element: <P><MediaGallery /></P> },
   { path: "/tts-demo", element: <P><TTSDemo /></P> },
+  { path: "/loom-demo", element: <P><LoomDemo /></P> },
   { path: "/invoices", element: <P><Invoices /></P> },
   { path: "/clients", element: <P><Clients /></P> },
   { path: "/seo-dashboard", element: <P><SEODashboard /></P> },
