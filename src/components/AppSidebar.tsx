@@ -84,6 +84,7 @@ const appsNav = [
 /* ── ADMIN: Content tools ── */
 const adminContentNav = [
   { title: "Admin Hub", url: "/admin", icon: LayoutDashboard, color: iconColors.admin },
+  { title: "Site Directory", url: "/directory", icon: Compass, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
   { title: "Marketing Dept", url: "/admin/marketing", icon: Sparkles, color: iconColors.admin },
 ];
