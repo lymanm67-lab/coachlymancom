@@ -8,7 +8,7 @@ import {
   Search, Compass, Sparkles, GraduationCap, Heart, Shield, Crown,
   Users, BookOpen, Wrench, ClipboardList, Target, Megaphone,
   Briefcase, FileText, BarChart3, Settings, UserCircle, Scale,
-  Rocket, ArrowRight,
+  Rocket, ArrowRight, ChevronDown,
 } from "lucide-react";
 
 type Item = { path: string; label: string; desc?: string };
@@ -367,7 +367,17 @@ const GROUPS: Group[] = [
 
 export default function SiteDirectory() {
   const [q, setQ] = useState("");
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  const collapseAll = () => setCollapsed(new Set(GROUPS.map((g) => g.id)));
+  const expandAll = () => setCollapsed(new Set());
   const query = q.toLowerCase().trim();
+
 
   const filteredGroups = useMemo(() => {
     if (!query) return GROUPS;
@@ -453,44 +463,75 @@ export default function SiteDirectory() {
           </Card>
         )}
 
+        <div className="flex items-center justify-end gap-2 -mt-4">
+          <button
+            onClick={expandAll}
+            className="text-xs px-3 py-1.5 rounded-md border bg-card hover:bg-accent transition-colors"
+          >
+            Expand all
+          </button>
+          <button
+            onClick={collapseAll}
+            className="text-xs px-3 py-1.5 rounded-md border bg-card hover:bg-accent transition-colors"
+          >
+            Collapse all
+          </button>
+        </div>
+
         {filteredGroups.map((g) => {
           const Icon = g.icon;
+          const isCollapsed = collapsed.has(g.id) && !query;
           return (
             <section key={g.id} id={g.id} className="scroll-mt-20">
               <Card className={`overflow-hidden transition-colors ${g.ring}`}>
-                <CardHeader className="pb-3 border-b bg-card/50">
-                  <div className="flex items-center justify-between flex-wrap gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg bg-card border flex items-center justify-center ${g.color}`}>
-                        <Icon className="w-5 h-5" />
+                <button
+                  type="button"
+                  onClick={() => toggle(g.id)}
+                  aria-expanded={!isCollapsed}
+                  aria-controls={`${g.id}-content`}
+                  className="w-full text-left"
+                >
+                  <CardHeader className={`pb-3 bg-card/50 hover:bg-accent/40 transition-colors ${isCollapsed ? '' : 'border-b'}`}>
+                    <div className="flex items-center justify-between flex-wrap gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-lg bg-card border flex items-center justify-center ${g.color}`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-lg">{g.title}</CardTitle>
+                          <CardDescription className="text-xs">{g.subtitle}</CardDescription>
+                        </div>
                       </div>
-                      <div>
-                        <CardTitle className="text-lg">{g.title}</CardTitle>
-                        <CardDescription className="text-xs">{g.subtitle}</CardDescription>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary">{g.items.length}</Badge>
+                        <ChevronDown
+                          className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}`}
+                        />
                       </div>
                     </div>
-                    <Badge variant="secondary">{g.items.length}</Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
-                    {g.items.map((it) => (
-                      <Link
-                        key={it.path}
-                        to={it.path}
-                        className="group flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent transition-colors border border-transparent hover:border-border"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <div className="font-medium truncate">{it.label}</div>
-                          <div className="text-[10px] text-muted-foreground font-mono truncate">
-                            {it.path}
+                  </CardHeader>
+                </button>
+                {!isCollapsed && (
+                  <CardContent id={`${g.id}-content`} className="p-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+                      {g.items.map((it) => (
+                        <Link
+                          key={it.path}
+                          to={it.path}
+                          className="group flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent transition-colors border border-transparent hover:border-border"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <div className="font-medium truncate">{it.label}</div>
+                            <div className="text-[10px] text-muted-foreground font-mono truncate">
+                              {it.path}
+                            </div>
                           </div>
-                        </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-                      </Link>
-                    ))}
-                  </div>
-                </CardContent>
+                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                        </Link>
+                      ))}
+                    </div>
+                  </CardContent>
+                )}
               </Card>
             </section>
           );
