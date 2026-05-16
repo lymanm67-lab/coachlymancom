@@ -8,7 +8,7 @@ import {
   Search, Compass, Sparkles, GraduationCap, Heart, Shield, Crown,
   Users, BookOpen, Wrench, ClipboardList, Target, Megaphone,
   Briefcase, FileText, BarChart3, Settings, UserCircle, Scale,
-  Rocket, ArrowRight,
+  Rocket, ArrowRight, ChevronDown,
 } from "lucide-react";
 
 type Item = { path: string; label: string; desc?: string };
