@@ -52,21 +52,8 @@ export default function LoomRecorder() {
   const start = async () => {
     setError(null);
     setStatus("starting");
-    try {
-      const screen = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 30 },
-        audio: true,
-      });
-      let cam: MediaStream | null = null;
-      try {
-        cam = await navigator.mediaDevices.getUserMedia({
-          video: { width: 320, height: 320, facingMode: "user" },
-          audio: micOn,
-        });
-    setError(null);
-    setStatus("starting");
     let cam: MediaStream | null = null;
-    // Acquire webcam FIRST (inside the user-gesture context) so the bubble works.
+    // Acquire webcam FIRST (still inside the user-gesture context).
     try {
       cam = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 480 }, height: { ideal: 480 }, facingMode: "user" },
@@ -95,16 +82,6 @@ export default function LoomRecorder() {
         screenVideoRef.current.srcObject = screen;
         screenVideoRef.current.play().catch(() => {});
       }
-
-      // combine: screen video + (mic from cam if available, else screen audio)
-      const combined = new MediaStream();
-      screen.getVideoTracks().forEach((t) => combined.addTrack(t));
-      if (cam && micOn) cam.getAudioTracks().forEach((t) => combined.addTrack(t));
-      else screen.getAudioTracks().forEach((t) => combined.addTrack(t));
-
-      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
-        ? "video/webm;codecs=vp9,opus"
-        : "video/webm";
 
       // combine: screen video + (mic from cam if available, else screen audio)
       const combined = new MediaStream();
