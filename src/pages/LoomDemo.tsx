@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Check, Video, MousePointer2, Download } from "lucide-react";
+import { Copy, Check, Video, MousePointer2, Download, FileCode2, MousePointerClick, Sparkles } from "lucide-react";
 import LoomRecorder from "@/components/LoomRecorder";
 
 const SNIPPET = `import LoomRecorder from "@/components/LoomRecorder";
