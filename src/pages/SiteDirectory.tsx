@@ -465,7 +465,30 @@ export default function SiteDirectory() {
     return extras;
   }, []);
 
-  const ALL_GROUPS = useMemo(() => [...GROUPS, ...autoGroups], [autoGroups]);
+  // Apply user overrides: move auto-discovered items into their chosen curated group.
+  const ALL_GROUPS = useMemo<Group[]>(() => {
+    const valid = new Set([...GROUPS.map((g) => g.id), "auto-public", "auto-admin"]);
+    // Build a quick lookup of every item (auto + curated) and where it currently sits.
+    const merged = [...GROUPS, ...autoGroups].map((g) => ({ ...g, items: [...g.items] }));
+    const indexById = new Map(merged.map((g, i) => [g.id, i]));
+
+    Object.entries(overrides).forEach(([path, targetId]) => {
+      if (!valid.has(targetId) || !indexById.has(targetId)) return;
+      // Find current location
+      for (const grp of merged) {
+        const idx = grp.items.findIndex((it) => it.path === path);
+        if (idx >= 0) {
+          if (grp.id === targetId) return; // already there
+          const [moved] = grp.items.splice(idx, 1);
+          merged[indexById.get(targetId)!].items.push(moved);
+          return;
+        }
+      }
+    });
+
+    // Drop empty auto groups after moves
+    return merged.filter((g) => !g.id.startsWith("auto-") || g.items.length > 0);
+  }, [autoGroups, overrides]);
 
   const filteredGroups = useMemo(() => {
     if (!query) return ALL_GROUPS;
