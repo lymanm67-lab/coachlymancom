@@ -7,6 +7,7 @@ import { MonitorPlay, Video, Mic, Monitor, StopCircle, Play, Download, Trash2, C
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import PitchloopRecorder from "@/components/LoomRecorder";
 
 type RecordingType = "audio" | "screen" | null;
 
