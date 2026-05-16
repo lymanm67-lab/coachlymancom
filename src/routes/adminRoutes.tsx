@@ -73,6 +73,7 @@ const AdminFinancing = lazy(() => import("@/pages/AdminFinancing"));
 const AdminTracks = lazy(() => import("@/pages/AdminTracks"));
 const AdminICFImporter = lazy(() => import("@/pages/AdminICFImporter"));
 const AISettings = lazy(() => import("@/pages/admin/AISettings"));
+const OfferLaunchpadAdmin = lazy(() => import("@/pages/admin/OfferLaunchpadAdmin"));
 
 const P = PageTransition;
 
