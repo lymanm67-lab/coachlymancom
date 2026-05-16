@@ -99,6 +99,7 @@ const AudiencePollView = lazy(() => import("@/pages/AudiencePollView"));
 const EmbedPollResults = lazy(() => import("@/pages/EmbedPollResults"));
 const ClarityScore = lazy(() => import("@/pages/ClarityScore"));
 const ClarityScoreResult = lazy(() => import("@/pages/ClarityScoreResult"));
+const OfferLaunchpad = lazy(() => import("@/pages/OfferLaunchpad"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const P = PageTransition;
@@ -112,6 +113,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/", element: <P><Index /></P> },
   { path: "/clarity-score", element: <P><ClarityScore /></P> },
   { path: "/clarity-score/result/:token", element: <P><ClarityScoreResult /></P> },
+  { path: "/launchpad", element: <P><OfferLaunchpad /></P> },
   { path: "/tracks", element: <P><TracksIndex /></P> },
   { path: "/tracks/:slug", element: <P><TrackSalesPage /></P> },
   { path: "/learn/:slug", element: <P><LearnTrackDashboard /></P> },

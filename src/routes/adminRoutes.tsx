@@ -73,6 +73,7 @@ const AdminFinancing = lazy(() => import("@/pages/AdminFinancing"));
 const AdminTracks = lazy(() => import("@/pages/AdminTracks"));
 const AdminICFImporter = lazy(() => import("@/pages/AdminICFImporter"));
 const AISettings = lazy(() => import("@/pages/admin/AISettings"));
+const OfferLaunchpadAdmin = lazy(() => import("@/pages/admin/OfferLaunchpadAdmin"));
 
 const P = PageTransition;
 
@@ -151,6 +152,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/tracks", element: <P><AdminTracks /></P> },
   { path: "/admin/icf-importer", element: <P><AdminICFImporter /></P> },
   { path: "/admin/ai-settings", element: <P><AISettings /></P> },
+  { path: "/admin/offer-launchpad", element: <P><OfferLaunchpadAdmin /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },

@@ -7486,6 +7486,63 @@ export type Database = {
           },
         ]
       }
+      offer_launches: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          deck_outline: Json | null
+          elapsed_seconds: number | null
+          email: string | null
+          email_sequence: Json | null
+          funnel_copy: Json | null
+          id: string
+          input: Json
+          pillar: string | null
+          roi_preset: Json | null
+          share_token: string
+          social_posts: Json | null
+          status: string
+          user_id: string | null
+          vsl_script: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          deck_outline?: Json | null
+          elapsed_seconds?: number | null
+          email?: string | null
+          email_sequence?: Json | null
+          funnel_copy?: Json | null
+          id?: string
+          input: Json
+          pillar?: string | null
+          roi_preset?: Json | null
+          share_token?: string
+          social_posts?: Json | null
+          status?: string
+          user_id?: string | null
+          vsl_script?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          deck_outline?: Json | null
+          elapsed_seconds?: number | null
+          email?: string | null
+          email_sequence?: Json | null
+          funnel_copy?: Json | null
+          id?: string
+          input?: Json
+          pillar?: string | null
+          roi_preset?: Json | null
+          share_token?: string
+          social_posts?: Json | null
+          status?: string
+          user_id?: string | null
+          vsl_script?: string | null
+        }
+        Relationships: []
+      }
       output_citations: {
         Row: {
           content_version_id: string | null
