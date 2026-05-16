@@ -6,6 +6,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createAIGuard, corsHeaders } from "../_shared/aiGuard.ts";
+import { loadDefaultVoice, voicePromptBlock } from "../_shared/voice.ts";
 
 interface LaunchInput {
   offer_name: string;
@@ -136,13 +137,18 @@ Deno.serve(async (req) => {
     }
 
     try {
+      const voiceCard = await loadDefaultVoice(guard.userId);
+      const voiceBlock = voicePromptBlock(voiceCard);
+      const finalSystem = voiceBlock
+        ? `${systemPrompt(body.pillar, mode)}\n\n${voiceBlock}`
+        : systemPrompt(body.pillar, mode);
       const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
         body: JSON.stringify({
           model: "google/gemini-3-flash-preview",
           messages: [
-            { role: "system", content: systemPrompt(body.pillar, mode) },
+            { role: "system", content: finalSystem },
             { role: "user", content: userPrompt(body) },
           ],
           response_format: { type: "json_object" },

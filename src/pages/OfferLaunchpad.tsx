@@ -7,6 +7,7 @@ import LaunchpadForm, { LaunchpadFormValues } from "@/components/launchpad/Launc
 import LaunchpadResults, { LaunchpadBundle } from "@/components/launchpad/LaunchpadResults";
 import { Card, CardContent } from "@/components/ui/card";
 import { Rocket, Clock, Sparkles } from "lucide-react";
+import UnrestrictedLengthSection from "@/components/positioning/UnrestrictedLengthSection";
 
 export default function OfferLaunchpad() {
   const [loading, setLoading] = useState(false);
@@ -82,6 +83,8 @@ export default function OfferLaunchpad() {
             <LaunchpadResults bundle={bundle} mode="preview" />
           </section>
         ) : null}
+
+        <UnrestrictedLengthSection />
       </main>
     </>
   );

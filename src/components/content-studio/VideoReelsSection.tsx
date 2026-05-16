@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Video, Film, Wand2, RefreshCw, Trash2, Download, Eye,
-  CheckSquare, Layers, Smartphone, Sparkles, Play,
+  CheckSquare, Layers, Smartphone, Sparkles, Play, Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import UnrestrictedLengthSection from "@/components/positioning/UnrestrictedLengthSection";
 
 const platformColors: Record<string, string> = {
   all: "bg-purple-500/20 text-purple-300",
@@ -287,6 +288,9 @@ Return ONLY the hook text, nothing else.`,
   return (
     <section className="py-6">
       <div className="container mx-auto px-4">
+        <div className="mb-4">
+          <UnrestrictedLengthSection compact />
+        </div>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <Film className="w-6 h-6 text-accent" />
@@ -598,6 +602,20 @@ Return ONLY the hook text, nothing else.`,
                           </a>
                         </Button>
                       )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Send to Creatify (manual handoff)"
+                        onClick={async () => {
+                          const platformAR = reel.platform === "youtube" ? "16:9" : "9:16";
+                          const payload = `REEL: ${reel.title}\nPlatform: ${reel.platform} (${platformAR})\nDuration target: ${reel.duration_seconds}s\nVisual style: ${reel.visual_style}\n\nSCRIPT / HOOK:\n${(reel as any).description ?? (reel as any).hook_text ?? ""}\n\nDIRECTION:\n- Photorealistic, no on-screen titles.\n- Default presenter unless brand asset provided.\n- Match brand voice; no em-dashes.`;
+                          try { await navigator.clipboard.writeText(payload); } catch {}
+                          toast.success("Script copied. Opening Creatify…", { description: "1. Paste in Creatify  2. Pick avatar  3. Render" });
+                          window.open("https://app.creatify.ai/projects/avatar", "_blank", "noopener,noreferrer");
+                        }}
+                      >
+                        <Send className="w-4 h-4 text-accent" />
+                      </Button>
                       <Button variant="ghost" size="icon" onClick={() => handleDeleteReel(reel.id)} className="text-destructive hover:text-destructive" title="Delete">
                         <Trash2 className="w-4 h-4" />
                       </Button>
