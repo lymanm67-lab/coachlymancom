@@ -86,6 +86,7 @@ const adminContentNav = [
   { title: "Admin Hub", url: "/admin", icon: LayoutDashboard, color: iconColors.admin },
   { title: "Site Directory", url: "/directory", icon: Compass, color: iconColors.admin },
   { title: "Clarity Score", url: "/clarity-score", icon: Sparkles, color: iconColors.admin },
+  { title: "Offer Launchpad", url: "/admin/offer-launchpad", icon: Rocket, color: iconColors.admin },
   { title: "Content Studio", url: "/content-admin", icon: PenLine, color: iconColors.admin },
   { title: "Marketing Dept", url: "/admin/marketing", icon: Sparkles, color: iconColors.admin },
 ];
