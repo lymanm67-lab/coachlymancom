@@ -186,6 +186,28 @@ Deno.serve(async (req) => {
 
   if (!bundle) bundle = {};
 
+  // Normalize common AI key aliases so the frontend always sees canonical keys
+  const aliases: Record<string, string> = {
+    email_nurture: "email_sequence",
+    nurture_emails: "email_sequence",
+    emails: "email_sequence",
+    nurture_sequence: "email_sequence",
+    social: "social_posts",
+    posts: "social_posts",
+    funnel: "funnel_copy",
+    landing_copy: "funnel_copy",
+    vsl: "vsl_script",
+    deck: "deck_outline",
+    slides: "deck_outline",
+    roi: "roi_preset",
+    hook: "vsl_hook",
+  };
+  for (const [from, to] of Object.entries(aliases)) {
+    if (bundle[from] !== undefined && bundle[to] === undefined) {
+      bundle[to] = bundle[from];
+    }
+  }
+
   // Persist (best-effort; failure still returns the bundle so user isn't blocked)
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
