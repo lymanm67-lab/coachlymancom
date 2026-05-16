@@ -12,7 +12,7 @@ import {
   BookMarked, Headphones, Calculator, FileDown, Layers,
   LayoutDashboard, UserCircle, School, Gift, AppWindow,
   Workflow, PieChart, Wand2, AudioLines, Presentation, ShieldCheck, FileText,
-  ShoppingBag, Flame, FileSignature,
+  ShoppingBag, Flame, FileSignature, Rocket,
 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/coachlyman-logo-new.png";
