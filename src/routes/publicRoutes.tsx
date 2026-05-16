@@ -97,6 +97,8 @@ const MarketReport2026 = lazy(() => import("@/pages/MarketReport2026"));
 const PresenterView = lazy(() => import("@/pages/PresenterView"));
 const AudiencePollView = lazy(() => import("@/pages/AudiencePollView"));
 const EmbedPollResults = lazy(() => import("@/pages/EmbedPollResults"));
+const ClarityScore = lazy(() => import("@/pages/ClarityScore"));
+const ClarityScoreResult = lazy(() => import("@/pages/ClarityScoreResult"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const P = PageTransition;
