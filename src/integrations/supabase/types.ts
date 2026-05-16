@@ -2851,11 +2851,13 @@ export type Database = {
           id: string
           is_default: boolean
           name: string
+          source_samples: Json
           style_notes: string | null
           tone: string
           updated_at: string
           user_id: string
           vocabulary_preferences: string | null
+          voice_card: Json
         }
         Insert: {
           audience_description?: string | null
@@ -2864,11 +2866,13 @@ export type Database = {
           id?: string
           is_default?: boolean
           name: string
+          source_samples?: Json
           style_notes?: string | null
           tone?: string
           updated_at?: string
           user_id: string
           vocabulary_preferences?: string | null
+          voice_card?: Json
         }
         Update: {
           audience_description?: string | null
@@ -2877,11 +2881,13 @@ export type Database = {
           id?: string
           is_default?: boolean
           name?: string
+          source_samples?: Json
           style_notes?: string | null
           tone?: string
           updated_at?: string
           user_id?: string
           vocabulary_preferences?: string | null
+          voice_card?: Json
         }
         Relationships: []
       }
