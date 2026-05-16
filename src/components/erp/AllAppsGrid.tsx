@@ -72,6 +72,7 @@ const categories: Category[] = [
       { name: "Image Generator", path: "/image-generator", description: "AI images", type: "tool" },
       { name: "Video Generator", path: "/video-generator", description: "AI video", type: "tool" },
       { name: "Pitchloop Recorder", path: "/pitchloop", description: "Screen + face recorder with shareable library", type: "tool" },
+      { name: "Site Directory", path: "/directory", description: "Searchable index of every page on the site", type: "tool" },
     ],
   },
   {

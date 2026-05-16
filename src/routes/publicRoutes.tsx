@@ -66,6 +66,7 @@ const SubmitTestimonial = lazy(() => import("@/pages/SubmitTestimonial"));
 const WhyCoachLyman = lazy(() => import("@/pages/WhyCoachLyman"));
 const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
 const FreeToolsHub = lazy(() => import("@/pages/FreeToolsHub"));
+const SiteDirectory = lazy(() => import("@/pages/SiteDirectory"));
 const Enterprise = lazy(() => import("@/pages/Enterprise"));
 const Certification = lazy(() => import("@/pages/Certification"));
 const Integrations = lazy(() => import("@/pages/Integrations"));
@@ -198,6 +199,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/booking/:token/manage", element: <BookingManage /> },
   { path: "/survey/:token", element: <P><PublicSurvey /></P> },
   { path: "/v/:slug", element: <QuickSendView /> },
+  { path: "/directory", element: <P><SiteDirectory /></P> },
+  { path: "/sitemap", element: <P><SiteDirectory /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {
