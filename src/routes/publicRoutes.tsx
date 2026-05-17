@@ -100,6 +100,7 @@ const EmbedPollResults = lazy(() => import("@/pages/EmbedPollResults"));
 const ClarityScore = lazy(() => import("@/pages/ClarityScore"));
 const ClarityScoreResult = lazy(() => import("@/pages/ClarityScoreResult"));
 const OfferLaunchpad = lazy(() => import("@/pages/OfferLaunchpad"));
+const ComponentsPreview = lazy(() => import("@/pages/ComponentsPreview"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const P = PageTransition;
@@ -207,6 +208,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/v/:slug", element: <QuickSendView /> },
   { path: "/directory", element: <P><SiteDirectory /></P> },
   { path: "/sitemap", element: <P><SiteDirectory /></P> },
+  { path: "/components-preview", element: <P><ComponentsPreview /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {
