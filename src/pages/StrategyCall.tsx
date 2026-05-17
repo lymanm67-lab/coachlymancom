@@ -4,6 +4,7 @@ import { Calendar, Check, Star, Shield, Clock, Users, ArrowRight, Award, BookOpe
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import ProofNumbers from "@/components/ProofNumbers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -130,6 +131,20 @@ const StrategyCall = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Proof Numbers — trust anchor before commitment */}
+      <ProofNumbers
+        eyebrow="Track record"
+        heading="Why agency owners book this call"
+        stats={[
+          { target: 200, suffix: "+", label: "Provider agencies advised" },
+          { target: 20, suffix: "+", label: "Years in DODD compliance" },
+          { target: 30, label: "Minutes to a custom roadmap" },
+          { target: 0, prefix: "$", label: "Cost — fully complimentary" },
+        ]}
+        variant="light"
+        accent="gold"
+      />
 
       {/* About Dr. Montgomery */}
       <section className="py-16 bg-background">
