@@ -75,6 +75,7 @@ const AdminICFImporter = lazy(() => import("@/pages/AdminICFImporter"));
 const AISettings = lazy(() => import("@/pages/admin/AISettings"));
 const OfferLaunchpadAdmin = lazy(() => import("@/pages/admin/OfferLaunchpadAdmin"));
 const BrandVoiceAdmin = lazy(() => import("@/pages/admin/BrandVoiceAdmin"));
+const SEOCommandCenter = lazy(() => import("@/pages/SEOCommandCenter"));
 
 const P = PageTransition;
 
