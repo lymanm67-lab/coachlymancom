@@ -8388,6 +8388,51 @@ export type Database = {
           },
         ]
       }
+      proof_vault: {
+        Row: {
+          asset_url: string | null
+          body: string | null
+          created_at: string
+          external_url: string | null
+          id: string
+          is_active: boolean
+          lanes: string[]
+          proof_type: string
+          tags: string[] | null
+          title: string
+          updated_at: string
+          usage_count: number
+        }
+        Insert: {
+          asset_url?: string | null
+          body?: string | null
+          created_at?: string
+          external_url?: string | null
+          id?: string
+          is_active?: boolean
+          lanes?: string[]
+          proof_type: string
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          usage_count?: number
+        }
+        Update: {
+          asset_url?: string | null
+          body?: string | null
+          created_at?: string
+          external_url?: string | null
+          id?: string
+          is_active?: boolean
+          lanes?: string[]
+          proof_type?: string
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          usage_count?: number
+        }
+        Relationships: []
+      }
       proposal_line_items: {
         Row: {
           created_at: string
@@ -9813,6 +9858,66 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_keywords: {
+        Row: {
+          business_lane: string
+          competition_level: string | null
+          content_type: string | null
+          cpc: number | null
+          created_at: string
+          cta_id: string | null
+          difficulty: number | null
+          id: string
+          keyword: string
+          notes: string | null
+          priority: string
+          search_intent: string | null
+          search_volume: number | null
+          semrush_synced_at: string | null
+          status: string
+          target_page_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_lane?: string
+          competition_level?: string | null
+          content_type?: string | null
+          cpc?: number | null
+          created_at?: string
+          cta_id?: string | null
+          difficulty?: number | null
+          id?: string
+          keyword: string
+          notes?: string | null
+          priority?: string
+          search_intent?: string | null
+          search_volume?: number | null
+          semrush_synced_at?: string | null
+          status?: string
+          target_page_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_lane?: string
+          competition_level?: string | null
+          content_type?: string | null
+          cpc?: number | null
+          created_at?: string
+          cta_id?: string | null
+          difficulty?: number | null
+          id?: string
+          keyword?: string
+          notes?: string | null
+          priority?: string
+          search_intent?: string | null
+          search_volume?: number | null
+          semrush_synced_at?: string | null
+          status?: string
+          target_page_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       seo_landing_pages: {
         Row: {
           content_html: string | null
@@ -9866,6 +9971,96 @@ export type Database = {
           slug?: string
           target_keyword?: string | null
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seo_page_audits: {
+        Row: {
+          ai_score: number | null
+          business_lane: string | null
+          conversion_score: number | null
+          created_at: string
+          id: string
+          last_audited_at: string | null
+          overall_score: number | null
+          page_title: string | null
+          page_url: string
+          raw_analysis: Json | null
+          recommendations: Json
+          seo_score: number | null
+          strengths: Json
+          trust_score: number | null
+          updated_at: string
+        }
+        Insert: {
+          ai_score?: number | null
+          business_lane?: string | null
+          conversion_score?: number | null
+          created_at?: string
+          id?: string
+          last_audited_at?: string | null
+          overall_score?: number | null
+          page_title?: string | null
+          page_url: string
+          raw_analysis?: Json | null
+          recommendations?: Json
+          seo_score?: number | null
+          strengths?: Json
+          trust_score?: number | null
+          updated_at?: string
+        }
+        Update: {
+          ai_score?: number | null
+          business_lane?: string | null
+          conversion_score?: number | null
+          created_at?: string
+          id?: string
+          last_audited_at?: string | null
+          overall_score?: number | null
+          page_title?: string | null
+          page_url?: string
+          raw_analysis?: Json | null
+          recommendations?: Json
+          seo_score?: number | null
+          strengths?: Json
+          trust_score?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seo_schema_templates: {
+        Row: {
+          attached_pages: string[] | null
+          business_lane: string | null
+          created_at: string
+          id: string
+          jsonld: Json
+          name: string
+          notes: string | null
+          schema_type: string
+          updated_at: string
+        }
+        Insert: {
+          attached_pages?: string[] | null
+          business_lane?: string | null
+          created_at?: string
+          id?: string
+          jsonld?: Json
+          name: string
+          notes?: string | null
+          schema_type: string
+          updated_at?: string
+        }
+        Update: {
+          attached_pages?: string[] | null
+          business_lane?: string | null
+          created_at?: string
+          id?: string
+          jsonld?: Json
+          name?: string
+          notes?: string | null
+          schema_type?: string
           updated_at?: string
         }
         Relationships: []
@@ -10773,6 +10968,72 @@ export type Database = {
           is_active?: boolean
           pixel_id?: string
           pixel_type?: string
+        }
+        Relationships: []
+      }
+      trust_profile: {
+        Row: {
+          bio_coaching: string | null
+          bio_compliance: string | null
+          bio_long: string | null
+          bio_sacred_greeks: string | null
+          bio_short: string | null
+          books: Json
+          certifications: Json
+          created_at: string
+          degrees: Json
+          id: string
+          industries_served: Json
+          media_mentions: Json
+          organizations_served: Json
+          people_trained: number | null
+          podcast_appearances: Json
+          signature_methods: Json
+          speaking_topics: Json
+          updated_at: string
+          years_experience: number | null
+        }
+        Insert: {
+          bio_coaching?: string | null
+          bio_compliance?: string | null
+          bio_long?: string | null
+          bio_sacred_greeks?: string | null
+          bio_short?: string | null
+          books?: Json
+          certifications?: Json
+          created_at?: string
+          degrees?: Json
+          id?: string
+          industries_served?: Json
+          media_mentions?: Json
+          organizations_served?: Json
+          people_trained?: number | null
+          podcast_appearances?: Json
+          signature_methods?: Json
+          speaking_topics?: Json
+          updated_at?: string
+          years_experience?: number | null
+        }
+        Update: {
+          bio_coaching?: string | null
+          bio_compliance?: string | null
+          bio_long?: string | null
+          bio_sacred_greeks?: string | null
+          bio_short?: string | null
+          books?: Json
+          certifications?: Json
+          created_at?: string
+          degrees?: Json
+          id?: string
+          industries_served?: Json
+          media_mentions?: Json
+          organizations_served?: Json
+          people_trained?: number | null
+          podcast_appearances?: Json
+          signature_methods?: Json
+          speaking_topics?: Json
+          updated_at?: string
+          years_experience?: number | null
         }
         Relationships: []
       }
