@@ -9858,6 +9858,165 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_content_ideas: {
+        Row: {
+          created_at: string
+          format: string
+          id: string
+          intent: string | null
+          lane: string | null
+          notes: string | null
+          priority: number
+          status: string
+          target_keyword: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          format?: string
+          id?: string
+          intent?: string | null
+          lane?: string | null
+          notes?: string | null
+          priority?: number
+          status?: string
+          target_keyword?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          format?: string
+          id?: string
+          intent?: string | null
+          lane?: string | null
+          notes?: string | null
+          priority?: number
+          status?: string
+          target_keyword?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seo_ctas: {
+        Row: {
+          active: boolean
+          body: string | null
+          button_href: string
+          button_label: string
+          created_at: string
+          funnel_stage: string | null
+          headline: string
+          id: string
+          lane: string | null
+          name: string
+          updated_at: string
+          variant: string
+        }
+        Insert: {
+          active?: boolean
+          body?: string | null
+          button_href: string
+          button_label: string
+          created_at?: string
+          funnel_stage?: string | null
+          headline: string
+          id?: string
+          lane?: string | null
+          name: string
+          updated_at?: string
+          variant?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string | null
+          button_href?: string
+          button_label?: string
+          created_at?: string
+          funnel_stage?: string | null
+          headline?: string
+          id?: string
+          lane?: string | null
+          name?: string
+          updated_at?: string
+          variant?: string
+        }
+        Relationships: []
+      }
+      seo_faqs: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          lane: string | null
+          page_path: string
+          position: number
+          published: boolean
+          question: string
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          lane?: string | null
+          page_path: string
+          position?: number
+          published?: boolean
+          question: string
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          lane?: string | null
+          page_path?: string
+          position?: number
+          published?: boolean
+          question?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seo_internal_links: {
+        Row: {
+          anchor_text: string
+          created_at: string
+          id: string
+          lane: string | null
+          reason: string | null
+          source_path: string
+          status: string
+          target_path: string
+          updated_at: string
+        }
+        Insert: {
+          anchor_text: string
+          created_at?: string
+          id?: string
+          lane?: string | null
+          reason?: string | null
+          source_path: string
+          status?: string
+          target_path: string
+          updated_at?: string
+        }
+        Update: {
+          anchor_text?: string
+          created_at?: string
+          id?: string
+          lane?: string | null
+          reason?: string | null
+          source_path?: string
+          status?: string
+          target_path?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       seo_keywords: {
         Row: {
           business_lane: string
