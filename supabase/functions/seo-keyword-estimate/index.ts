@@ -70,14 +70,14 @@ Be realistic. Use general SEO knowledge. Volumes for niche compliance/coaching t
 
       await admin.from('ai_response_cache').upsert({
         cache_key: cacheKey,
-        response: estimates,
+        function_name: 'seo-keyword-estimate', response: estimates,
         expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       });
     }
 
     await admin.from('ai_usage_log').insert({
       user_id: user.id,
-      feature: 'seo-keyword-estimate',
+      function_name: 'seo-keyword-estimate',
       call_count: 1,
       cache_hit: cacheHit,
     });

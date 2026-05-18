@@ -107,7 +107,7 @@ ${html}`;
 
       await admin.from('ai_response_cache').upsert({
         cache_key: cacheKey,
-        response: analysis,
+        function_name: 'seo-page-audit', response: analysis,
         expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       });
     }
@@ -115,7 +115,7 @@ ${html}`;
     // Log usage
     await admin.from('ai_usage_log').insert({
       user_id: user.id,
-      feature: 'seo-page-audit',
+      function_name: 'seo-page-audit',
       call_count: 1,
       cache_hit: cacheHit,
     });
