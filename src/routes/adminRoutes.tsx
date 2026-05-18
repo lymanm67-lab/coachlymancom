@@ -156,6 +156,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/ai-settings", element: <P><AISettings /></P> },
   { path: "/admin/offer-launchpad", element: <P><OfferLaunchpadAdmin /></P> },
   { path: "/admin/brand-voice", element: <P><BrandVoiceAdmin /></P> },
+  { path: "/admin/seo-command-center", element: <P><SEOCommandCenter /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
