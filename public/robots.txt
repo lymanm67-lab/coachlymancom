@@ -59,3 +59,4 @@ Disallow: /gift-shop
 Disallow: /pay
 
 Sitemap: https://www.coachlyman.com/sitemap.xml
+Disallow: /admin/seo-command-center
