@@ -56,18 +56,18 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>{title}</title>
-        <meta name="description" content="We help agency owners and driven professionals build structured, compliant organizations that grow with confidence and stay aligned with their purpose." />
+        <title>Executive Coaching, Compliance & Leadership Training | Coach Lyman</title>
+        <meta name="description" content="Executive coaching, DODD compliance consulting, and Six Sigma leadership training for agency owners and founders. Work with Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/" />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content="Coaching, compliance, and faith-based leadership for agency owners and driven professionals." />
-        <meta property="og:url" content="https://coachlyman.com/" />
-        <meta property="og:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta property="og:title" content="Executive Coaching, Compliance & Leadership Training | Coach Lyman" />
+        <meta property="og:description" content="Executive coaching, DODD compliance consulting, and Six Sigma leadership training for agency owners and founders." />
+        <meta property="og:url" content="https://www.coachlyman.com/" />
+        <meta property="og:image" content="https://www.coachlyman.com/og-image.jpg" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Coach Lyman Montgomery | Clarity. Compliance. Calling." />
-        <meta name="twitter:description" content="Coaching, compliance, and faith-based leadership for agency owners and driven professionals." />
-        <meta name="twitter:image" content="https://coachlyman.com/og-image.jpg" />
+        <meta name="twitter:title" content="Executive Coaching, Compliance & Leadership Training | Coach Lyman" />
+        <meta name="twitter:description" content="Executive coaching, DODD compliance consulting, and Six Sigma leadership training for agency owners and founders." />
+        <meta name="twitter:image" content="https://www.coachlyman.com/og-image.jpg" />
         <script type="application/ld+json">{`
           {
             "@context": "https://schema.org",

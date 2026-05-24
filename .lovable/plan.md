@@ -1,92 +1,73 @@
 
-# SEO + AI Search + Trust Command Center
+## Scope
 
-A unified `/admin/seo-command-center` hub that helps coachlyman.com rank better on Google, get cited by AI engines (ChatGPT, Perplexity, Gemini, Claude), and convert more visitors across all three lanes: Coaching, Compliance, and Sacred Greeks.
+Three deliverables, executed in one build pass:
 
-## What gets built (8 modules in 2 phases)
+1. Audit `/` and `/why-coach-lyman`, then rewrite title / meta / H1 to align with primary keywords.
+2. Publish 5 SEO landing pages using the existing `SEOLandingPage` template (driven by the `seo_landing_pages` table, served at `/l/:slug`).
+3. Seed 15 internal-link rows so high-authority existing pages funnel link equity to the new ones.
 
-**Phase 1 — Foundation (build first, ship, then start Phase 2):**
-1. **Keyword Intelligence Dashboard** — manage keyword clusters by lane, with live Semrush volume/difficulty/competition data
-2. **Page Audit + E-E-A-T Optimizer** — score every public page 1–100 on SEO, AI-readiness, Trust, and Conversion, with red/yellow/green recommendations
-3. **Schema Generator** — JSON-LD builder for Person, Organization, Article, FAQPage, Course, Book, Podcast, Video, Event, Review, LocalBusiness, ProfessionalService
-4. **Trust Profile + Proof Vault** — single source of truth for bio variants, credentials, books, testimonials, case studies, media mentions, with lane tagging so the right proof renders on the right page
+## Big win discovered during exploration
 
-**Phase 2 — Content tools (after Phase 1 is approved):**
-5. **FAQ + Question Builder** — AI-generated FAQ blocks per page (direct answer + plain explanation + proof + soft CTA), optimized for AI answer engines
-6. **Internal Linking Assistant** — anchor-text + placement suggestions across the three lane clusters (DODD / Coaching / Sacred Greeks)
-7. **CTA Manager** — central library of conversion CTAs (book strategy call, FocusOS, Sacred Greeks App, etc.) attachable to pages by lane + funnel stage
-8. **Content Opportunity Finder** — AI + Semrush hybrid that recommends blog/video/podcast/lead magnet ideas by lane, funnel stage, and AI-search potential
+The project **already has** `src/pages/SEOLandingPage.tsx` rendering full SEO pages from the `seo_landing_pages` Supabase table at `/l/:slug` (with FAQPage JSON-LD, canonical, OG tags, hero, content_html, CTA). That means no new React routes or templates are needed. The build is mostly data inserts + two file edits. Big credit save.
 
-A single **AI Citation Readiness Checklist** + **Technical SEO Checklist** run alongside the Page Audit (not separate modules — they feed into the audit score).
+## Part 1 — Page audits + meta fixes
 
-## Lane-aware throughout
+- Call existing `seo-page-audit` edge function on `/` and `/why-coach-lyman` so results land in the Page Audit tab.
+- Then directly rewrite, regardless of audit output:
+  - `src/pages/Index.tsx` Helmet block: title to `Executive Coaching, Compliance Consulting & Leadership Training | Coach Lyman Montgomery`, sharpened meta description with primary keywords, og:title/og:description in sync.
+  - `src/pages/WhyCoachLyman.tsx`: title to `Why Choose Coach Lyman | Executive Coaching with Six Sigma & Compliance`, meta description rewritten around `executive coach vs coaching platform`, H1 changed from `Not All Coaching Is Created Equal` to `Why Founders Choose Coach Lyman Over Generic Coaching Platforms` to align with the title keyword.
 
-Every record carries a `business_lane` tag: `coaching | compliance | sacred_greeks | shared`. Filters, color coding (gold / teal / amber), and proof selection all respect this.
+## Part 2 — 5 SEO landing pages
 
-## Architecture
+Insert 5 rows into `seo_landing_pages`. All pages live at `/l/{slug}`.
 
-```text
-/admin/seo-command-center
-├── Tab: Keywords         → seo_keywords table + Semrush live lookup
-├── Tab: Page Audit       → seo_page_audits table + AI scoring edge function
-├── Tab: Schema           → seo_schema_templates + JSON-LD generator (client-side)
-├── Tab: Trust + Proof    → trust_profile + proof_vault tables (extends existing testimonials)
-├── Tab: FAQ Builder      → seo_page_faqs table + AI generator
-├── Tab: Internal Links   → AI suggestions over existing routes/blog table
-├── Tab: CTAs             → seo_ctas table + page→CTA mapping
-└── Tab: Content Planner  → seo_content_ideas table + AI + Semrush
-```
+| Slug | Primary keyword | Pillar |
+|---|---|---|
+| `executive-coaching-for-agency-owners` | executive coaching for agency owners | coaching |
+| `six-sigma-business-coach` | six sigma business coach | coaching |
+| `dodd-compliance-consultant` | DODD compliance consultant Ohio | compliance |
+| `executive-coach-for-small-business-owners` | executive coach for small business owners | coaching |
+| `leadership-coach-for-ceos` | leadership coach for CEOs | coaching |
 
-## Technical details
+Each row carries: title, meta_description, h1 (= keyword as headline), hero_body, cta_text/cta_url (`/strategy-call` for coaching, `/compliance` for DODD), content_html (~800–1,200 words of useful copy + frameworks + Dr. Lyman positioning), faqs (4–6 Q/A blocks → auto FAQPage JSON-LD), pillar, target_keyword, is_published=true. Content is hand-authored in the insert script (no AI edge call → no quota burn).
 
-**Database** (Phase 1 migration, ~6 tables):
-- `seo_keywords` — keyword, intent, lane, priority, difficulty, volume, target_url, content_type, cta_id, status, semrush_synced_at
-- `seo_page_audits` — page_url, scores (seo/ai/trust/conversion), recommendations jsonb, last_audited_at
-- `seo_schema_templates` — name, schema_type, jsonld jsonb, attached_pages
-- `trust_profile` — singleton record with bio variants + credentials arrays
-- `proof_vault` — type, title, body, asset_url, lanes[], tags[], usage_count
-- `seo_ctas` — label, url, supporting_copy, lane, funnel_stage, conversion_goal (Phase 2)
+### Top-level route aliases
 
-All tables: RLS admin-only via `has_role(auth.uid(), 'admin')`. No anon access.
+So URLs match what was requested in chat (e.g. `/executive-coaching-for-agency-owners` instead of `/l/...`), add five redirect entries in `src/routes/redirectRoutes.tsx` that 301-equivalent (Navigate replace) from the bare slug path → `/l/{slug}`. One file edit, no new pages.
 
-**Edge functions** (all follow AI Cost Controls memory: 100/user/day quota, 24h SHA-256 cache, confirm-before-batch):
-- `seo-keyword-sync` — calls Semrush `keyword_research` + `serp_analysis` for keywords in the dashboard
-- `seo-page-audit` — fetches page HTML, sends to Lovable AI (Gemini Flash) with E-E-A-T rubric, returns scored JSON
-- `seo-content-suggest` — Gemini Pro for content ideas, optionally enriched with Semrush keyword data
-- `seo-faq-generate` — Gemini Flash, lane-aware FAQ blocks
-- `seo-internal-links` — Gemini Flash over current routes + published blog posts
+### Sitemap
 
-**Reuse (not rebuild)**:
-- `SEOAnalysisPanel.tsx` → extracted into a shared `useSEOScore` hook used by Page Audit tab
-- Existing `testimonials`, `case_studies`, `blog_posts` tables → joined into Proof Vault, not duplicated
-- `content-studio` AI patterns → reused in FAQ Builder + Content Planner
-- Admin shell from `architecture/admin-dashboard` memory (pillar-based styling, tabs)
+Append the 5 new `/l/{slug}` URLs to `public/sitemap.xml` so Google can discover them on next crawl.
 
-**Per-page integration** (light touch, no page rewrites in Phase 1):
-- A new `<SEOInjector />` component reads `seo_page_audits` + `seo_schema_templates` for the current route and emits Helmet meta + JSON-LD
-- Pages opt in by adding `<SEOInjector page="/strategy-call" />` — content stays in your control, metadata is centrally managed
-- Phase 2 adds `<FAQBlock pageUrl="..." />` and `<TrustStrip lane="compliance" />` components that pull from the database
+## Part 3 — Internal links (15 rows)
 
-**Routing**: New top-level route `/admin/seo-command-center` registered in `src/routes/adminRoutes.tsx`, gated by `useRequireAdmin`.
+Insert 15 rows into `seo_internal_links`. Each row: source_url, target_url, anchor_text, status='suggested'. Sources are the existing high-authority pages: `/`, `/why-coach-lyman`, `/blog`, `/pricing`, `/leadership-coaching`. Targets are the 5 new pages. Anchor text uses the exact target keyword.
 
-**SEO indexing**: New admin route is gated, so it's added to `Disallow` in `public/robots.txt` and NOT to sitemap/indexing pings (per `seo-indexing-checklist.md`).
+These will surface in the Internal Links tab of the SEO Command Center. No automatic page edits are made — admin reviews and applies them from there (matches the existing review-then-apply pattern already wired into that tab).
 
-## What this plan does NOT include (kept out to control scope)
+## Files touched
 
-- **Modules 12–14 from the spec** (Page Audit Report PDF export, About-Dr-Lyman generator, standalone Technical SEO Checklist) — these are folded into Page Audit + Trust Profile to avoid duplication. Standalone versions can be added later if needed.
-- **Auto-rewriting existing pages** — the system generates and stores recommendations; applying them to actual page components is a per-page decision you make.
-- **CSV/PDF exports** — listed in spec but deferred to a Phase 2 follow-up once you've used the tools and know what reports you actually want.
-- **Real Google Search Console integration** — possible later via the existing connector, not needed to ship Phase 1.
+- `src/pages/Index.tsx` — Helmet meta rewrite
+- `src/pages/WhyCoachLyman.tsx` — Helmet meta + H1 rewrite
+- `src/routes/redirectRoutes.tsx` — 5 slug-to-`/l/...` redirects
+- `public/sitemap.xml` — 5 new URLs
+- 2 data inserts: `seo_landing_pages` (5 rows), `seo_internal_links` (15 rows)
+- 2 edge-function calls: `seo-page-audit` on `/` and `/why-coach-lyman`
 
-## Build order
+**No schema changes. No new components. No auth changes.** ~4 file edits + 2 SQL inserts.
 
-1. Migration: 4 Phase 1 tables + RLS
-2. Admin shell + 4 Phase 1 tabs (Keywords, Page Audit, Schema, Trust + Proof)
-3. 3 edge functions (keyword-sync, page-audit, schema is client-only)
-4. `<SEOInjector />` wired into 5 highest-value pages (Strategy Call, Enterprise, Pricing, the 3 pillar pages)
-5. End-to-end test (E2E memory rule), then ship Phase 1 and pause for your review
-6. Phase 2 begins on your approval
+## Verification (build-test cycle)
 
-## Open question before build starts
+1. Hit each new URL (`/executive-coaching-for-agency-owners` etc.) → confirm redirect to `/l/{slug}` → page renders with H1, FAQs, CTA.
+2. View source on one page → confirm title, meta description, canonical, FAQPage JSON-LD present.
+3. Hit `/` and `/why-coach-lyman` → confirm new titles render in tab + meta description in head.
+4. Open `/admin/seo-command-center` → Page Audit tab shows audit results, Internal Links tab shows 15 suggestions.
 
-I'll target the published domain `https://www.coachlyman.com` for all Page Audit fetches and Semrush lookups (matches your canonical-domain memory). Confirm or override.
+## Out of scope (kept out on purpose)
+
+- Generating new images for hero (skipped to save credits — pages render fine without `image_url`)
+- Editing existing pages to insert the new internal links inline (Internal Links tab is the review surface; user applies when ready)
+- Adding new sections to homepage. Meta rewrites only.
+
+Reply "approve" and I'll execute the whole thing in one build pass.
