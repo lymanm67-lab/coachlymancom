@@ -69,9 +69,13 @@ const differentiators = [
 const WhyCoachLyman = () => (
   <div className="min-h-screen bg-background">
     <Helmet>
-      <title>Why Coach Lyman | Compare Coaching Platforms</title>
-      <meta name="description" content="See how Coach Lyman compares to other coaching platforms. Unique blend of coaching, compliance, and faith-based leadership." />
+      <title>Why Choose Coach Lyman | Executive Coaching with Six Sigma & Compliance</title>
+      <meta name="description" content="Why founders choose Coach Lyman over generic coaching platforms: executive coaching, DODD compliance, Six Sigma frameworks, and faith-based leadership in one practice." />
       <link rel="canonical" href="https://www.coachlyman.com/why-coach-lyman" />
+      <meta property="og:title" content="Why Choose Coach Lyman | Executive Coaching with Six Sigma & Compliance" />
+      <meta property="og:description" content="Compare Coach Lyman to generic coaching platforms, enterprise SaaS, and celebrity coaches." />
+      <meta property="og:url" content="https://www.coachlyman.com/why-coach-lyman" />
+      <meta property="og:type" content="website" />
     </Helmet>
     <Header />
 
@@ -84,7 +88,7 @@ const WhyCoachLyman = () => (
         <motion.div variants={staggerContainer(0.1)} initial="hidden" animate="visible" className="max-w-3xl mx-auto text-center space-y-6">
           <motion.p variants={fadeUp} className="text-xs font-bold uppercase tracking-[0.25em] text-accent font-body">Why Choose Us</motion.p>
           <motion.h1 variants={fadeUp} className="font-heading text-3xl md:text-5xl font-bold text-dark-section-foreground leading-tight">
-            Not All Coaching Is Created Equal
+            Why Founders Choose Coach Lyman Over Generic Coaching Platforms
           </motion.h1>
           <motion.p variants={fadeUp} className="font-body text-dark-section-foreground/70 text-base md:text-lg max-w-xl mx-auto">
             Compare Coach Lyman against generic platforms, enterprise solutions, and celebrity coaches to see why leaders choose us.
