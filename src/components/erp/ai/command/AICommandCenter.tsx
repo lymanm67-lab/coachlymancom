@@ -42,7 +42,7 @@ const AICommandCenter = ({ onOpenAssistant }: Props) => {
                   <Bot className="w-5 h-5 text-amber-300" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-heading font-bold text-foreground">AI Agent Command Center</h2>
+                  <h2 className="text-xl font-heading font-bold text-foreground">AI Command Center</h2>
                   <p className="text-sm text-muted-foreground">Route every task to the right AI. Approve with discipline.</p>
                 </div>
               </div>

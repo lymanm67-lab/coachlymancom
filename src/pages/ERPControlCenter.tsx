@@ -39,7 +39,7 @@ const moduleLabels: Record<ERPModule, string> = {
   finance: "Finance Overview",
   projects: "Projects & Delivery",
   documents: "Documents & Compliance",
-  ai: "AI Assistant Center",
+  ai: "AI Command Center",
   marketing: "Marketing Operations",
   reports: "Reports & Insights",
   settings: "Admin & Settings",
@@ -148,7 +148,7 @@ const ERPControlCenter = () => {
                 onClick={() => setAiPanelOpen(!aiPanelOpen)}
               >
                 <Bot className="w-3.5 h-3.5" />
-                AI Assistant
+                AI Command Center
               </Button>
             </div>
           </header>
