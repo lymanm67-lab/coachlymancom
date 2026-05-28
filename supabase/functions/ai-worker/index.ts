@@ -247,7 +247,17 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const guard = await createAIGuard({ req, functionName: "ai-worker", model: "google/gemini-3-flash-preview", allowAnon: false });
+    // Route each Clarity Suite worker to its best-fit model
+    const WORKER_MODELS: Record<string, string> = {
+      "clarity-pathfinder": "openai/gpt-5",                  // reasoning-heavy routing
+      "session-prep": "google/gemini-3-flash-preview",       // fast structured prep
+      "mask-breaker": "openai/gpt-5",                        // nuance + empathy
+      "discipline-builder": "google/gemini-3-flash-preview", // fast habit plans
+      "content-studio": "google/gemini-2.5-pro",             // long-form creative
+    };
+    const selectedModel = WORKER_MODELS[worker_slug] ?? "google/gemini-3-flash-preview";
+
+    const guard = await createAIGuard({ req, functionName: "ai-worker", model: selectedModel, allowAnon: false });
     if (guard.quotaExceeded) return guard.quotaResponse!;
 
     const messages = capHistory([
@@ -262,10 +272,11 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: selectedModel,
         messages,
       }),
     });
+
 
     if (!aiResponse.ok) {
       if (aiResponse.status === 429) {
