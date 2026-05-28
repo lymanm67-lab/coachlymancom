@@ -67,13 +67,40 @@ const WorkerPage = () => {
         runId = run?.id;
       }
 
-      const response = await supabase.functions.invoke("ai-worker", {
-        body: { worker_slug: worker.slug, inputs, run_id: runId },
-      });
+      // Route each worker to its real backend
+      let response;
+      if (worker.slug === "research-analyst") {
+        response = await supabase.functions.invoke("research-analyst", {
+          body: { inputs, run_id: runId },
+        });
+      } else if (worker.slug === "deep-thinker") {
+        response = await supabase.functions.invoke("deep-thinker", {
+          body: { inputs, run_id: runId },
+        });
+      } else if (worker.slug === "agentic-tasker") {
+        const prompt = [inputs.objective, inputs.context].filter(Boolean).join("\n\nContext:\n");
+        response = await supabase.functions.invoke("manus-task", {
+          body: { action: "create", prompt, mode: inputs.mode || "fast" },
+        });
+      } else {
+        response = await supabase.functions.invoke("ai-worker", {
+          body: { worker_slug: worker.slug, inputs, run_id: runId },
+        });
+      }
 
       if (response.error) throw new Error(response.error.message);
 
-      setResult(response.data);
+      // Manus returns { ok, status, data: {...} } — surface the task info
+      if (worker.slug === "agentic-tasker") {
+        const d: any = response.data;
+        setResult({
+          status: d?.ok ? "Task launched" : "Failed to launch task",
+          task_id: d?.data?.taskId || d?.data?.id || "(see Manus admin panel)",
+          raw_response: typeof d?.data === "string" ? d.data : JSON.stringify(d?.data ?? {}, null, 2),
+        });
+      } else {
+        setResult(response.data);
+      }
 
       if (response.data?.safety_triggered) {
         toast({
