@@ -3,8 +3,9 @@ import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Compass, ClipboardList, ShieldOff, Target, PenTool, Loader2 } from "lucide-react";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Compass, ClipboardList, ShieldOff, Target, PenTool, Loader2, MousePointerClick, Sparkles, ArrowRight, PlayCircle, Lightbulb } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
