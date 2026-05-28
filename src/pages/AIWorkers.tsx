@@ -73,6 +73,35 @@ const AIWorkers = () => {
           </p>
         </div>
 
+        {/* How to use Clarity Suite */}
+        <section className="mb-16">
+          <div className="text-center mb-8">
+            <Badge variant="secondary" className="mb-3">How it works</Badge>
+            <h2 className="text-3xl font-bold mb-2">How to use Clarity Suite</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Four simple steps. Pick a tool, answer a few prompts, get a clear next step you can act on today.
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: MousePointerClick, title: "1. Pick a tool", desc: "Choose the worker that matches what you're stuck on right now." },
+              { icon: ClipboardList, title: "2. Answer prompts", desc: "Share quick context: situation, time available, desired outcome." },
+              { icon: Sparkles, title: "3. Run it", desc: "Get a focused result built on Coach Lyman's coaching frameworks." },
+              { icon: ArrowRight, title: "4. Take the next step", desc: "Copy, save to history, and act. Come back tomorrow with progress." },
+            ].map((step) => (
+              <Card key={step.title} className="bg-muted/30 border-border/50">
+                <CardHeader className="space-y-2">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <step.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <CardTitle className="text-base">{step.title}</CardTitle>
+                  <CardDescription className="text-sm">{step.desc}</CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+        </section>
+
         {loading ? (
           <div className="flex justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
@@ -100,35 +129,6 @@ const AIWorkers = () => {
             })}
           </div>
         )}
-
-        {/* How to use Clarity Suite */}
-        <section className="mt-20">
-          <div className="text-center mb-8">
-            <Badge variant="secondary" className="mb-3">How it works</Badge>
-            <h2 className="text-3xl font-bold mb-2">How to use Clarity Suite</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Four simple steps. Pick a tool, answer a few prompts, get a clear next step you can act on today.
-            </p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: MousePointerClick, title: "1. Pick a tool", desc: "Choose the worker that matches what you're stuck on right now." },
-              { icon: ClipboardList, title: "2. Answer prompts", desc: "Share quick context: situation, time available, desired outcome." },
-              { icon: Sparkles, title: "3. Run it", desc: "Get a focused result built on Coach Lyman's coaching frameworks." },
-              { icon: ArrowRight, title: "4. Take the next step", desc: "Copy, save to history, and act. Come back tomorrow with progress." },
-            ].map((step) => (
-              <Card key={step.title} className="bg-muted/30 border-border/50">
-                <CardHeader className="space-y-2">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <step.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <CardTitle className="text-base">{step.title}</CardTitle>
-                  <CardDescription className="text-sm">{step.desc}</CardDescription>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
-        </section>
 
         {/* Example scenarios */}
         <section className="mt-20">
