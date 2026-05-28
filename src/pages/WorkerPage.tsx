@@ -400,6 +400,90 @@ function renderIntakeFields(
         </>
       );
 
+    case "research-analyst":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Research topic</label>
+            <Textarea
+              value={inputs.topic || ""}
+              onChange={(e) => setInputs({ ...inputs, topic: e.target.value })}
+              placeholder="e.g., 2026 outlook for small-business AI tools"
+              rows={2}
+            />
+          </div>
+          <SelectField
+            label="Recency"
+            options={["day", "week", "month", "year"]}
+            value={inputs.recency || "month"}
+            onChange={(v) => setInputs({ ...inputs, recency: v })}
+          />
+          <div>
+            <label className="text-sm font-medium mb-1 block">Additional context (optional)</label>
+            <Textarea
+              value={inputs.context || ""}
+              onChange={(e) => setInputs({ ...inputs, context: e.target.value })}
+              placeholder="Audience, angle, must-include sources..."
+              rows={3}
+            />
+          </div>
+        </>
+      );
+
+    case "deep-thinker":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Problem to think through</label>
+            <Textarea
+              value={inputs.problem || ""}
+              onChange={(e) => setInputs({ ...inputs, problem: e.target.value })}
+              placeholder="The decision, trade-off, or strategic question..."
+              rows={3}
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Context (optional)</label>
+            <Textarea
+              value={inputs.context || ""}
+              onChange={(e) => setInputs({ ...inputs, context: e.target.value })}
+              placeholder="Constraints, stakeholders, prior attempts..."
+              rows={3}
+            />
+          </div>
+        </>
+      );
+
+    case "agentic-tasker":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Task objective</label>
+            <Textarea
+              value={inputs.objective || ""}
+              onChange={(e) => setInputs({ ...inputs, objective: e.target.value })}
+              placeholder="What should the agent do end-to-end?"
+              rows={3}
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Context / constraints (optional)</label>
+            <Textarea
+              value={inputs.context || ""}
+              onChange={(e) => setInputs({ ...inputs, context: e.target.value })}
+              placeholder="URLs, accounts, do/don't, deliverables..."
+              rows={3}
+            />
+          </div>
+          <SelectField
+            label="Mode"
+            options={["fast", "quality"]}
+            value={inputs.mode || "fast"}
+            onChange={(v) => setInputs({ ...inputs, mode: v })}
+          />
+        </>
+      );
+
     default:
       return (
         <div>
