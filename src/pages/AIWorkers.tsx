@@ -292,7 +292,7 @@ const AIWorkers = () => {
                 </ol>
               </div>
               <div className="flex justify-end">
-                <Link to="/clarity-suite/clarity-pathfinder" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
+                <Link to="/ai-workers/clarity-pathfinder" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
                   Run your own <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
