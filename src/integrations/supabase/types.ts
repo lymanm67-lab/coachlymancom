@@ -1274,6 +1274,60 @@ export type Database = {
           },
         ]
       }
+      ai_agents: {
+        Row: {
+          accent_color: string
+          agent_name: string
+          approval_notes: string
+          avoid_tasks: string[]
+          best_tasks: string[]
+          created_at: string
+          default_prompt: string
+          icon: string
+          id: string
+          role: string
+          slug: string
+          sort_order: number
+          tool_name: string
+          updated_at: string
+          workspace_tags: string[]
+        }
+        Insert: {
+          accent_color?: string
+          agent_name: string
+          approval_notes?: string
+          avoid_tasks?: string[]
+          best_tasks?: string[]
+          created_at?: string
+          default_prompt?: string
+          icon?: string
+          id?: string
+          role: string
+          slug: string
+          sort_order?: number
+          tool_name: string
+          updated_at?: string
+          workspace_tags?: string[]
+        }
+        Update: {
+          accent_color?: string
+          agent_name?: string
+          approval_notes?: string
+          avoid_tasks?: string[]
+          best_tasks?: string[]
+          created_at?: string
+          default_prompt?: string
+          icon?: string
+          id?: string
+          role?: string
+          slug?: string
+          sort_order?: number
+          tool_name?: string
+          updated_at?: string
+          workspace_tags?: string[]
+        }
+        Relationships: []
+      }
       ai_content_tasks: {
         Row: {
           completed_at: string | null
@@ -1317,6 +1371,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ai_prompts: {
+        Row: {
+          approval_level: Database["public"]["Enums"]["ai_approval_level"]
+          created_at: string
+          id: string
+          notes: string | null
+          output_format: string | null
+          prompt_text: string
+          title: string
+          tool: string
+          updated_at: string
+          workspace: string | null
+        }
+        Insert: {
+          approval_level?: Database["public"]["Enums"]["ai_approval_level"]
+          created_at?: string
+          id?: string
+          notes?: string | null
+          output_format?: string | null
+          prompt_text: string
+          title: string
+          tool: string
+          updated_at?: string
+          workspace?: string | null
+        }
+        Update: {
+          approval_level?: Database["public"]["Enums"]["ai_approval_level"]
+          created_at?: string
+          id?: string
+          notes?: string | null
+          output_format?: string | null
+          prompt_text?: string
+          title?: string
+          tool?: string
+          updated_at?: string
+          workspace?: string | null
+        }
+        Relationships: []
       }
       ai_provider_settings: {
         Row: {
@@ -1384,6 +1477,99 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_review_checklists: {
+        Row: {
+          approval_level: Database["public"]["Enums"]["ai_approval_level"]
+          asset_name: string
+          checklist_items: Json
+          created_at: string
+          final_status: string
+          id: string
+          review_date: string | null
+          reviewed_by: string | null
+          updated_at: string
+          user_id: string
+          workspace: string | null
+        }
+        Insert: {
+          approval_level?: Database["public"]["Enums"]["ai_approval_level"]
+          asset_name: string
+          checklist_items?: Json
+          created_at?: string
+          final_status?: string
+          id?: string
+          review_date?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          user_id: string
+          workspace?: string | null
+        }
+        Update: {
+          approval_level?: Database["public"]["Enums"]["ai_approval_level"]
+          asset_name?: string
+          checklist_items?: Json
+          created_at?: string
+          final_status?: string
+          id?: string
+          review_date?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          user_id?: string
+          workspace?: string | null
+        }
+        Relationships: []
+      }
+      ai_tasks: {
+        Row: {
+          approval_level: Database["public"]["Enums"]["ai_approval_level"]
+          created_at: string
+          description: string | null
+          due_date: string | null
+          final_review_completed: boolean
+          id: string
+          notes: string | null
+          recommended_agent: string | null
+          secondary_agent: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+          workspace: string | null
+        }
+        Insert: {
+          approval_level?: Database["public"]["Enums"]["ai_approval_level"]
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          final_review_completed?: boolean
+          id?: string
+          notes?: string | null
+          recommended_agent?: string | null
+          secondary_agent?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+          workspace?: string | null
+        }
+        Update: {
+          approval_level?: Database["public"]["Enums"]["ai_approval_level"]
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          final_review_completed?: boolean
+          id?: string
+          notes?: string | null
+          recommended_agent?: string | null
+          secondary_agent?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          workspace?: string | null
+        }
+        Relationships: []
+      }
       ai_toolbox_links: {
         Row: {
           created_at: string | null
@@ -1447,6 +1633,90 @@ export type Database = {
           model?: string | null
           usage_date?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      ai_workflows: {
+        Row: {
+          approval_points: string[]
+          created_at: string
+          description: string | null
+          id: string
+          is_template: boolean
+          name: string
+          output_assets: string[]
+          recommended_agents: string[]
+          steps: Json
+          updated_at: string
+          user_id: string | null
+          workspace: string | null
+        }
+        Insert: {
+          approval_points?: string[]
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_template?: boolean
+          name: string
+          output_assets?: string[]
+          recommended_agents?: string[]
+          steps?: Json
+          updated_at?: string
+          user_id?: string | null
+          workspace?: string | null
+        }
+        Update: {
+          approval_points?: string[]
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_template?: boolean
+          name?: string
+          output_assets?: string[]
+          recommended_agents?: string[]
+          steps?: Json
+          updated_at?: string
+          user_id?: string | null
+          workspace?: string | null
+        }
+        Relationships: []
+      }
+      ai_workspaces: {
+        Row: {
+          accent_color: string
+          created_at: string
+          id: string
+          name: string
+          purpose: string
+          recommended_workflow: Json
+          slug: string
+          sort_order: number
+          updated_at: string
+          warning_text: string | null
+        }
+        Insert: {
+          accent_color?: string
+          created_at?: string
+          id?: string
+          name: string
+          purpose: string
+          recommended_workflow?: Json
+          slug: string
+          sort_order?: number
+          updated_at?: string
+          warning_text?: string | null
+        }
+        Update: {
+          accent_color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          purpose?: string
+          recommended_workflow?: Json
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+          warning_text?: string | null
         }
         Relationships: []
       }
@@ -11911,6 +12181,7 @@ export type Database = {
         | "rejected"
         | "suspended"
         | "terminated"
+      ai_approval_level: "green" | "yellow" | "red" | "black"
       app_role: "admin" | "coach" | "client"
       attribution_model:
         | "last_click"
@@ -12092,6 +12363,7 @@ export const Constants = {
         "suspended",
         "terminated",
       ],
+      ai_approval_level: ["green", "yellow", "red", "black"],
       app_role: ["admin", "coach", "client"],
       attribution_model: [
         "last_click",
