@@ -124,7 +124,11 @@ const AIWorkers = () => {
                 "mask-breaker": "GPT-5",
                 "discipline-builder": "Gemini 3 Flash",
                 "content-studio": "Gemini 2.5 Pro",
+                "research-analyst": "Perplexity",
+                "deep-thinker": "Claude",
+                "agentic-tasker": "Manus",
               };
+
               const modelLabel = modelMap[worker.slug] || "Gemini 3 Flash";
               return (
                 <Link key={worker.id} to={`/clarity-suite/${worker.slug}`}>
