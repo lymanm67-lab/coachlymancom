@@ -223,7 +223,7 @@ const AIWorkers = () => {
                 <CardHeader>
                   <div className="flex items-center justify-between mb-1">
                     <CardTitle className="text-lg">{scn.worker}</CardTitle>
-                    <Link to={`/clarity-suite/${scn.slug}`} className="text-xs text-primary hover:underline flex items-center gap-1">
+                    <Link to={`/ai-workers/${scn.slug}`} className="text-xs text-primary hover:underline flex items-center gap-1">
                       Try it <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
