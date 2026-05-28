@@ -32,7 +32,7 @@ const accentMap: Record<string, string> = {
 
 export function AgentCard({ agent, compact = false }: { agent: AgentRow; compact?: boolean }) {
   const [assigning, setAssigning] = useState(false);
-  const Icon = (Icons as Record<string, React.ComponentType<{ className?: string }>>)[agent.icon] || Icons.Bot;
+  const Icon = ((Icons as unknown) as Record<string, React.ComponentType<{ className?: string }>>)[agent.icon] || Icons.Bot;
   const accent = accentMap[agent.accent_color] || accentMap.gold;
 
   const copyPrompt = async () => {
