@@ -20,7 +20,7 @@ export function WorkspacesTab() {
 
   useEffect(() => {
     supabase.from("ai_workspaces").select("*").order("sort_order").then(({ data }) => {
-      setList((data as WorkspaceRow[]) || []);
+      setList(((data as unknown) as WorkspaceRow[]) || []);
       setLoading(false);
     });
   }, []);

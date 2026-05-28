@@ -15,7 +15,7 @@ export function WorkflowsTab() {
 
   const load = async () => {
     const { data } = await supabase.from("ai_workflows").select("*").order("name");
-    setList((data as WorkflowRow[]) || []);
+    setList(((data as unknown) as WorkflowRow[]) || []);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
