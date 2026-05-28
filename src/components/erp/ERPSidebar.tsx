@@ -42,7 +42,7 @@ const modules: { id: ERPModule; label: string; icon: React.ElementType; shortLab
   { id: "finance", label: "Finance", icon: BarChart3, shortLabel: "Finance" },
   { id: "projects", label: "Projects", icon: FolderKanban, shortLabel: "Projects" },
   { id: "documents", label: "Documents", icon: FileText, shortLabel: "Docs" },
-  { id: "ai", label: "AI Assistant", icon: Bot, shortLabel: "AI" },
+  { id: "ai", label: "AI Command Center", icon: Bot, shortLabel: "AI" },
   { id: "marketing", label: "Marketing", icon: Megaphone, shortLabel: "Mktg" },
   { id: "reports", label: "Reports", icon: BarChart3, shortLabel: "Reports" },
   { id: "portal", label: "Client Portal", icon: UserCircle, shortLabel: "Portal" },
