@@ -153,7 +153,7 @@ const WorkerPage = () => {
       {isMobile && <Header />}
 
       <div className="max-w-3xl mx-auto px-4 py-8">
-        <Button variant="ghost" onClick={() => navigate("/clarity-suite")} className="mb-6">
+        <Button variant="ghost" onClick={() => navigate("/ai-workers")} className="mb-6">
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Clarity Suite
         </Button>
 
