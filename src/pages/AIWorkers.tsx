@@ -118,7 +118,12 @@ const AIWorkers = () => {
                       <div className="w-12 h-12 rounded-xl bg-background/80 flex items-center justify-center group-hover:scale-110 transition-transform">
                         <IconComp className="w-6 h-6 text-foreground" />
                       </div>
-                      <CardTitle className="text-xl">{worker.name}</CardTitle>
+                      <div className="flex items-center justify-between gap-2">
+                        <CardTitle className="text-xl">{worker.name}</CardTitle>
+                        <Badge variant="outline" className="text-[10px] font-mono shrink-0">
+                          <Sparkles className="w-3 h-3 mr-1" /> Gemini 3 Flash
+                        </Badge>
+                      </div>
                       <CardDescription className="text-sm leading-relaxed">
                         {worker.description}
                       </CardDescription>
