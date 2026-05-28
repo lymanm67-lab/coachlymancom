@@ -3,12 +3,17 @@ import { useRequireAdmin } from "@/hooks/useRequireAdmin";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Compass, ClipboardList, ShieldOff, Target, PenTool, Loader2, MousePointerClick, Sparkles, ArrowRight, PlayCircle, Lightbulb, Search, Brain, Bot } from "lucide-react";
+import { motion } from "framer-motion";
+import {
+  Compass, ClipboardList, ShieldOff, Target, PenTool, Loader2,
+  Sparkles, ArrowRight, Search, Brain, Bot, LayoutGrid, Feather,
+  LineChart, BarChart3, Zap, Plug,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+// === Worker meta ===
 const iconMap: Record<string, any> = {
   compass: Compass,
   "clipboard-list": ClipboardList,
@@ -18,41 +23,47 @@ const iconMap: Record<string, any> = {
   search: Search,
   brain: Brain,
   bot: Bot,
+  "layout-grid": LayoutGrid,
+  feather: Feather,
+  "line-chart": LineChart,
+  "bar-chart-3": BarChart3,
 };
 
-const colorMap: Record<string, string> = {
-  "clarity-pathfinder": "from-blue-500/20 to-blue-600/10 border-blue-500/30",
-  "session-prep": "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30",
-  "mask-breaker": "from-amber-500/20 to-amber-600/10 border-amber-500/30",
-  "discipline-builder": "from-purple-500/20 to-purple-600/10 border-purple-500/30",
-  "content-studio": "from-rose-500/20 to-rose-600/10 border-rose-500/30",
-  "research-analyst": "from-cyan-500/20 to-cyan-600/10 border-cyan-500/30",
-  "deep-thinker": "from-indigo-500/20 to-indigo-600/10 border-indigo-500/30",
-  "agentic-tasker": "from-fuchsia-500/20 to-fuchsia-600/10 border-fuchsia-500/30",
+const META: Record<string, { model: string; accent: string; tagline: string; size: string }> = {
+  "clarity-pathfinder":   { model: "GPT-5",          accent: "#60a5fa", tagline: "Pick one priority. Ship it.",              size: "col-span-2 row-span-2" },
+  "session-prep":         { model: "Gemini 3 Flash", accent: "#34d399", tagline: "Walk into every call focused.",            size: "col-span-1 row-span-1" },
+  "mask-breaker":         { model: "GPT-5",          accent: "#fbbf24", tagline: "Name the mask. Drop the cost.",            size: "col-span-1 row-span-1" },
+  "discipline-builder":   { model: "Gemini 3 Flash", accent: "#a78bfa", tagline: "Engineer the habit. Lock the streak.",     size: "col-span-1 row-span-2" },
+  "content-studio":       { model: "Gemini 2.5 Pro", accent: "#f472b6", tagline: "Reels, emails, carousels in minutes.",     size: "col-span-2 row-span-1" },
+  "research-analyst":     { model: "Perplexity",     accent: "#22d3ee", tagline: "Live web research with real citations.",   size: "col-span-1 row-span-1" },
+  "deep-thinker":         { model: "Claude",         accent: "#818cf8", tagline: "Reason through hard trade-offs.",          size: "col-span-1 row-span-1" },
+  "agentic-tasker":       { model: "Manus",          accent: "#e879f9", tagline: "Hand off the work end-to-end.",            size: "col-span-1 row-span-1" },
+  "funnel-architect":     { model: "GPT-5",          accent: "#fb923c", tagline: "Blueprints, VSL, stack, follow-up.",       size: "col-span-2 row-span-1" },
+  "brand-voice-editor":   { model: "Claude",         accent: "#f87171", tagline: "Rewrite in your trademarked voice.",       size: "col-span-1 row-span-1" },
+  "seo-strategist":       { model: "Perplexity",     accent: "#5eead4", tagline: "Keywords, SERP gaps, content briefs.",     size: "col-span-1 row-span-1" },
+  "data-insights":        { model: "Gemini 2.5 Pro", accent: "#facc15", tagline: "Plain-English findings from any data.",    size: "col-span-2 row-span-1" },
 };
 
-
-interface Worker {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  icon: string;
-}
+interface Worker { id: string; name: string; slug: string; description: string; icon: string; }
 
 const AIWorkers = () => {
   const { checking, isAdmin } = useRequireAdmin();
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<string>("All");
   const isMobile = useIsMobile();
 
   useEffect(() => {
-    const fetchWorkers = async () => {
+    (async () => {
       const { data } = await supabase.from("workers").select("*").eq("active", true);
-      if (data) setWorkers(data);
+      if (data) {
+        // sort to put bigger tiles in stable order
+        const order = Object.keys(META);
+        data.sort((a: any, b: any) => order.indexOf(a.slug) - order.indexOf(b.slug));
+        setWorkers(data);
+      }
       setLoading(false);
-    };
-    fetchWorkers();
+    })();
   }, []);
 
   if (checking || !isAdmin) {
@@ -63,241 +74,198 @@ const AIWorkers = () => {
     );
   }
 
+  const engines = ["All", "GPT-5", "Claude", "Gemini 3 Flash", "Gemini 2.5 Pro", "Perplexity", "Manus"];
+  const visible = filter === "All" ? workers : workers.filter((w) => META[w.slug]?.model === filter);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      className="min-h-screen text-foreground"
+      style={{
+        fontFamily: "'Space Grotesk', 'DM Sans', system-ui, sans-serif",
+        background:
+          "radial-gradient(1200px 600px at 10% -10%, rgba(79,70,229,0.25), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(30,30,90,0.45), transparent 55%), linear-gradient(180deg, #0a0a1a 0%, #0c0c22 100%)",
+      }}
+    >
       <Helmet>
         <title>Clarity Suite | CoachLyman</title>
-        <meta name="description" content="AI-powered coaching tools to help you gain clarity, build discipline, and lead with integrity." />
+        <meta
+          name="description"
+          content="AI-powered coaching workers built on best-fit engines — GPT-5, Claude, Perplexity, Gemini, and Manus."
+        />
         <link rel="canonical" href="https://www.coachlyman.com/ai-workers" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap"
+        />
       </Helmet>
       {isMobile && <Header />}
 
-      <div className="max-w-5xl mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-3">Clarity Suite</h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Your personal coaching team — clear answers, steady guidance, concrete next steps.
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16">
+        {/* Hero */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-10 md:mb-14"
+        >
+          <Badge
+            variant="outline"
+            className="mb-4 border-indigo-400/40 text-indigo-200 bg-indigo-500/10"
+          >
+            <Sparkles className="w-3 h-3 mr-1.5" /> Clarity Suite ™
+          </Badge>
+          <h1
+            className="text-4xl md:text-6xl font-bold mb-4 tracking-tight"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            <span className="bg-gradient-to-r from-white via-indigo-100 to-indigo-300 bg-clip-text text-transparent">
+              Twelve specialists.
+            </span>
+            <br />
+            <span className="bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-amber-200 bg-clip-text text-transparent">
+              One coaching team.
+            </span>
+          </h1>
+          <p
+            className="text-base md:text-lg max-w-2xl mx-auto text-indigo-100/70"
+            style={{ fontFamily: "'DM Sans', sans-serif" }}
+          >
+            Every worker is routed to its best-fit engine, so you get the right answer the first time. Pick one, answer a few prompts, ship the next step.
           </p>
+        </motion.div>
+
+        {/* Filter chips */}
+        <div className="flex flex-wrap gap-2 justify-center mb-10">
+          {engines.map((e) => (
+            <button
+              key={e}
+              onClick={() => setFilter(e)}
+              className={`px-3 py-1.5 rounded-full text-xs md:text-sm border transition-all ${
+                filter === e
+                  ? "bg-indigo-500 text-white border-indigo-400 shadow-[0_0_20px_rgba(79,70,229,0.45)]"
+                  : "bg-white/5 border-white/10 text-indigo-100/70 hover:bg-white/10"
+              }`}
+              style={{ fontFamily: "'DM Sans', sans-serif" }}
+            >
+              {e === "All" ? <>All <span className="opacity-50">({workers.length})</span></> : e}
+            </button>
+          ))}
         </div>
 
-        {/* How to use Clarity Suite */}
-        <section className="mb-16">
-          <div className="text-center mb-8">
-            <Badge variant="secondary" className="mb-3">How it works</Badge>
-            <h2 className="text-3xl font-bold mb-2">How to use Clarity Suite</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Four simple steps. Pick a tool, answer a few prompts, get a clear next step you can act on today.
-            </p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: MousePointerClick, title: "1. Pick a tool", desc: "Choose the worker that matches what you're stuck on right now." },
-              { icon: ClipboardList, title: "2. Answer prompts", desc: "Share quick context: situation, time available, desired outcome." },
-              { icon: Sparkles, title: "3. Run it", desc: "Get a focused result built on Coach Lyman's coaching frameworks." },
-              { icon: ArrowRight, title: "4. Take the next step", desc: "Copy, save to history, and act. Come back tomorrow with progress." },
-            ].map((step) => (
-              <Card key={step.title} className="bg-muted/30 border-border/50">
-                <CardHeader className="space-y-2">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <step.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <CardTitle className="text-base">{step.title}</CardTitle>
-                  <CardDescription className="text-sm">{step.desc}</CardDescription>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
-        </section>
-
+        {/* Bento grid */}
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+            <Loader2 className="w-8 h-8 animate-spin text-indigo-300" />
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {workers.map((worker) => {
-              const IconComp = iconMap[worker.icon] || Compass;
-              const colors = colorMap[worker.slug] || "from-gray-500/20 to-gray-600/10 border-gray-500/30";
-              const modelMap: Record<string, string> = {
-                "clarity-pathfinder": "GPT-5",
-                "session-prep": "Gemini 3 Flash",
-                "mask-breaker": "GPT-5",
-                "discipline-builder": "Gemini 3 Flash",
-                "content-studio": "Gemini 2.5 Pro",
-                "research-analyst": "Perplexity",
-                "deep-thinker": "Claude",
-                "agentic-tasker": "Manus",
-              };
-
-              const modelLabel = modelMap[worker.slug] || "Gemini 3 Flash";
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[180px] gap-4 md:gap-5">
+            {visible.map((worker, idx) => {
+              const meta = META[worker.slug] ?? { model: "Gemini 3 Flash", accent: "#818cf8", tagline: worker.description, size: "col-span-1 row-span-1" };
+              const Icon = iconMap[worker.icon] || Compass;
               return (
-                <Link key={worker.id} to={`/ai-workers/${worker.slug}`}>
-                  <Card className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg bg-gradient-to-br ${colors} border`}>
-                    <CardHeader className="space-y-3">
-                      <div className="w-12 h-12 rounded-xl bg-background/80 flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <IconComp className="w-6 h-6 text-foreground" />
+                <motion.div
+                  key={worker.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: idx * 0.04 }}
+                  className={`relative ${isMobile ? "col-span-1 row-span-1" : meta.size}`}
+                >
+                  <Link
+                    to={`/ai-workers/${worker.slug}`}
+                    className="group relative h-full w-full rounded-2xl p-5 md:p-6 overflow-hidden border border-white/10 bg-white/[0.03] backdrop-blur-sm flex flex-col justify-between transition-all duration-300 hover:border-white/20 hover:-translate-y-1"
+                    style={{
+                      boxShadow: `0 0 0 1px rgba(255,255,255,0.04) inset, 0 12px 40px -20px ${meta.accent}55`,
+                    }}
+                  >
+                    {/* glow */}
+                    <div
+                      className="absolute -top-20 -right-20 w-48 h-48 rounded-full opacity-30 group-hover:opacity-60 transition-opacity duration-500 blur-3xl"
+                      style={{ background: meta.accent }}
+                    />
+                    {/* grid texture */}
+                    <div
+                      className="absolute inset-0 opacity-[0.04] pointer-events-none"
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
+                        backgroundSize: "32px 32px",
+                      }}
+                    />
+
+                    {/* top */}
+                    <div className="relative flex items-start justify-between">
+                      <div
+                        className="w-11 h-11 rounded-xl flex items-center justify-center border border-white/10"
+                        style={{ background: `linear-gradient(135deg, ${meta.accent}33, transparent)` }}
+                      >
+                        <Icon className="w-5 h-5" style={{ color: meta.accent }} />
                       </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <CardTitle className="text-xl">{worker.name}</CardTitle>
-                        <Badge variant="outline" className="text-[10px] font-mono shrink-0">
-                          <Sparkles className="w-3 h-3 mr-1" /> {modelLabel}
-                        </Badge>
+                      <div
+                        className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-mono border border-white/10 bg-black/30 text-indigo-100/80"
+                      >
+                        <Plug className="w-3 h-3" style={{ color: meta.accent }} />
+                        {meta.model}
                       </div>
-                      <CardDescription className="text-sm leading-relaxed">
-                        {worker.description}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                </Link>
+                    </div>
+
+                    {/* bottom */}
+                    <div className="relative">
+                      <h3
+                        className="text-lg md:text-xl font-semibold text-white mb-1.5"
+                        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                      >
+                        {worker.name}
+                      </h3>
+                      <p
+                        className="text-sm text-indigo-100/65 mb-3 line-clamp-2"
+                        style={{ fontFamily: "'DM Sans', sans-serif" }}
+                      >
+                        {meta.tagline}
+                      </p>
+                      <div className="flex items-center text-xs text-indigo-200/80 group-hover:text-white transition-colors">
+                        <Zap className="w-3 h-3 mr-1.5" style={{ color: meta.accent }} />
+                        <span>Run worker</span>
+                        <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                      </div>
+                    </div>
+                  </Link>
+                </motion.div>
               );
             })}
-          </div>
 
+            {visible.length === 0 && (
+              <div className="col-span-full text-center py-16 text-indigo-100/60">
+                No workers matched <span className="text-white">{filter}</span> yet.
+              </div>
+            )}
+          </div>
         )}
 
-        {/* Example scenarios */}
+        {/* How it works strip */}
         <section className="mt-20">
-          <div className="text-center mb-8">
-            <Badge variant="secondary" className="mb-3">Examples</Badge>
-            <h2 className="text-3xl font-bold mb-2">Real scenarios, real prompts</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Not sure which worker to pick? Match your situation to one of these.
-            </p>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid md:grid-cols-4 gap-4">
             {[
-              {
-                worker: "Clarity Pathfinder",
-                slug: "clarity-pathfinder",
-                situation: "You have 30 minutes between calls and three priorities competing for attention.",
-                inputs: [
-                  { k: "Dealing with", v: "Decision paralysis on what to ship next" },
-                  { k: "Time available", v: "30 minutes" },
-                  { k: "Desired outcome", v: "Pick one priority and start" },
-                ],
-                outcome: "A single, sized-to-fit next step plus a 2-line rationale you can act on before the next call.",
-              },
-              {
-                worker: "Session Prep Coach",
-                slug: "session-prep",
-                situation: "Coaching call in 20 minutes. You want to walk in focused, not winging it.",
-                inputs: [
-                  { k: "Phase", v: "Before Session (Prep)" },
-                  { k: "Context", v: "Need to discuss pricing pushback from a new enterprise lead" },
-                ],
-                outcome: "A GROW-framework brief: goal, current reality, options, and the one commitment to lock in.",
-              },
-              {
-                worker: "Mask Breaker",
-                slug: "mask-breaker",
-                situation: "You keep saying yes when you mean no, and resentment is building.",
-                inputs: [
-                  { k: "Mask", v: "The People Pleaser" },
-                  { k: "Situation", v: "Agreed to a discount I didn't want to give to keep the client happy" },
-                ],
-                outcome: "Name the mask, the cost, and one honest step to remove it this week.",
-              },
-              {
-                worker: "Discipline Builder",
-                slug: "discipline-builder",
-                situation: "You want a real morning routine, but the snooze button keeps winning.",
-                inputs: [
-                  { k: "Goal", v: "5 AM wake-up plus 20 minutes of writing" },
-                  { k: "Friction", v: "Phone next to the bed, late-night scrolling" },
-                ],
-                outcome: "A friction-removal plan plus a 7-day streak tracker idea you can start tonight.",
-              },
-              {
-                worker: "Content Studio",
-                slug: "content-studio",
-                situation: "Your audience is quiet. You need a post that actually starts a conversation.",
-                inputs: [
-                  { k: "Content type", v: "30-60s Reel Script" },
-                  { k: "Topic", v: "Why most founders confuse busy with productive" },
-                  { k: "Audience", v: "Solo founders doing 200K to 1M in revenue" },
-                ],
-                outcome: "A hook, three-beat script, and call-to-action ready to record or schedule.",
-              },
-            ].map((scn) => (
-              <Card key={scn.slug} className="bg-muted/20 border-border/50">
-                <CardHeader>
-                  <div className="flex items-center justify-between mb-1">
-                    <CardTitle className="text-lg">{scn.worker}</CardTitle>
-                    <Link to={`/ai-workers/${scn.slug}`} className="text-xs text-primary hover:underline flex items-center gap-1">
-                      Try it <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                  <CardDescription className="italic">"{scn.situation}"</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Sample inputs</p>
-                    <div className="space-y-1.5">
-                      {scn.inputs.map((i) => (
-                        <div key={i.k} className="text-sm flex gap-2">
-                          <span className="text-muted-foreground min-w-[110px]">{i.k}:</span>
-                          <span className="text-foreground">{i.v}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="pt-3 border-t border-border/50">
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1 flex items-center gap-1">
-                      <Lightbulb className="w-3 h-3" /> What you'll get
-                    </p>
-                    <p className="text-sm">{scn.outcome}</p>
-                  </div>
-                </CardContent>
-              </Card>
+              { n: "01", t: "Pick a worker", d: "Match the engine to the job." },
+              { n: "02", t: "Answer prompts", d: "Quick context, no fluff." },
+              { n: "03", t: "Run it", d: "Best-fit AI delivers the answer." },
+              { n: "04", t: "Ship the step", d: "Copy, save, act today." },
+            ].map((s) => (
+              <div
+                key={s.n}
+                className="rounded-xl border border-white/10 bg-white/[0.02] p-5"
+              >
+                <div className="text-3xl font-bold text-indigo-300/40" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  {s.n}
+                </div>
+                <div className="text-white font-semibold mt-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                  {s.t}
+                </div>
+                <div className="text-sm text-indigo-100/60 mt-1" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                  {s.d}
+                </div>
+              </div>
             ))}
           </div>
-        </section>
-
-        {/* Demo with populated data */}
-        <section className="mt-20 mb-12">
-          <div className="text-center mb-8">
-            <Badge variant="secondary" className="mb-3">Live demo</Badge>
-            <h2 className="text-3xl font-bold mb-2">See a populated run</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Here is what a real Clarity Pathfinder result looks like with the sample inputs above.
-            </p>
-          </div>
-          <Card className="bg-gradient-to-br from-blue-500/10 to-blue-600/5 border-blue-500/30 max-w-3xl mx-auto">
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-background/80 flex items-center justify-center">
-                  <PlayCircle className="w-5 h-5 text-blue-400" />
-                </div>
-                <div>
-                  <CardTitle className="text-lg">Clarity Pathfinder — Demo Output</CardTitle>
-                  <CardDescription>Inputs: Decision paralysis / 30 min / Pick one priority</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="p-4 rounded-lg bg-background/50 border border-border/50">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Clarity Statement</p>
-                <p className="text-sm">You don't have a priority problem. You have a finishing problem. Ship the one item closest to revenue.</p>
-              </div>
-              <div className="p-4 rounded-lg bg-background/50 border border-border/50">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Next Action (do this in the next 30 minutes)</p>
-                <p className="text-sm">Open the proposal for the enterprise lead, write the pricing page, and send it. Nothing else opens until that email is out.</p>
-              </div>
-              <div className="p-4 rounded-lg bg-background/50 border border-border/50">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Why this works</p>
-                <ol className="text-sm space-y-1 list-decimal list-inside text-foreground/90">
-                  <li>Revenue-adjacent work compounds. Polish doesn't.</li>
-                  <li>A 30-minute window is enough to finish, not to start something new.</li>
-                  <li>One closed loop today rebuilds momentum for tomorrow.</li>
-                </ol>
-              </div>
-              <div className="flex justify-end">
-                <Link to="/ai-workers/clarity-pathfinder" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
-                  Run your own <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
         </section>
       </div>
     </div>
