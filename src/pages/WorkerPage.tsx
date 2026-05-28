@@ -67,13 +67,40 @@ const WorkerPage = () => {
         runId = run?.id;
       }
 
-      const response = await supabase.functions.invoke("ai-worker", {
-        body: { worker_slug: worker.slug, inputs, run_id: runId },
-      });
+      // Route each worker to its real backend
+      let response;
+      if (worker.slug === "research-analyst") {
+        response = await supabase.functions.invoke("research-analyst", {
+          body: { inputs, run_id: runId },
+        });
+      } else if (worker.slug === "deep-thinker") {
+        response = await supabase.functions.invoke("deep-thinker", {
+          body: { inputs, run_id: runId },
+        });
+      } else if (worker.slug === "agentic-tasker") {
+        const prompt = [inputs.objective, inputs.context].filter(Boolean).join("\n\nContext:\n");
+        response = await supabase.functions.invoke("manus-task", {
+          body: { action: "create", prompt, mode: inputs.mode || "fast" },
+        });
+      } else {
+        response = await supabase.functions.invoke("ai-worker", {
+          body: { worker_slug: worker.slug, inputs, run_id: runId },
+        });
+      }
 
       if (response.error) throw new Error(response.error.message);
 
-      setResult(response.data);
+      // Manus returns { ok, status, data: {...} } — surface the task info
+      if (worker.slug === "agentic-tasker") {
+        const d: any = response.data;
+        setResult({
+          status: d?.ok ? "Task launched" : "Failed to launch task",
+          task_id: d?.data?.taskId || d?.data?.id || "(see Manus admin panel)",
+          raw_response: typeof d?.data === "string" ? d.data : JSON.stringify(d?.data ?? {}, null, 2),
+        });
+      } else {
+        setResult(response.data);
+      }
 
       if (response.data?.safety_triggered) {
         toast({
@@ -126,7 +153,7 @@ const WorkerPage = () => {
       {isMobile && <Header />}
 
       <div className="max-w-3xl mx-auto px-4 py-8">
-        <Button variant="ghost" onClick={() => navigate("/clarity-suite")} className="mb-6">
+        <Button variant="ghost" onClick={() => navigate("/ai-workers")} className="mb-6">
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Clarity Suite
         </Button>
 
@@ -370,6 +397,90 @@ function renderIntakeFields(
               rows={2}
             />
           </div>
+        </>
+      );
+
+    case "research-analyst":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Research topic</label>
+            <Textarea
+              value={inputs.topic || ""}
+              onChange={(e) => setInputs({ ...inputs, topic: e.target.value })}
+              placeholder="e.g., 2026 outlook for small-business AI tools"
+              rows={2}
+            />
+          </div>
+          <SelectField
+            label="Recency"
+            options={["day", "week", "month", "year"]}
+            value={inputs.recency || "month"}
+            onChange={(v) => setInputs({ ...inputs, recency: v })}
+          />
+          <div>
+            <label className="text-sm font-medium mb-1 block">Additional context (optional)</label>
+            <Textarea
+              value={inputs.context || ""}
+              onChange={(e) => setInputs({ ...inputs, context: e.target.value })}
+              placeholder="Audience, angle, must-include sources..."
+              rows={3}
+            />
+          </div>
+        </>
+      );
+
+    case "deep-thinker":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Problem to think through</label>
+            <Textarea
+              value={inputs.problem || ""}
+              onChange={(e) => setInputs({ ...inputs, problem: e.target.value })}
+              placeholder="The decision, trade-off, or strategic question..."
+              rows={3}
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Context (optional)</label>
+            <Textarea
+              value={inputs.context || ""}
+              onChange={(e) => setInputs({ ...inputs, context: e.target.value })}
+              placeholder="Constraints, stakeholders, prior attempts..."
+              rows={3}
+            />
+          </div>
+        </>
+      );
+
+    case "agentic-tasker":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Task objective</label>
+            <Textarea
+              value={inputs.objective || ""}
+              onChange={(e) => setInputs({ ...inputs, objective: e.target.value })}
+              placeholder="What should the agent do end-to-end?"
+              rows={3}
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Context / constraints (optional)</label>
+            <Textarea
+              value={inputs.context || ""}
+              onChange={(e) => setInputs({ ...inputs, context: e.target.value })}
+              placeholder="URLs, accounts, do/don't, deliverables..."
+              rows={3}
+            />
+          </div>
+          <SelectField
+            label="Mode"
+            options={["fast", "quality"]}
+            value={inputs.mode || "fast"}
+            onChange={(v) => setInputs({ ...inputs, mode: v })}
+          />
         </>
       );
 

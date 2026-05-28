@@ -131,7 +131,7 @@ const AIWorkers = () => {
 
               const modelLabel = modelMap[worker.slug] || "Gemini 3 Flash";
               return (
-                <Link key={worker.id} to={`/clarity-suite/${worker.slug}`}>
+                <Link key={worker.id} to={`/ai-workers/${worker.slug}`}>
                   <Card className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg bg-gradient-to-br ${colors} border`}>
                     <CardHeader className="space-y-3">
                       <div className="w-12 h-12 rounded-xl bg-background/80 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -223,7 +223,7 @@ const AIWorkers = () => {
                 <CardHeader>
                   <div className="flex items-center justify-between mb-1">
                     <CardTitle className="text-lg">{scn.worker}</CardTitle>
-                    <Link to={`/clarity-suite/${scn.slug}`} className="text-xs text-primary hover:underline flex items-center gap-1">
+                    <Link to={`/ai-workers/${scn.slug}`} className="text-xs text-primary hover:underline flex items-center gap-1">
                       Try it <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
@@ -292,7 +292,7 @@ const AIWorkers = () => {
                 </ol>
               </div>
               <div className="flex justify-end">
-                <Link to="/clarity-suite/clarity-pathfinder" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
+                <Link to="/ai-workers/clarity-pathfinder" className="text-sm text-primary hover:underline inline-flex items-center gap-1">
                   Run your own <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
