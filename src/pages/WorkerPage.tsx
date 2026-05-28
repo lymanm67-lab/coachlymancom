@@ -70,18 +70,22 @@ const WorkerPage = () => {
       // Route each worker to its real backend
       let response;
       if (worker.slug === "research-analyst") {
-        response = await supabase.functions.invoke("research-analyst", {
-          body: { inputs, run_id: runId },
-        });
+        response = await supabase.functions.invoke("research-analyst", { body: { inputs, run_id: runId } });
       } else if (worker.slug === "deep-thinker") {
-        response = await supabase.functions.invoke("deep-thinker", {
-          body: { inputs, run_id: runId },
-        });
+        response = await supabase.functions.invoke("deep-thinker", { body: { inputs, run_id: runId } });
       } else if (worker.slug === "agentic-tasker") {
         const prompt = [inputs.objective, inputs.context].filter(Boolean).join("\n\nContext:\n");
         response = await supabase.functions.invoke("manus-task", {
           body: { action: "create", prompt, mode: inputs.mode || "fast" },
         });
+      } else if (worker.slug === "funnel-architect") {
+        response = await supabase.functions.invoke("funnel-architect", { body: { inputs, run_id: runId } });
+      } else if (worker.slug === "brand-voice-editor") {
+        response = await supabase.functions.invoke("brand-voice-editor", { body: { inputs, run_id: runId } });
+      } else if (worker.slug === "seo-strategist") {
+        response = await supabase.functions.invoke("seo-strategist", { body: { inputs, run_id: runId } });
+      } else if (worker.slug === "data-insights") {
+        response = await supabase.functions.invoke("data-insights", { body: { inputs, run_id: runId } });
       } else {
         response = await supabase.functions.invoke("ai-worker", {
           body: { worker_slug: worker.slug, inputs, run_id: runId },
@@ -481,6 +485,65 @@ function renderIntakeFields(
             value={inputs.mode || "fast"}
             onChange={(v) => setInputs({ ...inputs, mode: v })}
           />
+        </>
+      );
+
+    case "funnel-architect":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Offer / product</label>
+            <Textarea value={inputs.offer || ""} onChange={(e) => setInputs({ ...inputs, offer: e.target.value })} placeholder="What are you selling?" rows={2} />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Target audience</label>
+            <Textarea value={inputs.audience || ""} onChange={(e) => setInputs({ ...inputs, audience: e.target.value })} placeholder="Who is it for?" rows={2} />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Price point (optional)</label>
+            <Textarea value={inputs.price || ""} onChange={(e) => setInputs({ ...inputs, price: e.target.value })} placeholder="$497, $2k, monthly..." rows={1} />
+          </div>
+          <SelectField label="Primary goal" options={["lead generation", "direct sale", "webinar registration", "book a call"]} value={inputs.goal || ""} onChange={(v) => setInputs({ ...inputs, goal: v })} />
+        </>
+      );
+
+    case "brand-voice-editor":
+      return (
+        <>
+          <SelectField label="Channel" options={["email", "ad copy", "landing page", "social post", "sales script", "general"]} value={inputs.channel || ""} onChange={(v) => setInputs({ ...inputs, channel: v })} />
+          <div>
+            <label className="text-sm font-medium mb-1 block">Paste copy to rewrite</label>
+            <Textarea value={inputs.source || ""} onChange={(e) => setInputs({ ...inputs, source: e.target.value })} placeholder="Your draft, AI slop, or competitor copy you want in the Coach Lyman voice..." rows={6} />
+          </div>
+        </>
+      );
+
+    case "seo-strategist":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Topic or core keyword</label>
+            <Textarea value={inputs.topic || ""} onChange={(e) => setInputs({ ...inputs, topic: e.target.value })} placeholder="e.g., compliance training for small business" rows={2} />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Audience (optional)</label>
+            <Textarea value={inputs.audience || ""} onChange={(e) => setInputs({ ...inputs, audience: e.target.value })} placeholder="Who are you trying to reach?" rows={2} />
+          </div>
+          <SelectField label="Search intent" options={["informational", "commercial", "transactional", "navigational"]} value={inputs.intent || ""} onChange={(v) => setInputs({ ...inputs, intent: v })} />
+        </>
+      );
+
+    case "data-insights":
+      return (
+        <>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Paste data (CSV, JSON, or notes)</label>
+            <Textarea value={inputs.dataset || ""} onChange={(e) => setInputs({ ...inputs, dataset: e.target.value })} placeholder="Paste rows, metrics, or any structured notes..." rows={8} />
+          </div>
+          <div>
+            <label className="text-sm font-medium mb-1 block">Question (optional)</label>
+            <Textarea value={inputs.question || ""} onChange={(e) => setInputs({ ...inputs, question: e.target.value })} placeholder="What do you want to learn from this?" rows={2} />
+          </div>
         </>
       );
 
