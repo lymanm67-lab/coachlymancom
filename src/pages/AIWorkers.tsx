@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Compass, ClipboardList, ShieldOff, Target, PenTool, Loader2, MousePointerClick, Sparkles, ArrowRight, PlayCircle, Lightbulb } from "lucide-react";
+import { Compass, ClipboardList, ShieldOff, Target, PenTool, Loader2, MousePointerClick, Sparkles, ArrowRight, PlayCircle, Lightbulb, Search, Brain, Bot } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -15,6 +15,9 @@ const iconMap: Record<string, any> = {
   "shield-off": ShieldOff,
   target: Target,
   "pen-tool": PenTool,
+  search: Search,
+  brain: Brain,
+  bot: Bot,
 };
 
 const colorMap: Record<string, string> = {
@@ -23,7 +26,11 @@ const colorMap: Record<string, string> = {
   "mask-breaker": "from-amber-500/20 to-amber-600/10 border-amber-500/30",
   "discipline-builder": "from-purple-500/20 to-purple-600/10 border-purple-500/30",
   "content-studio": "from-rose-500/20 to-rose-600/10 border-rose-500/30",
+  "research-analyst": "from-cyan-500/20 to-cyan-600/10 border-cyan-500/30",
+  "deep-thinker": "from-indigo-500/20 to-indigo-600/10 border-indigo-500/30",
+  "agentic-tasker": "from-fuchsia-500/20 to-fuchsia-600/10 border-fuchsia-500/30",
 };
+
 
 interface Worker {
   id: string;
