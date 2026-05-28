@@ -131,7 +131,7 @@ const AIWorkers = () => {
 
               const modelLabel = modelMap[worker.slug] || "Gemini 3 Flash";
               return (
-                <Link key={worker.id} to={`/clarity-suite/${worker.slug}`}>
+                <Link key={worker.id} to={`/ai-workers/${worker.slug}`}>
                   <Card className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg bg-gradient-to-br ${colors} border`}>
                     <CardHeader className="space-y-3">
                       <div className="w-12 h-12 rounded-xl bg-background/80 flex items-center justify-center group-hover:scale-110 transition-transform">
