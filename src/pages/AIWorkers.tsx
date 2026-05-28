@@ -111,6 +111,14 @@ const AIWorkers = () => {
             {workers.map((worker) => {
               const IconComp = iconMap[worker.icon] || Compass;
               const colors = colorMap[worker.slug] || "from-gray-500/20 to-gray-600/10 border-gray-500/30";
+              const modelMap: Record<string, string> = {
+                "clarity-pathfinder": "GPT-5",
+                "session-prep": "Gemini 3 Flash",
+                "mask-breaker": "GPT-5",
+                "discipline-builder": "Gemini 3 Flash",
+                "content-studio": "Gemini 2.5 Pro",
+              };
+              const modelLabel = modelMap[worker.slug] || "Gemini 3 Flash";
               return (
                 <Link key={worker.id} to={`/clarity-suite/${worker.slug}`}>
                   <Card className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg bg-gradient-to-br ${colors} border`}>
@@ -121,7 +129,7 @@ const AIWorkers = () => {
                       <div className="flex items-center justify-between gap-2">
                         <CardTitle className="text-xl">{worker.name}</CardTitle>
                         <Badge variant="outline" className="text-[10px] font-mono shrink-0">
-                          <Sparkles className="w-3 h-3 mr-1" /> Gemini 3 Flash
+                          <Sparkles className="w-3 h-3 mr-1" /> {modelLabel}
                         </Badge>
                       </div>
                       <CardDescription className="text-sm leading-relaxed">
@@ -133,6 +141,7 @@ const AIWorkers = () => {
               );
             })}
           </div>
+
         )}
 
         {/* Example scenarios */}
