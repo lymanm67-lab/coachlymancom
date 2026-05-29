@@ -100,13 +100,21 @@ const HeroBrand = () => {
             </Link>
           </motion.div>
 
-          <motion.div variants={fadeUp} className="pt-2">
+          <motion.div variants={fadeUp} className="pt-2 flex flex-col sm:flex-row gap-3 items-center justify-center">
             <Link
               to="/book"
               className="inline-flex items-center gap-2 text-sm md:text-base font-semibold text-accent hover:text-accent/80 underline-offset-4 hover:underline"
             >
               <Calendar className="w-4 h-4" />
               Book a Meeting with Dr. Lyman
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <span className="hidden sm:inline text-dark-section-foreground/30">·</span>
+            <Link
+              to="/start"
+              className="inline-flex items-center gap-2 text-sm md:text-base font-semibold text-dark-section-foreground/90 hover:text-accent underline-offset-4 hover:underline"
+            >
+              See the full path
               <ArrowRight className="w-4 h-4" />
             </Link>
           </motion.div>
