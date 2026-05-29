@@ -31,6 +31,8 @@ import InventoryModule from "@/components/erp/inventory/InventoryModule";
 import AnalyticsDashboardModule from "@/components/erp/analytics/AnalyticsDashboardModule";
 import CalendarModule from "@/components/erp/calendar/CalendarModule";
 import WikiModule from "@/components/erp/wiki/WikiModule";
+import StarterGrid from "@/components/erp/StarterGrid";
+import { useExperienceLevel } from "@/hooks/useExperienceLevel";
 
 const moduleLabels: Record<ERPModule, string> = {
   dashboard: "CEO Command Center",
@@ -68,6 +70,9 @@ const ERPControlCenter = () => {
     module && (VALID_MODULES as string[]).includes(module) ? (module as ERPModule) : "dashboard";
   const setActiveModule = (mod: ERPModule) => navigate(`/admin/erp/${mod}`);
   const [aiPanelOpen, setAiPanelOpen] = useState(false);
+  const { level, promote } = useExperienceLevel();
+  const [forceFullDashboard, setForceFullDashboard] = useState(false);
+  const showStarter = level === "new" && activeModule === "dashboard" && !forceFullDashboard && !module;
 
   if (checking || !isAdmin) {
     return (
@@ -78,6 +83,15 @@ const ERPControlCenter = () => {
   }
 
   const renderModule = () => {
+    if (showStarter) {
+      return (
+        <StarterGrid
+          onPick={setActiveModule}
+          onShowAll={() => setForceFullDashboard(true)}
+          onPromote={async () => { await promote(); setForceFullDashboard(true); }}
+        />
+      );
+    }
     switch (activeModule) {
       case "dashboard":
         return <CEODashboard />;
