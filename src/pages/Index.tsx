@@ -168,37 +168,19 @@ const Index = () => {
       <main id="main-content" role="main">
         <HeroBrand />
 
-        {/* Scarcity-anchored free offer */}
-        <LazySection minHeight="320px">
-          <ClaritySprintOffer />
-        </LazySection>
-
-        {/* 5-rung value ladder */}
-        <LazySection minHeight="500px">
-          <ValueLadder />
-        </LazySection>
-
-        {/* Rec #2: As Seen In media bar */}
+        {/* Proof strip: logos + ratings + metrics, consolidated */}
         <LazySection minHeight="100px">
           <AsSeenInBar />
         </LazySection>
-
-        {/* Rec #1: Trust widgets (Trustpilot/G2) */}
         <LazySection minHeight="80px">
           <TrustWidgets />
         </LazySection>
-
-        {/* Rec #3: Aggregate client metrics */}
         <LazySection minHeight="120px">
           <AggregateMetrics />
         </LazySection>
 
         <LazySection minHeight="400px">
           <ProblemSection />
-        </LazySection>
-
-        <LazySection minHeight="300px">
-          <IdentitySegment />
         </LazySection>
 
         <LazySection minHeight="400px">
@@ -210,16 +192,7 @@ const Index = () => {
         </LazySection>
 
         <LazySection minHeight="400px">
-          <AuthoritySection />
-        </LazySection>
-
-        {/* Rec #4: Video testimonials */}
-        <LazySection minHeight="400px">
           <VideoTestimonials />
-        </LazySection>
-
-        <LazySection minHeight="400px">
-          <TestimonialSection />
         </LazySection>
 
         <LazySection minHeight="300px">
