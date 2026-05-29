@@ -8213,6 +8213,7 @@ export type Database = {
           leadership_focus: string[] | null
           linkedin_url: string | null
           location: string | null
+          onboarding_state: Json
           primary_pathway: string | null
           professional_background: string | null
           qsv_notify_threshold: string
@@ -8232,6 +8233,7 @@ export type Database = {
           leadership_focus?: string[] | null
           linkedin_url?: string | null
           location?: string | null
+          onboarding_state?: Json
           primary_pathway?: string | null
           professional_background?: string | null
           qsv_notify_threshold?: string
@@ -8251,6 +8253,7 @@ export type Database = {
           leadership_focus?: string[] | null
           linkedin_url?: string | null
           location?: string | null
+          onboarding_state?: Json
           primary_pathway?: string | null
           professional_background?: string | null
           qsv_notify_threshold?: string
