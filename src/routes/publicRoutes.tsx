@@ -88,6 +88,7 @@ const ClarityPersonaBuilder = lazy(() => import("@/pages/ClarityPersonaBuilder")
 const FocusOSEmbed = lazy(() => import("@/pages/FocusOSEmbed"));
 const FocusOSHREmbed = lazy(() => import("@/pages/FocusOSHREmbed"));
 const StartHere = lazy(() => import("@/pages/StartHere"));
+const Start = lazy(() => import("@/pages/Start"));
 const Results = lazy(() => import("@/pages/Results"));
 const JoinCommunity = lazy(() => import("@/pages/JoinCommunity"));
 const AdLaunchPlaybook = lazy(() => import("@/pages/AdLaunchPlaybook"));
@@ -192,6 +193,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/focusos-app", element: <P><FocusOSEmbed /></P> },
   { path: "/focusos-hr", element: <P><FocusOSHREmbed /></P> },
   { path: "/start-here", element: <P><StartHere /></P> },
+  { path: "/start", element: <P><Start /></P> },
   { path: "/results", element: <P><Results /></P> },
   { path: "/join", element: <P><JoinCommunity /></P> },
   { path: "/ad-launch-playbook", element: <P><AdLaunchPlaybook /></P> },
