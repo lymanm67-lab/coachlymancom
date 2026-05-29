@@ -64,6 +64,16 @@ const AIWorkers = () => {
     return () => clearInterval(t);
   }, [workers.length]);
 
+  // Engine stats — hook must run before any early return
+  const engineCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    workers.forEach((w) => {
+      const m = META[w.slug]?.model || "Other";
+      counts[m] = (counts[m] || 0) + 1;
+    });
+    return counts;
+  }, [workers]);
+
   if (checking || !isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -76,16 +86,6 @@ const AIWorkers = () => {
   const visible = filter === "All" ? workers : workers.filter((w) => META[w.slug]?.model === filter);
   const spotlight = workers[spotlightIdx];
   const spotlightMeta = spotlight ? META[spotlight.slug] : null;
-
-  // Engine stats
-  const engineCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    workers.forEach((w) => {
-      const m = META[w.slug]?.model || "Other";
-      counts[m] = (counts[m] || 0) + 1;
-    });
-    return counts;
-  }, [workers]);
 
   return (
     <div
