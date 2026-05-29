@@ -36,7 +36,7 @@ const CookieConsent = () => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50"
+          className="fixed bottom-24 lg:bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[60]"
         >
           <div className="bg-dark-section border border-border rounded-xl shadow-2xl p-5 text-dark-section-foreground">
             <div className="flex items-start gap-3 mb-4">
