@@ -117,7 +117,7 @@ export default function ClairChatWidget() {
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-20 right-4 z-50 w-14 h-14 rounded-full bg-accent text-accent-foreground shadow-xl hover:shadow-2xl flex items-center justify-center transition-shadow"
+            className="fixed bottom-24 lg:bottom-20 right-4 z-50 w-14 h-14 rounded-full bg-accent text-accent-foreground shadow-xl hover:shadow-2xl flex items-center justify-center transition-shadow"
             aria-label="Open Clair AI chat"
           >
             <Sparkles className="w-6 h-6" />

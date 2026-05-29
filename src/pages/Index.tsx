@@ -35,12 +35,20 @@ const Index = () => {
   const { segment } = useAudienceSegment();
   useRoutePrefetch();
 
-  // Redirect first-time visitors to the gateway quiz
+  // Soft gateway: only redirect organic first-time visitors with no campaign params.
+  // Paid traffic (utm_*, gclid, fbclid), referrals, deep links, and crawlers see the homepage directly.
   useEffect(() => {
-    if (!segment) {
-      navigate("/gateway", { replace: true });
-    }
-  }, [segment, navigate]);
+    if (segment) return;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(location.search);
+    const hasCampaign = ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid", "ref"]
+      .some((k) => params.has(k));
+    const hasReferrer = !!document.referrer && !document.referrer.includes(window.location.host);
+    const alreadyShown = sessionStorage.getItem("gateway_shown") === "1";
+    if (hasCampaign || hasReferrer || alreadyShown) return;
+    sessionStorage.setItem("gateway_shown", "1");
+    navigate("/gateway", { replace: true });
+  }, [segment, navigate, location.search]);
 
   const title = pageTitles[segment ?? "agency"];
 

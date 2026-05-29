@@ -56,7 +56,7 @@ export default function PWAInstallPrompt() {
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 50 }}
-        className="fixed bottom-20 left-4 z-40 max-w-xs bg-card border border-border rounded-2xl shadow-2xl p-4 space-y-3"
+        className="fixed bottom-28 lg:bottom-20 left-4 z-40 max-w-xs bg-card border border-border rounded-2xl shadow-2xl p-4 space-y-3"
       >
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
