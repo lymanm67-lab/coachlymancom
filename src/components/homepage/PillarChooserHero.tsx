@@ -1,7 +1,8 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, Briefcase, ShieldCheck, Flame } from "lucide-react";
+import { ArrowRight, Briefcase, ShieldCheck, Flame, PlayCircle } from "lucide-react";
 import { staggerContainer, fadeUp, lineGrow } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
 import { useAudienceSegment, type AudienceSegment } from "@/hooks/useAudienceSegment";
@@ -15,6 +16,7 @@ type Tile = {
   ring: string;
   iconColor: string;
   link: string;
+  video: string;
 };
 
 const tiles: Tile[] = [
@@ -26,6 +28,7 @@ const tiles: Tile[] = [
     ring: "hover:border-[hsl(43,74%,55%)] focus-visible:border-[hsl(43,74%,55%)]",
     iconColor: "text-[hsl(43,74%,55%)]",
     link: "/focus-driven-coaching",
+    video: "/coaching-reel.mp4",
   },
   {
     segment: "agency",
@@ -35,6 +38,7 @@ const tiles: Tile[] = [
     ring: "hover:border-[hsl(174,72%,45%)] focus-visible:border-[hsl(174,72%,45%)]",
     iconColor: "text-[hsl(174,72%,45%)]",
     link: "/focused-driven-compliance",
+    video: "/compliance-reel.mp4",
   },
   {
     segment: "greek",
@@ -44,8 +48,48 @@ const tiles: Tile[] = [
     ring: "hover:border-[hsl(35,92%,55%)] focus-visible:border-[hsl(35,92%,55%)]",
     iconColor: "text-[hsl(35,92%,55%)]",
     link: "/sacred-greeks",
+    video: "/faith-reel.mp4",
   },
 ];
+
+const TileVideo = ({ src }: { src: string }) => {
+  const ref = useRef<HTMLVideoElement>(null);
+  return (
+    <div
+      className="relative aspect-video w-full overflow-hidden rounded-lg bg-dark-section-foreground/10 mb-3"
+      onMouseEnter={() => ref.current?.play().catch(() => {})}
+      onMouseLeave={() => {
+        if (ref.current) {
+          ref.current.pause();
+          ref.current.currentTime = 0;
+        }
+      }}
+    >
+      <img
+        src={heroBackground}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover opacity-60"
+      />
+      <video
+        ref={ref}
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={heroBackground}
+        className="absolute inset-0 w-full h-full object-cover"
+      >
+        <source src={src} type="video/mp4" />
+      </video>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+      <PlayCircle
+        className="absolute bottom-2 right-2 w-6 h-6 text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] opacity-90 group-hover:opacity-0 transition-opacity"
+        aria-hidden="true"
+      />
+    </div>
+  );
+};
 
 const PillarChooserHero = () => {
   const { setSegment } = useAudienceSegment();
@@ -122,24 +166,25 @@ const PillarChooserHero = () => {
             variants={fadeUp}
             className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2"
           >
-            {tiles.map(({ segment, label, sub, Icon, ring, iconColor, link }) => (
+            {tiles.map(({ segment, label, sub, Icon, ring, iconColor, link, video }) => (
               <Link
                 key={segment}
                 to={link}
                 onClick={() => setSegment(segment)}
-                className={`group block text-left bg-dark-section-foreground/5 hover:bg-dark-section-foreground/10 border border-dark-section-foreground/15 ${ring} rounded-xl p-5 transition-all duration-200 focus:outline-none`}
+                className={`group block text-left bg-dark-section-foreground/5 hover:bg-dark-section-foreground/10 border border-dark-section-foreground/15 ${ring} rounded-xl p-3 transition-all duration-200 focus:outline-none`}
                 aria-label={`Choose ${label} path`}
               >
-                <div className="flex items-start gap-3">
-                  <Icon className={`w-7 h-7 shrink-0 ${iconColor}`} />
+                <TileVideo src={video} />
+                <div className="flex items-start gap-3 px-1 pb-1">
+                  <Icon className={`w-6 h-6 shrink-0 ${iconColor}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-heading font-bold text-lg text-dark-section-foreground">
+                      <span className="font-heading font-bold text-base md:text-lg text-dark-section-foreground">
                         {label}
                       </span>
                       <ArrowRight className="w-4 h-4 text-dark-section-foreground/60 transition-transform group-hover:translate-x-1" />
                     </div>
-                    <p className="font-body text-sm text-dark-section-foreground/70 mt-1 leading-snug">
+                    <p className="font-body text-xs md:text-sm text-dark-section-foreground/75 mt-1 leading-snug">
                       {sub}
                     </p>
                   </div>
