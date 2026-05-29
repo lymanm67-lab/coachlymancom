@@ -10494,6 +10494,39 @@ export type Database = {
         }
         Relationships: []
       }
+      session_notes: {
+        Row: {
+          body: string
+          booking_id: string | null
+          client_user_id: string
+          coach_id: string
+          created_at: string
+          id: string
+          updated_at: string
+          visibility: string
+        }
+        Insert: {
+          body: string
+          booking_id?: string | null
+          client_user_id: string
+          coach_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          body?: string
+          booking_id?: string | null
+          client_user_id?: string
+          coach_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: []
+      }
       shield_coach_sessions: {
         Row: {
           created_at: string
