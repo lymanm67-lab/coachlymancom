@@ -26,14 +26,11 @@ serve(async (req) => {
     const sig = req.headers.get("stripe-signature");
     const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
 
-    let event: Stripe.Event;
-
-    if (webhookSecret && sig) {
-      event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
-    } else {
-      // Fallback: parse without signature verification (dev mode)
-      event = JSON.parse(body);
+    if (!webhookSecret || !sig) {
+      return new Response("Webhook signature required", { status: 400 });
     }
+
+    const event: Stripe.Event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
 
     if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
@@ -102,9 +99,8 @@ serve(async (req) => {
       status: 200,
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error("[WEBHOOK] Error:", msg);
-    return new Response(JSON.stringify({ error: msg }), {
+    console.error("[WEBHOOK] Error:", err);
+    return new Response(JSON.stringify({ error: "Webhook processing failed" }), {
       headers: { "Content-Type": "application/json" },
       status: 400,
     });

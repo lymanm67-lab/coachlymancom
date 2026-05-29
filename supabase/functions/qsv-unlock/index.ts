@@ -45,6 +45,6 @@ Deno.serve(async (req) => {
     return json({ video: rest });
   } catch (e) {
     console.error("qsv-unlock", e);
-    return json({ error: String(e) }, 500);
+    return json({ error: "An internal error occurred" }, 500);
   }
 });
