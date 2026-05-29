@@ -154,8 +154,29 @@ const AIWorkers = () => {
 
         {/* Bento grid */}
         {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-indigo-300" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-10">
+            {/* Intro card stays visible while workers load so the grid never looks empty */}
+            <div className="md:col-span-2 rounded-2xl border border-indigo-400/20 bg-gradient-to-br from-indigo-500/10 via-fuchsia-500/5 to-transparent p-6 md:p-8">
+              <Badge variant="outline" className="mb-3 border-indigo-400/40 text-indigo-200 bg-indigo-500/10">
+                <Sparkles className="w-3 h-3 mr-1.5" /> What this suite does
+              </Badge>
+              <h2 className="text-xl md:text-2xl font-semibold text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                Twelve AI specialists, one team.
+              </h2>
+              <p className="text-sm md:text-base text-indigo-100/75 leading-relaxed" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                Each worker is routed to its best-fit engine — GPT-5 for blueprints, Claude for deep reasoning, Perplexity for live research, Gemini for data, Manus for end-to-end tasks. Pick one, answer a few prompts, ship the next step.
+              </p>
+              <div className="mt-4 flex items-center gap-2 text-xs text-indigo-200/70">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading workers…
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 md:p-8 flex flex-col justify-center">
+              <div className="text-3xl font-bold text-indigo-300/40 mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>01</div>
+              <div className="text-white font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Pick a worker</div>
+              <div className="text-sm text-indigo-100/60 mt-1" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                Match the engine to the job.
+              </div>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[180px] gap-4 md:gap-5">
