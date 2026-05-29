@@ -20,7 +20,7 @@ const TrustBarHero = () => {
       </p>
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1 border-t border-dark-section-foreground/10">
         {orgs.map((o) => (
-          <span key={o} className="text-[11px] md:text-sm font-heading font-bold text-dark-section-foreground/90 uppercase tracking-wider drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+          <span key={o} className="text-xs md:text-sm font-body font-semibold text-dark-section-foreground tracking-normal">
             {o}
           </span>
         ))}
