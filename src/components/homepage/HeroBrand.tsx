@@ -11,9 +11,12 @@ import TrustBarHero from "@/components/homepage/TrustBarHero";
 
 const MotionButton = motion.create(Button);
 
+import PillarChooserHero from "@/components/homepage/PillarChooserHero";
+
 const HeroBrand = () => {
   const { segment } = useAudienceSegment();
-  const c = heroContent[segment ?? "agency"];
+  if (!segment) return <PillarChooserHero />;
+  const c = heroContent[segment];
 
   return (
     <section className="relative min-h-[90vh] md:min-h-screen flex items-center overflow-hidden" aria-label="Hero">

@@ -23,8 +23,8 @@ const tiles: Tile[] = [
     label: "Coaching",
     sub: "Clarity, strategy, and growth for founders",
     Icon: Briefcase,
-    ring: "hover:border-pillar-gold focus-visible:border-pillar-gold",
-    iconColor: "text-pillar-gold",
+    ring: "hover:border-[hsl(43,74%,55%)] focus-visible:border-[hsl(43,74%,55%)]",
+    iconColor: "text-[hsl(43,74%,55%)]",
     link: "/focus-driven-coaching",
   },
   {
@@ -32,8 +32,8 @@ const tiles: Tile[] = [
     label: "Compliance",
     sub: "Structure and systems for agency owners",
     Icon: ShieldCheck,
-    ring: "hover:border-pillar-teal focus-visible:border-pillar-teal",
-    iconColor: "text-pillar-teal",
+    ring: "hover:border-[hsl(174,72%,45%)] focus-visible:border-[hsl(174,72%,45%)]",
+    iconColor: "text-[hsl(174,72%,45%)]",
     link: "/focused-driven-compliance",
   },
   {
@@ -41,8 +41,8 @@ const tiles: Tile[] = [
     label: "Faith and Calling",
     sub: "Leadership at the intersection of faith and culture",
     Icon: Flame,
-    ring: "hover:border-pillar-amber focus-visible:border-pillar-amber",
-    iconColor: "text-pillar-amber",
+    ring: "hover:border-[hsl(35,92%,55%)] focus-visible:border-[hsl(35,92%,55%)]",
+    iconColor: "text-[hsl(35,92%,55%)]",
     link: "/sacred-greeks",
   },
 ];

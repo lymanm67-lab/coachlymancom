@@ -11,7 +11,8 @@ const icons = [ShieldCheck, Users, BookOpen];
 
 const ServicesSection = () => {
   const { segment } = useAudienceSegment();
-  const c = servicesContent[segment ?? "agency"];
+  if (!segment) return null;
+  const c = servicesContent[segment];
 
   return (
     <section className="py-16 md:py-24 bg-muted/20" aria-label="Services">

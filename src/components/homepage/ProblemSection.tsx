@@ -6,7 +6,8 @@ import { problemContent } from "@/lib/segmentContent";
 
 const ProblemSection = () => {
   const { segment } = useAudienceSegment();
-  const c = problemContent[segment ?? "agency"];
+  if (!segment) return null;
+  const c = problemContent[segment];
 
   return (
     <section className="py-16 md:py-24 bg-muted/30" aria-label="The challenge">
