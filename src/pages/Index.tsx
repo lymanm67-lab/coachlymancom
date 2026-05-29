@@ -14,18 +14,13 @@ import ClairChatWidget from "@/components/ClairChatWidget";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 // Lazy-load below-the-fold sections
-const ClaritySprintOffer = lazy(() => import("@/components/homepage/ClaritySprintOffer"));
-const ValueLadder = lazy(() => import("@/components/homepage/ValueLadder"));
 const AsSeenInBar = lazy(() => import("@/components/homepage/AsSeenInBar"));
 const TrustWidgets = lazy(() => import("@/components/homepage/TrustWidgets"));
 const AggregateMetrics = lazy(() => import("@/components/homepage/AggregateMetrics"));
 const ProblemSection = lazy(() => import("@/components/homepage/ProblemSection"));
-const IdentitySegment = lazy(() => import("@/components/IdentitySegment"));
 const SolutionSection = lazy(() => import("@/components/homepage/SolutionSection"));
 const ServicesSection = lazy(() => import("@/components/homepage/ServicesSection"));
-const AuthoritySection = lazy(() => import("@/components/homepage/AuthoritySection"));
 const VideoTestimonials = lazy(() => import("@/components/homepage/VideoTestimonials"));
-const TestimonialSection = lazy(() => import("@/components/homepage/TestimonialSection"));
 const FinalCTA = lazy(() => import("@/components/homepage/FinalCTA"));
 const Footer = lazy(() => import("@/components/Footer"));
 
