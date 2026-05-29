@@ -192,6 +192,6 @@ serve(async (req) => {
     return new Response(JSON.stringify({ booking_id: booking.id, status: "confirmed", manage_url: manageUrl, meet_url: meetUrl }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
     console.error("book error", e);
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "An internal error occurred" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
