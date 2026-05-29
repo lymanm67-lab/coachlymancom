@@ -14,18 +14,13 @@ import ClairChatWidget from "@/components/ClairChatWidget";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 // Lazy-load below-the-fold sections
-const ClaritySprintOffer = lazy(() => import("@/components/homepage/ClaritySprintOffer"));
-const ValueLadder = lazy(() => import("@/components/homepage/ValueLadder"));
 const AsSeenInBar = lazy(() => import("@/components/homepage/AsSeenInBar"));
 const TrustWidgets = lazy(() => import("@/components/homepage/TrustWidgets"));
 const AggregateMetrics = lazy(() => import("@/components/homepage/AggregateMetrics"));
 const ProblemSection = lazy(() => import("@/components/homepage/ProblemSection"));
-const IdentitySegment = lazy(() => import("@/components/IdentitySegment"));
 const SolutionSection = lazy(() => import("@/components/homepage/SolutionSection"));
 const ServicesSection = lazy(() => import("@/components/homepage/ServicesSection"));
-const AuthoritySection = lazy(() => import("@/components/homepage/AuthoritySection"));
 const VideoTestimonials = lazy(() => import("@/components/homepage/VideoTestimonials"));
-const TestimonialSection = lazy(() => import("@/components/homepage/TestimonialSection"));
 const FinalCTA = lazy(() => import("@/components/homepage/FinalCTA"));
 const Footer = lazy(() => import("@/components/Footer"));
 
@@ -173,37 +168,19 @@ const Index = () => {
       <main id="main-content" role="main">
         <HeroBrand />
 
-        {/* Scarcity-anchored free offer */}
-        <LazySection minHeight="320px">
-          <ClaritySprintOffer />
-        </LazySection>
-
-        {/* 5-rung value ladder */}
-        <LazySection minHeight="500px">
-          <ValueLadder />
-        </LazySection>
-
-        {/* Rec #2: As Seen In media bar */}
+        {/* Proof strip: logos + ratings + metrics, consolidated */}
         <LazySection minHeight="100px">
           <AsSeenInBar />
         </LazySection>
-
-        {/* Rec #1: Trust widgets (Trustpilot/G2) */}
         <LazySection minHeight="80px">
           <TrustWidgets />
         </LazySection>
-
-        {/* Rec #3: Aggregate client metrics */}
         <LazySection minHeight="120px">
           <AggregateMetrics />
         </LazySection>
 
         <LazySection minHeight="400px">
           <ProblemSection />
-        </LazySection>
-
-        <LazySection minHeight="300px">
-          <IdentitySegment />
         </LazySection>
 
         <LazySection minHeight="400px">
@@ -215,16 +192,7 @@ const Index = () => {
         </LazySection>
 
         <LazySection minHeight="400px">
-          <AuthoritySection />
-        </LazySection>
-
-        {/* Rec #4: Video testimonials */}
-        <LazySection minHeight="400px">
           <VideoTestimonials />
-        </LazySection>
-
-        <LazySection minHeight="400px">
-          <TestimonialSection />
         </LazySection>
 
         <LazySection minHeight="300px">

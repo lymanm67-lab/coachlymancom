@@ -12,7 +12,7 @@ const HOST = "www.coachlyman.com";
 const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 
 const STATIC_URLS = [
-  "", "/sacred-greeks", "/books", "/training", "/press", "/blog",
+  "", "/start", "/sacred-greeks", "/books", "/training", "/press", "/blog",
   "/sacred-not-sinful", "/faqs", "/focus-driven-coaching",
   "/coaching-for-coaches", "/focused-driven-compliance", "/podcast", "/quizzes",
   "/privacy-policy", "/terms-of-service", "/roi-calculator",
