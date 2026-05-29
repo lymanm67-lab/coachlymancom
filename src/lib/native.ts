@@ -14,8 +14,8 @@ let pushInitialized = false;
 export async function initPushNotifications() {
   if (!isNative || pushInitialized) return;
 
-  const { receive, permission } = await PushNotifications.requestPermissions();
-  if (receive !== 'granted' && permission !== 'granted') return;
+  const perm = await PushNotifications.requestPermissions();
+  if (perm.receive !== 'granted') return;
 
   await PushNotifications.register();
 
