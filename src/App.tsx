@@ -18,6 +18,7 @@ import { rejectionRoutes } from "./routes/rejectionRoutes";
 import { adminRoutes } from "./routes/adminRoutes";
 import { MarketingRoutes } from "./routes/marketingRoutes";
 import { redirectRoutes } from "./routes/redirectRoutes";
+import { portalRoutes } from "./routes/portalRoutes";
 
 // Lazy-load non-critical shells
 const AppLayout = lazy(() => import("./components/AppLayout"));
@@ -36,6 +37,7 @@ const allRoutes = [
   ...rejectionRoutes,
   ...adminRoutes,
   ...redirectRoutes,
+  ...portalRoutes,
 ];
 
 const AnimatedRoutes = () => (
@@ -53,7 +55,7 @@ const AnimatedRoutes = () => (
 const queryClient = new QueryClient();
 
 const FULLSCREEN_ROUTES = ["/teleprompter", "/prism-budget", "/prism-budget/dashboard"];
-const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/"];
+const FULLSCREEN_PREFIXES = ["/poll/", "/present/", "/embed/poll/", "/portal"];
 
 const AppShell = () => {
   const location = useLocation();
