@@ -175,6 +175,7 @@ serve(async (req) => {
     // Only ping URLs on www.coachlyman.com (we have verified ownership)
     const sitePages = [
       "https://www.coachlyman.com",
+      "https://www.coachlyman.com/start",
       "https://www.coachlyman.com/sacred-greeks",
       "https://www.coachlyman.com/books",
       "https://www.coachlyman.com/training",
