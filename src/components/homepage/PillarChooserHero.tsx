@@ -59,7 +59,7 @@ const tiles: Tile[] = [
   },
 ];
 
-const TileVideo = ({ src }: { src: string }) => {
+const TileVideo = ({ src, cover }: { src: string; cover: string }) => {
   const ref = useRef<HTMLVideoElement>(null);
   return (
     <div
@@ -73,10 +73,11 @@ const TileVideo = ({ src }: { src: string }) => {
       }}
     >
       <img
-        src={heroBackground}
+        src={cover}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover opacity-60"
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover"
       />
       <video
         ref={ref}
@@ -84,7 +85,7 @@ const TileVideo = ({ src }: { src: string }) => {
         loop
         playsInline
         preload="none"
-        poster={heroBackground}
+        poster={cover}
         className="absolute inset-0 w-full h-full object-cover"
       >
         <source src={src} type="video/mp4" />
