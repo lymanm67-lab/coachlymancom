@@ -5,6 +5,9 @@ import { Helmet } from "react-helmet-async";
 import { ArrowRight, Briefcase, ShieldCheck, Flame, PlayCircle } from "lucide-react";
 import { staggerContainer, fadeUp, lineGrow } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
+import coachingCover from "@/assets/pillar-coaching-cover.jpg";
+import complianceCover from "@/assets/pillar-compliance-cover.jpg";
+import faithCover from "@/assets/pillar-faith-cover.jpg";
 import { useAudienceSegment, type AudienceSegment } from "@/hooks/useAudienceSegment";
 import TrustBarHero from "@/components/homepage/TrustBarHero";
 
