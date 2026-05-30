@@ -214,7 +214,7 @@ const EcosystemGateway = () => {
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
               <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center gap-2 text-white/90 text-xs font-body">
                 <Play className="w-3.5 h-3.5" />
-                <span>Dr. Lyman Montgomery — Welcome &amp; how to choose your path (90s)</span>
+                <span>Dr. Lyman Montgomery, Welcome and how to choose your path (23s)</span>
               </div>
             </div>
           </motion.div>
