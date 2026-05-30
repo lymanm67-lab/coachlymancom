@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Shield, BookOpen, Users, Award, CheckCircle, Target } from "lucide-react";
 import { Link } from "react-router-dom";
 import PillarPageLinks from "@/components/PillarPageLinks";
+import PillarReel from "@/components/PillarReel";
 
 const sections = [
   {
@@ -74,6 +75,8 @@ const LeadershipCoachingPillar = () => (
             Everything you need to know about leadership coaching — what it is, why it works, and how the right coach can transform your career, team, and impact.
           </p>
         </div>
+
+        <PillarReel src="https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/marketing-videos/coaching-reel.mp4" />
 
         <div className="space-y-12">
           {sections.map((s, i) => (
