@@ -174,7 +174,7 @@ const PillarChooserHero = () => {
             variants={fadeUp}
             className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2"
           >
-            {tiles.map(({ segment, label, sub, Icon, ring, iconColor, link, video }) => (
+            {tiles.map(({ segment, label, sub, Icon, ring, iconColor, link, video, cover }) => (
               <Link
                 key={segment}
                 to={link}
@@ -182,7 +182,7 @@ const PillarChooserHero = () => {
                 className={`group block text-left bg-dark-section-foreground/5 hover:bg-dark-section-foreground/10 border border-dark-section-foreground/15 ${ring} rounded-xl p-3 transition-all duration-200 focus:outline-none`}
                 aria-label={`Choose ${label} path`}
               >
-                <TileVideo src={video} />
+                <TileVideo src={video} cover={cover} />
                 <div className="flex items-start gap-3 px-1 pb-1">
                   <Icon className={`w-6 h-6 shrink-0 ${iconColor}`} />
                   <div className="flex-1 min-w-0">
