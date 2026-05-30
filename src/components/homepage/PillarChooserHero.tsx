@@ -5,6 +5,9 @@ import { Helmet } from "react-helmet-async";
 import { ArrowRight, Briefcase, ShieldCheck, Flame, PlayCircle } from "lucide-react";
 import { staggerContainer, fadeUp, lineGrow } from "@/lib/motion";
 import heroBackground from "@/assets/hero-background.jpg";
+import coachingCover from "@/assets/pillar-coaching-cover.jpg";
+import complianceCover from "@/assets/pillar-compliance-cover.jpg";
+import faithCover from "@/assets/pillar-faith-cover.jpg";
 import { useAudienceSegment, type AudienceSegment } from "@/hooks/useAudienceSegment";
 import TrustBarHero from "@/components/homepage/TrustBarHero";
 
@@ -17,6 +20,7 @@ type Tile = {
   iconColor: string;
   link: string;
   video: string;
+  cover: string;
 };
 
 const tiles: Tile[] = [
@@ -29,6 +33,7 @@ const tiles: Tile[] = [
     iconColor: "text-[hsl(43,74%,55%)]",
     link: "/focus-driven-coaching",
     video: "/coaching-reel.mp4",
+    cover: coachingCover,
   },
   {
     segment: "agency",
@@ -39,6 +44,7 @@ const tiles: Tile[] = [
     iconColor: "text-[hsl(174,72%,45%)]",
     link: "/focused-driven-compliance",
     video: "/compliance-reel.mp4",
+    cover: complianceCover,
   },
   {
     segment: "greek",
@@ -49,10 +55,11 @@ const tiles: Tile[] = [
     iconColor: "text-[hsl(35,92%,55%)]",
     link: "/sacred-greeks",
     video: "/faith-reel.mp4",
+    cover: faithCover,
   },
 ];
 
-const TileVideo = ({ src }: { src: string }) => {
+const TileVideo = ({ src, cover }: { src: string; cover: string }) => {
   const ref = useRef<HTMLVideoElement>(null);
   return (
     <div
@@ -66,10 +73,11 @@ const TileVideo = ({ src }: { src: string }) => {
       }}
     >
       <img
-        src={heroBackground}
+        src={cover}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover opacity-60"
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover"
       />
       <video
         ref={ref}
@@ -77,7 +85,7 @@ const TileVideo = ({ src }: { src: string }) => {
         loop
         playsInline
         preload="none"
-        poster={heroBackground}
+        poster={cover}
         className="absolute inset-0 w-full h-full object-cover"
       >
         <source src={src} type="video/mp4" />
@@ -166,7 +174,7 @@ const PillarChooserHero = () => {
             variants={fadeUp}
             className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2"
           >
-            {tiles.map(({ segment, label, sub, Icon, ring, iconColor, link, video }) => (
+            {tiles.map(({ segment, label, sub, Icon, ring, iconColor, link, video, cover }) => (
               <Link
                 key={segment}
                 to={link}
@@ -174,7 +182,7 @@ const PillarChooserHero = () => {
                 className={`group block text-left bg-dark-section-foreground/5 hover:bg-dark-section-foreground/10 border border-dark-section-foreground/15 ${ring} rounded-xl p-3 transition-all duration-200 focus:outline-none`}
                 aria-label={`Choose ${label} path`}
               >
-                <TileVideo src={video} />
+                <TileVideo src={video} cover={cover} />
                 <div className="flex items-start gap-3 px-1 pb-1">
                   <Icon className={`w-6 h-6 shrink-0 ${iconColor}`} />
                   <div className="flex-1 min-w-0">
