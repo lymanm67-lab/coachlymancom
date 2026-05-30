@@ -166,7 +166,7 @@ const EcosystemGateway = () => {
     <>
       <Helmet>
         <title>Find Your Path | Coach Lyman Ecosystem</title>
-        <meta name="description" content="Watch a 90-second introduction and take the 3-question path finder. Discover the right program, platform, or coaching path for your leadership journey with Dr. Lyman Montgomery." />
+        <meta name="description" content="Watch a 23-second introduction and take the 3-question path finder. Discover the right program, platform, or coaching path for your leadership journey with Dr. Lyman Montgomery." />
         <link rel="canonical" href="https://www.coachlyman.com/gateway" />
       </Helmet>
 
@@ -188,7 +188,7 @@ const EcosystemGateway = () => {
               Find Your Path to Clarity, Control, and Calling
             </motion.h1>
             <motion.p variants={fadeUp} className="text-base text-white/70 font-body max-w-2xl mx-auto">
-              Watch the 90-second introduction below, then choose your path or take the quick path finder if you're not sure.
+              Watch the 23-second introduction below, then choose your path or take the quick path finder if you're not sure.
             </motion.p>
           </motion.div>
 
