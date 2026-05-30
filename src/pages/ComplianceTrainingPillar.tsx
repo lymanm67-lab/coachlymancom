@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Shield, Scale, FileCheck, AlertTriangle, CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import PillarPageLinks from "@/components/PillarPageLinks";
+import PillarReel from "@/components/PillarReel";
 
 const sections = [
   {
@@ -72,6 +73,8 @@ const ComplianceTrainingPillar = () => (
             Everything agencies need to know about DODD compliance — from training requirements to building audit-ready systems.
           </p>
         </div>
+
+        <PillarReel src="https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/marketing-videos/compliance-reel.mp4" />
 
         <div className="space-y-12">
           {sections.map((s, i) => (
