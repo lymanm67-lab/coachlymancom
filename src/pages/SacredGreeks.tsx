@@ -12,6 +12,7 @@ import SacredGreeksPodcast from "@/components/sacred-greeks/SacredGreeksPodcast"
 import SacredGreeksJourney from "@/components/sacred-greeks/SacredGreeksJourney";
 import SacredGreeksCTA from "@/components/sacred-greeks/SacredGreeksCTA";
 import IWillFramework, { type Scenario } from "@/components/coaching/IWillFramework";
+import PillarReel from "@/components/PillarReel";
 
 const sacredGreeksScenarios: Scenario[] = [
   {
@@ -101,6 +102,9 @@ const SacredGreeks = () => {
       <Breadcrumbs items={[{ label: "Sacred Greeks" }]} />
       <EcosystemBanner currentPage="sacred-greeks" />
       <SacredGreeksHero />
+      <div className="container mx-auto px-4 max-w-4xl">
+        <PillarReel src="https://vbslhjddwpnditniodwh.supabase.co/storage/v1/object/public/marketing-videos/faith-reel.mp4" />
+      </div>
       <SacredGreeksAudience />
       <SacredGreeksFeatures />
       <SacredGreeksWhy />
