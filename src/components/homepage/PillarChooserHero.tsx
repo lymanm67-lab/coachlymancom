@@ -20,6 +20,7 @@ type Tile = {
   iconColor: string;
   link: string;
   video: string;
+  cover: string;
 };
 
 const tiles: Tile[] = [
@@ -32,6 +33,7 @@ const tiles: Tile[] = [
     iconColor: "text-[hsl(43,74%,55%)]",
     link: "/focus-driven-coaching",
     video: "/coaching-reel.mp4",
+    cover: coachingCover,
   },
   {
     segment: "agency",
@@ -42,6 +44,7 @@ const tiles: Tile[] = [
     iconColor: "text-[hsl(174,72%,45%)]",
     link: "/focused-driven-compliance",
     video: "/compliance-reel.mp4",
+    cover: complianceCover,
   },
   {
     segment: "greek",
@@ -52,6 +55,7 @@ const tiles: Tile[] = [
     iconColor: "text-[hsl(35,92%,55%)]",
     link: "/sacred-greeks",
     video: "/faith-reel.mp4",
+    cover: faithCover,
   },
 ];
 
