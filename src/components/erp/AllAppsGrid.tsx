@@ -80,6 +80,7 @@ const categories: Category[] = [
     apps: [
       { name: "AI Workers", path: "/ai-workers", description: "AI agents", type: "admin" },
       { name: "AI Provider Settings", path: "/admin/ai-settings", description: "Toggle providers, test keys", type: "admin" },
+      { name: "Dev Pool Reporter", path: "/admin/dev-pool", description: "Log Lovable spend to shared pool", type: "admin" },
       { name: "Workflow Office", path: "/workflow-office-system", description: "Automation", type: "admin" },
       { name: "EngageMe Suite", path: "/engage-me-suite", description: "Engagement", type: "tool" },
     ],

@@ -76,6 +76,7 @@ const AISettings = lazy(() => import("@/pages/admin/AISettings"));
 const OfferLaunchpadAdmin = lazy(() => import("@/pages/admin/OfferLaunchpadAdmin"));
 const BrandVoiceAdmin = lazy(() => import("@/pages/admin/BrandVoiceAdmin"));
 const SEOCommandCenter = lazy(() => import("@/pages/SEOCommandCenter"));
+const DevPoolReporterPage = lazy(() => import("@/pages/admin/DevPoolReporterPage"));
 
 const P = PageTransition;
 
@@ -154,6 +155,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/tracks", element: <P><AdminTracks /></P> },
   { path: "/admin/icf-importer", element: <P><AdminICFImporter /></P> },
   { path: "/admin/ai-settings", element: <P><AISettings /></P> },
+  { path: "/admin/dev-pool", element: <P><DevPoolReporterPage /></P> },
   { path: "/admin/offer-launchpad", element: <P><OfferLaunchpadAdmin /></P> },
   { path: "/admin/brand-voice", element: <P><BrandVoiceAdmin /></P> },
   { path: "/admin/seo-command-center", element: <P><SEOCommandCenter /></P> },
