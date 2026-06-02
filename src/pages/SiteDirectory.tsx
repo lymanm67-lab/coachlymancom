@@ -221,6 +221,7 @@ const GROUPS: Group[] = [
       { path: "/admin/erp", label: "ERP Control Center" },
       { path: "/content-admin", label: "Content Studio" },
       { path: "/admin/ai-settings", label: "AI Settings" },
+      { path: "/admin/dev-pool", label: "Dev Pool Reporter" },
       { path: "/admin/scheduling", label: "Scheduling" },
       { path: "/admin/scheduler", label: "Social Scheduler" },
       { path: "/admin/events", label: "Events" },
