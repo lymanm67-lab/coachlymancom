@@ -1720,6 +1720,36 @@ export type Database = {
         }
         Relationships: []
       }
+      app_dev_pool_outbox: {
+        Row: {
+          amount_usd: number
+          created_at: string
+          credits_used: number
+          id: string
+          note: string | null
+          posted: boolean
+          user_id: string
+        }
+        Insert: {
+          amount_usd?: number
+          created_at?: string
+          credits_used?: number
+          id?: string
+          note?: string | null
+          posted?: boolean
+          user_id: string
+        }
+        Update: {
+          amount_usd?: number
+          created_at?: string
+          credits_used?: number
+          id?: string
+          note?: string | null
+          posted?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       auction_campaigns: {
         Row: {
           created_at: string

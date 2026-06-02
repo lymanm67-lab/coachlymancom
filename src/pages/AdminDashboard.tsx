@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import { useIsMobile } from "@/hooks/use-mobile";
 import ContentCadenceWidget from "@/components/admin/ContentCadenceWidget";
+import AppDevPoolNudge from "@/components/admin/AppDevPoolNudge";
 
 const AdminDashboard = () => {
   const { toast } = useToast();
@@ -175,7 +176,8 @@ const AdminDashboard = () => {
       {isMobile && <Header />}
 
       <div className="max-w-5xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
+        <h1 className="text-3xl font-bold mb-4">Admin Dashboard</h1>
+        <AppDevPoolNudge />
 
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>

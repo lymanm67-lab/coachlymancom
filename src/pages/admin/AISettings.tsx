@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ManusPanel from "./ManusPanel";
 import AgentsHub from "./AgentsHub";
+import AppDevPoolReporter from "@/components/admin/AppDevPoolReporter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -164,6 +165,7 @@ export default function AISettings() {
           <TabsTrigger value="agents">Agents Hub</TabsTrigger>
           <TabsTrigger value="providers">Providers</TabsTrigger>
           <TabsTrigger value="manus">Manus Cloud Computer</TabsTrigger>
+          <TabsTrigger value="dev-pool">Dev Pool</TabsTrigger>
         </TabsList>
 
         <TabsContent value="agents" className="mt-6">
@@ -311,6 +313,10 @@ export default function AISettings() {
 
         <TabsContent value="manus" className="mt-6">
           <ManusPanel />
+        </TabsContent>
+
+        <TabsContent value="dev-pool" className="mt-6">
+          <AppDevPoolReporter />
         </TabsContent>
       </Tabs>
     </div>
