@@ -40,6 +40,16 @@ const AuthoritySection = () => (
             </div>
           ))}
         </motion.div>
+
+        <motion.div variants={fadeUp} className="pt-2">
+          <Link
+            to="/credentials"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline"
+          >
+            <BadgeCheck className="w-4 h-4" />
+            View all 10 verified certifications
+          </Link>
+        </motion.div>
       </motion.div>
     </div>
   </section>
