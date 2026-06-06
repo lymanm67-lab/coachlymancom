@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { staggerContainer, fadeUp } from "@/lib/motion";
-import { Award, Building, Users } from "lucide-react";
+import { Award, Building, Users, BadgeCheck } from "lucide-react";
 
 const credentials = [
   { icon: Award, text: "Certified coach and Six Sigma Black Belt" },
