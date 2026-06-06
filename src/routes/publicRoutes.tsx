@@ -103,6 +103,7 @@ const ClarityScoreResult = lazy(() => import("@/pages/ClarityScoreResult"));
 const OfferLaunchpad = lazy(() => import("@/pages/OfferLaunchpad"));
 const ComponentsPreview = lazy(() => import("@/pages/ComponentsPreview"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
+const Credentials = lazy(() => import("@/pages/Credentials"));
 
 const P = PageTransition;
 
