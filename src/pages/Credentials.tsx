@@ -68,12 +68,12 @@ const Credentials = () => {
               onClick={() => setActive(c)}
               className="group text-left rounded-xl border border-border bg-card overflow-hidden hover:shadow-lg hover:border-accent/40 transition-all"
             >
-              <div className="aspect-[4/3] overflow-hidden bg-muted">
+              <div className="aspect-[4/3] overflow-hidden bg-muted flex items-center justify-center p-2">
                 <img
                   src={c.url}
                   alt={`${c.title} certificate issued by ${c.issuer}`}
                   loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
               <div className="p-4">
