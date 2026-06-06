@@ -103,6 +103,7 @@ const ClarityScoreResult = lazy(() => import("@/pages/ClarityScoreResult"));
 const OfferLaunchpad = lazy(() => import("@/pages/OfferLaunchpad"));
 const ComponentsPreview = lazy(() => import("@/pages/ComponentsPreview"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
+const Credentials = lazy(() => import("@/pages/Credentials"));
 
 const P = PageTransition;
 
@@ -113,6 +114,7 @@ export interface RouteConfig {
 
 export const publicRoutes: RouteConfig[] = [
   { path: "/", element: <P><Index /></P> },
+  { path: "/credentials", element: <P><Credentials /></P> },
   { path: "/clarity-score", element: <P><ClarityScore /></P> },
   { path: "/clarity-score/result/:token", element: <P><ClarityScoreResult /></P> },
   { path: "/launchpad", element: <P><OfferLaunchpad /></P> },

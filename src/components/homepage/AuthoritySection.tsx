@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { staggerContainer, fadeUp } from "@/lib/motion";
-import { Award, Building, Users } from "lucide-react";
+import { Award, Building, Users, BadgeCheck } from "lucide-react";
 
 const credentials = [
   { icon: Award, text: "Certified coach and Six Sigma Black Belt" },
@@ -38,6 +39,16 @@ const AuthoritySection = () => (
               <span className="font-body text-sm text-foreground/80">{text}</span>
             </div>
           ))}
+        </motion.div>
+
+        <motion.div variants={fadeUp} className="pt-2">
+          <Link
+            to="/credentials"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline"
+          >
+            <BadgeCheck className="w-4 h-4" />
+            View all 10 verified certifications
+          </Link>
         </motion.div>
       </motion.div>
     </div>
