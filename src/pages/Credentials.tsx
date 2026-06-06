@@ -22,9 +22,7 @@ type Cred = {
 
 const credentials: Cred[] = [
   { title: "IASSC Accredited Training Associate", issuer: "International Association for Six Sigma Certification", year: "Since Oct 2014", url: iassc.url, desc: "Accreditation #01-2188. Independently verified Lean Six Sigma training authority." },
-  { title: "Six Sigma Black Belt", issuer: "Aveta Business Institute / S.S.C.", year: "Jul 2014", url: sixSigmaBB.url, desc: "Certificate #7783264052105. Demonstrated mastery of Six Sigma methodology." },
-  { title: "Six Sigma Black Belt (Achievement)", issuer: "Aveta Business Institute", year: "Jul 2014", url: sixSigmaBBEdited.url, desc: "Certificate of Achievement for completing the Black Belt curriculum." },
-  { title: "Six Sigma Black Belt Project Completion", issuer: "Aveta Business Institute", year: "Jul 2014", url: sixSigmaProject.url, desc: "Successfully implemented Six Sigma methodology in a real business environment." },
+  { title: "Six Sigma Black Belt", issuer: "Aveta Business Institute / S.S.C.", year: "Jul 2014", url: sixSigmaBB.url, desc: "Certificate #7783264052105. Demonstrated mastery of Six Sigma methodology, completed curriculum, and implemented in a real business environment." },
   { title: "Certified Manager (CM)", issuer: "Institute of Certified Professional Managers, James Madison University", year: "2015", url: certifiedManager.url, desc: "CM #11941. Recognized knowledge, skill, education, experience, and ethics in management." },
   { title: "Certified Business Consultant (CBC)", issuer: "The Institute of Certified Business Consultants", year: "Feb 2014", url: businessConsultant.url, desc: "Registration #2168. Chartered under the laws of Washington State, USA." },
   { title: "IPMA-CP", issuer: "International Public Management Association for HR", year: "Feb 2014", url: ipmaCp.url, desc: "International Public Management Association Certified Professional in HR." },
