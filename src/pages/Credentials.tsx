@@ -5,8 +5,6 @@ import { Helmet } from "react-helmet-async";
 
 import iassc from "@/assets/credentials/iassc-ata.png.asset.json";
 import sixSigmaBB from "@/assets/credentials/six-sigma-bb.jpg.asset.json";
-import sixSigmaBBEdited from "@/assets/credentials/six-sigma-bb-edited.jpg.asset.json";
-import sixSigmaProject from "@/assets/credentials/six-sigma-project.jpg.asset.json";
 import certifiedManager from "@/assets/credentials/certified-manager.jpg.asset.json";
 import businessConsultant from "@/assets/credentials/business-consultant.jpg.asset.json";
 import ipmaCp from "@/assets/credentials/ipma-cp.jpg.asset.json";
