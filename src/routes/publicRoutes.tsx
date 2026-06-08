@@ -104,6 +104,8 @@ const OfferLaunchpad = lazy(() => import("@/pages/OfferLaunchpad"));
 const ComponentsPreview = lazy(() => import("@/pages/ComponentsPreview"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Credentials = lazy(() => import("@/pages/Credentials"));
+const Newsletter = lazy(() => import("@/pages/Newsletter"));
+const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssue"));
 
 const P = PageTransition;
 
