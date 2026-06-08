@@ -7735,6 +7735,60 @@ export type Database = {
           },
         ]
       }
+      newsletter_comments: {
+        Row: {
+          body: string
+          created_at: string
+          display_name: string
+          id: string
+          slug: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          display_name: string
+          id?: string
+          slug: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          slug?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      newsletter_reactions: {
+        Row: {
+          created_at: string
+          fingerprint: string
+          id: string
+          kind: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          fingerprint: string
+          id?: string
+          kind: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          fingerprint?: string
+          id?: string
+          kind?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_id: string | null
