@@ -1,15 +1,17 @@
 import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowRight, Mail } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import BlogPostCard from "@/components/blog/BlogPostCard";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
 import speakingWorkshop from "@/assets/speaking-workshop.jpg";
+import { NEWSLETTERS, PILLAR_META, formatNewsletterDate } from "@/data/newsletters";
 
 const Blog = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
