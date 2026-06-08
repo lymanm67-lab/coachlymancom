@@ -104,6 +104,8 @@ const OfferLaunchpad = lazy(() => import("@/pages/OfferLaunchpad"));
 const ComponentsPreview = lazy(() => import("@/pages/ComponentsPreview"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Credentials = lazy(() => import("@/pages/Credentials"));
+const Newsletter = lazy(() => import("@/pages/Newsletter"));
+const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssue"));
 
 const P = PageTransition;
 
@@ -130,6 +132,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/focused-driven-compliance", element: <P><FocusedDrivenCompliance /></P> },
   { path: "/blog", element: <P><Blog /></P> },
   { path: "/blog/:slug", element: <P><BlogPost /></P> },
+  { path: "/newsletter", element: <P><Newsletter /></P> },
+  { path: "/newsletter/:slug", element: <P><NewsletterIssue /></P> },
   { path: "/faqs", element: <P><FAQ /></P> },
   { path: "/quizzes", element: <P><Quizzes /></P> },
   { path: "/privacy-policy", element: <P><PrivacyPolicy /></P> },

@@ -1,141 +1,87 @@
-# Close the 22-Point Gap
+## Goal
+Ship 36 full-content monthly newsletters: 12 Faith, 12 Compliance, 12 Coaching, each dated Jul 2025 through Jun 2026. Static (in code), no DB, no email send.
 
-Four workstreams, sequenced by ROI per credit. Each is independently shippable — you can stop after any phase.
+## New files
 
----
+1. `src/data/newsletters.ts`
+   - Typed array of 36 issues. Each: `slug`, `title`, `pillar` ('faith' | 'compliance' | 'coaching'), `publishedAt` (1st of month), `excerpt`, `bodyMarkdown` (600-900 words), `cta` (label + href).
+   - Helpers: `getNewsletterBySlug`, `getNewslettersByPillar`, `getRelatedNewsletters` (same pillar, prev/next).
+   - Slug pattern: `{pillar}-{yyyy-mm}-{kebab-title}`.
 
-## Phase 1: Unified Client Portal (`/portal`)
-**Closes:** "fragmented client experience" — the single biggest gap vs Practice/Paperbell.
+2. `src/pages/Newsletter.tsx` (archive at `/newsletter`)
+   - Hero with pillar filter tabs (All / Faith / Compliance / Coaching).
+   - Grouped by month, card grid; pillar color chip (Amber/Teal/Gold).
+   - Helmet: title, description, canonical `https://www.coachlyman.com/newsletter`.
 
-### What the coachee sees
-One URL, one identity, one navigation. Tabs:
-- **Home** — next session, latest message, current course progress
-- **Sessions** — upcoming + past `bookings`, join link, reschedule/cancel
-- **Documents** — their `proposals`, `agreements`, `promissory_notes`, `invoices` (read-only)
-- **Learning** — their `learn_tracks` + `audio_library` subscriptions
-- **Notes** — coach-shared session notes (new feature)
-- **Account** — profile, payment methods, notifications
+3. `src/pages/NewsletterIssue.tsx` (detail at `/newsletter/:slug`)
+   - Markdown body render (reuse existing renderer used by Blog if present, else minimal `react-markdown`-style or inline parser already in repo).
+   - Pillar badge, published date, "From the Desk of Dr. Lyman" sign-off block, CTA button.
+   - Prev/next within same pillar; "More from {Pillar}" 3-card strip.
+   - Helmet: per-route title (<60 chars), description (<160), canonical, Article JSON-LD with `datePublished`, `author: Dr. Lyman Montgomery`.
+   - 404 fallback if slug not found.
 
-### Files
-- `src/pages/portal/PortalLayout.tsx` — slim top bar, no ERP/admin nav, no Back-to-ERP button
-- `src/pages/portal/PortalHome.tsx`
-- `src/pages/portal/PortalSessions.tsx`
-- `src/pages/portal/PortalDocuments.tsx`
-- `src/pages/portal/PortalLearning.tsx`
-- `src/pages/portal/PortalNotes.tsx`
-- `src/pages/portal/PortalAccount.tsx`
-- `src/routes/portalRoutes.tsx` (lazy-loaded, mounted at `/portal/*`)
-- `src/hooks/usePortalData.ts` — pulls data scoped to `auth.uid()` across existing tables
-- `src/components/AppLayout.tsx` — add `/portal` to fullscreen-style routes (no ERP chrome)
+## Edits
 
-### Schema (1 migration)
-- New table `session_notes` (coach-authored notes shared with one client)
-  - `coach_id`, `client_user_id`, `booking_id?`, `body`, `visibility` ('shared'|'private')
-- RLS: coach reads/writes their own; client reads only `visibility='shared'` rows where `client_user_id = auth.uid()`
-- Index on `(client_user_id, created_at desc)`
+4. `src/routes/publicRoutes.tsx`
+   - Add lazy routes for `/newsletter` and `/newsletter/:slug`.
 
-### Out of scope
-No real-time chat (separate effort). No file uploads inside portal (existing `quick-send` bucket handles that). Stripe billing redirects to existing flow.
+5. `src/pages/Blog.tsx`
+   - Render a "Monthly Newsletter" section above existing DB posts, listing the 36 newsletters as cards (sorted newest first) linking to `/newsletter/:slug`. Replace existing sidebar single-issue link with link to `/newsletter` archive.
 
----
+6. `src/components/Footer.tsx`
+   - Add "Newsletter" link (to `/newsletter`) under Resources.
 
-## Phase 2: Coach Onboarding Wizard (`/onboarding/coach`)
-**Closes:** "10-minute time to value" gap vs Paperbell.
+## Content plan (titles, by pillar, Jul 2025 -> Jun 2026)
 
-### Flow (resumable, skip-anytime)
-1. **Profile** — display name, headshot, one-line bio
-2. **First offer** — pick a template from existing `productized-blueprints` OR write title/price
-3. **Calendar** — connect Google/Outlook OR pick a default 30-min event type
-4. **Payments** — Stripe Connect link (already wired) OR skip
-5. **Share** — generate public coach link, copy/share buttons, "you're live" celebration
+Faith (Amber):
+- Jul 25: Faith as a Founder's Operating System
+- Aug 25: Stewardship Over Hustle
+- Sep 25: Prayer-Planned Quarters
+- Oct 25: Tithing Your Time
+- Nov 25: Gratitude as a Growth Lever
+- Dec 25: Sabbath for Builders
+- Jan 26: Calling vs Career
+- Feb 26: Covenant Partnerships
+- Mar 26: Faith Through the Drought
+- Apr 26: Resurrection Math (recovering failed launches)
+- May 26: Discipleship in the Workplace
+- Jun 26: Generosity that Compounds
 
-### Files
-- `src/pages/onboarding/CoachOnboarding.tsx` — stepper container
-- `src/components/onboarding/StepProfile.tsx`
-- `src/components/onboarding/StepOffer.tsx`
-- `src/components/onboarding/StepCalendar.tsx`
-- `src/components/onboarding/StepPayments.tsx`
-- `src/components/onboarding/StepShare.tsx`
-- `src/hooks/useOnboardingState.ts` — reads/writes `profiles.onboarding_state` jsonb
-- Trigger: new signup → redirect to `/onboarding/coach` if `onboarding_state.completed_at` is null
+Compliance (Teal):
+- Jul 25: The Founder's Compliance Audit
+- Aug 25: Contracts That Protect Cash Flow
+- Sep 25: HR Risk for Lean Teams
+- Oct 25: Documentation Discipline
+- Nov 25: Vendor and 1099 Cleanup Before Year End
+- Dec 25: Year-End Books and Tax Posture
+- Jan 26: Entity Structure Refresh
+- Feb 26: Data Privacy Without a Legal Team
+- Mar 26: Employment Classification Rules
+- Apr 26: Insurance Coverage Founders Skip
+- May 26: Policy Library Every Startup Needs
+- Jun 26: Mid-Year Compliance Reset
 
-### Schema (1 migration)
-- `ALTER TABLE profiles ADD COLUMN onboarding_state jsonb DEFAULT '{}'`
-- `ALTER TABLE profiles ADD COLUMN experience_level text DEFAULT 'new'` (used by Phase 3 too)
+Coaching (Gold):
+- Jul 25: Clarity Beats Hustle
+- Aug 25: The Profit-First Calendar
+- Sep 25: Hire the Bottleneck
+- Oct 25: Selling Without Shouting
+- Nov 25: Offer Stack Engineering
+- Dec 25: Year-End Founder Reset
+- Jan 26: 12-Week Plan Over 12-Month Goals
+- Feb 26: Pricing for Profit
+- Mar 26: Building Your Personal Authority
+- Apr 26: Systems That Sell While You Sleep
+- May 26: From Operator to Owner
+- Jun 26: Mid-Year Pivot Playbook
 
----
+## Style + constraints
+- Plus Jakarta Sans, dark navy theme. Pillar accent colors only.
+- No em or en dashes anywhere. ™ on brand terms (Clarity Profit Method, Engagement Pulse, etc.) where natural.
+- Sign-off: "From the Desk of Dr. Lyman Montgomery".
+- CTA varies by pillar (Faith -> Leadership Network, Compliance -> Compliance audit booking, Coaching -> Clarity call).
+- SEO: per-route Helmet (project uses react-helmet-async pattern), canonical `https://www.coachlyman.com/newsletter/{slug}`, Article JSON-LD.
+- Floating "Back to ERP" already global; respected.
 
-## Phase 3: ERP Simplification for New Users
-**Closes:** "decision fatigue / 50 things instead of 5" gap.
-
-### Behavior
-- If `profiles.experience_level = 'new'` (default): ERP shows **6 starter modules** (Sessions, Documents, Invoices, Funnels, Content Studio, Clarity Suite). One reveal button: "Show all 100+ apps."
-- If `experience_level = 'pro'`: current full grid.
-- Auto-promote to `pro` after 5 logins OR explicit toggle in Account.
-
-### Files
-- `src/pages/ERPControlCenter.tsx` — gate module grid on `experience_level`
-- `src/components/erp/StarterGrid.tsx` — curated 6-tile grid
-- `src/components/erp/RevealAllToggle.tsx`
-- `src/hooks/useExperienceLevel.ts`
-
-No new tables (uses column added in Phase 2 migration).
-
----
-
-## Phase 4: Native Mobile Wrapper (Capacitor)
-**Closes:** "no app store presence" gap.
-
-### Approach
-Wrap the existing site (already a PWA) with Capacitor. No app code rewrite. Ship to TestFlight + Play Internal first.
-
-### Files
-- `capacitor.config.ts` — appId `app.lovable.5df1ead5ecbf4aa88148a4fe5c89c565`, appName `coachlymancom`, server.url pointing at production domain
-- `package.json` — add `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, `@capacitor/android`, `@capacitor/push-notifications`, `@capacitor/app`
-- `src/lib/native.ts` — feature-detect Capacitor, hook push notifications into existing Resend/Twilio pipeline
-- README section: `npx cap add ios && npx cap sync && npx cap run ios`
-
-### What the user does on their side
-1. Export to GitHub, clone locally
-2. `npm install`
-3. `npx cap add ios` and/or `android`
-4. Open Xcode/Android Studio, set signing, submit to stores
-
-No schema changes. No backend changes.
-
----
-
-## Sequencing & checkpoints
-
-```text
-Phase 1 (Portal)  ──► E2E test ──► you approve ──►
-Phase 2 (Wizard)  ──► E2E test ──► you approve ──►
-Phase 3 (ERP gate) ──► E2E test ──► you approve ──►
-Phase 4 (Capacitor) ──► local build instructions ──► done
-```
-
-Each phase is one build-mode message from you ("ship phase 1"). I will not bundle phases. After each, I run the build-test cycle: full user flow, edge cases, empty states, then report.
-
----
-
-## Technical notes
-
-- **No auth rewrite.** Portal uses existing `useRequireAdmin`-style guard inverted (`useRequireAuth` — any signed-in user). New users land in portal by default; admins still land in ERP.
-- **No data duplication.** Portal reads from `bookings`, `proposals`, `invoices`, `learn_tracks`, `audio_library_subscriptions` — same tables ERP uses, scoped by `auth.uid()`.
-- **RLS already covers most of it.** Only new policy work is `session_notes`.
-- **AI cost controls untouched.** No new AI edge functions in this plan.
-- **Memory updates after Phase 1:** add `mem://features/client-portal` and `mem://architecture/experience-levels` so future sessions don't undo the split.
-
----
-
-## Estimated footprint
-
-| Phase | New files | Edited files | Migrations | Edge functions |
-|---|---|---|---|---|
-| 1 Portal | 9 | 2 | 1 | 0 |
-| 2 Wizard | 6 | 2 | 1 | 0 |
-| 3 ERP gate | 3 | 1 | 0 | 0 |
-| 4 Capacitor | 3 | 2 | 0 | 0 |
-| **Total** | **21** | **7** | **2** | **0** |
-
-Approve and I'll start with Phase 1.
+## Out of scope
+- No email send, no admin editor, no DB writes, no images generated, no changes to existing blog posts.

@@ -25,6 +25,7 @@ const footerSections = [
       { to: "/books", label: "Books" },
       { to: "/faqs", label: "FAQs" },
       { to: "/blog", label: "Blog" },
+      { to: "/newsletter", label: "Newsletter" },
     ],
   },
   {
