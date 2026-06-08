@@ -9,8 +9,10 @@ import {
   NEWSLETTERS,
   PILLAR_META,
   formatNewsletterDate,
+  getNewsletterImage,
   type NewsletterPillar,
 } from "@/data/newsletters";
+
 import { ArrowRight, Mail } from "lucide-react";
 
 type Filter = "all" | NewsletterPillar;
