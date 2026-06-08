@@ -107,6 +107,8 @@ const NewsletterIssue = () => {
         </div>
       </article>
 
+      <NewsletterEngagement slug={issue.slug} />
+
       {(prev || next) && (
         <section className="py-10 border-t border-border">
           <div className="container mx-auto px-4">
