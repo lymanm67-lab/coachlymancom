@@ -717,3 +717,15 @@ export function formatNewsletterDate(iso: string): string {
   const d = new Date(iso + "T00:00:00");
   return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
+
+export function getNewsletterImage(n: Pick<Newsletter, "slug" | "pillar">): string {
+  // Stable themed cover image per issue via Picsum seeded by slug
+  return `https://picsum.photos/seed/${encodeURIComponent(n.slug)}/1200/600`;
+}
+
+export function getPreviousNewsletters(current: Newsletter, count = 6): Newsletter[] {
+  return NEWSLETTERS.filter(
+    (n) => n.slug !== current.slug && n.publishedAt < current.publishedAt,
+  ).slice(0, count);
+}
+
