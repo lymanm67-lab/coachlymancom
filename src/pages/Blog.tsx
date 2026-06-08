@@ -85,6 +85,55 @@ const Blog = () => {
         </div>
       </section>
 
+      {/* Monthly Newsletter section */}
+      <section className="py-12 bg-dark-section/60 border-y border-border">
+        <div className="container mx-auto px-4">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-background/40 text-xs font-body text-muted-foreground mb-3">
+                  <Mail className="w-3.5 h-3.5" /> Monthly Newsletter
+                </div>
+                <h2 className="font-heading text-2xl md:text-3xl font-bold">
+                  Faith. Compliance. Coaching.
+                </h2>
+                <p className="text-sm text-muted-foreground font-body mt-1">
+                  One short issue per pillar, every month.
+                </p>
+              </div>
+              <Link
+                to="/newsletter"
+                className="text-sm font-body text-accent inline-flex items-center gap-1 hover:underline"
+              >
+                View full archive <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {NEWSLETTERS.slice(0, 6).map((n) => {
+                const meta = PILLAR_META[n.pillar];
+                return (
+                  <Link
+                    key={n.slug}
+                    to={`/newsletter/${n.slug}`}
+                    className={`rounded-xl border border-border bg-card/60 hover:bg-card transition p-5 ring-1 ${meta.ring}`}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-body border ${meta.chip}`}>
+                        {meta.label}
+                      </span>
+                      <span className="text-xs text-muted-foreground font-body">
+                        {formatNewsletterDate(n.publishedAt)}
+                      </span>
+                    </div>
+                    <h3 className="font-heading font-semibold leading-snug">{n.title}</h3>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <BlogCategoryFilter
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
