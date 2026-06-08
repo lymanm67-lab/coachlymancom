@@ -10,10 +10,13 @@ import {
   getNewsletterBySlug,
   getAdjacentInPillar,
   getRelatedNewsletters,
+  getPreviousNewsletters,
+  getNewsletterImage,
   PILLAR_META,
   formatNewsletterDate,
 } from "@/data/newsletters";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+
 
 const NewsletterIssue = () => {
   const { slug } = useParams<{ slug: string }>();
