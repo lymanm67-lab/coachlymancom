@@ -12242,6 +12242,38 @@ export type Database = {
     Functions: {
       cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
+      get_agreement_by_token: {
+        Args: { _token: string }
+        Returns: {
+          client_id: string | null
+          content: string
+          created_at: string
+          demo_audio_url: string | null
+          demo_date: string | null
+          id: string
+          notes: string | null
+          sent_at: string | null
+          share_token: string
+          signature_data_url: string | null
+          signed_at: string | null
+          signer_ip: string | null
+          signer_name: string | null
+          status: string
+          template_id: string | null
+          title: string
+          tts_overview: string | null
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+          viewed_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "agreements"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_booking_by_token: {
         Args: { _token: string }
         Returns: {
@@ -12263,7 +12295,60 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }
+      get_clarity_score_by_token: {
+        Args: { _token: string }
+        Returns: {
+          ai_feedback: string | null
+          answers: Json
+          created_at: string
+          dimension_scores: Json
+          email: string
+          id: string
+          name: string | null
+          pillar: string | null
+          recommendations: Json
+          share_token: string
+          tier: string
+          total_score: number
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "clarity_scores"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_daily_ai_usage: { Args: { _user_id: string }; Returns: number }
+      get_offer_launch_by_token: {
+        Args: { _token: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          deck_outline: Json | null
+          elapsed_seconds: number | null
+          email: string | null
+          email_sequence: Json | null
+          funnel_copy: Json | null
+          id: string
+          input: Json
+          pillar: string | null
+          roi_preset: Json | null
+          share_token: string
+          social_posts: Json | null
+          status: string
+          user_id: string | null
+          vsl_script: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "offer_launches"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_promissory_note_by_token: { Args: { _token: string }; Returns: Json }
+      get_proposal_by_token: { Args: { _token: string }; Returns: Json }
       get_survey_by_token: {
         Args: { _token: string }
         Returns: {
