@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
+import NewsletterEngagement from "@/components/NewsletterEngagement";
 import {
   getNewsletterBySlug,
   getAdjacentInPillar,
@@ -105,6 +106,8 @@ const NewsletterIssue = () => {
           </div>
         </div>
       </article>
+
+      <NewsletterEngagement slug={issue.slug} />
 
       {(prev || next) && (
         <section className="py-10 border-t border-border">
