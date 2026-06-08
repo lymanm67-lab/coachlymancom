@@ -12242,38 +12242,7 @@ export type Database = {
     Functions: {
       cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
-      get_agreement_by_token: {
-        Args: { _token: string }
-        Returns: {
-          client_id: string | null
-          content: string
-          created_at: string
-          demo_audio_url: string | null
-          demo_date: string | null
-          id: string
-          notes: string | null
-          sent_at: string | null
-          share_token: string
-          signature_data_url: string | null
-          signed_at: string | null
-          signer_ip: string | null
-          signer_name: string | null
-          status: string
-          template_id: string | null
-          title: string
-          tts_overview: string | null
-          updated_at: string
-          user_id: string
-          valid_until: string | null
-          viewed_at: string | null
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "agreements"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
+      get_agreement_by_token: { Args: { _token: string }; Returns: Json }
       get_booking_by_token: {
         Args: { _token: string }
         Returns: {
