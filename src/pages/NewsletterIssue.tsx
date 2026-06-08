@@ -10,10 +10,13 @@ import {
   getNewsletterBySlug,
   getAdjacentInPillar,
   getRelatedNewsletters,
+  getPreviousNewsletters,
+  getNewsletterImage,
   PILLAR_META,
   formatNewsletterDate,
 } from "@/data/newsletters";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+
 
 const NewsletterIssue = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -86,8 +89,18 @@ const NewsletterIssue = () => {
               </h1>
               <p className="text-lg text-muted-foreground font-body">{issue.excerpt}</p>
             </div>
+            <div className="max-w-5xl mx-auto mt-10">
+              <div className={`rounded-2xl overflow-hidden border border-border ring-1 ${meta.ring} aspect-[2/1] bg-muted/30`}>
+                <img
+                  src={getNewsletterImage(issue)}
+                  alt={issue.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </header>
+
 
         <div className="pb-16">
           <div className="container mx-auto px-4">
@@ -152,26 +165,97 @@ const NewsletterIssue = () => {
                 More from {meta.label}
               </h2>
               <div className="grid md:grid-cols-3 gap-6">
-                {related.map((n) => (
-                  <Link
-                    key={n.slug}
-                    to={`/newsletter/${n.slug}`}
-                    className={`rounded-2xl border border-border bg-card/60 hover:bg-card transition p-5 ring-1 ${meta.ring}`}
-                  >
-                    <span className="text-xs text-muted-foreground font-body">
-                      {formatNewsletterDate(n.publishedAt)}
-                    </span>
-                    <h3 className="font-heading text-lg font-semibold mt-2">{n.title}</h3>
-                    <p className="text-sm text-muted-foreground font-body mt-2 line-clamp-3">
-                      {n.excerpt}
-                    </p>
-                  </Link>
-                ))}
+                {related.map((n) => {
+                  const rMeta = PILLAR_META[n.pillar];
+                  return (
+                    <Link
+                      key={n.slug}
+                      to={`/newsletter/${n.slug}`}
+                      className={`rounded-2xl border border-border bg-card/60 hover:bg-card transition overflow-hidden ring-1 ${rMeta.ring} flex flex-col`}
+                    >
+                      <div className="aspect-[2/1] overflow-hidden bg-muted/30">
+                        <img
+                          src={getNewsletterImage(n)}
+                          alt={n.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="p-5">
+                        <span className="text-xs text-muted-foreground font-body">
+                          {formatNewsletterDate(n.publishedAt)}
+                        </span>
+                        <h3 className="font-heading text-lg font-semibold mt-2">{n.title}</h3>
+                        <p className="text-sm text-muted-foreground font-body mt-2 line-clamp-3">
+                          {n.excerpt}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>
         </section>
       )}
+
+      {(() => {
+        const previous = getPreviousNewsletters(issue, 6);
+        if (previous.length === 0) return null;
+        return (
+          <section className="py-12 border-t border-border bg-dark-section/40">
+            <div className="container mx-auto px-4">
+              <div className="max-w-7xl mx-auto">
+                <h2 className="font-heading text-2xl font-bold mb-6 text-center">
+                  Previous Issues
+                </h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {previous.map((n) => {
+                    const pMeta = PILLAR_META[n.pillar];
+                    return (
+                      <Link
+                        key={n.slug}
+                        to={`/newsletter/${n.slug}`}
+                        className="group flex gap-3 p-3 rounded-xl border border-border bg-card/40 hover:bg-card transition"
+                      >
+                        <div className="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-muted/30">
+                          <img
+                            src={getNewsletterImage(n)}
+                            alt={n.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          />
+                        </div>
+                        <div className="min-w-0 flex flex-col">
+                          <span className={`inline-block w-fit px-2 py-0.5 rounded-full text-[10px] font-body border ${pMeta.chip}`}>
+                            {pMeta.label}
+                          </span>
+                          <h3 className="font-heading text-sm font-semibold mt-1 line-clamp-2">
+                            {n.title}
+                          </h3>
+                          <span className="text-xs text-muted-foreground font-body mt-auto">
+                            {formatNewsletterDate(n.publishedAt)}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+                <div className="text-center mt-8">
+                  <Link
+                    to="/newsletter"
+                    className="inline-flex items-center gap-1 text-sm font-body text-primary hover:underline"
+                  >
+                    Browse the full archive <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
+
 
       <Footer />
     </div>
