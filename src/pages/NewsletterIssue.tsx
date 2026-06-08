@@ -89,8 +89,18 @@ const NewsletterIssue = () => {
               </h1>
               <p className="text-lg text-muted-foreground font-body">{issue.excerpt}</p>
             </div>
+            <div className="max-w-5xl mx-auto mt-10">
+              <div className="rounded-2xl overflow-hidden border border-border ring-1 ${meta.ring} aspect-[2/1] bg-muted/30">
+                <img
+                  src={getNewsletterImage(issue)}
+                  alt={issue.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </header>
+
 
         <div className="pb-16">
           <div className="container mx-auto px-4">
