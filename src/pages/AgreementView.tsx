@@ -27,17 +27,14 @@ const AgreementView = () => {
     queryKey: ["agreement-public", token],
     enabled: !!token,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("agreements")
-        .select("*, clients(name, company, email)")
-        .eq("share_token", token!)
-        .single();
+      const { data, error } = await supabase.rpc("get_agreement_by_token" as any, { _token: token! });
       if (error) throw error;
-
-      if (data.status === "sent") {
-        await supabase.from("agreements").update({ status: "viewed", viewed_at: new Date().toISOString() }).eq("id", data.id);
+      if (!data) throw new Error("Agreement not found");
+      const row: any = data;
+      if (row.status === "sent") {
+        await supabase.from("agreements").update({ status: "viewed", viewed_at: new Date().toISOString() }).eq("id", row.id);
       }
-      return data;
+      return row;
     },
   });
 

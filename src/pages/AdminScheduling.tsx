@@ -32,7 +32,7 @@ const AdminScheduling = () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
-    let { data: h } = await supabase.from("scheduling_hosts").select("*").eq("user_id", user.id).maybeSingle();
+    let { data: h } = await supabase.from("scheduling_hosts").select("id,user_id,slug,display_name,bio,avatar_url,timezone,google_calendar_id,outlook_calendar_id,outlook_email,outlook_connected_at,active,created_at,updated_at").eq("user_id", user.id).maybeSingle();
     if (!h) {
       const slug = `host-${user.id.slice(0, 8)}`;
       const { data: created } = await supabase.from("scheduling_hosts").insert({

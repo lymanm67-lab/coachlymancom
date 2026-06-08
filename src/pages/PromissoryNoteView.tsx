@@ -22,32 +22,19 @@ const PromissoryNoteView = () => {
   const [signerName, setSignerName] = useState("");
   const [payingId, setPayingId] = useState<string | null>(null);
 
-  const { data: note, isLoading, refetch } = useQuery({
+  const { data: bundle, isLoading, refetch } = useQuery({
     queryKey: ["promissory-note-public", token],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("promissory_notes")
-        .select("*, clients(name, company)")
-        .eq("share_token", token!)
-        .single();
+      const { data, error } = await supabase.rpc("get_promissory_note_by_token" as any, { _token: token! });
       if (error) throw error;
-      return data;
+      if (!data) throw new Error("Note not found");
+      return data as any;
     },
     enabled: !!token,
   });
 
-  const { data: payments } = useQuery({
-    queryKey: ["promissory-payments-public", note?.id],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("promissory_payments")
-        .select("*")
-        .eq("note_id", note!.id)
-        .order("payment_number");
-      return data || [];
-    },
-    enabled: !!note?.id,
-  });
+  const note = bundle?.note as any;
+  const payments = (bundle?.payments as any[]) || [];
 
   // Mark as viewed
   useEffect(() => {

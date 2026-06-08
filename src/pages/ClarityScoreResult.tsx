@@ -37,13 +37,10 @@ export default function ClarityScoreResult() {
   useEffect(() => {
     (async () => {
       if (!token) return;
-      const { data, error } = await supabase
-        .from("clarity_scores")
-        .select("*")
-        .eq("share_token", token)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("get_clarity_score_by_token" as any, { _token: token });
       if (error) console.error(error);
-      setRow(data as any);
+      const row = Array.isArray(data) ? data[0] : data;
+      setRow((row ?? null) as any);
       setLoading(false);
     })();
   }, [token]);

@@ -27,19 +27,20 @@ const ProposalView = () => {
   const [declineReason, setDeclineReason] = useState("");
   const [showDecline, setShowDecline] = useState(false);
 
-  const { data: proposal, isLoading, refetch } = useQuery({
+  const { data: bundle, isLoading, refetch } = useQuery({
     queryKey: ["proposal-public", token],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("proposals")
-        .select("*, clients(name, company, email, state)")
-        .eq("share_token", token!)
-        .single();
+      const { data, error } = await supabase.rpc("get_proposal_by_token" as any, { _token: token! });
       if (error) throw error;
-      return data;
+      if (!data) throw new Error("Proposal not found");
+      return data as any;
     },
     enabled: !!token,
   });
+
+  const proposal = bundle?.proposal as any;
+  const sections = (bundle?.sections as any[]) || [];
+  const lineItems = (bundle?.line_items as any[]) || [];
 
   const clientState = (proposal?.clients as any)?.state as string | null;
 
@@ -54,32 +55,6 @@ const ProposalView = () => {
       return data;
     },
     enabled: !!clientState,
-  });
-
-  const { data: sections } = useQuery({
-    queryKey: ["proposal-sections-public", proposal?.id],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("proposal_sections")
-        .select("*")
-        .eq("proposal_id", proposal!.id)
-        .order("sort_order");
-      return data || [];
-    },
-    enabled: !!proposal?.id,
-  });
-
-  const { data: lineItems } = useQuery({
-    queryKey: ["proposal-items-public", proposal?.id],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("proposal_line_items")
-        .select("*")
-        .eq("proposal_id", proposal!.id)
-        .order("sort_order");
-      return data || [];
-    },
-    enabled: !!proposal?.id,
   });
 
   // Prepopulate signer name from client
