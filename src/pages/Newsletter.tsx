@@ -98,29 +98,40 @@ const Newsletter = () => {
                 <Link
                   key={n.slug}
                   to={`/newsletter/${n.slug}`}
-                  className={`group rounded-2xl border border-border bg-card/60 hover:bg-card transition p-6 flex flex-col ring-1 ${meta.ring}`}
+                  className={`group rounded-2xl border border-border bg-card/60 hover:bg-card transition flex flex-col overflow-hidden ring-1 ${meta.ring}`}
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-body border ${meta.chip}`}
-                    >
-                      {meta.label}
-                    </span>
-                    <span className="text-xs text-muted-foreground font-body">
-                      {formatNewsletterDate(n.publishedAt)}
+                  <div className="aspect-[2/1] overflow-hidden bg-muted/30">
+                    <img
+                      src={getNewsletterImage(n)}
+                      alt={n.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-6 flex flex-col flex-1">
+                    <div className="flex items-center justify-between mb-4">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-body border ${meta.chip}`}
+                      >
+                        {meta.label}
+                      </span>
+                      <span className="text-xs text-muted-foreground font-body">
+                        {formatNewsletterDate(n.publishedAt)}
+                      </span>
+                    </div>
+                    <h2 className="font-heading text-xl font-semibold mb-3 leading-snug">
+                      {n.title}
+                    </h2>
+                    <p className="text-sm text-muted-foreground font-body mb-6 flex-1">
+                      {n.excerpt}
+                    </p>
+                    <span className={`inline-flex items-center gap-1 text-sm font-body ${meta.accent}`}>
+                      Read issue
+                      <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
                     </span>
                   </div>
-                  <h2 className="font-heading text-xl font-semibold mb-3 leading-snug">
-                    {n.title}
-                  </h2>
-                  <p className="text-sm text-muted-foreground font-body mb-6 flex-1">
-                    {n.excerpt}
-                  </p>
-                  <span className={`inline-flex items-center gap-1 text-sm font-body ${meta.accent}`}>
-                    Read issue
-                    <ArrowRight className="w-4 h-4 transition group-hover:translate-x-0.5" />
-                  </span>
                 </Link>
+
               );
             })}
           </div>
