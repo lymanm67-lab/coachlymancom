@@ -68,11 +68,8 @@ const ProposalView = () => {
 
   // Mark as viewed
   useEffect(() => {
-    if (proposal && proposal.status === "sent") {
-      supabase.from("proposals").update({
-        status: "viewed",
-        viewed_at: new Date().toISOString(),
-      }).eq("id", proposal.id).then(() => refetch());
+    if (proposal && proposal.status === "sent" && token) {
+      supabase.rpc("mark_proposal_viewed" as any, { _token: token }).then(() => refetch());
     }
   }, [proposal?.id]);
 
@@ -122,13 +119,11 @@ const ProposalView = () => {
     mutationFn: async () => {
       if (!signerName.trim()) throw new Error("Please enter your name");
       const sigData = canvasRef.current?.toDataURL("image/png");
-      const { error } = await supabase.from("proposals").update({
-        status: "accepted",
-        accepted_at: new Date().toISOString(),
-        signature_data_url: sigData,
-        signer_name: signerName.trim(),
-        signed_at: new Date().toISOString(),
-      }).eq("id", proposal!.id);
+      const { error } = await supabase.rpc("accept_proposal_by_token" as any, {
+        _token: token!,
+        _signer_name: signerName.trim(),
+        _signature_data_url: sigData,
+      });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -150,11 +145,10 @@ const ProposalView = () => {
 
   const declineMutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("proposals").update({
-        status: "declined",
-        declined_at: new Date().toISOString(),
-        decline_reason: declineReason || null,
-      }).eq("id", proposal!.id);
+      const { error } = await supabase.rpc("decline_proposal_by_token" as any, {
+        _token: token!,
+        _reason: declineReason || null,
+      });
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Proposal declined"); refetch(); },
