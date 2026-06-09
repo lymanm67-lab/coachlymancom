@@ -12,6 +12,7 @@ import {
   getRelatedNewsletters,
   getPreviousNewsletters,
   getNewsletterImage,
+  getNewsletterFallbackImage,
   PILLAR_META,
   formatNewsletterDate,
 } from "@/data/newsletters";
@@ -94,6 +95,7 @@ const NewsletterIssue = () => {
                 <img
                   src={getNewsletterImage(issue)}
                   alt={issue.title}
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = getNewsletterFallbackImage(issue); }}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -178,6 +180,7 @@ const NewsletterIssue = () => {
                           src={getNewsletterImage(n)}
                           alt={n.title}
                           loading="lazy"
+                          onError={(e) => { (e.currentTarget as HTMLImageElement).src = getNewsletterFallbackImage(n); }}
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -223,6 +226,7 @@ const NewsletterIssue = () => {
                             src={getNewsletterImage(n)}
                             alt={n.title}
                             loading="lazy"
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).src = getNewsletterFallbackImage(n); }}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
                         </div>

@@ -10,6 +10,7 @@ import {
   PILLAR_META,
   formatNewsletterDate,
   getNewsletterImage,
+  getNewsletterFallbackImage,
   type NewsletterPillar,
 } from "@/data/newsletters";
 
@@ -105,6 +106,7 @@ const Newsletter = () => {
                       src={getNewsletterImage(n)}
                       alt={n.title}
                       loading="lazy"
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = getNewsletterFallbackImage(n); }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
