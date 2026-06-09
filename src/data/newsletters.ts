@@ -771,7 +771,7 @@ const NEWSLETTER_PHOTO: Record<string, string> = {
   "coaching-2026-03-building-your-personal-authority":  "photo-1475721027785-f74eccf877e2",
   "coaching-2026-04-systems-that-sell-while-you-sleep": "photo-1518770660439-4636190af475",
   "coaching-2026-05-from-operator-to-owner":            "photo-1560472354-b33ff0c44a43",
-  "coaching-2026-06-mid-year-pivot-playbook":           "photo-1494891848038-7bd202a2afeb",
+  "coaching-2026-06-mid-year-pivot-playbook":           "photo-1469854523086-cc02fe5d8800",
 };
 
 export function getNewsletterImage(n: Pick<Newsletter, "slug" | "pillar" | "title">): string {
