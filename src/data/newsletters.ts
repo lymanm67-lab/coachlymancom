@@ -730,10 +730,61 @@ function hashString(s: string): number {
   return Math.abs(h);
 }
 
+// Curated topical hero photo per newsletter (Unsplash CDN, stable IDs).
+// If a photo ever fails to load, <img onError> swaps to getNewsletterFallbackImage().
+const NEWSLETTER_PHOTO: Record<string, string> = {
+  // FAITH
+  "faith-2025-07-faith-as-a-founders-operating-system": "photo-1507434965515-61970f2bd7c6",
+  "faith-2025-08-stewardship-over-hustle":              "photo-1469571486292-0ba58a3f068b",
+  "faith-2025-09-prayer-planned-quarters":              "photo-1499209974431-9dddcece7f88",
+  "faith-2025-10-tithing-your-time":                    "photo-1501139083538-0139583c060f",
+  "faith-2025-11-gratitude-as-a-growth-lever":          "photo-1517842645767-c639042777db",
+  "faith-2025-12-sabbath-for-builders":                 "photo-1470071459604-3b5ec3a7fe05",
+  "faith-2026-01-calling-vs-career":                    "photo-1476610182048-b716b8518aae",
+  "faith-2026-02-covenant-partnerships":                "photo-1521791136064-7986c2920216",
+  "faith-2026-03-faith-through-the-drought":            "photo-1500964757637-c85e8a162699",
+  "faith-2026-04-resurrection-math":                    "photo-1495573795945-21db8e1b3289",
+  "faith-2026-05-discipleship-in-the-workplace":        "photo-1543269865-cbf427effbad",
+  "faith-2026-06-generosity-that-compounds":            "photo-1532629345422-7515f3d16bb6",
+  // COMPLIANCE
+  "compliance-2025-07-the-founders-compliance-audit":   "photo-1450101499163-c8848c66ca85",
+  "compliance-2025-08-contracts-that-protect-cash-flow":"photo-1554224155-6726b3ff858f",
+  "compliance-2025-09-hr-risk-for-lean-teams":          "photo-1551836022-d5d88e9218df",
+  "compliance-2025-10-documentation-discipline":        "photo-1568667256549-094345857637",
+  "compliance-2025-11-vendor-and-1099-cleanup":         "photo-1554224154-26032ffc0d07",
+  "compliance-2025-12-year-end-books-and-tax-posture":  "photo-1554224154-22dec7ec8818",
+  "compliance-2026-01-entity-structure-refresh":        "photo-1454165804606-c3d57bc86b40",
+  "compliance-2026-02-data-privacy-without-a-legal-team":"photo-1563013544-824ae1b704d3",
+  "compliance-2026-03-employment-classification-rules": "photo-1521737711867-e3b97375f902",
+  "compliance-2026-04-insurance-coverage-founders-skip":"photo-1450101499163-c8848c66ca85",
+  "compliance-2026-05-policy-library-every-startup-needs":"photo-1507842217343-583bb7270b66",
+  "compliance-2026-06-mid-year-compliance-reset":       "photo-1606326608606-aa0b62935f2b",
+  // COACHING
+  "coaching-2025-07-clarity-beats-hustle":              "photo-1518186285589-2f7649de83e0",
+  "coaching-2025-08-the-profit-first-calendar":         "photo-1506784983877-45594efa4cbe",
+  "coaching-2025-09-hire-the-bottleneck":               "photo-1573497019940-1c28c88b4f3e",
+  "coaching-2025-10-selling-without-shouting":          "photo-1556761175-5973dc0f32e7",
+  "coaching-2025-11-offer-stack-engineering":           "photo-1518770660439-4636190af475",
+  "coaching-2025-12-year-end-founder-reset":            "photo-1483728642387-6c3bdd6c93e5",
+  "coaching-2026-01-12-week-plan-over-12-month-goals":  "photo-1506784365847-bbad939e9335",
+  "coaching-2026-02-pricing-for-profit":                "photo-1567427017947-545c5f8d16ad",
+  "coaching-2026-03-building-your-personal-authority":  "photo-1475721027785-f74eccf877e2",
+  "coaching-2026-04-systems-that-sell-while-you-sleep": "photo-1518770660439-4636190af475",
+  "coaching-2026-05-from-operator-to-owner":            "photo-1560472354-b33ff0c44a43",
+  "coaching-2026-06-mid-year-pivot-playbook":           "photo-1494891848038-7bd202a2afeb",
+};
+
 export function getNewsletterImage(n: Pick<Newsletter, "slug" | "pillar" | "title">): string {
+  const photoId = NEWSLETTER_PHOTO[n.slug];
+  if (photoId) {
+    return `https://images.unsplash.com/${photoId}?w=1600&h=800&fit=crop&auto=format&q=80`;
+  }
+  return getNewsletterFallbackImage(n);
+}
+
+export function getNewsletterFallbackImage(n: Pick<Newsletter, "slug" | "pillar" | "title">): string {
   const p = PILLAR_PALETTE[n.pillar];
   const seed = hashString(n.slug);
-  // Deterministic decorative orbs
   const orbs = Array.from({ length: 5 }, (_, i) => {
     const s = (seed >> (i * 3)) & 0xfff;
     const cx = 100 + (s % 1000);
@@ -756,7 +807,7 @@ export function getNewsletterImage(n: Pick<Newsletter, "slug" | "pillar" | "titl
     <g filter='url(#b)'>${orbs}</g>
     <rect x='60' y='60' width='180' height='6' fill='${p.accent}' rx='3'/>
     <text x='60' y='110' font-family='Plus Jakarta Sans, system-ui, sans-serif' font-size='22' font-weight='700' fill='${p.accent}' letter-spacing='4'>${p.label.toUpperCase()}</text>
-    <text x='60' y='320' font-family='Plus Jakarta Sans, system-ui, sans-serif' font-size='64' font-weight='800' fill='#ffffff' style='text-shadow: 0 2px 12px rgba(0,0,0,.5)'>
+    <text x='60' y='320' font-family='Plus Jakarta Sans, system-ui, sans-serif' font-size='64' font-weight='800' fill='#ffffff'>
       <tspan x='60' dy='0'>${title}</tspan>
     </text>
     <text x='60' y='540' font-family='Plus Jakarta Sans, system-ui, sans-serif' font-size='20' font-weight='600' fill='#ffffff' opacity='0.85'>Coach Lyman Newsletter</text>
