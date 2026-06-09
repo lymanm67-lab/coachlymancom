@@ -97,12 +97,11 @@ export default function NewsletterEngagement({ slug }: { slug: string }) {
 
   async function toggleReaction(kind: ReactionKind) {
     if (mine[kind]) {
-      const { error } = await supabase
-        .from("newsletter_reactions")
-        .delete()
-        .eq("slug", slug)
-        .eq("kind", kind)
-        .eq("fingerprint", fingerprint);
+      const { error } = await supabase.rpc("delete_newsletter_reaction" as any, {
+        _slug: slug,
+        _kind: kind,
+        _fingerprint: fingerprint,
+      });
       if (error) {
         toast.error("Could not update reaction");
         return;
