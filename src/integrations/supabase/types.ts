@@ -12240,8 +12240,24 @@ export type Database = {
       }
     }
     Functions: {
+      accept_proposal_by_token: {
+        Args: {
+          _signature_data_url: string
+          _signer_name: string
+          _token: string
+        }
+        Returns: undefined
+      }
       cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
+      decline_proposal_by_token: {
+        Args: { _reason: string; _token: string }
+        Returns: undefined
+      }
+      delete_newsletter_reaction: {
+        Args: { _fingerprint: string; _kind: string; _slug: string }
+        Returns: undefined
+      }
       get_agreement_by_token: { Args: { _token: string }; Returns: Json }
       get_booking_by_token: {
         Args: { _token: string }
@@ -12336,6 +12352,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
       submit_intake: {
         Args: { _answers: Json; _booking_id: string }
         Returns: string
