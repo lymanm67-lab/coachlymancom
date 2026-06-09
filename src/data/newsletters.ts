@@ -718,9 +718,50 @@ export function formatNewsletterDate(iso: string): string {
   return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
-export function getNewsletterImage(n: Pick<Newsletter, "slug" | "pillar">): string {
-  // Stable themed cover image per issue via Picsum seeded by slug
-  return `https://picsum.photos/seed/${encodeURIComponent(n.slug)}/1200/600`;
+const PILLAR_PALETTE: Record<Newsletter["pillar"], { from: string; via: string; to: string; accent: string; label: string }> = {
+  faith:      { from: "#1a0f00", via: "#3a1f00", to: "#7a4a00", accent: "#fbbf24", label: "Faith" },
+  compliance: { from: "#001a1a", via: "#003838", to: "#006d6d", accent: "#2dd4bf", label: "Compliance" },
+  coaching:   { from: "#1a1300", via: "#3a2a00", to: "#7a5a00", accent: "#eab308", label: "Coaching" },
+};
+
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Math.abs(h);
+}
+
+export function getNewsletterImage(n: Pick<Newsletter, "slug" | "pillar" | "title">): string {
+  const p = PILLAR_PALETTE[n.pillar];
+  const seed = hashString(n.slug);
+  // Deterministic decorative orbs
+  const orbs = Array.from({ length: 5 }, (_, i) => {
+    const s = (seed >> (i * 3)) & 0xfff;
+    const cx = 100 + (s % 1000);
+    const cy = 50 + ((s >> 4) % 500);
+    const r = 120 + ((s >> 8) % 220);
+    const op = 0.10 + (((s >> 6) % 20) / 100);
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.accent}" opacity="${op.toFixed(2)}"/>`;
+  }).join("");
+  const title = (n.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").slice(0, 60);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'>
+    <defs>
+      <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+        <stop offset='0%' stop-color='${p.from}'/>
+        <stop offset='55%' stop-color='${p.via}'/>
+        <stop offset='100%' stop-color='${p.to}'/>
+      </linearGradient>
+      <filter id='b'><feGaussianBlur stdDeviation='40'/></filter>
+    </defs>
+    <rect width='1200' height='600' fill='url(#g)'/>
+    <g filter='url(#b)'>${orbs}</g>
+    <rect x='60' y='60' width='180' height='6' fill='${p.accent}' rx='3'/>
+    <text x='60' y='110' font-family='Plus Jakarta Sans, system-ui, sans-serif' font-size='22' font-weight='700' fill='${p.accent}' letter-spacing='4'>${p.label.toUpperCase()}</text>
+    <text x='60' y='320' font-family='Plus Jakarta Sans, system-ui, sans-serif' font-size='64' font-weight='800' fill='#ffffff' style='text-shadow: 0 2px 12px rgba(0,0,0,.5)'>
+      <tspan x='60' dy='0'>${title}</tspan>
+    </text>
+    <text x='60' y='540' font-family='Plus Jakarta Sans, system-ui, sans-serif' font-size='20' font-weight='600' fill='#ffffff' opacity='0.85'>Coach Lyman Newsletter</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
 export function getPreviousNewsletters(current: Newsletter, count = 6): Newsletter[] {
