@@ -77,6 +77,7 @@ const OfferLaunchpadAdmin = lazy(() => import("@/pages/admin/OfferLaunchpadAdmin
 const BrandVoiceAdmin = lazy(() => import("@/pages/admin/BrandVoiceAdmin"));
 const SEOCommandCenter = lazy(() => import("@/pages/SEOCommandCenter"));
 const DevPoolReporterPage = lazy(() => import("@/pages/admin/DevPoolReporterPage"));
+const IWillPodcastAdmin = lazy(() => import("@/pages/IWillPodcastAdmin"));
 
 const P = PageTransition;
 
@@ -159,6 +160,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/offer-launchpad", element: <P><OfferLaunchpadAdmin /></P> },
   { path: "/admin/brand-voice", element: <P><BrandVoiceAdmin /></P> },
   { path: "/admin/seo-command-center", element: <P><SEOCommandCenter /></P> },
+  { path: "/admin/podcast", element: <P><IWillPodcastAdmin /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },

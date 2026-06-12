@@ -6943,6 +6943,173 @@ export type Database = {
           },
         ]
       }
+      iwill_episodes: {
+        Row: {
+          apple_embed_url: string | null
+          audio_url: string | null
+          chapters: Json | null
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          duration_seconds: number | null
+          episode_number: number | null
+          guest_bio: string | null
+          guest_company: string | null
+          guest_headshot_url: string | null
+          guest_name: string | null
+          guest_social_links: Json | null
+          id: string
+          published_at: string | null
+          recorded_at: string | null
+          seo_description: string | null
+          seo_title: string | null
+          show_notes_md: string | null
+          slug: string
+          spotify_embed_url: string | null
+          status: string
+          tags: string[] | null
+          title: string
+          transcript: string | null
+          updated_at: string
+          video_url: string | null
+          youtube_embed_url: string | null
+        }
+        Insert: {
+          apple_embed_url?: string | null
+          audio_url?: string | null
+          chapters?: Json | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          episode_number?: number | null
+          guest_bio?: string | null
+          guest_company?: string | null
+          guest_headshot_url?: string | null
+          guest_name?: string | null
+          guest_social_links?: Json | null
+          id?: string
+          published_at?: string | null
+          recorded_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          show_notes_md?: string | null
+          slug: string
+          spotify_embed_url?: string | null
+          status?: string
+          tags?: string[] | null
+          title: string
+          transcript?: string | null
+          updated_at?: string
+          video_url?: string | null
+          youtube_embed_url?: string | null
+        }
+        Update: {
+          apple_embed_url?: string | null
+          audio_url?: string | null
+          chapters?: Json | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          episode_number?: number | null
+          guest_bio?: string | null
+          guest_company?: string | null
+          guest_headshot_url?: string | null
+          guest_name?: string | null
+          guest_social_links?: Json | null
+          id?: string
+          published_at?: string | null
+          recorded_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          show_notes_md?: string | null
+          slug?: string
+          spotify_embed_url?: string | null
+          status?: string
+          tags?: string[] | null
+          title?: string
+          transcript?: string | null
+          updated_at?: string
+          video_url?: string | null
+          youtube_embed_url?: string | null
+        }
+        Relationships: []
+      }
+      iwill_guest_applications: {
+        Row: {
+          bio: string | null
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          internal_notes: string | null
+          linked_episode_id: string | null
+          name: string
+          phone: string | null
+          preferred_dates: Json | null
+          riverside_studio_url: string | null
+          scheduled_at: string | null
+          social_links: Json | null
+          source: string | null
+          status: string
+          topic_pitch: string
+          updated_at: string
+          website: string | null
+          why_you: string | null
+        }
+        Insert: {
+          bio?: string | null
+          company?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          internal_notes?: string | null
+          linked_episode_id?: string | null
+          name: string
+          phone?: string | null
+          preferred_dates?: Json | null
+          riverside_studio_url?: string | null
+          scheduled_at?: string | null
+          social_links?: Json | null
+          source?: string | null
+          status?: string
+          topic_pitch: string
+          updated_at?: string
+          website?: string | null
+          why_you?: string | null
+        }
+        Update: {
+          bio?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          internal_notes?: string | null
+          linked_episode_id?: string | null
+          name?: string
+          phone?: string | null
+          preferred_dates?: Json | null
+          riverside_studio_url?: string | null
+          scheduled_at?: string | null
+          social_links?: Json | null
+          source?: string | null
+          status?: string
+          topic_pitch?: string
+          updated_at?: string
+          website?: string | null
+          why_you?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "iwill_guest_applications_linked_episode_id_fkey"
+            columns: ["linked_episode_id"]
+            isOneToOne: false
+            referencedRelation: "iwill_episodes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lead_quality_feedback: {
         Row: {
           application_submitted: boolean

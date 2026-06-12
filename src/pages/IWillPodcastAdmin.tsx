@@ -1,0 +1,300 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useRequireAdmin } from "@/hooks/useRequireAdmin";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink } from "lucide-react";
+
+const EMPTY_EP = {
+  slug: "", episode_number: null as number | null, title: "", description: "",
+  guest_name: "", guest_bio: "", guest_company: "", guest_headshot_url: "",
+  recorded_at: "", published_at: "", status: "draft",
+  audio_url: "", video_url: "", duration_seconds: null as number | null,
+  show_notes_md: "", transcript: "",
+  spotify_embed_url: "", apple_embed_url: "", youtube_embed_url: "",
+  cover_image_url: "", seo_title: "", seo_description: "",
+};
+
+export default function IWillPodcastAdmin() {
+  useRequireAdmin();
+  const { toast } = useToast();
+  const [apps, setApps] = useState<any[]>([]);
+  const [eps, setEps] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<any | null>(null);
+  const [open, setOpen] = useState(false);
+  const [generating, setGenerating] = useState(false);
+
+  const refresh = async () => {
+    setLoading(true);
+    const [a, e] = await Promise.all([
+      (supabase as any).from("iwill_guest_applications").select("*").order("created_at", { ascending: false }),
+      (supabase as any).from("iwill_episodes").select("*").order("created_at", { ascending: false }),
+    ]);
+    setApps(a.data ?? []);
+    setEps(e.data ?? []);
+    setLoading(false);
+  };
+  useEffect(() => { refresh(); }, []);
+
+  const updateAppStatus = async (id: string, status: string, studio_url?: string) => {
+    const patch: any = { status };
+    if (studio_url !== undefined) patch.riverside_studio_url = studio_url;
+    const { error } = await (supabase as any).from("iwill_guest_applications").update(patch).eq("id", id);
+    if (error) toast({ title: "Update failed", description: error.message, variant: "destructive" });
+    else refresh();
+  };
+
+  const notifyGuest = async (app: any) => {
+    if (!app.riverside_studio_url) {
+      toast({ title: "Paste Riverside studio URL first", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.functions.invoke("podcast-notify-guest", {
+      body: {
+        application_id: app.id,
+        guest_name: app.name,
+        guest_email: app.email,
+        riverside_studio_url: app.riverside_studio_url,
+        scheduled_at: app.scheduled_at,
+      },
+    });
+    if (error) toast({ title: "Email failed", description: error.message, variant: "destructive" });
+    else {
+      toast({ title: "Guest notified", description: `Studio link sent to ${app.email}` });
+      await updateAppStatus(app.id, "scheduled");
+    }
+  };
+
+  const saveEpisode = async () => {
+    if (!editing) return;
+    const payload = { ...editing };
+    Object.keys(payload).forEach((k) => { if (payload[k] === "") payload[k] = null; });
+    if (!payload.slug || !payload.title) {
+      toast({ title: "Slug and title required", variant: "destructive" });
+      return;
+    }
+    const { error } = editing.id
+      ? await (supabase as any).from("iwill_episodes").update(payload).eq("id", editing.id)
+      : await (supabase as any).from("iwill_episodes").insert(payload);
+    if (error) { toast({ title: "Save failed", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Episode saved" });
+    setOpen(false);
+    setEditing(null);
+    refresh();
+  };
+
+  const deleteEpisode = async (id: string) => {
+    if (!confirm("Delete this episode?")) return;
+    const { error } = await (supabase as any).from("iwill_episodes").delete().eq("id", id);
+    if (error) toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+    else refresh();
+  };
+
+  const generateNotes = async () => {
+    if (!editing?.transcript && !editing?.description) {
+      toast({ title: "Add a transcript or description first", variant: "destructive" });
+      return;
+    }
+    setGenerating(true);
+    const { data, error } = await supabase.functions.invoke("podcast-generate-notes", {
+      body: { transcript: editing.transcript, title: editing.title, guest: editing.guest_name, description: editing.description },
+    });
+    setGenerating(false);
+    if (error) { toast({ title: "Generation failed", description: error.message, variant: "destructive" }); return; }
+    setEditing({
+      ...editing,
+      show_notes_md: data.show_notes_md ?? editing.show_notes_md,
+      chapters: data.chapters ?? editing.chapters,
+      seo_title: data.seo_title ?? editing.seo_title,
+      seo_description: data.seo_description ?? editing.seo_description,
+    });
+    toast({ title: "Notes generated" });
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-8 max-w-7xl">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="font-heading text-3xl font-black">I Will Podcast</h1>
+          <p className="text-muted-foreground">Manage guest applications and episodes.</p>
+        </div>
+        <div className="flex gap-2">
+          <Link to="/podcast/i-cant-to-i-will" target="_blank">
+            <Button variant="outline"><ExternalLink className="w-4 h-4 mr-1" /> View site</Button>
+          </Link>
+          <Button onClick={() => { setEditing({ ...EMPTY_EP }); setOpen(true); }}>
+            <Plus className="w-4 h-4 mr-1" /> New Episode
+          </Button>
+        </div>
+      </div>
+
+      <Tabs defaultValue="applications">
+        <TabsList>
+          <TabsTrigger value="applications">Applications ({apps.filter(a => a.status === "pending").length})</TabsTrigger>
+          <TabsTrigger value="episodes">Episodes ({eps.length})</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="applications" className="space-y-4 mt-4">
+          {loading ? <p>Loading...</p> : apps.length === 0 ? (
+            <Card><CardContent className="p-8 text-center text-muted-foreground">No applications yet.</CardContent></Card>
+          ) : apps.map((a) => (
+            <Card key={a.id}>
+              <CardContent className="p-5 space-y-3">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-bold">{a.name}</h3>
+                      <Badge variant={a.status === "pending" ? "secondary" : a.status === "declined" ? "destructive" : "default"}>{a.status}</Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{a.email} {a.company && `• ${a.company}`}</p>
+                    {a.website && <a href={a.website} target="_blank" rel="noopener" className="text-sm text-primary hover:underline">{a.website}</a>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString()}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-muted-foreground">Pitch</p>
+                  <p className="text-sm whitespace-pre-wrap">{a.topic_pitch}</p>
+                </div>
+                {a.bio && <div><p className="text-xs font-semibold uppercase text-muted-foreground">Bio</p><p className="text-sm">{a.bio}</p></div>}
+                {a.why_you && <div><p className="text-xs font-semibold uppercase text-muted-foreground">Why now</p><p className="text-sm">{a.why_you}</p></div>}
+
+                <div className="flex flex-wrap gap-2 items-end pt-2 border-t">
+                  <div className="flex-1 min-w-[280px]">
+                    <Label className="text-xs">Riverside studio URL</Label>
+                    <Input
+                      defaultValue={a.riverside_studio_url || ""}
+                      onBlur={(e) => e.target.value !== (a.riverside_studio_url || "") && updateAppStatus(a.id, a.status, e.target.value)}
+                      placeholder="https://riverside.fm/studio/..."
+                    />
+                  </div>
+                  <Select value={a.status} onValueChange={(v) => updateAppStatus(a.id, v)}>
+                    <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="scheduled">Scheduled</SelectItem>
+                      <SelectItem value="recorded">Recorded</SelectItem>
+                      <SelectItem value="declined">Declined</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button size="sm" onClick={() => notifyGuest(a)}>
+                    <Mail className="w-4 h-4 mr-1" /> Email Studio Link
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </TabsContent>
+
+        <TabsContent value="episodes" className="space-y-3 mt-4">
+          {loading ? <p>Loading...</p> : eps.length === 0 ? (
+            <Card><CardContent className="p-8 text-center text-muted-foreground">No episodes yet. Click "New Episode" to add one.</CardContent></Card>
+          ) : eps.map((ep) => (
+            <Card key={ep.id}>
+              <CardContent className="p-4 flex items-center justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    {ep.episode_number != null && <span className="text-xs text-muted-foreground">#{ep.episode_number}</span>}
+                    <h3 className="font-semibold truncate">{ep.title}</h3>
+                    <Badge variant={ep.status === "published" ? "default" : "secondary"}>{ep.status}</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground truncate">{ep.guest_name} {ep.slug && `• /${ep.slug}`}</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="icon" variant="ghost" onClick={() => { setEditing({ ...ep }); setOpen(true); }}>
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+                  <Button size="icon" variant="ghost" onClick={() => deleteEpisode(ep.id)}>
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </TabsContent>
+      </Tabs>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editing?.id ? "Edit Episode" : "New Episode"}</DialogTitle>
+          </DialogHeader>
+          {editing && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Episode #</Label><Input type="number" value={editing.episode_number ?? ""} onChange={(e) => setEditing({ ...editing, episode_number: e.target.value ? Number(e.target.value) : null })} /></div>
+                <div><Label>Status</Label>
+                  <Select value={editing.status} onValueChange={(v) => setEditing({ ...editing, status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="scheduled">Scheduled</SelectItem>
+                      <SelectItem value="published">Published</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div><Label>Slug *</Label><Input value={editing.slug || ""} onChange={(e) => setEditing({ ...editing, slug: e.target.value })} placeholder="ep-01-guest-name" /></div>
+              <div><Label>Title *</Label><Input value={editing.title || ""} onChange={(e) => setEditing({ ...editing, title: e.target.value })} /></div>
+              <div><Label>Description</Label><Textarea rows={3} value={editing.description || ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Guest name</Label><Input value={editing.guest_name || ""} onChange={(e) => setEditing({ ...editing, guest_name: e.target.value })} /></div>
+                <div><Label>Guest company / title</Label><Input value={editing.guest_company || ""} onChange={(e) => setEditing({ ...editing, guest_company: e.target.value })} /></div>
+              </div>
+              <div><Label>Guest bio</Label><Textarea rows={2} value={editing.guest_bio || ""} onChange={(e) => setEditing({ ...editing, guest_bio: e.target.value })} /></div>
+              <div><Label>Guest headshot URL</Label><Input value={editing.guest_headshot_url || ""} onChange={(e) => setEditing({ ...editing, guest_headshot_url: e.target.value })} /></div>
+              <div><Label>Cover image URL (optional, uses default if blank)</Label><Input value={editing.cover_image_url || ""} onChange={(e) => setEditing({ ...editing, cover_image_url: e.target.value })} /></div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Audio URL (mp3)</Label><Input value={editing.audio_url || ""} onChange={(e) => setEditing({ ...editing, audio_url: e.target.value })} /></div>
+                <div><Label>Video URL (mp4)</Label><Input value={editing.video_url || ""} onChange={(e) => setEditing({ ...editing, video_url: e.target.value })} /></div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div><Label>Duration (sec)</Label><Input type="number" value={editing.duration_seconds ?? ""} onChange={(e) => setEditing({ ...editing, duration_seconds: e.target.value ? Number(e.target.value) : null })} /></div>
+                <div><Label>Recorded at</Label><Input type="datetime-local" value={editing.recorded_at?.slice(0, 16) || ""} onChange={(e) => setEditing({ ...editing, recorded_at: e.target.value })} /></div>
+                <div><Label>Published at</Label><Input type="datetime-local" value={editing.published_at?.slice(0, 16) || ""} onChange={(e) => setEditing({ ...editing, published_at: e.target.value })} /></div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div><Label>Spotify URL</Label><Input value={editing.spotify_embed_url || ""} onChange={(e) => setEditing({ ...editing, spotify_embed_url: e.target.value })} /></div>
+                <div><Label>Apple URL</Label><Input value={editing.apple_embed_url || ""} onChange={(e) => setEditing({ ...editing, apple_embed_url: e.target.value })} /></div>
+                <div><Label>YouTube embed</Label><Input value={editing.youtube_embed_url || ""} onChange={(e) => setEditing({ ...editing, youtube_embed_url: e.target.value })} /></div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <Label>Transcript</Label>
+                  <Button size="sm" variant="outline" onClick={generateNotes} disabled={generating}>
+                    <Sparkles className="w-3 h-3 mr-1" /> {generating ? "Generating..." : "Generate notes from transcript"}
+                  </Button>
+                </div>
+                <Textarea rows={6} value={editing.transcript || ""} onChange={(e) => setEditing({ ...editing, transcript: e.target.value })} placeholder="Paste full transcript here" />
+              </div>
+              <div><Label>Show notes (markdown)</Label><Textarea rows={8} value={editing.show_notes_md || ""} onChange={(e) => setEditing({ ...editing, show_notes_md: e.target.value })} /></div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>SEO title</Label><Input value={editing.seo_title || ""} onChange={(e) => setEditing({ ...editing, seo_title: e.target.value })} /></div>
+                <div><Label>SEO description</Label><Input value={editing.seo_description || ""} onChange={(e) => setEditing({ ...editing, seo_description: e.target.value })} /></div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={saveEpisode}>Save Episode</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

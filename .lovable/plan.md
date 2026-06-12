@@ -1,87 +1,73 @@
-## Goal
-Ship 36 full-content monthly newsletters: 12 Faith, 12 Compliance, 12 Coaching, each dated Jul 2025 through Jun 2026. Static (in code), no DB, no email send.
+# From I Can't to I Will — Podcast Platform Plan
 
-## New files
+## Riverside recommendation
+Riverside has no public API. Best fit for your workflow:
 
-1. `src/data/newsletters.ts`
-   - Typed array of 36 issues. Each: `slug`, `title`, `pillar` ('faith' | 'compliance' | 'coaching'), `publishedAt` (1st of month), `excerpt`, `bodyMarkdown` (600-900 words), `cta` (label + href).
-   - Helpers: `getNewsletterBySlug`, `getNewslettersByPillar`, `getRelatedNewsletters` (same pillar, prev/next).
-   - Slug pattern: `{pillar}-{yyyy-mm}-{kebab-title}`.
+**Hybrid manual studio link.** Guest fills a public application form → you approve in admin → you paste the Riverside studio URL for that episode → system auto-emails the guest a branded confirmation with the studio link, tech checklist, and calendar invite. After recording, you upload the final MP3/MP4 + transcript in admin and publish.
 
-2. `src/pages/Newsletter.tsx` (archive at `/newsletter`)
-   - Hero with pillar filter tabs (All / Faith / Compliance / Coaching).
-   - Grouped by month, card grid; pillar color chip (Amber/Teal/Gold).
-   - Helmet: title, description, canonical `https://www.coachlyman.com/newsletter`.
+This keeps Riverside as the recording tool without fighting a missing API, and centralizes everything else in your existing stack.
 
-3. `src/pages/NewsletterIssue.tsx` (detail at `/newsletter/:slug`)
-   - Markdown body render (reuse existing renderer used by Blog if present, else minimal `react-markdown`-style or inline parser already in repo).
-   - Pillar badge, published date, "From the Desk of Dr. Lyman" sign-off block, CTA button.
-   - Prev/next within same pillar; "More from {Pillar}" 3-card strip.
-   - Helmet: per-route title (<60 chars), description (<160), canonical, Article JSON-LD with `datePublished`, `author: Dr. Lyman Montgomery`.
-   - 404 fallback if slug not found.
+## Scope (matches your selections)
+1. Public podcast page at `/podcast/i-cant-to-i-will` (separate from the existing Sacred Greeks `/podcast`)
+2. Guest application + booking flow at `/podcast/i-cant-to-i-will/be-a-guest`
+3. Admin episode manager (under existing Admin Dashboard → new "I Will Podcast" tab)
+4. AI show notes + transcript generation (Lovable AI Gateway, with quota/cache per existing AI cost controls)
+5. On-site audio/video player + per-episode external embeds (Spotify/Apple/YouTube) + auto-generated RSS feed
 
-## Edits
+## Architecture
 
-4. `src/routes/publicRoutes.tsx`
-   - Add lazy routes for `/newsletter` and `/newsletter/:slug`.
+```text
+Public                          Admin                       Backend
+──────                          ─────                       ───────
+/podcast/i-cant-to-i-will  ──>  PodcastAdmin (new tab) ──>  edge: podcast-generate-notes
+  cover + episodes list           - guests inbox            edge: podcast-rss (public, returns XML)
+  episode page + player           - episode CRUD            edge: podcast-notify-guest (Resend)
+                                  - upload audio/video      tables: iwill_episodes,
+/be-a-guest (form)         ──>     - paste Riverside URL            iwill_guest_applications
+  application                     - generate notes/transcript
+                                  - publish toggle
+```
 
-5. `src/pages/Blog.tsx`
-   - Render a "Monthly Newsletter" section above existing DB posts, listing the 36 newsletters as cards (sorted newest first) linking to `/newsletter/:slug`. Replace existing sidebar single-issue link with link to `/newsletter` archive.
+## Data model (new tables in `public`)
 
-6. `src/components/Footer.tsx`
-   - Add "Newsletter" link (to `/newsletter`) under Resources.
+- `iwill_episodes` — slug, episode_number, title, description, guest_name, guest_bio, guest_headshot_url, recorded_at, published_at, status (draft/scheduled/published), audio_url, video_url, duration_seconds, show_notes_md, transcript, spotify_embed_url, apple_embed_url, youtube_embed_url, cover_image_url, seo_meta
+- `iwill_guest_applications` — name, email, company, topic_pitch, bio, social_links jsonb, preferred_dates jsonb, status (pending/approved/scheduled/recorded/declined), riverside_studio_url, scheduled_at, internal_notes, linked_episode_id
 
-## Content plan (titles, by pillar, Jul 2025 -> Jun 2026)
+Both follow your standard GRANT pattern: anon INSERT on applications (public form), admin-only on everything else, public SELECT on `iwill_episodes` where `status='published'`.
 
-Faith (Amber):
-- Jul 25: Faith as a Founder's Operating System
-- Aug 25: Stewardship Over Hustle
-- Sep 25: Prayer-Planned Quarters
-- Oct 25: Tithing Your Time
-- Nov 25: Gratitude as a Growth Lever
-- Dec 25: Sabbath for Builders
-- Jan 26: Calling vs Career
-- Feb 26: Covenant Partnerships
-- Mar 26: Faith Through the Drought
-- Apr 26: Resurrection Math (recovering failed launches)
-- May 26: Discipleship in the Workplace
-- Jun 26: Generosity that Compounds
+## Edge functions
 
-Compliance (Teal):
-- Jul 25: The Founder's Compliance Audit
-- Aug 25: Contracts That Protect Cash Flow
-- Sep 25: HR Risk for Lean Teams
-- Oct 25: Documentation Discipline
-- Nov 25: Vendor and 1099 Cleanup Before Year End
-- Dec 25: Year-End Books and Tax Posture
-- Jan 26: Entity Structure Refresh
-- Feb 26: Data Privacy Without a Legal Team
-- Mar 26: Employment Classification Rules
-- Apr 26: Insurance Coverage Founders Skip
-- May 26: Policy Library Every Startup Needs
-- Jun 26: Mid-Year Compliance Reset
+- `podcast-notify-guest` — Resend templated email: approval + Riverside link + checklist
+- `podcast-generate-notes` — takes transcript or audio URL, returns show notes, chapter timestamps, episode title suggestions, social posts. Uses Lovable AI Gateway, enforces 100/user/day quota + 24h cache (per your AI cost controls rule)
+- `podcast-rss` — public, no JWT, returns iTunes-compliant XML feed of published episodes for Apple/Spotify submission
 
-Coaching (Gold):
-- Jul 25: Clarity Beats Hustle
-- Aug 25: The Profit-First Calendar
-- Sep 25: Hire the Bottleneck
-- Oct 25: Selling Without Shouting
-- Nov 25: Offer Stack Engineering
-- Dec 25: Year-End Founder Reset
-- Jan 26: 12-Week Plan Over 12-Month Goals
-- Feb 26: Pricing for Profit
-- Mar 26: Building Your Personal Authority
-- Apr 26: Systems That Sell While You Sleep
-- May 26: From Operator to Owner
-- Jun 26: Mid-Year Pivot Playbook
+## UI components
 
-## Style + constraints
-- Plus Jakarta Sans, dark navy theme. Pillar accent colors only.
-- No em or en dashes anywhere. ™ on brand terms (Clarity Profit Method, Engagement Pulse, etc.) where natural.
-- Sign-off: "From the Desk of Dr. Lyman Montgomery".
-- CTA varies by pillar (Faith -> Leadership Network, Compliance -> Compliance audit booking, Coaching -> Clarity call).
-- SEO: per-route Helmet (project uses react-helmet-async pattern), canonical `https://www.coachlyman.com/newsletter/{slug}`, Article JSON-LD.
-- Floating "Back to ERP" already global; respected.
+- `IWillPodcastPage.tsx` — hero with the uploaded cover art, latest episode player, episode grid, subscribe row (Apple/Spotify/YouTube/RSS), "Be a guest" CTA
+- `IWillEpisodePage.tsx` — full player, show notes, transcript accordion, guest card, share buttons, related episodes
+- `BeAGuestForm.tsx` — branded application form, success state
+- `IWillPodcastAdmin.tsx` — new tab in existing Admin Dashboard with two sub-tabs: Applications inbox, Episodes manager (create/edit/upload/publish, one-click "Generate notes")
 
-## Out of scope
-- No email send, no admin editor, no DB writes, no images generated, no changes to existing blog posts.
+## Assets & branding
+- Upload your cover art (`/mnt/user-uploads/podcast_cover.png`) to a new public storage bucket `podcast-assets` and use it as default cover
+- Brand colors: dark navy + gold (matches both your existing theme and the cover art)
+- No em-dashes in any copy (per your writing rules)
+
+## Storage
+- New public bucket `podcast-assets` for cover art, guest headshots, audio/video uploads
+- RLS: public read, authenticated admin write
+
+## Out of scope (call out so we don't sprawl)
+- No auto-sync to Spotify/Apple beyond providing the RSS URL — you submit the feed once per platform
+- No Riverside API integration (none exists publicly)
+- No payment/sponsorship flow yet
+- No comments/likes on episodes yet
+
+## Build order (so we can verify each layer)
+1. Migration: tables + bucket + RLS + GRANTs
+2. Upload cover art, build public podcast page + episode page (with seed episode for testing)
+3. Be-a-Guest form + applications inbox in admin
+4. Episode admin CRUD + Resend notify edge function
+5. AI show notes edge function + admin button
+6. RSS feed edge function + subscribe row links
+7. End-to-end test: submit application → approve+notify → create episode → upload audio → generate notes → publish → verify on public page + RSS
