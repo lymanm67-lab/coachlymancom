@@ -1,25 +1,4 @@
 project_id = "vbslhjddwpnditniodwh"
 
-[functions.qsv-track]
-verify_jwt = false
-
-[functions.qsv-unlock]
-verify_jwt = false
-
-[functions.qsv-postprocess]
-verify_jwt = false
-
-[functions.qsv-gif-callback]
-verify_jwt = false
-
-[functions.qsv-transcribe]
-verify_jwt = false
-
-[functions.seed-weekly-cadence]
-verify_jwt = false
-
-[functions.cadence-daily-reminder]
-verify_jwt = false
-
-[functions.cadence-complete-task]
+[functions.podcast-rss]
 verify_jwt = false
