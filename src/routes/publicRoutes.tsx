@@ -106,6 +106,11 @@ const NotFound = lazy(() => import("@/pages/NotFound"));
 const Credentials = lazy(() => import("@/pages/Credentials"));
 const Newsletter = lazy(() => import("@/pages/Newsletter"));
 const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssue"));
+const IWillPodcastPage = lazy(() => import("@/pages/IWillPodcastPage"));
+const IWillEpisodePage = lazy(() => import("@/pages/IWillEpisodePage"));
+const IWillBeAGuest = lazy(() => import("@/pages/IWillBeAGuest"));
+
+
 
 const P = PageTransition;
 
@@ -154,6 +159,9 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/clarity-app/persona-builder", element: <P><ClarityPersonaBuilder /></P> },
   { path: "/example-articles", element: <P><ExampleArticles /></P> },
   { path: "/podcast", element: <P><PodcastPromo /></P> },
+  { path: "/podcast/i-cant-to-i-will", element: <P><IWillPodcastPage /></P> },
+  { path: "/podcast/i-cant-to-i-will/be-a-guest", element: <P><IWillBeAGuest /></P> },
+  { path: "/podcast/i-cant-to-i-will/:slug", element: <P><IWillEpisodePage /></P> },
   { path: "/roi-calculator", element: <P><ROICalculatorPage /></P> },
   { path: "/products", element: <P><Products /></P> },
   { path: "/gifts", element: <P><Gifts /></P> },
