@@ -12,7 +12,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink } from "lucide-react";
+import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+
+const RSS_URL = "https://vbslhjddwpnditniodwh.supabase.co/functions/v1/podcast-rss";
 
 const EMPTY_EP = {
   slug: "", episode_number: null as number | null, title: "", description: "",
@@ -33,18 +36,37 @@ export default function IWillPodcastAdmin() {
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [settings, setSettings] = useState<any>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const refresh = async () => {
     setLoading(true);
-    const [a, e] = await Promise.all([
+    const [a, e, s] = await Promise.all([
       (supabase as any).from("iwill_guest_applications").select("*").order("created_at", { ascending: false }),
       (supabase as any).from("iwill_episodes").select("*").order("created_at", { ascending: false }),
+      (supabase as any).from("podcast_settings").select("*").eq("id", 1).maybeSingle(),
     ]);
     setApps(a.data ?? []);
     setEps(e.data ?? []);
+    setSettings(s.data ?? null);
     setLoading(false);
   };
   useEffect(() => { refresh(); }, []);
+
+  const saveSettings = async () => {
+    if (!settings) return;
+    setSavingSettings(true);
+    const { id, updated_at, ...patch } = settings;
+    const { error } = await (supabase as any).from("podcast_settings").update(patch).eq("id", 1);
+    setSavingSettings(false);
+    if (error) toast({ title: "Save failed", description: error.message, variant: "destructive" });
+    else toast({ title: "Podcast settings saved", description: "RSS feed updated. Apple/Spotify will pick up changes on next poll." });
+  };
+
+  const copyRss = () => {
+    navigator.clipboard.writeText(RSS_URL);
+    toast({ title: "RSS URL copied" });
+  };
 
   const updateAppStatus = async (id: string, status: string, studio_url?: string) => {
     const patch: any = { status };
@@ -142,7 +164,94 @@ export default function IWillPodcastAdmin() {
         <TabsList>
           <TabsTrigger value="applications">Applications ({apps.filter(a => a.status === "pending").length})</TabsTrigger>
           <TabsTrigger value="episodes">Episodes ({eps.length})</TabsTrigger>
+          <TabsTrigger value="distribution"><Rss className="w-3 h-3 mr-1" />Distribution</TabsTrigger>
+          <TabsTrigger value="settings"><Settings className="w-3 h-3 mr-1" />Settings</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="distribution" className="space-y-4 mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>RSS Feed</CardTitle>
+              <CardDescription>Submit this URL to Apple Podcasts, Spotify, and any other directory. They re-poll automatically.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex gap-2">
+                <Input readOnly value={RSS_URL} className="font-mono text-xs" />
+                <Button onClick={copyRss} variant="outline"><Copy className="w-4 h-4 mr-1" />Copy</Button>
+                <a href={RSS_URL} target="_blank" rel="noopener"><Button variant="outline"><ExternalLink className="w-4 h-4 mr-1" />Open</Button></a>
+              </div>
+              <div className="grid md:grid-cols-2 gap-3 pt-2">
+                <a href="https://podcastsconnect.apple.com" target="_blank" rel="noopener" className="block">
+                  <Card className="hover:border-primary transition-colors h-full">
+                    <CardContent className="p-4">
+                      <h4 className="font-bold mb-1">1. Apple Podcasts Connect</h4>
+                      <p className="text-xs text-muted-foreground mb-2">Sign in with Apple ID → "+" → New Show → Add via RSS → paste URL above. Approval: 1 to 5 days.</p>
+                      <Badge variant="secondary">Submit →</Badge>
+                    </CardContent>
+                  </Card>
+                </a>
+                <a href="https://podcasters.spotify.com" target="_blank" rel="noopener" className="block">
+                  <Card className="hover:border-primary transition-colors h-full">
+                    <CardContent className="p-4">
+                      <h4 className="font-bold mb-1">2. Spotify for Podcasters</h4>
+                      <p className="text-xs text-muted-foreground mb-2">Sign up → Add your podcast → paste RSS URL. Approval: usually a few hours.</p>
+                      <Badge variant="secondary">Submit →</Badge>
+                    </CardContent>
+                  </Card>
+                </a>
+              </div>
+              <div className="bg-muted rounded-md p-4 text-sm space-y-2">
+                <p className="font-semibold">Before submitting, confirm:</p>
+                <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                  <li>At least 1 episode with status "published" and a real MP3 audio URL ({eps.filter(e => e.status === "published" && e.audio_url).length} ready)</li>
+                  <li>Cover art is square and at least 1400x1400 px</li>
+                  <li>Owner email below is valid and monitored (Apple sends verification)</li>
+                </ul>
+              </div>
+              {settings && (
+                <p className="text-xs text-muted-foreground">After Apple/Spotify approve, paste your show URLs in the Settings tab so the "Listen on" buttons work.</p>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="settings" className="space-y-4 mt-4">
+          {!settings ? <p>Loading...</p> : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Podcast Settings</CardTitle>
+                <CardDescription>Powers the RSS feed and "Listen on" buttons. No code changes needed.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div><Label>Title</Label><Input value={settings.title || ""} onChange={(e) => setSettings({ ...settings, title: e.target.value })} /></div>
+                <div><Label>Description / summary</Label><Textarea rows={3} value={settings.description || ""} onChange={(e) => setSettings({ ...settings, description: e.target.value })} /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Author</Label><Input value={settings.author || ""} onChange={(e) => setSettings({ ...settings, author: e.target.value })} /></div>
+                  <div><Label>Copyright</Label><Input value={settings.copyright || ""} onChange={(e) => setSettings({ ...settings, copyright: e.target.value })} /></div>
+                  <div><Label>Owner name</Label><Input value={settings.owner_name || ""} onChange={(e) => setSettings({ ...settings, owner_name: e.target.value })} /></div>
+                  <div><Label>Owner email (Apple verification)</Label><Input type="email" value={settings.owner_email || ""} onChange={(e) => setSettings({ ...settings, owner_email: e.target.value })} /></div>
+                  <div><Label>Language</Label><Input value={settings.language || "en-us"} onChange={(e) => setSettings({ ...settings, language: e.target.value })} /></div>
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1"><Label>Explicit content</Label><p className="text-xs text-muted-foreground">Mark true if any episode has explicit language.</p></div>
+                    <Switch checked={!!settings.explicit} onCheckedChange={(v) => setSettings({ ...settings, explicit: v })} />
+                  </div>
+                  <div><Label>Primary category</Label><Input value={settings.category || ""} onChange={(e) => setSettings({ ...settings, category: e.target.value })} placeholder="Business" /></div>
+                  <div><Label>Subcategory</Label><Input value={settings.subcategory || ""} onChange={(e) => setSettings({ ...settings, subcategory: e.target.value })} placeholder="Entrepreneurship" /></div>
+                </div>
+                <div><Label>Cover art URL (≥ 1400x1400)</Label><Input value={settings.cover_url || ""} onChange={(e) => setSettings({ ...settings, cover_url: e.target.value })} /></div>
+                <div className="border-t pt-3 space-y-3">
+                  <p className="text-sm font-semibold">"Listen on" links (fill after directories approve)</p>
+                  <div><Label>Apple Podcasts show URL</Label><Input value={settings.apple_show_url || ""} onChange={(e) => setSettings({ ...settings, apple_show_url: e.target.value })} placeholder="https://podcasts.apple.com/..." /></div>
+                  <div><Label>Spotify show URL</Label><Input value={settings.spotify_show_url || ""} onChange={(e) => setSettings({ ...settings, spotify_show_url: e.target.value })} placeholder="https://open.spotify.com/show/..." /></div>
+                  <div><Label>YouTube channel URL</Label><Input value={settings.youtube_channel_url || ""} onChange={(e) => setSettings({ ...settings, youtube_channel_url: e.target.value })} /></div>
+                </div>
+                <div className="flex justify-end pt-2">
+                  <Button onClick={saveSettings} disabled={savingSettings}>{savingSettings ? "Saving..." : "Save settings"}</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
 
         <TabsContent value="applications" className="space-y-4 mt-4">
           {loading ? <p>Loading...</p> : apps.length === 0 ? (
