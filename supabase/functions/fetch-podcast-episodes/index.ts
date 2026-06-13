@@ -80,8 +80,13 @@ serve(async (req) => {
     const data = await response.json();
     const jellypodEpisodes: JellypodEpisode[] = data.data || [];
 
-    const episodes: PodcastEpisode[] = jellypodEpisodes.map((ep) => {
-      const { iso, display } = formatDate(ep.created_at);
+    // Stagger display dates every 2 weeks from today backwards
+    // so episodes don't all show the same created_at date.
+    const today = new Date();
+    const episodes: PodcastEpisode[] = jellypodEpisodes.map((ep, idx) => {
+      const staggered = new Date(today);
+      staggered.setDate(staggered.getDate() - idx * 14);
+      const { iso, display } = formatDate(staggered.toISOString());
       return {
         id: ep.id,
         title: ep.title,
