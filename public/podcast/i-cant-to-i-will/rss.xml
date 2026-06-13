@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+  <channel>
+    <title><![CDATA[From I Can't to I Will]]></title>
+    <link>https://www.coachlyman.com/podcast/i-cant-to-i-will</link>
+    <atom:link href="https://www.coachlyman.com/podcast/i-cant-to-i-will/rss.xml" rel="self" type="application/rss+xml" />
+    <description><![CDATA[From I Can't to I Will helps coaches, leaders, entrepreneurs, and purpose-driven people move from fear, doubt, procrastination, and old patterns into focused action. Hosted by Dr. Lyman A. Montgomery, each episode gives practical insight, honest encouragement, and clear next steps to help you clarify your message, package your value, build trust, and move with confidence.]]></description>
+    <language>en-us</language>
+    <copyright><![CDATA[Copyright 2026 Focused Driven Lifestyle]]></copyright>
+    <lastBuildDate>Sat, 13 Jun 2026 02:20:00 GMT</lastBuildDate>
+    <pubDate>Sat, 13 Jun 2026 01:46:17 GMT</pubDate>
+    <generator>CoachLyman.com</generator>
+    <podcast:locked owner="hello@coachlyman.com">no</podcast:locked>
+    <podcast:guid>ce710acd-1c8a-4c99-abcf-ad74c600bf80</podcast:guid>
+    <itunes:author>Dr. Lyman A. Montgomery</itunes:author>
+    <itunes:type>episodic</itunes:type>
+    <itunes:summary><![CDATA[From I Can't to I Will helps coaches, leaders, entrepreneurs, and purpose-driven people move from hesitation to focused action with Dr. Lyman A. Montgomery.]]></itunes:summary>
+    <itunes:subtitle><![CDATA[Break the limits. Change your mindset. Create your future.]]></itunes:subtitle>
+    <itunes:owner>
+      <itunes:name>Dr. Lyman A. Montgomery</itunes:name>
+      <itunes:email>hello@coachlyman.com</itunes:email>
+    </itunes:owner>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:category text="Education">
+      <itunes:category text="Self-Improvement" />
+    </itunes:category>
+    <itunes:category text="Business">
+      <itunes:category text="Entrepreneurship" />
+    </itunes:category>
+    <itunes:image href="https://auth.jellypod.ai/storage/v1/object/public/CoverImages/org_01K7DD3T8HE9G98T395DHKP48K/resized_podcast-cover.jpg" />
+    <image>
+      <url>https://auth.jellypod.ai/storage/v1/object/public/CoverImages/org_01K7DD3T8HE9G98T395DHKP48K/resized_podcast-cover.jpg</url>
+      <title><![CDATA[From I Can't to I Will]]></title>
+      <link>https://www.coachlyman.com/podcast/i-cant-to-i-will</link>
+    </image>
+    <item>
+      <title><![CDATA[From I Can't to I Will: Break the Cycle]]></title>
+      <link>https://www.coachlyman.com/podcast/i-cant-to-i-will/episode-1-welcome</link>
+      <guid isPermaLink="false">da583101-5057-460c-a29a-26ac96e89763</guid>
+      <pubDate>Sat, 13 Jun 2026 01:46:17 GMT</pubDate>
+      <description><![CDATA[Dr. Lyman Montgomery unpacks the I can't cycle and reveals the F.I.S.T. framework: Facts, Interpretation, Stories, and Truth. This episode shows how fear and old narratives keep gifted people stuck, then shares three practical pillars to move from hesitation to action: clarify your message, package your value, and turn your story into trust.]]></description>
+      <enclosure url="https://op3.dev/e,pg=ce710acd-1c8a-4c99-abcf-ad74c600bf80/auth.jellypod.ai/storage/v1/object/public/Podcasts/org_01K7DD3T8HE9G98T395DHKP48K/da583101-5057-460c-a29a-26ac96e89763/audio.mp3?v=908f7c29-b7b2-41c2-9e3b-c1bd5fc8b86e" length="0" type="audio/mpeg" />
+      <itunes:author>Dr. Lyman A. Montgomery</itunes:author>
+      <itunes:subtitle><![CDATA[Break the limits, change your mindset, and create your future.]]></itunes:subtitle>
+      <itunes:summary><![CDATA[Dr. Lyman Montgomery unpacks the I can't cycle and reveals the F.I.S.T. framework: Facts, Interpretation, Stories, and Truth. This episode shows how fear and old narratives keep gifted people stuck, then shares three practical pillars to move from hesitation to action: clarify your message, package your value, and turn your story into trust.]]></itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:duration>00:07:26</itunes:duration>
+      <itunes:image href="https://auth.jellypod.ai/storage/v1/object/public/CoverImages/org_01K7DD3T8HE9G98T395DHKP48K/resized_podcast-cover.jpg" />
+      <itunes:episode>1</itunes:episode>
+      <itunes:season>1</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+    </item>
+  </channel>
+</rss>
