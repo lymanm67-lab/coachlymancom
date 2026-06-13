@@ -78,6 +78,7 @@ const BrandVoiceAdmin = lazy(() => import("@/pages/admin/BrandVoiceAdmin"));
 const SEOCommandCenter = lazy(() => import("@/pages/SEOCommandCenter"));
 const DevPoolReporterPage = lazy(() => import("@/pages/admin/DevPoolReporterPage"));
 const IWillPodcastAdmin = lazy(() => import("@/pages/IWillPodcastAdmin"));
+const PodcastStudio = lazy(() => import("@/pages/PodcastStudio"));
 
 const P = PageTransition;
 
