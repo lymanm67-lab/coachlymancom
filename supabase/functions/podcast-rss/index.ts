@@ -99,7 +99,7 @@ serve(async (req) => {
     <description>${esc(show.description)}</description>
     <language>${escAttr(show.language || "en-us")}</language>
     <copyright>${esc(show.copyright || `© ${new Date().getFullYear()} ${show.author}`)}</copyright>
-    <lastBuildDate>${lastBuild}</lastBuild>
+    <lastBuildDate>${lastBuild}</lastBuildDate>
     <generator>CoachLyman.com Podcast Studio</generator>
     <podcast:locked owner="${escAttr(show.owner_email || "")}">no</podcast:locked>
     <itunes:author>${esc(show.author)}</itunes:author>
