@@ -1,83 +1,137 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.86.0";
 
-const DEFAULT_SITE = "https://www.coachlyman.com";
-const DEFAULT_COVER = `${DEFAULT_SITE}/podcast-cover.png`;
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
-function xmlEscape(s: string | null | undefined): string {
+const SITE = "https://www.coachlyman.com";
+
+function esc(s: string | null | undefined): string {
   if (!s) return "";
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  return `<![CDATA[${String(s).replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: { "Access-Control-Allow-Origin": "*" } });
+function escAttr(s: string | null | undefined): string {
+  if (!s) return "";
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function fmtDuration(sec: number | null): string {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  return `${pad(h)}:${pad(m)}:${pad(ss)}`;
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
   try {
-    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const url = new URL(req.url);
+    const slug = url.searchParams.get("slug") || url.pathname.split("/").filter(Boolean).pop();
+    if (!slug) return new Response("Missing slug", { status: 400, headers: corsHeaders });
 
-    const [settingsRes, epsRes] = await Promise.all([
-      admin.from("podcast_settings").select("*").eq("id", 1).maybeSingle(),
-      admin.from("iwill_episodes").select("*").eq("status", "published").order("published_at", { ascending: false }).limit(500),
-    ]);
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
 
-    const s: any = settingsRes.data ?? {};
-    const site = s.site_url || `${DEFAULT_SITE}/podcast/i-cant-to-i-will`;
-    const feedUrl = `${DEFAULT_SITE}/functions/v1/podcast-rss`;
-    const cover = s.cover_url || DEFAULT_COVER;
+    const { data: show, error: showErr } = await admin
+      .from("podcast_shows")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle();
 
-    const items = (epsRes.data ?? []).map((e: any) => {
-      const url = `${DEFAULT_SITE}/podcast/i-cant-to-i-will/${e.slug}`;
-      const pub = new Date(e.published_at || e.created_at).toUTCString();
-      const enclosure = e.audio_url ? `<enclosure url="${xmlEscape(e.audio_url)}" type="audio/mpeg" length="0"/>` : "";
-      const duration = e.duration_seconds ? `<itunes:duration>${e.duration_seconds}</itunes:duration>` : "";
-      return `
-    <item>
-      <title>${xmlEscape(e.title)}</title>
-      <link>${url}</link>
-      <guid isPermaLink="true">${url}</guid>
+    if (showErr || !show) {
+      return new Response("Show not found", { status: 404, headers: corsHeaders });
+    }
+
+    const { data: episodes = [] } = await admin
+      .from("podcast_episodes")
+      .select("*")
+      .eq("show_id", show.id)
+      .eq("status", "published")
+      .order("published_at", { ascending: false });
+
+    const showLink = show.link || `${SITE}/podcast/${show.slug}`;
+    const rssSelf = `${SITE}/podcast/${show.slug}/rss.xml`;
+    const cover = show.cover_url || `${SITE}/og-image.jpg`;
+    const lastBuild = new Date(
+      episodes?.[0]?.published_at || show.updated_at || show.created_at || Date.now(),
+    ).toUTCString();
+
+    const items = (episodes || []).map((ep: any) => {
+      const epLink = `${SITE}/podcast/${show.slug}/${ep.slug}`;
+      const epCover = ep.cover_url || cover;
+      const pub = new Date(ep.published_at || ep.created_at).toUTCString();
+      return `    <item>
+      <title>${esc(ep.title)}</title>
+      <link>${escAttr(epLink)}</link>
+      <guid isPermaLink="false">${escAttr(ep.id)}</guid>
       <pubDate>${pub}</pubDate>
-      <description><![CDATA[${e.description || ""}]]></description>
-      <itunes:summary><![CDATA[${e.description || ""}]]></itunes:summary>
-      ${e.episode_number != null ? `<itunes:episode>${e.episode_number}</itunes:episode>` : ""}
-      ${e.guest_name ? `<itunes:author>${xmlEscape(e.guest_name)}</itunes:author>` : ""}
-      <itunes:image href="${xmlEscape(e.cover_image_url || cover)}"/>
-      ${duration}
-      ${enclosure}
+      <description>${esc(ep.description)}</description>
+      <enclosure url="${escAttr(ep.audio_url)}" length="${ep.file_size_bytes || 0}" type="audio/mpeg" />
+      <itunes:author>${esc(show.author)}</itunes:author>
+      <itunes:summary>${esc(ep.description)}</itunes:summary>
+      <itunes:explicit>${ep.explicit ? "true" : "false"}</itunes:explicit>
+      <itunes:duration>${fmtDuration(ep.duration_seconds)}</itunes:duration>
+      <itunes:image href="${escAttr(epCover)}" />
+      ${ep.episode_number != null ? `<itunes:episode>${ep.episode_number}</itunes:episode>` : ""}
+      <itunes:season>${ep.season || 1}</itunes:season>
+      <itunes:episodeType>${escAttr(ep.itunes_episode_type || "full")}</itunes:episodeType>
     </item>`;
     }).join("\n");
 
-    const subCat = s.subcategory ? `<itunes:category text="${xmlEscape(s.subcategory)}"/>` : "";
-
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
-    <title>${xmlEscape(s.title || "From I Can't to I Will Podcast")}</title>
-    <link>${site}</link>
-    <atom:link href="${feedUrl}" rel="self" type="application/rss+xml"/>
-    <language>${xmlEscape(s.language || "en-us")}</language>
-    <copyright>${xmlEscape(s.copyright || "Copyright Focused Driven Coaching")}</copyright>
-    <itunes:author>${xmlEscape(s.author || "Dr. Lyman A. Montgomery")}</itunes:author>
-    <itunes:summary>${xmlEscape(s.description || "")}</itunes:summary>
-    <description>${xmlEscape(s.description || "")}</description>
+    <title>${esc(show.title)}</title>
+    <link>${escAttr(showLink)}</link>
+    <atom:link href="${escAttr(rssSelf)}" rel="self" type="application/rss+xml" />
+    <description>${esc(show.description)}</description>
+    <language>${escAttr(show.language || "en-us")}</language>
+    <copyright>${esc(show.copyright || `© ${new Date().getFullYear()} ${show.author}`)}</copyright>
+    <lastBuildDate>${lastBuild}</lastBuildDate>
+    <generator>CoachLyman.com Podcast Studio</generator>
+    <podcast:locked owner="${escAttr(show.owner_email || "")}">no</podcast:locked>
+    <itunes:author>${esc(show.author)}</itunes:author>
+    <itunes:type>${escAttr(show.itunes_type || "episodic")}</itunes:type>
+    <itunes:summary>${esc(show.description)}</itunes:summary>
     <itunes:owner>
-      <itunes:name>${xmlEscape(s.owner_name || "Dr. Lyman A. Montgomery")}</itunes:name>
-      <itunes:email>${xmlEscape(s.owner_email || "hello@coachlyman.com")}</itunes:email>
+      <itunes:name>${esc(show.owner_name || show.author)}</itunes:name>
+      <itunes:email>${esc(show.owner_email || "")}</itunes:email>
     </itunes:owner>
-    <itunes:image href="${cover}"/>
-    <itunes:category text="${xmlEscape(s.category || "Business")}">
-      ${subCat}
+    <itunes:explicit>${show.explicit ? "true" : "false"}</itunes:explicit>
+    <itunes:category text="${escAttr(show.category || "Business")}">
+      ${show.subcategory ? `<itunes:category text="${escAttr(show.subcategory)}" />` : ""}
     </itunes:category>
-    <itunes:explicit>${s.explicit ? "true" : "false"}</itunes:explicit>
+    <itunes:image href="${escAttr(cover)}" />
+    <image>
+      <url>${escAttr(cover)}</url>
+      <title>${esc(show.title)}</title>
+      <link>${escAttr(showLink)}</link>
+    </image>
 ${items}
   </channel>
 </rss>`;
 
     return new Response(xml, {
       headers: {
+        ...corsHeaders,
         "Content-Type": "application/rss+xml; charset=utf-8",
-        "Access-Control-Allow-Origin": "*",
         "Cache-Control": "public, max-age=300",
       },
     });
-  } catch (e: any) {
-    return new Response(`<!-- error: ${e.message} -->`, { status: 500, headers: { "Content-Type": "application/xml" } });
+  } catch (e) {
+    console.error("podcast-rss error:", e);
+    return new Response("Internal error", { status: 500, headers: corsHeaders });
   }
 });
