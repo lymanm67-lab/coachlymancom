@@ -87,7 +87,7 @@ serve(async (req) => {
         title: ep.title,
         date: iso,
         dateDisplay: display,
-        url: ep.video_url || ep.audio_url || "",
+        url: `https://sacredgreeks.jellypod.com/episodes/${ep.id}`,
         description: ep.description || "",
         audioUrl: ep.audio_url,
         videoUrl: ep.video_url,
