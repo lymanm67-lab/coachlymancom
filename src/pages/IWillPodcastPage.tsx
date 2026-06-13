@@ -19,7 +19,7 @@ interface Episode {
   duration_seconds: number | null;
 }
 
-const RSS_URL = `https://vbslhjddwpnditniodwh.supabase.co/functions/v1/podcast-rss`;
+const RSS_URL = "https://from-i-cant-to-i-will-dh8h18.jellypod.com/rss";
 
 export default function IWillPodcastPage() {
   const [episodes, setEpisodes] = useState<Episode[]>([]);
