@@ -8370,6 +8370,66 @@ export type Database = {
         }
         Relationships: []
       }
+      podcast_settings: {
+        Row: {
+          apple_show_url: string | null
+          author: string
+          category: string
+          copyright: string
+          cover_url: string
+          description: string
+          explicit: boolean
+          id: number
+          language: string
+          owner_email: string
+          owner_name: string
+          site_url: string
+          spotify_show_url: string | null
+          subcategory: string | null
+          title: string
+          updated_at: string
+          youtube_channel_url: string | null
+        }
+        Insert: {
+          apple_show_url?: string | null
+          author?: string
+          category?: string
+          copyright?: string
+          cover_url?: string
+          description?: string
+          explicit?: boolean
+          id?: number
+          language?: string
+          owner_email?: string
+          owner_name?: string
+          site_url?: string
+          spotify_show_url?: string | null
+          subcategory?: string | null
+          title?: string
+          updated_at?: string
+          youtube_channel_url?: string | null
+        }
+        Update: {
+          apple_show_url?: string | null
+          author?: string
+          category?: string
+          copyright?: string
+          cover_url?: string
+          description?: string
+          explicit?: boolean
+          id?: number
+          language?: string
+          owner_email?: string
+          owner_name?: string
+          site_url?: string
+          spotify_show_url?: string | null
+          subcategory?: string | null
+          title?: string
+          updated_at?: string
+          youtube_channel_url?: string | null
+        }
+        Relationships: []
+      }
       post_comments: {
         Row: {
           author_id: string
