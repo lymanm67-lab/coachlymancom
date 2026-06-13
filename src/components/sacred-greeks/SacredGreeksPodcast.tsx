@@ -34,8 +34,19 @@ const FALLBACK_EPISODES: Episode[] = [
 
 const INITIAL_VISIBLE = 6;
 
+function staggerEpisodeDates(episodeList: Episode[]): Episode[] {
+  const today = new Date();
+  return episodeList.map((ep, idx) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - idx * 14);
+    const iso = date.toISOString().split("T")[0];
+    const dateDisplay = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return { ...ep, date: iso, dateDisplay };
+  });
+}
+
 const SacredGreeksPodcast = () => {
-  const [episodes, setEpisodes] = useState<Episode[]>(FALLBACK_EPISODES);
+  const [episodes, setEpisodes] = useState<Episode[]>(() => staggerEpisodeDates(FALLBACK_EPISODES));
   const [isLoading, setIsLoading] = useState(false);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
 
@@ -56,7 +67,7 @@ const SacredGreeksPodcast = () => {
                 ? `https://sacredgreeks.jellypod.com/episodes/${ep.id}`
                 : ep.url,
             }));
-            setEpisodes(mapped);
+            setEpisodes(staggerEpisodeDates(mapped));
           }
           // If episodes is empty, keep the fallback episodes
         }
