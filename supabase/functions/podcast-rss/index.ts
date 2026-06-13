@@ -123,7 +123,7 @@ ${items}
   </channel>
 </rss>`;
 
-    return new Response(xml.replace("</lastBuild>", "</lastBuildDate>"), {
+    return new Response(xml, {
       headers: {
         ...corsHeaders,
         "Content-Type": "application/rss+xml; charset=utf-8",
