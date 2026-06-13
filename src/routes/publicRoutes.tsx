@@ -30,6 +30,7 @@ const LeadershipCoachingPillar = lazy(() => import("@/pages/LeadershipCoachingPi
 const ComplianceTrainingPillar = lazy(() => import("@/pages/ComplianceTrainingPillar"));
 const RejectionResiliencePillar = lazy(() => import("@/pages/RejectionResiliencePillar"));
 const PodcastPromo = lazy(() => import("@/pages/PodcastPromo"));
+const PodcastHub = lazy(() => import("@/pages/PodcastHub"));
 const ROICalculatorPage = lazy(() => import("@/pages/ROICalculator"));
 const Products = lazy(() => import("@/pages/Products"));
 const Gifts = lazy(() => import("@/pages/Gifts"));
@@ -158,7 +159,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/clarity-app", element: <P><ClarityAppEmbed /></P> },
   { path: "/clarity-app/persona-builder", element: <P><ClarityPersonaBuilder /></P> },
   { path: "/example-articles", element: <P><ExampleArticles /></P> },
-  { path: "/podcast", element: <P><PodcastPromo /></P> },
+  { path: "/podcast", element: <P><PodcastHub /></P> },
+  { path: "/podcast/sacred-greeks", element: <P><PodcastPromo /></P> },
   { path: "/podcast/i-cant-to-i-will", element: <P><IWillPodcastPage /></P> },
   { path: "/podcast/i-cant-to-i-will/be-a-guest", element: <P><IWillBeAGuest /></P> },
   { path: "/podcast/i-cant-to-i-will/:slug", element: <P><IWillEpisodePage /></P> },
