@@ -1,73 +1,69 @@
-# From I Can't to I Will — Podcast Platform Plan
 
-## Riverside recommendation
-Riverside has no public API. Best fit for your workflow:
+# Podcast Studio (internal tool)
 
-**Hybrid manual studio link.** Guest fills a public application form → you approve in admin → you paste the Riverside studio URL for that episode → system auto-emails the guest a branded confirmation with the studio link, tech checklist, and calendar invite. After recording, you upload the final MP3/MP4 + transcript in admin and publish.
+Self-hosted Jellypod replacement. Admin-only. No Stripe, no signup, no quotas beyond the existing 100/day AI cap.
 
-This keeps Riverside as the recording tool without fighting a missing API, and centralizes everything else in your existing stack.
+## Scope
 
-## Scope (matches your selections)
-1. Public podcast page at `/podcast/i-cant-to-i-will` (separate from the existing Sacred Greeks `/podcast`)
-2. Guest application + booking flow at `/podcast/i-cant-to-i-will/be-a-guest`
-3. Admin episode manager (under existing Admin Dashboard → new "I Will Podcast" tab)
-4. AI show notes + transcript generation (Lovable AI Gateway, with quota/cache per existing AI cost controls)
-5. On-site audio/video player + per-episode external embeds (Spotify/Apple/YouTube) + auto-generated RSS feed
+1. Manage multiple shows (not just "From I Can't to I Will")
+2. Produce episodes three ways: AI script + TTS, AI co-host dialogue, or upload finished MP3
+3. Auto-host RSS per show at `/podcast/:slug/rss.xml`
+4. Public listen pages per show + episode
+5. Lives in BOTH places: ERP Control Center module (production work) and public product page at `/podcast` (show directory + listener experience)
 
-## Architecture
+## Data model
 
-```text
-Public                          Admin                       Backend
-──────                          ─────                       ───────
-/podcast/i-cant-to-i-will  ──>  PodcastAdmin (new tab) ──>  edge: podcast-generate-notes
-  cover + episodes list           - guests inbox            edge: podcast-rss (public, returns XML)
-  episode page + player           - episode CRUD            edge: podcast-notify-guest (Resend)
-                                  - upload audio/video      tables: iwill_episodes,
-/be-a-guest (form)         ──>     - paste Riverside URL            iwill_guest_applications
-  application                     - generate notes/transcript
-                                  - publish toggle
-```
+New tables (all with standard GRANT + RLS pattern):
 
-## Data model (new tables in `public`)
+- `podcast_shows` — slug, title, description, cover_url, author, category, language, explicit, copyright, owner_email, default_voice_id, intro_audio_url, outro_audio_url
+- `podcast_episodes` — show_id, episode_number, season, title, description, status (draft/published), audio_url, duration_seconds, transcript, show_notes_md, published_at, source_type (ai_solo / ai_dialogue / upload), source_input jsonb (topic, urls, pdf refs, script)
+- `podcast_voices` — name, elevenlabs_voice_id, role (host/cohost/guest), preview_url
 
-- `iwill_episodes` — slug, episode_number, title, description, guest_name, guest_bio, guest_headshot_url, recorded_at, published_at, status (draft/scheduled/published), audio_url, video_url, duration_seconds, show_notes_md, transcript, spotify_embed_url, apple_embed_url, youtube_embed_url, cover_image_url, seo_meta
-- `iwill_guest_applications` — name, email, company, topic_pitch, bio, social_links jsonb, preferred_dates jsonb, status (pending/approved/scheduled/recorded/declined), riverside_studio_url, scheduled_at, internal_notes, linked_episode_id
-
-Both follow your standard GRANT pattern: anon INSERT on applications (public form), admin-only on everything else, public SELECT on `iwill_episodes` where `status='published'`.
+RLS: public SELECT on shows + published episodes; admin-only writes. Reuse existing `ai-images` bucket for audio + cover storage under `podcast/` prefix.
 
 ## Edge functions
 
-- `podcast-notify-guest` — Resend templated email: approval + Riverside link + checklist
-- `podcast-generate-notes` — takes transcript or audio URL, returns show notes, chapter timestamps, episode title suggestions, social posts. Uses Lovable AI Gateway, enforces 100/user/day quota + 24h cache (per your AI cost controls rule)
-- `podcast-rss` — public, no JWT, returns iTunes-compliant XML feed of published episodes for Apple/Spotify submission
+1. `podcast-generate-script` — Lovable AI (Gemini 3 Flash). Inputs: topic OR url(s) OR raw text. Outputs structured script: intro, 3-6 segments, outro, show notes, episode title. Uses existing quota + cache rule.
+2. `podcast-generate-dialogue` — Same inputs, outputs `[{speaker:"host"|"cohost", text}]` array for two-voice mode.
+3. `podcast-render-audio` — Takes script (single or dialogue), calls ElevenLabs per segment with proper voice IDs and request stitching (`previous_text`/`next_text`), concatenates MP3 chunks server-side (simple byte concat for `mp3_44100_128` is acceptable; intro/outro prepend/append), uploads to storage, updates episode row with `audio_url` + duration.
+4. `podcast-rss` — Public, `verify_jwt=false`. `GET ?slug=<show-slug>` returns iTunes-compliant XML for that show's published episodes. Replaces the current static `public/podcast/i-cant-to-i-will/rss.xml`.
 
-## UI components
+## UI
 
-- `IWillPodcastPage.tsx` — hero with the uploaded cover art, latest episode player, episode grid, subscribe row (Apple/Spotify/YouTube/RSS), "Be a guest" CTA
-- `IWillEpisodePage.tsx` — full player, show notes, transcript accordion, guest card, share buttons, related episodes
-- `BeAGuestForm.tsx` — branded application form, success state
-- `IWillPodcastAdmin.tsx` — new tab in existing Admin Dashboard with two sub-tabs: Applications inbox, Episodes manager (create/edit/upload/publish, one-click "Generate notes")
+ERP module `/erp/podcast-studio` with tabs:
+- Shows (create/edit, upload cover, set default voice, intro/outro)
+- Episodes (list per show, create wizard: pick source type -> fill inputs -> Generate Script -> review/edit -> Render Audio -> Publish toggle)
+- Voices (pick from ElevenLabs library, save presets for host/co-host)
 
-## Assets & branding
-- Upload your cover art (`/mnt/user-uploads/podcast_cover.png`) to a new public storage bucket `podcast-assets` and use it as default cover
-- Brand colors: dark navy + gold (matches both your existing theme and the cover art)
-- No em-dashes in any copy (per your writing rules)
+Public:
+- `/podcast` — directory of all published shows
+- `/podcast/:showSlug` — show page with cover, description, subscribe row (Apple/Spotify/RSS), episode list
+- `/podcast/:showSlug/:episodeSlug` — player + show notes + transcript
 
-## Storage
-- New public bucket `podcast-assets` for cover art, guest headshots, audio/video uploads
-- RLS: public read, authenticated admin write
+Migrate existing "I Can't to I Will" data: seed one `podcast_shows` row + the current episode into `podcast_episodes`. Keep existing static rss.xml file as a redirect/fallback so Apple's current subscription keeps working until you switch the feed URL to the new edge function.
 
-## Out of scope (call out so we don't sprawl)
-- No auto-sync to Spotify/Apple beyond providing the RSS URL — you submit the feed once per platform
-- No Riverside API integration (none exists publicly)
-- No payment/sponsorship flow yet
-- No comments/likes on episodes yet
+## Out of scope (intentionally)
 
-## Build order (so we can verify each layer)
-1. Migration: tables + bucket + RLS + GRANTs
-2. Upload cover art, build public podcast page + episode page (with seed episode for testing)
-3. Be-a-Guest form + applications inbox in admin
-4. Episode admin CRUD + Resend notify edge function
-5. AI show notes edge function + admin button
-6. RSS feed edge function + subscribe row links
-7. End-to-end test: submit application → approve+notify → create episode → upload audio → generate notes → publish → verify on public page + RSS
+- Subscription billing / Stripe (internal tool only)
+- Per-user quotas beyond existing 100/day AI cap
+- Auto-submit to Spotify/Apple (you paste the new RSS URL once)
+- Video podcasts
+- Guest booking flow (existing `iwill_guest_applications` table stays as-is, untouched)
+
+## Build order
+
+1. Migration: 3 tables + GRANTs + RLS + seed existing show
+2. `podcast-rss` edge function + flip IWillPodcastPage to consume it (verify Apple/Spotify still parse)
+3. ERP module shell + Shows CRUD + cover upload
+4. `podcast-generate-script` + script review UI
+5. `podcast-render-audio` (single voice first) + Episodes CRUD + publish
+6. `podcast-generate-dialogue` + multi-voice rendering
+7. Upload-finished-MP3 path
+8. Public `/podcast` directory + show + episode pages
+9. End-to-end test: create show -> generate script -> render -> publish -> verify RSS validates and plays on public page
+
+## Technical notes
+
+- MP3 concatenation: for `mp3_44100_128` constant-bitrate output from ElevenLabs, naive byte concat works in Deno without ffmpeg. If gapless quality becomes an issue later, swap to ffmpeg-wasm.
+- Cache: script generation hits the existing 24h SHA-256 cache; audio render does NOT cache (deterministic but expensive — confirm-before-render UI prevents accidental re-renders).
+- RSS function must return `Content-Type: application/rss+xml; charset=utf-8` and include `<itunes:*>` + `<podcast:locked>` tags exactly like the current static file.
