@@ -28,6 +28,17 @@ const FALLBACK_EPISODES: Episode[] = [
   { title: "Makeup, Braids, and Wedding Rings: The Pagan Symbols Christians Forget They Wear", date: "2025-12-04", dateDisplay: "Dec 4, 2025", url: "https://sacredgreeks.jellypod.com/episodes/fc91c5f9-0f4a-4e15-a78a-8410cc4a1ca9" },
 ];
 
+function staggerEpisodeDates(episodeList: Episode[]): Episode[] {
+  const today = new Date();
+  return episodeList.map((ep, idx) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - idx * 14);
+    const iso = date.toISOString().split("T")[0];
+    const dateDisplay = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return { ...ep, date: iso, dateDisplay };
+  });
+}
+
 const features = [
   {
     icon: Mic,
@@ -130,7 +141,7 @@ const platformLinks = [
 ];
 
 const PodcastPromo = () => {
-  const [episodes, setEpisodes] = useState<Episode[]>(FALLBACK_EPISODES);
+  const [episodes, setEpisodes] = useState<Episode[]>(() => staggerEpisodeDates(FALLBACK_EPISODES));
 
   useEffect(() => {
     const fetchEpisodes = async () => {
@@ -142,7 +153,7 @@ const PodcastPromo = () => {
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.episodes) && data.episodes.length > 0) {
-            setEpisodes(data.episodes.slice(0, 6));
+            setEpisodes(staggerEpisodeDates(data.episodes.slice(0, 6)));
           }
         }
       } catch (err) {
