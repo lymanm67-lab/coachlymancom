@@ -7,7 +7,7 @@ import {
   Rocket, Briefcase, Megaphone, Target, BookOpen, GraduationCap,
   Users, Bot, Wrench, Heart, Shield, FileText, Compass, Layers,
   Globe, DollarSign, Plane, ShoppingBag, Clapperboard, Building,
-  Church, Monitor, UserCheck,
+  Church, Monitor, UserCheck, Podcast,
 } from "lucide-react";
 
 type AppItem = { name: string; path: string; description: string; type: "app" | "admin" | "public" | "tool" };
@@ -67,6 +67,7 @@ const categories: Category[] = [
     id: "content", label: "Content & Media", icon: BookOpen, colorClass: "text-violet-400",
     apps: [
       { name: "Content Studio", path: "/content-admin", description: "Content workflow", type: "admin" },
+      { name: "Podcast Studio", path: "/admin/podcast-studio", description: "AI script, TTS, and RSS generation", type: "admin" },
       { name: "Blog", path: "/blog", description: "Published articles", type: "public" },
       { name: "Audio Library", path: "/audio-library", description: "Audio hub", type: "public" },
       { name: "Image Generator", path: "/image-generator", description: "AI images", type: "tool" },
