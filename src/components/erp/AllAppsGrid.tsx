@@ -7,7 +7,7 @@ import {
   Rocket, Briefcase, Megaphone, Target, BookOpen, GraduationCap,
   Users, Bot, Wrench, Heart, Shield, FileText, Compass, Layers,
   Globe, DollarSign, Plane, ShoppingBag, Clapperboard, Building,
-  Church, Monitor, UserCheck,
+  Church, Monitor, UserCheck, Podcast,
 } from "lucide-react";
 
 type AppItem = { name: string; path: string; description: string; type: "app" | "admin" | "public" | "tool" };
