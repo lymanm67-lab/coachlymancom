@@ -55,8 +55,8 @@ const mediaNav = [
     icon: Headphones,
     color: iconColors.media,
     submenu: [
-      { title: "Sacred Greeks Podcast", url: "/podcast" },
-      { title: "From I Can't to I Will", url: "/podcast/i-cant-to-i-will" },
+      { title: "Sacred Greeks", url: "/podcast" },
+      { title: "I Can't to I Will", url: "/podcast/i-cant-to-i-will" },
       { title: "Be a Guest", url: "/podcast/i-cant-to-i-will/be-a-guest" },
     ],
   },
