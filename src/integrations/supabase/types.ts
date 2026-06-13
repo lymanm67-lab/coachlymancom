@@ -8373,6 +8373,89 @@ export type Database = {
         }
         Relationships: []
       }
+      podcast_episodes: {
+        Row: {
+          audio_url: string | null
+          cover_url: string | null
+          created_at: string
+          description: string
+          duration_seconds: number | null
+          episode_number: number | null
+          explicit: boolean
+          file_size_bytes: number | null
+          id: string
+          itunes_episode_type: string
+          published_at: string | null
+          script: Json | null
+          season: number
+          show_id: string
+          show_notes_md: string | null
+          slug: string
+          source_input: Json
+          source_type: string
+          status: string
+          title: string
+          transcript: string | null
+          updated_at: string
+        }
+        Insert: {
+          audio_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          description?: string
+          duration_seconds?: number | null
+          episode_number?: number | null
+          explicit?: boolean
+          file_size_bytes?: number | null
+          id?: string
+          itunes_episode_type?: string
+          published_at?: string | null
+          script?: Json | null
+          season?: number
+          show_id: string
+          show_notes_md?: string | null
+          slug: string
+          source_input?: Json
+          source_type?: string
+          status?: string
+          title: string
+          transcript?: string | null
+          updated_at?: string
+        }
+        Update: {
+          audio_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          description?: string
+          duration_seconds?: number | null
+          episode_number?: number | null
+          explicit?: boolean
+          file_size_bytes?: number | null
+          id?: string
+          itunes_episode_type?: string
+          published_at?: string | null
+          script?: Json | null
+          season?: number
+          show_id?: string
+          show_notes_md?: string | null
+          slug?: string
+          source_input?: Json
+          source_type?: string
+          status?: string
+          title?: string
+          transcript?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "podcast_episodes_show_id_fkey"
+            columns: ["show_id"]
+            isOneToOne: false
+            referencedRelation: "podcast_shows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       podcast_settings: {
         Row: {
           apple_show_url: string | null
@@ -8430,6 +8513,111 @@ export type Database = {
           title?: string
           updated_at?: string
           youtube_channel_url?: string | null
+        }
+        Relationships: []
+      }
+      podcast_shows: {
+        Row: {
+          author: string
+          category: string
+          cohost_voice_id: string | null
+          copyright: string | null
+          cover_url: string | null
+          created_at: string
+          default_voice_id: string | null
+          description: string
+          explicit: boolean
+          id: string
+          intro_audio_url: string | null
+          itunes_type: string
+          language: string
+          link: string | null
+          outro_audio_url: string | null
+          owner_email: string | null
+          owner_name: string | null
+          slug: string
+          subcategory: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author?: string
+          category?: string
+          cohost_voice_id?: string | null
+          copyright?: string | null
+          cover_url?: string | null
+          created_at?: string
+          default_voice_id?: string | null
+          description?: string
+          explicit?: boolean
+          id?: string
+          intro_audio_url?: string | null
+          itunes_type?: string
+          language?: string
+          link?: string | null
+          outro_audio_url?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          slug: string
+          subcategory?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author?: string
+          category?: string
+          cohost_voice_id?: string | null
+          copyright?: string | null
+          cover_url?: string | null
+          created_at?: string
+          default_voice_id?: string | null
+          description?: string
+          explicit?: boolean
+          id?: string
+          intro_audio_url?: string | null
+          itunes_type?: string
+          language?: string
+          link?: string | null
+          outro_audio_url?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          slug?: string
+          subcategory?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      podcast_voices: {
+        Row: {
+          created_at: string
+          description: string | null
+          elevenlabs_voice_id: string
+          id: string
+          name: string
+          preview_url: string | null
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          elevenlabs_voice_id: string
+          id?: string
+          name: string
+          preview_url?: string | null
+          role?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          elevenlabs_voice_id?: string
+          id?: string
+          name?: string
+          preview_url?: string | null
+          role?: string
+          updated_at?: string
         }
         Relationships: []
       }
