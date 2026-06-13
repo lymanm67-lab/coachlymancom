@@ -229,7 +229,36 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] uppercase tracking-[0.12em] text-indigo-400/70 font-body font-semibold">Media & Events</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{mediaNav.map(renderNavItem)}</SidebarMenu>
+            <SidebarMenu>
+              {mediaNav.map((item) =>
+                item.submenu ? (
+                  <Collapsible key={item.title} asChild defaultOpen={currentPath.startsWith(item.url)} className="group/collapsible">
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton isActive={isActive(item.url)} tooltip={item.title} className="cursor-pointer">
+                          <item.icon className={`shrink-0 ${item.color || ""}`} />
+                          <span>{item.title}</span>
+                          <ChevronRight className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {item.submenu.map((sub) => (
+                            <SidebarMenuSubItem key={sub.title}>
+                              <SidebarMenuSubButton asChild isActive={currentPath + location.search === sub.url}>
+                                <Link to={sub.url}>{sub.title}</Link>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                ) : (
+                  renderNavItem(item)
+                )
+              )}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
