@@ -68,6 +68,10 @@ export default function IWillEpisodePage() {
               <div className="aspect-video bg-black rounded-lg overflow-hidden">
                 <iframe src={ep.youtube_embed_url} title={ep.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="w-full h-full" />
               </div>
+            ) : ep.jellypod_embed_url ? (
+              <div className="bg-black rounded-lg overflow-hidden">
+                <iframe src={ep.jellypod_embed_url} title={ep.title} width="100%" height="194" frameBorder="0" scrolling="no" seamless className="w-full" />
+              </div>
             ) : ep.audio_url ? (
               <audio src={ep.audio_url} controls className="w-full" />
             ) : null}
