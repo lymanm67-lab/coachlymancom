@@ -152,12 +152,16 @@ export default function IWillBeAGuest() {
                   <Textarea id="topic_pitch" required rows={4} value={form.topic_pitch} onChange={update("topic_pitch")} className="bg-white/5 border-white/20 mt-1" placeholder="What 'I can't to I will' shift will listeners learn from you?" />
                 </div>
                 <div>
-                  <Label htmlFor="bio">Short bio</Label>
-                  <Textarea id="bio" rows={3} value={form.bio} onChange={update("bio")} className="bg-white/5 border-white/20 mt-1" />
+                  <Label htmlFor="bio">Short bio *</Label>
+                  <Textarea id="bio" required rows={3} value={form.bio} onChange={update("bio")} className="bg-white/5 border-white/20 mt-1" placeholder="Who you are, what you do, key credentials." />
                 </div>
                 <div>
-                  <Label htmlFor="why_you">Why now, why you</Label>
-                  <Textarea id="why_you" rows={3} value={form.why_you} onChange={update("why_you")} className="bg-white/5 border-white/20 mt-1" />
+                  <Label htmlFor="why_you">Why now, why you *</Label>
+                  <Textarea id="why_you" required rows={3} value={form.why_you} onChange={update("why_you")} className="bg-white/5 border-white/20 mt-1" placeholder="Why is this the right moment for your story, and why are you the right person to tell it?" />
+                </div>
+                <div>
+                  <Label htmlFor="transformation_story">Your I CAN'T to I WILL story *</Label>
+                  <Textarea id="transformation_story" required rows={4} value={form.transformation_story} onChange={update("transformation_story")} className="bg-white/5 border-white/20 mt-1" placeholder="How did you personally move from 'I can't' to 'I will', or how do you help clients make that shift? Share a specific moment or method." />
                 </div>
 
                 <Button type="submit" disabled={submitting} size="lg" className="w-full bg-amber-500 hover:bg-amber-400 text-[#0a1733] font-bold">
