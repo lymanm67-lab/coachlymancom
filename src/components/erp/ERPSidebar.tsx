@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, DollarSign, FolderKanban, FileText,
   Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
   ChevronRight, Layers, UserCircle, UsersRound, Briefcase,
-  Package, LineChart, Calendar, BookOpen, Radar, Podcast,
+  Package, LineChart, Calendar, BookOpen, Radar, Podcast, Mic,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
