@@ -8580,6 +8580,10 @@ export type Database = {
           language: string
           owner_email: string
           owner_name: string
+          recording_day_of_week: number | null
+          recording_end_time: string | null
+          recording_start_time: string | null
+          recording_timezone: string | null
           site_url: string
           spotify_show_url: string | null
           subcategory: string | null
@@ -8600,6 +8604,10 @@ export type Database = {
           language?: string
           owner_email?: string
           owner_name?: string
+          recording_day_of_week?: number | null
+          recording_end_time?: string | null
+          recording_start_time?: string | null
+          recording_timezone?: string | null
           site_url?: string
           spotify_show_url?: string | null
           subcategory?: string | null
@@ -8620,6 +8628,10 @@ export type Database = {
           language?: string
           owner_email?: string
           owner_name?: string
+          recording_day_of_week?: number | null
+          recording_end_time?: string | null
+          recording_start_time?: string | null
+          recording_timezone?: string | null
           site_url?: string
           spotify_show_url?: string | null
           subcategory?: string | null
