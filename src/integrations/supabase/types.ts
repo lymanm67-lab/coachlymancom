@@ -12770,6 +12770,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      lookup_referrer_by_code: { Args: { _code: string }; Returns: string }
       mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
       submit_intake: {
         Args: { _answers: Json; _booking_id: string }
