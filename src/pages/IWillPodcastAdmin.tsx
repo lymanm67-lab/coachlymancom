@@ -246,9 +246,14 @@ export default function IWillPodcastAdmin() {
         <TabsList>
           <TabsTrigger value="applications">Applications ({apps.filter(a => a.status === "pending").length})</TabsTrigger>
           <TabsTrigger value="episodes">Episodes ({eps.length})</TabsTrigger>
+          <TabsTrigger value="letters"><Mail className="w-3 h-3 mr-1" />Letters</TabsTrigger>
           <TabsTrigger value="distribution"><Rss className="w-3 h-3 mr-1" />Distribution</TabsTrigger>
           <TabsTrigger value="settings"><Settings className="w-3 h-3 mr-1" />Settings</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="letters" className="mt-4">
+          <LettersTab apps={apps} />
+        </TabsContent>
 
         <TabsContent value="distribution" className="space-y-4 mt-4">
           <Card>
@@ -572,6 +577,114 @@ export default function IWillPodcastAdmin() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function LettersTab({ apps }: { apps: any[] }) {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [kindFilter, setKindFilter] = useState<string>("all");
+
+  const load = async () => {
+    setLoading(true);
+    const { data } = await (supabase as any)
+      .from("iwill_application_emails")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    setRows(data ?? []);
+    setLoading(false);
+  };
+  useEffect(() => { load(); }, []);
+
+  const appById = new Map(apps.map(a => [a.id, a]));
+  const filtered = kindFilter === "all" ? rows : rows.filter(r => r.kind === kindFilter);
+
+  const totalSent = rows.filter(r => !r.error).length;
+  const totalOpened = rows.filter(r => r.opened_at).length;
+  const totalFailed = rows.filter(r => r.error).length;
+  const openRate = totalSent > 0 ? Math.round((totalOpened / totalSent) * 100) : 0;
+
+  const kindColor: Record<string, string> = {
+    received: "bg-slate-100 text-slate-700",
+    approved: "bg-green-100 text-green-700",
+    declined: "bg-red-100 text-red-700",
+    scheduled: "bg-blue-100 text-blue-700",
+    reminder: "bg-amber-100 text-amber-700",
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card><CardContent className="pt-6"><p className="text-xs text-muted-foreground">Sent</p><p className="text-2xl font-bold">{totalSent}</p></CardContent></Card>
+        <Card><CardContent className="pt-6"><p className="text-xs text-muted-foreground">Opened</p><p className="text-2xl font-bold">{totalOpened}</p></CardContent></Card>
+        <Card><CardContent className="pt-6"><p className="text-xs text-muted-foreground">Open Rate</p><p className="text-2xl font-bold">{openRate}%</p></CardContent></Card>
+        <Card><CardContent className="pt-6"><p className="text-xs text-muted-foreground">Failed</p><p className={`text-2xl font-bold ${totalFailed > 0 ? "text-red-600" : ""}`}>{totalFailed}</p></CardContent></Card>
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle>Sent letters</CardTitle>
+            <CardDescription>Every email sent to a guest, with delivery + open status. You're BCC'd on all outgoing letters.</CardDescription>
+          </div>
+          <Select value={kindFilter} onValueChange={setKindFilter}>
+            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All kinds</SelectItem>
+              <SelectItem value="received">Received</SelectItem>
+              <SelectItem value="approved">Approved</SelectItem>
+              <SelectItem value="declined">Declined</SelectItem>
+              <SelectItem value="scheduled">Scheduled</SelectItem>
+              <SelectItem value="reminder">Reminder</SelectItem>
+            </SelectContent>
+          </Select>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : filtered.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No letters sent yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground border-b">
+                  <tr>
+                    <th className="text-left py-2 pr-3">Sent</th>
+                    <th className="text-left py-2 pr-3">Guest</th>
+                    <th className="text-left py-2 pr-3">Recipient</th>
+                    <th className="text-left py-2 pr-3">Kind</th>
+                    <th className="text-left py-2 pr-3">Status</th>
+                    <th className="text-left py-2 pr-3">Opens</th>
+                    <th className="text-left py-2 pr-3">Last opened</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map(r => {
+                    const app = appById.get(r.application_id);
+                    return (
+                      <tr key={r.id} className="border-b last:border-0">
+                        <td className="py-2 pr-3 whitespace-nowrap">{r.created_at ? new Date(r.created_at).toLocaleString() : "—"}</td>
+                        <td className="py-2 pr-3">{app?.name || "—"}</td>
+                        <td className="py-2 pr-3">{r.recipient_email}</td>
+                        <td className="py-2 pr-3"><span className={`px-2 py-0.5 rounded text-xs ${kindColor[r.kind] || "bg-slate-100"}`}>{r.kind}</span></td>
+                        <td className="py-2 pr-3">
+                          {r.error ? <Badge variant="destructive">Failed</Badge>
+                            : r.opened_at ? <Badge className="bg-green-600">Opened</Badge>
+                            : <Badge variant="secondary">Delivered</Badge>}
+                        </td>
+                        <td className="py-2 pr-3">{r.open_count ?? 0}</td>
+                        <td className="py-2 pr-3 whitespace-nowrap">{r.last_opened_at ? new Date(r.last_opened_at).toLocaleString() : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
