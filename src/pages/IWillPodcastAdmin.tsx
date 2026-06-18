@@ -313,6 +313,27 @@ export default function IWillPodcastAdmin() {
                 <div><Label>Cover art URL (≥ 1400x1400)</Label><Input value={settings.cover_url || ""} onChange={(e) => setSettings({ ...settings, cover_url: e.target.value })} /></div>
                 <div><Label>Default Riverside studio URL</Label><Input value={settings.default_riverside_studio_url || ""} onChange={(e) => setSettings({ ...settings, default_riverside_studio_url: e.target.value })} placeholder="https://riverside.com/studio/..." /></div>
                 <div className="border-t pt-3 space-y-3">
+                  <p className="text-sm font-semibold">Recording schedule</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label>Day of week</Label>
+                      <select
+                        className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        value={settings.recording_day_of_week ?? 4}
+                        onChange={(e) => setSettings({ ...settings, recording_day_of_week: Number(e.target.value) })}
+                      >
+                        {["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map((d, i) => (
+                          <option key={i} value={i}>{d}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div><Label>Timezone</Label><Input value={settings.recording_timezone || "America/New_York"} onChange={(e) => setSettings({ ...settings, recording_timezone: e.target.value })} placeholder="America/New_York" /></div>
+                    <div><Label>Start time</Label><Input type="time" value={(settings.recording_start_time || "19:30").slice(0,5)} onChange={(e) => setSettings({ ...settings, recording_start_time: e.target.value })} /></div>
+                    <div><Label>End time</Label><Input type="time" value={(settings.recording_end_time || "20:15").slice(0,5)} onChange={(e) => setSettings({ ...settings, recording_end_time: e.target.value })} /></div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Used for Riverside scheduling and calendar invites. Default: Thursdays 7:30–8:15 PM ET.</p>
+                </div>
+                <div className="border-t pt-3 space-y-3">
                   <p className="text-sm font-semibold">"Listen on" links (fill after directories approve)</p>
                   <div><Label>Apple Podcasts show URL</Label><Input value={settings.apple_show_url || ""} onChange={(e) => setSettings({ ...settings, apple_show_url: e.target.value })} placeholder="https://podcasts.apple.com/..." /></div>
                   <div><Label>Spotify show URL</Label><Input value={settings.spotify_show_url || ""} onChange={(e) => setSettings({ ...settings, spotify_show_url: e.target.value })} placeholder="https://open.spotify.com/show/..." /></div>
