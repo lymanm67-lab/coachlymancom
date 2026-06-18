@@ -243,7 +243,7 @@ export default function IWillPodcastAdmin() {
       </div>
 
       <Tabs defaultValue="applications">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto gap-y-1">
           <TabsTrigger value="applications">Applications ({apps.filter(a => a.status === "pending").length})</TabsTrigger>
           <TabsTrigger value="episodes">Episodes ({eps.length})</TabsTrigger>
           <TabsTrigger value="letters"><Mail className="w-3 h-3 mr-1" />Letters</TabsTrigger>
