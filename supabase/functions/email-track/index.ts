@@ -265,7 +265,7 @@ serve(async (req) => {
       return new Response(TRANSPARENT_PIXEL, { headers: { "Content-Type": "image/gif" } });
     }
     if (type === "click" && redirectUrl) {
-      return new Response(null, { status: 302, headers: { Location: decodeURIComponent(redirectUrl) } });
+      return new Response(null, { status: 302, headers: { Location: safeRedirectTarget(redirectUrl) } });
     }
     return new Response(JSON.stringify({ error: String(error) }), {
       status: 500,
