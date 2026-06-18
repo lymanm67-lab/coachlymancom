@@ -196,6 +196,25 @@ Deno.serve(async (req) => {
       decline_reason: body.decline_reason,
     });
 
+    // BCC admin on all guest letters so host has a paper trail
+    const ADMIN_BCC = ["lymanm67@gmail.com", "info@focuseddriven.com"];
+
+    // Insert pending row first so we have an ID for the tracking pixel
+    const { data: emailRow } = await admin
+      .from("iwill_application_emails")
+      .insert({
+        application_id: app.id,
+        kind,
+        recipient_email: app.email,
+      })
+      .select("id")
+      .single();
+
+    // Open-tracking pixel (only embed for recipient view; BCC will also load it)
+    const trackingPixel = emailRow?.id
+      ? `<img src="${SUPABASE_URL}/functions/v1/podcast-email-track?eid=${emailRow.id}" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px;" />`
+      : "";
+
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -205,19 +224,19 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: "Coach Lyman <hello@coachlyman.com>",
         to: [app.email],
+        bcc: ADMIN_BCC,
         subject,
-        html,
+        html: html + trackingPixel,
       }),
     });
     const result = await res.json();
 
-    await admin.from("iwill_application_emails").insert({
-      application_id: app.id,
-      kind,
-      recipient_email: app.email,
-      resend_message_id: res.ok ? result?.id : null,
-      error: res.ok ? null : (result?.message || "send failed"),
-    });
+    await admin.from("iwill_application_emails")
+      .update({
+        resend_message_id: res.ok ? result?.id : null,
+        error: res.ok ? null : (result?.message || "send failed"),
+      })
+      .eq("id", emailRow?.id);
 
     if (!res.ok) return json({ error: result?.message || "send failed", detail: result }, 500);
 
