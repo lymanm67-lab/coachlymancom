@@ -175,7 +175,14 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (appErr || !app) return json({ error: "application not found" }, 404);
 
-    if ((kind === "scheduled" || kind === "reminder") && !app.riverside_studio_url) {
+    // Fallback to default studio URL from podcast settings
+    let studioUrl = app.riverside_studio_url;
+    if (!studioUrl) {
+      const { data: settings } = await admin.from("podcast_settings").select("default_riverside_studio_url").eq("id", 1).maybeSingle();
+      studioUrl = settings?.default_riverside_studio_url || "";
+    }
+
+    if ((kind === "scheduled" || kind === "reminder") && !studioUrl) {
       return json({ error: "riverside_studio_url required on application" }, 400);
     }
 
@@ -185,7 +192,7 @@ Deno.serve(async (req) => {
 
     const { subject, html } = render(kind, {
       guest_name: app.name,
-      riverside_studio_url: app.riverside_studio_url,
+      riverside_studio_url: studioUrl,
       scheduled_at: app.scheduled_at,
       decline_reason: body.decline_reason,
     });
