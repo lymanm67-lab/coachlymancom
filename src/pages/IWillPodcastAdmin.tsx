@@ -226,6 +226,16 @@ export default function IWillPodcastAdmin() {
           <Link to="/podcast/i-cant-to-i-will" target="_blank">
             <Button variant="outline"><ExternalLink className="w-4 h-4 mr-1" /> View site</Button>
           </Link>
+          <Button variant="outline" onClick={async () => {
+            if (!window.confirm("Send launch invitations to Plinny (Aug 6), Keith (Aug 13), and Jamie (Aug 20)? CC: partner@coachlyman.com")) return;
+            const { data, error } = await supabase.functions.invoke("send-iwill-guest-invites", { body: {} });
+            if (error) { toast({ title: "Send failed", description: error.message, variant: "destructive" }); return; }
+            const results = (data as any)?.results || [];
+            const ok = results.filter((r: any) => r.ok).length;
+            toast({ title: `Sent ${ok}/${results.length} launch invites`, description: results.map((r: any) => `${r.email}: ${r.ok ? "✓" : r.error}`).join(" · ") });
+          }}>
+            <Mail className="w-4 h-4 mr-1" /> Send Launch Invites
+          </Button>
           <Button onClick={() => { setEditing({ ...EMPTY_EP }); setOpen(true); }}>
             <Plus className="w-4 h-4 mr-1" /> New Episode
           </Button>
