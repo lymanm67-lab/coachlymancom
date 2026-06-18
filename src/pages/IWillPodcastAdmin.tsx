@@ -77,8 +77,8 @@ export default function IWillPodcastAdmin() {
   };
 
   const sendLetter = async (app: any, kind: "received" | "approved" | "declined" | "scheduled" | "reminder", decline_reason?: string) => {
-    if ((kind === "scheduled" || kind === "reminder") && !app.riverside_studio_url) {
-      toast({ title: "Paste Riverside studio URL first", variant: "destructive" });
+    if ((kind === "scheduled" || kind === "reminder") && !app.riverside_studio_url && !settings?.default_riverside_studio_url) {
+      toast({ title: "Paste Riverside studio URL first (or set a default in Settings)", variant: "destructive" });
       return;
     }
     const { error } = await supabase.functions.invoke("podcast-notify-guest", {
