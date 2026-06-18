@@ -6943,6 +6943,47 @@ export type Database = {
           },
         ]
       }
+      iwill_application_emails: {
+        Row: {
+          application_id: string
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          recipient_email: string
+          resend_message_id: string | null
+          sent_at: string
+        }
+        Insert: {
+          application_id: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          recipient_email: string
+          resend_message_id?: string | null
+          sent_at?: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          recipient_email?: string
+          resend_message_id?: string | null
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "iwill_application_emails_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "iwill_guest_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       iwill_episodes: {
         Row: {
           apple_embed_url: string | null
