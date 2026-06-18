@@ -186,9 +186,8 @@ Deno.serve(async (req) => {
       return json({ error: "riverside_studio_url required on application" }, 400);
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!LOVABLE_API_KEY || !RESEND_API_KEY) return json({ error: "Resend not configured" }, 500);
+    if (!RESEND_API_KEY) return json({ error: "Resend not configured" }, 500);
 
     const { subject, html } = render(kind, {
       guest_name: app.name,
@@ -197,12 +196,11 @@ Deno.serve(async (req) => {
       decline_reason: body.decline_reason,
     });
 
-    const res = await fetch(`${GATEWAY_URL}/emails`, {
+    const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${LOVABLE_API_KEY}`,
-        "X-Connection-Api-Key": RESEND_API_KEY,
+        "Authorization": `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
         from: "Coach Lyman <hello@coachlyman.com>",
