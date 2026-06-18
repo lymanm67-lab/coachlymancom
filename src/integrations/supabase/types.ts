@@ -6950,6 +6950,9 @@ export type Database = {
           error: string | null
           id: string
           kind: string
+          last_opened_at: string | null
+          open_count: number
+          opened_at: string | null
           recipient_email: string
           resend_message_id: string | null
           sent_at: string
@@ -6960,6 +6963,9 @@ export type Database = {
           error?: string | null
           id?: string
           kind: string
+          last_opened_at?: string | null
+          open_count?: number
+          opened_at?: string | null
           recipient_email: string
           resend_message_id?: string | null
           sent_at?: string
@@ -6970,6 +6976,9 @@ export type Database = {
           error?: string | null
           id?: string
           kind?: string
+          last_opened_at?: string | null
+          open_count?: number
+          opened_at?: string | null
           recipient_email?: string
           resend_message_id?: string | null
           sent_at?: string
