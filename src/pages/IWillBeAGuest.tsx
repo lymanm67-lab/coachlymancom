@@ -32,7 +32,7 @@ export default function IWillBeAGuest() {
   const [done, setDone] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", phone: "", company: "", website: "",
-    topic_pitch: "", bio: "", linkedin: "", twitter: "", why_you: "",
+    topic_pitch: "", bio: "", linkedin: "", twitter: "", why_you: "", transformation_story: "",
   });
 
   const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
