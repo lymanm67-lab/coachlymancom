@@ -18,11 +18,12 @@ const schema = z.object({
   phone: z.string().trim().max(50).optional(),
   company: z.string().trim().max(200).optional(),
   website: z.string().trim().max(500).optional(),
-  topic_pitch: z.string().trim().min(20, "Tell us more about your topic").max(5000),
-  bio: z.string().trim().max(2000).optional(),
+  topic_pitch: z.string().trim().min(20, "Tell us more about your topic pitch").max(5000),
+  bio: z.string().trim().min(20, "A short bio is required").max(2000),
   linkedin: z.string().trim().max(500).optional(),
   twitter: z.string().trim().max(500).optional(),
-  why_you: z.string().trim().max(2000).optional(),
+  why_you: z.string().trim().min(20, "Tell us why now and why you").max(2000),
+  transformation_story: z.string().trim().min(20, "Share your I CAN'T to I WILL story").max(3000),
 });
 
 export default function IWillBeAGuest() {
