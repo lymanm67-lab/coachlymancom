@@ -18,11 +18,12 @@ const schema = z.object({
   phone: z.string().trim().max(50).optional(),
   company: z.string().trim().max(200).optional(),
   website: z.string().trim().max(500).optional(),
-  topic_pitch: z.string().trim().min(20, "Tell us more about your topic").max(5000),
-  bio: z.string().trim().max(2000).optional(),
+  topic_pitch: z.string().trim().min(20, "Tell us more about your topic pitch").max(5000),
+  bio: z.string().trim().min(20, "A short bio is required").max(2000),
   linkedin: z.string().trim().max(500).optional(),
   twitter: z.string().trim().max(500).optional(),
-  why_you: z.string().trim().max(2000).optional(),
+  why_you: z.string().trim().min(20, "Tell us why now and why you").max(2000),
+  transformation_story: z.string().trim().min(20, "Share your I CAN'T to I WILL story").max(3000),
 });
 
 export default function IWillBeAGuest() {
@@ -31,7 +32,7 @@ export default function IWillBeAGuest() {
   const [done, setDone] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", phone: "", company: "", website: "",
-    topic_pitch: "", bio: "", linkedin: "", twitter: "", why_you: "",
+    topic_pitch: "", bio: "", linkedin: "", twitter: "", why_you: "", transformation_story: "",
   });
 
   const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -151,12 +152,16 @@ export default function IWillBeAGuest() {
                   <Textarea id="topic_pitch" required rows={4} value={form.topic_pitch} onChange={update("topic_pitch")} className="bg-white/5 border-white/20 mt-1" placeholder="What 'I can't to I will' shift will listeners learn from you?" />
                 </div>
                 <div>
-                  <Label htmlFor="bio">Short bio</Label>
-                  <Textarea id="bio" rows={3} value={form.bio} onChange={update("bio")} className="bg-white/5 border-white/20 mt-1" />
+                  <Label htmlFor="bio">Short bio *</Label>
+                  <Textarea id="bio" required rows={3} value={form.bio} onChange={update("bio")} className="bg-white/5 border-white/20 mt-1" placeholder="Who you are, what you do, key credentials." />
                 </div>
                 <div>
-                  <Label htmlFor="why_you">Why now, why you</Label>
-                  <Textarea id="why_you" rows={3} value={form.why_you} onChange={update("why_you")} className="bg-white/5 border-white/20 mt-1" />
+                  <Label htmlFor="why_you">Why now, why you *</Label>
+                  <Textarea id="why_you" required rows={3} value={form.why_you} onChange={update("why_you")} className="bg-white/5 border-white/20 mt-1" placeholder="Why is this the right moment for your story, and why are you the right person to tell it?" />
+                </div>
+                <div>
+                  <Label htmlFor="transformation_story">Your I CAN'T to I WILL story *</Label>
+                  <Textarea id="transformation_story" required rows={4} value={form.transformation_story} onChange={update("transformation_story")} className="bg-white/5 border-white/20 mt-1" placeholder="How did you personally move from 'I can't' to 'I will', or how do you help clients make that shift? Share a specific moment or method." />
                 </div>
 
                 <Button type="submit" disabled={submitting} size="lg" className="w-full bg-amber-500 hover:bg-amber-400 text-[#0a1733] font-bold">

@@ -7098,6 +7098,7 @@ export type Database = {
           source: string | null
           status: string
           topic_pitch: string
+          transformation_story: string | null
           updated_at: string
           website: string | null
           why_you: string | null
@@ -7119,6 +7120,7 @@ export type Database = {
           source?: string | null
           status?: string
           topic_pitch: string
+          transformation_story?: string | null
           updated_at?: string
           website?: string | null
           why_you?: string | null
@@ -7140,6 +7142,7 @@ export type Database = {
           source?: string | null
           status?: string
           topic_pitch?: string
+          transformation_story?: string | null
           updated_at?: string
           website?: string | null
           why_you?: string | null

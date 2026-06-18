@@ -1,0 +1,1 @@
+ALTER TABLE public.iwill_guest_applications ADD COLUMN IF NOT EXISTS transformation_story text;
