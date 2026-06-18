@@ -71,12 +71,12 @@ const Login = () => {
       const refCode = searchParams.get("ref");
       if (refCode && signUpData.user) {
         try {
-          // Look up referrer by code
-          const { data: codeRow } = await supabase
-            .from("referral_codes")
-            .select("user_id")
-            .eq("code", refCode)
-            .single();
+          // Look up referrer by code via SECURITY DEFINER RPC (RLS-safe)
+          const { data: referrerId } = await supabase.rpc(
+            "lookup_referrer_by_code" as any,
+            { _code: refCode }
+          );
+          const codeRow = referrerId ? { user_id: referrerId as string } : null;
 
           if (codeRow && codeRow.user_id !== signUpData.user.id) {
             await supabase.from("referrals").insert({

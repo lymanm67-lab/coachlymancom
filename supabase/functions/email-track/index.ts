@@ -18,6 +18,33 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Allowlist of domains we will redirect tracking links to. Prevents the
+// email-track endpoint from being abused as an open redirect for phishing.
+const REDIRECT_ALLOWLIST = [
+  "coachlyman.com",
+  "www.coachlyman.com",
+  "coachlymancom.lovable.app",
+  "lovable.app",
+];
+const SAFE_FALLBACK = "https://www.coachlyman.com";
+
+function safeRedirectTarget(raw: string | null): string {
+  if (!raw) return SAFE_FALLBACK;
+  let decoded: string;
+  try { decoded = decodeURIComponent(raw); } catch { return SAFE_FALLBACK; }
+  try {
+    const u = new URL(decoded);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return SAFE_FALLBACK;
+    const host = u.hostname.toLowerCase();
+    const ok = REDIRECT_ALLOWLIST.some(
+      (d) => host === d || host.endsWith(`.${d}`)
+    );
+    return ok ? decoded : SAFE_FALLBACK;
+  } catch {
+    return SAFE_FALLBACK;
+  }
+}
+
 function getServiceClient() {
   return createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
@@ -110,14 +137,14 @@ serve(async (req) => {
 
           return new Response(null, {
             status: 302,
-            headers: { Location: decodedUrl },
+            headers: { Location: safeRedirectTarget(decodedUrl) },
           });
         }
       }
 
       // Fallback: return pixel for open, redirect for click
       if (type === "click" && redirectUrl) {
-        return new Response(null, { status: 302, headers: { Location: decodeURIComponent(redirectUrl) } });
+        return new Response(null, { status: 302, headers: { Location: safeRedirectTarget(redirectUrl) } });
       }
       return new Response(TRANSPARENT_PIXEL, { headers: { "Content-Type": "image/gif" } });
     }
@@ -238,7 +265,7 @@ serve(async (req) => {
       return new Response(TRANSPARENT_PIXEL, { headers: { "Content-Type": "image/gif" } });
     }
     if (type === "click" && redirectUrl) {
-      return new Response(null, { status: 302, headers: { Location: decodeURIComponent(redirectUrl) } });
+      return new Response(null, { status: 302, headers: { Location: safeRedirectTarget(redirectUrl) } });
     }
     return new Response(JSON.stringify({ error: String(error) }), {
       status: 500,
