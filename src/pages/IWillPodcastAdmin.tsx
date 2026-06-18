@@ -58,6 +58,9 @@ export default function IWillPodcastAdmin() {
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [researchingId, setResearchingId] = useState<string | null>(null);
+  const [expandedApp, setExpandedApp] = useState<string | null>(null);
+  const [checklists, setChecklists] = useState<Record<string, any[]>>({});
   const [settings, setSettings] = useState<any>(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
