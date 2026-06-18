@@ -386,7 +386,56 @@ export default function IWillPodcastAdmin() {
                   <Button size="sm" variant="outline" onClick={() => sendLetter(a, "reminder")}>
                     <Mail className="w-4 h-4 mr-1" /> Send 24h Reminder
                   </Button>
+                  <Button size="sm" variant="outline" onClick={() => researchGuest(a)} disabled={researchingId === a.id}>
+                    <Search className="w-4 h-4 mr-1" /> {researchingId === a.id ? "Researching..." : a.researched_at ? "Re-run research" : "Research guest"}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => toggleExpand(a.id)}>
+                    <ListChecks className="w-4 h-4 mr-1" /> Checklist {expandedApp === a.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
+                  </Button>
                 </div>
+
+                {expandedApp === a.id && (
+                  <div className="border-t pt-3 mt-2 space-y-4">
+                    {a.research_summary && (
+                      <div className="bg-muted/50 rounded p-3 space-y-2">
+                        <p className="text-xs font-semibold uppercase text-muted-foreground">AI Research {a.researched_at && `• ${new Date(a.researched_at).toLocaleDateString()}`}</p>
+                        <div className="text-sm whitespace-pre-wrap">{a.research_summary}</div>
+                        {Array.isArray(a.suggested_questions) && a.suggested_questions.length > 0 && (
+                          <div className="pt-2">
+                            <p className="text-xs font-semibold uppercase text-muted-foreground mb-1">Suggested questions</p>
+                            <ol className="list-decimal pl-5 space-y-1 text-sm">
+                              {a.suggested_questions.map((q: string, i: number) => <li key={i}>{q}</li>)}
+                            </ol>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {!a.research_summary && (
+                      <p className="text-sm text-muted-foreground">No research yet. Click "Research guest" to scrape their site and generate tailored I CANT to I WILL questions.</p>
+                    )}
+
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-muted-foreground mb-2">Production checklist</p>
+                      {!checklists[a.id] ? <p className="text-sm text-muted-foreground">Loading...</p> : (
+                        <div className="space-y-3">
+                          {["Pre-show", "Week of", "Recording", "Post"].map((phase) => (
+                            <div key={phase}>
+                              <p className="text-xs font-bold text-muted-foreground mb-1">{phase}</p>
+                              <div className="space-y-1">
+                                {checklists[a.id].filter((i) => i.phase === phase).map((item) => (
+                                  <label key={item.key} className="flex items-center gap-2 text-sm cursor-pointer">
+                                    <Checkbox checked={item.done} onCheckedChange={(v) => toggleChecklistItem(a.id, item, !!v)} />
+                                    <span className={item.done ? "line-through text-muted-foreground" : ""}>{item.label}</span>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}
