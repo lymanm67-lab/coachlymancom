@@ -12,7 +12,29 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings } from "lucide-react";
+import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings, Search, ListChecks, ChevronDown, ChevronUp } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+
+const CHECKLIST_TEMPLATE: { key: string; phase: string; label: string }[] = [
+  { phase: "Pre-show", key: "research_done", label: "Run guest research (website + AI)" },
+  { phase: "Pre-show", key: "approval_sent", label: "Send approval email" },
+  { phase: "Pre-show", key: "studio_link_sent", label: "Send Riverside studio link" },
+  { phase: "Pre-show", key: "calendar_invite", label: "Send calendar invite (Tue 5 AM ET preferred)" },
+  { phase: "Pre-show", key: "headshot_received", label: "Receive guest headshot and bio" },
+  { phase: "Week of", key: "reminder_24h", label: "Send 24h reminder email" },
+  { phase: "Week of", key: "questions_finalized", label: "Finalize 8 interview questions" },
+  { phase: "Week of", key: "tech_check", label: "Test mic, camera, lighting, Riverside" },
+  { phase: "Recording", key: "intro_recorded", label: "Record intro and outro" },
+  { phase: "Recording", key: "transformation_story", label: "Capture I CANT to I WILL transformation story" },
+  { phase: "Recording", key: "cta_recorded", label: "Capture guest CTA (offer/site/handle)" },
+  { phase: "Post", key: "audio_uploaded", label: "Upload audio + video to episode" },
+  { phase: "Post", key: "transcript_added", label: "Add transcript" },
+  { phase: "Post", key: "show_notes_generated", label: "Generate show notes + chapters" },
+  { phase: "Post", key: "thumbnail_created", label: "Create episode cover/thumbnail" },
+  { phase: "Post", key: "scheduled_published", label: "Schedule episode (Tue 5 AM ET)" },
+  { phase: "Post", key: "guest_notified", label: "Email guest the live links + share assets" },
+  { phase: "Post", key: "promo_posted", label: "Post promo clips on social + Mastodon" },
+];
 import { Switch } from "@/components/ui/switch";
 
 const RSS_URL = "https://vbslhjddwpnditniodwh.supabase.co/functions/v1/podcast-rss";
