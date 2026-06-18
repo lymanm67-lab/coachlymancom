@@ -299,7 +299,21 @@ export default function IWillPodcastAdmin() {
                     </SelectContent>
                   </Select>
                   <Button size="sm" onClick={() => notifyGuest(a)}>
-                    <Mail className="w-4 h-4 mr-1" /> Email Studio Link
+                    <Mail className="w-4 h-4 mr-1" /> Send Studio Link
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button size="sm" variant="outline" onClick={() => sendLetter(a, "received")}>
+                    <Mail className="w-4 h-4 mr-1" /> Send Received
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => sendLetter(a, "approved")}>
+                    <Mail className="w-4 h-4 mr-1" /> Send Approval
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => sendDecline(a)}>
+                    <Mail className="w-4 h-4 mr-1" /> Send Decline
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => sendLetter(a, "reminder")}>
+                    <Mail className="w-4 h-4 mr-1" /> Send 24h Reminder
                   </Button>
                 </div>
               </CardContent>
