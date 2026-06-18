@@ -191,12 +191,14 @@ Deno.serve(async (req) => {
   // POST: event delivery
   const raw = await req.text();
   const appSecret = Deno.env.get("META_APP_SECRET");
-  if (appSecret) {
-    const sig = req.headers.get("x-hub-signature-256");
-    if (!verifySignature(appSecret, sig, raw)) {
-      console.error("invalid X-Hub-Signature-256");
-      return new Response("invalid signature", { status: 401, headers: corsHeaders });
-    }
+  if (!appSecret) {
+    console.error("META_APP_SECRET is not configured; refusing to process webhook");
+    return new Response("webhook not configured", { status: 503, headers: corsHeaders });
+  }
+  const sig = req.headers.get("x-hub-signature-256");
+  if (!verifySignature(appSecret, sig, raw)) {
+    console.error("invalid X-Hub-Signature-256");
+    return new Response("invalid signature", { status: 401, headers: corsHeaders });
   }
 
   let payload: any;
