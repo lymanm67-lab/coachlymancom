@@ -12,7 +12,29 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings } from "lucide-react";
+import { Plus, Sparkles, Mail, Pencil, Trash2, ExternalLink, Rss, Copy, Settings, Search, ListChecks, ChevronDown, ChevronUp } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+
+const CHECKLIST_TEMPLATE: { key: string; phase: string; label: string }[] = [
+  { phase: "Pre-show", key: "research_done", label: "Run guest research (website + AI)" },
+  { phase: "Pre-show", key: "approval_sent", label: "Send approval email" },
+  { phase: "Pre-show", key: "studio_link_sent", label: "Send Riverside studio link" },
+  { phase: "Pre-show", key: "calendar_invite", label: "Send calendar invite (Tue 5 AM ET preferred)" },
+  { phase: "Pre-show", key: "headshot_received", label: "Receive guest headshot and bio" },
+  { phase: "Week of", key: "reminder_24h", label: "Send 24h reminder email" },
+  { phase: "Week of", key: "questions_finalized", label: "Finalize 8 interview questions" },
+  { phase: "Week of", key: "tech_check", label: "Test mic, camera, lighting, Riverside" },
+  { phase: "Recording", key: "intro_recorded", label: "Record intro and outro" },
+  { phase: "Recording", key: "transformation_story", label: "Capture I CANT to I WILL transformation story" },
+  { phase: "Recording", key: "cta_recorded", label: "Capture guest CTA (offer/site/handle)" },
+  { phase: "Post", key: "audio_uploaded", label: "Upload audio + video to episode" },
+  { phase: "Post", key: "transcript_added", label: "Add transcript" },
+  { phase: "Post", key: "show_notes_generated", label: "Generate show notes + chapters" },
+  { phase: "Post", key: "thumbnail_created", label: "Create episode cover/thumbnail" },
+  { phase: "Post", key: "scheduled_published", label: "Schedule episode (Tue 5 AM ET)" },
+  { phase: "Post", key: "guest_notified", label: "Email guest the live links + share assets" },
+  { phase: "Post", key: "promo_posted", label: "Post promo clips on social + Mastodon" },
+];
 import { Switch } from "@/components/ui/switch";
 
 const RSS_URL = "https://vbslhjddwpnditniodwh.supabase.co/functions/v1/podcast-rss";
@@ -36,6 +58,9 @@ export default function IWillPodcastAdmin() {
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [researchingId, setResearchingId] = useState<string | null>(null);
+  const [expandedApp, setExpandedApp] = useState<string | null>(null);
+  const [checklists, setChecklists] = useState<Record<string, any[]>>({});
   const [settings, setSettings] = useState<any>(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -144,6 +169,51 @@ export default function IWillPodcastAdmin() {
     });
     toast({ title: "Notes generated" });
   };
+
+  const researchGuest = async (app: any) => {
+    if (!confirm(`Run AI research on ${app.name}? This uses 1 AI credit (cached for 24h).`)) return;
+    setResearchingId(app.id);
+    const { data, error } = await supabase.functions.invoke("podcast-research-guest", {
+      body: { application_id: app.id },
+    });
+    setResearchingId(null);
+    if (error) { toast({ title: "Research failed", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Research ready", description: `${data?.suggested_questions?.length || 0} questions generated.` });
+    setExpandedApp(app.id);
+    refresh();
+  };
+
+  const loadChecklist = async (appId: string) => {
+    const { data } = await (supabase as any).from("iwill_episode_checklist").select("*").eq("application_id", appId);
+    const byKey = new Map((data || []).map((r: any) => [r.item_key, r]));
+    const merged = CHECKLIST_TEMPLATE.map((t) => ({
+      ...t,
+      done: (byKey.get(t.key) as any)?.done ?? false,
+      id: (byKey.get(t.key) as any)?.id,
+    }));
+    setChecklists((c) => ({ ...c, [appId]: merged }));
+  };
+
+  const toggleChecklistItem = async (appId: string, item: any, done: boolean) => {
+    setChecklists((c) => ({
+      ...c,
+      [appId]: (c[appId] || []).map((i) => i.key === item.key ? { ...i, done } : i),
+    }));
+    await (supabase as any).from("iwill_episode_checklist").upsert({
+      application_id: appId,
+      item_key: item.key,
+      phase: item.phase,
+      done,
+      done_at: done ? new Date().toISOString() : null,
+    }, { onConflict: "application_id,item_key" });
+  };
+
+  const toggleExpand = (appId: string) => {
+    if (expandedApp === appId) { setExpandedApp(null); return; }
+    setExpandedApp(appId);
+    if (!checklists[appId]) loadChecklist(appId);
+  };
+
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
@@ -316,7 +386,56 @@ export default function IWillPodcastAdmin() {
                   <Button size="sm" variant="outline" onClick={() => sendLetter(a, "reminder")}>
                     <Mail className="w-4 h-4 mr-1" /> Send 24h Reminder
                   </Button>
+                  <Button size="sm" variant="outline" onClick={() => researchGuest(a)} disabled={researchingId === a.id}>
+                    <Search className="w-4 h-4 mr-1" /> {researchingId === a.id ? "Researching..." : a.researched_at ? "Re-run research" : "Research guest"}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => toggleExpand(a.id)}>
+                    <ListChecks className="w-4 h-4 mr-1" /> Checklist {expandedApp === a.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
+                  </Button>
                 </div>
+
+                {expandedApp === a.id && (
+                  <div className="border-t pt-3 mt-2 space-y-4">
+                    {a.research_summary && (
+                      <div className="bg-muted/50 rounded p-3 space-y-2">
+                        <p className="text-xs font-semibold uppercase text-muted-foreground">AI Research {a.researched_at && `• ${new Date(a.researched_at).toLocaleDateString()}`}</p>
+                        <div className="text-sm whitespace-pre-wrap">{a.research_summary}</div>
+                        {Array.isArray(a.suggested_questions) && a.suggested_questions.length > 0 && (
+                          <div className="pt-2">
+                            <p className="text-xs font-semibold uppercase text-muted-foreground mb-1">Suggested questions</p>
+                            <ol className="list-decimal pl-5 space-y-1 text-sm">
+                              {a.suggested_questions.map((q: string, i: number) => <li key={i}>{q}</li>)}
+                            </ol>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {!a.research_summary && (
+                      <p className="text-sm text-muted-foreground">No research yet. Click "Research guest" to scrape their site and generate tailored I CANT to I WILL questions.</p>
+                    )}
+
+                    <div>
+                      <p className="text-xs font-semibold uppercase text-muted-foreground mb-2">Production checklist</p>
+                      {!checklists[a.id] ? <p className="text-sm text-muted-foreground">Loading...</p> : (
+                        <div className="space-y-3">
+                          {["Pre-show", "Week of", "Recording", "Post"].map((phase) => (
+                            <div key={phase}>
+                              <p className="text-xs font-bold text-muted-foreground mb-1">{phase}</p>
+                              <div className="space-y-1">
+                                {checklists[a.id].filter((i) => i.phase === phase).map((item) => (
+                                  <label key={item.key} className="flex items-center gap-2 text-sm cursor-pointer">
+                                    <Checkbox checked={item.done} onCheckedChange={(v) => toggleChecklistItem(a.id, item, !!v)} />
+                                    <span className={item.done ? "line-through text-muted-foreground" : ""}>{item.label}</span>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}
