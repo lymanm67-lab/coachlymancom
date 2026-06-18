@@ -8504,6 +8504,7 @@ export type Database = {
           category: string
           copyright: string
           cover_url: string
+          default_riverside_studio_url: string | null
           description: string
           explicit: boolean
           id: number
@@ -8523,6 +8524,7 @@ export type Database = {
           category?: string
           copyright?: string
           cover_url?: string
+          default_riverside_studio_url?: string | null
           description?: string
           explicit?: boolean
           id?: number
@@ -8542,6 +8544,7 @@ export type Database = {
           category?: string
           copyright?: string
           cover_url?: string
+          default_riverside_studio_url?: string | null
           description?: string
           explicit?: boolean
           id?: number

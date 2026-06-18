@@ -77,8 +77,8 @@ export default function IWillPodcastAdmin() {
   };
 
   const sendLetter = async (app: any, kind: "received" | "approved" | "declined" | "scheduled" | "reminder", decline_reason?: string) => {
-    if ((kind === "scheduled" || kind === "reminder") && !app.riverside_studio_url) {
-      toast({ title: "Paste Riverside studio URL first", variant: "destructive" });
+    if ((kind === "scheduled" || kind === "reminder") && !app.riverside_studio_url && !settings?.default_riverside_studio_url) {
+      toast({ title: "Paste Riverside studio URL first (or set a default in Settings)", variant: "destructive" });
       return;
     }
     const { error } = await supabase.functions.invoke("podcast-notify-guest", {
@@ -241,6 +241,7 @@ export default function IWillPodcastAdmin() {
                   <div><Label>Subcategory</Label><Input value={settings.subcategory || ""} onChange={(e) => setSettings({ ...settings, subcategory: e.target.value })} placeholder="Entrepreneurship" /></div>
                 </div>
                 <div><Label>Cover art URL (≥ 1400x1400)</Label><Input value={settings.cover_url || ""} onChange={(e) => setSettings({ ...settings, cover_url: e.target.value })} /></div>
+                <div><Label>Default Riverside studio URL</Label><Input value={settings.default_riverside_studio_url || ""} onChange={(e) => setSettings({ ...settings, default_riverside_studio_url: e.target.value })} placeholder="https://riverside.com/studio/..." /></div>
                 <div className="border-t pt-3 space-y-3">
                   <p className="text-sm font-semibold">"Listen on" links (fill after directories approve)</p>
                   <div><Label>Apple Podcasts show URL</Label><Input value={settings.apple_show_url || ""} onChange={(e) => setSettings({ ...settings, apple_show_url: e.target.value })} placeholder="https://podcasts.apple.com/..." /></div>
@@ -285,7 +286,7 @@ export default function IWillPodcastAdmin() {
                     <Input
                       defaultValue={a.riverside_studio_url || ""}
                       onBlur={(e) => e.target.value !== (a.riverside_studio_url || "") && updateAppStatus(a.id, a.status, e.target.value)}
-                      placeholder="https://riverside.fm/studio/..."
+                      placeholder={settings?.default_riverside_studio_url || "https://riverside.fm/studio/..."}
                     />
                   </div>
                   <Select value={a.status} onValueChange={(v) => updateAppStatus(a.id, v)}>
