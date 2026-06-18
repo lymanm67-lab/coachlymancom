@@ -2,72 +2,193 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 
+type Kind = "received" | "approved" | "declined" | "scheduled" | "reminder";
+
+function shell(inner: string, headline: string) {
+  return `
+  <div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
+    <div style="background:#0a1733;padding:30px;text-align:center;">
+      <h1 style="color:#fbbf24;margin:0;font-size:22px;line-height:1.3;">${headline}</h1>
+      <p style="color:#ffffff;margin:8px 0 0;font-size:13px;opacity:0.85;">From I Can't to I Will Podcast</p>
+    </div>
+    <div style="padding:30px;color:#111827;line-height:1.6;font-size:15px;">
+      ${inner}
+      <p style="margin-top:28px;">Looking forward,<br/><strong>Dr. Lyman A. Montgomery</strong><br/>Host, From I Can't to I Will Podcast</p>
+    </div>
+    <div style="background:#f3f4f6;padding:16px;text-align:center;color:#6b7280;font-size:12px;">
+      coachlyman.com
+    </div>
+  </div>`;
+}
+
+function render(kind: Kind, opts: { guest_name?: string; riverside_studio_url?: string; scheduled_at?: string; decline_reason?: string }) {
+  const name = opts.guest_name || "there";
+  const when = opts.scheduled_at
+    ? new Date(opts.scheduled_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" })
+    : "to be confirmed";
+
+  if (kind === "received") {
+    return {
+      subject: "We got your application — From I Can't to I Will Podcast",
+      html: shell(`
+        <p>Hi ${name},</p>
+        <p>Thank you for applying to be a guest on the <strong>From I Can't to I Will Podcast</strong>. Your application has been received and is now under review.</p>
+        <div style="background:#f9fafb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
+          <p style="margin:0;"><strong>What happens next:</strong> Our team reviews every application personally. If your story is a strong fit for the show, you'll hear back from us within <strong>seven business days</strong> with next steps.</p>
+        </div>
+        <p>In the meantime, feel free to listen to recent episodes at <a href="https://www.coachlyman.com/podcast/i-cant-to-i-will" style="color:#0a1733;">coachlyman.com/podcast</a> so you get a feel for the conversation style.</p>
+        <p>Thanks again for sharing your story with us.</p>
+      `, "Application received."),
+    };
+  }
+
+  if (kind === "approved") {
+    return {
+      subject: "You're in. Let's pick a recording date.",
+      html: shell(`
+        <p>Hi ${name},</p>
+        <p><strong>Great news</strong> — your application has been approved. We'd love to have you on the show.</p>
+        <p>The next step is to lock in a recording date. Please reply to this email with two or three time windows that work for you over the next two weeks (please include your time zone), and we'll confirm the slot and send your private Riverside studio link.</p>
+        <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
+          <p style="margin:0;"><strong>Episodes run about 30 to 40 minutes.</strong> Recorded on Riverside.fm — works in Chrome or Edge on a desktop with wired headphones.</p>
+        </div>
+        <p>Excited to share your story with our audience.</p>
+      `, "You're approved."),
+    };
+  }
+
+  if (kind === "declined") {
+    return {
+      subject: "Update on your podcast application",
+      html: shell(`
+        <p>Hi ${name},</p>
+        <p>Thank you for taking the time to apply to be a guest on the <strong>From I Can't to I Will Podcast</strong>. We genuinely appreciate you sharing your story with us.</p>
+        <p>After careful review, we're not able to move forward with your application at this time.${opts.decline_reason ? ` ${opts.decline_reason}` : ""}</p>
+        <p>This isn't a reflection of the value of your work — we receive far more applications than we can record, and we have to make hard calls based on current season themes and scheduling.</p>
+        <p>We encourage you to keep building, keep serving, and feel free to reapply in the future as your story evolves.</p>
+      `, "Update on your application"),
+    };
+  }
+
+  if (kind === "scheduled") {
+    return {
+      subject: "You're on the show — recording details inside",
+      html: shell(`
+        <p>Hi ${name},</p>
+        <p>You're all set. Here is everything you need for the recording.</p>
+        <div style="background:#f9fafb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
+          <p style="margin:0 0 8px;"><strong>Recording session:</strong> ${when}</p>
+          <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>
+        </div>
+        <h3 style="margin:20px 0 8px;font-size:16px;">Tech checklist</h3>
+        <ul style="margin:0 0 16px;padding-left:20px;">
+          <li>Use Chrome or Edge on a desktop (Riverside works best there).</li>
+          <li>Wired headphones to avoid echo.</li>
+          <li>Quiet room with soft surfaces.</li>
+          <li>Window light in front of you, not behind.</li>
+          <li>Join 5 minutes early for a quick audio check.</li>
+        </ul>
+        <h3 style="margin:20px 0 8px;font-size:16px;">What to bring</h3>
+        <ul style="margin:0 0 16px;padding-left:20px;">
+          <li>Your real story — the shift from "I can't" to "I will."</li>
+          <li>One tactical takeaway listeners can apply this week.</li>
+          <li>The website, offer, or link you want us to share.</li>
+        </ul>
+        <p>If anything changes, just reply to this email.</p>
+      `, "You're on the show."),
+    };
+  }
+
+  // reminder
+  return {
+    subject: "Reminder: your podcast recording is tomorrow",
+    html: shell(`
+      <p>Hi ${name},</p>
+      <p>Quick reminder — your <strong>From I Can't to I Will Podcast</strong> recording is coming up.</p>
+      <div style="background:#fffbeb;border-left:4px solid #fbbf24;padding:14px 16px;margin:18px 0;border-radius:4px;">
+        <p style="margin:0 0 8px;"><strong>When:</strong> ${when}</p>
+        <p style="margin:0;"><strong>Studio link:</strong> <a href="${opts.riverside_studio_url}" style="color:#0a1733;">${opts.riverside_studio_url}</a></p>
+      </div>
+      <p><strong>Quick prep:</strong></p>
+      <ul style="margin:0 0 16px;padding-left:20px;">
+        <li>Open the studio link in Chrome or Edge on a desktop.</li>
+        <li>Wired headphones plugged in.</li>
+        <li>Quiet room, light in front of you.</li>
+        <li>Join 5 minutes early so we can check audio.</li>
+      </ul>
+      <p>Can't wait. Reply here if anything has changed.</p>
+    `, "See you tomorrow."),
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-    const supa = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
-    const { data: claims } = await supa.auth.getClaims(authHeader.replace("Bearer ", ""));
-    if (!claims?.claims) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    const { data: role } = await supa.from("user_roles").select("role").eq("user_id", claims.claims.sub).eq("role", "admin").maybeSingle();
-    if (!role) return new Response(JSON.stringify({ error: "Admin only" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-    const { guest_name, guest_email, riverside_studio_url, scheduled_at } = await req.json();
-    if (!guest_email || !riverside_studio_url) {
-      return new Response(JSON.stringify({ error: "guest_email and riverside_studio_url required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  try {
+    const body = await req.json();
+    const kind: Kind = body.kind || "scheduled";
+    const application_id: string | undefined = body.application_id;
+    if (!application_id) return json({ error: "application_id required" }, 400);
+    if (!["received", "approved", "declined", "scheduled", "reminder"].includes(kind)) {
+      return json({ error: "invalid kind" }, 400);
+    }
+
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+
+    // Authorization: 'received' is public (form callback), 'reminder' requires CRON_SECRET or admin, others require admin
+    const authHeader = req.headers.get("Authorization");
+    const cronSecret = req.headers.get("x-cron-secret");
+    let isAdmin = false;
+
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.replace("Bearer ", "");
+      const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
+      const { data: claims } = await userClient.auth.getClaims(token);
+      if (claims?.claims) {
+        const { data: role } = await admin.from("user_roles").select("role").eq("user_id", claims.claims.sub).eq("role", "admin").maybeSingle();
+        if (role) isAdmin = true;
+      }
+    }
+
+    if (kind !== "received" && !isAdmin) {
+      if (kind === "reminder" && cronSecret && cronSecret === Deno.env.get("CRON_SECRET")) {
+        // allowed via cron
+      } else {
+        return json({ error: "Unauthorized" }, 401);
+      }
+    }
+
+    // Load application
+    const { data: app, error: appErr } = await admin
+      .from("iwill_guest_applications")
+      .select("id, name, email, riverside_studio_url, scheduled_at, status")
+      .eq("id", application_id)
+      .maybeSingle();
+    if (appErr || !app) return json({ error: "application not found" }, 404);
+
+    if ((kind === "scheduled" || kind === "reminder") && !app.riverside_studio_url) {
+      return json({ error: "riverside_studio_url required on application" }, 400);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!LOVABLE_API_KEY || !RESEND_API_KEY) {
-      return new Response(JSON.stringify({ error: "Resend not configured" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
+    if (!LOVABLE_API_KEY || !RESEND_API_KEY) return json({ error: "Resend not configured" }, 500);
 
-    const when = scheduled_at ? new Date(scheduled_at).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" }) : "to be confirmed";
-
-    const html = `
-      <div style="font-family: -apple-system, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff;">
-        <div style="background: #0a1733; padding: 30px; text-align: center;">
-          <h1 style="color: #fbbf24; margin: 0; font-size: 24px;">You're on the show.</h1>
-          <p style="color: #ffffff; margin: 8px 0 0; font-size: 14px;">From I Can't to I Will Podcast</p>
-        </div>
-        <div style="padding: 30px; color: #111827;">
-          <p>Hi ${guest_name || "there"},</p>
-          <p>Excited to have you on. Here is everything you need.</p>
-          <div style="background: #f9fafb; border-left: 4px solid #fbbf24; padding: 16px; margin: 20px 0; border-radius: 4px;">
-            <p style="margin: 0 0 8px;"><strong>Recording session:</strong> ${when}</p>
-            <p style="margin: 0;"><strong>Studio link:</strong> <a href="${riverside_studio_url}" style="color: #0a1733;">${riverside_studio_url}</a></p>
-          </div>
-          <h3>Tech checklist</h3>
-          <ul>
-            <li>Use Chrome or Edge on a desktop (Riverside works best there).</li>
-            <li>Wired headphones to avoid echo.</li>
-            <li>Quiet room with soft surfaces.</li>
-            <li>Window light in front of you, not behind.</li>
-            <li>Join 5 minutes early for a quick audio check.</li>
-          </ul>
-          <h3>What to bring</h3>
-          <ul>
-            <li>Your real story. The shift from "I can't" to "I will."</li>
-            <li>One tactical takeaway listeners can apply this week.</li>
-            <li>The website / offer / link you want us to share.</li>
-          </ul>
-          <p>If anything changes, just reply to this email.</p>
-          <p>Looking forward,<br/>Dr. Lyman A. Montgomery<br/>Focused Driven Coaching</p>
-        </div>
-        <div style="background: #f3f4f6; padding: 16px; text-align: center; color: #6b7280; font-size: 12px;">
-          coachlyman.com
-        </div>
-      </div>
-    `;
+    const { subject, html } = render(kind, {
+      guest_name: app.name,
+      riverside_studio_url: app.riverside_studio_url,
+      scheduled_at: app.scheduled_at,
+      decline_reason: body.decline_reason,
+    });
 
     const res = await fetch(`${GATEWAY_URL}/emails`, {
       method: "POST",
@@ -78,17 +199,36 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         from: "Coach Lyman <hello@coachlyman.com>",
-        to: [guest_email],
-        subject: "You're on the show — From I Can't to I Will Podcast",
+        to: [app.email],
+        subject,
         html,
       }),
     });
     const result = await res.json();
-    if (!res.ok) {
-      return new Response(JSON.stringify({ error: result?.message || "Send failed", detail: result }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+    await admin.from("iwill_application_emails").insert({
+      application_id: app.id,
+      kind,
+      recipient_email: app.email,
+      resend_message_id: res.ok ? result?.id : null,
+      error: res.ok ? null : (result?.message || "send failed"),
+    });
+
+    if (!res.ok) return json({ error: result?.message || "send failed", detail: result }, 500);
+
+    // Side-effects
+    if (kind === "scheduled" && app.status !== "scheduled") {
+      await admin.from("iwill_guest_applications").update({ status: "scheduled" }).eq("id", app.id);
     }
-    return new Response(JSON.stringify({ success: true, id: result.id }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (kind === "approved" && app.status !== "approved") {
+      await admin.from("iwill_guest_applications").update({ status: "approved" }).eq("id", app.id);
+    }
+    if (kind === "declined" && app.status !== "declined") {
+      await admin.from("iwill_guest_applications").update({ status: "declined" }).eq("id", app.id);
+    }
+
+    return json({ success: true, id: result.id });
   } catch (e: any) {
-    return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return json({ error: e.message }, 500);
   }
 });

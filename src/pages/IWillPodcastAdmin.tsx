@@ -76,25 +76,27 @@ export default function IWillPodcastAdmin() {
     else refresh();
   };
 
-  const notifyGuest = async (app: any) => {
-    if (!app.riverside_studio_url) {
+  const sendLetter = async (app: any, kind: "received" | "approved" | "declined" | "scheduled" | "reminder", decline_reason?: string) => {
+    if ((kind === "scheduled" || kind === "reminder") && !app.riverside_studio_url) {
       toast({ title: "Paste Riverside studio URL first", variant: "destructive" });
       return;
     }
     const { error } = await supabase.functions.invoke("podcast-notify-guest", {
-      body: {
-        application_id: app.id,
-        guest_name: app.name,
-        guest_email: app.email,
-        riverside_studio_url: app.riverside_studio_url,
-        scheduled_at: app.scheduled_at,
-      },
+      body: { application_id: app.id, kind, decline_reason },
     });
-    if (error) toast({ title: "Email failed", description: error.message, variant: "destructive" });
-    else {
-      toast({ title: "Guest notified", description: `Studio link sent to ${app.email}` });
-      await updateAppStatus(app.id, "scheduled");
+    if (error) {
+      toast({ title: "Email failed", description: error.message, variant: "destructive" });
+      return;
     }
+    toast({ title: `${kind.charAt(0).toUpperCase() + kind.slice(1)} email sent`, description: `Sent to ${app.email}` });
+    refresh();
+  };
+
+  const notifyGuest = (app: any) => sendLetter(app, "scheduled");
+
+  const sendDecline = async (app: any) => {
+    const reason = window.prompt("Optional decline reason (added to the email, or leave blank):") || "";
+    await sendLetter(app, "declined", reason.trim() || undefined);
   };
 
   const saveEpisode = async () => {
@@ -297,7 +299,21 @@ export default function IWillPodcastAdmin() {
                     </SelectContent>
                   </Select>
                   <Button size="sm" onClick={() => notifyGuest(a)}>
-                    <Mail className="w-4 h-4 mr-1" /> Email Studio Link
+                    <Mail className="w-4 h-4 mr-1" /> Send Studio Link
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button size="sm" variant="outline" onClick={() => sendLetter(a, "received")}>
+                    <Mail className="w-4 h-4 mr-1" /> Send Received
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => sendLetter(a, "approved")}>
+                    <Mail className="w-4 h-4 mr-1" /> Send Approval
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => sendDecline(a)}>
+                    <Mail className="w-4 h-4 mr-1" /> Send Decline
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => sendLetter(a, "reminder")}>
+                    <Mail className="w-4 h-4 mr-1" /> Send 24h Reminder
                   </Button>
                 </div>
               </CardContent>

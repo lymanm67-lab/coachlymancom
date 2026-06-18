@@ -46,15 +46,20 @@ export default function IWillBeAGuest() {
     }
     setSubmitting(true);
     const { linkedin, twitter, ...rest } = parsed.data;
-    const { error } = await (supabase as any).from("iwill_guest_applications").insert({
+    const { data: inserted, error } = await (supabase as any).from("iwill_guest_applications").insert({
       ...rest,
       social_links: { linkedin: linkedin || null, twitter: twitter || null },
       source: typeof window !== "undefined" ? window.location.href : null,
-    });
+    }).select("id").single();
     setSubmitting(false);
     if (error) {
       toast({ title: "Submission failed", description: error.message, variant: "destructive" });
       return;
+    }
+    if (inserted?.id) {
+      supabase.functions.invoke("podcast-notify-guest", {
+        body: { application_id: inserted.id, kind: "received" },
+      }).catch(() => {});
     }
     setDone(true);
   };
