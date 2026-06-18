@@ -6984,6 +6984,60 @@ export type Database = {
           },
         ]
       }
+      iwill_episode_checklist: {
+        Row: {
+          application_id: string | null
+          created_at: string
+          done: boolean
+          done_at: string | null
+          episode_id: string | null
+          id: string
+          item_key: string
+          notes: string | null
+          phase: string
+          updated_at: string
+        }
+        Insert: {
+          application_id?: string | null
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          episode_id?: string | null
+          id?: string
+          item_key: string
+          notes?: string | null
+          phase: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string | null
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          episode_id?: string | null
+          id?: string
+          item_key?: string
+          notes?: string | null
+          phase?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "iwill_episode_checklist_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "iwill_guest_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "iwill_episode_checklist_episode_id_fkey"
+            columns: ["episode_id"]
+            isOneToOne: false
+            referencedRelation: "iwill_episodes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       iwill_episodes: {
         Row: {
           apple_embed_url: string | null
@@ -7092,12 +7146,16 @@ export type Database = {
           name: string
           phone: string | null
           preferred_dates: Json | null
+          research_summary: string | null
+          researched_at: string | null
           riverside_studio_url: string | null
           scheduled_at: string | null
           social_links: Json | null
           source: string | null
           status: string
+          suggested_questions: Json | null
           topic_pitch: string
+          transformation_questions: Json | null
           transformation_story: string | null
           updated_at: string
           website: string | null
@@ -7114,12 +7172,16 @@ export type Database = {
           name: string
           phone?: string | null
           preferred_dates?: Json | null
+          research_summary?: string | null
+          researched_at?: string | null
           riverside_studio_url?: string | null
           scheduled_at?: string | null
           social_links?: Json | null
           source?: string | null
           status?: string
+          suggested_questions?: Json | null
           topic_pitch: string
+          transformation_questions?: Json | null
           transformation_story?: string | null
           updated_at?: string
           website?: string | null
@@ -7136,12 +7198,16 @@ export type Database = {
           name?: string
           phone?: string | null
           preferred_dates?: Json | null
+          research_summary?: string | null
+          researched_at?: string | null
           riverside_studio_url?: string | null
           scheduled_at?: string | null
           social_links?: Json | null
           source?: string | null
           status?: string
+          suggested_questions?: Json | null
           topic_pitch?: string
+          transformation_questions?: Json | null
           transformation_story?: string | null
           updated_at?: string
           website?: string | null
