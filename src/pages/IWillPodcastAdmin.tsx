@@ -170,6 +170,51 @@ export default function IWillPodcastAdmin() {
     toast({ title: "Notes generated" });
   };
 
+  const researchGuest = async (app: any) => {
+    if (!confirm(`Run AI research on ${app.name}? This uses 1 AI credit (cached for 24h).`)) return;
+    setResearchingId(app.id);
+    const { data, error } = await supabase.functions.invoke("podcast-research-guest", {
+      body: { application_id: app.id },
+    });
+    setResearchingId(null);
+    if (error) { toast({ title: "Research failed", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Research ready", description: `${data?.suggested_questions?.length || 0} questions generated.` });
+    setExpandedApp(app.id);
+    refresh();
+  };
+
+  const loadChecklist = async (appId: string) => {
+    const { data } = await (supabase as any).from("iwill_episode_checklist").select("*").eq("application_id", appId);
+    const byKey = new Map((data || []).map((r: any) => [r.item_key, r]));
+    const merged = CHECKLIST_TEMPLATE.map((t) => ({
+      ...t,
+      done: (byKey.get(t.key) as any)?.done ?? false,
+      id: (byKey.get(t.key) as any)?.id,
+    }));
+    setChecklists((c) => ({ ...c, [appId]: merged }));
+  };
+
+  const toggleChecklistItem = async (appId: string, item: any, done: boolean) => {
+    setChecklists((c) => ({
+      ...c,
+      [appId]: (c[appId] || []).map((i) => i.key === item.key ? { ...i, done } : i),
+    }));
+    await (supabase as any).from("iwill_episode_checklist").upsert({
+      application_id: appId,
+      item_key: item.key,
+      phase: item.phase,
+      done,
+      done_at: done ? new Date().toISOString() : null,
+    }, { onConflict: "application_id,item_key" });
+  };
+
+  const toggleExpand = (appId: string) => {
+    if (expandedApp === appId) { setExpandedApp(null); return; }
+    setExpandedApp(appId);
+    if (!checklists[appId]) loadChecklist(appId);
+  };
+
+
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="flex items-center justify-between mb-6">
