@@ -354,7 +354,8 @@ export default function IWillPodcastAdmin() {
                   <div className="flex-1 min-w-[280px]">
                     <Label className="text-xs">Riverside studio URL</Label>
                     <Input
-                      defaultValue={a.riverside_studio_url || ""}
+                      key={`${a.id}-${a.riverside_studio_url || settings?.default_riverside_studio_url || ""}`}
+                      defaultValue={a.riverside_studio_url || settings?.default_riverside_studio_url || ""}
                       onBlur={(e) => e.target.value !== (a.riverside_studio_url || "") && updateAppStatus(a.id, a.status, e.target.value)}
                       placeholder={settings?.default_riverside_studio_url || "https://riverside.fm/studio/..."}
                     />
