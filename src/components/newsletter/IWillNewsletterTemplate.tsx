@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, Quote, Target, Lightbulb, CheckCircle2, Calendar, Linkedin, Facebook, Youtube } from "lucide-react";
 import newsletterHeaderImg from "@/assets/newsletter-header.png.asset.json";
+import newsletterCompassImg from "@/assets/newsletter-compass.jpg.asset.json";
 
 /**
  * I WILL Newsletter Template
@@ -365,8 +366,8 @@ export const SAMPLE_NEWSLETTER: IWillNewsletterData = {
   featuredLabel: "FEATURED ARTICLE",
   featuredTitleLine1: "Stop Feeling Scattered.",
   featuredTitleLine2: "Start Moving Forward.",
-  featuredImage: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=900&q=80",
-  featuredImageAlt: "Compass pointing toward focus",
+  featuredImage: newsletterCompassImg.url,
+  featuredImageAlt: "Brass compass with FOCUS engraved on the dial",
   featuredExcerpt:
     "Many coaches are not stuck because they lack wisdom or compassion. They are stuck because their message, offer, tools, and client experience are scattered.\n\nThe good news? You can move from I CAN'T to I WILL with clarity, confidence, and a plan.",
   readMoreHref: "https://www.coachlyman.com/blog",
