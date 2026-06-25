@@ -268,6 +268,54 @@ export const TakeActionCard: React.FC<{ body: string; highlight: string }> = ({ 
   </div>
 );
 
+export type ResourceLink = { icon: "app" | "gift" | "mic"; label: string; description: string; href: string };
+
+export const ResourcesCard: React.FC<{ items: ResourceLink[] }> = ({ items }) => {
+  const iconFor = (k: ResourceLink["icon"]) =>
+    k === "app" ? <Smartphone size={18} color={C.white} /> :
+    k === "gift" ? <Gift size={18} color={C.white} /> :
+    <Mic size={18} color={C.white} />;
+  return (
+    <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: "hidden", background: C.white, marginTop: 32 }}>
+      <div style={{ background: C.navy, color: C.white, padding: "12px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: sans, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.2 }}>
+        <Gift size={16} color={C.gold} />
+        FREE RESOURCES & OPPORTUNITIES
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 0 }}>
+        {items.map((it, i) => (
+          <a
+            key={i}
+            href={it.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              padding: "14px 16px",
+              borderBottom: i < items.length - 1 ? `1px solid ${C.border}` : "none",
+              textDecoration: "none",
+              background: i % 2 === 0 ? C.white : C.bg,
+            }}
+          >
+            <span style={{
+              flex: "0 0 36px", height: 36, borderRadius: "50%", background: C.teal,
+              display: "inline-flex", alignItems: "center", justifyContent: "center",
+            }}>
+              {iconFor(it.icon)}
+            </span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontFamily: sans, fontWeight: 700, fontSize: 14, color: C.navy }}>{it.label}</div>
+              <div style={{ fontFamily: sans, fontSize: 13, color: C.muted, lineHeight: 1.5 }}>{it.description}</div>
+            </div>
+            <ArrowRight size={16} color={C.gold} />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const NewsletterFooter: React.FC<{ quote: string; accentWord?: string; socials: SocialLink[] }> = ({ quote, accentWord = "Clarity", socials }) => {
   const parts = quote.split(new RegExp(`(${accentWord})`, "g"));
   const iconFor = (k: SocialLink["kind"]) =>
