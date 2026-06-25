@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
       beehiivStatus = "pending_beehiiv_config";
     }
 
-    await supabase.from("newsletter_signups").insert({
+    const { data: inserted } = await supabase.from("newsletter_signups").insert({
       email,
       source,
       utm_source: utm.source ?? null,
@@ -92,9 +92,29 @@ Deno.serve(async (req) => {
       beehiiv_status: beehiivStatus,
       user_agent: req.headers.get("user-agent"),
       referrer: req.headers.get("referer"),
-    });
+    }).select("id").single();
 
-    // Surface a soft success even if Beehiiv is not yet configured — we logged the signup.
+    // Fire-and-forget welcome email with trial code (don't block response)
+    try {
+      const projectRef = (Deno.env.get("SUPABASE_URL") || "").match(/https:\/\/([^.]+)/)?.[1];
+      if (projectRef && inserted?.id) {
+        fetch(`https://${projectRef}.functions.supabase.co/iwill-letter-welcome`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+          },
+          body: JSON.stringify({
+            email,
+            subscriber_id: inserted.id,
+            first_name: body.first_name || "",
+          }),
+        }).catch((e) => console.error("welcome dispatch failed", e));
+      }
+    } catch (e) {
+      console.error("welcome dispatch error", e);
+    }
+
     return new Response(
       JSON.stringify({ ok: true, queued: !beehiivId, message: beehiivError }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
