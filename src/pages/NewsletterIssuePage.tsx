@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import newsletterHeaderImg from "@/assets/newsletter-header.png.asset.json";
 
 interface IssueRow {
   slug: string;
@@ -101,14 +102,30 @@ export default function NewsletterIssuePage() {
         })}</script>
       </Helmet>
 
-      {/* Branded navy banner */}
-      <header style={{ background: "linear-gradient(135deg,#030712,#0B1F3A 60%,#142a4a)", color: "#fff", padding: "28px 24px" }}>
-        <div className="max-w-3xl mx-auto">
-          <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 28, color: "#D4A93A", letterSpacing: 1 }}>I WILL</div>
-          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: 3, marginTop: 2 }}>NEWSLETTER</div>
-          <div style={{ height: 2, width: 56, background: "#D4A93A", margin: "10px 0" }} />
+      {/* Branded header with I WILL image + acronym */}
+      <header style={{ background: "linear-gradient(135deg,#030712,#0B1F3A 60%,#142a4a)", color: "#fff" }}>
+        <img
+          src={newsletterHeaderImg.url}
+          alt="The I WILL Newsletter"
+          style={{ width: "100%", display: "block", maxHeight: 260, objectFit: "cover" }}
+        />
+        <div className="max-w-3xl mx-auto px-6 py-5">
           <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, opacity: 0.85 }}>
             Issue #{issue.issue_number} • {issue.issue_date} • {issue.author}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, letterSpacing: 1.5, fontWeight: 700 }}>
+            {[
+              ["I", "INTENTION", "#5EBFB6"],
+              ["W", "WORTH", "#D4A93A"],
+              ["I", "INTEGRITY", "#5EBFB6"],
+              ["L", "LEARNING", "#D4A93A"],
+              ["L", "LEVERAGE", "#5EBFB6"],
+            ].map(([l, w, c]) => (
+              <span key={w} style={{ color: c as string }}>
+                <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 16, marginRight: 4 }}>{l}</span>
+                {w}
+              </span>
+            ))}
           </div>
         </div>
       </header>
