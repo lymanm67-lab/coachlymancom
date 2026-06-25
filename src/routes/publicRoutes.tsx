@@ -161,6 +161,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/clarity-app/persona-builder", element: <P><ClarityPersonaBuilder /></P> },
   { path: "/example-articles", element: <P><ExampleArticles /></P> },
   { path: "/podcast", element: <P><PodcastHub /></P> },
+  { path: "/i-will-letter", element: <P><IWillLetter /></P> },
   { path: "/podcast/sacred-greeks", element: <P><PodcastPromo /></P> },
   { path: "/podcast/i-cant-to-i-will", element: <P><IWillPodcastPage /></P> },
   { path: "/podcast/i-cant-to-i-will/be-a-guest", element: <P><IWillBeAGuest /></P> },
