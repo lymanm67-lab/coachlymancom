@@ -326,7 +326,7 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
                 image={data.featuredImage}
                 alt={data.featuredImageAlt}
                 excerpt={data.featuredExcerpt}
-                href={data.readMoreHref}
+                href={data.slug ? `/newsletter/${data.slug}` : data.readMoreHref}
               />
 
               <div style={{ height: 1, background: C.gold, margin: "32px 0" }} />
