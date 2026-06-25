@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Quote, Target, Lightbulb, CheckCircle2, Calendar, Linkedin, Facebook, Youtube } from "lucide-react";
+import { ArrowRight, Quote, Target, Lightbulb, CheckCircle2, Calendar, Linkedin, Facebook, Youtube, List } from "lucide-react";
 import newsletterHeaderImg from "@/assets/newsletter-header.png.asset.json";
 import newsletterCompassImg from "@/assets/newsletter-compass.jpg.asset.json";
 
