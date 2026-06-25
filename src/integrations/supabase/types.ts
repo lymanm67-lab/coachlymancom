@@ -7232,6 +7232,45 @@ export type Database = {
           },
         ]
       }
+      iwill_trial_codes: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          issued_at: string
+          redeemed_at: string | null
+          redeemed_meta: Json | null
+          subscriber_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          redeemed_at?: string | null
+          redeemed_meta?: Json | null
+          subscriber_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          redeemed_at?: string | null
+          redeemed_meta?: Json | null
+          subscriber_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lead_quality_feedback: {
         Row: {
           application_submitted: boolean
@@ -8144,12 +8183,14 @@ export type Database = {
           id: string
           referrer: string | null
           source: string | null
+          trial_code_id: string | null
           user_agent: string | null
           utm_campaign: string | null
           utm_content: string | null
           utm_medium: string | null
           utm_source: string | null
           utm_term: string | null
+          welcome_sent_at: string | null
         }
         Insert: {
           beehiiv_status?: string | null
@@ -8159,12 +8200,14 @@ export type Database = {
           id?: string
           referrer?: string | null
           source?: string | null
+          trial_code_id?: string | null
           user_agent?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          welcome_sent_at?: string | null
         }
         Update: {
           beehiiv_status?: string | null
@@ -8174,14 +8217,24 @@ export type Database = {
           id?: string
           referrer?: string | null
           source?: string | null
+          trial_code_id?: string | null
           user_agent?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          welcome_sent_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "newsletter_signups_trial_code_id_fkey"
+            columns: ["trial_code_id"]
+            isOneToOne: false
+            referencedRelation: "iwill_trial_codes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
