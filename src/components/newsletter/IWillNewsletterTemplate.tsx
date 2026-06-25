@@ -443,6 +443,11 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
           </div>
         </div>
 
+        {data.resources && data.resources.length > 0 && (
+          <div id="resources" className="iwill-shell" style={{ padding: "0 36px 32px" }}>
+            <ResourcesCard items={data.resources} />
+          </div>
+        )}
 
         <NewsletterFooter quote={data.footerQuote} accentWord={data.footerQuoteAccentWord} socials={data.socials} />
       </div>
