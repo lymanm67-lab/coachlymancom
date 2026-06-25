@@ -1,0 +1,117 @@
+import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import IWillLetterSignup from "@/components/IWillLetterSignup";
+import { ArrowRight, Sparkles, BookOpen, Target, Mic } from "lucide-react";
+
+const SECTIONS = [
+  { icon: Sparkles, title: "The Shift", body: "One belief or behavior to swap this week — small enough to act on today." },
+  { icon: BookOpen, title: "The Story", body: "A real moment (mine, a client's, or yours) where 'I can't' became 'I will.'" },
+  { icon: Target,   title: "The Move",  body: "One action to take before next Thursday. No homework pile. One move." },
+  { icon: Mic,      title: "From the Studio", body: "What's dropping on the I Can't to I Will™ podcast this week." },
+];
+
+const IWillLetter = () => {
+  return (
+    <div className="min-h-screen">
+      <Helmet>
+        <title>The I WILL Letter — Weekly Newsletter | Dr. Lyman Montgomery</title>
+        <meta name="description" content="A weekly Thursday letter from Dr. Lyman Montgomery. One mindset shift, one story, one move — from I CAN'T to I WILL." />
+        <link rel="canonical" href="https://www.coachlyman.com/i-will-letter" />
+        <meta property="og:title" content="The I WILL Letter — Weekly Newsletter" />
+        <meta property="og:description" content="One mindset shift, every Thursday. From I CAN'T to I WILL." />
+        <meta property="og:url" content="https://www.coachlyman.com/i-will-letter" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Periodical",
+          "name": "The I WILL Letter",
+          "publisher": { "@type": "Person", "name": "Dr. Lyman Montgomery" },
+          "issn": undefined,
+          "url": "https://www.coachlyman.com/i-will-letter",
+          "description": "Weekly newsletter on moving from I CAN'T to I WILL — mindset, leadership, and one action per week.",
+        })}</script>
+      </Helmet>
+
+      <Header />
+      <Breadcrumbs items={[{ label: "The I WILL Letter" }]} />
+
+      {/* Hero */}
+      <section className="relative pt-16 lg:pt-24 pb-16 overflow-hidden bg-dark-section">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--accent)/0.15),transparent_60%)]" />
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="container mx-auto px-4 relative z-10 max-w-3xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs uppercase tracking-wider text-white/80">
+            <Sparkles className="h-3 w-3" /> New — launches Thursday, August 7
+          </span>
+          <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold text-white" style={{ textShadow: "0 2px 24px rgba(0,0,0,0.6)" }}>
+            The I WILL Letter
+          </h1>
+          <p className="mt-5 text-lg sm:text-xl text-white/85 max-w-2xl mx-auto">
+            One mindset shift, every Thursday. From <em>I CAN'T</em> to <em>I WILL</em> — written by Dr. Lyman Montgomery.
+          </p>
+          <div className="mt-8 max-w-xl mx-auto">
+            <IWillLetterSignup source="i-will-letter-hero" />
+          </div>
+          <p className="mt-4 text-sm text-white/60">
+            Free. ~3-minute read. Pairs with the <Link to="/podcast/i-cant-to-i-will" className="underline underline-offset-4 hover:text-white">I Can't to I Will™ podcast</Link>.
+          </p>
+        </div>
+      </section>
+
+      {/* What you get */}
+      <section className="py-16 lg:py-24 bg-background">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <h2 className="text-3xl sm:text-4xl font-bold text-center">What lands in your inbox</h2>
+          <p className="mt-3 text-center text-muted-foreground max-w-2xl mx-auto">
+            Four short sections. Built to be read in three minutes and acted on the same day.
+          </p>
+          <div className="mt-12 grid sm:grid-cols-2 gap-6">
+            {SECTIONS.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="rounded-2xl border bg-card p-6">
+                <div className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-primary/10 text-primary mb-4">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="text-xl font-semibold">{title}</h3>
+                <p className="mt-2 text-muted-foreground">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Who it's for */}
+      <section className="py-16 bg-dark-section text-white">
+        <div className="container mx-auto px-4 max-w-3xl text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold">Written for founders who are done waiting</h2>
+          <p className="mt-4 text-white/80">
+            Entrepreneurs, coaches, faith leaders, and operators who want clarity, not another inbox lecture.
+            If you've ever said "I can't right now" — this letter is for you.
+          </p>
+          <div className="mt-8 max-w-xl mx-auto">
+            <IWillLetterSignup source="i-will-letter-mid" />
+          </div>
+        </div>
+      </section>
+
+      {/* Tie-in CTA */}
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4 max-w-3xl text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold">Want the audio version of the journey?</h2>
+          <p className="mt-3 text-muted-foreground">
+            The letter drops Thursday mornings. The podcast drops the same day — same theme, deeper conversation.
+          </p>
+          <Link to="/podcast/i-cant-to-i-will" className="inline-flex items-center gap-2 mt-6 text-primary font-medium hover:underline">
+            Listen to the I Can't to I Will™ podcast <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default IWillLetter;
