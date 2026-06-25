@@ -107,7 +107,7 @@ const ComponentsPreview = lazy(() => import("@/pages/ComponentsPreview"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Credentials = lazy(() => import("@/pages/Credentials"));
 const Newsletter = lazy(() => import("@/pages/Newsletter"));
-const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssue"));
+const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssueRouter"));
 const IWillPodcastPage = lazy(() => import("@/pages/IWillPodcastPage"));
 const IWillEpisodePage = lazy(() => import("@/pages/IWillEpisodePage"));
 const IWillBeAGuest = lazy(() => import("@/pages/IWillBeAGuest"));
