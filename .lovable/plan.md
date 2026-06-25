@@ -1,49 +1,83 @@
-## Goal
-Send the right branded email to a podcast guest at each stage of their application — automatically when possible, manually from `/admin/podcast` when not.
 
-## The 5 letters
+# The I WILL Letter — Weekly Newsletter Launch Plan
 
-| Kind | Trigger | Subject |
-|---|---|---|
-| **received** | Auto-sent when guest submits the application form | "We got your application — From I Can't to I Will Podcast" |
-| **approved** | Admin sets status → Approved | "You're in. Let's pick a recording date." |
-| **declined** | Admin sets status → Declined | "Update on your podcast application" |
-| **scheduled** | Admin clicks "Email Studio Link" (already wired) — now includes the studio URL, calendar details, prep checklist | "You're on the show — recording details inside" |
-| **reminder** | Auto-sent 24h before `scheduled_at` (pg_cron) + manual "Send reminder" button | "Reminder: your podcast recording is tomorrow" |
+A weekly Thursday email written by Dr. Lyman Montgomery. Sending and list management live on **Beehiiv** (best-in-class for growth, referrals, and monetization). This app handles brand, capture, archive, and integration.
 
-All five share the same branded shell (dark navy header, amber accent, Coach Lyman footer) to match the existing scheduled-notification email.
+## Positioning
 
-## Changes
+- **Name:** The I WILL Letter
+- **Tagline:** *From I CAN'T to I WILL — one mindset shift, every Thursday.*
+- **Promise:** One short read (600–900 words) with a story, a shift, and one action you can take this week.
+- **Cadence:** Weekly, Thursdays 7:00 AM ET (paired with the podcast drop)
+- **Recurring sections:** The Shift • The Story • The Move (one action) • From the Studio (podcast tie-in)
 
-### 1. Edge function `podcast-notify-guest` (extended)
-- Add a `kind` parameter: `'received' | 'approved' | 'declined' | 'scheduled' | 'reminder'`.
-- Move the 5 HTML templates into one render function with shared header/footer.
-- `received` and `reminder` can be called by the public form / pg_cron (skip admin JWT check for those two specific kinds, using a shared HMAC or service-role-only entry path).
-- Keep existing `scheduled` behavior so the current "Email Studio Link" button still works.
-- Insert a row into a new `iwill_application_emails` log table on every send (for audit + dedupe).
+## What gets built in this app
 
-### 2. New table `iwill_application_emails`
-Fields: `application_id`, `kind`, `recipient_email`, `sent_at`, `resend_message_id`, `error`. Admin-only SELECT; service_role INSERT.
+### 1. `/newsletter` landing page
+- Hero with name, tagline, single-field email capture, social proof, sample-issue preview
+- "What you get" 3-up: The Shift / The Story / The Move
+- About Dr. Lyman block (reuses existing bio assets)
+- "Latest issues" archive strip (pulled live from Beehiiv RSS)
+- SEO: title under 60 chars, meta description, JSON-LD `NewsArticle`/`Periodical`, canonical to `www.coachlyman.com/newsletter`
 
-### 3. Admin UI (`src/pages/IWillPodcastAdmin.tsx`)
-- New action menu per application row with buttons: **Send Received**, **Send Approval**, **Send Decline**, **Send Studio Link** (existing), **Send Reminder**.
-- Sending "Approval" / "Decline" also updates the application `status` accordingly.
-- Show last-sent timestamp per kind under each row (from the log table).
-- Decline action opens a small dialog to capture an optional reason inserted into the template.
+### 2. Embedded signup blocks
+Drop a small `<IWillLetterSignup />` component on:
+- Home (below the hero CTA stack)
+- `/press` (after the articles)
+- `/podcast` and `/podcast/i-cant-to-i-will` (after episode list)
+- Podcast guest "thank you" screen after application submit
 
-### 4. Auto-send "received"
-Wire the public guest application submit path (where rows insert into `iwill_guest_applications`) to invoke `podcast-notify-guest` with `kind: 'received'` immediately after insert.
+### 3. Public archive at `/newsletter/archive`
+- Server-rendered list of past issues pulled from Beehiiv's public RSS feed (cached 1 hour)
+- Each issue links out to its canonical Beehiiv web URL (no duplicate-content SEO hit)
 
-### 5. 24h reminder cron
-Add a pg_cron job that runs every 15 minutes, finds applications with `status='scheduled'`, `scheduled_at` between now+23h and now+25h, and no prior `reminder` row in `iwill_application_emails`, then invokes the edge function with `kind: 'reminder'`.
+### 4. Backend integration (one edge function)
+- `iwill-letter-subscribe`: receives `{ email, source }` from any signup block, calls Beehiiv API to create the subscriber with UTM source tagging, logs to a `newsletter_signups` table for our own analytics, returns success/error
+- Quota + duplicate handling, honeypot anti-spam field
 
-## Out of scope
-- No newsletter/marketing emails.
-- No bulk sends — each email targets one specific applicant tied to one event.
-- No template editor UI (templates live in code).
+### 5. Admin tile
+- New `/admin/newsletter` card showing: total signups this week/month, source breakdown, and a "Open Beehiiv" deep link. No campaign sending UI here — that lives in Beehiiv.
 
-## Technical notes
-- Continues to use Resend via the existing connector gateway (no new secrets).
-- Sender stays `Coach Lyman <hello@coachlyman.com>`.
-- `idempotencyKey` = `${application_id}-${kind}` to prevent duplicate sends on retry.
-- Reminder cron uses `net.http_post` with the project anon key + service-side `kind=reminder` allowlist (no admin JWT required for that path).
+## What does NOT get built here (and why)
+
+- **No broadcast sender in this app.** Lovable's email system is transactional-only; sending issues from here would tank deliverability and is explicitly off-limits. Beehiiv handles sending, deliverability, unsubscribe compliance, and engagement metrics.
+- **No subscriber list storage as system of record.** Beehiiv is the source of truth; we keep a lightweight `newsletter_signups` log only for attribution.
+
+## What you'll do in Beehiiv (one-time, ~30 min)
+
+1. Create publication "The I WILL Letter" with the tagline above
+2. Set custom domain `letter.coachlyman.com` (optional, recommended)
+3. Brand: dark navy header, Plus Jakarta Sans, your existing logo
+4. Enable the Referral Program (your built-in growth lever)
+5. Enable Recommendations Network (free subscribers from related newsletters)
+6. Create issue template with the 4 recurring sections above
+7. Generate an API key and paste it here when prompted (stored as `BEEHIIV_API_KEY` secret)
+
+## First 4 issues (suggested editorial calendar)
+
+```text
+Aug 7  — "The Day I Said I Can't" (launch issue + podcast Ep.1 tie-in)
+Aug 14 — "Why 'Realistic' Is the Most Expensive Word You Use"
+Aug 21 — "The 90-Second Rule for Killing an I CAN'T"
+Aug 28 — "From Compliance to Conviction" (Faith/Compliance crossover)
+```
+
+## Technical details
+
+- **New table:** `newsletter_signups` (id, email, source, utm_*, beehiiv_subscriber_id, created_at). RLS: insert allowed via edge function only; SELECT for admin via `has_role`.
+- **New edge function:** `iwill-letter-subscribe` — Zod-validated body, calls `POST https://api.beehiiv.com/v2/publications/{pub_id}/subscriptions`, requires `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID` secrets.
+- **New files:** `src/pages/Newsletter.tsx`, `src/pages/NewsletterArchive.tsx`, `src/components/IWillLetterSignup.tsx`, route entries in `publicRoutes.tsx`, admin tile in admin dashboard.
+- **Memory:** save a `feature/i-will-letter` memory noting Beehiiv is the system of record and no broadcasts get built in-app.
+
+## Secrets needed (after you create the Beehiiv publication)
+
+- `BEEHIIV_API_KEY`
+- `BEEHIIV_PUBLICATION_ID`
+
+I'll request these via the secret tool when we reach that step — not before.
+
+## Out of scope for this plan
+
+- Paid tier / premium issues (revisit once free list > 500)
+- SMS digest, push notifications
+- Migrating any existing list — confirm separately if you have one to import
