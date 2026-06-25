@@ -79,6 +79,7 @@ const SEOCommandCenter = lazy(() => import("@/pages/SEOCommandCenter"));
 const DevPoolReporterPage = lazy(() => import("@/pages/admin/DevPoolReporterPage"));
 const IWillPodcastAdmin = lazy(() => import("@/pages/IWillPodcastAdmin"));
 const PodcastStudio = lazy(() => import("@/pages/PodcastStudio"));
+const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 
 const P = PageTransition;
 
@@ -163,6 +164,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/seo-command-center", element: <P><SEOCommandCenter /></P> },
   { path: "/admin/podcast", element: <P><IWillPodcastAdmin /></P> },
   { path: "/admin/podcast-studio", element: <P><PodcastStudio /></P> },
+  { path: "/admin/newsletter", element: <P><NewsletterComposer /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },
