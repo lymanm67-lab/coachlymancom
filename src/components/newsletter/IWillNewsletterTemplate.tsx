@@ -89,6 +89,34 @@ export const IssueBar: React.FC<{ issueNumber: string; date: string; author: str
   </div>
 );
 
+export type TOCItem = { label: string; href: string };
+
+export const TableOfContents: React.FC<{ items: TOCItem[] }> = ({ items }) => (
+  <div
+    style={{
+      background: C.bg,
+      border: `1px solid ${C.border}`,
+      borderLeft: `4px solid ${C.gold}`,
+      borderRadius: 10,
+      padding: "16px 20px",
+      margin: "0 0 28px",
+    }}
+  >
+    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, color: C.navy, fontFamily: sans, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.5 }}>
+      <List size={16} color={C.teal} />
+      IN THIS ISSUE
+    </div>
+    <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gridTemplateColumns: "1fr", gap: 6 }}>
+      {items.map((it, i) => (
+        <li key={i} style={{ display: "flex", alignItems: "baseline", gap: 10, fontFamily: sans, fontSize: 14, color: C.muted }}>
+          <span style={{ color: C.teal, fontWeight: 800, minWidth: 22 }}>{String(i + 1).padStart(2, "0")}</span>
+          <a href={it.href} style={{ color: C.navy, textDecoration: "none", fontWeight: 600 }}>{it.label}</a>
+        </li>
+      ))}
+    </ol>
+  </div>
+);
+
 export const FeaturedArticle: React.FC<{
   label: string; line1: string; line2: string; image: string; alt?: string; excerpt: string; href: string;
 }> = ({ label, line1, line2, image, alt, excerpt, href }) => (
