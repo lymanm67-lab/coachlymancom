@@ -401,6 +401,7 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
               { label: "Coaching Clarity Tip", href: "#clarity-tip" },
               { label: "I WILL Framework", href: "#framework" },
               { label: "Take Action Today", href: "#take-action" },
+              { label: "Free Resources & Opportunities", href: "#resources" },
             ]}
           />
           <div className="iwill-body-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 32 }}>
