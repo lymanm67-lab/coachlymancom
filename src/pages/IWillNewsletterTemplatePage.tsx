@@ -6,40 +6,121 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Loader2, ExternalLink } from "lucide-react";
+
+function slugify(s: string) {
+  return s.toLowerCase().trim().replace(/['"]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+}
 
 export default function IWillNewsletterTemplatePage() {
   const { checking } = useRequireAdmin();
   const [data, setData] = useState<IWillNewsletterData>(SAMPLE_NEWSLETTER);
   const [editing, setEditing] = useState(true);
+  const [published, setPublished] = useState(false);
+  const [saving, setSaving] = useState(false);
   if (checking) return null;
 
   const upd = <K extends keyof IWillNewsletterData>(k: K, v: IWillNewsletterData[K]) =>
     setData((d) => ({ ...d, [k]: v }));
 
+  const effectiveSlug = data.slug?.trim() || slugify(`${data.featuredTitleLine1} ${data.featuredTitleLine2}`);
+
+  const saveIssue = async () => {
+    if (!effectiveSlug) {
+      toast.error("Need a slug or title to save");
+      return;
+    }
+    setSaving(true);
+    const payload = {
+      slug: effectiveSlug,
+      issue_number: data.issueNumber,
+      issue_date: data.issueDate,
+      author: data.author,
+      title_line1: data.featuredTitleLine1,
+      title_line2: data.featuredTitleLine2,
+      featured_image: data.featuredImage,
+      featured_image_alt: data.featuredImageAlt ?? null,
+      excerpt: data.featuredExcerpt,
+      body_markdown: data.bodyMarkdown ?? "",
+      data_json: data,
+      published,
+      published_at: published ? new Date().toISOString() : null,
+    };
+    const { error } = await supabase
+      .from("newsletter_issues")
+      .upsert(payload, { onConflict: "slug" });
+    setSaving(false);
+    if (error) {
+      toast.error(`Save failed: ${error.message}`);
+      return;
+    }
+    toast.success(published ? `Published at /newsletter/${effectiveSlug}` : "Draft saved");
+    if (!data.slug) upd("slug", effectiveSlug);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Helmet><title>I WILL Newsletter Template</title></Helmet>
       <div className="border-b bg-card">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-2xl font-bold">I WILL Newsletter Template</h1>
-            <p className="text-sm text-muted-foreground">Reusable weekly issue template. Edit fields, then export.</p>
+            <p className="text-sm text-muted-foreground">Reusable weekly issue template. Edit fields, save as an article, then publish.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-2 text-sm">
+              <Switch checked={published} onCheckedChange={setPublished} id="pub" />
+              <Label htmlFor="pub" className="cursor-pointer">Publish</Label>
+            </div>
             <Button variant="outline" onClick={() => setEditing((e) => !e)}>
               {editing ? "Hide editor" : "Show editor"}
             </Button>
-            <Button onClick={() => navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(() => alert("Issue JSON copied"))}>
+            <Button onClick={saveIssue} disabled={saving}>
+              {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Save Issue
+            </Button>
+            {data.slug && (
+              <Button variant="outline" asChild>
+                <a href={`/newsletter/${data.slug}`} target="_blank" rel="noopener">
+                  View <ExternalLink className="h-4 w-4 ml-1" />
+                </a>
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(() => toast.success("JSON copied"))}>
               Copy JSON
             </Button>
           </div>
         </div>
       </div>
 
-      <div className={editing ? "grid lg:grid-cols-[360px_1fr] gap-0" : ""}>
+      <div className={editing ? "grid lg:grid-cols-[380px_1fr] gap-0" : ""}>
         {editing && (
           <aside className="border-r bg-card/40 p-4 space-y-3 max-h-[calc(100vh-72px)] overflow-y-auto">
+            <Section title="Article Page (Read More target)">
+              <Field label="Slug (URL)">
+                <Input
+                  value={data.slug || ""}
+                  placeholder={effectiveSlug}
+                  onChange={(e) => upd("slug", e.target.value)}
+                />
+              </Field>
+              <p className="text-xs text-muted-foreground">
+                Read More will link to <code>/newsletter/{effectiveSlug}</code>
+              </p>
+              <Field label="Full article body (Markdown)">
+                <Textarea
+                  rows={10}
+                  value={data.bodyMarkdown || ""}
+                  placeholder={"## Section heading\n\nWrite the full article here. Supports **bold**, *italic*, [links](https://...), and # headings."}
+                  onChange={(e) => upd("bodyMarkdown", e.target.value)}
+                />
+              </Field>
+            </Section>
+
             <Section title="Header / Issue">
               <Field label="Issue number"><Input value={data.issueNumber} onChange={(e) => upd("issueNumber", e.target.value)} /></Field>
               <Field label="Issue date"><Input value={data.issueDate} onChange={(e) => upd("issueDate", e.target.value)} /></Field>
@@ -51,8 +132,11 @@ export default function IWillNewsletterTemplatePage() {
               <Field label="Title line 1 (navy)"><Input value={data.featuredTitleLine1} onChange={(e) => upd("featuredTitleLine1", e.target.value)} /></Field>
               <Field label="Title line 2 (gold)"><Input value={data.featuredTitleLine2} onChange={(e) => upd("featuredTitleLine2", e.target.value)} /></Field>
               <Field label="Image URL"><Input value={data.featuredImage} onChange={(e) => upd("featuredImage", e.target.value)} /></Field>
-              <Field label="Excerpt"><Textarea rows={5} value={data.featuredExcerpt} onChange={(e) => upd("featuredExcerpt", e.target.value)} /></Field>
-              <Field label="Read More link"><Input value={data.readMoreHref} onChange={(e) => upd("readMoreHref", e.target.value)} /></Field>
+              <Field label="Image alt"><Input value={data.featuredImageAlt || ""} onChange={(e) => upd("featuredImageAlt", e.target.value)} /></Field>
+              <Field label="Excerpt (newsletter teaser)"><Textarea rows={5} value={data.featuredExcerpt} onChange={(e) => upd("featuredExcerpt", e.target.value)} /></Field>
+              <Field label="Fallback Read More link (used if no slug)">
+                <Input value={data.readMoreHref} onChange={(e) => upd("readMoreHref", e.target.value)} />
+              </Field>
             </Section>
 
             <Section title="Insight & Focus">
