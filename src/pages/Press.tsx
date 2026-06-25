@@ -32,12 +32,29 @@ const MEDIA_CATEGORIES = {
     items: [
       {
         icon: Newspaper,
+        outlet: "VoyageOhio",
+        title: "Inspiring Conversations with Dr. Lyman Montgomery of Focused Driven Lifestyle Coaching LLC",
+        description: "A feature interview on Dr. Montgomery's journey, coaching philosophy, and the founding of Focused Driven Lifestyle Coaching.",
+        type: "Interview",
+        url: "https://voyageohio.com/interview/inspiring-conversations-with-dr-lyman-montgomery-of-focused-driven-lifestyle-coaching-llc",
+      },
+      {
+        icon: Newspaper,
+        outlet: "The Coach Space",
+        title: "When 'I Can't' Is Really a Sign You're Ready for Change",
+        description: "An article unpacking how the phrase 'I can't' often signals readiness for transformation, and how to move from resistance to growth.",
+        type: "Article",
+        url: "https://thecoachspace.com/blog/when-i-cant-is-really-a-sign-youre-ready-for-change/",
+      },
+      {
+        icon: Newspaper,
         outlet: "Resolute Magazine",
         title: "Greek Life and Christian Faith Can Coexist. Just Ask Dr. Lyman Montgomery.",
         description: "An in-depth interview exploring the intersection of Greek-letter organizations and Christian faith, featuring insights from Sacred, Not Sinful.",
         type: "Interview",
         url: "https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful",
       },
+
       {
         icon: Newspaper,
         outlet: "Journal of Cyber Policy",
