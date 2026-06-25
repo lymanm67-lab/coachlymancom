@@ -38,6 +38,7 @@ export interface IWillNewsletterData {
   footerQuote: string;
   footerQuoteAccentWord?: string;
   socials: SocialLink[];
+  resources?: ResourceLink[];
 }
 
 // ---------- Brand tokens ----------
