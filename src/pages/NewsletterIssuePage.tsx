@@ -141,22 +141,39 @@ export default function NewsletterIssuePage() {
           {issue.title_line1} <span style={{ color: "#D4A93A" }}>{issue.title_line2}</span>
         </h1>
 
-        {issue.featured_image && (
-          <img
-            src={issue.featured_image}
-            alt={issue.featured_image_alt || title}
-            className="w-full rounded-lg my-8 shadow-md"
-            style={{ aspectRatio: "16/9", objectFit: "cover" }}
-          />
-        )}
-
         <div
-          className="prose prose-lg max-w-none"
+          className="prose prose-lg max-w-none mt-8"
           style={{ fontFamily: "'Inter',sans-serif", color: "#1F2937", lineHeight: 1.75 }}
-          dangerouslySetInnerHTML={{
-            __html: renderMarkdown(issue.body_markdown || issue.excerpt),
-          }}
-        />
+        >
+          {issue.featured_image && (
+            <img
+              src={issue.featured_image}
+              alt={issue.featured_image_alt || title}
+              className="rounded-lg shadow-md issue-featured-img"
+            />
+          )}
+          <div dangerouslySetInnerHTML={{ __html: renderMarkdown(issue.body_markdown || issue.excerpt) }} />
+          <div style={{ clear: "both" }} />
+        </div>
+
+        <style>{`
+          .issue-featured-img {
+            width: 100%;
+            height: auto;
+            margin: 0 0 1.25rem 0;
+            display: block;
+          }
+          @media (min-width: 768px) {
+            .issue-featured-img {
+              float: left;
+              width: 45%;
+              max-width: 380px;
+              margin: 0.25rem 1.75rem 1rem 0;
+              shape-outside: margin-box;
+            }
+          }
+        `}</style>
+
 
         <div className="mt-12 p-6 rounded-lg" style={{ background: "#0B1F3A", color: "#fff" }}>
           <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 700, fontSize: 13, letterSpacing: 1.5, color: "#D4A93A" }}>
