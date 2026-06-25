@@ -52,11 +52,21 @@ const IWillLetter = () => {
           <p className="mt-5 text-lg sm:text-xl text-white/85 max-w-2xl mx-auto">
             One mindset shift, every Thursday. From <em>I CAN'T</em> to <em>I WILL</em> — written by Dr. Lyman Montgomery.
           </p>
-          <div className="mt-8 max-w-xl mx-auto">
-            <IWillLetterSignup source="i-will-letter-hero" />
+
+          <div className="mt-8 mx-auto max-w-xl rounded-2xl border border-white/15 bg-white/5 backdrop-blur p-5 text-left">
+            <div className="text-xs uppercase tracking-wider text-amber-300 font-semibold mb-3">Subscribe and get instant access to:</div>
+            <ul className="space-y-2 text-white/90 text-sm sm:text-base">
+              <li className="flex gap-3"><span className="text-amber-300 font-bold">✓</span><span><strong>Clarity Starter Kit</strong> — the I CAN'T to I WILL playbook (PDF, instant)</span></li>
+              <li className="flex gap-3"><span className="text-amber-300 font-bold">✓</span><span><strong>30 days free</strong> in the FocusDriven coaching app (unique code, emailed)</span></li>
+              <li className="flex gap-3"><span className="text-amber-300 font-bold">✓</span><span><strong>The weekly I WILL Letter</strong> — clarity, confidence, action</span></li>
+            </ul>
+            <div className="mt-5">
+              <IWillLetterSignup source="i-will-letter-hero" />
+            </div>
+            <p className="mt-3 text-xs text-white/60 text-center">Free. No spam. Unsubscribe anytime.</p>
           </div>
           <p className="mt-4 text-sm text-white/60">
-            Free. ~3-minute read. Pairs with the <Link to="/podcast/i-cant-to-i-will" className="underline underline-offset-4 hover:text-white">I Can't to I Will™ podcast</Link>.
+            Pairs with the <Link to="/podcast/i-cant-to-i-will" className="underline underline-offset-4 hover:text-white">I Can't to I Will™ podcast</Link>.
           </p>
         </div>
       </section>
