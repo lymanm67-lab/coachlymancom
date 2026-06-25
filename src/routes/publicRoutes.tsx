@@ -31,6 +31,7 @@ const ComplianceTrainingPillar = lazy(() => import("@/pages/ComplianceTrainingPi
 const RejectionResiliencePillar = lazy(() => import("@/pages/RejectionResiliencePillar"));
 const PodcastPromo = lazy(() => import("@/pages/PodcastPromo"));
 const PodcastHub = lazy(() => import("@/pages/PodcastHub"));
+const IWillLetter = lazy(() => import("@/pages/IWillLetter"));
 const ROICalculatorPage = lazy(() => import("@/pages/ROICalculator"));
 const Products = lazy(() => import("@/pages/Products"));
 const Gifts = lazy(() => import("@/pages/Gifts"));
