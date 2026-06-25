@@ -52,7 +52,7 @@ export default function IWillNewsletterTemplatePage() {
     };
     const { error } = await supabase
       .from("newsletter_issues")
-      .upsert(payload, { onConflict: "slug" });
+      .upsert([payload] as any, { onConflict: "slug" });
     setSaving(false);
     if (error) {
       toast.error(`Save failed: ${error.message}`);
