@@ -1,0 +1,2 @@
+REVOKE SELECT (google_refresh_token, outlook_refresh_token) ON public.scheduling_hosts FROM anon;
+REVOKE SELECT (google_refresh_token, outlook_refresh_token) ON public.scheduling_hosts FROM authenticated;
