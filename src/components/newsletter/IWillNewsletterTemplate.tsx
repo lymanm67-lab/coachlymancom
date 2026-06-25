@@ -490,6 +490,11 @@ export const SAMPLE_NEWSLETTER: IWillNewsletterData = {
     { kind: "facebook", href: "https://www.facebook.com/coachlyman" },
     { kind: "youtube", href: "https://www.youtube.com/@coachlyman" },
   ],
+  resources: [
+    { icon: "app", label: "Free Coaching App — FocusDriven", description: "Daily clarity, focus, and accountability tools.", href: "https://focuseddriven.com" },
+    { icon: "gift", label: "Free Resource Guide", description: "Download the FocusDriven gift bundle to jump-start your week.", href: "https://gift.focuseddriven.com" },
+    { icon: "mic", label: "Be a Guest on the Podcast", description: "Apply for I CAN'T to I WILL and share your story.", href: "https://www.coachlyman.com/podcast/i-cant-to-i-will/be-a-guest" },
+  ],
 };
 
 export default IWillNewsletterTemplate;
