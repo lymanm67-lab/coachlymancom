@@ -5,6 +5,8 @@ import { useMagneticHover } from "@/hooks/useMagneticHover";
 
 const MEDIA_APPEARANCES = [
   { icon: Newspaper, outlet: "Resolute Magazine", title: "Greek Life and Christian Faith Can Coexist. Just Ask Dr. Lyman Montgomery.", type: "Interview", url: "https://www.resolutemag.com/articles/greek-life-christian-faith-lyman-montgomery-sacred-not-sinful", featured: true },
+  { icon: Newspaper, outlet: "VoyageOhio", title: "Inspiring Conversations with Dr. Lyman Montgomery of Focused Driven Lifestyle Coaching LLC", type: "Interview", url: "https://voyageohio.com/interview/inspiring-conversations-with-dr-lyman-montgomery-of-focused-driven-lifestyle-coaching-llc", featured: true },
+  { icon: Newspaper, outlet: "The Coach Space", title: "When 'I Can't' Is Really a Sign You're Ready for Change", type: "Article", url: "https://thecoachspace.com/blog/when-i-cant-is-really-a-sign-youre-ready-for-change/" },
   { icon: Mic, outlet: "Pipelineology Podcast", title: "AI Partners: Harnessing Technology Without Losing the Human Touch", type: "Podcast", url: "https://www.pipelineology.com/e4/" },
   { icon: Newspaper, outlet: "EINPresswire / Religion Press Releases", title: "New Book Sacred, Not Sinful Challenges Debate on Faith and Greek Life", type: "Press Release", url: "https://www.religionpressreleases.com/article/859377270-new-book-sacred-not-sinful-challenges-debate-on-faith-and-greek-life-in-black-communities" },
   { icon: Newspaper, outlet: "Journal of Cyber Policy", title: "Dr. Lyman Montgomery Introduces CLEAR Framework for High-Achieving Professionals", type: "Press Release", url: "https://journalofcyberpolicy.com/dr-lyman-montgomery-introduces-clear-framework-for-high-achieving-professionals/" },
