@@ -104,11 +104,13 @@ export default function NewsletterIssuePage() {
 
       {/* Branded header with I WILL image + acronym */}
       <header style={{ background: "linear-gradient(135deg,#030712,#0B1F3A 60%,#142a4a)", color: "#fff" }}>
-        <img
-          src={newsletterHeaderImg.url}
-          alt="The I WILL Newsletter"
-          style={{ width: "100%", display: "block", maxHeight: 260, objectFit: "cover" }}
-        />
+        <div className="max-w-3xl mx-auto px-6 pt-6">
+          <img
+            src={newsletterHeaderImg.url}
+            alt="The I WILL Newsletter"
+            style={{ width: "100%", height: "auto", display: "block", borderRadius: 8 }}
+          />
+        </div>
         <div className="max-w-3xl mx-auto px-6 py-5">
           <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, opacity: 0.85 }}>
             Issue #{issue.issue_number} • {issue.issue_date} • {issue.author}
