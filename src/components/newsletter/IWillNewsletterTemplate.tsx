@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Quote, Target, Lightbulb, CheckCircle2, Calendar, Linkedin, Facebook, Youtube, List } from "lucide-react";
+import { ArrowRight, Quote, Target, Lightbulb, CheckCircle2, Calendar, Linkedin, Facebook, Youtube, List, Gift, Smartphone, Mic } from "lucide-react";
 import newsletterHeaderImg from "@/assets/newsletter-header.png.asset.json";
 import newsletterCompassImg from "@/assets/newsletter-compass.jpg.asset.json";
 
@@ -38,6 +38,7 @@ export interface IWillNewsletterData {
   footerQuote: string;
   footerQuoteAccentWord?: string;
   socials: SocialLink[];
+  resources?: ResourceLink[];
 }
 
 // ---------- Brand tokens ----------
@@ -268,6 +269,54 @@ export const TakeActionCard: React.FC<{ body: string; highlight: string }> = ({ 
   </div>
 );
 
+export type ResourceLink = { icon: "app" | "gift" | "mic"; label: string; description: string; href: string };
+
+export const ResourcesCard: React.FC<{ items: ResourceLink[] }> = ({ items }) => {
+  const iconFor = (k: ResourceLink["icon"]) =>
+    k === "app" ? <Smartphone size={18} color={C.white} /> :
+    k === "gift" ? <Gift size={18} color={C.white} /> :
+    <Mic size={18} color={C.white} />;
+  return (
+    <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, overflow: "hidden", background: C.white, marginTop: 32 }}>
+      <div style={{ background: C.navy, color: C.white, padding: "12px 16px", display: "flex", alignItems: "center", gap: 8, fontFamily: sans, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.2 }}>
+        <Gift size={16} color={C.gold} />
+        FREE RESOURCES & OPPORTUNITIES
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 0 }}>
+        {items.map((it, i) => (
+          <a
+            key={i}
+            href={it.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              padding: "14px 16px",
+              borderBottom: i < items.length - 1 ? `1px solid ${C.border}` : "none",
+              textDecoration: "none",
+              background: i % 2 === 0 ? C.white : C.bg,
+            }}
+          >
+            <span style={{
+              flex: "0 0 36px", height: 36, borderRadius: "50%", background: C.teal,
+              display: "inline-flex", alignItems: "center", justifyContent: "center",
+            }}>
+              {iconFor(it.icon)}
+            </span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontFamily: sans, fontWeight: 700, fontSize: 14, color: C.navy }}>{it.label}</div>
+              <div style={{ fontFamily: sans, fontSize: 13, color: C.muted, lineHeight: 1.5 }}>{it.description}</div>
+            </div>
+            <ArrowRight size={16} color={C.gold} />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const NewsletterFooter: React.FC<{ quote: string; accentWord?: string; socials: SocialLink[] }> = ({ quote, accentWord = "Clarity", socials }) => {
   const parts = quote.split(new RegExp(`(${accentWord})`, "g"));
   const iconFor = (k: SocialLink["kind"]) =>
@@ -352,6 +401,7 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
               { label: "Coaching Clarity Tip", href: "#clarity-tip" },
               { label: "I WILL Framework", href: "#framework" },
               { label: "Take Action Today", href: "#take-action" },
+              { label: "Free Resources & Opportunities", href: "#resources" },
             ]}
           />
           <div className="iwill-body-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 32 }}>
@@ -393,6 +443,11 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
           </div>
         </div>
 
+        {data.resources && data.resources.length > 0 && (
+          <div id="resources" className="iwill-shell" style={{ padding: "0 36px 32px" }}>
+            <ResourcesCard items={data.resources} />
+          </div>
+        )}
 
         <NewsletterFooter quote={data.footerQuote} accentWord={data.footerQuoteAccentWord} socials={data.socials} />
       </div>
@@ -434,6 +489,11 @@ export const SAMPLE_NEWSLETTER: IWillNewsletterData = {
     { kind: "linkedin", href: "https://www.linkedin.com/in/lymanmontgomery" },
     { kind: "facebook", href: "https://www.facebook.com/coachlyman" },
     { kind: "youtube", href: "https://www.youtube.com/@coachlyman" },
+  ],
+  resources: [
+    { icon: "app", label: "Free Coaching App — FocusDriven", description: "Daily clarity, focus, and accountability tools.", href: "https://focuseddriven.com" },
+    { icon: "gift", label: "Free Resource Guide", description: "Download the FocusDriven gift bundle to jump-start your week.", href: "https://gift.focuseddriven.com" },
+    { icon: "mic", label: "Be a Guest on the Podcast", description: "Apply for I CAN'T to I WILL and share your story.", href: "https://www.coachlyman.com/podcast/i-cant-to-i-will/be-a-guest" },
   ],
 };
 
