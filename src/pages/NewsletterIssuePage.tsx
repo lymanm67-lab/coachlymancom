@@ -84,7 +84,7 @@ export default function NewsletterIssuePage() {
   return (
     <div className="min-h-screen" style={{ background: "#F8FAFC" }}>
       <Helmet>
-        <title>{title} — I WILL Newsletter</title>
+        <title>{title} | I WILL Newsletter</title>
         <meta name="description" content={issue.excerpt.slice(0, 155)} />
         <link rel="canonical" href={url} />
         <meta property="og:title" content={title} />

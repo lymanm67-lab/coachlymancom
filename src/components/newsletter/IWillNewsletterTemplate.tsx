@@ -62,7 +62,7 @@ export const NewsletterHeader: React.FC<{ subtitle?: string }> = () => (
   <div style={{ background: C.navyDark, lineHeight: 0 }}>
     <img
       src={newsletterHeaderImg.url}
-      alt="I WILL Newsletter — From I CAN'T to I WILL. Clarity. Confidence. Action. Dr. Lyman A. Montgomery"
+      alt="I WILL Newsletter. From I CAN'T to I WILL. Clarity. Confidence. Action. Dr. Lyman A. Montgomery"
       style={{ width: "100%", height: "auto", display: "block" }}
     />
   </div>
@@ -173,7 +173,7 @@ export const WeeklyInsight: React.FC<{ quote: string; attribution: string }> = (
     <p style={{ fontFamily: serif, fontSize: 19, lineHeight: 1.5, color: C.navy, margin: "8px 0 10px", fontStyle: "italic" }}>
       "{quote}"
     </p>
-    <div style={{ fontFamily: sans, color: C.teal, fontWeight: 600, fontSize: 13 }}>— {attribution}</div>
+    <div style={{ fontFamily: sans, color: C.teal, fontWeight: 600, fontSize: 13 }}>{attribution}</div>
   </div>
 );
 
@@ -246,7 +246,7 @@ export const IWillFrameworkCard: React.FC<{ items: FrameworkItem[] }> = ({ items
             {it.letter}
           </span>
           <div style={{ fontFamily: sans, fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>
-            <strong style={{ color: C.navy }}>{it.title}</strong> — {it.body}
+            <strong style={{ color: C.navy }}>{it.title}:</strong> {it.body}
           </div>
         </div>
       ))}
@@ -491,7 +491,7 @@ export const SAMPLE_NEWSLETTER: IWillNewsletterData = {
     { kind: "youtube", href: "https://www.youtube.com/@coachlyman" },
   ],
   resources: [
-    { icon: "app", label: "Free Coaching App — FocusDriven", description: "Daily clarity, focus, and accountability tools.", href: "https://focuseddriven.com" },
+    { icon: "app", label: "Free Coaching App: FocusDriven", description: "Daily clarity, focus, and accountability tools.", href: "https://focuseddriven.com" },
     { icon: "gift", label: "Free Resource Guide", description: "Download the FocusDriven gift bundle to jump-start your week.", href: "https://gift.focuseddriven.com" },
     { icon: "mic", label: "Be a Guest on the Podcast", description: "Apply for I CAN'T to I WILL and share your story.", href: "https://www.coachlyman.com/podcast/i-cant-to-i-will/be-a-guest" },
   ],
