@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight, Quote, Target, Lightbulb, CheckCircle2, Calendar, Linkedin, Facebook, Youtube } from "lucide-react";
+import newsletterHeaderImg from "@/assets/newsletter-header.png.asset.json";
 
 /**
  * I WILL Newsletter Template
