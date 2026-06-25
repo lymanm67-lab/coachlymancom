@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Loader2, Sparkles, Send, Calendar, Save, Eye } from "lucide-react";
 
 export default function NewsletterComposer() {
-  const { loading: authLoading } = useRequireAdmin();
+  const { checking } = useRequireAdmin();
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [subject, setSubject] = useState("");
@@ -22,7 +22,7 @@ export default function NewsletterComposer() {
   const [subjects, setSubjects] = useState<string[]>([]);
   const [showPreview, setShowPreview] = useState(false);
 
-  if (authLoading) return null;
+  if (checking) return null;
 
   async function callAi(mode: "draft" | "polish" | "subject" | "preview") {
     setBusy(mode);
