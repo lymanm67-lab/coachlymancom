@@ -362,7 +362,7 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
 // ---------- Default sample content ----------
 export const SAMPLE_NEWSLETTER: IWillNewsletterData = {
   issueNumber: "001",
-  issueDate: "May 19, 2025",
+  issueDate: "July 1, 2026",
   author: "DR. LYMAN A. MONTGOMERY",
   headerSubtitle: "Weekly coaching insights for clarity, confidence, and focused action.",
   featuredLabel: "FEATURED ARTICLE",
