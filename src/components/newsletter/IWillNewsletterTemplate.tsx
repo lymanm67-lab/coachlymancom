@@ -54,52 +54,13 @@ const serif = `'Playfair Display', Georgia, serif`;
 const sans = `'Inter', Arial, sans-serif`;
 
 // ---------- Sub-components ----------
-export const NewsletterHeader: React.FC<{ subtitle: string }> = ({ subtitle }) => (
-  <div
-    style={{
-      background: `linear-gradient(135deg, ${C.navyDark} 0%, ${C.navy} 55%, #142a4a 100%)`,
-      padding: "36px 36px 32px",
-      color: C.white,
-      position: "relative",
-      overflow: "hidden",
-    }}
-  >
-    {/* Glowing path */}
-    <div
-      aria-hidden
-      style={{
-        position: "absolute",
-        inset: 0,
-        background:
-          "radial-gradient(ellipse 60% 40% at 50% 90%, rgba(212,169,58,0.25), transparent 70%), radial-gradient(ellipse 30% 20% at 50% 60%, rgba(15,118,110,0.25), transparent 70%)",
-        pointerEvents: "none",
-      }}
+export const NewsletterHeader: React.FC<{ subtitle?: string }> = () => (
+  <div style={{ background: C.navyDark, lineHeight: 0 }}>
+    <img
+      src={newsletterHeaderImg.url}
+      alt="I WILL Newsletter — From I CAN'T to I WILL. Clarity. Confidence. Action. Dr. Lyman A. Montgomery"
+      style={{ width: "100%", height: "auto", display: "block" }}
     />
-    <div className="iwill-header-grid" style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "center" }}>
-      <div>
-        <div style={{ fontFamily: serif, fontSize: 36, lineHeight: 1, letterSpacing: 1 }}>
-          <span style={{ color: C.gold }}>I WILL</span>
-        </div>
-        <div style={{ fontFamily: sans, fontSize: 14, fontWeight: 700, letterSpacing: 3, color: C.white, marginTop: 4 }}>
-          NEWSLETTER
-        </div>
-        <div style={{ height: 2, width: 64, background: C.gold, margin: "12px 0" }} />
-        <div style={{ fontFamily: sans, fontSize: 13, color: "rgba(255,255,255,0.85)", letterSpacing: 0.5 }}>
-          Clarity. Confidence. Action.
-        </div>
-      </div>
-      <div style={{ textAlign: "right" }}>
-        <div style={{ fontFamily: serif, fontSize: 28, lineHeight: 1.15 }}>
-          From <span style={{ color: C.teal }}>I CAN'T</span>
-          <br />
-          to <span style={{ color: C.gold }}>I WILL</span>
-        </div>
-        <div style={{ height: 2, width: 64, background: C.teal, marginLeft: "auto", margin: "12px 0 12px auto" }} />
-        <div style={{ fontFamily: sans, fontSize: 12.5, color: "rgba(255,255,255,0.8)", maxWidth: 320, marginLeft: "auto" }}>
-          {subtitle}
-        </div>
-      </div>
-    </div>
   </div>
 );
 
