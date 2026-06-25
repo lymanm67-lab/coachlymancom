@@ -344,18 +344,30 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
         <IssueBar issueNumber={data.issueNumber} date={data.issueDate} author={data.author} />
 
         <div className="iwill-shell" style={{ padding: "32px 36px" }}>
+          <TableOfContents
+            items={[
+              { label: data.featuredTitleLine1 + " " + data.featuredTitleLine2, href: "#featured" },
+              { label: "This Week's Insight", href: "#insight" },
+              { label: "Focus for the Week", href: "#focus" },
+              { label: "Coaching Clarity Tip", href: "#clarity-tip" },
+              { label: "I WILL Framework", href: "#framework" },
+              { label: "Take Action Today", href: "#take-action" },
+            ]}
+          />
           <div className="iwill-body-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 32 }}>
             {/* LEFT */}
             <div>
-              <FeaturedArticle
-                label={data.featuredLabel || "FEATURED ARTICLE"}
-                line1={data.featuredTitleLine1}
-                line2={data.featuredTitleLine2}
-                image={data.featuredImage}
-                alt={data.featuredImageAlt}
-                excerpt={data.featuredExcerpt}
-                href={data.slug ? `/newsletter/${data.slug}` : data.readMoreHref}
-              />
+              <div id="featured">
+                <FeaturedArticle
+                  label={data.featuredLabel || "FEATURED ARTICLE"}
+                  line1={data.featuredTitleLine1}
+                  line2={data.featuredTitleLine2}
+                  image={data.featuredImage}
+                  alt={data.featuredImageAlt}
+                  excerpt={data.featuredExcerpt}
+                  href={data.slug ? `/newsletter/${data.slug}` : data.readMoreHref}
+                />
+              </div>
 
               <div style={{ height: 1, background: C.gold, margin: "32px 0" }} />
 
@@ -363,10 +375,10 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
                 className="iwill-insight-grid"
                 style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}
               >
-                <div>
+                <div id="insight">
                   <WeeklyInsight quote={data.insightQuote} attribution={data.insightAttribution} />
                 </div>
-                <div style={{ borderLeft: `1px solid ${C.gold}`, paddingLeft: 24 }}>
+                <div id="focus" style={{ borderLeft: `1px solid ${C.gold}`, paddingLeft: 24 }}>
                   <FocusForWeek text={data.focusText} cantWord={data.focusCantWord} willWord={data.focusWillWord} />
                 </div>
               </div>
@@ -374,12 +386,13 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
 
             {/* RIGHT */}
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <CoachingClarityTip body={data.clarityTip} />
-              <IWillFrameworkCard items={data.framework} />
-              <TakeActionCard body={data.actionBody} highlight={data.actionHighlight} />
+              <div id="clarity-tip"><CoachingClarityTip body={data.clarityTip} /></div>
+              <div id="framework"><IWillFrameworkCard items={data.framework} /></div>
+              <div id="take-action"><TakeActionCard body={data.actionBody} highlight={data.actionHighlight} /></div>
             </div>
           </div>
         </div>
+
 
         <NewsletterFooter quote={data.footerQuote} accentWord={data.footerQuoteAccentWord} socials={data.socials} />
       </div>
