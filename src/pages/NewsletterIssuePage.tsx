@@ -1,0 +1,154 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+
+interface IssueRow {
+  slug: string;
+  issue_number: string;
+  issue_date: string;
+  author: string;
+  title_line1: string;
+  title_line2: string;
+  featured_image: string | null;
+  featured_image_alt: string | null;
+  excerpt: string;
+  body_markdown: string;
+  published: boolean;
+}
+
+// Minimal markdown -> HTML (paragraphs, **bold**, *italic*, headings, links)
+function renderMarkdown(md: string): string {
+  if (!md) return "";
+  const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] || c));
+  const blocks = md.split(/\n{2,}/);
+  return blocks
+    .map((blk) => {
+      const t = blk.trim();
+      if (!t) return "";
+      let h: string | null = null;
+      if (/^### /.test(t)) h = `<h3>${esc(t.replace(/^### /, ""))}</h3>`;
+      else if (/^## /.test(t)) h = `<h2>${esc(t.replace(/^## /, ""))}</h2>`;
+      else if (/^# /.test(t)) h = `<h1>${esc(t.replace(/^# /, ""))}</h1>`;
+      else if (/^> /.test(t)) h = `<blockquote>${esc(t.replace(/^> /, ""))}</blockquote>`;
+      else h = `<p>${esc(t).replace(/\n/g, "<br/>")}</p>`;
+      return h;
+    })
+    .join("\n")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+
+export default function NewsletterIssuePage() {
+  const { slug } = useParams<{ slug: string }>();
+  const [issue, setIssue] = useState<IssueRow | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      if (!slug) return;
+      const { data, error } = await supabase
+        .from("newsletter_issues")
+        .select("slug,issue_number,issue_date,author,title_line1,title_line2,featured_image,featured_image_alt,excerpt,body_markdown,published")
+        .eq("slug", slug)
+        .eq("published", true)
+        .maybeSingle();
+      setLoading(false);
+      if (error || !data) {
+        setNotFound(true);
+        return;
+      }
+      setIssue(data as IssueRow);
+    })();
+  }, [slug]);
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading…</div>;
+  if (notFound || !issue) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-center px-6">
+        <h1 className="text-2xl font-bold">Issue not found</h1>
+        <p className="text-muted-foreground">This newsletter issue may not be published yet.</p>
+        <Link to="/i-will-letter"><Button>Back to The I WILL Letter</Button></Link>
+      </div>
+    );
+  }
+
+  const url = `https://www.coachlyman.com/newsletter/${issue.slug}`;
+  const title = `${issue.title_line1} ${issue.title_line2}`.trim();
+
+  return (
+    <div className="min-h-screen" style={{ background: "#F8FAFC" }}>
+      <Helmet>
+        <title>{title} — I WILL Newsletter</title>
+        <meta name="description" content={issue.excerpt.slice(0, 155)} />
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={issue.excerpt.slice(0, 200)} />
+        <meta property="og:url" content={url} />
+        <meta property="og:type" content="article" />
+        {issue.featured_image && <meta property="og:image" content={issue.featured_image} />}
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: title,
+          author: { "@type": "Person", name: issue.author },
+          datePublished: issue.issue_date,
+          image: issue.featured_image,
+        })}</script>
+      </Helmet>
+
+      {/* Branded navy banner */}
+      <header style={{ background: "linear-gradient(135deg,#030712,#0B1F3A 60%,#142a4a)", color: "#fff", padding: "28px 24px" }}>
+        <div className="max-w-3xl mx-auto">
+          <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 28, color: "#D4A93A", letterSpacing: 1 }}>I WILL</div>
+          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: 3, marginTop: 2 }}>NEWSLETTER</div>
+          <div style={{ height: 2, width: 56, background: "#D4A93A", margin: "10px 0" }} />
+          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, opacity: 0.85 }}>
+            Issue #{issue.issue_number} • {issue.issue_date} • {issue.author}
+          </div>
+        </div>
+      </header>
+
+      <article className="max-w-3xl mx-auto px-6 py-10">
+        <Link to="/i-will-letter" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6">
+          <ArrowLeft className="h-4 w-4" /> All issues
+        </Link>
+
+        <h1 className="text-4xl md:text-5xl font-bold leading-tight" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: "#0B1F3A" }}>
+          {issue.title_line1} <span style={{ color: "#D4A93A" }}>{issue.title_line2}</span>
+        </h1>
+
+        {issue.featured_image && (
+          <img
+            src={issue.featured_image}
+            alt={issue.featured_image_alt || title}
+            className="w-full rounded-lg my-8 shadow-md"
+            style={{ aspectRatio: "16/9", objectFit: "cover" }}
+          />
+        )}
+
+        <div
+          className="prose prose-lg max-w-none"
+          style={{ fontFamily: "'Inter',sans-serif", color: "#1F2937", lineHeight: 1.75 }}
+          dangerouslySetInnerHTML={{
+            __html: renderMarkdown(issue.body_markdown || issue.excerpt),
+          }}
+        />
+
+        <div className="mt-12 p-6 rounded-lg" style={{ background: "#0B1F3A", color: "#fff" }}>
+          <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 700, fontSize: 13, letterSpacing: 1.5, color: "#D4A93A" }}>
+            STAY CONNECTED
+          </div>
+          <p className="mt-2 text-sm opacity-90">Get The I WILL Letter delivered weekly.</p>
+          <Link to="/i-will-letter">
+            <Button className="mt-4" style={{ background: "#D4A93A", color: "#0B1F3A" }}>Subscribe</Button>
+          </Link>
+        </div>
+      </article>
+    </div>
+  );
+}

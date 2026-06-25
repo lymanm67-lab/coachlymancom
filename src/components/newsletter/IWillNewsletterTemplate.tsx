@@ -13,6 +13,7 @@ export type FrameworkItem = { letter: string; title: string; body: string; color
 export type SocialLink = { kind: "linkedin" | "facebook" | "youtube"; href: string };
 
 export interface IWillNewsletterData {
+  slug?: string;
   issueNumber: string;
   issueDate: string;
   author: string;
@@ -23,18 +24,19 @@ export interface IWillNewsletterData {
   featuredImage: string;
   featuredImageAlt?: string;
   featuredExcerpt: string;
+  bodyMarkdown?: string;
   readMoreHref: string;
   insightQuote: string;
   insightAttribution: string;
-  focusText: string; // may contain markdown-style **bold** ignored; we accept plain
-  focusCantWord?: string; // defaults "I CAN'T"
-  focusWillWord?: string; // defaults "I WILL"
+  focusText: string;
+  focusCantWord?: string;
+  focusWillWord?: string;
   clarityTip: string;
   framework: FrameworkItem[];
   actionBody: string;
   actionHighlight: string;
   footerQuote: string;
-  footerQuoteAccentWord?: string; // word colored teal inside footer quote
+  footerQuoteAccentWord?: string;
   socials: SocialLink[];
 }
 
@@ -324,7 +326,7 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
                 image={data.featuredImage}
                 alt={data.featuredImageAlt}
                 excerpt={data.featuredExcerpt}
-                href={data.readMoreHref}
+                href={data.slug ? `/newsletter/${data.slug}` : data.readMoreHref}
               />
 
               <div style={{ height: 1, background: C.gold, margin: "32px 0" }} />

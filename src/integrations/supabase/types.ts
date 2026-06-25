@@ -8054,6 +8054,63 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_issues: {
+        Row: {
+          author: string
+          body_markdown: string
+          created_at: string
+          data_json: Json
+          excerpt: string
+          featured_image: string | null
+          featured_image_alt: string | null
+          id: string
+          issue_date: string
+          issue_number: string
+          published: boolean
+          published_at: string | null
+          slug: string
+          title_line1: string
+          title_line2: string
+          updated_at: string
+        }
+        Insert: {
+          author?: string
+          body_markdown?: string
+          created_at?: string
+          data_json?: Json
+          excerpt?: string
+          featured_image?: string | null
+          featured_image_alt?: string | null
+          id?: string
+          issue_date?: string
+          issue_number?: string
+          published?: boolean
+          published_at?: string | null
+          slug: string
+          title_line1?: string
+          title_line2?: string
+          updated_at?: string
+        }
+        Update: {
+          author?: string
+          body_markdown?: string
+          created_at?: string
+          data_json?: Json
+          excerpt?: string
+          featured_image?: string | null
+          featured_image_alt?: string | null
+          id?: string
+          issue_date?: string
+          issue_number?: string
+          published?: boolean
+          published_at?: string | null
+          slug?: string
+          title_line1?: string
+          title_line2?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       newsletter_reactions: {
         Row: {
           created_at: string
