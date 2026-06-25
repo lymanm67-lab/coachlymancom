@@ -166,6 +166,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/podcast", element: <P><IWillPodcastAdmin /></P> },
   { path: "/admin/podcast-studio", element: <P><PodcastStudio /></P> },
   { path: "/admin/newsletter", element: <P><NewsletterComposer /></P> },
+  { path: "/admin/newsletter/composer", element: <P><NewsletterComposer /></P> },
   { path: "/admin/newsletter/template", element: <P><IWillNewsletterTemplatePage /></P> },
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
