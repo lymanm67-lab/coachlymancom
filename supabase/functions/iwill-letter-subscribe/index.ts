@@ -67,6 +67,12 @@ Deno.serve(async (req) => {
               utm_medium: utm.medium || "website",
               utm_campaign: utm.campaign || "i-will-letter",
               referring_site: req.headers.get("referer") || undefined,
+              custom_fields: [
+                ...(firstName ? [{ name: "First Name", value: firstName }] : []),
+                ...(interests.length ? [{ name: "Interests", value: interests.join(",") }] : []),
+                ...(challenge ? [{ name: "Challenge", value: challenge }] : []),
+              ],
+              tier: "free",
             }),
           },
         );
@@ -88,6 +94,9 @@ Deno.serve(async (req) => {
 
     const { data: inserted } = await supabase.from("newsletter_signups").insert({
       email,
+      first_name: firstName,
+      interests,
+      challenge,
       source,
       utm_source: utm.source ?? null,
       utm_medium: utm.medium ?? null,
