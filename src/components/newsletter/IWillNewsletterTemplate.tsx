@@ -18,6 +18,8 @@ export interface IWillNewsletterData {
   issueDate: string;
   author: string;
   headerSubtitle: string;
+  /** Weekly unifying theme (e.g. "Move from Hesitation to Decision") */
+  theme?: string;
   featuredLabel?: string;
   featuredTitleLine1: string;
   featuredTitleLine2: string;
@@ -35,6 +37,22 @@ export interface IWillNewsletterData {
   framework: FrameworkItem[];
   actionBody: string;
   actionHighlight: string;
+  /** I WILL Think — mindset shift / leadership insight (plain text or short markdown) */
+  thinkText?: string;
+  /** I WILL Act — practical action step or strategy */
+  actText?: string;
+  /** I WILL Lead — faith / culture / purpose reflection */
+  leadText?: string;
+  /** Weekly challenge */
+  challengeAction?: string;
+  challengeQuestion?: string;
+  /** Featured resource */
+  featuredResourceLabel?: string;
+  featuredResourceDescription?: string;
+  featuredResourceUrl?: string;
+  /** Primary CTA */
+  ctaLabel?: string;
+  ctaUrl?: string;
   footerQuote: string;
   footerQuoteAccentWord?: string;
   socials: SocialLink[];
