@@ -30,6 +30,8 @@ export default function NewsletterComposer() {
   const [busy, setBusy] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<string[]>([]);
   const [showPreview, setShowPreview] = useState(false);
+  const [segment, setSegment] = useState("all");
+  const [segmentCount, setSegmentCount] = useState<number | null>(null);
 
   if (checking) return null;
 
