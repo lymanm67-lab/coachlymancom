@@ -19,6 +19,12 @@ Deno.serve(async (req) => {
     const source = String(body.source || "i-will-letter").slice(0, 120);
     const honeypot = String(body.company || "");
     const utm = body.utm || {};
+    const firstName = String(body.first_name || "").trim().slice(0, 80) || null;
+    const challenge = String(body.challenge || "").trim().slice(0, 1000) || null;
+    const ALLOWED_INTERESTS = new Set(["coaching", "leadership", "compliance", "sacred-greeks", "all"]);
+    const interests: string[] = Array.isArray(body.interests)
+      ? Array.from(new Set(body.interests.map((x: any) => String(x)).filter((x: string) => ALLOWED_INTERESTS.has(x)))).slice(0, 5)
+      : [];
 
     // Honeypot — silently succeed for bots
     if (honeypot) return new Response(JSON.stringify({ ok: true }), {
@@ -61,6 +67,12 @@ Deno.serve(async (req) => {
               utm_medium: utm.medium || "website",
               utm_campaign: utm.campaign || "i-will-letter",
               referring_site: req.headers.get("referer") || undefined,
+              custom_fields: [
+                ...(firstName ? [{ name: "First Name", value: firstName }] : []),
+                ...(interests.length ? [{ name: "Interests", value: interests.join(",") }] : []),
+                ...(challenge ? [{ name: "Challenge", value: challenge }] : []),
+              ],
+              tier: "free",
             }),
           },
         );
@@ -82,6 +94,9 @@ Deno.serve(async (req) => {
 
     const { data: inserted } = await supabase.from("newsletter_signups").insert({
       email,
+      first_name: firstName,
+      interests,
+      challenge,
       source,
       utm_source: utm.source ?? null,
       utm_medium: utm.medium ?? null,

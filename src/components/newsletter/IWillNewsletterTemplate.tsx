@@ -18,6 +18,8 @@ export interface IWillNewsletterData {
   issueDate: string;
   author: string;
   headerSubtitle: string;
+  /** Weekly unifying theme (e.g. "Move from Hesitation to Decision") */
+  theme?: string;
   featuredLabel?: string;
   featuredTitleLine1: string;
   featuredTitleLine2: string;
@@ -35,6 +37,22 @@ export interface IWillNewsletterData {
   framework: FrameworkItem[];
   actionBody: string;
   actionHighlight: string;
+  /** I WILL Think — mindset shift / leadership insight (plain text or short markdown) */
+  thinkText?: string;
+  /** I WILL Act — practical action step or strategy */
+  actText?: string;
+  /** I WILL Lead — faith / culture / purpose reflection */
+  leadText?: string;
+  /** Weekly challenge */
+  challengeAction?: string;
+  challengeQuestion?: string;
+  /** Featured resource */
+  featuredResourceLabel?: string;
+  featuredResourceDescription?: string;
+  featuredResourceUrl?: string;
+  /** Primary CTA */
+  ctaLabel?: string;
+  ctaUrl?: string;
   footerQuote: string;
   footerQuoteAccentWord?: string;
   socials: SocialLink[];
@@ -254,6 +272,61 @@ export const IWillFrameworkCard: React.FC<{ items: FrameworkItem[] }> = ({ items
   </div>
 );
 
+// ---------- Themed weekly sections (I WILL Think / Act / Lead) ----------
+export const ThemeBanner: React.FC<{ theme: string }> = ({ theme }) => (
+  <div style={{ background: `linear-gradient(135deg, ${C.navy} 0%, ${C.teal} 100%)`, color: C.white, borderRadius: 10, padding: "20px 24px", margin: "0 0 28px" }}>
+    <div style={{ fontFamily: sans, color: C.gold, fontWeight: 700, fontSize: 12, letterSpacing: 1.8 }}>THIS WEEK'S I WILL THEME</div>
+    <div style={{ fontFamily: serif, fontSize: 24, lineHeight: 1.25, marginTop: 8 }}>{theme}</div>
+  </div>
+);
+
+const PillarSection: React.FC<{ label: string; accent: string; body: string }> = ({ label, accent, body }) => (
+  <div style={{ borderLeft: `4px solid ${accent}`, paddingLeft: 18, margin: "0 0 22px" }}>
+    <div style={{ fontFamily: sans, color: accent, fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5 }}>{label}</div>
+    <p style={{ fontFamily: sans, color: C.body, fontSize: 15, lineHeight: 1.7, margin: "8px 0 0", whiteSpace: "pre-line" }}>{body}</p>
+  </div>
+);
+
+export const ThemedPillars: React.FC<{ think?: string; act?: string; lead?: string }> = ({ think, act, lead }) => {
+  if (!think && !act && !lead) return null;
+  return (
+    <div style={{ margin: "8px 0 12px" }}>
+      {think && <PillarSection label="I WILL THINK" accent={C.teal} body={think} />}
+      {act && <PillarSection label="I WILL ACT" accent={C.gold} body={act} />}
+      {lead && <PillarSection label="I WILL LEAD" accent={C.navy} body={lead} />}
+    </div>
+  );
+};
+
+export const ChallengeCard: React.FC<{ action: string; question: string }> = ({ action, question }) => (
+  <div style={{ background: C.gold, color: C.navyDark, borderRadius: 10, padding: 22, margin: "8px 0 24px" }}>
+    <div style={{ fontFamily: sans, fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5, color: C.navy }}>THE I WILL CHALLENGE</div>
+    <div style={{ fontFamily: serif, fontSize: 19, lineHeight: 1.4, margin: "10px 0 8px" }}><strong>Do:</strong> {action}</div>
+    <div style={{ fontFamily: serif, fontSize: 17, lineHeight: 1.4, fontStyle: "italic" }}><strong>Ask:</strong> {question}</div>
+  </div>
+);
+
+export const FeaturedResourceCard: React.FC<{ label: string; description?: string; url: string }> = ({ label, description, url }) => (
+  <div style={{ border: `1px solid ${C.gold}`, borderRadius: 10, padding: 20, margin: "8px 0 24px", background: C.white }}>
+    <div style={{ fontFamily: sans, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.5, color: C.teal }}>FEATURED RESOURCE</div>
+    <div style={{ fontFamily: serif, fontSize: 19, color: C.navy, margin: "8px 0 6px" }}>{label}</div>
+    {description && <p style={{ fontFamily: sans, fontSize: 14.5, color: C.muted, margin: "0 0 14px", lineHeight: 1.55 }}>{description}</p>}
+    <a href={url} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.navy, color: C.white, borderRadius: 8, padding: "10px 18px", fontFamily: sans, fontWeight: 700, fontSize: 13, letterSpacing: 1, textDecoration: "none" }}>
+      Explore <ArrowRight size={14} />
+    </a>
+  </div>
+);
+
+export const PrimaryCTABanner: React.FC<{ label: string; url: string }> = ({ label, url }) => (
+  <div style={{ background: C.navy, color: C.white, borderRadius: 10, padding: 24, textAlign: "center", margin: "8px 0 0" }}>
+    <div style={{ fontFamily: sans, color: C.gold, fontWeight: 700, fontSize: 12, letterSpacing: 1.8 }}>TAKE THE NEXT STEP</div>
+    <a href={url} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.gold, color: C.navyDark, borderRadius: 8, padding: "14px 26px", marginTop: 14, fontFamily: sans, fontWeight: 800, fontSize: 14, letterSpacing: 0.5, textDecoration: "none" }}>
+      {label} <ArrowRight size={16} />
+    </a>
+  </div>
+);
+
+
 export const TakeActionCard: React.FC<{ body: string; highlight: string }> = ({ body, highlight }) => (
   <div style={{ background: C.navy, color: C.white, borderRadius: 10, padding: 24 }}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, color: C.gold, fontFamily: sans, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.2 }}>
@@ -393,15 +466,19 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
         <IssueBar issueNumber={data.issueNumber} date={data.issueDate} author={data.author} />
 
         <div className="iwill-shell" style={{ padding: "32px 36px" }}>
+          {data.theme && <ThemeBanner theme={data.theme} />}
           <TableOfContents
             items={[
+              ...(data.theme ? [{ label: "This Week's Theme", href: "#theme" }] : []),
               { label: data.featuredTitleLine1 + " " + data.featuredTitleLine2, href: "#featured" },
+              ...(data.thinkText ? [{ label: "I WILL Think", href: "#think" }] : []),
+              ...(data.actText ? [{ label: "I WILL Act", href: "#act" }] : []),
+              ...(data.leadText ? [{ label: "I WILL Lead", href: "#lead" }] : []),
+              ...(data.challengeAction ? [{ label: "The I WILL Challenge", href: "#challenge" }] : []),
+              ...(data.featuredResourceLabel ? [{ label: "Featured Resource", href: "#featured-resource" }] : []),
               { label: "This Week's Insight", href: "#insight" },
-              { label: "Focus for the Week", href: "#focus" },
-              { label: "Coaching Clarity Tip", href: "#clarity-tip" },
               { label: "I WILL Framework", href: "#framework" },
-              { label: "Take Action Today", href: "#take-action" },
-              { label: "Free Resources & Opportunities", href: "#resources" },
+              ...(data.ctaLabel && data.ctaUrl ? [{ label: "Take the Next Step", href: "#next-step" }] : []),
             ]}
           />
           <div className="iwill-body-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 32 }}>
@@ -420,6 +497,20 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
               </div>
 
               <div style={{ height: 1, background: C.gold, margin: "32px 0" }} />
+
+              <div id="think-act-lead">
+                <ThemedPillars think={data.thinkText} act={data.actText} lead={data.leadText} />
+              </div>
+
+              {data.challengeAction && data.challengeQuestion && (
+                <div id="challenge"><ChallengeCard action={data.challengeAction} question={data.challengeQuestion} /></div>
+              )}
+
+              {data.featuredResourceLabel && data.featuredResourceUrl && (
+                <div id="featured-resource">
+                  <FeaturedResourceCard label={data.featuredResourceLabel} description={data.featuredResourceDescription} url={data.featuredResourceUrl} />
+                </div>
+              )}
 
               <div
                 className="iwill-insight-grid"
@@ -441,6 +532,12 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
               <div id="take-action"><TakeActionCard body={data.actionBody} highlight={data.actionHighlight} /></div>
             </div>
           </div>
+
+          {data.ctaLabel && data.ctaUrl && (
+            <div id="next-step" style={{ marginTop: 28 }}>
+              <PrimaryCTABanner label={data.ctaLabel} url={data.ctaUrl} />
+            </div>
+          )}
         </div>
 
         {data.resources && data.resources.length > 0 && (
@@ -448,6 +545,7 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
             <ResourcesCard items={data.resources} />
           </div>
         )}
+
 
         <NewsletterFooter quote={data.footerQuote} accentWord={data.footerQuoteAccentWord} socials={data.socials} />
       </div>
@@ -483,6 +581,17 @@ export const SAMPLE_NEWSLETTER: IWillNewsletterData = {
   ],
   actionBody: "One decision. One message. One step forward.",
   actionHighlight: "You don't have to see the whole path. Just the next step.",
+  theme: "From Hesitation to Decision",
+  thinkText: "Hesitation is rarely a thinking problem. It's a meaning problem. Until you decide what this season is FOR, every option will feel equally heavy. Name the season, and the next move starts to choose itself.",
+  actText: "Pick the one decision you've postponed for 14+ days. Set a 25-minute timer. Write a one-page brief: what you'd do, what you'd risk, and what becomes possible. Decide before the timer ends. Imperfect motion beats perfect paralysis.",
+  leadText: "Leaders don't just make decisions for themselves; they free others to move. When you choose, your team, your family, and your community get permission to choose too. Hesitation is contagious. So is conviction.",
+  challengeAction: "Make one I WILL decision this week and tell one person.",
+  challengeQuestion: "What would I do this week if I trusted my own conviction the way I want my clients to trust theirs?",
+  featuredResourceLabel: "Free: Clarity Starter Kit (PDF)",
+  featuredResourceDescription: "A 12-minute self-guided exercise to swap one I CAN'T for one I WILL this week.",
+  featuredResourceUrl: "https://gift.focuseddriven.com",
+  ctaLabel: "Book a 15-min Strategy Call",
+  ctaUrl: "https://www.coachlyman.com/contact",
   footerQuote: "You were called to help. Clarity helps you do it well.",
   footerQuoteAccentWord: "Clarity",
   socials: [

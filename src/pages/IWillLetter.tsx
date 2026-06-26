@@ -7,10 +7,10 @@ import IWillLetterSignup from "@/components/IWillLetterSignup";
 import { ArrowRight, Sparkles, BookOpen, Target, Mic } from "lucide-react";
 
 const SECTIONS = [
-  { icon: Sparkles, title: "The Shift", body: "One belief or behavior to swap this week — small enough to act on today." },
-  { icon: BookOpen, title: "The Story", body: "A real moment (mine, a client's, or yours) where 'I can't' became 'I will.'" },
-  { icon: Target,   title: "The Move",  body: "One action to take before next Thursday. No homework pile. One move." },
-  { icon: Mic,      title: "From the Studio", body: "What's dropping on the I Can't to I Will™ podcast this week." },
+  { icon: Sparkles, title: "I WILL Think", body: "A mindset shift or leadership lesson to challenge limiting beliefs, fear, or excuses." },
+  { icon: Target,   title: "I WILL Act",   body: "A practical step, strategy, or business move you can apply this week." },
+  { icon: BookOpen, title: "I WILL Lead",  body: "A purpose-driven reflection on faith, culture, integrity, and legacy." },
+  { icon: Mic,      title: "The I WILL Challenge", body: "One clear action and one reflection question to move from intention to execution." },
 ];
 
 const IWillLetter = () => {
@@ -47,10 +47,10 @@ const IWillLetter = () => {
             <Sparkles className="h-3 w-3" /> New — launches Thursday, August 7
           </span>
           <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold text-white" style={{ textShadow: "0 2px 24px rgba(0,0,0,0.6)" }}>
-            The I WILL Letter
+            Move from I CAN'T to I WILL
           </h1>
           <p className="mt-5 text-lg sm:text-xl text-white/85 max-w-2xl mx-auto">
-            One mindset shift, every Thursday. From <em>I CAN'T</em> to <em>I WILL</em> — written by Dr. Lyman Montgomery.
+            Weekly insight, practical action steps, and purpose-driven leadership lessons from Dr. Lyman Montgomery. One unified movement: coaching, leadership, compliance, and Sacred Greeks.
           </p>
 
           <div className="mt-8 mx-auto max-w-xl rounded-2xl border border-white/15 bg-white/5 backdrop-blur p-5 text-left">
@@ -61,7 +61,7 @@ const IWillLetter = () => {
               <li className="flex gap-3"><span className="text-amber-300 font-bold">✓</span><span><strong>The weekly I WILL Letter</strong> — clarity, confidence, action</span></li>
             </ul>
             <div className="mt-5">
-              <IWillLetterSignup source="i-will-letter-hero" />
+              <IWillLetterSignup source="i-will-letter-hero" expanded />
             </div>
             <p className="mt-3 text-xs text-white/60 text-center">Free. No spam. Unsubscribe anytime.</p>
           </div>
