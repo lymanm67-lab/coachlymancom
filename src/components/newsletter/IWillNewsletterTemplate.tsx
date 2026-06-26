@@ -466,15 +466,19 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
         <IssueBar issueNumber={data.issueNumber} date={data.issueDate} author={data.author} />
 
         <div className="iwill-shell" style={{ padding: "32px 36px" }}>
+          {data.theme && <ThemeBanner theme={data.theme} />}
           <TableOfContents
             items={[
+              ...(data.theme ? [{ label: "This Week's Theme", href: "#theme" }] : []),
               { label: data.featuredTitleLine1 + " " + data.featuredTitleLine2, href: "#featured" },
+              ...(data.thinkText ? [{ label: "I WILL Think", href: "#think" }] : []),
+              ...(data.actText ? [{ label: "I WILL Act", href: "#act" }] : []),
+              ...(data.leadText ? [{ label: "I WILL Lead", href: "#lead" }] : []),
+              ...(data.challengeAction ? [{ label: "The I WILL Challenge", href: "#challenge" }] : []),
+              ...(data.featuredResourceLabel ? [{ label: "Featured Resource", href: "#featured-resource" }] : []),
               { label: "This Week's Insight", href: "#insight" },
-              { label: "Focus for the Week", href: "#focus" },
-              { label: "Coaching Clarity Tip", href: "#clarity-tip" },
               { label: "I WILL Framework", href: "#framework" },
-              { label: "Take Action Today", href: "#take-action" },
-              { label: "Free Resources & Opportunities", href: "#resources" },
+              ...(data.ctaLabel && data.ctaUrl ? [{ label: "Take the Next Step", href: "#next-step" }] : []),
             ]}
           />
           <div className="iwill-body-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 32 }}>
@@ -493,6 +497,20 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
               </div>
 
               <div style={{ height: 1, background: C.gold, margin: "32px 0" }} />
+
+              <div id="think-act-lead">
+                <ThemedPillars think={data.thinkText} act={data.actText} lead={data.leadText} />
+              </div>
+
+              {data.challengeAction && data.challengeQuestion && (
+                <div id="challenge"><ChallengeCard action={data.challengeAction} question={data.challengeQuestion} /></div>
+              )}
+
+              {data.featuredResourceLabel && data.featuredResourceUrl && (
+                <div id="featured-resource">
+                  <FeaturedResourceCard label={data.featuredResourceLabel} description={data.featuredResourceDescription} url={data.featuredResourceUrl} />
+                </div>
+              )}
 
               <div
                 className="iwill-insight-grid"
@@ -514,6 +532,12 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
               <div id="take-action"><TakeActionCard body={data.actionBody} highlight={data.actionHighlight} /></div>
             </div>
           </div>
+
+          {data.ctaLabel && data.ctaUrl && (
+            <div id="next-step" style={{ marginTop: 28 }}>
+              <PrimaryCTABanner label={data.ctaLabel} url={data.ctaUrl} />
+            </div>
+          )}
         </div>
 
         {data.resources && data.resources.length > 0 && (
@@ -521,6 +545,7 @@ export const IWillNewsletterTemplate: React.FC<{ data: IWillNewsletterData }> = 
             <ResourcesCard items={data.resources} />
           </div>
         )}
+
 
         <NewsletterFooter quote={data.footerQuote} accentWord={data.footerQuoteAccentWord} socials={data.socials} />
       </div>
