@@ -19,6 +19,12 @@ Deno.serve(async (req) => {
     const source = String(body.source || "i-will-letter").slice(0, 120);
     const honeypot = String(body.company || "");
     const utm = body.utm || {};
+    const firstName = String(body.first_name || "").trim().slice(0, 80) || null;
+    const challenge = String(body.challenge || "").trim().slice(0, 1000) || null;
+    const ALLOWED_INTERESTS = new Set(["coaching", "leadership", "compliance", "sacred-greeks", "all"]);
+    const interests: string[] = Array.isArray(body.interests)
+      ? Array.from(new Set(body.interests.map((x: any) => String(x)).filter((x: string) => ALLOWED_INTERESTS.has(x)))).slice(0, 5)
+      : [];
 
     // Honeypot — silently succeed for bots
     if (honeypot) return new Response(JSON.stringify({ ok: true }), {
