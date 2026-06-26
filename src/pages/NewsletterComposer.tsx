@@ -7,7 +7,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Send, Calendar, Save, Eye } from "lucide-react";
+import { Loader2, Sparkles, Send, Calendar, Save, Eye, Users } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const SEGMENTS = [
+  { value: "all", label: "All subscribers" },
+  { value: "coaching", label: "Coaching" },
+  { value: "leadership", label: "Leadership" },
+  { value: "compliance", label: "Compliance" },
+  { value: "sacred-greeks", label: "Sacred Greeks" },
+];
 
 export default function NewsletterComposer() {
   const { checking } = useRequireAdmin();
