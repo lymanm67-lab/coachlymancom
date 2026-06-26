@@ -29,6 +29,17 @@ export default function IWillNewsletterTemplatePage() {
 
   const effectiveSlug = data.slug?.trim() || slugify(`${data.featuredTitleLine1} ${data.featuredTitleLine2}`);
 
+  const [segments, setSegments] = useState<string[]>(["all"]);
+  const SEGMENT_OPTIONS = [
+    { value: "all", label: "All subscribers" },
+    { value: "coaching", label: "Coaching & growth" },
+    { value: "leadership", label: "Leadership & business" },
+    { value: "compliance", label: "Compliance & consulting" },
+    { value: "sacred-greeks", label: "Sacred Greeks & faith" },
+  ];
+  const toggleSegment = (v: string) =>
+    setSegments((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v]));
+
   const saveIssue = async () => {
     if (!effectiveSlug) {
       toast.error("Need a slug or title to save");
@@ -46,6 +57,18 @@ export default function IWillNewsletterTemplatePage() {
       featured_image_alt: data.featuredImageAlt ?? null,
       excerpt: data.featuredExcerpt,
       body_markdown: data.bodyMarkdown ?? "",
+      theme: data.theme ?? null,
+      think_md: data.thinkText ?? null,
+      act_md: data.actText ?? null,
+      lead_md: data.leadText ?? null,
+      challenge_action: data.challengeAction ?? null,
+      challenge_question: data.challengeQuestion ?? null,
+      featured_resource_label: data.featuredResourceLabel ?? null,
+      featured_resource_description: data.featuredResourceDescription ?? null,
+      featured_resource_url: data.featuredResourceUrl ?? null,
+      cta_label: data.ctaLabel ?? null,
+      cta_url: data.ctaUrl ?? null,
+      audience_segments: segments.length ? segments : ["all"],
       data_json: data,
       published,
       published_at: published ? new Date().toISOString() : null,
