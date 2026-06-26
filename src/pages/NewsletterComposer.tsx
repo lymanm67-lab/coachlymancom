@@ -234,6 +234,40 @@ export default function NewsletterComposer() {
             Send and schedule create a confirmed post in Beehiiv. Beehiiv handles deliverability, unsubscribes, and final send. Review the post in Beehiiv before launch.
           </p>
         </Card>
+
+        <Card className="p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            <h2 className="text-lg font-semibold">Segmented bonus blast (Resend)</h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Sends the subject + body above to a filtered slice of your I WILL Letter list directly via Resend. Use for targeted bonus drops (separate from the Beehiiv main send). Use {"{{first_name}}"} in body for personalization.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <Label>Segment (interest)</Label>
+              <Select value={segment} onValueChange={(v) => { setSegment(v); setSegmentCount(null); }}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {SEGMENTS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" disabled={!!busy} onClick={previewSegment}>
+                {busy === "preview-segment" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Users className="h-4 w-4 mr-1" />}
+                Preview count
+              </Button>
+              {segmentCount !== null && <span className="text-sm self-center">{segmentCount} subscribers</span>}
+            </div>
+            <div className="flex justify-end">
+              <Button disabled={!!busy} onClick={sendSegment}>
+                {busy === "send-segment" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Send className="h-4 w-4 mr-1" />}
+                Send to segment
+              </Button>
+            </div>
+          </div>
+        </Card>
       </div>
     </div>
   );
