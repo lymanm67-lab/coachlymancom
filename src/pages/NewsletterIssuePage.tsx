@@ -18,6 +18,17 @@ interface IssueRow {
   excerpt: string;
   body_markdown: string;
   published: boolean;
+  theme: string | null;
+  think_md: string | null;
+  act_md: string | null;
+  lead_md: string | null;
+  challenge_action: string | null;
+  challenge_question: string | null;
+  featured_resource_label: string | null;
+  featured_resource_description: string | null;
+  featured_resource_url: string | null;
+  cta_label: string | null;
+  cta_url: string | null;
 }
 
 // Minimal markdown -> HTML (paragraphs, **bold**, *italic*, headings, links)
