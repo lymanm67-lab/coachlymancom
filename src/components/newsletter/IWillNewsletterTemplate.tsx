@@ -272,6 +272,61 @@ export const IWillFrameworkCard: React.FC<{ items: FrameworkItem[] }> = ({ items
   </div>
 );
 
+// ---------- Themed weekly sections (I WILL Think / Act / Lead) ----------
+export const ThemeBanner: React.FC<{ theme: string }> = ({ theme }) => (
+  <div style={{ background: `linear-gradient(135deg, ${C.navy} 0%, ${C.teal} 100%)`, color: C.white, borderRadius: 10, padding: "20px 24px", margin: "0 0 28px" }}>
+    <div style={{ fontFamily: sans, color: C.gold, fontWeight: 700, fontSize: 12, letterSpacing: 1.8 }}>THIS WEEK'S I WILL THEME</div>
+    <div style={{ fontFamily: serif, fontSize: 24, lineHeight: 1.25, marginTop: 8 }}>{theme}</div>
+  </div>
+);
+
+const PillarSection: React.FC<{ label: string; accent: string; body: string }> = ({ label, accent, body }) => (
+  <div style={{ borderLeft: `4px solid ${accent}`, paddingLeft: 18, margin: "0 0 22px" }}>
+    <div style={{ fontFamily: sans, color: accent, fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5 }}>{label}</div>
+    <p style={{ fontFamily: sans, color: C.body, fontSize: 15, lineHeight: 1.7, margin: "8px 0 0", whiteSpace: "pre-line" }}>{body}</p>
+  </div>
+);
+
+export const ThemedPillars: React.FC<{ think?: string; act?: string; lead?: string }> = ({ think, act, lead }) => {
+  if (!think && !act && !lead) return null;
+  return (
+    <div style={{ margin: "8px 0 12px" }}>
+      {think && <PillarSection label="I WILL THINK" accent={C.teal} body={think} />}
+      {act && <PillarSection label="I WILL ACT" accent={C.gold} body={act} />}
+      {lead && <PillarSection label="I WILL LEAD" accent={C.navy} body={lead} />}
+    </div>
+  );
+};
+
+export const ChallengeCard: React.FC<{ action: string; question: string }> = ({ action, question }) => (
+  <div style={{ background: C.gold, color: C.navyDark, borderRadius: 10, padding: 22, margin: "8px 0 24px" }}>
+    <div style={{ fontFamily: sans, fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5, color: C.navy }}>THE I WILL CHALLENGE</div>
+    <div style={{ fontFamily: serif, fontSize: 19, lineHeight: 1.4, margin: "10px 0 8px" }}><strong>Do:</strong> {action}</div>
+    <div style={{ fontFamily: serif, fontSize: 17, lineHeight: 1.4, fontStyle: "italic" }}><strong>Ask:</strong> {question}</div>
+  </div>
+);
+
+export const FeaturedResourceCard: React.FC<{ label: string; description?: string; url: string }> = ({ label, description, url }) => (
+  <div style={{ border: `1px solid ${C.gold}`, borderRadius: 10, padding: 20, margin: "8px 0 24px", background: C.white }}>
+    <div style={{ fontFamily: sans, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.5, color: C.teal }}>FEATURED RESOURCE</div>
+    <div style={{ fontFamily: serif, fontSize: 19, color: C.navy, margin: "8px 0 6px" }}>{label}</div>
+    {description && <p style={{ fontFamily: sans, fontSize: 14.5, color: C.muted, margin: "0 0 14px", lineHeight: 1.55 }}>{description}</p>}
+    <a href={url} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.navy, color: C.white, borderRadius: 8, padding: "10px 18px", fontFamily: sans, fontWeight: 700, fontSize: 13, letterSpacing: 1, textDecoration: "none" }}>
+      Explore <ArrowRight size={14} />
+    </a>
+  </div>
+);
+
+export const PrimaryCTABanner: React.FC<{ label: string; url: string }> = ({ label, url }) => (
+  <div style={{ background: C.navy, color: C.white, borderRadius: 10, padding: 24, textAlign: "center", margin: "8px 0 0" }}>
+    <div style={{ fontFamily: sans, color: C.gold, fontWeight: 700, fontSize: 12, letterSpacing: 1.8 }}>TAKE THE NEXT STEP</div>
+    <a href={url} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.gold, color: C.navyDark, borderRadius: 8, padding: "14px 26px", marginTop: 14, fontFamily: sans, fontWeight: 800, fontSize: 14, letterSpacing: 0.5, textDecoration: "none" }}>
+      {label} <ArrowRight size={16} />
+    </a>
+  </div>
+);
+
+
 export const TakeActionCard: React.FC<{ body: string; highlight: string }> = ({ body, highlight }) => (
   <div style={{ background: C.navy, color: C.white, borderRadius: 10, padding: 24 }}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, color: C.gold, fontFamily: sans, fontWeight: 700, fontSize: 12.5, letterSpacing: 1.2 }}>
