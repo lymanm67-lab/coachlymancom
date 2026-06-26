@@ -128,8 +128,8 @@ export default function NewsletterComposer() {
     } finally {
       setBusy(null);
     }
-  }
-  }
+
+
 
   return (
     <div className="min-h-screen bg-background p-6">
