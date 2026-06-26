@@ -162,6 +162,42 @@ export default function IWillNewsletterTemplatePage() {
               </Field>
             </Section>
 
+            <Section title="Weekly I WILL Theme & Pillars">
+              <Field label="This Week's Theme"><Input value={data.theme || ""} placeholder="From Hesitation to Decision" onChange={(e) => upd("theme", e.target.value)} /></Field>
+              <Field label="I WILL Think (mindset shift)"><Textarea rows={4} value={data.thinkText || ""} onChange={(e) => upd("thinkText", e.target.value)} /></Field>
+              <Field label="I WILL Act (practical step)"><Textarea rows={4} value={data.actText || ""} onChange={(e) => upd("actText", e.target.value)} /></Field>
+              <Field label="I WILL Lead (purpose/faith)"><Textarea rows={4} value={data.leadText || ""} onChange={(e) => upd("leadText", e.target.value)} /></Field>
+            </Section>
+
+            <Section title="The I WILL Challenge">
+              <Field label="One action step"><Textarea rows={2} value={data.challengeAction || ""} onChange={(e) => upd("challengeAction", e.target.value)} /></Field>
+              <Field label="One reflection question"><Textarea rows={2} value={data.challengeQuestion || ""} onChange={(e) => upd("challengeQuestion", e.target.value)} /></Field>
+            </Section>
+
+            <Section title="Featured Resource & CTA">
+              <Field label="Resource label"><Input value={data.featuredResourceLabel || ""} onChange={(e) => upd("featuredResourceLabel", e.target.value)} /></Field>
+              <Field label="Resource description"><Textarea rows={2} value={data.featuredResourceDescription || ""} onChange={(e) => upd("featuredResourceDescription", e.target.value)} /></Field>
+              <Field label="Resource URL"><Input value={data.featuredResourceUrl || ""} onChange={(e) => upd("featuredResourceUrl", e.target.value)} /></Field>
+              <Field label="Primary CTA label"><Input value={data.ctaLabel || ""} placeholder="Book a Strategy Call" onChange={(e) => upd("ctaLabel", e.target.value)} /></Field>
+              <Field label="Primary CTA URL"><Input value={data.ctaUrl || ""} onChange={(e) => upd("ctaUrl", e.target.value)} /></Field>
+            </Section>
+
+            <Section title="Audience Segments">
+              <p className="text-xs text-muted-foreground">Tag which subscriber interests this issue targets. Leave "All" for the main weekly send.</p>
+              <div className="flex flex-wrap gap-2">
+                {SEGMENT_OPTIONS.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    onClick={() => toggleSegment(o.value)}
+                    className={`px-3 py-1 rounded-full text-xs border transition ${segments.includes(o.value) ? "bg-primary text-primary-foreground border-primary" : "bg-background border-input"}`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </Section>
+
             <Section title="Insight & Focus">
               <Field label="Weekly insight quote"><Textarea rows={3} value={data.insightQuote} onChange={(e) => upd("insightQuote", e.target.value)} /></Field>
               <Field label="Attribution"><Input value={data.insightAttribution} onChange={(e) => upd("insightAttribution", e.target.value)} /></Field>
