@@ -92,7 +92,42 @@ export default function NewsletterComposer() {
       toast.error(e?.message || "Beehiiv push failed");
     } finally {
       setBusy(null);
+  }
+
+  async function previewSegment() {
+    setBusy("preview-segment");
+    try {
+      const { data, error } = await supabase.functions.invoke("iwill-segment-send", {
+        body: { interest: segment, dry_run: true },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setSegmentCount(data.count);
+      toast.success(`${data.count} subscribers in "${segment}"`);
+    } catch (e: any) {
+      toast.error(e?.message || "Preview failed");
+    } finally {
+      setBusy(null);
     }
+  }
+
+  async function sendSegment() {
+    if (!subject.trim() || !html.trim()) return toast.error("Subject and body required");
+    if (!confirm(`Send "${subject}" to ${segmentCount ?? "?"} subscribers in segment "${segment}"?`)) return;
+    setBusy("send-segment");
+    try {
+      const { data, error } = await supabase.functions.invoke("iwill-segment-send", {
+        body: { interest: segment, subject, html },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success(`Sent to ${data.sent} (${data.failed} failed)`);
+    } catch (e: any) {
+      toast.error(e?.message || "Send failed");
+    } finally {
+      setBusy(null);
+    }
+  }
   }
 
   return (
