@@ -8095,55 +8095,97 @@ export type Database = {
       }
       newsletter_issues: {
         Row: {
+          act_md: string | null
+          audience_segments: string[]
           author: string
           body_markdown: string
+          challenge_action: string | null
+          challenge_question: string | null
+          connected_blog_slug: string | null
+          connected_podcast_episode_id: string | null
           created_at: string
+          cta_label: string | null
+          cta_url: string | null
           data_json: Json
           excerpt: string
           featured_image: string | null
           featured_image_alt: string | null
+          featured_resource_description: string | null
+          featured_resource_label: string | null
+          featured_resource_url: string | null
           id: string
           issue_date: string
           issue_number: string
+          lead_md: string | null
           published: boolean
           published_at: string | null
           slug: string
+          theme: string | null
+          think_md: string | null
           title_line1: string
           title_line2: string
           updated_at: string
         }
         Insert: {
+          act_md?: string | null
+          audience_segments?: string[]
           author?: string
           body_markdown?: string
+          challenge_action?: string | null
+          challenge_question?: string | null
+          connected_blog_slug?: string | null
+          connected_podcast_episode_id?: string | null
           created_at?: string
+          cta_label?: string | null
+          cta_url?: string | null
           data_json?: Json
           excerpt?: string
           featured_image?: string | null
           featured_image_alt?: string | null
+          featured_resource_description?: string | null
+          featured_resource_label?: string | null
+          featured_resource_url?: string | null
           id?: string
           issue_date?: string
           issue_number?: string
+          lead_md?: string | null
           published?: boolean
           published_at?: string | null
           slug: string
+          theme?: string | null
+          think_md?: string | null
           title_line1?: string
           title_line2?: string
           updated_at?: string
         }
         Update: {
+          act_md?: string | null
+          audience_segments?: string[]
           author?: string
           body_markdown?: string
+          challenge_action?: string | null
+          challenge_question?: string | null
+          connected_blog_slug?: string | null
+          connected_podcast_episode_id?: string | null
           created_at?: string
+          cta_label?: string | null
+          cta_url?: string | null
           data_json?: Json
           excerpt?: string
           featured_image?: string | null
           featured_image_alt?: string | null
+          featured_resource_description?: string | null
+          featured_resource_label?: string | null
+          featured_resource_url?: string | null
           id?: string
           issue_date?: string
           issue_number?: string
+          lead_md?: string | null
           published?: boolean
           published_at?: string | null
           slug?: string
+          theme?: string | null
+          think_md?: string | null
           title_line1?: string
           title_line2?: string
           updated_at?: string
@@ -8178,9 +8220,12 @@ export type Database = {
         Row: {
           beehiiv_status: string | null
           beehiiv_subscriber_id: string | null
+          challenge: string | null
           created_at: string
           email: string
+          first_name: string | null
           id: string
+          interests: string[]
           referrer: string | null
           source: string | null
           trial_code_id: string | null
@@ -8195,9 +8240,12 @@ export type Database = {
         Insert: {
           beehiiv_status?: string | null
           beehiiv_subscriber_id?: string | null
+          challenge?: string | null
           created_at?: string
           email: string
+          first_name?: string | null
           id?: string
+          interests?: string[]
           referrer?: string | null
           source?: string | null
           trial_code_id?: string | null
@@ -8212,9 +8260,12 @@ export type Database = {
         Update: {
           beehiiv_status?: string | null
           beehiiv_subscriber_id?: string | null
+          challenge?: string | null
           created_at?: string
           email?: string
+          first_name?: string | null
           id?: string
+          interests?: string[]
           referrer?: string | null
           source?: string | null
           trial_code_id?: string | null
