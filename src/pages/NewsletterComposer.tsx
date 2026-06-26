@@ -7,7 +7,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Send, Calendar, Save, Eye } from "lucide-react";
+import { Loader2, Sparkles, Send, Calendar, Save, Eye, Users } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const SEGMENTS = [
+  { value: "all", label: "All subscribers" },
+  { value: "coaching", label: "Coaching" },
+  { value: "leadership", label: "Leadership" },
+  { value: "compliance", label: "Compliance" },
+  { value: "sacred-greeks", label: "Sacred Greeks" },
+];
 
 export default function NewsletterComposer() {
   const { checking } = useRequireAdmin();
@@ -21,6 +30,8 @@ export default function NewsletterComposer() {
   const [busy, setBusy] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<string[]>([]);
   const [showPreview, setShowPreview] = useState(false);
+  const [segment, setSegment] = useState("all");
+  const [segmentCount, setSegmentCount] = useState<number | null>(null);
 
   if (checking) return null;
 
@@ -83,6 +94,45 @@ export default function NewsletterComposer() {
       setBusy(null);
     }
   }
+
+  async function previewSegment() {
+    setBusy("preview-segment");
+    try {
+      const { data, error } = await supabase.functions.invoke("iwill-segment-send", {
+        body: { interest: segment, dry_run: true },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setSegmentCount(data.count);
+      toast.success(`${data.count} subscribers in "${segment}"`);
+    } catch (e: any) {
+      toast.error(e?.message || "Preview failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function sendSegment() {
+    if (!subject.trim() || !html.trim()) return toast.error("Subject and body required");
+    if (!confirm(`Send "${subject}" to ${segmentCount ?? "?"} subscribers in segment "${segment}"?`)) return;
+    setBusy("send-segment");
+    try {
+      const { data, error } = await supabase.functions.invoke("iwill-segment-send", {
+        body: { interest: segment, subject, html },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success(`Sent to ${data.sent} (${data.failed} failed)`);
+    } catch (e: any) {
+      toast.error(e?.message || "Send failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+
+
+
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -187,6 +237,40 @@ export default function NewsletterComposer() {
           <p className="text-xs text-muted-foreground">
             Send and schedule create a confirmed post in Beehiiv. Beehiiv handles deliverability, unsubscribes, and final send. Review the post in Beehiiv before launch.
           </p>
+        </Card>
+
+        <Card className="p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            <h2 className="text-lg font-semibold">Segmented bonus blast (Resend)</h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Sends the subject + body above to a filtered slice of your I WILL Letter list directly via Resend. Use for targeted bonus drops (separate from the Beehiiv main send). Use {"{{first_name}}"} in body for personalization.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <Label>Segment (interest)</Label>
+              <Select value={segment} onValueChange={(v) => { setSegment(v); setSegmentCount(null); }}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {SEGMENTS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" disabled={!!busy} onClick={previewSegment}>
+                {busy === "preview-segment" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Users className="h-4 w-4 mr-1" />}
+                Preview count
+              </Button>
+              {segmentCount !== null && <span className="text-sm self-center">{segmentCount} subscribers</span>}
+            </div>
+            <div className="flex justify-end">
+              <Button disabled={!!busy} onClick={sendSegment}>
+                {busy === "send-segment" ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Send className="h-4 w-4 mr-1" />}
+                Send to segment
+              </Button>
+            </div>
+          </div>
         </Card>
       </div>
     </div>
