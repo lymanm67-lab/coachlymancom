@@ -92,6 +92,7 @@ export default function NewsletterComposer() {
       toast.error(e?.message || "Beehiiv push failed");
     } finally {
       setBusy(null);
+    }
   }
 
   async function previewSegment() {
