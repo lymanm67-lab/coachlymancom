@@ -65,7 +65,7 @@ export default function NewsletterIssuePage() {
       if (!slug) return;
       const { data, error } = await supabase
         .from("newsletter_issues")
-        .select("slug,issue_number,issue_date,author,title_line1,title_line2,featured_image,featured_image_alt,excerpt,body_markdown,published")
+        .select("slug,issue_number,issue_date,author,title_line1,title_line2,featured_image,featured_image_alt,excerpt,body_markdown,published,theme,think_md,act_md,lead_md,challenge_action,challenge_question,featured_resource_label,featured_resource_description,featured_resource_url,cta_label,cta_url")
         .eq("slug", slug)
         .eq("published", true)
         .maybeSingle();
@@ -165,6 +165,56 @@ export default function NewsletterIssuePage() {
           )}
           <div dangerouslySetInnerHTML={{ __html: renderMarkdown(issue.body_markdown || issue.excerpt) }} />
           <div style={{ clear: "both" }} />
+
+          {issue.theme && (
+            <div className="mt-10 p-5 rounded-lg" style={{ background: "linear-gradient(135deg,#0B1F3A,#0F766E)", color: "#fff" }}>
+              <div style={{ fontSize: 12, letterSpacing: 1.8, color: "#D4A93A", fontWeight: 700 }}>THIS WEEK'S I WILL THEME</div>
+              <div className="mt-2 text-xl" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>{issue.theme}</div>
+            </div>
+          )}
+
+          {issue.think_md && (
+            <section className="mt-8 pl-5" style={{ borderLeft: "4px solid #0F766E" }}>
+              <div style={{ color: "#0F766E", fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5 }}>I WILL THINK</div>
+              <div className="mt-2" dangerouslySetInnerHTML={{ __html: renderMarkdown(issue.think_md) }} />
+            </section>
+          )}
+          {issue.act_md && (
+            <section className="mt-6 pl-5" style={{ borderLeft: "4px solid #D4A93A" }}>
+              <div style={{ color: "#D4A93A", fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5 }}>I WILL ACT</div>
+              <div className="mt-2" dangerouslySetInnerHTML={{ __html: renderMarkdown(issue.act_md) }} />
+            </section>
+          )}
+          {issue.lead_md && (
+            <section className="mt-6 pl-5" style={{ borderLeft: "4px solid #0B1F3A" }}>
+              <div style={{ color: "#0B1F3A", fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5 }}>I WILL LEAD</div>
+              <div className="mt-2" dangerouslySetInnerHTML={{ __html: renderMarkdown(issue.lead_md) }} />
+            </section>
+          )}
+
+          {issue.challenge_action && issue.challenge_question && (
+            <div className="mt-10 p-5 rounded-lg" style={{ background: "#D4A93A", color: "#030712" }}>
+              <div style={{ fontWeight: 800, fontSize: 12.5, letterSpacing: 1.5, color: "#0B1F3A" }}>THE I WILL CHALLENGE</div>
+              <p className="mt-2 text-lg" style={{ fontFamily: "'Playfair Display',Georgia,serif" }}><strong>Do:</strong> {issue.challenge_action}</p>
+              <p className="mt-1 italic" style={{ fontFamily: "'Playfair Display',Georgia,serif" }}><strong>Ask:</strong> {issue.challenge_question}</p>
+            </div>
+          )}
+
+          {issue.featured_resource_label && issue.featured_resource_url && (
+            <div className="mt-8 p-5 rounded-lg border" style={{ borderColor: "#D4A93A" }}>
+              <div style={{ color: "#0F766E", fontWeight: 700, fontSize: 12.5, letterSpacing: 1.5 }}>FEATURED RESOURCE</div>
+              <div className="mt-2 text-lg font-semibold" style={{ color: "#0B1F3A" }}>{issue.featured_resource_label}</div>
+              {issue.featured_resource_description && <p className="text-sm text-muted-foreground mt-1">{issue.featured_resource_description}</p>}
+              <a href={issue.featured_resource_url} className="inline-block mt-3 px-4 py-2 rounded text-sm font-bold tracking-wide" style={{ background: "#0B1F3A", color: "#fff" }}>Explore →</a>
+            </div>
+          )}
+
+          {issue.cta_label && issue.cta_url && (
+            <div className="mt-10 p-6 rounded-lg text-center" style={{ background: "#0B1F3A", color: "#fff" }}>
+              <div style={{ fontSize: 12, letterSpacing: 1.8, color: "#D4A93A", fontWeight: 700 }}>TAKE THE NEXT STEP</div>
+              <a href={issue.cta_url} className="inline-block mt-4 px-6 py-3 rounded font-extrabold tracking-wide" style={{ background: "#D4A93A", color: "#0B1F3A" }}>{issue.cta_label} →</a>
+            </div>
+          )}
         </div>
 
         <style>{`
