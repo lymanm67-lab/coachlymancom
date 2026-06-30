@@ -36,7 +36,7 @@ Disallow: /funnel/*/vip
 Disallow: /funnel/*/thank-you
 Disallow: /funnel/*/suite
 Disallow: /proposal/
-Disallow: /l/
+
 Disallow: /start-here
 Disallow: /engage-me-suite
 Disallow: /dodd-ebook
