@@ -1,79 +1,68 @@
-## I WILL Letter — Subscriber Incentive Stack
 
-Goal: maximize signup conversion with a stacked welcome offer, deliver instant value via Lovable Emails, and hand off ongoing nurture to Beehiiv. Each subscriber gets a unique 30-day FocusDriven trial code.
+# SEO Recovery Plan — 4 Stages
 
----
+Goal: move coachlyman.com from 5 accidental rankings to ranking for the services you actually sell. Each stage gates the next so we don't burn credits on the wrong keywords.
 
-### What changes on the signup page (`/i-will-letter`)
+## Stage A — Keyword Research (read-only, no code changes)
 
-Replace the generic "subscribe" CTA with a value-stacked offer block above the form:
+Pull real Semrush data on your 5 core service terms plus close variants:
 
-```text
-Subscribe and get:
-  ✓ The I CAN'T to I WILL Clarity Starter Kit (PDF, instant)
-  ✓ 30 days free in the FocusDriven coaching app (unique code, emailed)
-  ✓ Weekly I WILL Letter — clarity, confidence, action
-[ email field ]  [ Get instant access ]
-No spam. Unsubscribe anytime.
-```
+1. executive coach for agency owners
+2. DODD compliance consultant (+ "Ohio", "HCBS" variants)
+3. Six Sigma business coach
+4. leadership coach for CEOs
+5. faith-based executive coach
 
-No category picker on signup. We'll add a one-click preference link in the welcome email + newsletter footer later once the list grows.
+For each: monthly volume, keyword difficulty (KDI), CPC, top 3 ranking competitors, and 2-3 long-tail variants that are easier to win. Output: a ranked shortlist of 8-12 target keywords (mix of "money" terms and easier long-tails) with a recommended primary keyword per term.
 
----
+Deliverable: a table posted in chat. No file changes.
 
-### Backend (one migration + one secret + two edge functions)
+Gate: you approve the shortlist before Stage B.
 
-**Migration: `iwill_trial_codes` table**
-- `id`, `code` (unique, format `IWILL-XXXXXXXX`), `email`, `subscriber_id` (FK → `newsletter_signups`), `issued_at`, `redeemed_at` (nullable), `expires_at` (issued + 60 days to claim, trial then runs 30 days from redemption)
-- Code generator: `IWILL-` + 8 chars base32 (no 0/O/I/1)
-- RLS: service_role only. Anon has zero access.
-- Admin SELECT via `has_role('admin')`.
+## Stage B — Page Targeting Audit (read-only)
 
-**Reuse / extend existing assets**
-- `newsletter_signups` table — already exists; add `welcome_sent_at`, `trial_code_id` columns.
-- `lead-magnets` storage bucket — already public; upload the Clarity Starter Kit PDF here (placeholder file; final PDF can be swapped in later).
-- `send-transactional-email` — already deployed; just add a new template.
-- `BEEHIIV_API_KEY` + `BEEHIIV_PUBLICATION_ID` — already set.
+For each approved keyword, map it to an existing page or flag as "needs new page":
 
-**New template: `iwill-welcome.tsx`** in `_shared/transactional-email-templates/`
-- Subject: "Your I WILL Starter Kit + 30 days free in FocusDriven"
-- Sections: brand header, warm greeting, big button → Starter Kit PDF, trial code box (monospace, prominent), big button → `https://focuseddriven.com/redeem?code=XXXX`, links to FocusDriven gift, podcast guest application, and what to expect from the newsletter.
+- Check `/l/:slug` landing pages already in `redirectRoutes.tsx` (executive-coaching-for-agency-owners, six-sigma-business-coach, dodd-compliance-consultant, etc.)
+- Check `src/pages/` for matching service pages
+- Pull current `<title>`, meta description, H1, and word count for each
+- Run Semrush `page_analysis` on the top 3 pages to see what they actually rank for today
+- Flag: keyword cannibalization (multiple pages targeting same term), thin pages (<500 words), missing pages, weak titles
 
-**New edge function: `iwill-letter-welcome`**
-- Trigger: called by the existing `iwill-letter-subscribe` function after a successful signup row insert
-- Steps:
-  1. Generate unique trial code, insert into `iwill_trial_codes`
-  2. Push subscriber to Beehiiv (`/publications/:pubId/subscriptions`) with `utm_source=iwill_letter`, `referring_site=coachlyman.com`, custom field `trial_code`
-  3. Invoke `send-transactional-email` with `templateName=iwill-welcome`, `idempotencyKey=iwill-welcome-${subscriber_id}`, `templateData={firstName, trialCode, pdfUrl, redeemUrl}`
-  4. Update `newsletter_signups.welcome_sent_at` and `trial_code_id`
+Deliverable: a mapping table — Keyword → Page → Current state → Recommended action (rewrite / expand / create new / merge). No file changes.
 
-**Modify `iwill-letter-subscribe`**: after inserting the signup row, fire-and-forget invoke `iwill-letter-welcome` (don't block the form response).
+Gate: you approve which pages to rewrite vs create new.
 
----
+## Stage C — Full SEO Scan
 
-### Admin visibility
+Trigger the built-in SEO scanner (`seo_chat--trigger_scan`). Surfaces on-page issues across all public routes: missing/duplicate titles, weak meta descriptions, missing canonicals, broken OG tags, missing alt text, missing H1s, JSON-LD gaps.
 
-Add a small "I WILL Letter" tab to the existing newsletter admin page showing:
-- Total subscribers (last 7/30/all)
-- Welcome email sent / opens (from `email_send_log` + `email_opens`)
-- Trial codes issued / redeemed (manual redemption flag — FocusDriven side can POST to a future webhook to mark `redeemed_at`; out of scope for this build)
-- Recent signups table with code + status
+Deliverable: findings list shown in chat + the SEO results panel. Fixes are batched and applied in build mode after your go-ahead. The seo-indexing-checklist rule (sitemap, Google ping, Bing IndexNow, robots.txt) gets applied to anything we change.
 
----
+Gate: you pick which findings to fix now vs defer.
 
-### Out of scope (call out, don't build)
-- FocusDriven app-side code redemption endpoint — needs to be wired on focuseddriven.com later. For now codes are issued and emailed; redemption tracking stays manual.
-- Category/segment picker — defer until 500+ subs.
-- Beehiiv welcome automation duplication — Beehiiv will still send its own welcome if configured there; recommend turning the Beehiiv welcome OFF so subscribers only get the Lovable welcome (cleaner, single source of truth, instant trial code delivery).
+## Stage D — AI Content Worker Retargeting
 
----
+Point the existing AI Content Worker (Mon/Thu publish cadence per memory) at the Stage A keyword clusters instead of generic topics.
 
-### Files touched
-- `supabase/migrations/<new>` — `iwill_trial_codes` + alter `newsletter_signups`
-- `supabase/functions/_shared/transactional-email-templates/iwill-welcome.tsx` (new)
-- `supabase/functions/_shared/transactional-email-templates/registry.ts` (register)
-- `supabase/functions/iwill-letter-welcome/index.ts` (new)
-- `supabase/functions/iwill-letter-subscribe/index.ts` (modify — invoke welcome)
-- `src/pages/IWillLetter.tsx` (replace CTA + benefit list)
-- `src/pages/admin/Newsletter*.tsx` (add subscribers + trial codes tab)
-- Upload Clarity Starter Kit PDF to `lead-magnets` bucket (placeholder)
+Work:
+- Read the current content worker edge function and its topic source (likely a table or hard-coded list)
+- Add a `keyword_clusters` table OR a config row holding the approved Stage A keywords with: primary keyword, supporting keywords, target page (internal link), pillar (coaching/compliance/faith), priority
+- Update the content worker prompt to: pick the next un-published cluster, write a 1200-1800 word article targeting the primary keyword, internal-link to the target page, add JSON-LD Article schema, no em-dashes (per memory)
+- Add an admin view at `/admin/seo-clusters` to manage the queue (CRUD + "publish next" button)
+- Wire the Mastodon syndication that already exists
+
+Deliverable: working content pipeline producing 2 SEO-targeted articles per week against your real keyword list.
+
+Gate: you approve the cluster list and admin UI before deploy.
+
+## Technical notes
+
+- Stages A-C are all read-only Semrush + scanner calls — low credit cost, mostly chat output.
+- Stage D is the only one with schema + edge function + UI work; it's where build credits land. We won't start it until A-C confirm the keywords are worth targeting.
+- Domain Authority Score is low (new domain ranking only for accidental name matches). Even after this work, expect 3-6 months before traffic moves materially. SEO is a compounding bet, not a switch.
+- Parallel recommendation (not part of this plan, but worth flagging): backlink building and Google Business Profile claim do more in month 1 than any on-page work. Say the word and I'll add Stage E for that.
+
+## What I need from you
+
+Just reply **"start A"** and I'll run Stage A in build mode. Each stage ends with a gate so you stay in control of spend.
