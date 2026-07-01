@@ -68,6 +68,7 @@ const SubmitTestimonial = lazy(() => import("@/pages/SubmitTestimonial"));
 const WhyCoachLyman = lazy(() => import("@/pages/WhyCoachLyman"));
 const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
 const FreeToolsHub = lazy(() => import("@/pages/FreeToolsHub"));
+const FreeResources = lazy(() => import("@/pages/FreeResources"));
 const SiteDirectory = lazy(() => import("@/pages/SiteDirectory"));
 const Enterprise = lazy(() => import("@/pages/Enterprise"));
 const Certification = lazy(() => import("@/pages/Certification"));
@@ -196,6 +197,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/why-coach-lyman", element: <P><WhyCoachLyman /></P> },
   { path: "/case-studies", element: <P><CaseStudies /></P> },
   { path: "/free-tools", element: <P><FreeToolsHub /></P> },
+  { path: "/free-resources", element: <P><FreeResources /></P> },
   { path: "/enterprise", element: <P><Enterprise /></P> },
   { path: "/certification", element: <P><Certification /></P> },
   { path: "/integrations", element: <P><Integrations /></P> },
