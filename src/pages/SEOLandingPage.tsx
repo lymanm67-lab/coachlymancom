@@ -79,6 +79,24 @@ const SEOLandingPage = () => {
     );
   }
 
+  const trackCtaClick = (destination: string) => {
+    try {
+      let sid = sessionStorage.getItem("cl_sid");
+      if (!sid) {
+        sid = crypto.randomUUID();
+        sessionStorage.setItem("cl_sid", sid);
+      }
+      supabase.from("landing_conversions" as any).insert({
+        page_slug: page!.slug,
+        destination_url: destination,
+        event_type: "landing_cta_click",
+        referrer: document.referrer || null,
+        user_agent: navigator.userAgent,
+        session_id: sid,
+      }).then(() => {});
+    } catch {}
+  };
+
   const faqSchema = page.faqs?.length ? {
     "@context": "https://schema.org",
     "@type": "FAQPage",
