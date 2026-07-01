@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Zap, Users, ShieldCheck, GraduationCap, Mic, Wallet, BookOpen,
-  ArrowUpRight, Sparkles, Search, LayoutGrid, ChevronRight,
+  ArrowUpRight, Sparkles, Search, LayoutGrid, ChevronRight, Info, X,
 } from "lucide-react";
 
 type Resource = {
@@ -22,6 +22,8 @@ type Resource = {
   trial: string;
   category: string;
   external?: boolean;
+  details: string;
+  bestFor: string;
 };
 
 const CATEGORIES = [
@@ -36,15 +38,88 @@ const CATEGORIES = [
 ] as const;
 
 const RESOURCES: Resource[] = [
-  { category: "productivity", title: "Clarity App", description: "Free persona builder and clarity score for founders.", href: "/clarity-app", trial: "Free" },
-  { category: "hr", title: "FocusOS HR", description: "Coaching and HR delivery platform for teams.", href: "/focusos-hr", trial: "30-day trial" },
-  { category: "compliance", title: "Compliance Scorecard", description: "See exactly where your DODD agency stands in 12 minutes.", href: "/compliance-scorecard", trial: "Free" },
-  { category: "coaching", title: "I WILL Framework", description: "Intention, Worth, Integrity, Learning, Leverage.", href: "/i-will-framework", trial: "Free" },
-  { category: "speaking-writing", title: "I CAN'T to I WILL Podcast", description: "Real stories of the mindset shift, every week.", href: "/podcast/i-cant-to-i-will", trial: "Free" },
-  { category: "speaking-writing", title: "StoryCast Academy", description: "Turn your story into a speaking asset that opens doors and closes rooms.", href: "https://story-casting-academy.lovable.app", trial: "Free", external: true },
-  { category: "faith-culture", title: "Sacred Greeks", description: "The truth about Greek life, faith, and culture in fraternity and sorority life.", href: "/sacred-greeks", trial: "Free" },
-  { category: "credit-finance", title: "Prism Budget", description: "Envelope budgeting and cashflow clarity.", href: "/prism-budget", trial: "Free trial" },
-  { category: "credit-finance", title: "FocusOS Capital", description: "Credit report parsing, business credit roadmap, and funding intelligence.", href: "/financial-command-center", trial: "Free" },
+  {
+    category: "productivity",
+    title: "Clarity App",
+    description: "Free persona builder and clarity score for founders.",
+    href: "/clarity-app",
+    trial: "Free",
+    details: "Clarity App helps you build a clear personal or business persona. Answer a short diagnostic, get a scored clarity report, and see exactly where your vision, messaging, and execution align or drift.",
+    bestFor: "Use this when you feel scattered, when your team is not on the same page, or before any big pivot or rebrand.",
+  },
+  {
+    category: "hr",
+    title: "FocusOS HR",
+    description: "Coaching and HR delivery platform for teams.",
+    href: "/focusos-hr",
+    trial: "30-day trial",
+    details: "A coaching and HR delivery platform designed to bring structure to people operations. It combines diagnostic tools, progress tracking, and team dashboards so you lead with data, not drama.",
+    bestFor: "Use this when onboarding is inconsistent, turnover is high, or you need one place to track coaching outcomes across your team.",
+  },
+  {
+    category: "compliance",
+    title: "Compliance Scorecard",
+    description: "See exactly where your DODD agency stands in 12 minutes.",
+    href: "/compliance-scorecard",
+    trial: "Free",
+    details: "A fast diagnostic that benchmarks your DODD agency against Ohio regulations. In about 12 minutes you get a color-coded scorecard with priority fixes.",
+    bestFor: "Use this before an audit, after a citation, or quarterly as a preventive health check for your compliance program.",
+  },
+  {
+    category: "coaching",
+    title: "I WILL Framework",
+    description: "Intention, Worth, Integrity, Learning, Leverage.",
+    href: "/i-will-framework",
+    trial: "Free",
+    details: "The five-pillar coaching framework: Intention, Worth, Integrity, Learning, Leverage. It is both a mindset model and a practical operating system for personal and professional growth.",
+    bestFor: "Use this when you are stuck in self-doubt, building a new habit, or designing a coaching curriculum for others.",
+  },
+  {
+    category: "speaking-writing",
+    title: "I CAN'T to I WILL Podcast",
+    description: "Real stories of the mindset shift, every week.",
+    href: "/podcast/i-cant-to-i-will",
+    trial: "Free",
+    details: "Weekly conversations with founders, leaders, and everyday people who broke through the 'I can't' barrier. Each episode unpacks the moment of decision and the system that followed.",
+    bestFor: "Use this for motivation during a slump, team listening sessions, or as a companion while you commute or work out.",
+  },
+  {
+    category: "speaking-writing",
+    title: "StoryCast Academy",
+    description: "Turn your story into a speaking asset that opens doors and closes rooms.",
+    href: "https://story-casting-academy.lovable.app",
+    trial: "Free",
+    external: true,
+    details: "A training platform that teaches you how to turn personal experience into a speaking asset. From story architecture to stage delivery.",
+    bestFor: "Use this when you have a message but no stage, before a keynote, or when you want to convert testimony into revenue.",
+  },
+  {
+    category: "faith-culture",
+    title: "Sacred Greeks",
+    description: "The truth about Greek life, faith, and culture in fraternity and sorority life.",
+    href: "/sacred-greeks",
+    trial: "Free",
+    details: "A cultural and faith-based exploration of Greek life. Content that helps you navigate fraternity and sorority membership with spiritual clarity and historical honesty.",
+    bestFor: "Use this if you are considering Greek life, mentoring young people through recruitment, or leading a campus ministry.",
+  },
+  {
+    category: "credit-finance",
+    title: "Prism Budget",
+    description: "Envelope budgeting and cashflow clarity.",
+    href: "/prism-budget",
+    trial: "Free trial",
+    details: "An envelope-style budgeting tool that brings cashflow clarity. Track spending against real categories, set guardrails, and see where money actually goes.",
+    bestFor: "Use this when paychecks disappear too fast, when you are saving for a goal, or when you need to show a lender you can manage cash.",
+  },
+  {
+    category: "credit-finance",
+    title: "FocusOS Capital",
+    description: "Credit report parsing, business credit roadmap, and funding intelligence.",
+    href: "/financial-command-center",
+    trial: "Free",
+    details: "Credit report parsing, business credit roadmap building, and funding intelligence. It translates raw credit data into a step-by-step capital access plan.",
+    bestFor: "Use this before applying for a loan, after a credit denial, or when you want to build business credit separate from personal credit.",
+  },
 ];
 
 const CAT_LABEL: Record<string, string> = Object.fromEntries(
@@ -70,6 +145,7 @@ export default function FreeResources() {
   const [active, setActive] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [surveyChoice, setSurveyChoice] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Resource | null>(null);
 
   const filtered = useMemo(() => {
     return RESOURCES.filter((r) => {
@@ -244,7 +320,7 @@ export default function FreeResources() {
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.35, delay: i * 0.04 }}
                 >
-                  <ResourceCard resource={r} />
+                  <ResourceCard resource={r} onOpenDetails={() => setSelected(r)} />
                 </motion.div>
               ))}
             </motion.div>
@@ -302,11 +378,101 @@ export default function FreeResources() {
           </div>
         </div>
       </div>
+
+      {/* Pop-out modal */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            key="modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            onClick={() => setSelected(null)}
+          >
+            <div className="absolute inset-0 bg-[#0B0B0F]/80 backdrop-blur-sm" />
+            <motion.div
+              key="modal-panel"
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ type: "spring", stiffness: 320, damping: 26 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg rounded-2xl border border-[#FDE68A]/15 bg-[#141821] shadow-2xl overflow-hidden"
+            >
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/60 to-transparent" />
+
+              <button
+                onClick={() => setSelected(null)}
+                className="absolute top-4 right-4 inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#FDE68A]/15 text-[#FDE68A]/60 hover:text-[#FDE68A] hover:border-[#F59E0B]/40 transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="p-6 sm:p-8">
+                <span className="text-[10px] uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
+                  {CAT_LABEL[selected.category]}
+                </span>
+                <h3
+                  className="text-2xl sm:text-3xl font-bold text-[#FDE68A] mt-2 leading-tight"
+                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                >
+                  {selected.title}
+                </h3>
+
+                <div className="mt-6 space-y-5">
+                  <div>
+                    <h4 className="text-sm font-semibold text-[#F59E0B] uppercase tracking-wider mb-2">
+                      What it does
+                    </h4>
+                    <p className="text-[#FDE68A]/80 leading-relaxed">
+                      {selected.details}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#F59E0B]/20 bg-[#F59E0B]/10 p-4">
+                    <h4 className="text-sm font-semibold text-[#F59E0B] uppercase tracking-wider mb-2">
+                      Best way to use it
+                    </h4>
+                    <p className="text-[#FDE68A]/90 leading-relaxed">
+                      {selected.bestFor}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-8 flex items-center gap-3">
+                  {selected.external ? (
+                    <a
+                      href={selected.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F59E0B] text-[#0B0B0F] font-semibold hover:bg-[#FDE68A] transition-colors"
+                    >
+                      Try it free <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <Link
+                      to={selected.href}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F59E0B] text-[#0B0B0F] font-semibold hover:bg-[#FDE68A] transition-colors"
+                    >
+                      Try it free <ArrowUpRight className="w-4 h-4" />
+                    </Link>
+                  )}
+                  <span className="text-xs text-[#FDE68A]/50">
+                    {selected.trial}
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-function ResourceCard({ resource }: { resource: Resource }) {
+function ResourceCard({ resource, onOpenDetails }: { resource: Resource; onOpenDetails: () => void }) {
   const Wrap = ({ children }: { children: React.ReactNode }) =>
     resource.external ? (
       <a href={resource.href} target="_blank" rel="noopener noreferrer" className="block h-full">
@@ -319,35 +485,50 @@ function ResourceCard({ resource }: { resource: Resource }) {
     );
 
   return (
-    <Wrap>
-      <motion.div
-        whileHover={{ y: -4 }}
-        transition={{ type: "spring", stiffness: 300, damping: 22 }}
-        className="group relative h-full rounded-2xl border border-[#FDE68A]/10 bg-[#141821]/80 backdrop-blur p-6 overflow-hidden transition-colors hover:border-[#F59E0B]/50"
-      >
-        <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-[#F59E0B]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <span className="text-[10px] uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
-            {CAT_LABEL[resource.category]}
-          </span>
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/30">
-            {resource.trial}
-          </span>
-        </div>
-        <h3
-          className="text-xl font-bold text-[#FDE68A] mb-2 leading-tight"
-          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+    <div className="relative h-full">
+      <Wrap>
+        <motion.div
+          whileHover={{ y: -4 }}
+          transition={{ type: "spring", stiffness: 300, damping: 22 }}
+          className="group relative h-full rounded-2xl border border-[#FDE68A]/10 bg-[#141821]/80 backdrop-blur p-6 overflow-hidden transition-colors hover:border-[#F59E0B]/50"
         >
-          {resource.title}
-        </h3>
-        <p className="text-sm text-[#FDE68A]/60 leading-relaxed mb-6">
-          {resource.description}
-        </p>
-        <div className="flex items-center gap-1.5 text-sm font-medium text-[#F59E0B] group-hover:gap-2.5 transition-all">
-          Try it free
-          <ArrowUpRight className="w-4 h-4" />
-        </div>
-      </motion.div>
-    </Wrap>
+          <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-[#F59E0B]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <span className="text-[10px] uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
+              {CAT_LABEL[resource.category]}
+            </span>
+            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/30">
+              {resource.trial}
+            </span>
+          </div>
+          <h3
+            className="text-xl font-bold text-[#FDE68A] mb-2 leading-tight"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            {resource.title}
+          </h3>
+          <p className="text-sm text-[#FDE68A]/60 leading-relaxed mb-6">
+            {resource.description}
+          </p>
+          <div className="flex items-center gap-1.5 text-sm font-medium text-[#F59E0B] group-hover:gap-2.5 transition-all">
+            Try it free
+            <ArrowUpRight className="w-4 h-4" />
+          </div>
+        </motion.div>
+      </Wrap>
+
+      {/* Pop-out trigger */}
+      <button
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onOpenDetails();
+        }}
+        className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full border border-[#FDE68A]/15 text-[#FDE68A]/50 hover:text-[#FDE68A] hover:border-[#F59E0B]/40 bg-[#141821]/60 backdrop-blur transition-colors z-10"
+        aria-label={`Learn more about ${resource.title}`}
+      >
+        <Info className="w-4 h-4" />
+      </button>
+    </div>
   );
 }
