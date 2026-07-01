@@ -75,6 +75,7 @@ const learnNav = [
 const resourcesNav = [
   { title: "🎁 Welcome Gifts", url: "/gifts", icon: Gift, color: "text-accent" },
   { title: "Free Guide", url: "/free-guide", icon: FileDown, color: iconColors.resources },
+  { title: "Free Resources", url: "/free-resources", icon: AppWindow, color: iconColors.resources },
   { title: "Rejection Advantage™", url: "/rejection-advantage", icon: Flame, color: "text-orange-400" },
   { title: "ROI Calculator", url: "/roi-calculator", icon: Calculator, color: iconColors.resources },
   { title: "Price Sheet", url: "/price-sheet", icon: Layers, color: iconColors.resources },
