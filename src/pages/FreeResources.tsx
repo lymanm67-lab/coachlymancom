@@ -163,7 +163,7 @@ export default function FreeResources() {
 
   return (
     <div
-      className="min-h-screen bg-[#0B0B0F] text-[#FDE68A]/90"
+      className="min-h-screen bg-[#0B1120] text-[#E2E8F0]/90"
       style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
     >
       <Helmet>
@@ -178,11 +178,11 @@ export default function FreeResources() {
 
       {/* Ambient background */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-20 h-[500px] w-[500px] rounded-full bg-[#F59E0B]/20 blur-[140px]" />
-        <div className="absolute top-1/3 -right-32 h-[420px] w-[420px] rounded-full bg-[#FDE68A]/10 blur-[160px]" />
+        <div className="absolute -top-40 -left-20 h-[500px] w-[500px] rounded-full bg-[#2DD4BF]/20 blur-[140px]" />
+        <div className="absolute top-1/3 -right-32 h-[420px] w-[420px] rounded-full bg-[#E2E8F0]/10 blur-[160px]" />
       </div>
 
-      <section className="relative border-b border-[#FDE68A]/10">
+      <section className="relative border-b border-[#E2E8F0]/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -190,16 +190,16 @@ export default function FreeResources() {
             transition={{ duration: 0.6 }}
             className="max-w-3xl"
           >
-            <Badge className="mb-5 gap-1.5 bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/30 hover:bg-[#F59E0B]/20">
+            <Badge className="mb-5 gap-1.5 bg-[#2DD4BF]/15 text-[#2DD4BF] border-[#2DD4BF]/30 hover:bg-[#2DD4BF]/20">
               <Sparkles className="w-3.5 h-3.5" /> Free to Try
             </Badge>
             <h1
-              className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-[#FDE68A] leading-[1.02]"
+              className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight text-[#E2E8F0] leading-[1.02]"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
-              Pick the one <span className="text-[#F59E0B]">that fits.</span>
+              Pick the one <span className="text-[#2DD4BF]">that fits.</span>
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-[#FDE68A]/70 max-w-xl">
+            <p className="mt-6 text-lg sm:text-xl text-[#94A3B8] max-w-xl">
               One handpicked tool per area of your business. Filter, search, and start free with no overwhelm.
             </p>
           </motion.div>
@@ -207,12 +207,12 @@ export default function FreeResources() {
           {/* Controls */}
           <div className="mt-10 flex flex-col gap-4">
             <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#FDE68A]/50" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search tools..."
-                className="pl-10 bg-[#141821] border-[#FDE68A]/15 text-[#FDE68A] placeholder:text-[#FDE68A]/40 focus-visible:ring-[#F59E0B]/40"
+                className="pl-10 bg-[#0F172A] border-[#E2E8F0]/15 text-[#E2E8F0] placeholder:text-[#64748B] focus-visible:ring-[#2DD4BF]/40"
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -225,8 +225,8 @@ export default function FreeResources() {
                     onClick={() => setActive(c.id)}
                     className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium border transition-all ${
                       isActive
-                        ? "border-[#F59E0B] text-[#0B0B0F] bg-[#F59E0B]"
-                        : "border-[#FDE68A]/15 text-[#FDE68A]/70 hover:border-[#F59E0B]/50 hover:text-[#FDE68A]"
+                        ? "border-[#2DD4BF] text-[#0B1120] bg-[#2DD4BF]"
+                        : "border-[#E2E8F0]/15 text-[#94A3B8] hover:border-[#2DD4BF]/50 hover:text-[#E2E8F0]"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -240,7 +240,7 @@ export default function FreeResources() {
       </section>
 
       {/* Introduction */}
-      <section className="relative border-b border-[#FDE68A]/10">
+      <section className="relative border-b border-[#E2E8F0]/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -249,12 +249,12 @@ export default function FreeResources() {
             className="max-w-3xl"
           >
             <h2
-              className="text-3xl sm:text-4xl font-bold text-[#FDE68A] leading-tight"
+              className="text-3xl sm:text-4xl font-bold text-[#E2E8F0] leading-tight"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Real tools. Real problems. No catch.
             </h2>
-            <p className="mt-5 text-lg text-[#FDE68A]/70 leading-relaxed">
+            <p className="mt-5 text-lg text-[#94A3B8] leading-relaxed">
               Every tool on this page was built because I kept seeing the same gap: talented people stuck behind broken systems, unclear mindsets, or compliance headaches that drain the joy out of the work. I give them away because I believe you should experience the value before you ever invest. Pick the one that matches where you are right now. Use it. If it moves the needle, we will talk about what is next.
             </p>
           </motion.div>
@@ -267,27 +267,27 @@ export default function FreeResources() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-10 rounded-2xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-6 sm:p-8"
+            className="mb-10 rounded-2xl border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 p-6 sm:p-8"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
+                <span className="text-xs uppercase tracking-[0.15em] text-[#2DD4BF] font-semibold">
                   Recommended for you
                 </span>
                 <h3
-                  className="text-xl sm:text-2xl font-bold text-[#FDE68A] mt-1"
+                  className="text-xl sm:text-2xl font-bold text-[#E2E8F0] mt-1"
                   style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
                   {recommended.title}
                 </h3>
-                <p className="text-[#FDE68A]/70 mt-1 max-w-lg">{recommended.description}</p>
+                <p className="text-[#94A3B8] mt-1 max-w-lg">{recommended.description}</p>
               </div>
               <Button
                 onClick={() => {
                   setActive(recommended.category);
                   setSurveyChoice(null);
                 }}
-                className="gap-2 bg-[#F59E0B] text-[#0B0B0F] hover:bg-[#FDE68A] font-semibold"
+                className="gap-2 bg-[#2DD4BF] text-[#0B1120] hover:bg-[#5EEAD4] font-semibold"
               >
                 See it in the deck <ArrowUpRight className="w-4 h-4" />
               </Button>
@@ -302,7 +302,7 @@ export default function FreeResources() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="text-center py-24 text-[#FDE68A]/60"
+              className="text-center py-24 text-[#64748B]"
             >
               No tools match that search. Try a different keyword.
             </motion.div>
@@ -328,16 +328,16 @@ export default function FreeResources() {
         </AnimatePresence>
 
         {/* Survey / CTA panel */}
-        <div className="mt-20 relative overflow-hidden rounded-3xl border border-[#F59E0B]/30 bg-gradient-to-br from-[#141821] to-[#0B0B0F] p-8 sm:p-10">
-          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#F59E0B]/20 blur-3xl" />
+        <div className="mt-20 relative overflow-hidden rounded-3xl border border-[#2DD4BF]/30 bg-gradient-to-br from-[#0F172A] to-[#0B1120] p-8 sm:p-10">
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#2DD4BF]/20 blur-3xl" />
           <div className="relative">
             <h3
-              className="text-2xl sm:text-3xl font-bold text-[#FDE68A]"
+              className="text-2xl sm:text-3xl font-bold text-[#E2E8F0]"
               style={{ fontFamily: "'Space Grotesk', sans-serif" }}
             >
               Not sure which one?
             </h3>
-            <p className="text-[#FDE68A]/70 mt-2 max-w-xl">
+            <p className="text-[#94A3B8] mt-2 max-w-xl">
               Answer one quick question and I will point you to the best place to start.
             </p>
 
@@ -348,14 +348,14 @@ export default function FreeResources() {
                   onClick={() => setSurveyChoice(opt.category)}
                   className={`text-left text-sm font-medium rounded-xl border transition-all p-4 ${
                     surveyChoice === opt.category
-                      ? "border-[#F59E0B] bg-[#F59E0B]/15 text-[#FDE68A]"
-                      : "border-[#FDE68A]/10 bg-[#0B0B0F]/50 text-[#FDE68A]/80 hover:border-[#F59E0B]/40 hover:text-[#FDE68A]"
+                      ? "border-[#2DD4BF] bg-[#2DD4BF]/15 text-[#E2E8F0]"
+                      : "border-[#E2E8F0]/10 bg-[#0B1120]/50 text-[#94A3B8] hover:border-[#2DD4BF]/40 hover:text-[#E2E8F0]"
                   }`}
                 >
                   <span className="flex items-center justify-between gap-2">
                     {opt.label}
                     <ChevronRight className={`w-4 h-4 shrink-0 transition-transform ${
-                      surveyChoice === opt.category ? "rotate-90 text-[#F59E0B]" : "text-[#FDE68A]/40"
+                      surveyChoice === opt.category ? "rotate-90 text-[#2DD4BF]" : "text-[#64748B]"
                     }`} />
                   </span>
                 </button>
@@ -366,12 +366,12 @@ export default function FreeResources() {
               <Link to="/strategy-call">
                 <Button
                   size="lg"
-                  className="gap-2 bg-[#F59E0B] text-[#0B0B0F] hover:bg-[#FDE68A] font-semibold"
+                  className="gap-2 bg-[#2DD4BF] text-[#0B1120] hover:bg-[#5EEAD4] font-semibold"
                 >
                   Book a Free Call <ArrowUpRight className="w-4 h-4" />
                 </Button>
               </Link>
-              <span className="text-sm text-[#FDE68A]/50">
+              <span className="text-sm text-[#64748B]">
                 Or talk to me directly and I will match you in real time.
               </span>
             </div>
@@ -390,7 +390,7 @@ export default function FreeResources() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
             onClick={() => setSelected(null)}
           >
-            <div className="absolute inset-0 bg-[#0B0B0F]/80 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-[#0B1120]/80 backdrop-blur-sm" />
             <motion.div
               key="modal-panel"
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -398,24 +398,24 @@ export default function FreeResources() {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ type: "spring", stiffness: 320, damping: 26 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg rounded-2xl border border-[#FDE68A]/15 bg-[#141821] shadow-2xl overflow-hidden"
+              className="relative w-full max-w-lg rounded-2xl border border-[#E2E8F0]/15 bg-[#0F172A] shadow-2xl overflow-hidden"
             >
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/60 to-transparent" />
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2DD4BF]/60 to-transparent" />
 
               <button
                 onClick={() => setSelected(null)}
-                className="absolute top-4 right-4 inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#FDE68A]/15 text-[#FDE68A]/60 hover:text-[#FDE68A] hover:border-[#F59E0B]/40 transition-colors"
+                className="absolute top-4 right-4 inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#E2E8F0]/15 text-[#94A3B8] hover:text-[#E2E8F0] hover:border-[#2DD4BF]/40 transition-colors"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="p-6 sm:p-8">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
+                <span className="text-[10px] uppercase tracking-[0.15em] text-[#2DD4BF] font-semibold">
                   {CAT_LABEL[selected.category]}
                 </span>
                 <h3
-                  className="text-2xl sm:text-3xl font-bold text-[#FDE68A] mt-2 leading-tight"
+                  className="text-2xl sm:text-3xl font-bold text-[#E2E8F0] mt-2 leading-tight"
                   style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
                   {selected.title}
@@ -423,19 +423,19 @@ export default function FreeResources() {
 
                 <div className="mt-6 space-y-5">
                   <div>
-                    <h4 className="text-sm font-semibold text-[#F59E0B] uppercase tracking-wider mb-2">
+                    <h4 className="text-sm font-semibold text-[#2DD4BF] uppercase tracking-wider mb-2">
                       What it does
                     </h4>
-                    <p className="text-[#FDE68A]/80 leading-relaxed">
+                    <p className="text-[#94A3B8] leading-relaxed">
                       {selected.details}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#F59E0B]/20 bg-[#F59E0B]/10 p-4">
-                    <h4 className="text-sm font-semibold text-[#F59E0B] uppercase tracking-wider mb-2">
+                  <div className="rounded-xl border border-[#2DD4BF]/20 bg-[#2DD4BF]/10 p-4">
+                    <h4 className="text-sm font-semibold text-[#2DD4BF] uppercase tracking-wider mb-2">
                       Best way to use it
                     </h4>
-                    <p className="text-[#FDE68A]/90 leading-relaxed">
+                    <p className="text-[#E2E8F0]/90 leading-relaxed">
                       {selected.bestFor}
                     </p>
                   </div>
@@ -447,19 +447,19 @@ export default function FreeResources() {
                       href={selected.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F59E0B] text-[#0B0B0F] font-semibold hover:bg-[#FDE68A] transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#2DD4BF] text-[#0B1120] font-semibold hover:bg-[#5EEAD4] transition-colors"
                     >
                       Try it free <ArrowUpRight className="w-4 h-4" />
                     </a>
                   ) : (
                     <Link
                       to={selected.href}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F59E0B] text-[#0B0B0F] font-semibold hover:bg-[#FDE68A] transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#2DD4BF] text-[#0B1120] font-semibold hover:bg-[#5EEAD4] transition-colors"
                     >
                       Try it free <ArrowUpRight className="w-4 h-4" />
                     </Link>
                   )}
-                  <span className="text-xs text-[#FDE68A]/50">
+                  <span className="text-xs text-[#64748B]">
                     {selected.trial}
                   </span>
                 </div>
@@ -488,17 +488,17 @@ function ResourceCard({ resource, onOpenDetails }: { resource: Resource; onOpenD
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
-      className="group relative h-full rounded-2xl border border-[#FDE68A]/10 bg-[#141821]/80 backdrop-blur p-6 overflow-hidden transition-colors hover:border-[#F59E0B]/50"
+      className="group relative h-full rounded-2xl border border-[#E2E8F0]/10 bg-[#0F172A]/80 backdrop-blur p-6 overflow-hidden transition-colors hover:border-[#2DD4BF]/50"
     >
-      <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-[#F59E0B]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-[#2DD4BF]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
       {/* Header row */}
       <div className="flex items-center justify-between gap-3 mb-4">
-        <span className="text-[10px] uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
+        <span className="text-[10px] uppercase tracking-[0.15em] text-[#2DD4BF] font-semibold">
           {CAT_LABEL[resource.category]}
         </span>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/30">
+          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#2DD4BF]/15 text-[#E2E8F0] border border-[#2DD4BF]/30">
             {resource.trial}
           </span>
           <button
@@ -507,7 +507,7 @@ function ResourceCard({ resource, onOpenDetails }: { resource: Resource; onOpenD
               e.stopPropagation();
               onOpenDetails();
             }}
-            className="w-7 h-7 flex items-center justify-center rounded-full border border-[#FDE68A]/15:FDE68A]/50 hover:text-[#FDE68A] hover:border-[#F59E0B]/40 bg-[#141821]/60 backdrop-blur transition-colors"
+            className="w-7 h-7 flex items-center justify-center rounded-full border border-[#E2E8F0]/15 text-[#94A3B8] hover:text-[#E2E8F0] hover:border-[#2DD4BF]/40 bg-[#0F172A]/60 backdrop-blur transition-colors"
             aria-label={`Learn more about ${resource.title}`}
           >
             <Info className="w-3.5 h-3.5" />
@@ -517,15 +517,15 @@ function ResourceCard({ resource, onOpenDetails }: { resource: Resource; onOpenD
 
       <BodyLink>
         <h3
-          className="text-xl font-bold text-[#FDE68A] mb-2 leading-tight"
+          className="text-xl font-bold text-[#E2E8F0] mb-2 leading-tight"
           style={{ fontFamily: "'Space Grotesk', sans-serif" }}
         >
           {resource.title}
         </h3>
-        <p className="text-sm text-[#FDE68A]/60 leading-relaxed mb-6">
+        <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
           {resource.description}
         </p>
-        <div className="flex items-center gap-1.5 text-sm font-medium text-[#F59E0B] group-hover:gap-2.5 transition-all">
+        <div className="flex items-center gap-1.5 text-sm font-medium text-[#2DD4BF] group-hover:gap-2.5 transition-all">
           Try it free
           <ArrowUpRight className="w-4 h-4" />
         </div>
