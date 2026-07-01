@@ -306,6 +306,14 @@ Return your response in this exact JSON format (no markdown code blocks):
 
     if (postError) throw postError;
 
+    if (cluster) {
+      await supabase
+        .from("seo_keyword_clusters")
+        .update({ last_used_at: new Date().toISOString(), use_count: (cluster.use_count || 0) + 1 })
+        .eq("id", cluster.id);
+    }
+
+
     await supabase
       .from("ai_content_tasks")
       .update({
