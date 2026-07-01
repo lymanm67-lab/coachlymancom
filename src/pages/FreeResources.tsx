@@ -31,12 +31,9 @@ const CATEGORIES: Category[] = [
     label: "Productivity",
     icon: Zap,
     tint: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    blurb: "Get focused, plan your week, and reclaim time.",
+    blurb: "Get focused and reclaim your time.",
     resources: [
-      { title: "Clarity App", description: "Free persona builder and clarity score for founders.", href: "/clarity-app", trial: "Free forever" },
-      { title: "Workflow Office System", description: "5-step productivity framework to run your day.", href: "/workflow-office-system", trial: "Free preview" },
-      { title: "ROI Calculator", description: "See what an hour of your time is really worth.", href: "/roi-calculator", trial: "Free" },
-      { title: "Free Tools Hub", description: "Assessments, planners, and worksheets in one place.", href: "/free-tools", trial: "Free" },
+      { title: "Clarity App", description: "Free persona builder and clarity score for founders.", href: "/clarity-app", trial: "Free" },
     ],
   },
   {
@@ -44,12 +41,9 @@ const CATEGORIES: Category[] = [
     label: "HR & People",
     icon: Users,
     tint: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    blurb: "Engagement, culture, and team development tools.",
+    blurb: "Build an engaged, high-performing team.",
     resources: [
       { title: "FocusOS HR", description: "Coaching and HR delivery platform for teams.", href: "/focusos-hr", trial: "30-day trial" },
-      { title: "EnGAGE Me Suite", description: "AMO diagnostic for team engagement and motivation.", href: "/engage-me-suite", trial: "Free assessment" },
-      { title: "Leadership Assessment", description: "Score your leadership across 5 dimensions.", href: "/leadership-assessment", trial: "Free" },
-      { title: "Mask You Wear at Work (Ebook)", description: "Interactive guide on authenticity at work.", href: "/ebook/mask-you-wear-at-work", trial: "Free" },
     ],
   },
   {
@@ -57,12 +51,9 @@ const CATEGORIES: Category[] = [
     label: "Compliance",
     icon: ShieldCheck,
     tint: "bg-teal-500/10 text-teal-400 border-teal-500/20",
-    blurb: "DODD and agency compliance systems.",
+    blurb: "Grade your agency in 12 minutes.",
     resources: [
-      { title: "Compliance Scorecard", description: "Grade your agency in 12 minutes.", href: "/compliance-scorecard", trial: "Free" },
-      { title: "Compliance Accelerator", description: "Preview the 90-day corrective action system.", href: "/compliance-accelerator", trial: "Free preview" },
-      { title: "DODD 5 Systems Ebook", description: "The 5 systems every DODD agency needs.", href: "/dodd-ebook", trial: "Free" },
-      { title: "Compliance Training", description: "Sample lessons from our certification track.", href: "/compliance-training", trial: "Free preview" },
+      { title: "Compliance Scorecard", description: "See exactly where your DODD agency stands.", href: "/compliance-scorecard", trial: "Free" },
     ],
   },
   {
@@ -70,13 +61,9 @@ const CATEGORIES: Category[] = [
     label: "Coaching",
     icon: GraduationCap,
     tint: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    blurb: "Frameworks, journals, and coaching apps to try.",
+    blurb: "Move from I CAN'T to I WILL.",
     resources: [
       { title: "I WILL Framework", description: "Intention, Worth, Integrity, Learning, Leverage.", href: "/i-will-framework", trial: "Free" },
-      { title: "I WILL Letter (Newsletter)", description: "Subscribe and get a 30-day coaching trial code.", href: "/i-will-letter", trial: "Free + 30-day app trial" },
-      { title: "Rejection Advantage", description: "Turn rejection into fuel with the 7-step tracker.", href: "/rejection-advantage", trial: "Free assessment" },
-      { title: "Coaching for Coaches", description: "Frameworks and templates to grow your practice.", href: "/coaching-for-coaches", trial: "Free preview" },
-      { title: "Coach's First 90 Days (Ebook)", description: "Interactive playbook for new coaches.", href: "/ebook/coachs-first-90-days", trial: "Free" },
     ],
   },
   {
@@ -84,13 +71,9 @@ const CATEGORIES: Category[] = [
     label: "Speaking & Writing",
     icon: Mic,
     tint: "bg-pink-500/10 text-pink-400 border-pink-500/20",
-    blurb: "Content, podcast, and speaker tools.",
+    blurb: "Tune in for weekly insight.",
     resources: [
-      { title: "I CAN'T to I WILL Podcast", description: "Listen free and apply to be a guest.", href: "/podcast/i-cant-to-i-will", trial: "Free" },
-      { title: "The Sacred Greeks Podcast", description: "Faith, fraternity, and formation.", href: "/podcast/sacred-greeks", trial: "Free" },
-      { title: "Audio Wisdom Library", description: "Sample stitched TTS audiobooks.", href: "/audio-library", trial: "Free samples" },
-      { title: "Live Polling & Presenter", description: "Slido-style audience polling for speakers.", href: "/quizzes", trial: "Free tier" },
-      { title: "Example Articles", description: "See the writing style and formats we ship.", href: "/example-articles", trial: "Free" },
+      { title: "I CAN'T to I WILL Podcast", description: "Real stories of the mindset shift.", href: "/podcast/i-cant-to-i-will", trial: "Free" },
     ],
   },
   {
@@ -98,15 +81,13 @@ const CATEGORIES: Category[] = [
     label: "Credit & Finance",
     icon: Wallet,
     tint: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    blurb: "Budget, credit, and capital tools.",
+    blurb: "Simple budgeting that actually sticks.",
     resources: [
       { title: "Prism Budget", description: "Envelope budgeting and cashflow clarity.", href: "/prism-budget", trial: "Free trial" },
-      { title: "FocusOS Capital", description: "Credit repair and business capital platform.", href: "/focusos-app", trial: "Free scan" },
-      { title: "Find Your Market", description: "Free market and pricing intelligence report.", href: "/find-your-market", trial: "Free" },
-      { title: "Market Report 2026", description: "8 highest-opportunity agency markets.", href: "/market-report-2026", trial: "Free download" },
     ],
   },
 ];
+
 
 export default function FreeResources() {
   return (
@@ -139,8 +120,9 @@ export default function FreeResources() {
             Free Resources & App Trials
           </h1>
           <p className="mt-4 max-w-2xl mx-auto text-muted-foreground text-lg">
-            Every app, ebook, and assessment I've built, organized by what you need most. Pick a category, pick a tool, get to work.
+            One handpicked tool per area. Pick where you need help most and start free.
           </p>
+
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {CATEGORIES.map((c) => (
               <a key={c.id} href={`#${c.id}`}>
