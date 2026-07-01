@@ -81,8 +81,7 @@ Deno.serve(async (req) => {
         subject_line,
         preview_text,
         body_content: html,
-        status: "confirmed",
-        scheduled_at: sendAt.toISOString(),
+        status: "draft",
         email_settings: { email_subject_line: subject_line, preview_text },
       }),
     });
