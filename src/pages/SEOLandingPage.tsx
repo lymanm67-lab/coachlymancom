@@ -170,6 +170,33 @@ const SEOLandingPage = () => {
           </section>
         )}
 
+        {/* The I WILL Method + Related Services */}
+        <section className="container mx-auto px-4 max-w-5xl py-12 border-t border-border/30">
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-6">
+              <h2 className="text-xl font-heading font-bold mb-3">The I WILL Method</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Every engagement runs through the proprietary framework: Intention, Worth, Integrity, Learning, Leverage. Five pillars that move leaders from stuck to shipping.
+              </p>
+              <Link to="/i-will-framework" className="text-sm font-medium text-primary inline-flex items-center gap-1 hover:underline">
+                Explore the framework <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="rounded-xl border border-border/50 p-6">
+              <h2 className="text-xl font-heading font-bold mb-3">Related Coaching Services</h2>
+              <ul className="space-y-2 text-sm">
+                <li><Link to="/l/executive-coach" className="hover:text-primary hover:underline">Executive Coach</Link></li>
+                <li><Link to="/l/dodd-compliance-consultant" className="hover:text-primary hover:underline">DODD Compliance Consultant</Link></li>
+                <li><Link to="/l/faith-based-leadership-coach" className="hover:text-primary hover:underline">Faith-Based Leadership Coach</Link></li>
+                <li><Link to="/l/business-coach-for-entrepreneurs" className="hover:text-primary hover:underline">Business Coach for Entrepreneurs</Link></li>
+                <li><Link to="/l/executive-coach-ohio" className="hover:text-primary hover:underline">Executive Coach in Ohio</Link></li>
+                <li><Link to="/l/what-is-executive-coaching" className="hover:text-primary hover:underline">What is Executive Coaching?</Link></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+
         {/* Bottom CTA */}
         <section className="bg-primary/5 py-16">
           <div className="container mx-auto px-4 text-center">
