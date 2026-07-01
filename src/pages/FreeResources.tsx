@@ -120,8 +120,9 @@ export default function FreeResources() {
             Free Resources & App Trials
           </h1>
           <p className="mt-4 max-w-2xl mx-auto text-muted-foreground text-lg">
-            Every app, ebook, and assessment I've built, organized by what you need most. Pick a category, pick a tool, get to work.
+            One handpicked tool per area. Pick where you need help most and start free.
           </p>
+
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {CATEGORIES.map((c) => (
               <a key={c.id} href={`#${c.id}`}>
