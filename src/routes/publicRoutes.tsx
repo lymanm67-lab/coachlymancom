@@ -68,6 +68,7 @@ const SubmitTestimonial = lazy(() => import("@/pages/SubmitTestimonial"));
 const WhyCoachLyman = lazy(() => import("@/pages/WhyCoachLyman"));
 const CaseStudies = lazy(() => import("@/pages/CaseStudies"));
 const FreeToolsHub = lazy(() => import("@/pages/FreeToolsHub"));
+const FreeResources = lazy(() => import("@/pages/FreeResources"));
 const SiteDirectory = lazy(() => import("@/pages/SiteDirectory"));
 const Enterprise = lazy(() => import("@/pages/Enterprise"));
 const Certification = lazy(() => import("@/pages/Certification"));
