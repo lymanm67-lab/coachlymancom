@@ -140,7 +140,7 @@ const SEOLandingPage = () => {
                 {page.hero_body}
               </p>
             )}
-            <Link to={page.cta_url}>
+            <Link to={page.cta_url} onClick={() => trackCtaClick(page.cta_url)}>
               <Button size="lg" className="text-lg px-8 py-6 font-semibold">
                 {page.cta_text} <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
