@@ -196,6 +196,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/why-coach-lyman", element: <P><WhyCoachLyman /></P> },
   { path: "/case-studies", element: <P><CaseStudies /></P> },
   { path: "/free-tools", element: <P><FreeToolsHub /></P> },
+  { path: "/free-resources", element: <P><FreeResources /></P> },
   { path: "/enterprise", element: <P><Enterprise /></P> },
   { path: "/certification", element: <P><Certification /></P> },
   { path: "/integrations", element: <P><Integrations /></P> },
