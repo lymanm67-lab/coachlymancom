@@ -81,6 +81,8 @@ const IWillPodcastAdmin = lazy(() => import("@/pages/IWillPodcastAdmin"));
 const PodcastStudio = lazy(() => import("@/pages/PodcastStudio"));
 const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 const IWillNewsletterTemplatePage = lazy(() => import("@/pages/IWillNewsletterTemplatePage"));
+const SeoGrowthOps = lazy(() => import("@/pages/admin/SeoGrowthOps"));
+
 
 const P = PageTransition;
 
