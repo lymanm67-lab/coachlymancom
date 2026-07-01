@@ -523,4 +523,12 @@ function ResourceCard({ resource, onOpenDetails }: { resource: Resource; onOpenD
           e.preventDefault();
           e.stopPropagation();
           onOpenDetails();
-        } text-white
+        }}
+        className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full border border-[#FDE68A]/15 text-[#FDE68A]/50 hover:text-[#FDE68A] hover:border-[#F59E0B]/40 bg-[#141821]/60 backdrop-blur transition-colors z-10"
+        aria-label={`Learn more about ${resource.title}`}
+      >
+        <Info className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
