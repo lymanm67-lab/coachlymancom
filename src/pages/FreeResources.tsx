@@ -41,7 +41,9 @@ const RESOURCES: Resource[] = [
   { category: "coaching", title: "I WILL Framework", description: "Intention, Worth, Integrity, Learning, Leverage.", href: "/i-will-framework", trial: "Free" },
   { category: "speaking-writing", title: "I CAN'T to I WILL Podcast", description: "Real stories of the mindset shift, every week.", href: "/podcast/i-cant-to-i-will", trial: "Free" },
   { category: "speaking-writing", title: "StoryCast Academy", description: "Turn your story into a speaking asset that opens doors and closes rooms.", href: "https://story-casting-academy.lovable.app", trial: "Free", external: true },
+  { category: "speaking-writing", title: "Sacred Greeks", description: "The truth about Greek life, faith, and culture in fraternity and sorority life.", href: "/sacred-greeks", trial: "Free" },
   { category: "credit-finance", title: "Prism Budget", description: "Envelope budgeting and cashflow clarity.", href: "/prism-budget", trial: "Free trial" },
+  { category: "credit-finance", title: "FocusOS Capital", description: "Credit report parsing, business credit roadmap, and funding intelligence.", href: "/financial-command-center", trial: "Free" },
 ];
 
 const CAT_LABEL: Record<string, string> = Object.fromEntries(
@@ -99,9 +101,9 @@ export default function FreeResources() {
             >
               Pick the one <span className="text-[#F59E0B]">that fits.</span>
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-[#FDE68A]/70 max-w-xl">
-              Six flagship tools. One per area of your business. Filter, search, and start free with no overwhelm.
-            </p>
+              <p className="mt-6 text-lg sm:text-xl text-[#FDE68A]/70 max-w-xl">
+               Flagship tools across every area of your business. Filter, search, and start free with no overwhelm.
+              </p>
           </motion.div>
 
           {/* Controls */}
