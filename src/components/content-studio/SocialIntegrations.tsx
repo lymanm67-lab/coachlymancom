@@ -176,15 +176,20 @@ export function SocialIntegrations() {
       return;
     }
 
-    // Build state with user ID and return URL
-    const state = btoa(JSON.stringify({
-      userId: user.id,
-      returnUrl: window.location.origin + "/content-admin?mode=brand",
-      platform: platformId,
-    }));
+    // Request a server-signed OAuth URL (state is HMAC-signed server-side using the auth session).
+    const { data, error } = await supabase.functions.invoke("social-oauth-callback", {
+      body: {
+        platform: platformId,
+        returnUrl: window.location.origin + "/content-admin?mode=brand",
+      },
+    });
+    if (error || !data?.url) {
+      toast.error("Failed to start OAuth flow");
+      setConnecting(null);
+      return;
+    }
+    window.location.href = data.url as string;
 
-    const oauthUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/social-oauth-callback?action=initiate&platform=${platformId}&state=${encodeURIComponent(state)}`;
-    window.location.href = oauthUrl;
   };
 
   const handleDisconnect = async (platformId: string) => {
