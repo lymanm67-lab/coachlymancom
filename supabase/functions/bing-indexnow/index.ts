@@ -14,7 +14,7 @@ const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
 const STATIC_URLS = [
   "", "/start", "/sacred-greeks", "/books", "/training", "/press", "/blog",
   "/sacred-not-sinful", "/faqs", "/focus-driven-coaching",
-  "/coaching-for-coaches", "/focused-driven-compliance", "/podcast", "/quizzes",
+  "/coaching-for-coaches", "/focused-driven-compliance", "/podcast", "/quizzes", "/i-will-framework",
   "/privacy-policy", "/terms-of-service", "/roi-calculator",
   "/free-guide", "/example-articles", "/pay", "/prism-budget",
   "/products", "/pricing", "/gifts", "/membership",
