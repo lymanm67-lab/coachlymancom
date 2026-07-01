@@ -101,9 +101,9 @@ export default function FreeResources() {
             >
               Pick the one <span className="text-[#F59E0B]">that fits.</span>
             </h1>
-            <p className="mt-6 text-lg sm:text-xl text-[#FDE68A]/70 max-w-xl">
-              Six flagship tools. One per area of your business. Filter, search, and start free with no overwhelm.
-            </p>
+              <p className="mt-6 text-lg sm:text-xl text-[#FDE68A]/70 max-w-xl">
+               Flagship tools across every area of your business. Filter, search, and start free with no overwhelm.
+              </p>
           </motion.div>
 
           {/* Controls */}
