@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Zap, Users, ShieldCheck, GraduationCap, Mic, Wallet,
+  Zap, Users, ShieldCheck, GraduationCap, Mic, Wallet, BookOpen,
   ArrowUpRight, Sparkles, Search, LayoutGrid,
 } from "lucide-react";
 
