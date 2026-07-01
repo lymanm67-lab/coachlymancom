@@ -41,6 +41,7 @@ const footerSections = [
     title: "Connect",
     links: [
       { to: "/#contact", label: "Contact Us" },
+      { href: "tel:330-305-2639", label: "330-305-2639" },
       { href: "https://calendly.com/coachlyman", label: "Book a Clarity Call" },
     ],
   },
