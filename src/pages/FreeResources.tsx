@@ -40,6 +40,7 @@ const RESOURCES: Resource[] = [
   { category: "compliance", title: "Compliance Scorecard", description: "See exactly where your DODD agency stands in 12 minutes.", href: "/compliance-scorecard", trial: "Free" },
   { category: "coaching", title: "I WILL Framework", description: "Intention, Worth, Integrity, Learning, Leverage.", href: "/i-will-framework", trial: "Free" },
   { category: "speaking-writing", title: "I CAN'T to I WILL Podcast", description: "Real stories of the mindset shift, every week.", href: "/podcast/i-cant-to-i-will", trial: "Free" },
+  { category: "speaking-writing", title: "StoryCast Academy", description: "Turn your story into a speaking asset that opens doors and closes rooms.", href: "https://story-casting-academy.lovable.app", trial: "Free", external: true },
   { category: "credit-finance", title: "Prism Budget", description: "Envelope budgeting and cashflow clarity.", href: "/prism-budget", trial: "Free trial" },
 ];
 
