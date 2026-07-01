@@ -79,6 +79,24 @@ const SEOLandingPage = () => {
     );
   }
 
+  const trackCtaClick = (destination: string) => {
+    try {
+      let sid = sessionStorage.getItem("cl_sid");
+      if (!sid) {
+        sid = crypto.randomUUID();
+        sessionStorage.setItem("cl_sid", sid);
+      }
+      supabase.from("landing_conversions" as any).insert({
+        page_slug: page!.slug,
+        destination_url: destination,
+        event_type: "landing_cta_click",
+        referrer: document.referrer || null,
+        user_agent: navigator.userAgent,
+        session_id: sid,
+      }).then(() => {});
+    } catch {}
+  };
+
   const faqSchema = page.faqs?.length ? {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -122,7 +140,7 @@ const SEOLandingPage = () => {
                 {page.hero_body}
               </p>
             )}
-            <Link to={page.cta_url}>
+            <Link to={page.cta_url} onClick={() => trackCtaClick(page.cta_url)}>
               <Button size="lg" className="text-lg px-8 py-6 font-semibold">
                 {page.cta_text} <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
@@ -204,7 +222,7 @@ const SEOLandingPage = () => {
             <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
               Join hundreds of leaders who have transformed their operations with proven frameworks.
             </p>
-            <Link to={page.cta_url}>
+            <Link to={page.cta_url} onClick={() => trackCtaClick(page.cta_url)}>
               <Button size="lg" className="px-8">
                 {page.cta_text} <ArrowRight className="w-5 h-5 ml-2" />
               </Button>

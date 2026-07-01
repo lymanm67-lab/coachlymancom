@@ -7271,6 +7271,39 @@ export type Database = {
         }
         Relationships: []
       }
+      landing_conversions: {
+        Row: {
+          created_at: string
+          destination_url: string
+          event_type: string
+          id: string
+          page_slug: string
+          referrer: string | null
+          session_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          destination_url: string
+          event_type?: string
+          id?: string
+          page_slug: string
+          referrer?: string | null
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          destination_url?: string
+          event_type?: string
+          id?: string
+          page_slug?: string
+          referrer?: string | null
+          session_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       lead_quality_feedback: {
         Row: {
           application_submitted: boolean
