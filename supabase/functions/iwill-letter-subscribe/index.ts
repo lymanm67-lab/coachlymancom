@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
     let beehiivError: string | null = null;
 
     const apiKey = Deno.env.get("BEEHIIV_API_KEY");
-    const pubId = Deno.env.get("BEEHIIV_PUBLICATION_ID");
+    const rawPubId = Deno.env.get("BEEHIIV_PUBLICATION_ID") ?? "";
+    const pubId = rawPubId.startsWith("pub_") ? rawPubId : `pub_${rawPubId}`;
 
     if (apiKey && pubId) {
       try {

@@ -65,7 +65,8 @@ Deno.serve(async (req) => {
 
     // 3. Schedule in Beehiiv for Tuesday 8am ET (gives 24h review window)
     const bhKey = Deno.env.get("BEEHIIV_API_KEY");
-    const pubId = Deno.env.get("BEEHIIV_PUBLICATION_ID");
+    const rawPubId = Deno.env.get("BEEHIIV_PUBLICATION_ID") ?? "";
+    const pubId = rawPubId.startsWith("pub_") ? rawPubId : `pub_${rawPubId}`;
     if (!bhKey || !pubId) return json({ error: "Beehiiv not configured" }, 500);
 
     const sendAt = new Date();
