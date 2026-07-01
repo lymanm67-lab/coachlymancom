@@ -100,8 +100,8 @@ Deno.serve(async (req) => {
       preview_text,
       body_html: html,
       pillar: theme.pillar,
-      status: "scheduled",
-      scheduled_at: sendAt.toISOString(),
+      status: "draft",
+      scheduled_at: null,
       beehiiv_post_id: bhResult?.data?.id ?? null,
     }).then(({ error }) => { if (error) console.warn("log insert failed", error.message); });
 
