@@ -31,6 +31,7 @@ const CATEGORIES = [
   { id: "compliance", label: "Compliance", icon: ShieldCheck },
   { id: "coaching", label: "Coaching", icon: GraduationCap },
   { id: "speaking-writing", label: "Speaking & Writing", icon: Mic },
+  { id: "faith-culture", label: "Faith & Culture", icon: BookOpen },
   { id: "credit-finance", label: "Credit & Finance", icon: Wallet },
 ] as const;
 
