@@ -81,6 +81,8 @@ const IWillPodcastAdmin = lazy(() => import("@/pages/IWillPodcastAdmin"));
 const PodcastStudio = lazy(() => import("@/pages/PodcastStudio"));
 const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 const IWillNewsletterTemplatePage = lazy(() => import("@/pages/IWillNewsletterTemplatePage"));
+const SeoGrowthOps = lazy(() => import("@/pages/admin/SeoGrowthOps"));
+
 
 const P = PageTransition;
 
@@ -168,6 +170,8 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/newsletter", element: <P><NewsletterComposer /></P> },
   { path: "/admin/newsletter/composer", element: <P><NewsletterComposer /></P> },
   { path: "/admin/newsletter/template", element: <P><IWillNewsletterTemplatePage /></P> },
+  { path: "/admin/seo-growth", element: <P><SeoGrowthOps /></P> },
+
   // Legacy redirects
   { path: "/admin/bopa", element: <Navigate to="/admin/pass" replace /> },
   { path: "/admin/bopa/opportunities", element: <Navigate to="/admin/pass/opportunities" replace /> },

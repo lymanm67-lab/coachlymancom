@@ -145,9 +145,46 @@ async function callAI(prompt: string, systemPrompt: string): Promise<string> {
 }
 
 async function generateBlogPost(supabase: any, taskId: string, requestedCategory?: string, trendTopic?: string, trendAngle?: string) {
-  const category = requestedCategory && CATEGORIES.includes(requestedCategory) ? requestedCategory : CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+  // Pull an approved money-keyword cluster (least-recently-used, weighted by priority)
+  const { data: clusters } = await supabase
+    .from("seo_keyword_clusters")
+    .select("*")
+    .eq("active", true)
+    .order("last_used_at", { ascending: true, nullsFirst: true })
+    .order("priority", { ascending: false })
+    .limit(5);
+
+  const cluster = clusters && clusters.length > 0
+    ? clusters[Math.floor(Math.random() * Math.min(3, clusters.length))]
+    : null;
+
+  const pillarToCategory: Record<string, string> = {
+    coaching: "Coaching",
+    compliance: "Compliance",
+    faith: "Sacred Greeks",
+    geo: "Coaching",
+  };
+  const category = cluster
+    ? (pillarToCategory[cluster.pillar] || "Coaching")
+    : (requestedCategory && CATEGORIES.includes(requestedCategory) ? requestedCategory : CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)]);
   const images = CATEGORY_IMAGES[category] || Object.values(CATEGORY_IMAGES)[0];
   const imageUrl = images[Math.floor(Math.random() * images.length)];
+
+  const clusterContext = cluster ? `\n\n=== APPROVED KEYWORD CLUSTER (MANDATORY) ===
+Primary keyword: "${cluster.primary_keyword}"
+Supporting keywords (use 2-3 naturally): ${(cluster.supporting_keywords || []).join(", ")}
+${cluster.geo_modifier ? `Geo modifier: ${cluster.geo_modifier} (mention this location by name)` : ""}
+Search intent: ${cluster.intent}
+Primary internal link target: ${cluster.target_url || "/i-will-framework"}
+Angle: ${cluster.content_angle || ""}
+
+RULES:
+- Title MUST contain the primary keyword exactly.
+- First 100 words MUST contain the primary keyword.
+- Include a strong internal link to ${cluster.target_url || "/i-will-framework"} using the primary keyword as anchor.
+- Do NOT drift to generic self-help topics. Stay on this cluster.
+=== END CLUSTER ===\n` : "";
+
 
   // Fetch existing published posts for internal linking
   const { data: existingPosts } = await supabase
@@ -196,7 +233,7 @@ Your content goals:
 
   const trendContext = trendTopic ? `\n\nIMPORTANT: This blog post is a DIRECT RESPONSE to a trending topic. The trending topic is: "${trendTopic}"${trendAngle ? `\nSuggested angle: ${trendAngle}` : ""}. Address this topic head-on in the post. Reference the trending discussion and provide Dr. Lyman's authoritative perspective.\n` : "";
 
-  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.${trendContext}${internalLinkContext}
+  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.${clusterContext}${trendContext}${internalLinkContext}
 
 IMPORTANT SEO REQUIREMENTS:
 - Title must contain a primary keyword for the category
@@ -268,6 +305,14 @@ Return your response in this exact JSON format (no markdown code blocks):
       .single();
 
     if (postError) throw postError;
+
+    if (cluster) {
+      await supabase
+        .from("seo_keyword_clusters")
+        .update({ last_used_at: new Date().toISOString(), use_count: (cluster.use_count || 0) + 1 })
+        .eq("id", cluster.id);
+    }
+
 
     await supabase
       .from("ai_content_tasks")

@@ -2457,10 +2457,15 @@ export type Database = {
       }
       backlink_submissions: {
         Row: {
+          assigned_to: string | null
           created_at: string
+          follow_up_date: string | null
           id: string
           live_url: string | null
           notes: string | null
+          outreach_date: string | null
+          pitch_body: string | null
+          response_received: boolean | null
           status: string
           submitted_at: string | null
           target_id: string
@@ -2468,10 +2473,15 @@ export type Database = {
           verified_at: string | null
         }
         Insert: {
+          assigned_to?: string | null
           created_at?: string
+          follow_up_date?: string | null
           id?: string
           live_url?: string | null
           notes?: string | null
+          outreach_date?: string | null
+          pitch_body?: string | null
+          response_received?: boolean | null
           status?: string
           submitted_at?: string | null
           target_id: string
@@ -2479,10 +2489,15 @@ export type Database = {
           verified_at?: string | null
         }
         Update: {
+          assigned_to?: string | null
           created_at?: string
+          follow_up_date?: string | null
           id?: string
           live_url?: string | null
           notes?: string | null
+          outreach_date?: string | null
+          pitch_body?: string | null
+          response_received?: boolean | null
           status?: string
           submitted_at?: string | null
           target_id?: string
@@ -2503,10 +2518,13 @@ export type Database = {
         Row: {
           active: boolean | null
           category: string
+          contact_email: string | null
           created_at: string
           domain_authority: number | null
           id: string
           name: string
+          notes: string | null
+          outreach_type: string
           requires_approval: boolean | null
           submission_url: string | null
           url: string
@@ -2514,10 +2532,13 @@ export type Database = {
         Insert: {
           active?: boolean | null
           category?: string
+          contact_email?: string | null
           created_at?: string
           domain_authority?: number | null
           id?: string
           name: string
+          notes?: string | null
+          outreach_type?: string
           requires_approval?: boolean | null
           submission_url?: string | null
           url: string
@@ -2525,10 +2546,13 @@ export type Database = {
         Update: {
           active?: boolean | null
           category?: string
+          contact_email?: string | null
           created_at?: string
           domain_authority?: number | null
           id?: string
           name?: string
+          notes?: string | null
+          outreach_type?: string
           requires_approval?: boolean | null
           submission_url?: string | null
           url?: string
@@ -11165,6 +11189,57 @@ export type Database = {
           status?: string
           target_path?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      seo_keyword_clusters: {
+        Row: {
+          active: boolean
+          content_angle: string | null
+          created_at: string
+          geo_modifier: string | null
+          id: string
+          intent: string
+          last_used_at: string | null
+          pillar: string
+          primary_keyword: string
+          priority: number
+          supporting_keywords: string[]
+          target_url: string | null
+          updated_at: string
+          use_count: number
+        }
+        Insert: {
+          active?: boolean
+          content_angle?: string | null
+          created_at?: string
+          geo_modifier?: string | null
+          id?: string
+          intent?: string
+          last_used_at?: string | null
+          pillar: string
+          primary_keyword: string
+          priority?: number
+          supporting_keywords?: string[]
+          target_url?: string | null
+          updated_at?: string
+          use_count?: number
+        }
+        Update: {
+          active?: boolean
+          content_angle?: string | null
+          created_at?: string
+          geo_modifier?: string | null
+          id?: string
+          intent?: string
+          last_used_at?: string | null
+          pillar?: string
+          primary_keyword?: string
+          priority?: number
+          supporting_keywords?: string[]
+          target_url?: string | null
+          updated_at?: string
+          use_count?: number
         }
         Relationships: []
       }
