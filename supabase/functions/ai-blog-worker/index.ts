@@ -233,7 +233,7 @@ Your content goals:
 
   const trendContext = trendTopic ? `\n\nIMPORTANT: This blog post is a DIRECT RESPONSE to a trending topic. The trending topic is: "${trendTopic}"${trendAngle ? `\nSuggested angle: ${trendAngle}` : ""}. Address this topic head-on in the post. Reference the trending discussion and provide Dr. Lyman's authoritative perspective.\n` : "";
 
-  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.${trendContext}${internalLinkContext}
+  const prompt = `Write an SEO-optimized blog post in the category "${category}" for Dr. Lyman Montgomery's website CoachLyman.com.${clusterContext}${trendContext}${internalLinkContext}
 
 IMPORTANT SEO REQUIREMENTS:
 - Title must contain a primary keyword for the category
