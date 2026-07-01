@@ -2,8 +2,59 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const META_APP_ID = "2155109835259444";
-
 const SUPABASE_FUNCTION_URL = "https://vbslhjddwpnditniodwh.supabase.co/functions/v1/social-oauth-callback";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+};
+
+const textEncoder = new TextEncoder();
+
+function toBase64Url(bytes: Uint8Array): string {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromBase64Url(v: string): Uint8Array {
+  const b64 = v.replace(/-/g, "+").replace(/_/g, "/").padEnd(v.length + ((4 - (v.length % 4)) % 4), "=");
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function hmac(payload: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", textEncoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, textEncoder.encode(payload));
+  return toBase64Url(new Uint8Array(sig));
+}
+function timingSafeEq(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+async function signState(obj: Record<string, unknown>): Promise<string> {
+  const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const payloadJson = JSON.stringify(obj);
+  const payloadB64 = toBase64Url(textEncoder.encode(payloadJson));
+  const sig = await hmac(payloadB64, secret);
+  return `${payloadB64}.${sig}`;
+}
+async function verifyState(state: string): Promise<Record<string, unknown> | null> {
+  try {
+    const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const [payloadB64, sig] = state.split(".");
+    if (!payloadB64 || !sig) return null;
+    const expected = await hmac(payloadB64, secret);
+    if (!timingSafeEq(expected, sig)) return null;
+    const json = new TextDecoder().decode(fromBase64Url(payloadB64));
+    const obj = JSON.parse(json);
+    if (typeof obj?.ts === "number" && Date.now() - obj.ts > 15 * 60 * 1000) return null; // 15 min expiry
+    return obj;
+  } catch { return null; }
+}
 
 const redirectWithStatus = (returnUrl: string, key: string, value: string) => {
   try {
@@ -17,75 +68,106 @@ const redirectWithStatus = (returnUrl: string, key: string, value: string) => {
 };
 
 serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const url = new URL(req.url);
 
-  // Handle the initial OAuth redirect (user clicks "Connect")
-  if (url.searchParams.get("action") === "initiate") {
-    const platform = url.searchParams.get("platform") || "facebook";
+  // Handle initiate (must be authenticated). Accepts GET (?action=initiate) or POST body.
+  const isInitiate =
+    url.searchParams.get("action") === "initiate" ||
+    (req.method === "POST" && !url.searchParams.get("code"));
+
+  if (isInitiate) {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const anonClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } },
+    );
+    const { data: userData, error: userErr } = await anonClient.auth.getUser();
+    if (userErr || !userData?.user) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userId = userData.user.id;
+
+    let platform = url.searchParams.get("platform") || "facebook";
+    let returnUrl = "";
+    if (req.method === "POST") {
+      const body = await req.json().catch(() => ({}));
+      platform = body.platform || platform;
+      returnUrl = typeof body.returnUrl === "string" ? body.returnUrl : "";
+    } else {
+      returnUrl = url.searchParams.get("returnUrl") || "";
+    }
+    // Only accept same-origin return URLs from allowed hosts
+    let safeReturnUrl = "/content-admin?mode=brand";
+    try {
+      const u = new URL(returnUrl);
+      const allowed = ["coachlyman.com", "www.coachlyman.com", "coachlymancom.lovable.app"];
+      if (allowed.includes(u.hostname) || u.hostname.endsWith(".lovable.app") || u.hostname.endsWith(".lovableproject.com")) {
+        safeReturnUrl = u.toString();
+      }
+    } catch { /* keep default */ }
+
+    const state = await signState({ userId, returnUrl: safeReturnUrl, platform, ts: Date.now() });
     const redirectUri = SUPABASE_FUNCTION_URL;
-    const state = url.searchParams.get("state") || "";
 
     if (platform === "facebook" || platform === "instagram") {
       const scopes = "pages_show_list,pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish";
       const authUrl = `https://www.facebook.com/v21.0/dialog/oauth?client_id=${META_APP_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scopes}&state=${encodeURIComponent(state)}&response_type=code`;
+      if (req.method === "POST") {
+        return new Response(JSON.stringify({ url: authUrl }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       return Response.redirect(authUrl, 302);
     }
-
     if (platform === "linkedin") {
       const LINKEDIN_CLIENT_ID = Deno.env.get("LINKEDIN_CLIENT_ID");
-      if (!LINKEDIN_CLIENT_ID) return new Response(JSON.stringify({ error: "LINKEDIN_CLIENT_ID not configured" }), { status: 500 });
+      if (!LINKEDIN_CLIENT_ID) return new Response(JSON.stringify({ error: "LINKEDIN_CLIENT_ID not configured" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       const scopes = "openid profile w_member_social w_organization_social r_organization_social rw_organization_admin";
       const authUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${LINKEDIN_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scopes)}&state=${encodeURIComponent(state)}`;
+      if (req.method === "POST") {
+        return new Response(JSON.stringify({ url: authUrl }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
       return Response.redirect(authUrl, 302);
     }
-
-    return new Response(JSON.stringify({ error: "Unsupported platform" }), { status: 400 });
+    return new Response(JSON.stringify({ error: "Unsupported platform" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
-  // Handle the OAuth callback
+  // Handle the OAuth callback (state is HMAC-signed)
   const code = url.searchParams.get("code");
-  const state = url.searchParams.get("state");
+  const stateRaw = url.searchParams.get("state");
   const error = url.searchParams.get("error") || url.searchParams.get("error_description");
 
   let returnUrl = "/content-admin";
   let userId = "";
-  try {
-    if (state) {
-      const stateData = JSON.parse(atob(state));
-      userId = stateData.userId;
-      returnUrl = stateData.returnUrl || returnUrl;
-    }
-  } catch {}
-
-  if (error) {
-    return redirectWithStatus(returnUrl, "social_error", error);
+  let platform = "facebook";
+  const stateData = stateRaw ? await verifyState(stateRaw) : null;
+  if (!stateData) {
+    return new Response("Invalid or expired OAuth state", { status: 400 });
   }
+  userId = String(stateData.userId || "");
+  returnUrl = String(stateData.returnUrl || returnUrl);
+  platform = String(stateData.platform || "facebook");
 
-  if (!code || !userId) {
-    return new Response(JSON.stringify({ error: "Missing authorization code or state" }), { status: 400 });
-  }
+  if (error) return redirectWithStatus(returnUrl, "social_error", error);
+  if (!code || !userId) return new Response(JSON.stringify({ error: "Missing authorization code or state" }), { status: 400 });
 
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
   const redirectUri = SUPABASE_FUNCTION_URL;
 
-  // Detect platform from state or from the presence of LinkedIn-specific params
-  let platform = "facebook";
-  try {
-    if (state) {
-      const stateData = JSON.parse(atob(state));
-      platform = stateData.platform || "facebook";
-    }
-  } catch {}
-
   // ── LinkedIn callback ──
   if (platform === "linkedin") {
     try {
       const LINKEDIN_CLIENT_ID = Deno.env.get("LINKEDIN_CLIENT_ID")!;
       const LINKEDIN_CLIENT_SECRET = Deno.env.get("LINKEDIN_CLIENT_SECRET")!;
-
-      // Exchange code for access token
       const tokenResp = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -100,16 +182,13 @@ serve(async (req) => {
       const tokenData = await tokenResp.json();
       if (tokenData.error) throw new Error(tokenData.error_description || tokenData.error);
 
-      // Get user profile using userinfo endpoint (OpenID Connect)
       const profileResp = await fetch("https://api.linkedin.com/v2/userinfo", {
         headers: { Authorization: `Bearer ${tokenData.access_token}` },
       });
       const profileData = await profileResp.json();
-
-      const linkedinSub = profileData.sub; // LinkedIn member URN sub
+      const linkedinSub = profileData.sub;
       const displayName = profileData.name || `${profileData.given_name || ""} ${profileData.family_name || ""}`.trim();
 
-      // Store LinkedIn connection
       await supabase.from("social_connections").upsert({
         user_id: userId,
         platform: "linkedin",
@@ -126,45 +205,33 @@ serve(async (req) => {
       return redirectWithStatus(returnUrl, "social_connected", "LinkedIn");
     } catch (err) {
       console.error("LinkedIn OAuth error:", err);
-      return redirectWithStatus(returnUrl, "social_error", err.message);
+      return redirectWithStatus(returnUrl, "social_error", (err as Error).message);
     }
   }
 
   // ── Meta (Facebook/Instagram) callback ──
   try {
-    console.log("Processing Meta OAuth callback for user:", userId);
     const META_APP_SECRET = Deno.env.get("META_APP_SECRET");
     if (!META_APP_SECRET) throw new Error("META_APP_SECRET not configured");
 
-    // Exchange code for short-lived token
     const tokenResp = await fetch(
       `https://graph.facebook.com/v21.0/oauth/access_token?client_id=${META_APP_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&client_secret=${META_APP_SECRET}&code=${code}`
     );
     const tokenData = await tokenResp.json();
-    console.log("Token exchange result:", tokenData.error ? JSON.stringify(tokenData.error) : "success");
     if (tokenData.error) throw new Error(tokenData.error.message);
 
     const shortLivedToken = tokenData.access_token;
-
-    // Get user info with short-lived token first
     const meResp = await fetch(`https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${shortLivedToken}`);
     const meData = await meResp.json();
-    console.log("User info:", meData.id, meData.name);
-
-    // Get pages with SHORT-LIVED token (long-lived token sometimes loses page permissions)
     const pagesResp = await fetch(`https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,instagram_business_account&access_token=${shortLivedToken}`);
     const pagesData = await pagesResp.json();
-    console.log("Pages data:", JSON.stringify(pagesData));
-    console.log("Number of pages found:", pagesData.data?.length || 0);
 
-    // Exchange for long-lived user token
     const longLivedResp = await fetch(
       `https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${META_APP_ID}&client_secret=${META_APP_SECRET}&fb_exchange_token=${shortLivedToken}`
     );
     const longLivedData = await longLivedResp.json();
     const userAccessToken = longLivedData.access_token || shortLivedToken;
 
-    // Store Facebook connection
     await supabase.from("social_connections").upsert({
       user_id: userId,
       platform: "facebook",
@@ -179,17 +246,14 @@ serve(async (req) => {
       metadata_json: { pages: pagesData.data || [] },
     }, { onConflict: "user_id,platform,platform_user_id" });
 
-    // Instagram business account - use data already fetched in pages call
     if (pagesData.data?.length > 0) {
       for (const page of pagesData.data) {
         const igBizAccount = page.instagram_business_account;
-        console.log(`Page ${page.id} (${page.name}) instagram_business_account:`, JSON.stringify(igBizAccount));
         if (igBizAccount) {
           const igInfoResp = await fetch(
             `https://graph.facebook.com/v21.0/${igBizAccount.id}?fields=id,username&access_token=${page.access_token}`
           );
           const igInfo = await igInfoResp.json();
-          console.log("Instagram info:", JSON.stringify(igInfo));
           await supabase.from("social_connections").upsert({
             user_id: userId,
             platform: "instagram",
@@ -210,6 +274,6 @@ serve(async (req) => {
     return redirectWithStatus(returnUrl, "social_connected", "facebook");
   } catch (err) {
     console.error("OAuth callback error:", err);
-    return redirectWithStatus(returnUrl, "social_error", err.message);
+    return redirectWithStatus(returnUrl, "social_error", (err as Error).message);
   }
 });
