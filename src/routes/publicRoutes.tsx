@@ -111,6 +111,7 @@ const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssueRouter"));
 const IWillPodcastPage = lazy(() => import("@/pages/IWillPodcastPage"));
 const IWillEpisodePage = lazy(() => import("@/pages/IWillEpisodePage"));
 const IWillBeAGuest = lazy(() => import("@/pages/IWillBeAGuest"));
+const IWillFramework = lazy(() => import("@/pages/IWillFramework"));
 
 
 
