@@ -33,7 +33,7 @@ Dr. Lyman Montgomery
 `;
 
 export default function SeoGrowthOps() {
-  const { loading: authLoading } = useRequireAdmin();
+  const { checking: authLoading } = useRequireAdmin();
   const [clusters, setClusters] = useState<any[]>([]);
   const [targets, setTargets] = useState<any[]>([]);
   const [subs, setSubs] = useState<any[]>([]);
