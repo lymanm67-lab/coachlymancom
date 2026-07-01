@@ -63,50 +63,54 @@ Deno.serve(async (req) => {
     const subject_line = title.length > 55 ? title.slice(0, 52) + "..." : title;
     const preview_text = `This week on ${theme.pillar}. One shift, one story, one move.`;
 
-    // 3. Schedule in Beehiiv for Tuesday 8am ET (gives 24h review window)
+    // 3. Try to push to Beehiiv as a draft. If Beehiiv rejects (non-enterprise plan),
+    // we still save the draft to newsletter_issues so it can be reviewed and sent from the app.
     const bhKey = Deno.env.get("BEEHIIV_API_KEY");
-    const pubId = Deno.env.get("BEEHIIV_PUBLICATION_ID");
-    if (!bhKey || !pubId) return json({ error: "Beehiiv not configured" }, 500);
+    const rawPubId = Deno.env.get("BEEHIIV_PUBLICATION_ID") ?? "";
+    const pubId = rawPubId.startsWith("pub_") ? rawPubId : `pub_${rawPubId}`;
 
-    const sendAt = new Date();
-    sendAt.setUTCDate(sendAt.getUTCDate() + 1);
-    sendAt.setUTCHours(13, 0, 0, 0); // 8am ET (EST) / 9am EDT approx
+    let beehiivId: string | null = null;
+    let beehiivError: string | null = null;
 
-    const bhResp = await fetch(`https://api.beehiiv.com/v2/publications/${pubId}/posts`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${bhKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title,
-        subject_line,
-        preview_text,
-        body_content: html,
-        status: "confirmed",
-        scheduled_at: sendAt.toISOString(),
-        email_settings: { email_subject_line: subject_line, preview_text },
-      }),
-    });
-    const bhResult = await bhResp.json().catch(() => ({}));
-    if (!bhResp.ok) {
-      console.error("beehiiv error", bhResp.status, bhResult);
-      return json({ error: bhResult?.errors?.[0]?.message || `Beehiiv ${bhResp.status}`, details: bhResult }, 500);
+    if (bhKey && pubId) {
+      const bhResp = await fetch(`https://api.beehiiv.com/v2/publications/${pubId}/posts`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${bhKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          subject_line,
+          preview_text,
+          body_content: html,
+          status: "draft",
+          email_settings: { email_subject_line: subject_line, preview_text },
+        }),
+      });
+      const bhResult = await bhResp.json().catch(() => ({}));
+      if (bhResp.ok) {
+        beehiivId = bhResult?.data?.id ?? null;
+      } else {
+        beehiivError = bhResult?.errors?.[0]?.message || `Beehiiv ${bhResp.status}`;
+        console.warn("beehiiv draft skipped", beehiivError);
+      }
     }
 
-    // 4. Log to newsletter_issues (best-effort)
-    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
-    await supabase.from("newsletter_issues").insert({
+    // 4. Always save to newsletter_issues so it's reviewable in the app
+    const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70)}-${Date.now().toString(36)}`;
+    const { error: insertErr } = await supabase.from("newsletter_issues").insert({
       slug,
       title,
       subject_line,
       preview_text,
       body_html: html,
       pillar: theme.pillar,
-      status: "scheduled",
-      scheduled_at: sendAt.toISOString(),
-      beehiiv_post_id: bhResult?.data?.id ?? null,
-    }).then(({ error }) => { if (error) console.warn("log insert failed", error.message); });
+      status: "draft",
+      scheduled_at: null,
+      beehiiv_post_id: beehiivId,
+    });
+    if (insertErr) console.warn("log insert failed", insertErr.message);
 
-    console.log("weekly newsletter scheduled", { title, sendAt, beehiiv: bhResult?.data?.id });
-    return json({ ok: true, title, scheduled_at: sendAt.toISOString(), beehiiv_id: bhResult?.data?.id });
+    console.log("weekly newsletter drafted", { title, beehiivId, beehiivError });
+    return json({ ok: true, title, slug, beehiiv_id: beehiivId, beehiiv_error: beehiivError });
   } catch (e) {
     console.error("weekly automation failed", e);
     return json({ error: String((e as Error).message || e) }, 500);

@@ -48,7 +48,8 @@ Deno.serve(async (req) => {
     }
 
     const apiKey = Deno.env.get("BEEHIIV_API_KEY");
-    const pubId = Deno.env.get("BEEHIIV_PUBLICATION_ID");
+    const rawPubId = Deno.env.get("BEEHIIV_PUBLICATION_ID") ?? "";
+    const pubId = rawPubId.startsWith("pub_") ? rawPubId : `pub_${rawPubId}`;
     if (!apiKey || !pubId) return json({ error: "Beehiiv not configured." }, 500);
 
     // Beehiiv Posts API: https://developers.beehiiv.com/api-reference/posts/create
