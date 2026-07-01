@@ -32,6 +32,13 @@ interface IssueRow {
 }
 
 // Minimal markdown -> HTML (paragraphs, **bold**, *italic*, headings, links)
+function safeHref(raw: string): string {
+  const trimmed = (raw || "").trim();
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed.replace(/"/g, "&quot;");
+  if (trimmed.startsWith("/") || trimmed.startsWith("#")) return trimmed.replace(/"/g, "&quot;");
+  return "#";
+}
+
 function renderMarkdown(md: string): string {
   if (!md) return "";
   const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] || c));
@@ -51,8 +58,9 @@ function renderMarkdown(md: string): string {
     .join("\n")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, href) => `<a href="${safeHref(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`);
 }
+
 
 export default function NewsletterIssuePage() {
   const { slug } = useParams<{ slug: string }>();
