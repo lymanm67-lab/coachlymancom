@@ -473,62 +473,63 @@ export default function FreeResources() {
 }
 
 function ResourceCard({ resource, onOpenDetails }: { resource: Resource; onOpenDetails: () => void }) {
-  const Wrap = ({ children }: { children: React.ReactNode }) =>
+  const BodyLink = ({ children }: { children: React.ReactNode }) =>
     resource.external ? (
-      <a href={resource.href} target="_blank" rel="noopener noreferrer" className="block h-full">
+      <a href={resource.href} target="_blank" rel="noopener noreferrer" className="block">
         {children}
       </a>
     ) : (
-      <Link to={resource.href} className="block h-full">
+      <Link to={resource.href} className="block">
         {children}
       </Link>
     );
 
   return (
-    <div className="relative h-full">
-      <Wrap>
-        <motion.div
-          whileHover={{ y: -4 }}
-          transition={{ type: "spring", stiffness: 300, damping: 22 }}
-          className="group relative h-full rounded-2xl border border-[#FDE68A]/10 bg-[#141821]/80 backdrop-blur p-6 overflow-hidden transition-colors hover:border-[#F59E0B]/50"
-        >
-          <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-[#F59E0B]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <span className="text-[10px] uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
-              {CAT_LABEL[resource.category]}
-            </span>
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/30">
-              {resource.trial}
-            </span>
-          </div>
-          <h3
-            className="text-xl font-bold text-[#FDE68A] mb-2 leading-tight"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            {resource.title}
-          </h3>
-          <p className="text-sm text-[#FDE68A]/60 leading-relaxed mb-6">
-            {resource.description}
-          </p>
-          <div className="flex items-center gap-1.5 text-sm font-medium text-[#F59E0B] group-hover:gap-2.5 transition-all">
-            Try it free
-            <ArrowUpRight className="w-4 h-4" />
-          </div>
-        </motion.div>
-      </Wrap>
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 300, damping: 22 }}
+      className="group relative h-full rounded-2xl border border-[#FDE68A]/10 bg-[#141821]/80 backdrop-blur p-6 overflow-hidden transition-colors hover:border-[#F59E0B]/50"
+    >
+      <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-[#F59E0B]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
-      {/* Pop-out trigger */}
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onOpenDetails();
-        }}
-        className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full border border-[#FDE68A]/15 text-[#FDE68A]/50 hover:text-[#FDE68A] hover:border-[#F59E0B]/40 bg-[#141821]/60 backdrop-blur transition-colors z-10"
-        aria-label={`Learn more about ${resource.title}`}
-      >
-        <Info className="w-4 h-4" />
-      </button>
-    </div>
+      {/* Header row */}
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <span className="text-[10px] uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
+          {CAT_LABEL[resource.category]}
+        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/30">
+            {resource.trial}
+          </span>
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenDetails();
+            }}
+            className="w-7 h-7 flex items-center justify-center rounded-full border border-[#FDE68A]/15:FDE68A]/50 hover:text-[#FDE68A] hover:border-[#F59E0B]/40 bg-[#141821]/60 backdrop-blur transition-colors"
+            aria-label={`Learn more about ${resource.title}`}
+          >
+            <Info className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <BodyLink>
+        <h3
+          className="text-xl font-bold text-[#FDE68A] mb-2 leading-tight"
+          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+        >
+          {resource.title}
+        </h3>
+        <p className="text-sm text-[#FDE68A]/60 leading-relaxed mb-6">
+          {resource.description}
+        </p>
+        <div className="flex items-center gap-1.5 text-sm font-medium text-[#F59E0B] group-hover:gap-2.5 transition-all">
+          Try it free
+          <ArrowUpRight className="w-4 h-4" />
+        </div>
+      </BodyLink>
+    </motion.div>
   );
 }
