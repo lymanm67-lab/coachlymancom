@@ -212,7 +212,26 @@ serve(async (req) => {
       }
     }
 
+    // Published SEO landing pages
+    const { data: landing } = await supabase
+      .from("seo_landing_pages")
+      .select("slug, updated_at")
+      .eq("is_published", true);
+    if (landing) {
+      for (const lp of landing) {
+        const lastmod = (lp.updated_at || today).split("T")[0];
+        xml += `  <url>
+    <loc>${SITE_URL}/l/${lp.slug}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+`;
+      }
+    }
+
     // External podcast URLs (Jellypod episodes, Apple/Spotify/Buzzsprout) intentionally
+
     // excluded — sitemaps must only list URLs on the same host (www.coachlyman.com).
 
     xml += `</urlset>`;
