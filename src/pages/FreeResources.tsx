@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Zap, Users, ShieldCheck, GraduationCap, Mic, Wallet, BookOpen,
-  ArrowUpRight, Sparkles, Search, LayoutGrid,
+  ArrowUpRight, Sparkles, Search, LayoutGrid, ChevronRight,
 } from "lucide-react";
 
 type Resource = {
@@ -51,9 +51,25 @@ const CAT_LABEL: Record<string, string> = Object.fromEntries(
   CATEGORIES.map((c) => [c.id, c.label])
 );
 
+type SurveyOption = {
+  label: string;
+  category: string;
+};
+
+const SURVEY_OPTIONS: SurveyOption[] = [
+  { label: "I am drowning in tasks and need focus", category: "productivity" },
+  { label: "My team is disjointed and I need structure", category: "hr" },
+  { label: "I am worried about compliance fines or audits", category: "compliance" },
+  { label: "I feel like I am my own biggest obstacle", category: "coaching" },
+  { label: "I have a message but do not know how to share it", category: "speaking-writing" },
+  { label: "I am wrestling with faith and cultural pressure", category: "faith-culture" },
+  { label: "I need capital or a clearer financial path", category: "credit-finance" },
+];
+
 export default function FreeResources() {
   const [active, setActive] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [surveyChoice, setSurveyChoice] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return RESOURCES.filter((r) => {
@@ -64,6 +80,11 @@ export default function FreeResources() {
     });
   }, [active, query]);
 
+  const recommended = useMemo(() => {
+    if (!surveyChoice) return null;
+    return RESOURCES.find((r) => r.category === surveyChoice) ?? null;
+  }, [surveyChoice]);
+
   return (
     <div
       className="min-h-screen bg-[#0B0B0F] text-[#FDE68A]/90"
@@ -71,7 +92,7 @@ export default function FreeResources() {
     >
       <Helmet>
         <title>Free Resources & App Trials | Coach Lyman</title>
-        <meta name="description" content="Try Coach Lyman's flagship apps free. One handpicked tool per area — productivity, HR, compliance, coaching, speaking, and finance." />
+        <meta name="description" content="Try Coach Lyman's flagship apps free. Productivity, HR, compliance, coaching, speaking, and finance." />
         <link rel="canonical" href="https://www.coachlyman.com/free-resources" />
         <meta property="og:title" content="Free Resources & App Trials | Coach Lyman" />
         <meta property="og:description" content="One handpicked free tool per area. Pick where you need help most and start free." />
@@ -102,9 +123,9 @@ export default function FreeResources() {
             >
               Pick the one <span className="text-[#F59E0B]">that fits.</span>
             </h1>
-              <p className="mt-6 text-lg sm:text-xl text-[#FDE68A]/70 max-w-xl">
-               Flagship tools across every area of your business. Filter, search, and start free with no overwhelm.
-              </p>
+            <p className="mt-6 text-lg sm:text-xl text-[#FDE68A]/70 max-w-xl">
+              One handpicked tool per area of your business. Filter, search, and start free with no overwhelm.
+            </p>
           </motion.div>
 
           {/* Controls */}
@@ -142,8 +163,62 @@ export default function FreeResources() {
         </div>
       </section>
 
+      {/* Introduction */}
+      <section className="relative border-b border-[#FDE68A]/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="max-w-3xl"
+          >
+            <h2
+              className="text-3xl sm:text-4xl font-bold text-[#FDE68A] leading-tight"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              Real tools. Real problems. No catch.
+            </h2>
+            <p className="mt-5 text-lg text-[#FDE68A]/70 leading-relaxed">
+              Every tool on this page was built because I kept seeing the same gap: talented people stuck behind broken systems, unclear mindsets, or compliance headaches that drain the joy out of the work. I give them away because I believe you should experience the value before you ever invest. Pick the one that matches where you are right now. Use it. If it moves the needle, we will talk about what is next.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Deck */}
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14">
+        {surveyChoice && recommended && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-10 rounded-2xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-6 sm:p-8"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs uppercase tracking-[0.15em] text-[#F59E0B] font-semibold">
+                  Recommended for you
+                </span>
+                <h3
+                  className="text-xl sm:text-2xl font-bold text-[#FDE68A] mt-1"
+                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                >
+                  {recommended.title}
+                </h3>
+                <p className="text-[#FDE68A]/70 mt-1 max-w-lg">{recommended.description}</p>
+              </div>
+              <Button
+                onClick={() => {
+                  setActive(recommended.category);
+                  setSurveyChoice(null);
+                }}
+                className="gap-2 bg-[#F59E0B] text-[#0B0B0F] hover:bg-[#FDE68A] font-semibold"
+              >
+                See it in the deck <ArrowUpRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
         <AnimatePresence mode="popLayout">
           {filtered.length === 0 ? (
             <motion.div
@@ -176,28 +251,54 @@ export default function FreeResources() {
           )}
         </AnimatePresence>
 
-        <div className="mt-20 relative overflow-hidden rounded-3xl border border-[#F59E0B]/30 bg-gradient-to-br from-[#141821] to-[#0B0B0F] p-8 sm:p-12">
+        {/* Survey / CTA panel */}
+        <div className="mt-20 relative overflow-hidden rounded-3xl border border-[#F59E0B]/30 bg-gradient-to-br from-[#141821] to-[#0B0B0F] p-8 sm:p-10">
           <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#F59E0B]/20 blur-3xl" />
-          <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div>
-              <h3
-                className="text-2xl sm:text-3xl font-bold text-[#FDE68A]"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                Not sure which one?
-              </h3>
-              <p className="text-[#FDE68A]/70 mt-2 max-w-md">
-                Book a free 20-minute call and I'll point you to the right tool for where you are right now.
-              </p>
+          <div className="relative">
+            <h3
+              className="text-2xl sm:text-3xl font-bold text-[#FDE68A]"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              Not sure which one?
+            </h3>
+            <p className="text-[#FDE68A]/70 mt-2 max-w-xl">
+              Answer one quick question and I will point you to the best place to start.
+            </p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {SURVEY_OPTIONS.map((opt) => (
+                <button
+                  key={opt.category}
+                  onClick={() => setSurveyChoice(opt.category)}
+                  className={`text-left text-sm font-medium rounded-xl border transition-all p-4 ${
+                    surveyChoice === opt.category
+                      ? "border-[#F59E0B] bg-[#F59E0B]/15 text-[#FDE68A]"
+                      : "border-[#FDE68A]/10 bg-[#0B0B0F]/50 text-[#FDE68A]/80 hover:border-[#F59E0B]/40 hover:text-[#FDE68A]"
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    {opt.label}
+                    <ChevronRight className={`w-4 h-4 shrink-0 transition-transform ${
+                      surveyChoice === opt.category ? "rotate-90 text-[#F59E0B]" : "text-[#FDE68A]/40"
+                    }`} />
+                  </span>
+                </button>
+              ))}
             </div>
-            <Link to="/strategy-call">
-              <Button
-                size="lg"
-                className="gap-2 bg-[#F59E0B] text-[#0B0B0F] hover:bg-[#FDE68A] font-semibold"
-              >
-                Book a Free Call <ArrowUpRight className="w-4 h-4" />
-              </Button>
-            </Link>
+
+            <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <Link to="/strategy-call">
+                <Button
+                  size="lg"
+                  className="gap-2 bg-[#F59E0B] text-[#0B0B0F] hover:bg-[#FDE68A] font-semibold"
+                >
+                  Book a Free Call <ArrowUpRight className="w-4 h-4" />
+                </Button>
+              </Link>
+              <span className="text-sm text-[#FDE68A]/50">
+                Or talk to me directly and I will match you in real time.
+              </span>
+            </div>
           </div>
         </div>
       </div>
