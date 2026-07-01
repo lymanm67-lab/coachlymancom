@@ -189,6 +189,7 @@ serve(async (req) => {
       "https://www.coachlyman.com/compliance-scorecard",
       "https://www.coachlyman.com/compliance-accelerator",
       "https://www.coachlyman.com/podcast",
+      "https://www.coachlyman.com/i-will-framework",
       "https://www.coachlyman.com/quizzes",
       "https://www.coachlyman.com/privacy-policy",
       "https://www.coachlyman.com/terms-of-service",

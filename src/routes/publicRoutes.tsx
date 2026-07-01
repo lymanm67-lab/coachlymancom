@@ -111,6 +111,7 @@ const NewsletterIssue = lazy(() => import("@/pages/NewsletterIssueRouter"));
 const IWillPodcastPage = lazy(() => import("@/pages/IWillPodcastPage"));
 const IWillEpisodePage = lazy(() => import("@/pages/IWillEpisodePage"));
 const IWillBeAGuest = lazy(() => import("@/pages/IWillBeAGuest"));
+const IWillFramework = lazy(() => import("@/pages/IWillFramework"));
 
 
 
@@ -162,6 +163,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/example-articles", element: <P><ExampleArticles /></P> },
   { path: "/podcast", element: <P><PodcastHub /></P> },
   { path: "/i-will-letter", element: <P><IWillLetter /></P> },
+  { path: "/i-will-framework", element: <P><IWillFramework /></P> },
   { path: "/podcast/sacred-greeks", element: <P><PodcastPromo /></P> },
   { path: "/podcast/i-cant-to-i-will", element: <P><IWillPodcastPage /></P> },
   { path: "/podcast/i-cant-to-i-will/be-a-guest", element: <P><IWillBeAGuest /></P> },
