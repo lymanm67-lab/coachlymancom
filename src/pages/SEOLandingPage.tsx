@@ -222,7 +222,7 @@ const SEOLandingPage = () => {
             <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
               Join hundreds of leaders who have transformed their operations with proven frameworks.
             </p>
-            <Link to={page.cta_url}>
+            <Link to={page.cta_url} onClick={() => trackCtaClick(page.cta_url)}>
               <Button size="lg" className="px-8">
                 {page.cta_text} <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
