@@ -17,10 +17,12 @@ const CampaignsHub = () => {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="mb-4">
           <TabsTrigger value="list" className="gap-2"><Rocket className="w-4 h-4" /> All Campaigns</TabsTrigger>
+          <TabsTrigger value="broadcasts" className="gap-2"><Mail className="w-4 h-4" /> Email Broadcasts</TabsTrigger>
           <TabsTrigger value="launch" className="gap-2"><Target className="w-4 h-4" /> Launch Center</TabsTrigger>
           <TabsTrigger value="weekly" className="gap-2"><Calendar className="w-4 h-4" /> Weekly Plan</TabsTrigger>
         </TabsList>
         <TabsContent value="list" className="-mx-6 lg:-mx-8 -mt-6"><CampaignsList /></TabsContent>
+        <TabsContent value="broadcasts" className="-mx-6 lg:-mx-8 -mt-6"><BroadcastCampaignsTab /></TabsContent>
         <TabsContent value="launch" className="-mx-6 lg:-mx-8 -mt-6"><LaunchCenter /></TabsContent>
         <TabsContent value="weekly" className="-mx-6 lg:-mx-8 -mt-6"><MarketingWeekly /></TabsContent>
       </Tabs>
