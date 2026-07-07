@@ -63,7 +63,7 @@ ${sample1}
 """
 ${sample2 ? `\nSAMPLE EMAIL 2 (also mimic):\n"""\n${sample2}\n"""\n` : ""}
 ${includeFollowUp
-  ? 'Produce TWO emails: email1 is the primary send; email2 is a 3-day follow-up that references email1 without repeating it.'
+  ? `Produce TWO emails: email1 is the primary send; email2 is a ${followUpDays}-day follow-up that references email1 without repeating it.`
   : 'Produce ONE email (email1).'}
 
 Return JSON only.`;
