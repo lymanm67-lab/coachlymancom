@@ -157,7 +157,7 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
           />
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-4">
           <div className="space-y-1">
             <Label>Campaign name</Label>
             <Input
@@ -165,6 +165,16 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
               value={campaignName}
               onChange={(e) => setCampaignName(e.target.value)}
             />
+          </div>
+          <div className="space-y-1">
+            <Label>Brand</Label>
+            <Select value={brand} onValueChange={setBrand}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none">No brand</SelectItem>
+                {BRANDS.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1">
             <Label>Tone</Label>
