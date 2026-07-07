@@ -281,7 +281,17 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                         </tr>
                       </thead>
                       <tbody>
-                        {contacts.map((c) => (
+                        {contacts.filter((c) => {
+                          if (!contactSearch.trim()) return true;
+                          const q = contactSearch.toLowerCase();
+                          return (
+                            c.email?.toLowerCase().includes(q) ||
+                            c.name?.toLowerCase().includes(q) ||
+                            (c as any).agency_name?.toLowerCase().includes(q) ||
+                            c.source?.toLowerCase().includes(q) ||
+                            (c.tags || []).some((t) => t.toLowerCase().includes(q))
+                          );
+                        }).map((c) => (
                           <tr key={c.id} className="border-b hover:bg-muted/50">
                             <td className="p-2 font-mono text-xs truncate max-w-0">{c.email}</td>
                             <td className="p-2 truncate max-w-0">{c.name || "—"}</td>
