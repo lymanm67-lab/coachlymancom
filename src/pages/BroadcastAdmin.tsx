@@ -571,7 +571,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           </TabsContent>
 
           {/* TEMPLATE BUILDER TAB */}
-          <TabsContent value="builder">
+          <TabsContent value="builder" className="space-y-4">
+            <AICloneCampaignPanel onCreated={fetchAll} />
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Email Template Builder</CardTitle>
