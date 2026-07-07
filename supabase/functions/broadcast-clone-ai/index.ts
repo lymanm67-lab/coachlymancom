@@ -121,7 +121,8 @@ Return JSON only.`;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
-    const rows: Array<{ name: string; subject: string; html_body: string; segment_filter: any; status: string; campaign_type: string }> = [
+    const brand = body.brand && body.brand.trim() ? body.brand.trim() : null;
+    const rows: Array<{ name: string; subject: string; html_body: string; segment_filter: any; status: string; campaign_type: string; brand: string | null }> = [
       {
         name: campaignName,
         subject: e1.subject,
@@ -129,16 +130,18 @@ Return JSON only.`;
         segment_filter: {},
         status: "draft",
         campaign_type: "broadcast",
+        brand,
       },
     ];
     if (e2?.subject && e2?.html) {
       rows.push({
-        name: `${campaignName} — Follow-up`,
+        name: `${campaignName} - Follow-up`,
         subject: e2.subject,
         html_body: e2.html,
         segment_filter: {},
         status: "draft",
         campaign_type: "broadcast",
+        brand,
       });
     }
 
