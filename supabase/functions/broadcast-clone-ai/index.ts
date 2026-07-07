@@ -14,6 +14,7 @@ interface Body {
   tone?: string;
   brand?: string | null;
   includeFollowUp?: boolean;
+  followUpDays?: number;
 }
 
 const MODEL = "google/gemini-2.5-flash";
