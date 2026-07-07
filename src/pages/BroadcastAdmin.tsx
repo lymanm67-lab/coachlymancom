@@ -390,9 +390,21 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                           <Input value={campaignForm.subject} onChange={(e) => setCampaignForm({ ...campaignForm, subject: e.target.value })} placeholder="Your compliance deadline is coming up..." />
                         </div>
                       </div>
-                      <div>
-                        <Label>Segment by Tags (optional, comma-separated)</Label>
-                        <Input value={campaignForm.segment_tags} onChange={(e) => setCampaignForm({ ...campaignForm, segment_tags: e.target.value })} placeholder="dodd-provider" />
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label>Brand (optional)</Label>
+                          <Select value={campaignForm.brand || "__none"} onValueChange={(v) => setCampaignForm({ ...campaignForm, brand: v === "__none" ? "" : v })}>
+                            <SelectTrigger><SelectValue placeholder="No brand" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="__none">No brand</SelectItem>
+                              {BRANDS.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label>Segment by Tags (optional, comma-separated)</Label>
+                          <Input value={campaignForm.segment_tags} onChange={(e) => setCampaignForm({ ...campaignForm, segment_tags: e.target.value })} placeholder="dodd-provider" />
+                        </div>
                       </div>
                       <div>
                         <Label>Email Body (HTML) — Use {"{{name}}"}, {"{{agency}}"}, {"{{email}}"} for personalization</Label>
@@ -402,6 +414,25 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                     </CardContent>
                   </Card>
                 )}
+
+                {/* Brand filter chips */}
+                <div className="flex gap-2 flex-wrap">
+                  <button
+                    onClick={() => setBrandFilter("all")}
+                    className={`text-xs px-3 py-1 rounded-full border font-medium transition-all ${brandFilter === "all" ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"}`}
+                  >All Brands</button>
+                  {BRANDS.map((b) => (
+                    <button
+                      key={b}
+                      onClick={() => setBrandFilter(b)}
+                      className={`text-xs px-3 py-1 rounded-full border font-medium transition-all ${brandFilter === b ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"}`}
+                    >{b}</button>
+                  ))}
+                  <button
+                    onClick={() => setBrandFilter("__none")}
+                    className={`text-xs px-3 py-1 rounded-full border font-medium transition-all ${brandFilter === "__none" ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"}`}
+                  >Unassigned</button>
+                </div>
 
                 {campaigns.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">No campaigns yet</p>
