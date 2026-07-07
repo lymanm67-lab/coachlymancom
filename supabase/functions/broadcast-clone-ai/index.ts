@@ -38,6 +38,7 @@ serve(async (req) => {
     const sample2 = (body.sample2 || "").trim();
     const tone = (body.tone || "Match the samples").trim();
     const includeFollowUp = !!body.includeFollowUp;
+    const followUpDays = Math.max(1, Math.min(30, Number(body.followUpDays) || 3));
 
     const guard = await createAIGuard({ req, functionName: "broadcast-clone-ai", model: MODEL, allowAnon: false });
     if (guard.quotaExceeded) return guard.quotaResponse!;
