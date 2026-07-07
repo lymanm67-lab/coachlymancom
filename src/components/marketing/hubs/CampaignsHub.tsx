@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Rocket, Target, Calendar } from "lucide-react";
+import { Rocket, Target, Calendar, Mail } from "lucide-react";
 import CampaignsList from "../CampaignsList";
 import LaunchCenter from "../LaunchCenter";
 import MarketingWeekly from "../MarketingWeekly";
+import BroadcastCampaignsTab from "./BroadcastCampaignsTab";
 
 const CampaignsHub = () => {
   const [tab, setTab] = useState("list");
