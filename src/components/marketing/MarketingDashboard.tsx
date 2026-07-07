@@ -31,22 +31,23 @@ const MarketingDashboard = () => {
     (async () => {
       const { data } = await supabase
         .from("broadcast_campaigns")
-        .select("id,name,subject,status,campaign_type,created_at,sent_at,scheduled_at,total_sent,total_opens,total_clicks")
+        .select("id,name,subject,status,campaign_type,brand,created_at,sent_at,scheduled_at,total_sent,total_opens,total_clicks")
         .order("created_at", { ascending: false })
-        .limit(20);
+        .limit(50);
       setBroadcasts(data || []);
       setBcLoading(false);
     })();
   }, []);
 
   const filtered = activeBrand === "all" ? campaigns : campaigns?.filter((c) => c.brand === activeBrand);
+  const filteredBroadcasts = activeBrand === "all" ? broadcasts : broadcasts.filter((b) => b.brand === activeBrand);
 
-  const bcActive = broadcasts.filter((b) => ["sending", "scheduled"].includes(b.status)).length;
-  const bcCompleted = broadcasts.filter((b) => b.status === "sent").length;
-  const bcDraft = broadcasts.filter((b) => b.status === "draft").length;
+  const bcActive = filteredBroadcasts.filter((b) => ["sending", "scheduled"].includes(b.status)).length;
+  const bcCompleted = filteredBroadcasts.filter((b) => b.status === "sent").length;
+  const bcDraft = filteredBroadcasts.filter((b) => b.status === "draft").length;
 
   const stats = {
-    total: (filtered?.length || 0) + broadcasts.length,
+    total: (filtered?.length || 0) + filteredBroadcasts.length,
     active: (filtered?.filter((c) => c.status === "in_progress").length || 0) + bcActive,
     completed: (filtered?.filter((c) => c.status === "completed").length || 0) + bcCompleted,
     draft: (filtered?.filter((c) => c.status === "draft").length || 0) + bcDraft,
@@ -150,11 +151,11 @@ const MarketingDashboard = () => {
           <div className="flex items-center gap-2 text-muted-foreground text-sm py-8 justify-center">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading...
           </div>
-        ) : broadcasts.length === 0 ? (
-          <div className="text-center py-10 rounded-xl border border-dashed border-border text-sm text-muted-foreground">No broadcasts yet</div>
+        ) : filteredBroadcasts.length === 0 ? (
+          <div className="text-center py-10 rounded-xl border border-dashed border-border text-sm text-muted-foreground">No broadcasts {activeBrand !== "all" ? `for ${activeBrand}` : "yet"}</div>
         ) : (
           <div className="space-y-2">
-            {broadcasts.slice(0, 5).map((c) => {
+            {filteredBroadcasts.slice(0, 5).map((c) => {
               const sent = c.total_sent ?? 0;
               const opens = c.total_opens ?? 0;
               const openRate = sent > 0 ? Math.round((opens / sent) * 100) : 0;
@@ -164,7 +165,7 @@ const MarketingDashboard = () => {
                   <div className="flex-1 min-w-0">
                     <p className="font-heading text-sm font-bold truncate">{c.name}</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      <span className="capitalize">{c.status}</span> &middot; {c.sent_at ? `Sent ${new Date(c.sent_at).toLocaleDateString()}` : c.scheduled_at ? `Scheduled ${new Date(c.scheduled_at).toLocaleDateString()}` : new Date(c.created_at).toLocaleDateString()}
+                      <span className="capitalize">{c.status}</span>{c.brand ? ` · ${c.brand}` : ""} · {c.sent_at ? `Sent ${new Date(c.sent_at).toLocaleDateString()}` : c.scheduled_at ? `Scheduled ${new Date(c.scheduled_at).toLocaleDateString()}` : new Date(c.created_at).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="text-right text-xs hidden sm:block">
