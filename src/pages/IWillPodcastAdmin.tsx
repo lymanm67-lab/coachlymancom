@@ -363,6 +363,9 @@ export default function IWillPodcastAdmin() {
         </TabsContent>
 
         <TabsContent value="applications" className="space-y-4 mt-4">
+          <div className="flex justify-end">
+            <ManualGuestButton onCreated={refresh} />
+          </div>
           {loading ? <p>Loading...</p> : apps.length === 0 ? (
             <Card><CardContent className="p-8 text-center text-muted-foreground">No applications yet.</CardContent></Card>
           ) : apps.map((a) => (
