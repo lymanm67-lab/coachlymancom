@@ -141,11 +141,11 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" disabled={!!loadingSample} onClick={() => loadSample("SharonAnn", 1)}>
             {loadingSample === "SharonAnn" ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : null}
-            Load SharonAnn → Sample 1
+            Load GrowthTools Sample → 1
           </Button>
           <Button size="sm" variant="outline" disabled={!!loadingSample} onClick={() => loadSample("Burnett", 2)}>
             {loadingSample === "Burnett" ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : null}
-            Load Burnett → Sample 2
+            Load GrowthTools Sample → 2
           </Button>
         </div>
 
