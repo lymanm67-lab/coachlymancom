@@ -217,14 +217,34 @@ serve(async (req) => {
           .map((r: any) => (r.email || "").toLowerCase())
       );
 
-      // Dedupe by lower(email)
+      // Load already-sent set for THIS campaign so re-invocations resume.
+      // Paginate — a single campaign can exceed the 1000-row default.
+      const alreadySent = new Set<string>();
+      {
+        let off = 0;
+        while (true) {
+          const { data: sentRows } = await serviceClient
+            .from("broadcast_sends")
+            .select("email")
+            .eq("campaign_id", campaign.id)
+            .in("status", ["sent", "delivered", "bounced", "complained"])
+            .range(off, off + 999);
+          if (!sentRows || sentRows.length === 0) break;
+          for (const r of sentRows) alreadySent.add((r.email || "").toLowerCase());
+          if (sentRows.length < 1000) break;
+          off += 1000;
+        }
+      }
+
+      // Dedupe by lower(email); skip unsubs and already-sent-for-this-campaign
       const seen = new Set<string>();
       const recipients = contacts.filter((c) => {
         const e = (c.email || "").toLowerCase();
-        if (!e || seen.has(e) || unsubSet.has(e)) return false;
+        if (!e || seen.has(e) || unsubSet.has(e) || alreadySent.has(e)) return false;
         seen.add(e);
         return true;
       });
+
 
       let sent = 0;
       let failed = 0;
