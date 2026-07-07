@@ -25,6 +25,7 @@ import ABTestManager from "@/components/broadcast/ABTestManager";
 import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
 import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflowBuilder";
+import AICloneCampaignPanel from "@/components/broadcast/AICloneCampaignPanel";
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
 import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
 import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverviewNarration";
@@ -571,7 +572,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
           </TabsContent>
 
           {/* TEMPLATE BUILDER TAB */}
-          <TabsContent value="builder">
+          <TabsContent value="builder" className="space-y-4">
+            <AICloneCampaignPanel onCreated={fetchAll} />
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Email Template Builder</CardTitle>

@@ -1,0 +1,207 @@
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sparkles, Loader2, ClipboardPaste } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Props {
+  onCreated?: () => void;
+}
+
+export default function AICloneCampaignPanel({ onCreated }: Props) {
+  const [sample1, setSample1] = useState("");
+  const [sample2, setSample2] = useState("");
+  const [topic, setTopic] = useState("");
+  const [campaignName, setCampaignName] = useState("");
+  const [tone, setTone] = useState("Match the samples");
+  const [includeFollowUp, setIncludeFollowUp] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadingSample, setLoadingSample] = useState<string | null>(null);
+
+  async function loadSample(matcher: string, slot: 1 | 2) {
+    setLoadingSample(matcher);
+    try {
+      const { data, error } = await supabase
+        .from("broadcast_campaigns")
+        .select("name, subject, html_body")
+        .ilike("name", `%${matcher}%`)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        toast.error(`No campaign found matching "${matcher}"`);
+        return;
+      }
+      const text = `Subject: ${data.subject}\n\n${stripHtml(data.html_body || "")}`;
+      if (slot === 1) setSample1(text);
+      else setSample2(text);
+      toast.success(`Loaded "${data.name}" into sample ${slot}`);
+    } catch (e: any) {
+      toast.error(e.message || "Failed to load sample");
+    } finally {
+      setLoadingSample(null);
+    }
+  }
+
+  async function pasteFromClipboard(slot: 1 | 2) {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) { toast.error("Clipboard is empty"); return; }
+      if (slot === 1) setSample1(text);
+      else setSample2(text);
+      toast.success(`Pasted into sample ${slot}`);
+    } catch {
+      toast.error("Clipboard access denied");
+    }
+  }
+
+  async function generate() {
+    if (!sample1.trim()) { toast.error("Paste at least one sample email"); return; }
+    if (!topic.trim()) { toast.error("Describe the new campaign topic"); return; }
+    if (!campaignName.trim()) { toast.error("Give the new campaign a name"); return; }
+
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("broadcast-clone-ai", {
+        body: {
+          sample1,
+          sample2: sample2 || undefined,
+          topic,
+          campaignName,
+          tone,
+          includeFollowUp,
+        },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      const count = (data as any)?.campaigns?.length ?? 1;
+      toast.success(`Created ${count} draft campaign${count > 1 ? "s" : ""}. Open Campaigns tab to review, edit, and schedule.`);
+      setTopic("");
+      onCreated?.();
+    } catch (e: any) {
+      toast.error(e.message || "Generation failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <Card className="border-primary/40">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-primary" /> Clone with AI
+        </CardTitle>
+        <CardDescription>
+          Paste 1 or 2 existing emails (or load a past campaign like SharonAnn or Burnett), tell the AI what the new campaign is about, and get a ready-to-review draft. One AI call, saved straight to Drafts.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={!!loadingSample} onClick={() => loadSample("SharonAnn", 1)}>
+            {loadingSample === "SharonAnn" ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : null}
+            Load SharonAnn → Sample 1
+          </Button>
+          <Button size="sm" variant="outline" disabled={!!loadingSample} onClick={() => loadSample("Burnett", 2)}>
+            {loadingSample === "Burnett" ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : null}
+            Load Burnett → Sample 2
+          </Button>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <Label>Sample email 1</Label>
+              <Button size="sm" variant="ghost" onClick={() => pasteFromClipboard(1)}>
+                <ClipboardPaste className="h-3 w-3 mr-1" /> Paste
+              </Button>
+            </div>
+            <Textarea
+              rows={10}
+              placeholder={"Subject: ...\n\nPaste the full email body here."}
+              value={sample1}
+              onChange={(e) => setSample1(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <Label>Sample email 2 (optional)</Label>
+              <Button size="sm" variant="ghost" onClick={() => pasteFromClipboard(2)}>
+                <ClipboardPaste className="h-3 w-3 mr-1" /> Paste
+              </Button>
+            </div>
+            <Textarea
+              rows={10}
+              placeholder="Optional second sample to reinforce voice."
+              value={sample2}
+              onChange={(e) => setSample2(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <Label>New campaign is about</Label>
+          <Input
+            placeholder='e.g. "Announce free grief-coaching webinar with Dr. Rita"'
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+          />
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="space-y-1">
+            <Label>Campaign name</Label>
+            <Input
+              placeholder="Internal name"
+              value={campaignName}
+              onChange={(e) => setCampaignName(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label>Tone</Label>
+            <Select value={tone} onValueChange={setTone}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Match the samples">Match the samples</SelectItem>
+                <SelectItem value="Warm and personal">Warm and personal</SelectItem>
+                <SelectItem value="Direct and punchy">Direct and punchy</SelectItem>
+                <SelectItem value="Faith-forward">Faith-forward</SelectItem>
+                <SelectItem value="Executive / B2B">Executive / B2B</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-end">
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={includeFollowUp} onCheckedChange={(v) => setIncludeFollowUp(!!v)} />
+              Also generate a 3-day follow-up
+            </label>
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <Button onClick={generate} disabled={loading}>
+            {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+            Generate draft campaign
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function stripHtml(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|h[1-6]|li)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}

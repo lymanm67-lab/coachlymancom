@@ -1,49 +1,65 @@
-## SharonAnn Hamilton — Two-Email Sequence (final copy locked)
+## Goal
 
-Infrastructure is already built (import done — 10,436 contacts tagged `focusos-import`; `broadcast-send` supports `{{first_name}}`, throttling, List-Unsubscribe, tags; preview page live at `/admin/campaigns/sharonann/preview`). This plan applies your final copy and ships.
+Skip the 8-step AI campaign wizard for email blasts. In `/admin/broadcasts` → **Builder**, add a paste-in "Clone with AI" panel where you drop one or two sample emails (like the SharonAnn or Burnett sequence) plus a short topic prompt, and get a new draft campaign (subject + HTML body, optionally a follow-up email) saved straight into `broadcast_campaigns` as a draft.
 
-### 1. Update both draft campaigns with your exact copy
+This uses **one AI call** per generation instead of the multi-step marketing pipeline — cheap, predictable, and re-usable.
 
-**Email 1 — Send today**
-- Subject: `You built something. Now what is next?`
-- Body: your Draft 1 text, verbatim
-- `[First Name]` → `{{first_name}}` (fallback: `there`)
-- `[LINK]` → `https://www.hamiltonguides.com`
-- From: `Dr. Lyman Montgomery <lyman@[verified-domain]>`
-- Reply-to: `lymanm67@gmail.com`
-- Resend tag: `campaign=sharonann-intro`
+## What you'll see in the UI
 
-**Email 2 — Schedule Fri Jul 10, 2026 08:00 ET (12:00 UTC)**
-- Subject: `Your next chapter should not feel like a loss`
-- Body: your Draft 2 text, verbatim
-- Same merge tag, link, from, reply-to
-- Resend tag: `campaign=sharonann-freedom-friday`
+New card at the top of the **Builder** tab (above the existing template builder):
 
-Copy rendered per house rules: em/en dashes stripped (already absent in your drafts), Plus Jakarta Sans, plain-text + minimal HTML wrapper with unsubscribe footer.
+```text
+┌─ Clone with AI ────────────────────────────────────────────┐
+│ [ Load sample: SharonAnn ▾ ]  [ Load sample: Burnett ▾ ]   │
+│                                                            │
+│ Sample email 1 (paste subject + body):                     │
+│ [ big textarea ]                                           │
+│                                                            │
+│ Sample email 2 – follow-up (optional):                     │
+│ [ big textarea ]                                           │
+│                                                            │
+│ New campaign is about:                                     │
+│ [ single line — e.g. "Introduce Dr. Rita on grief work" ]  │
+│                                                            │
+│ Campaign name: [____]  Follow-up? [x]  Tone: [Match ▾]     │
+│                                                            │
+│                  [ Generate draft campaign ]               │
+└────────────────────────────────────────────────────────────┘
+```
 
-### 2. Show you rendered drafts BEFORE anything sends
+After generation:
+- 1 or 2 rows appear in `broadcast_campaigns` as **draft** status.
+- Toast: "Draft(s) created — open Campaigns tab to review, edit, schedule, or send."
+- No auto-send. You edit in the existing campaign editor and hit Schedule when ready.
 
-After saving the drafts, I'll post in chat:
-- Rendered HTML preview of both emails (sample first_name = "Sharon")
-- Final From line (confirmed against your verified domain)
-- Recipient count by segment (Coach Lyman existing list + focusos-import)
-- Link to `/admin/campaigns/sharonann/preview` for side-by-side review
+## How it works (technical)
 
-### 3. Send flow (after you confirm the drafts look right)
+1. **New edge function** `broadcast-clone-ai` (Lovable AI Gateway, `google/gemini-2.5-flash` — cheapest capable model, no user key needed).
+   - Input: `{ sample1, sample2?, topic, tone, includeFollowUp, campaignName }`.
+   - Prompt tells the model: match voice, structure, length, CTA style of the sample(s); output strict JSON `{ email1: {subject, html}, email2?: {subject, html} }`.
+   - Server writes rows into `broadcast_campaigns` (status=draft) using service role. Returns the new campaign IDs.
+   - Enforces the existing 100/day AI quota (`get_daily_ai_usage`) so nothing runs away.
 
-You reply with one of:
-- **"send all now"** — Email 1 fires to full combined list (~10,454); Email 2 scheduled for Fri 8am ET
-- **"warm-up"** — Email 1 today to Coach Lyman existing list only (~18); focusos-import batch tomorrow; Email 2 still Fri 8am ET (recommended for deliverability since focusos-import addresses have never received mail from this domain)
-- **"edits: …"** — I revise and re-render
+2. **New component** `src/components/broadcast/AICloneCampaignPanel.tsx` — the card above. Two sample loaders pull the SharonAnn / Burnett campaigns straight from `broadcast_campaigns` by name so you always get the current copy.
 
-### Technical section
+3. **Wire it in** at the top of the Builder `TabsContent` in `BroadcastAdmin.tsx`. Existing template builder stays untouched below.
 
-- Update `broadcast_campaigns` rows for `sharonann-intro` and `sharonann-freedom-friday`: `subject`, `body_html`, `body_text`, `from_name`, `from_email`, `reply_to`, `merge_defaults`, `send_tags`, `segment_filter: { tags_any: ["focusos-import","coach-lyman-audience"] }`, status stays `draft` until you confirm.
-- Email 2 `scheduled_at` set to `2026-07-10T12:00:00Z` when you approve.
-- No schema changes, no new edge functions, no changes to suppression/unsubscribe logic.
-- `broadcast-send` invoked with `test_recipients: ["lymanm67@gmail.com"]` for preview; production run uses `segment_filter` + throttle 8/sec + 429 retry (already in place).
+## Non-goals (to keep credits low)
 
-### Out of scope
-- No FocusOS-side sending
-- No new infrastructure
-- No changes to auth/transactional email pipeline
+- No new campaign-planner wizard, no persona generation, no image gen.
+- No changes to schedule/send pipeline — reuses the current draft → schedule → send flow.
+- No new DB tables. Draft rows go into the existing `broadcast_campaigns`.
+
+## Files touched
+
+- **New:** `supabase/functions/broadcast-clone-ai/index.ts`
+- **New:** `src/components/broadcast/AICloneCampaignPanel.tsx`
+- **Edit:** `src/pages/BroadcastAdmin.tsx` (add the panel at top of Builder tab — ~5 lines)
+
+## Estimated cost per generation
+
+~1 Lovable AI call (Gemini Flash) = pennies. Compare to the 8-step campaign builder which fires multiple agent calls per step.
+
+---
+
+Approve and I'll build it.
