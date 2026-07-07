@@ -28,11 +28,14 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
   const [tone, setTone] = useState("Match the samples");
   const [brand, setBrand] = useState<string>("Growth Tools");
   const [includeFollowUp, setIncludeFollowUp] = useState(false);
+  const [followUpDays, setFollowUpDays] = useState(3);
+  const [scheduleAt, setScheduleAt] = useState<string>(""); // wall-clock "YYYY-MM-DDTHH:mm" in browser tz
   const [loading, setLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [previewDraft, setPreviewDraft] = useState<Draft | null>(null);
   const [sendCampaign, setSendCampaign] = useState<Draft | null>(null);
+  const [scheduleDraft, setScheduleDraft] = useState<Draft | null>(null);
   const [testEmail, setTestEmail] = useState("");
   const [testSendingId, setTestSendingId] = useState<string | null>(null);
 
