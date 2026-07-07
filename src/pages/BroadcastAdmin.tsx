@@ -63,10 +63,17 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
   const [seqForm, setSeqForm] = useState({ name: "", trigger_type: "webinar_registration" });
   const [editingSequence, setEditingSequence] = useState<{ id: string; name: string } | null>(null);
 
+  const [totalContactCount, setTotalContactCount] = useState(0);
+  const [activeContactCount, setActiveContactCount] = useState(0);
+  const [contactSearch, setContactSearch] = useState("");
+  const CONTACT_PAGE_SIZE = 1000;
+
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    const [cRes, campRes, seqRes, logRes] = await Promise.all([
-      supabase.from("broadcast_contacts").select("*").order("created_at", { ascending: false }).limit(200),
+    const [cRes, cCount, cActive, campRes, seqRes, logRes] = await Promise.all([
+      supabase.from("broadcast_contacts").select("*").order("created_at", { ascending: false }).limit(CONTACT_PAGE_SIZE),
+      supabase.from("broadcast_contacts").select("*", { count: "exact", head: true }),
+      supabase.from("broadcast_contacts").select("*", { count: "exact", head: true }).eq("status", "active"),
       supabase.from("broadcast_campaigns").select("*").order("created_at", { ascending: false }),
       supabase.from("broadcast_sequences").select("*").order("created_at", { ascending: false }),
       supabase.from("broadcast_sends").select("id, email, subject, status, sent_at, error_message, created_at").order("created_at", { ascending: false }).limit(100),
@@ -77,8 +84,10 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
     if (seqRes.data) setSequences(seqRes.data as Sequence[]);
     if (logRes.data) setSendLogs(logRes.data as SendLog[]);
 
-    const total = cRes.data?.length || 0;
-    const active = cRes.data?.filter((c: any) => c.status === "active").length || 0;
+    const total = cCount.count ?? 0;
+    const active = cActive.count ?? 0;
+    setTotalContactCount(total);
+    setActiveContactCount(active);
     const sent = logRes.data?.filter((l: any) => l.status === "sent").length || 0;
     const failed = logRes.data?.filter((l: any) => l.status === "failed").length || 0;
     setStats({ total, active, sent, failed });
