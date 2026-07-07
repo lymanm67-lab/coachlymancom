@@ -6,20 +6,62 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-async function sendEmail(to: string, subject: string, htmlBody: string, resendKey: string) {
-  const resp = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: "Coach Lyman <info@coachlyman.com>",
-      to: [to],
-      subject,
-      html: htmlBody,
-    }),
-  });
-  const data = await resp.json();
-  if (!resp.ok) throw new Error(data?.message || `Resend error ${resp.status}`);
-  return data.id;
+interface SendOpts {
+  to: string;
+  subject: string;
+  html: string;
+  from: string;
+  replyTo?: string;
+  headers?: Record<string, string>;
+  tags?: Array<{ name: string; value: string }>;
+  resendKey: string;
+}
+
+async function sendEmail(opts: SendOpts): Promise<string> {
+  const body: Record<string, unknown> = {
+    from: opts.from,
+    to: [opts.to],
+    subject: opts.subject,
+    html: opts.html,
+  };
+  if (opts.replyTo) body.reply_to = opts.replyTo;
+  if (opts.headers) body.headers = opts.headers;
+  if (opts.tags) body.tags = opts.tags;
+
+  // Retry once on 429
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const resp = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${opts.resendKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (resp.status === 429 && attempt === 0) {
+      await new Promise((r) => setTimeout(r, 1500));
+      continue;
+    }
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data?.message || `Resend error ${resp.status}`);
+    return data.id;
+  }
+  throw new Error("Resend 429 after retry");
+}
+
+function firstNameOf(contact: { name?: string | null; metadata_json?: any }): string {
+  const meta = contact.metadata_json || {};
+  const fn = (meta.first_name || "").toString().trim();
+  if (fn) return fn;
+  const n = (contact.name || "").toString().trim();
+  if (n) return n.split(/\s+/)[0];
+  return "there";
+}
+
+function personalize(html: string, contact: any): string {
+  const first = firstNameOf(contact);
+  return html
+    .replace(/\{\{\s*first_name\s*\}\}/gi, first)
+    .replace(/\{\{\s*name\s*\}\}/gi, contact.name || "there")
+    .replace(/\{\{\s*agency\s*\}\}/gi, contact.agency_name || "your agency")
+    .replace(/\{\{\s*email\s*\}\}/gi, contact.email);
 }
 
 serve(async (req) => {
@@ -60,18 +102,28 @@ serve(async (req) => {
     if (!resendKey) throw new Error("RESEND_API_KEY not configured");
 
     const body = await req.json();
-    const { action, campaign_id, sequence_step_id, test, to, subject: testSubject, html_body: testHtml } = body;
+    const {
+      action,
+      campaign_id,
+      test,
+      to,
+      subject: testSubject,
+      html_body: testHtml,
+      test_recipients,
+    } = body;
+    const DEFAULT_FROM = "Coach Lyman <info@coachlyman.com>";
 
-    // Test send: send a single email to a specified address
+    // Legacy test send: single arbitrary email
     if (test && to && testSubject && testHtml) {
-      const resendId = await sendEmail(to, testSubject, testHtml, resendKey);
+      const resendId = await sendEmail({
+        to, subject: testSubject, html: testHtml, from: DEFAULT_FROM, resendKey,
+      });
       return new Response(JSON.stringify({ success: true, resend_id: resendId }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (action === "send_campaign") {
-      // Fetch campaign
       const { data: campaign, error: cErr } = await serviceClient
         .from("broadcast_campaigns")
         .select("*")
@@ -79,64 +131,110 @@ serve(async (req) => {
         .single();
       if (cErr || !campaign) throw new Error("Campaign not found");
 
-      // Build contact query with segment filter
-      let query = serviceClient
-        .from("broadcast_contacts")
-        .select("id, email, name, agency_name, tags")
-        .eq("status", "active");
+      const filter = (campaign.segment_filter as Record<string, any>) || {};
+      const fromEmail = filter.from_email || null;
+      const fromName = filter.from_name || null;
+      const from = fromEmail
+        ? (fromName ? `${fromName} <${fromEmail}>` : fromEmail)
+        : DEFAULT_FROM;
+      const replyTo = filter.reply_to || undefined;
+      const campaignTagName = filter.resend_campaign_tag || "broadcast";
 
-      const filter = campaign.segment_filter as Record<string, any> || {};
-      if (filter.tags && Array.isArray(filter.tags) && filter.tags.length > 0) {
-        query = query.overlaps("tags", filter.tags);
-      }
-      if (filter.source) {
-        query = query.eq("source", filter.source);
+      const baseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+      const trackFnUrl = `${baseUrl}/functions/v1/email-track`;
+      const publicOrigin = "https://coachlymancom.lovable.app";
+
+      // ---- test_recipients mode: one send per address, no segment lookup ----
+      if (Array.isArray(test_recipients) && test_recipients.length > 0) {
+        const results: any[] = [];
+        for (const rawAddr of test_recipients) {
+          const addr = String(rawAddr).trim();
+          if (!addr) continue;
+          try {
+            const previewContact = { email: addr, name: "Sharon", metadata_json: { first_name: "Sharon" } };
+            const html = personalize(campaign.html_body, previewContact);
+            const id = await sendEmail({
+              to: addr,
+              subject: `[PREVIEW] ${campaign.subject}`,
+              html,
+              from,
+              replyTo,
+              headers: {
+                "List-Unsubscribe": `<${publicOrigin}/email/preferences?email=${encodeURIComponent(addr)}>`,
+                "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+              },
+              tags: [
+                { name: "campaign", value: campaignTagName },
+                { name: "mode", value: "preview" },
+              ],
+              resendKey,
+            });
+            results.push({ to: addr, resend_id: id });
+          } catch (e) {
+            results.push({ to: addr, error: e instanceof Error ? e.message : String(e) });
+          }
+        }
+        return new Response(JSON.stringify({ success: true, preview: true, results }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
-      const { data: contacts, error: qErr } = await query.limit(1000);
-      if (qErr) throw new Error(`Query error: ${qErr.message}`);
-      if (!contacts || contacts.length === 0) throw new Error("No matching contacts");
+      // ---- Full-list send ----
+      // Paginate through all matching active contacts
+      const pageSize = 1000;
+      let offset = 0;
+      const contacts: any[] = [];
+      while (true) {
+        let q = serviceClient
+          .from("broadcast_contacts")
+          .select("id, email, name, agency_name, tags, metadata_json, is_unsubscribed")
+          .eq("status", "active")
+          .or("is_unsubscribed.is.null,is_unsubscribed.eq.false")
+          .range(offset, offset + pageSize - 1);
+
+        if (filter.tags && Array.isArray(filter.tags) && filter.tags.length > 0) {
+          q = q.overlaps("tags", filter.tags);
+        }
+        if (filter.source) q = q.eq("source", filter.source);
+
+        const { data: page, error: qErr } = await q;
+        if (qErr) throw new Error(`Query error: ${qErr.message}`);
+        if (!page || page.length === 0) break;
+        contacts.push(...page);
+        if (page.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      if (contacts.length === 0) throw new Error("No matching contacts");
+
+      // Load unsubscribed set once
+      const { data: unsubRows } = await serviceClient
+        .from("email_unsubscribes")
+        .select("email, resubscribed_at");
+      const unsubSet = new Set(
+        (unsubRows || [])
+          .filter((r: any) => !r.resubscribed_at)
+          .map((r: any) => (r.email || "").toLowerCase())
+      );
+
+      // Dedupe by lower(email)
+      const seen = new Set<string>();
+      const recipients = contacts.filter((c) => {
+        const e = (c.email || "").toLowerCase();
+        if (!e || seen.has(e) || unsubSet.has(e)) return false;
+        seen.add(e);
+        return true;
+      });
 
       let sent = 0;
       let failed = 0;
-      const baseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-      const trackFnUrl = `${baseUrl}/functions/v1/email-track`;
-      const unsubUrl = `${baseUrl.replace('.supabase.co', '.supabase.co').replace('https://', 'https://')}/functions/v1/email-track`;
+      const startedAt = Date.now();
 
-      // Check for A/B test
-      const { data: abTest } = await serviceClient
-        .from("email_ab_tests")
-        .select("*")
-        .eq("campaign_id", campaign_id)
-        .eq("status", "active")
-        .single();
-
-      for (const contact of contacts) {
-        // Check unsubscribe
-        const { data: unsub } = await serviceClient
-          .from("email_unsubscribes")
-          .select("id, resubscribed_at")
-          .eq("email", contact.email)
-          .single();
-        if (unsub && !unsub.resubscribed_at) continue;
-
-        // A/B test variant selection
-        let subject = campaign.subject;
-        let variant = null;
-        if (abTest && abTest.variable === "subject") {
-          const ratio = abTest.split_percentage / 100;
-          variant = Math.random() < ratio ? "A" : "B";
-          subject = variant === "A" ? abTest.variant_a : abTest.variant_b;
-        }
-
-        // Personalize
-        let html = campaign.html_body
-          .replace(/\{\{name\}\}/g, contact.name || "there")
-          .replace(/\{\{agency\}\}/g, contact.agency_name || "your agency")
-          .replace(/\{\{email\}\}/g, contact.email);
-
-        // Generate tracking ID
+      for (const contact of recipients) {
         const trackingId = crypto.randomUUID();
+        const emailLower = contact.email.toLowerCase();
+
+        let html = personalize(campaign.html_body, contact);
 
         // Wrap links for click tracking
         html = html.replace(
@@ -147,63 +245,74 @@ serve(async (req) => {
           }
         );
 
-        // Inject open tracking pixel
-        html = html.replace(
-          "</body>",
-          `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" /></body>`
-        );
-        // Fallback if no </body>
-        if (!html.includes("type=open")) {
+        // Open pixel
+        if (html.includes("</body>")) {
+          html = html.replace(
+            "</body>",
+            `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" /></body>`
+          );
+        } else {
           html += `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" />`;
         }
 
-        // Add unsubscribe link if not present
+        // Footer unsubscribe if not present
         if (!html.includes("unsubscribe")) {
-          html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="https://coachlymancom.lovable.app/email/preferences?email=${encodeURIComponent(contact.email)}" style="color:#999;">Unsubscribe</a> | <a href="https://coachlymancom.lovable.app/email/preferences?email=${encodeURIComponent(contact.email)}" style="color:#999;">Manage preferences</a></p>`;
+          html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Unsubscribe</a> | <a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Manage preferences</a></p>`;
         }
 
+        // Determine segment tag
+        const contactTags: string[] = Array.isArray(contact.tags) ? contact.tags : [];
+        const segment = contactTags.includes("focusos-import") ? "focusos-import" : "coachlyman";
+
         try {
-          const resendId = await sendEmail(contact.email, subject, html, resendKey);
+          const resendId = await sendEmail({
+            to: emailLower,
+            subject: campaign.subject,
+            html,
+            from,
+            replyTo,
+            headers: {
+              "List-Unsubscribe": `<${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
+            tags: [
+              { name: "campaign", value: campaignTagName },
+              { name: "segment", value: segment },
+            ],
+            resendKey,
+          });
           await serviceClient.from("broadcast_sends").insert({
             contact_id: contact.id,
             campaign_id: campaign.id,
-            email: contact.email,
-            subject,
+            email: emailLower,
+            subject: campaign.subject,
             status: "sent",
             resend_id: resendId,
             sent_at: new Date().toISOString(),
             tracking_id: trackingId,
-            variant,
           });
-
-          // Update A/B test counters
-          if (abTest && variant) {
-            const field = variant === "A" ? "variant_a_sends" : "variant_b_sends";
-            await serviceClient.from("email_ab_tests")
-              .update({ [field]: (abTest[field] || 0) + 1 })
-              .eq("id", abTest.id);
-          }
-
           sent++;
         } catch (err) {
           failed++;
           await serviceClient.from("broadcast_sends").insert({
             contact_id: contact.id,
             campaign_id: campaign.id,
-            email: contact.email,
-            subject,
+            email: emailLower,
+            subject: campaign.subject,
             status: "failed",
             error_message: err instanceof Error ? err.message : String(err),
             tracking_id: trackingId,
-            variant,
           });
         }
 
-        // Rate limit: ~10 emails/sec
-        if (sent % 10 === 0) await new Promise((r) => setTimeout(r, 1000));
+        // Throttle to ~8/sec
+        if ((sent + failed) % 8 === 0) {
+          const elapsed = Date.now() - startedAt;
+          const expected = ((sent + failed) / 8) * 1000;
+          if (expected > elapsed) await new Promise((r) => setTimeout(r, expected - elapsed));
+        }
       }
 
-      // Update campaign status with totals
       await serviceClient
         .from("broadcast_campaigns")
         .update({
@@ -214,17 +323,16 @@ serve(async (req) => {
         })
         .eq("id", campaign.id);
 
-      return new Response(JSON.stringify({ success: true, sent, failed }), {
+      return new Response(JSON.stringify({ success: true, sent, failed, total_recipients: recipients.length }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (action === "process_sequences") {
-      // Find enrollments that are due
       const now = new Date().toISOString();
       const { data: dueEnrollments } = await serviceClient
         .from("broadcast_enrollments")
-        .select("*, broadcast_contacts(id, email, name, agency_name), broadcast_sequences(id, name)")
+        .select("*, broadcast_contacts(id, email, name, agency_name, metadata_json), broadcast_sequences(id, name)")
         .eq("status", "active")
         .lte("next_send_at", now)
         .limit(50);
@@ -240,7 +348,6 @@ serve(async (req) => {
         const contact = enrollment.broadcast_contacts as any;
         if (!contact) continue;
 
-        // Get current step
         const { data: steps } = await serviceClient
           .from("broadcast_sequence_steps")
           .select("*")
@@ -248,7 +355,6 @@ serve(async (req) => {
           .order("step_order", { ascending: true });
 
         if (!steps || enrollment.current_step >= steps.length) {
-          // Sequence complete
           await serviceClient
             .from("broadcast_enrollments")
             .update({ status: "completed", completed_at: now })
@@ -257,13 +363,16 @@ serve(async (req) => {
         }
 
         const step = steps[enrollment.current_step];
-        let html = step.html_body
-          .replace(/\{\{name\}\}/g, contact.name || "there")
-          .replace(/\{\{agency\}\}/g, contact.agency_name || "your agency")
-          .replace(/\{\{email\}\}/g, contact.email);
+        const html = personalize(step.html_body, contact);
 
         try {
-          const resendId = await sendEmail(contact.email, step.subject, html, resendKey);
+          const resendId = await sendEmail({
+            to: contact.email,
+            subject: step.subject,
+            html,
+            from: DEFAULT_FROM,
+            resendKey,
+          });
           await serviceClient.from("broadcast_sends").insert({
             contact_id: contact.id,
             sequence_id: enrollment.sequence_id,
