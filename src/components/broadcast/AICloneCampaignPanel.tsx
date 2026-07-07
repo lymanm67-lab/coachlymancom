@@ -6,10 +6,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sparkles, Loader2, ClipboardPaste } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Sparkles, Loader2, ClipboardPaste, Eye, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BRANDS } from "@/components/marketing/constants";
+import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialog";
+
+type Draft = { id: string; name: string; subject: string; html_body: string };
 
 interface Props {
   onCreated?: () => void;
@@ -25,6 +29,11 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
   const [includeFollowUp, setIncludeFollowUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [previewDraft, setPreviewDraft] = useState<Draft | null>(null);
+  const [sendCampaign, setSendCampaign] = useState<Draft | null>(null);
+  const [testEmail, setTestEmail] = useState("");
+  const [testSendingId, setTestSendingId] = useState<string | null>(null);
 
   async function loadSample(matcher: string, slot: 1 | 2) {
     setLoadingSample(matcher);
@@ -84,14 +93,37 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
-      const count = (data as any)?.campaigns?.length ?? 1;
-      toast.success(`Created ${count} draft campaign${count > 1 ? "s" : ""}. Open Campaigns tab to review, edit, and schedule.`);
+      const created: Draft[] = (data as any)?.campaigns ?? [];
+      setDrafts((prev) => [...created, ...prev]);
+      toast.success(`Created ${created.length} draft${created.length !== 1 ? "s" : ""}. Review, send a test, or send the campaign below.`);
       setTopic("");
       onCreated?.();
     } catch (e: any) {
       toast.error(e.message || "Generation failed");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function sendTest(draft: Draft) {
+    const to = (testEmail || "").trim();
+    if (!to || !/.+@.+\..+/.test(to)) { toast.error("Enter a valid test email address"); return; }
+    setTestSendingId(draft.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("broadcast-send", {
+        body: {
+          action: "send_campaign",
+          campaign_id: draft.id,
+          test_recipients: [to],
+        },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      toast.success(`Test sent to ${to}`);
+    } catch (e: any) {
+      toast.error(e.message || "Test send failed");
+    } finally {
+      setTestSendingId(null);
     }
   }
 
@@ -203,7 +235,79 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
             Generate draft campaign
           </Button>
         </div>
+
+        {drafts.length > 0 && (
+          <div className="space-y-3 border-t pt-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <h4 className="text-sm font-semibold">Drafts created — review, test, or send</h4>
+              <div className="flex items-center gap-2">
+                <Label className="text-xs text-muted-foreground">Test address</Label>
+                <Input
+                  className="h-8 w-56 text-sm"
+                  placeholder="you@example.com"
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                />
+              </div>
+            </div>
+            {drafts.map((d) => (
+              <div key={d.id} className="rounded-md border p-3 flex flex-wrap items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold truncate">{d.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">Subject: {d.subject}</p>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => setPreviewDraft(d)}>
+                  <Eye className="h-3.5 w-3.5 mr-1" /> Review
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={testSendingId === d.id}
+                  onClick={() => sendTest(d)}
+                >
+                  {testSendingId === d.id
+                    ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                    : <Mail className="h-3.5 w-3.5 mr-1" />}
+                  Send test
+                </Button>
+                <Button size="sm" onClick={() => setSendCampaign(d)}>
+                  <Send className="h-3.5 w-3.5 mr-1" /> Send campaign
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
       </CardContent>
+
+      {/* Review preview */}
+      <Dialog open={!!previewDraft} onOpenChange={(o) => !o && setPreviewDraft(null)}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{previewDraft?.name}</DialogTitle>
+            <DialogDescription>Subject: {previewDraft?.subject}</DialogDescription>
+          </DialogHeader>
+          {previewDraft && (
+            <div
+              className="prose prose-sm max-w-none border rounded-md p-4 bg-background"
+              dangerouslySetInnerHTML={{ __html: previewDraft.html_body }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Send campaign (recipient picker + send) */}
+      {sendCampaign && (
+        <RecipientPreviewDialog
+          open={!!sendCampaign}
+          onOpenChange={(o) => !o && setSendCampaign(null)}
+          campaignId={sendCampaign.id}
+          campaignName={sendCampaign.name}
+          onSent={() => {
+            setSendCampaign(null);
+            setDrafts((prev) => prev.filter((x) => x.id !== sendCampaign.id));
+          }}
+        />
+      )}
     </Card>
   );
 }

@@ -148,7 +148,7 @@ Return JSON only.`;
     const { data: inserted, error: insErr } = await supabase
       .from("broadcast_campaigns")
       .insert(rows)
-      .select("id, name, subject");
+      .select("id, name, subject, html_body");
     if (insErr) throw insErr;
 
     return new Response(JSON.stringify({ ok: true, campaigns: inserted }), {
