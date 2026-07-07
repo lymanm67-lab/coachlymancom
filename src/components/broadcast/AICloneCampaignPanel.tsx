@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sparkles, Loader2, ClipboardPaste } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { BRANDS } from "@/components/marketing/constants";
 
 interface Props {
   onCreated?: () => void;
@@ -20,6 +21,7 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
   const [topic, setTopic] = useState("");
   const [campaignName, setCampaignName] = useState("");
   const [tone, setTone] = useState("Match the samples");
+  const [brand, setBrand] = useState<string>("Growth Tools");
   const [includeFollowUp, setIncludeFollowUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
@@ -76,6 +78,7 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
           topic,
           campaignName,
           tone,
+          brand: brand === "__none" ? null : brand,
           includeFollowUp,
         },
       });
@@ -154,7 +157,7 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
           />
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-4">
           <div className="space-y-1">
             <Label>Campaign name</Label>
             <Input
@@ -162,6 +165,16 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
               value={campaignName}
               onChange={(e) => setCampaignName(e.target.value)}
             />
+          </div>
+          <div className="space-y-1">
+            <Label>Brand</Label>
+            <Select value={brand} onValueChange={setBrand}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none">No brand</SelectItem>
+                {BRANDS.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1">
             <Label>Tone</Label>

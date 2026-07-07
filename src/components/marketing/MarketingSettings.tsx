@@ -45,6 +45,10 @@ const MarketingSettings = () => {
               <Label>Sacred Greeks</Label>
               <Input defaultValue="Start the Training" />
             </div>
+            <div className="space-y-2">
+              <Label>Growth Tools</Label>
+              <Input defaultValue="Meet the Partner" />
+            </div>
           </div>
         </div>
 

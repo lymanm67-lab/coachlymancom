@@ -32,9 +32,10 @@ import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverview
 import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialog";
 import CampaignTimeseriesChart from "@/components/broadcast/CampaignTimeseriesChart";
 import ScheduleCampaignDialog from "@/components/broadcast/ScheduleCampaignDialog";
+import { BRANDS } from "@/components/marketing/constants";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
-type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; scheduled_at: string | null; created_at: string };
+type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; brand: string | null; segment_filter: any; status: string; sent_at: string | null; scheduled_at: string | null; created_at: string };
 type Sequence = { id: string; name: string; trigger_type: string; is_active: boolean; created_at: string };
 type SendLog = { id: string; email: string; subject: string; status: string; sent_at: string | null; error_message: string | null; created_at: string };
 
@@ -54,7 +55,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
   // Campaign form
   const [showCampaignForm, setShowCampaignForm] = useState(false);
-  const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "" });
+  const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "", brand: "" });
+  const [brandFilter, setBrandFilter] = useState<string>("all");
   const [sending, setSending] = useState(false);
   const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
   const [scheduleCampaign, setScheduleCampaign] = useState<Campaign | null>(null);
@@ -139,10 +141,11 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
       html_body: campaignForm.html_body,
       segment_filter: segFilter,
       status: "draft",
+      brand: campaignForm.brand || null,
     });
     if (error) { toast.error(error.message); return; }
     toast.success("Campaign created");
-    setCampaignForm({ name: "", subject: "", html_body: "", segment_tags: "" });
+    setCampaignForm({ name: "", subject: "", html_body: "", segment_tags: "", brand: "" });
     setShowCampaignForm(false);
     fetchAll();
   };
@@ -387,9 +390,21 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                           <Input value={campaignForm.subject} onChange={(e) => setCampaignForm({ ...campaignForm, subject: e.target.value })} placeholder="Your compliance deadline is coming up..." />
                         </div>
                       </div>
-                      <div>
-                        <Label>Segment by Tags (optional, comma-separated)</Label>
-                        <Input value={campaignForm.segment_tags} onChange={(e) => setCampaignForm({ ...campaignForm, segment_tags: e.target.value })} placeholder="dodd-provider" />
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label>Brand (optional)</Label>
+                          <Select value={campaignForm.brand || "__none"} onValueChange={(v) => setCampaignForm({ ...campaignForm, brand: v === "__none" ? "" : v })}>
+                            <SelectTrigger><SelectValue placeholder="No brand" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="__none">No brand</SelectItem>
+                              {BRANDS.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label>Segment by Tags (optional, comma-separated)</Label>
+                          <Input value={campaignForm.segment_tags} onChange={(e) => setCampaignForm({ ...campaignForm, segment_tags: e.target.value })} placeholder="dodd-provider" />
+                        </div>
                       </div>
                       <div>
                         <Label>Email Body (HTML) — Use {"{{name}}"}, {"{{agency}}"}, {"{{email}}"} for personalization</Label>
@@ -400,11 +415,36 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   </Card>
                 )}
 
-                {campaigns.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-8">No campaigns yet</p>
+                {/* Brand filter chips */}
+                <div className="flex gap-2 flex-wrap">
+                  <button
+                    onClick={() => setBrandFilter("all")}
+                    className={`text-xs px-3 py-1 rounded-full border font-medium transition-all ${brandFilter === "all" ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"}`}
+                  >All Brands</button>
+                  {BRANDS.map((b) => (
+                    <button
+                      key={b}
+                      onClick={() => setBrandFilter(b)}
+                      className={`text-xs px-3 py-1 rounded-full border font-medium transition-all ${brandFilter === b ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"}`}
+                    >{b}</button>
+                  ))}
+                  <button
+                    onClick={() => setBrandFilter("__none")}
+                    className={`text-xs px-3 py-1 rounded-full border font-medium transition-all ${brandFilter === "__none" ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/30"}`}
+                  >Unassigned</button>
+                </div>
+
+                {(() => {
+                  const visibleCampaigns = brandFilter === "all"
+                    ? campaigns
+                    : brandFilter === "__none"
+                      ? campaigns.filter((c) => !c.brand)
+                      : campaigns.filter((c) => c.brand === brandFilter);
+                  return visibleCampaigns.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">No campaigns {brandFilter !== "all" ? `for ${brandFilter === "__none" ? "unassigned brand" : brandFilter}` : "yet"}</p>
                 ) : (
                   <div className="space-y-3">
-                    {campaigns.map((c) => {
+                    {visibleCampaigns.map((c) => {
                       const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
                         sent: "default",
                         scheduled: "outline",
@@ -420,6 +460,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                               <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
                               <div className="flex flex-wrap gap-2 mt-1 items-center">
                                 <Badge variant={statusVariant[c.status] ?? "secondary"} className="capitalize">{c.status}</Badge>
+                                {c.brand && <Badge variant="outline" className="text-[10px]">{c.brand}</Badge>}
                                 {c.status === "scheduled" && c.scheduled_at && (
                                   <span className="text-xs text-muted-foreground flex items-center gap-1">
                                     <CalendarClock className="h-3 w-3" />
@@ -452,7 +493,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                       );
                     })}
                   </div>
-                )}
+                );
+                })()}
               </CardContent>
             </Card>
           </TabsContent>
