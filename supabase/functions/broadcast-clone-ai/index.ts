@@ -14,6 +14,7 @@ interface Body {
   tone?: string;
   brand?: string | null;
   includeFollowUp?: boolean;
+  followUpDays?: number;
 }
 
 const MODEL = "google/gemini-2.5-flash";
@@ -37,6 +38,7 @@ serve(async (req) => {
     const sample2 = (body.sample2 || "").trim();
     const tone = (body.tone || "Match the samples").trim();
     const includeFollowUp = !!body.includeFollowUp;
+    const followUpDays = Math.max(1, Math.min(30, Number(body.followUpDays) || 3));
 
     const guard = await createAIGuard({ req, functionName: "broadcast-clone-ai", model: MODEL, allowAnon: false });
     if (guard.quotaExceeded) return guard.quotaResponse!;
@@ -61,7 +63,7 @@ ${sample1}
 """
 ${sample2 ? `\nSAMPLE EMAIL 2 (also mimic):\n"""\n${sample2}\n"""\n` : ""}
 ${includeFollowUp
-  ? 'Produce TWO emails: email1 is the primary send; email2 is a 3-day follow-up that references email1 without repeating it.'
+  ? `Produce TWO emails: email1 is the primary send; email2 is a ${followUpDays}-day follow-up that references email1 without repeating it.`
   : 'Produce ONE email (email1).'}
 
 Return JSON only.`;
@@ -151,7 +153,7 @@ Return JSON only.`;
       .select("id, name, subject, html_body");
     if (insErr) throw insErr;
 
-    return new Response(JSON.stringify({ ok: true, campaigns: inserted }), {
+    return new Response(JSON.stringify({ ok: true, campaigns: inserted, followUpDays }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
