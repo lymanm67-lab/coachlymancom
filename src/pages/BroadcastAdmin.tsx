@@ -32,9 +32,10 @@ import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverview
 import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialog";
 import CampaignTimeseriesChart from "@/components/broadcast/CampaignTimeseriesChart";
 import ScheduleCampaignDialog from "@/components/broadcast/ScheduleCampaignDialog";
+import { BRANDS } from "@/components/marketing/constants";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
-type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; segment_filter: any; status: string; sent_at: string | null; scheduled_at: string | null; created_at: string };
+type Campaign = { id: string; name: string; subject: string; html_body: string; campaign_type: string; brand: string | null; segment_filter: any; status: string; sent_at: string | null; scheduled_at: string | null; created_at: string };
 type Sequence = { id: string; name: string; trigger_type: string; is_active: boolean; created_at: string };
 type SendLog = { id: string; email: string; subject: string; status: string; sent_at: string | null; error_message: string | null; created_at: string };
 
@@ -54,7 +55,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
   // Campaign form
   const [showCampaignForm, setShowCampaignForm] = useState(false);
-  const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "" });
+  const [campaignForm, setCampaignForm] = useState({ name: "", subject: "", html_body: "", segment_tags: "", brand: "" });
+  const [brandFilter, setBrandFilter] = useState<string>("all");
   const [sending, setSending] = useState(false);
   const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
   const [scheduleCampaign, setScheduleCampaign] = useState<Campaign | null>(null);
@@ -139,10 +141,11 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
       html_body: campaignForm.html_body,
       segment_filter: segFilter,
       status: "draft",
+      brand: campaignForm.brand || null,
     });
     if (error) { toast.error(error.message); return; }
     toast.success("Campaign created");
-    setCampaignForm({ name: "", subject: "", html_body: "", segment_tags: "" });
+    setCampaignForm({ name: "", subject: "", html_body: "", segment_tags: "", brand: "" });
     setShowCampaignForm(false);
     fetchAll();
   };
