@@ -70,13 +70,15 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    const [cRes, cCount, cActive, campRes, seqRes, logRes] = await Promise.all([
+    const [cRes, cCount, cActive, campRes, seqRes, logRes, sentCount, failedCount] = await Promise.all([
       supabase.from("broadcast_contacts").select("*").order("created_at", { ascending: false }).limit(CONTACT_PAGE_SIZE),
       supabase.from("broadcast_contacts").select("*", { count: "exact", head: true }),
       supabase.from("broadcast_contacts").select("*", { count: "exact", head: true }).eq("status", "active"),
       supabase.from("broadcast_campaigns").select("*").order("created_at", { ascending: false }),
       supabase.from("broadcast_sequences").select("*").order("created_at", { ascending: false }),
       supabase.from("broadcast_sends").select("id, email, subject, status, sent_at, error_message, created_at").order("created_at", { ascending: false }).limit(100),
+      supabase.from("broadcast_sends").select("*", { count: "exact", head: true }).eq("status", "sent"),
+      supabase.from("broadcast_sends").select("*", { count: "exact", head: true }).in("status", ["failed", "bounced", "complained"]),
     ]);
 
     if (cRes.data) setContacts(cRes.data as Contact[]);
@@ -88,8 +90,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
     const active = cActive.count ?? 0;
     setTotalContactCount(total);
     setActiveContactCount(active);
-    const sent = logRes.data?.filter((l: any) => l.status === "sent").length || 0;
-    const failed = logRes.data?.filter((l: any) => l.status === "failed").length || 0;
+    const sent = sentCount.count ?? 0;
+    const failed = failedCount.count ?? 0;
     setStats({ total, active, sent, failed });
     setLoading(false);
   }, []);
