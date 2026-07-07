@@ -153,7 +153,7 @@ Return JSON only.`;
       .select("id, name, subject, html_body");
     if (insErr) throw insErr;
 
-    return new Response(JSON.stringify({ ok: true, campaigns: inserted }), {
+    return new Response(JSON.stringify({ ok: true, campaigns: inserted, followUpDays }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
