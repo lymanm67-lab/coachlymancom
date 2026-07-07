@@ -93,13 +93,41 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
           tone,
           brand: brand === "__none" ? null : brand,
           includeFollowUp,
+          followUpDays,
         },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
       const created: Draft[] = (data as any)?.campaigns ?? [];
-      setDrafts((prev) => [...created, ...prev]);
-      toast.success(`Created ${created.length} draft${created.length !== 1 ? "s" : ""}. Review, send a test, or send the campaign below.`);
+      const respFollowUpDays = Number((data as any)?.followUpDays) || followUpDays;
+
+      // Auto-schedule if the user picked a start date
+      let scheduledCreated = created;
+      if (scheduleAt) {
+        const startMs = new Date(scheduleAt).getTime();
+        if (!isNaN(startMs) && startMs > Date.now() - 30_000) {
+          const updates = await Promise.all(
+            created.map(async (d) => {
+              const isFollowUp = /Follow-up/i.test(d.name);
+              const when = new Date(
+                isFollowUp ? startMs + respFollowUpDays * 86400000 : startMs
+              ).toISOString();
+              const { error: upErr } = await supabase
+                .from("broadcast_campaigns")
+                .update({ status: "scheduled", scheduled_at: when })
+                .eq("id", d.id);
+              if (upErr) return d;
+              return { ...d, scheduled_at: when };
+            })
+          );
+          scheduledCreated = updates;
+          toast.success(`Scheduled ${updates.length} campaign${updates.length !== 1 ? "s" : ""} starting ${new Date(startMs).toLocaleString()}`);
+        }
+      } else {
+        toast.success(`Created ${created.length} draft${created.length !== 1 ? "s" : ""}. Review, test, schedule, or send below.`);
+      }
+
+      setDrafts((prev) => [...scheduledCreated, ...prev]);
       setTopic("");
       onCreated?.();
     } catch (e: any) {
