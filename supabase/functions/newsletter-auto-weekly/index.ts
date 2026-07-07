@@ -63,16 +63,17 @@ Deno.serve(async (req) => {
     const subject_line = title.length > 55 ? title.slice(0, 52) + "..." : title;
     const preview_text = `This week on ${theme.pillar}. One shift, one story, one move.`;
 
-    // 3. Try to push to Beehiiv as a draft. If Beehiiv rejects (non-enterprise plan),
-    // we still save the draft to newsletter_issues so it can be reviewed and sent from the app.
+    // 3. Try to push to Beehiiv as a draft. If Beehiiv rejects (non-enterprise plan
+    // or bad publication id), we still save the draft locally.
     const bhKey = Deno.env.get("BEEHIIV_API_KEY");
-    const rawPubId = Deno.env.get("BEEHIIV_PUBLICATION_ID") ?? "";
-    const pubId = rawPubId.startsWith("pub_") ? rawPubId : `pub_${rawPubId}`;
+    const rawPubId = (Deno.env.get("BEEHIIV_PUBLICATION_ID") ?? "").trim();
+    const pubId = rawPubId.startsWith("pub_") ? rawPubId : (rawPubId ? `pub_${rawPubId}` : "");
+    const pubIdValid = /^pub_[0-9a-fA-F-]+$/.test(pubId);
 
     let beehiivId: string | null = null;
     let beehiivError: string | null = null;
 
-    if (bhKey && pubId) {
+    if (bhKey && pubIdValid) {
       const bhResp = await fetch(`https://api.beehiiv.com/v2/publications/${pubId}/posts`, {
         method: "POST",
         headers: { Authorization: `Bearer ${bhKey}`, "Content-Type": "application/json" },
@@ -92,24 +93,40 @@ Deno.serve(async (req) => {
         beehiivError = bhResult?.errors?.[0]?.message || `Beehiiv ${bhResp.status}`;
         console.warn("beehiiv draft skipped", beehiivError);
       }
+    } else if (bhKey && !pubIdValid) {
+      beehiivError = "BEEHIIV_PUBLICATION_ID is not in required format pub_<uuid>";
+      console.warn(beehiivError);
     }
 
-    // 4. Always save to newsletter_issues so it's reviewable in the app
+    // 4. Always save to newsletter_issues so it's reviewable in the app.
+    // Match the actual schema: title_line1/title_line2, excerpt, body_markdown,
+    // published (bool), data_json for extra metadata.
     const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70)}-${Date.now().toString(36)}`;
+    const today = new Date().toISOString().slice(0, 10);
     const { error: insertErr } = await supabase.from("newsletter_issues").insert({
       slug,
-      title,
-      subject_line,
-      preview_text,
-      body_html: html,
-      pillar: theme.pillar,
-      status: "draft",
-      scheduled_at: null,
-      beehiiv_post_id: beehiivId,
+      title_line1: theme.pillar,
+      title_line2: theme.topic,
+      excerpt: preview_text,
+      body_markdown: html,
+      theme: theme.pillar,
+      issue_date: today,
+      published: false,
+      data_json: {
+        source: "newsletter-auto-weekly",
+        subject_line,
+        preview_text,
+        pillar: theme.pillar,
+        beehiiv_post_id: beehiivId,
+        beehiiv_error: beehiivError,
+      },
     });
-    if (insertErr) console.warn("log insert failed", insertErr.message);
+    if (insertErr) {
+      console.error("newsletter_issues insert failed", insertErr.message);
+      return json({ error: `save failed: ${insertErr.message}`, beehiiv_id: beehiivId, beehiiv_error: beehiivError }, 500);
+    }
 
-    console.log("weekly newsletter drafted", { title, beehiivId, beehiivError });
+    console.log("weekly newsletter drafted", { title, slug, beehiivId, beehiivError });
     return json({ ok: true, title, slug, beehiiv_id: beehiivId, beehiiv_error: beehiivError });
   } catch (e) {
     console.error("weekly automation failed", e);
