@@ -19,26 +19,45 @@ serve(async (req) => {
     });
 
     const nowIso = new Date().toISOString();
-    const { data: due, error } = await serviceClient
+    const staleCutoff = new Date(Date.now() - 3 * 60 * 1000).toISOString(); // 3 min
+
+    // Pick up: (a) scheduled + due, or (b) sending but stalled (updated_at old)
+    const { data: dueScheduled } = await serviceClient
       .from("broadcast_campaigns")
-      .select("id, name, scheduled_at, status")
+      .select("id, name, scheduled_at, status, updated_at")
       .eq("status", "scheduled")
       .lte("scheduled_at", nowIso)
       .limit(20);
 
-    if (error) throw new Error(error.message);
+    const { data: staleSending } = await serviceClient
+      .from("broadcast_campaigns")
+      .select("id, name, scheduled_at, status, updated_at")
+      .eq("status", "sending")
+      .lt("updated_at", staleCutoff)
+      .limit(20);
+
+    const due = [...(dueScheduled ?? []), ...(staleSending ?? [])];
 
     const results: Array<{ id: string; name: string; ok: boolean; detail?: string }> = [];
 
-    for (const c of due ?? []) {
-      // Claim atomically: only flip if still 'scheduled'
-      const { data: claimed, error: claimErr } = await serviceClient
-        .from("broadcast_campaigns")
-        .update({ status: "sending", updated_at: nowIso })
-        .eq("id", c.id)
-        .eq("status", "scheduled")
-        .select("id")
-        .maybeSingle();
+    for (const c of due) {
+      // Claim: for 'scheduled' flip to 'sending'; for stale 'sending' just touch updated_at
+      const { data: claimed, error: claimErr } = c.status === "scheduled"
+        ? await serviceClient
+            .from("broadcast_campaigns")
+            .update({ status: "sending", updated_at: nowIso })
+            .eq("id", c.id)
+            .eq("status", "scheduled")
+            .select("id")
+            .maybeSingle()
+        : await serviceClient
+            .from("broadcast_campaigns")
+            .update({ updated_at: nowIso })
+            .eq("id", c.id)
+            .eq("status", "sending")
+            .lt("updated_at", staleCutoff)
+            .select("id")
+            .maybeSingle();
 
       if (claimErr || !claimed) {
         results.push({ id: c.id, name: c.name, ok: false, detail: "could not claim" });
@@ -46,6 +65,10 @@ serve(async (req) => {
       }
 
       try {
+        // Fire-and-forget with short client timeout — broadcast-send runs in
+        // background via EdgeRuntime.waitUntil and updates status when done.
+        const ac = new AbortController();
+        const t = setTimeout(() => ac.abort(), 15000);
         const resp = await fetch(`${supabaseUrl}/functions/v1/broadcast-send`, {
           method: "POST",
           headers: {
@@ -53,25 +76,19 @@ serve(async (req) => {
             "x-internal-secret": serviceRoleKey,
           },
           body: JSON.stringify({ action: "send_campaign", campaign_id: c.id }),
+          signal: ac.signal,
         });
+        clearTimeout(t);
         const detail = await resp.text();
-        if (!resp.ok) {
-          await serviceClient
-            .from("broadcast_campaigns")
-            .update({ status: "failed", updated_at: new Date().toISOString() })
-            .eq("id", c.id);
-          results.push({ id: c.id, name: c.name, ok: false, detail });
-        } else {
-          results.push({ id: c.id, name: c.name, ok: true });
-        }
+        results.push({ id: c.id, name: c.name, ok: resp.ok, detail: resp.ok ? "kicked" : detail });
+        // Don't mark failed on non-ok — next tick will re-attempt via stall detection
       } catch (e) {
-        await serviceClient
-          .from("broadcast_campaigns")
-          .update({ status: "failed", updated_at: new Date().toISOString() })
-          .eq("id", c.id);
-        results.push({ id: c.id, name: c.name, ok: false, detail: String(e) });
+        // Connection aborted / timed out — background task is still running.
+        // Do NOT flip to failed; next tick's stall detector will resume if needed.
+        results.push({ id: c.id, name: c.name, ok: true, detail: `kicked (client timeout: ${String(e)})` });
       }
     }
+
 
     return new Response(
       JSON.stringify({ checked_at: nowIso, processed: results.length, results }),
