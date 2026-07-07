@@ -1,65 +1,44 @@
 ## Goal
 
-Skip the 8-step AI campaign wizard for email blasts. In `/admin/broadcasts` → **Builder**, add a paste-in "Clone with AI" panel where you drop one or two sample emails (like the SharonAnn or Burnett sequence) plus a short topic prompt, and get a new draft campaign (subject + HTML body, optionally a follow-up email) saved straight into `broadcast_campaigns` as a draft.
+Add **Growth Tools** as a fourth brand alongside Coach Lyman, FDCA, and Sacred Greeks so campaigns tagged Growth Tools show up in the AI Marketing dashboard chip filter and in Email Broadcasts.
 
-This uses **one AI call** per generation instead of the multi-step marketing pipeline — cheap, predictable, and re-usable.
+## Changes
 
-## What you'll see in the UI
+### 1. Add the brand to the shared list
+`src/components/marketing/constants.ts` — append `"Growth Tools"` to `BRANDS`.
 
-New card at the top of the **Builder** tab (above the existing template builder):
+This alone lights up:
+- **AI Marketing → Dashboard** brand chip row (Coach Lyman, FDCA, Sacred Greeks, **Growth Tools**, All Brands stats).
+- **New Campaign** intake form brand dropdown.
+- **Content Studio**, **Asset Brief Builder**, **Prompt Vault** brand selects and filters.
 
-```text
-┌─ Clone with AI ────────────────────────────────────────────┐
-│ [ Load sample: SharonAnn ▾ ]  [ Load sample: Burnett ▾ ]   │
-│                                                            │
-│ Sample email 1 (paste subject + body):                     │
-│ [ big textarea ]                                           │
-│                                                            │
-│ Sample email 2 – follow-up (optional):                     │
-│ [ big textarea ]                                           │
-│                                                            │
-│ New campaign is about:                                     │
-│ [ single line — e.g. "Introduce Dr. Rita on grief work" ]  │
-│                                                            │
-│ Campaign name: [____]  Follow-up? [x]  Tone: [Match ▾]     │
-│                                                            │
-│                  [ Generate draft campaign ]               │
-└────────────────────────────────────────────────────────────┘
-```
+### 2. Add the brand label in Marketing Settings
+`src/components/marketing/MarketingSettings.tsx` has three hardcoded brand rows — add a fourth **Growth Tools** row so the brand-voice settings surface it too.
 
-After generation:
-- 1 or 2 rows appear in `broadcast_campaigns` as **draft** status.
-- Toast: "Draft(s) created — open Campaigns tab to review, edit, schedule, or send."
-- No auto-send. You edit in the existing campaign editor and hit Schedule when ready.
+### 3. Tag broadcasts with a brand + filter them
+Currently `broadcast_campaigns` has no `brand` column, so broadcasts can't be attributed to a brand.
 
-## How it works (technical)
+- **DB migration:** add nullable `brand text` on `broadcast_campaigns` (no backfill; existing rows stay unassigned).
+- **Builder tab — "Clone with AI" panel:** add a Brand select (defaults to Growth Tools when the panel is opened for that brand). The edge function `broadcast-clone-ai` stores it on the draft.
+- **Email Template Builder path:** when saving a draft from that card, pass through the selected brand.
+- **Email Broadcasts list (`/admin/broadcasts` Campaigns tab):** add a brand chip filter row (All / Coach Lyman / FDCA / Sacred Greeks / Growth Tools) that filters the visible campaign list.
 
-1. **New edge function** `broadcast-clone-ai` (Lovable AI Gateway, `google/gemini-2.5-flash` — cheapest capable model, no user key needed).
-   - Input: `{ sample1, sample2?, topic, tone, includeFollowUp, campaignName }`.
-   - Prompt tells the model: match voice, structure, length, CTA style of the sample(s); output strict JSON `{ email1: {subject, html}, email2?: {subject, html} }`.
-   - Server writes rows into `broadcast_campaigns` (status=draft) using service role. Returns the new campaign IDs.
-   - Enforces the existing 100/day AI quota (`get_daily_ai_usage`) so nothing runs away.
-
-2. **New component** `src/components/broadcast/AICloneCampaignPanel.tsx` — the card above. Two sample loaders pull the SharonAnn / Burnett campaigns straight from `broadcast_campaigns` by name so you always get the current copy.
-
-3. **Wire it in** at the top of the Builder `TabsContent` in `BroadcastAdmin.tsx`. Existing template builder stays untouched below.
-
-## Non-goals (to keep credits low)
-
-- No new campaign-planner wizard, no persona generation, no image gen.
-- No changes to schedule/send pipeline — reuses the current draft → schedule → send flow.
-- No new DB tables. Draft rows go into the existing `broadcast_campaigns`.
+### 4. Reflect the brand on the AI Marketing dashboard broadcast section
+`MarketingDashboard.tsx` already lists "Recent Email Broadcasts". Show the `brand` label on each row and respect the active brand chip when filtering broadcasts (Growth Tools chip → only Growth Tools broadcasts).
 
 ## Files touched
 
-- **New:** `supabase/functions/broadcast-clone-ai/index.ts`
-- **New:** `src/components/broadcast/AICloneCampaignPanel.tsx`
-- **Edit:** `src/pages/BroadcastAdmin.tsx` (add the panel at top of Builder tab — ~5 lines)
+- **Edit:** `src/components/marketing/constants.ts`
+- **Edit:** `src/components/marketing/MarketingSettings.tsx`
+- **Edit:** `src/components/broadcast/AICloneCampaignPanel.tsx` (Brand select)
+- **Edit:** `supabase/functions/broadcast-clone-ai/index.ts` (persist brand)
+- **Edit:** `src/pages/BroadcastAdmin.tsx` (brand chip filter + pass brand on template-builder save)
+- **Edit:** `src/components/marketing/MarketingDashboard.tsx` (show + filter broadcasts by brand)
+- **Migration:** `alter table broadcast_campaigns add column brand text`
 
-## Estimated cost per generation
+## Non-goals
 
-~1 Lovable AI call (Gemini Flash) = pennies. Compare to the 8-step campaign builder which fires multiple agent calls per step.
-
----
+- No new dashboard section, no new hub, no new pillar color assignment (Growth Tools uses the default accent unless you later say otherwise).
+- No backfilling old broadcasts — you can retag them by editing each draft, or we can bulk-tag on request.
 
 Approve and I'll build it.

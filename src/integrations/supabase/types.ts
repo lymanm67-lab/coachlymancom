@@ -3217,6 +3217,7 @@ export type Database = {
       }
       broadcast_campaigns: {
         Row: {
+          brand: string | null
           campaign_type: string
           channels: string[] | null
           created_at: string
@@ -3237,6 +3238,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          brand?: string | null
           campaign_type?: string
           channels?: string[] | null
           created_at?: string
@@ -3257,6 +3259,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brand?: string | null
           campaign_type?: string
           channels?: string[] | null
           created_at?: string
