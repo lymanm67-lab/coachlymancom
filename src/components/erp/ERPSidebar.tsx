@@ -5,6 +5,7 @@ import {
   Bot, Megaphone, BarChart3, Settings, Grid3X3, ChevronLeft,
   ChevronRight, Layers, UserCircle, UsersRound, Briefcase,
   Package, LineChart, Calendar, BookOpen, Radar, Podcast, Mic,
+  ListChecks,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -133,6 +134,16 @@ const ERPSidebar = ({ active, onModuleChange }: ERPSidebarProps) => {
         >
           <Podcast className="w-4.5 h-4.5 shrink-0" />
           {!collapsed && <span className="truncate">Podcast Guests</span>}
+        </Link>
+        <Link
+          to="/admin/podcast"
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all",
+          )}
+          title={collapsed ? "Approvals" : undefined}
+        >
+          <ListChecks className="w-4.5 h-4.5 shrink-0" />
+          {!collapsed && <span className="truncate">Approvals</span>}
         </Link>
         <Link
           to="/admin/podcast-studio"
