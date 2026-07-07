@@ -1,9 +1,10 @@
 import { useCampaigns } from "../marketing/hooks";
 import { Link } from "react-router-dom";
-import { Rocket, Plus, ArrowRight, Clock, CheckCircle, Loader2, LayoutDashboard, Sparkles, FileText, Target, Globe, Palette } from "lucide-react";
+import { Rocket, Plus, ArrowRight, Clock, CheckCircle, Loader2, LayoutDashboard, Sparkles, FileText, Target, Globe, Palette, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AI_AGENTS, BRANDS } from "../marketing/constants";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; label: string }> = {
   draft: { icon: Clock, color: "text-muted-foreground", label: "Draft" },
