@@ -29,6 +29,11 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
   const [includeFollowUp, setIncludeFollowUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [previewDraft, setPreviewDraft] = useState<Draft | null>(null);
+  const [sendCampaign, setSendCampaign] = useState<Draft | null>(null);
+  const [testEmail, setTestEmail] = useState("");
+  const [testSendingId, setTestSendingId] = useState<string | null>(null);
 
   async function loadSample(matcher: string, slot: 1 | 2) {
     setLoadingSample(matcher);
@@ -88,14 +93,37 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
-      const count = (data as any)?.campaigns?.length ?? 1;
-      toast.success(`Created ${count} draft campaign${count > 1 ? "s" : ""}. Open Campaigns tab to review, edit, and schedule.`);
+      const created: Draft[] = (data as any)?.campaigns ?? [];
+      setDrafts((prev) => [...created, ...prev]);
+      toast.success(`Created ${created.length} draft${created.length !== 1 ? "s" : ""}. Review, send a test, or send the campaign below.`);
       setTopic("");
       onCreated?.();
     } catch (e: any) {
       toast.error(e.message || "Generation failed");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function sendTest(draft: Draft) {
+    const to = (testEmail || "").trim();
+    if (!to || !/.+@.+\..+/.test(to)) { toast.error("Enter a valid test email address"); return; }
+    setTestSendingId(draft.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("broadcast-send", {
+        body: {
+          action: "send_campaign",
+          campaign_id: draft.id,
+          test_recipients: [to],
+        },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      toast.success(`Test sent to ${to}`);
+    } catch (e: any) {
+      toast.error(e.message || "Test send failed");
+    } finally {
+      setTestSendingId(null);
     }
   }
 
