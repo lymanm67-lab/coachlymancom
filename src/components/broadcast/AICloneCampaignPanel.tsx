@@ -21,6 +21,7 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
   const [topic, setTopic] = useState("");
   const [campaignName, setCampaignName] = useState("");
   const [tone, setTone] = useState("Match the samples");
+  const [brand, setBrand] = useState<string>("Growth Tools");
   const [includeFollowUp, setIncludeFollowUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
@@ -77,6 +78,7 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
           topic,
           campaignName,
           tone,
+          brand: brand === "__none" ? null : brand,
           includeFollowUp,
         },
       });
