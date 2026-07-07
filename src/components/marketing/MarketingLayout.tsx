@@ -2,7 +2,7 @@ import { Link, useLocation, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Rocket, Sparkles, Zap, MessageSquare,
-  Users, Settings, ChevronLeft, Plus, Wrench, Brain, Radio,
+  Users, Settings, ChevronLeft, Plus, Wrench, Brain, Radio, Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
