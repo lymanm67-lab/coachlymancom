@@ -14,7 +14,7 @@ import { BRANDS } from "@/components/marketing/constants";
 import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialog";
 import ScheduleCampaignDialog from "@/components/broadcast/ScheduleCampaignDialog";
 
-type Draft = { id: string; name: string; subject: string; html_body: string };
+type Draft = { id: string; name: string; subject: string; html_body: string; scheduled_at?: string | null };
 
 interface Props {
   onCreated?: () => void;
