@@ -102,7 +102,7 @@ export const AI_AGENTS: AIAgent[] = [
   },
 ];
 
-export const BRANDS = ["Coach Lyman", "Focused Driven Compliance Advisors (FDCA)", "Sacred Greeks"] as const;
+export const BRANDS = ["Coach Lyman", "Focused Driven Compliance Advisors (FDCA)", "Sacred Greeks", "Growth Tools"] as const;
 export type Brand = (typeof BRANDS)[number];
 
 export const CAMPAIGN_STATUSES = ["draft", "in_progress", "review", "completed", "archived"] as const;
