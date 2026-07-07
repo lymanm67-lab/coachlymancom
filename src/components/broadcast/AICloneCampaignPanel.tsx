@@ -235,7 +235,79 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
             Generate draft campaign
           </Button>
         </div>
+
+        {drafts.length > 0 && (
+          <div className="space-y-3 border-t pt-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <h4 className="text-sm font-semibold">Drafts created — review, test, or send</h4>
+              <div className="flex items-center gap-2">
+                <Label className="text-xs text-muted-foreground">Test address</Label>
+                <Input
+                  className="h-8 w-56 text-sm"
+                  placeholder="you@example.com"
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                />
+              </div>
+            </div>
+            {drafts.map((d) => (
+              <div key={d.id} className="rounded-md border p-3 flex flex-wrap items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold truncate">{d.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">Subject: {d.subject}</p>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => setPreviewDraft(d)}>
+                  <Eye className="h-3.5 w-3.5 mr-1" /> Review
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={testSendingId === d.id}
+                  onClick={() => sendTest(d)}
+                >
+                  {testSendingId === d.id
+                    ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                    : <Mail className="h-3.5 w-3.5 mr-1" />}
+                  Send test
+                </Button>
+                <Button size="sm" onClick={() => setSendCampaign(d)}>
+                  <Send className="h-3.5 w-3.5 mr-1" /> Send campaign
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
       </CardContent>
+
+      {/* Review preview */}
+      <Dialog open={!!previewDraft} onOpenChange={(o) => !o && setPreviewDraft(null)}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{previewDraft?.name}</DialogTitle>
+            <DialogDescription>Subject: {previewDraft?.subject}</DialogDescription>
+          </DialogHeader>
+          {previewDraft && (
+            <div
+              className="prose prose-sm max-w-none border rounded-md p-4 bg-background"
+              dangerouslySetInnerHTML={{ __html: previewDraft.html_body }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Send campaign (recipient picker + send) */}
+      {sendCampaign && (
+        <RecipientPreviewDialog
+          open={!!sendCampaign}
+          onOpenChange={(o) => !o && setSendCampaign(null)}
+          campaignId={sendCampaign.id}
+          campaignName={sendCampaign.name}
+          onSent={() => {
+            setSendCampaign(null);
+            setDrafts((prev) => prev.filter((x) => x.id !== sendCampaign.id));
+          }}
+        />
+      )}
     </Card>
   );
 }
