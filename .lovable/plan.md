@@ -1,68 +1,79 @@
+# SharonAnn Hamilton — Freedom Friday Two-Email Sequence
 
-# SEO Recovery Plan — 4 Stages
+Reuses existing `broadcast_contacts`, `broadcast_campaigns`, `broadcast-send`, `broadcast-scheduler` infrastructure. No new tables.
 
-Goal: move coachlyman.com from 5 accidental rankings to ranking for the services you actually sell. Each stage gates the next so we don't burn credits on the wrong keywords.
+**Flow after you approve this plan:**
+1. I import the CSV and build both draft campaigns
+2. I show you the rendered draft copy of both emails in chat
+3. You reply "approve" (or with edits)
+4. I send Email 1 to the full list and schedule Email 2 for Fri 7/10 8am ET
 
-## Stage A — Keyword Research (read-only, no code changes)
+## 1. Import the FocusOS CSV (10,436 contacts)
 
-Pull real Semrush data on your 5 core service terms plus close variants:
+CSV has `email, first_name, last_name, source_tag`. `broadcast_contacts` has a single `name` column and no `first_name` field — needed for `{{first_name}}` merge tag.
 
-1. executive coach for agency owners
-2. DODD compliance consultant (+ "Ohio", "HCBS" variants)
-3. Six Sigma business coach
-4. leadership coach for CEOs
-5. faith-based executive coach
+- Extend `broadcast-import` to recognize `first_name`/`last_name`, store concatenated value in `name`, store `first_name` in `metadata_json.first_name`.
+- Admin page `/admin/campaigns/sharonann/import` auto-loads the uploaded CSV, calls `broadcast-import` with `tags:["focusos-import"]`. Emails in `email_unsubscribes` or with `is_unsubscribed=true` are filtered at send time.
 
-For each: monthly volume, keyword difficulty (KDI), CPC, top 3 ranking competitors, and 2-3 long-tail variants that are easier to win. Output: a ranked shortlist of 8-12 target keywords (mix of "money" terms and easier long-tails) with a recommended primary keyword per term.
+## 2. Create TWO campaign records (status = `draft`)
 
-Deliverable: a table posted in chat. No file changes.
+**Email 1**
+- `subject`: "A quieter question for your next chapter"
+- Your original letter, `{{first_name}}` fallback "there"
 
-Gate: you approve the shortlist before Stage B.
+**Email 2**
+- `subject`: "Your next chapter should not feel like a loss"
+- Exact copy you provided, `{{first_name}}` fallback "there", CTA link `https://www.hamiltonguides.com`
+- Will be scheduled for `2026-07-10T12:00:00Z` (Fri 8am ET) after your approval
 
-## Stage B — Page Targeting Audit (read-only)
+Both use `segment_filter: { tags_any: ["focusos-import","coach-lyman-audience"] }`.
 
-For each approved keyword, map it to an existing page or flag as "needs new page":
+## 3. Draft review step (NEW — before anything sends)
 
-- Check `/l/:slug` landing pages already in `redirectRoutes.tsx` (executive-coaching-for-agency-owners, six-sigma-business-coach, dodd-compliance-consultant, etc.)
-- Check `src/pages/` for matching service pages
-- Pull current `<title>`, meta description, H1, and word count for each
-- Run Semrush `page_analysis` on the top 3 pages to see what they actually rank for today
-- Flag: keyword cannibalization (multiple pages targeting same term), thin pages (<500 words), missing pages, weak titles
+After the drafts are saved, I post in chat:
+- Rendered HTML preview of Email 1 (with sample first_name "Sharon")
+- Rendered HTML preview of Email 2
+- Final From line: `Dr. Lyman Montgomery <lyman@[verified-domain]>` (reply-to `lymanm67@gmail.com`)
+- Recipient count (deduped, minus suppressions), broken down by segment
+- Link to `/admin/campaigns/sharonann/preview` if you want the full-page view
 
-Deliverable: a mapping table — Keyword → Page → Current state → Recommended action (rewrite / expand / create new / merge). No file changes.
+Nothing sends until you reply "approve" (or with edits).
 
-Gate: you approve which pages to rewrite vs create new.
+## 4. Preview page — `/admin/campaigns/sharonann/preview`
 
-## Stage C — Full SEO Scan
+Admin-only. Tabbed view for both emails with:
+- Rendered HTML preview
+- **Send preview to me + SharonAnn** → one copy each to `lymanm67@gmail.com` and `sharonann@hamiltonguides.com` (per email)
+- **Send Email 1 now** → confirm dialog, fires `broadcast-send`
+- **Schedule Email 2 for Fri 7/10 8am ET** → sets `status=scheduled`, `scheduled_at=2026-07-10T12:00:00Z`
 
-Trigger the built-in SEO scanner (`seo_chat--trigger_scan`). Surfaces on-page issues across all public routes: missing/duplicate titles, weak meta descriptions, missing canonicals, broken OG tags, missing alt text, missing H1s, JSON-LD gaps.
+`broadcast-scheduler` cron picks up Email 2 automatically — no manual action Friday.
 
-Deliverable: findings list shown in chat + the SEO results panel. Fixes are batched and applied in build mode after your go-ahead. The seo-indexing-checklist rule (sitemap, Google ping, Bing IndexNow, robots.txt) gets applied to anything we change.
+## 5. Send worker changes (`broadcast-send`)
 
-Gate: you pick which findings to fix now vs defer.
+- Accept `test_recipients?: string[]` — sends exactly one message per address, skips segment/suppression, no `total_sent` update. Lyman + SharonAnn each get ONE preview, not one per subscriber.
+- Full-list mode: resolve via `segment_filter.tags_any`, LEFT JOIN out `email_unsubscribes` + `is_unsubscribed=true`, dedupe by `lower(email)`.
+- Throttle 8/sec, retry once on Resend 429.
+- Merge tag: `{{first_name}}` from `broadcast_contacts.metadata_json.first_name`, fallback "there".
+- Resend tags: `campaign=sharonann-intro|sharonann-freedom-friday`, `segment=coachlyman|focusos-import`.
+- `List-Unsubscribe` + `List-Unsubscribe-Post` headers.
 
-## Stage D — AI Content Worker Retargeting
+## 6. Deliverability guardrail on Email 1
 
-Point the existing AI Content Worker (Mon/Thu publish cadence per memory) at the Stage A keyword clusters instead of generic topics.
+~10k FocusOS addresses have never received mail from the Coach Lyman domain. When you approve Email 1, I'll offer:
+- **Send all today** (default)
+- **Coach Lyman segment today, focusos-import tomorrow** — warms reputation before Friday's Email 2
 
-Work:
-- Read the current content worker edge function and its topic source (likely a table or hard-coded list)
-- Add a `keyword_clusters` table OR a config row holding the approved Stage A keywords with: primary keyword, supporting keywords, target page (internal link), pillar (coaching/compliance/faith), priority
-- Update the content worker prompt to: pick the next un-published cluster, write a 1200-1800 word article targeting the primary keyword, internal-link to the target page, add JSON-LD Article schema, no em-dashes (per memory)
-- Add an admin view at `/admin/seo-clusters` to manage the queue (CRUD + "publish next" button)
-- Wire the Mastodon syndication that already exists
+## Files touched
 
-Deliverable: working content pipeline producing 2 SEO-targeted articles per week against your real keyword list.
+- `supabase/functions/broadcast-import/index.ts` — first/last name recognition
+- `supabase/functions/broadcast-send/index.ts` — `test_recipients`, first_name merge tag, Resend tags, List-Unsubscribe
+- `src/pages/admin/SharonAnnImport.tsx` — new
+- `src/pages/admin/SharonAnnPreview.tsx` — new
+- `src/routes/*` — register admin routes
 
-Gate: you approve the cluster list and admin UI before deploy.
+## Out of scope
 
-## Technical notes
-
-- Stages A-C are all read-only Semrush + scanner calls — low credit cost, mostly chat output.
-- Stage D is the only one with schema + edge function + UI work; it's where build credits land. We won't start it until A-C confirm the keywords are worth targeting.
-- Domain Authority Score is low (new domain ranking only for accidental name matches). Even after this work, expect 3-6 months before traffic moves materially. SEO is a compounding bet, not a switch.
-- Parallel recommendation (not part of this plan, but worth flagging): backlink building and Google Business Profile claim do more in month 1 than any on-page work. Say the word and I'll add Stage E for that.
-
-## What I need from you
-
-Just reply **"start A"** and I'll run Stage A in build mode. Each stage ends with a gate so you stay in control of spend.
+- No new send infrastructure, no schema changes
+- No changes to unsubscribe/suppression logic
+- No FocusOS-side sending
