@@ -24,14 +24,32 @@ const QUICK_ACTIONS = [
 const MarketingDashboard = () => {
   const { data: campaigns, isLoading } = useCampaigns();
   const [activeBrand, setActiveBrand] = useState<string>("all");
+  const [broadcasts, setBroadcasts] = useState<any[]>([]);
+  const [bcLoading, setBcLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("broadcast_campaigns")
+        .select("id,name,subject,status,campaign_type,created_at,sent_at,scheduled_at,total_sent,total_opens,total_clicks")
+        .order("created_at", { ascending: false })
+        .limit(20);
+      setBroadcasts(data || []);
+      setBcLoading(false);
+    })();
+  }, []);
 
   const filtered = activeBrand === "all" ? campaigns : campaigns?.filter((c) => c.brand === activeBrand);
 
+  const bcActive = broadcasts.filter((b) => ["sending", "scheduled"].includes(b.status)).length;
+  const bcCompleted = broadcasts.filter((b) => b.status === "sent").length;
+  const bcDraft = broadcasts.filter((b) => b.status === "draft").length;
+
   const stats = {
-    total: filtered?.length || 0,
-    active: filtered?.filter((c) => c.status === "in_progress").length || 0,
-    completed: filtered?.filter((c) => c.status === "completed").length || 0,
-    draft: filtered?.filter((c) => c.status === "draft").length || 0,
+    total: (filtered?.length || 0) + broadcasts.length,
+    active: (filtered?.filter((c) => c.status === "in_progress").length || 0) + bcActive,
+    completed: (filtered?.filter((c) => c.status === "completed").length || 0) + bcCompleted,
+    draft: (filtered?.filter((c) => c.status === "draft").length || 0) + bcDraft,
   };
 
   return (
