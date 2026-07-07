@@ -363,6 +363,9 @@ export default function IWillPodcastAdmin() {
         </TabsContent>
 
         <TabsContent value="applications" className="space-y-4 mt-4">
+          <div className="flex justify-end">
+            <ManualGuestButton onCreated={refresh} />
+          </div>
           {loading ? <p>Loading...</p> : apps.length === 0 ? (
             <Card><CardContent className="p-8 text-center text-muted-foreground">No applications yet.</CardContent></Card>
           ) : apps.map((a) => (
@@ -688,3 +691,67 @@ function LettersTab({ apps }: { apps: any[] }) {
     </div>
   );
 }
+
+function ManualGuestButton({ onCreated }: { onCreated: () => void }) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", company: "", topic_pitch: "", status: "approved" });
+
+  const submit = async () => {
+    if (!form.name.trim() || !form.email.trim()) {
+      toast({ title: "Name and email required", variant: "destructive" });
+      return;
+    }
+    setSaving(true);
+    const { error } = await (supabase as any).from("iwill_guest_applications").insert({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      company: form.company.trim() || null,
+      topic_pitch: form.topic_pitch.trim() || "Manually added by admin.",
+      status: form.status,
+      source: "manual_admin",
+    });
+    setSaving(false);
+    if (error) { toast({ title: "Failed to add guest", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Guest added", description: `${form.name} marked as ${form.status}.` });
+    setForm({ name: "", email: "", company: "", topic_pitch: "", status: "approved" });
+    setOpen(false);
+    onCreated();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline"><Plus className="w-4 h-4 mr-1" /> Add Guest Manually</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add guest without an application</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div><Label>Full name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Hazel June" /></div>
+          <div><Label>Email *</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="itshazeljune@gmail.com" /></div>
+          <div><Label>Company / role</Label><Input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></div>
+          <div><Label>Topic / pitch (optional)</Label><Textarea rows={3} value={form.topic_pitch} onChange={(e) => setForm({ ...form, topic_pitch: e.target.value })} placeholder="Leave blank to use a placeholder." /></div>
+          <div>
+            <Label>Status</Label>
+            <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="scheduled">Scheduled</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button onClick={submit} disabled={saving}>{saving ? "Adding..." : "Add guest"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
