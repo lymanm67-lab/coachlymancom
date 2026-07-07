@@ -250,9 +250,19 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             <Card>
               <CardHeader>
                 <CardTitle>Broadcast Contacts</CardTitle>
-                <CardDescription>{contacts.length} contacts loaded (showing latest 200)</CardDescription>
+                <CardDescription>
+                  {totalContactCount.toLocaleString()} total contacts ({activeContactCount.toLocaleString()} active) —
+                  showing latest {Math.min(contacts.length, CONTACT_PAGE_SIZE).toLocaleString()}. Use search to find any address.
+                </CardDescription>
               </CardHeader>
               <CardContent>
+                <input
+                  type="text"
+                  value={contactSearch}
+                  onChange={(e) => setContactSearch(e.target.value)}
+                  placeholder="Search email, name, agency, source, or tag…"
+                  className="w-full mb-3 px-3 py-2 rounded-md border border-border bg-background text-sm"
+                />
                 {loading ? (
                   <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
                 ) : contacts.length === 0 ? (
