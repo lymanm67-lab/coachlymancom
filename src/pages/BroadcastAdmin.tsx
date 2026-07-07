@@ -493,7 +493,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                       );
                     })}
                   </div>
-                )}
+                );
+                })()}
               </CardContent>
             </Card>
           </TabsContent>
