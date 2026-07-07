@@ -399,6 +399,27 @@ export default function AICloneCampaignPanel({ onCreated }: Props) {
           }}
         />
       )}
+
+      {/* Schedule a specific draft */}
+      {scheduleDraft && (
+        <ScheduleCampaignDialog
+          open={!!scheduleDraft}
+          onOpenChange={(o) => !o && setScheduleDraft(null)}
+          campaignId={scheduleDraft.id}
+          campaignName={scheduleDraft.name}
+          currentScheduledAt={scheduleDraft.scheduled_at ?? null}
+          onScheduled={async () => {
+            const id = scheduleDraft.id;
+            const { data } = await supabase
+              .from("broadcast_campaigns")
+              .select("scheduled_at")
+              .eq("id", id)
+              .maybeSingle();
+            setDrafts((prev) => prev.map((x) => x.id === id ? { ...x, scheduled_at: data?.scheduled_at ?? null } : x));
+            setScheduleDraft(null);
+          }}
+        />
+      )}
     </Card>
   );
 }
