@@ -217,116 +217,187 @@ serve(async (req) => {
           .map((r: any) => (r.email || "").toLowerCase())
       );
 
-      // Dedupe by lower(email)
+      // Load already-sent set for THIS campaign so re-invocations resume.
+      // Paginate — a single campaign can exceed the 1000-row default.
+      const alreadySent = new Set<string>();
+      {
+        let off = 0;
+        while (true) {
+          const { data: sentRows } = await serviceClient
+            .from("broadcast_sends")
+            .select("email")
+            .eq("campaign_id", campaign.id)
+            .in("status", ["sent", "delivered", "bounced", "complained"])
+            .range(off, off + 999);
+          if (!sentRows || sentRows.length === 0) break;
+          for (const r of sentRows) alreadySent.add((r.email || "").toLowerCase());
+          if (sentRows.length < 1000) break;
+          off += 1000;
+        }
+      }
+
+      // Dedupe by lower(email); skip unsubs and already-sent-for-this-campaign
       const seen = new Set<string>();
       const recipients = contacts.filter((c) => {
         const e = (c.email || "").toLowerCase();
-        if (!e || seen.has(e) || unsubSet.has(e)) return false;
+        if (!e || seen.has(e) || unsubSet.has(e) || alreadySent.has(e)) return false;
         seen.add(e);
         return true;
       });
 
-      let sent = 0;
-      let failed = 0;
-      const startedAt = Date.now();
 
-      for (const contact of recipients) {
-        const trackingId = crypto.randomUUID();
-        const emailLower = contact.email.toLowerCase();
-
-        let html = personalize(campaign.html_body, contact);
-
-        // Wrap links for click tracking
-        html = html.replace(
-          /href="(https?:\/\/[^"]+)"/g,
-          (match, url) => {
-            if (url.includes("unsubscribe") || url.includes("email-track")) return match;
-            return `href="${trackFnUrl}?t=${trackingId}&type=click&url=${encodeURIComponent(url)}"`;
-          }
-        );
-
-        // Open pixel
-        if (html.includes("</body>")) {
-          html = html.replace(
-            "</body>",
-            `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" /></body>`
-          );
-        } else {
-          html += `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" />`;
-        }
-
-        // Footer unsubscribe if not present
-        if (!html.includes("unsubscribe")) {
-          html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Unsubscribe</a> | <a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Manage preferences</a></p>`;
-        }
-
-        // Determine segment tag
-        const contactTags: string[] = Array.isArray(contact.tags) ? contact.tags : [];
-        const segment = contactTags.includes("focusos-import") ? "focusos-import" : "coachlyman";
-
-        try {
-          const resendId = await sendEmail({
-            to: emailLower,
-            subject: campaign.subject,
-            html,
-            from,
-            replyTo,
-            headers: {
-              "List-Unsubscribe": `<${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}>`,
-              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-            },
-            tags: [
-              { name: "campaign", value: campaignTagName },
-              { name: "segment", value: segment },
-            ],
-            resendKey,
-          });
-          await serviceClient.from("broadcast_sends").insert({
-            contact_id: contact.id,
-            campaign_id: campaign.id,
-            email: emailLower,
-            subject: campaign.subject,
-            status: "sent",
-            resend_id: resendId,
-            sent_at: new Date().toISOString(),
-            tracking_id: trackingId,
-          });
-          sent++;
-        } catch (err) {
-          failed++;
-          await serviceClient.from("broadcast_sends").insert({
-            contact_id: contact.id,
-            campaign_id: campaign.id,
-            email: emailLower,
-            subject: campaign.subject,
-            status: "failed",
-            error_message: err instanceof Error ? err.message : String(err),
-            tracking_id: trackingId,
-          });
-        }
-
-        // Throttle to ~8/sec
-        if ((sent + failed) % 8 === 0) {
-          const elapsed = Date.now() - startedAt;
-          const expected = ((sent + failed) / 8) * 1000;
-          if (expected > elapsed) await new Promise((r) => setTimeout(r, expected - elapsed));
-        }
-      }
-
+      // Mark campaign as sending so scheduler can detect stalls
       await serviceClient
         .from("broadcast_campaigns")
-        .update({
-          status: "sent",
-          sent_at: new Date().toISOString(),
-          total_sent: sent,
-          total_failed: failed,
-        })
+        .update({ status: "sending", updated_at: new Date().toISOString() })
         .eq("id", campaign.id);
 
-      return new Response(JSON.stringify({ success: true, sent, failed, total_recipients: recipients.length }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      // Total remaining to send in this invocation
+      const remainingCount = recipients.length;
+      const alreadySentCount = alreadySent.size;
+
+      // Background processing: allow HTTP response to return immediately so
+      // the caller (scheduler / manual invoke) is not blocked. If the runtime
+      // is killed mid-run, the scheduler retries and dedup skips completed rows.
+      const processAll = async () => {
+        let sent = 0;
+        let failed = 0;
+        const startedAt = Date.now();
+
+        for (const contact of recipients) {
+          const trackingId = crypto.randomUUID();
+          const emailLower = contact.email.toLowerCase();
+
+          let html = personalize(campaign.html_body, contact);
+
+          html = html.replace(
+            /href="(https?:\/\/[^"]+)"/g,
+            (match, url) => {
+              if (url.includes("unsubscribe") || url.includes("email-track")) return match;
+              return `href="${trackFnUrl}?t=${trackingId}&type=click&url=${encodeURIComponent(url)}"`;
+            }
+          );
+
+          if (html.includes("</body>")) {
+            html = html.replace(
+              "</body>",
+              `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" /></body>`
+            );
+          } else {
+            html += `<img src="${trackFnUrl}?t=${trackingId}&type=open" width="1" height="1" style="display:none;" alt="" />`;
+          }
+
+          if (!html.includes("unsubscribe")) {
+            html += `<p style="text-align:center;font-size:11px;color:#999;margin-top:24px;"><a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Unsubscribe</a> | <a href="${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}" style="color:#999;">Manage preferences</a></p>`;
+          }
+
+          const contactTags: string[] = Array.isArray(contact.tags) ? contact.tags : [];
+          const segment = contactTags.includes("focusos-import") ? "focusos-import" : "coachlyman";
+
+          try {
+            const resendId = await sendEmail({
+              to: emailLower,
+              subject: campaign.subject,
+              html,
+              from,
+              replyTo,
+              headers: {
+                "List-Unsubscribe": `<${publicOrigin}/email/preferences?email=${encodeURIComponent(emailLower)}>`,
+                "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+              },
+              tags: [
+                { name: "campaign", value: campaignTagName },
+                { name: "segment", value: segment },
+              ],
+              resendKey,
+            });
+            await serviceClient.from("broadcast_sends").insert({
+              contact_id: contact.id,
+              campaign_id: campaign.id,
+              email: emailLower,
+              subject: campaign.subject,
+              status: "sent",
+              resend_id: resendId,
+              sent_at: new Date().toISOString(),
+              tracking_id: trackingId,
+            });
+            sent++;
+          } catch (err) {
+            failed++;
+            await serviceClient.from("broadcast_sends").insert({
+              contact_id: contact.id,
+              campaign_id: campaign.id,
+              email: emailLower,
+              subject: campaign.subject,
+              status: "failed",
+              error_message: err instanceof Error ? err.message : String(err),
+              tracking_id: trackingId,
+            });
+          }
+
+          // Liveness ping every 50 for scheduler stall detection
+          if ((sent + failed) % 50 === 0) {
+            await serviceClient
+              .from("broadcast_campaigns")
+              .update({ updated_at: new Date().toISOString() })
+              .eq("id", campaign.id);
+          }
+
+          // Throttle to ~8/sec
+          if ((sent + failed) % 8 === 0) {
+            const elapsed = Date.now() - startedAt;
+            const expected = ((sent + failed) / 8) * 1000;
+            if (expected > elapsed) await new Promise((r) => setTimeout(r, expected - elapsed));
+          }
+        }
+
+        // Loop finished naturally. Everything queued in this invocation is done.
+        // Mark as sent with cumulative totals from broadcast_sends.
+        const { count: sentTotal } = await serviceClient
+          .from("broadcast_sends")
+          .select("id", { count: "exact", head: true })
+          .eq("campaign_id", campaign.id)
+          .eq("status", "sent");
+        const { count: failedTotal } = await serviceClient
+          .from("broadcast_sends")
+          .select("id", { count: "exact", head: true })
+          .eq("campaign_id", campaign.id)
+          .eq("status", "failed");
+
+        await serviceClient
+          .from("broadcast_campaigns")
+          .update({
+            status: "sent",
+            sent_at: new Date().toISOString(),
+            total_sent: sentTotal ?? 0,
+            total_failed: failedTotal ?? 0,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", campaign.id);
+      };
+
+      // Kick off background processing; return response now.
+      // @ts-ignore EdgeRuntime is provided by Supabase Deno runtime
+      if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) {
+        // @ts-ignore
+        EdgeRuntime.waitUntil(processAll());
+      } else {
+        // Fallback (local dev): fire-and-forget
+        processAll().catch((e) => console.error("[BROADCAST-SEND bg]", e));
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          started: true,
+          campaign_id: campaign.id,
+          already_sent_before: alreadySentCount,
+          queued_this_run: remainingCount,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
+
 
     if (action === "process_sequences") {
       const now = new Date().toISOString();
