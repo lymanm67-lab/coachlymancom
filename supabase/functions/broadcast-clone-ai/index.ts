@@ -12,6 +12,7 @@ interface Body {
   topic: string;
   campaignName: string;
   tone?: string;
+  brand?: string | null;
   includeFollowUp?: boolean;
 }
 
