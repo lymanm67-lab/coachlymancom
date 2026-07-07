@@ -434,11 +434,17 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                   >Unassigned</button>
                 </div>
 
-                {campaigns.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-8">No campaigns yet</p>
+                {(() => {
+                  const visibleCampaigns = brandFilter === "all"
+                    ? campaigns
+                    : brandFilter === "__none"
+                      ? campaigns.filter((c) => !c.brand)
+                      : campaigns.filter((c) => c.brand === brandFilter);
+                  return visibleCampaigns.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">No campaigns {brandFilter !== "all" ? `for ${brandFilter === "__none" ? "unassigned brand" : brandFilter}` : "yet"}</p>
                 ) : (
                   <div className="space-y-3">
-                    {campaigns.map((c) => {
+                    {visibleCampaigns.map((c) => {
                       const statusVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
                         sent: "default",
                         scheduled: "outline",
@@ -454,6 +460,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
                               <p className="text-sm text-muted-foreground truncate">Subject: {c.subject}</p>
                               <div className="flex flex-wrap gap-2 mt-1 items-center">
                                 <Badge variant={statusVariant[c.status] ?? "secondary"} className="capitalize">{c.status}</Badge>
+                                {c.brand && <Badge variant="outline" className="text-[10px]">{c.brand}</Badge>}
                                 {c.status === "scheduled" && c.scheduled_at && (
                                   <span className="text-xs text-muted-foreground flex items-center gap-1">
                                     <CalendarClock className="h-3 w-3" />
