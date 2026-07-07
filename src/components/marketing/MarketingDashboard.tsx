@@ -1,9 +1,10 @@
 import { useCampaigns } from "../marketing/hooks";
 import { Link } from "react-router-dom";
-import { Rocket, Plus, ArrowRight, Clock, CheckCircle, Loader2, LayoutDashboard, Sparkles, FileText, Target, Globe, Palette } from "lucide-react";
+import { Rocket, Plus, ArrowRight, Clock, CheckCircle, Loader2, LayoutDashboard, Sparkles, FileText, Target, Globe, Palette, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AI_AGENTS, BRANDS } from "../marketing/constants";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const statusConfig: Record<string, { icon: typeof Clock; color: string; label: string }> = {
   draft: { icon: Clock, color: "text-muted-foreground", label: "Draft" },
@@ -23,14 +24,32 @@ const QUICK_ACTIONS = [
 const MarketingDashboard = () => {
   const { data: campaigns, isLoading } = useCampaigns();
   const [activeBrand, setActiveBrand] = useState<string>("all");
+  const [broadcasts, setBroadcasts] = useState<any[]>([]);
+  const [bcLoading, setBcLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("broadcast_campaigns")
+        .select("id,name,subject,status,campaign_type,created_at,sent_at,scheduled_at,total_sent,total_opens,total_clicks")
+        .order("created_at", { ascending: false })
+        .limit(20);
+      setBroadcasts(data || []);
+      setBcLoading(false);
+    })();
+  }, []);
 
   const filtered = activeBrand === "all" ? campaigns : campaigns?.filter((c) => c.brand === activeBrand);
 
+  const bcActive = broadcasts.filter((b) => ["sending", "scheduled"].includes(b.status)).length;
+  const bcCompleted = broadcasts.filter((b) => b.status === "sent").length;
+  const bcDraft = broadcasts.filter((b) => b.status === "draft").length;
+
   const stats = {
-    total: filtered?.length || 0,
-    active: filtered?.filter((c) => c.status === "in_progress").length || 0,
-    completed: filtered?.filter((c) => c.status === "completed").length || 0,
-    draft: filtered?.filter((c) => c.status === "draft").length || 0,
+    total: (filtered?.length || 0) + broadcasts.length,
+    active: (filtered?.filter((c) => c.status === "in_progress").length || 0) + bcActive,
+    completed: (filtered?.filter((c) => c.status === "completed").length || 0) + bcCompleted,
+    draft: (filtered?.filter((c) => c.status === "draft").length || 0) + bcDraft,
   };
 
   return (
@@ -119,10 +138,51 @@ const MarketingDashboard = () => {
         </div>
       </div>
 
-      {/* Recent campaigns */}
+      {/* Recent Email Broadcasts */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-heading text-lg font-bold text-foreground">Recent Campaigns</h2>
+          <h2 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
+            <Mail className="w-4 h-4 text-blue-500" /> Recent Email Broadcasts
+          </h2>
+          <Link to="/admin/broadcasts" className="text-xs text-accent hover:underline font-medium">Open dashboard &rarr;</Link>
+        </div>
+        {bcLoading ? (
+          <div className="flex items-center gap-2 text-muted-foreground text-sm py-8 justify-center">
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading...
+          </div>
+        ) : broadcasts.length === 0 ? (
+          <div className="text-center py-10 rounded-xl border border-dashed border-border text-sm text-muted-foreground">No broadcasts yet</div>
+        ) : (
+          <div className="space-y-2">
+            {broadcasts.slice(0, 5).map((c) => {
+              const sent = c.total_sent ?? 0;
+              const opens = c.total_opens ?? 0;
+              const openRate = sent > 0 ? Math.round((opens / sent) * 100) : 0;
+              return (
+                <Link key={c.id} to={`/admin/broadcasts?campaign=${c.id}`} className="flex items-center gap-4 p-4 rounded-xl border border-border bg-card hover:border-accent/30 transition-all group">
+                  <Mail className="w-4 h-4 text-blue-500/70 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-heading text-sm font-bold truncate">{c.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      <span className="capitalize">{c.status}</span> &middot; {c.sent_at ? `Sent ${new Date(c.sent_at).toLocaleDateString()}` : c.scheduled_at ? `Scheduled ${new Date(c.scheduled_at).toLocaleDateString()}` : new Date(c.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="text-right text-xs hidden sm:block">
+                    <div><span className="font-semibold">{sent}</span> <span className="text-muted-foreground">sent</span></div>
+                    <div><span className="font-semibold">{opens}</span> <span className="text-muted-foreground">opens ({openRate}%)</span></div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-accent transition-colors" />
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Recent Marketing Campaigns */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-heading text-lg font-bold text-foreground">Recent Marketing Campaigns</h2>
           <Link to="/admin/marketing/campaigns" className="text-xs text-accent hover:underline font-medium">View all &rarr;</Link>
         </div>
         {isLoading ? (
