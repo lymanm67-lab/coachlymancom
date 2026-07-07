@@ -2,7 +2,7 @@ import { Link, useLocation, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Rocket, Sparkles, Zap, MessageSquare,
-  Users, Settings, ChevronLeft, Plus, Wrench, Brain, Radio,
+  Users, Settings, ChevronLeft, Plus, Wrench, Brain, Radio, Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequireAdmin } from "@/hooks/useRequireAdmin";
@@ -12,6 +12,7 @@ const navItems = [
   { to: "/admin/marketing", icon: LayoutDashboard, label: "Dashboard", color: "text-sky-400" },
   { to: "/admin/marketing/team", icon: Users, label: "Team", color: "text-violet-400" },
   { to: "/admin/marketing/campaigns", icon: Rocket, label: "Campaigns", color: "text-rose-400" },
+  { to: "/admin/broadcasts", icon: Mail, label: "Email Broadcasts", color: "text-blue-400" },
   { to: "/admin/marketing/creation", icon: Sparkles, label: "Creation Studio", color: "text-amber-400" },
   { to: "/admin/marketing/research", icon: Brain, label: "Research & Intel", color: "text-fuchsia-400" },
   { to: "/admin/marketing/automation", icon: Zap, label: "Automation", color: "text-yellow-400" },
