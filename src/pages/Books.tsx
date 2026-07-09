@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { BookOpen, ExternalLink } from "lucide-react";
+import { BookOpen, ExternalLink, GraduationCap } from "lucide-react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
