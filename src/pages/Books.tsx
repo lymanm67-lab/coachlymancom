@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { BookOpen, ExternalLink } from "lucide-react";
+import { BookOpen, ExternalLink, GraduationCap } from "lucide-react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -273,6 +273,39 @@ const Books = () => {
                 </motion.a>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Dissertation */}
+        <section className="py-16 md:py-20 bg-background">
+          <div className="container mx-auto px-4 max-w-4xl">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="bg-card border border-border rounded-2xl p-8 md:p-10 card-elevated"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <GraduationCap className="w-6 h-6 text-accent" />
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-accent font-body">Doctoral Dissertation</span>
+              </div>
+              <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-3">
+                An Examination of the Relationship Between HRM Bundles and Employee Engagement Among Hospitality Workers
+              </h2>
+              <p className="text-muted-foreground font-body leading-relaxed mb-6">
+                Original doctoral research (2020) from Northcentral University exploring the relationship between strategic human resource management bundles and employee engagement in the hospitality industry. ProQuest Dissertations &amp; Theses publication number 28150279.
+              </p>
+              <a
+                href="https://www.proquest.com/openview/ef33d97c11480d142c82fb7a88b24429/1?cbl=18750&amp;diss=y&amp;pq-origsite=gscholar"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 btn-premium px-6 py-3 rounded-lg font-semibold font-body"
+              >
+                View on ProQuest
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </motion.div>
           </div>
         </section>
 
