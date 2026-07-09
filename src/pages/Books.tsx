@@ -13,6 +13,7 @@ import questions72 from "@/assets/book-72-questions.jpg";
 import journal7min from "@/assets/book-7min-journal.jpg";
 import success7min from "@/assets/book-7min-success.jpg";
 import shatteredMasks1e from "@/assets/book-shattered-masks-1e.jpg";
+import fromICantToIWillCover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
 
 const books = [
   {
