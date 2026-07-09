@@ -17,6 +17,7 @@ const MEDIA_APPEARANCES = [
   { icon: Mic, outlet: "Refine & Shine Podcast", title: "The 5S Framework Nobody Tells You About — Until Now", type: "Podcast", url: "https://refineandshinepodcast.com/episodes/the-5s-framework-nobody-tells-you-about-until-now" },
   { icon: BookOpen, outlet: "Amazon Author Page", title: "Published Works by Dr. Lyman A. Montgomery III", type: "Author", url: "https://www.amazon.com/Lyman-A-Montgomery-III/e/B072YW5443" },
   { icon: Newspaper, outlet: "Medium", title: "Leadership, Faith & Compliance Insights", type: "Blog", url: "https://medium.com/@Lymanmontgomery" },
+  { icon: Mic, outlet: "YouTube", title: "Featured Podcast Appearance", type: "Podcast", url: "https://www.youtube.com/watch?v=bbxRkkorhWo" },
 ];
 
 const FeaturedCard = ({ item, i }: { item: typeof MEDIA_APPEARANCES[0]; i: number }) => {
