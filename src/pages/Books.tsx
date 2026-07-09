@@ -13,8 +13,18 @@ import questions72 from "@/assets/book-72-questions.jpg";
 import journal7min from "@/assets/book-7min-journal.jpg";
 import success7min from "@/assets/book-7min-success.jpg";
 import shatteredMasks1e from "@/assets/book-shattered-masks-1e.jpg";
+import fromICantToIWillCover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
 
 const books = [
+  {
+    title: "From I Can't to I Will: Transform Your Mindset, Elevate Your Life",
+    year: "2026",
+    description: "A practical guide for breaking free from fear, doubt, delay, and old patterns that keep people stuck. Through Dr. Lyman A. Montgomery's I WILL framework, readers learn how to shift their mindset, take focused action, and move forward with clarity, confidence, and purpose. This book is for coaches, consultants, entrepreneurs, leaders, and anyone ready to stop saying 'I can't' and start living with the power of 'I will.' Coming November 2026.",
+    url: "#",
+    category: "Personal Development",
+    comingSoon: true,
+    cover: fromICantToIWillCover.url,
+  },
   {
     title: "Sacred, Not Sinful: A Biblical Response to the Black Greek Letter Organizations Debate",
     year: "2025",
@@ -212,18 +222,8 @@ const Books = () => {
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid gap-8 md:gap-10">
-              {books.filter(b => !b.featured).map((book, index) => (
-                <motion.a
-                  key={book.title}
-                  href={book.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group block"
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.08 }}
-                >
+              {books.filter(b => !b.featured).map((book, index) => {
+                const cardContent = (
                   <div className="bg-card border border-border rounded-xl p-6 md:p-8 card-elevated">
                     <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
                       {/* Book Cover */}
@@ -248,6 +248,11 @@ const Books = () => {
                           <span className="text-sm text-muted-foreground font-medium font-body">
                             {book.year}
                           </span>
+                          {book.comingSoon && (
+                            <span className="inline-block bg-accent/10 text-accent text-xs font-semibold px-3 py-1 rounded-full font-body">
+                              Coming Soon
+                            </span>
+                          )}
                         </div>
                         <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground group-hover:text-primary transition-colors mb-3">
                           {book.title}
@@ -263,15 +268,42 @@ const Books = () => {
                       </div>
                       {/* CTA */}
                       <div className="flex-shrink-0 self-center">
-                        <span className="inline-flex items-center gap-2 btn-premium px-5 py-2.5 rounded-lg font-semibold text-sm font-body">
-                          Buy on Amazon
-                          <ExternalLink className="w-4 h-4" />
+                        <span className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm font-body ${book.comingSoon ? 'bg-muted text-muted-foreground cursor-default' : 'btn-premium'}`}>
+                          {book.comingSoon ? 'Coming Soon' : 'Buy on Amazon'}
+                          {!book.comingSoon && <ExternalLink className="w-4 h-4" />}
                         </span>
                       </div>
                     </div>
                   </div>
-                </motion.a>
-              ))}
+                );
+
+                return book.comingSoon ? (
+                  <motion.div
+                    key={book.title}
+                    className="group block"
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.08 }}
+                  >
+                    {cardContent}
+                  </motion.div>
+                ) : (
+                  <motion.a
+                    key={book.title}
+                    href={book.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block"
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.08 }}
+                  >
+                    {cardContent}
+                  </motion.a>
+                );
+              })}
             </div>
           </div>
         </section>
