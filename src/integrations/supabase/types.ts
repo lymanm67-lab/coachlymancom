@@ -11538,6 +11538,7 @@ export type Database = {
           slot_number: number | null
           state: string
           status: string
+          testimonial: string | null
           updated_at: string
           user_agent: string | null
           verified_at: string | null
@@ -11566,6 +11567,7 @@ export type Database = {
           slot_number?: number | null
           state: string
           status?: string
+          testimonial?: string | null
           updated_at?: string
           user_agent?: string | null
           verified_at?: string | null
@@ -11594,6 +11596,7 @@ export type Database = {
           slot_number?: number | null
           state?: string
           status?: string
+          testimonial?: string | null
           updated_at?: string
           user_agent?: string | null
           verified_at?: string | null
