@@ -190,9 +190,9 @@ export default function SigmaNashvilleGiveaway() {
         <Card className="p-6 md:p-8 bg-white/5 border-white/10 backdrop-blur">
           <h2 className="text-2xl font-bold mb-2">How to Qualify</h2>
           <ol className="list-decimal list-inside text-white/80 space-y-1 mb-6">
-            <li>Post on social media sharing one thing you learned in Nashville.</li>
-            <li>Tag <span className="font-semibold text-amber-300">@focuseddriven_coach</span> and use <span className="font-semibold text-amber-300">#SacredNotSinful</span>.</li>
-            <li>Paste the link to your post below along with your mailing info.</li>
+            <li>Confirm you attended the Nashville presentation.</li>
+            <li>Share a short testimonial below about what you learned.</li>
+            <li>Provide your US mailing address for shipping.</li>
             <li>First 20 verified brothers receive a signed copy shipped free (US).</li>
           </ol>
 
@@ -221,25 +221,6 @@ export default function SigmaNashvilleGiveaway() {
             </div>
 
             <div className="md:col-span-2 border-t border-white/10 pt-4">
-              <h3 className="font-semibold mb-3">Your Social Post</h3>
-              <div className="grid md:grid-cols-3 gap-4">
-                <div className="md:col-span-2">
-                  <Field label="Link to your post" required>
-                    <Input placeholder="https://…" value={form.post_url} onChange={set("post_url")} />
-                  </Field>
-                </div>
-                <div>
-                  <Label className="text-white/80 text-sm">Platform</Label>
-                  <select
-                    className="mt-2 flex h-10 w-full rounded-md border border-white/10 bg-white/5 px-3 text-sm text-white"
-                    value={form.post_platform}
-                    onChange={set("post_platform") as any}
-                  >
-                    {PLATFORMS.map((p) => <option key={p} value={p} className="bg-slate-900">{p}</option>)}
-                  </select>
-            </div>
-
-            <div className="md:col-span-2 border-t border-white/10 pt-4">
               <h3 className="font-semibold mb-3">Your Testimonial</h3>
               <p className="text-sm text-white/70 mb-3">
                 Share (in your own words) what stood out from the Nashville presentation or how it impacted you as a Sigma. We may feature it (with your name & chapter) on future promotions.
@@ -255,8 +236,6 @@ export default function SigmaNashvilleGiveaway() {
               <div className="text-xs text-white/50 mt-1 text-right">{form.testimonial.length}/1500</div>
             </div>
 
-              </div>
-            </div>
 
             <div className="md:col-span-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-4">
               <p className="text-xs text-white/60">
