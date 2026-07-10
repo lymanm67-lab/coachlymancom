@@ -118,7 +118,7 @@ export default function SigmaNashvilleGiveaway() {
   if (result) {
     const won = result.slot !== null;
     return (
-      <div className="min-h-screen bg-gradient-to-br from-royal-900 via-slate-900 to-black text-white flex items-center justify-center px-4 py-16">
+      <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-black text-white flex items-center justify-center px-4 py-16">
         <Helmet>
           <meta name="robots" content="noindex,nofollow" />
           <title>Claim Confirmed — Sigma Nashville Giveaway</title>
