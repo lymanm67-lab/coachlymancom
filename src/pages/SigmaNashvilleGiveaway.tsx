@@ -240,7 +240,6 @@ export default function SigmaNashvilleGiveaway() {
             <div className="md:col-span-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-4">
               <p className="text-xs text-white/60">
                 By submitting you confirm you are a member of Phi Beta Sigma and attended the Nashville presentation.
-                Copies ship after verification of your post.
               </p>
               <Button
                 type="submit"
