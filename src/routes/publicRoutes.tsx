@@ -6,6 +6,7 @@ import PageTransition from "@/components/PageTransition";
 import Index from "@/pages/Index";
 
 const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
+const SigmaNashvilleGiveaway = lazy(() => import("@/pages/SigmaNashvilleGiveaway"));
 const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
 const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
@@ -233,6 +234,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/directory", element: <P><SiteDirectory /></P> },
   { path: "/sitemap", element: <P><SiteDirectory /></P> },
   { path: "/components-preview", element: <P><ComponentsPreview /></P> },
+  { path: "/sigma-nashville-giveaway", element: <P><SigmaNashvilleGiveaway /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {

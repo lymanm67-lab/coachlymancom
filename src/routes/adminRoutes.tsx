@@ -83,6 +83,7 @@ const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 const IWillNewsletterTemplatePage = lazy(() => import("@/pages/IWillNewsletterTemplatePage"));
 const SeoGrowthOps = lazy(() => import("@/pages/admin/SeoGrowthOps"));
 const SharonAnnPreview = lazy(() => import("@/pages/admin/SharonAnnPreview"));
+const SigmaGiveawayAdmin = lazy(() => import("@/pages/admin/SigmaGiveawayAdmin"));
 
 
 
@@ -181,4 +182,5 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/bopa/opportunity/:id", element: <Navigate to="/admin/pass/opportunities" replace /> },
   { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
   { path: "/admin/campaigns/sharonann/preview", element: <P><SharonAnnPreview /></P> },
+  { path: "/admin/sigma-giveaway", element: <P><SigmaGiveawayAdmin /></P> },
 ];
