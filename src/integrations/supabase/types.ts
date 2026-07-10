@@ -11513,6 +11513,93 @@ export type Database = {
         }
         Relationships: []
       }
+      sigma_nashville_claims: {
+        Row: {
+          address_line1: string
+          address_line2: string | null
+          admin_notes: string | null
+          chapter: string
+          city: string
+          country: string
+          created_at: string
+          crossing_year: string | null
+          email: string
+          first_name: string
+          id: string
+          ip_address: string | null
+          last_name: string
+          line_name: string | null
+          phone: string | null
+          post_platform: string
+          post_url: string
+          postal_code: string
+          rejection_reason: string | null
+          shipped_at: string | null
+          slot_number: number | null
+          state: string
+          status: string
+          updated_at: string
+          user_agent: string | null
+          verified_at: string | null
+        }
+        Insert: {
+          address_line1: string
+          address_line2?: string | null
+          admin_notes?: string | null
+          chapter: string
+          city: string
+          country?: string
+          created_at?: string
+          crossing_year?: string | null
+          email: string
+          first_name: string
+          id?: string
+          ip_address?: string | null
+          last_name: string
+          line_name?: string | null
+          phone?: string | null
+          post_platform: string
+          post_url: string
+          postal_code: string
+          rejection_reason?: string | null
+          shipped_at?: string | null
+          slot_number?: number | null
+          state: string
+          status?: string
+          updated_at?: string
+          user_agent?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          address_line1?: string
+          address_line2?: string | null
+          admin_notes?: string | null
+          chapter?: string
+          city?: string
+          country?: string
+          created_at?: string
+          crossing_year?: string | null
+          email?: string
+          first_name?: string
+          id?: string
+          ip_address?: string | null
+          last_name?: string
+          line_name?: string | null
+          phone?: string | null
+          post_platform?: string
+          post_url?: string
+          postal_code?: string
+          rejection_reason?: string | null
+          shipped_at?: string | null
+          slot_number?: number | null
+          state?: string
+          status?: string
+          updated_at?: string
+          user_agent?: string | null
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       simulator_results: {
         Row: {
           ai_analysis: Json | null
@@ -13120,6 +13207,32 @@ export type Database = {
         }
         Returns: undefined
       }
+      claim_sigma_slot: {
+        Args: {
+          _address_line1: string
+          _address_line2: string
+          _chapter: string
+          _city: string
+          _country: string
+          _crossing_year: string
+          _email: string
+          _first_name: string
+          _ip_address: string
+          _last_name: string
+          _line_name: string
+          _phone: string
+          _post_platform: string
+          _post_url: string
+          _postal_code: string
+          _state: string
+          _user_agent: string
+        }
+        Returns: {
+          claim_id: string
+          slot_number: number
+          status: string
+        }[]
+      }
       cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
       decline_proposal_by_token: {
@@ -13206,6 +13319,7 @@ export type Database = {
       }
       get_promissory_note_by_token: { Args: { _token: string }; Returns: Json }
       get_proposal_by_token: { Args: { _token: string }; Returns: Json }
+      get_sigma_claim_count: { Args: never; Returns: number }
       get_survey_by_token: {
         Args: { _token: string }
         Returns: {
