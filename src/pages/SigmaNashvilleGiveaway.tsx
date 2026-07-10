@@ -118,7 +118,7 @@ export default function SigmaNashvilleGiveaway() {
   if (result) {
     const won = result.slot !== null;
     return (
-      <div className="min-h-screen bg-gradient-to-br from-royal-900 via-slate-900 to-black text-white flex items-center justify-center px-4 py-16">
+      <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-black text-white flex items-center justify-center px-4 py-16">
         <Helmet>
           <meta name="robots" content="noindex,nofollow" />
           <title>Claim Confirmed — Sigma Nashville Giveaway</title>
@@ -148,7 +148,7 @@ export default function SigmaNashvilleGiveaway() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-royal-900 via-slate-900 to-black text-white">
+    <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-black text-white">
       <Helmet>
         <meta name="robots" content="noindex,nofollow" />
         <title>Phi Beta Sigma Nashville Giveaway — Sacred Not Sinful</title>
@@ -193,7 +193,7 @@ export default function SigmaNashvilleGiveaway() {
             <li>First 20 verified brothers receive a signed copy shipped free (US).</li>
           </ol>
 
-          <form onSubmit={onSubmit} className="grid md:grid-cols-2 gap-4" noValidate>
+          <form onSubmit={onSubmit} className="grid md:grid-cols-2 gap-4 [&_input]:bg-white [&_input]:text-slate-900 [&_input]:border-white/20 [&_input::placeholder]:text-slate-400" noValidate>
             <Field label="First Name" required><Input value={form.first_name} onChange={set("first_name")} maxLength={60} /></Field>
             <Field label="Last Name" required><Input value={form.last_name} onChange={set("last_name")} maxLength={60} /></Field>
             <Field label="Email" required><Input type="email" value={form.email} onChange={set("email")} maxLength={200} /></Field>
