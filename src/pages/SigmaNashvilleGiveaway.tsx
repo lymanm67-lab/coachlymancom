@@ -26,8 +26,8 @@ const schema = z.object({
   state: z.string().trim().min(2, "Required").max(60),
   postal_code: z.string().trim().min(3, "Required").max(20),
   country: z.string().trim().min(2).max(60).default("US"),
-  post_url: z.string().trim().url("Enter a valid link to your social post").max(500),
-  post_platform: z.string().trim().min(1, "Required"),
+  post_url: z.string().trim().max(500).optional().or(z.literal("")),
+  post_platform: z.string().trim().optional().or(z.literal("")),
   testimonial: z.string().trim().max(1500).optional().or(z.literal("")),
 });
 
@@ -95,8 +95,8 @@ export default function SigmaNashvilleGiveaway() {
         _state: parsed.data.state,
         _postal_code: parsed.data.postal_code,
         _country: parsed.data.country || "US",
-        _post_url: parsed.data.post_url,
-        _post_platform: parsed.data.post_platform,
+        _post_url: parsed.data.post_url || "",
+        _post_platform: parsed.data.post_platform || "",
         _ip_address: null,
         _user_agent: navigator.userAgent.slice(0, 300),
         _testimonial: parsed.data.testimonial || null,
@@ -132,7 +132,7 @@ export default function SigmaNashvilleGiveaway() {
             <>
               <h1 className="mt-4 text-3xl font-bold">You're #{result.slot} of 20!</h1>
               <p className="mt-3 text-white/80">
-                Your claim is submitted and pending verification of your social post. Once verified, your signed copy of
+                Your claim is submitted. Your signed copy of
                 <span className="font-semibold"> Sacred Not Sinful</span> ships to the address you provided.
               </p>
             </>
@@ -168,7 +168,7 @@ export default function SigmaNashvilleGiveaway() {
               First 20 Sigmas Get a <span className="text-amber-400">FREE Signed</span> Copy
             </h1>
             <p className="mt-4 text-lg text-white/80">
-              For brothers of Phi Beta Sigma who attended my presentation in Nashville. Share what you learned, tag me, and claim your copy of
+              For brothers of Phi Beta Sigma who attended my presentation in Nashville. Share your testimonial and claim your copy of
               <em> Sacred Not Sinful</em>.
             </p>
             <div className="mt-6 flex items-baseline gap-3">
@@ -190,9 +190,9 @@ export default function SigmaNashvilleGiveaway() {
         <Card className="p-6 md:p-8 bg-white/5 border-white/10 backdrop-blur">
           <h2 className="text-2xl font-bold mb-2">How to Qualify</h2>
           <ol className="list-decimal list-inside text-white/80 space-y-1 mb-6">
-            <li>Post on social media sharing one thing you learned in Nashville.</li>
-            <li>Tag <span className="font-semibold text-amber-300">@focuseddriven_coach</span> and use <span className="font-semibold text-amber-300">#SacredNotSinful</span>.</li>
-            <li>Paste the link to your post below along with your mailing info.</li>
+            <li>Confirm you attended the Nashville presentation.</li>
+            <li>Share a short testimonial below about what you learned.</li>
+            <li>Provide your US mailing address for shipping.</li>
             <li>First 20 verified brothers receive a signed copy shipped free (US).</li>
           </ol>
 
@@ -221,25 +221,6 @@ export default function SigmaNashvilleGiveaway() {
             </div>
 
             <div className="md:col-span-2 border-t border-white/10 pt-4">
-              <h3 className="font-semibold mb-3">Your Social Post</h3>
-              <div className="grid md:grid-cols-3 gap-4">
-                <div className="md:col-span-2">
-                  <Field label="Link to your post" required>
-                    <Input placeholder="https://…" value={form.post_url} onChange={set("post_url")} />
-                  </Field>
-                </div>
-                <div>
-                  <Label className="text-white/80 text-sm">Platform</Label>
-                  <select
-                    className="mt-2 flex h-10 w-full rounded-md border border-white/10 bg-white/5 px-3 text-sm text-white"
-                    value={form.post_platform}
-                    onChange={set("post_platform") as any}
-                  >
-                    {PLATFORMS.map((p) => <option key={p} value={p} className="bg-slate-900">{p}</option>)}
-                  </select>
-            </div>
-
-            <div className="md:col-span-2 border-t border-white/10 pt-4">
               <h3 className="font-semibold mb-3">Your Testimonial</h3>
               <p className="text-sm text-white/70 mb-3">
                 Share (in your own words) what stood out from the Nashville presentation or how it impacted you as a Sigma. We may feature it (with your name & chapter) on future promotions.
@@ -255,13 +236,10 @@ export default function SigmaNashvilleGiveaway() {
               <div className="text-xs text-white/50 mt-1 text-right">{form.testimonial.length}/1500</div>
             </div>
 
-              </div>
-            </div>
 
             <div className="md:col-span-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-4">
               <p className="text-xs text-white/60">
                 By submitting you confirm you are a member of Phi Beta Sigma and attended the Nashville presentation.
-                Copies ship after verification of your post.
               </p>
               <Button
                 type="submit"
