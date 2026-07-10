@@ -28,6 +28,7 @@ const schema = z.object({
   country: z.string().trim().min(2).max(60).default("US"),
   post_url: z.string().trim().url("Enter a valid link to your social post").max(500),
   post_platform: z.string().trim().min(1, "Required"),
+  testimonial: z.string().trim().max(1500).optional().or(z.literal("")),
 });
 
 const PLATFORMS = ["Instagram", "Facebook", "LinkedIn", "X / Twitter", "TikTok", "YouTube"];
@@ -53,6 +54,7 @@ export default function SigmaNashvilleGiveaway() {
     country: "US",
     post_url: "",
     post_platform: "Instagram",
+    testimonial: "",
   });
 
   const remaining = Math.max(0, 20 - claimed);
@@ -97,7 +99,8 @@ export default function SigmaNashvilleGiveaway() {
         _post_platform: parsed.data.post_platform,
         _ip_address: null,
         _user_agent: navigator.userAgent.slice(0, 300),
-      });
+        _testimonial: parsed.data.testimonial || null,
+      } as any);
       if (error) {
         if (error.message.includes("duplicate_email")) {
           toast.error("This email has already claimed a copy.");
@@ -234,7 +237,24 @@ export default function SigmaNashvilleGiveaway() {
                   >
                     {PLATFORMS.map((p) => <option key={p} value={p} className="bg-slate-900">{p}</option>)}
                   </select>
-                </div>
+            </div>
+
+            <div className="md:col-span-2 border-t border-white/10 pt-4">
+              <h3 className="font-semibold mb-3">Your Testimonial</h3>
+              <p className="text-sm text-white/70 mb-3">
+                Share (in your own words) what stood out from the Nashville presentation or how it impacted you as a Sigma. We may feature it (with your name & chapter) on future promotions.
+              </p>
+              <Textarea
+                value={form.testimonial}
+                onChange={set("testimonial")}
+                maxLength={1500}
+                rows={5}
+                placeholder="What did you learn? How will you apply it? Share your Sigma story…"
+                className="bg-white text-slate-900 border-white/20 placeholder:text-slate-400"
+              />
+              <div className="text-xs text-white/50 mt-1 text-right">{form.testimonial.length}/1500</div>
+            </div>
+
               </div>
             </div>
 

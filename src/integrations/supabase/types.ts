@@ -11538,6 +11538,7 @@ export type Database = {
           slot_number: number | null
           state: string
           status: string
+          testimonial: string | null
           updated_at: string
           user_agent: string | null
           verified_at: string | null
@@ -11566,6 +11567,7 @@ export type Database = {
           slot_number?: number | null
           state: string
           status?: string
+          testimonial?: string | null
           updated_at?: string
           user_agent?: string | null
           verified_at?: string | null
@@ -11594,6 +11596,7 @@ export type Database = {
           slot_number?: number | null
           state?: string
           status?: string
+          testimonial?: string | null
           updated_at?: string
           user_agent?: string | null
           verified_at?: string | null
@@ -13207,32 +13210,60 @@ export type Database = {
         }
         Returns: undefined
       }
-      claim_sigma_slot: {
-        Args: {
-          _address_line1: string
-          _address_line2: string
-          _chapter: string
-          _city: string
-          _country: string
-          _crossing_year: string
-          _email: string
-          _first_name: string
-          _ip_address: string
-          _last_name: string
-          _line_name: string
-          _phone: string
-          _post_platform: string
-          _post_url: string
-          _postal_code: string
-          _state: string
-          _user_agent: string
-        }
-        Returns: {
-          claim_id: string
-          slot_number: number
-          status: string
-        }[]
-      }
+      claim_sigma_slot:
+        | {
+            Args: {
+              _address_line1: string
+              _address_line2: string
+              _chapter: string
+              _city: string
+              _country: string
+              _crossing_year: string
+              _email: string
+              _first_name: string
+              _ip_address: string
+              _last_name: string
+              _line_name: string
+              _phone: string
+              _post_platform: string
+              _post_url: string
+              _postal_code: string
+              _state: string
+              _user_agent: string
+            }
+            Returns: {
+              claim_id: string
+              slot_number: number
+              status: string
+            }[]
+          }
+        | {
+            Args: {
+              _address_line1: string
+              _address_line2: string
+              _chapter: string
+              _city: string
+              _country: string
+              _crossing_year: string
+              _email: string
+              _first_name: string
+              _ip_address: string
+              _last_name: string
+              _line_name: string
+              _phone: string
+              _post_platform: string
+              _post_url: string
+              _postal_code: string
+              _state: string
+              _testimonial?: string
+              _user_agent: string
+            }
+            Returns: {
+              claim_id: string
+              slot_number: number
+              status: string
+            }[]
+          }
       cleanup_ai_cache: { Args: never; Returns: number }
       compute_lead_score: { Args: { p_email: string }; Returns: number }
       decline_proposal_by_token: {

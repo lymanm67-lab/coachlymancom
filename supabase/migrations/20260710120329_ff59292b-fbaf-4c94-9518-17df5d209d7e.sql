@@ -1,0 +1,1 @@
+ALTER TABLE public.sigma_nashville_claims ADD COLUMN IF NOT EXISTS testimonial TEXT;
