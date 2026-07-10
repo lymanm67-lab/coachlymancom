@@ -148,7 +148,7 @@ export default function SigmaNashvilleGiveaway() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-royal-900 via-slate-900 to-black text-white">
+    <div className="min-h-screen bg-gradient-to-br from-blue-950 via-slate-900 to-black text-white">
       <Helmet>
         <meta name="robots" content="noindex,nofollow" />
         <title>Phi Beta Sigma Nashville Giveaway — Sacred Not Sinful</title>
