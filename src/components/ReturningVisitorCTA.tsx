@@ -91,8 +91,8 @@ export default function ReturningVisitorCTA() {
     return PILLAR_CTA[pillar];
   }, [profile, dismissed]);
 
-  // Don't show on admin/funnel thank-you pages
-  if (location.pathname === "/" || location.pathname.startsWith("/admin") || location.pathname.includes("thank-you")) return null;
+  // Don't show on admin/funnel thank-you/giveaway pages
+  if (location.pathname === "/" || location.pathname.startsWith("/admin") || location.pathname.startsWith("/sigma") || location.pathname.includes("thank-you")) return null;
 
   if (!cta) return null;
 
