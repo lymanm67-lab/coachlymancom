@@ -56,8 +56,8 @@ export default function ReturningVisitorCTA() {
     const now = new Date().toISOString();
     const currentPath = location.pathname;
 
-    // Don't track admin pages
-    if (currentPath.startsWith("/admin") || currentPath.startsWith("/login")) return;
+    // Don't track admin pages or giveaway routes
+    if (currentPath.startsWith("/admin") || currentPath.startsWith("/login") || currentPath.startsWith("/sigma")) return;
 
     const pages = p.pagesViewed || [];
     if (!pages.includes(currentPath)) pages.push(currentPath);
@@ -91,8 +91,8 @@ export default function ReturningVisitorCTA() {
     return PILLAR_CTA[pillar];
   }, [profile, dismissed]);
 
-  // Don't show on admin/funnel thank-you pages
-  if (location.pathname === "/" || location.pathname.startsWith("/admin") || location.pathname.includes("thank-you")) return null;
+  // Don't show on admin/funnel thank-you/giveaway pages
+  if (location.pathname === "/" || location.pathname.startsWith("/admin") || location.pathname.startsWith("/sigma") || location.pathname.includes("thank-you")) return null;
 
   if (!cta) return null;
 
