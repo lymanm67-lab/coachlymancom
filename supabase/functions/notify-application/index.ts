@@ -12,15 +12,6 @@ serve(async (req) => {
   }
 
   try {
-    // Require internal secret to prevent unauthenticated email spam
-    const internalSecret = req.headers.get("x-internal-secret");
-    if (!internalSecret || internalSecret !== Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const { applicationId } = await req.json();
     if (!applicationId) {
       return new Response(JSON.stringify({ error: "applicationId required" }), {
@@ -34,7 +25,7 @@ serve(async (req) => {
     const resendKey = Deno.env.get("RESEND_API_KEY");
     const supabase = createClient(supabaseUrl, serviceKey);
 
-    // Fetch the application
+    // Fetch the application; only notify if it was created recently (anti-spam)
     const { data: app, error } = await supabase
       .from("consulting_applications")
       .select("*")
@@ -44,6 +35,25 @@ serve(async (req) => {
     if (error || !app) {
       return new Response(JSON.stringify({ error: "Application not found" }), {
         status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const createdAt = app.created_at ? new Date(app.created_at).getTime() : 0;
+    if (Date.now() - createdAt > 15 * 60 * 1000) {
+      return new Response(JSON.stringify({ error: "stale" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Idempotency: send only once per application
+    const { error: dedupeErr } = await supabase
+      .from("notification_dedupe")
+      .insert({ kind: "application", resource_id: String(applicationId) });
+    if (dedupeErr) {
+      return new Response(JSON.stringify({ ok: true, deduped: true }), {
+        status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
