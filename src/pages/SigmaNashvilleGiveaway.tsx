@@ -132,7 +132,7 @@ export default function SigmaNashvilleGiveaway() {
             <>
               <h1 className="mt-4 text-3xl font-bold">You're #{result.slot} of 20!</h1>
               <p className="mt-3 text-white/80">
-                Your claim is submitted and pending verification of your social post. Once verified, your signed copy of
+                Your claim is submitted. Your signed copy of
                 <span className="font-semibold"> Sacred Not Sinful</span> ships to the address you provided.
               </p>
             </>
