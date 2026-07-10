@@ -191,7 +191,7 @@ export default function SigmaNashvilleGiveaway() {
           <h2 className="text-2xl font-bold mb-2">How to Qualify</h2>
           <ol className="list-decimal list-inside text-white/80 space-y-1 mb-6">
             <li>Post on social media sharing one thing you learned in Nashville.</li>
-            <li>Tag <span className="font-semibold text-amber-300">@engagemenow</span> and use <span className="font-semibold text-amber-300">#SacredNotSinful</span>.</li>
+            <li>Tag <span className="font-semibold text-amber-300">@focuseddriven_coach</span> and use <span className="font-semibold text-amber-300">#SacredNotSinful</span>.</li>
             <li>Paste the link to your post below along with your mailing info.</li>
             <li>First 20 verified brothers receive a signed copy shipped free (US).</li>
           </ol>
