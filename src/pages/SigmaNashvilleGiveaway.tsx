@@ -26,8 +26,8 @@ const schema = z.object({
   state: z.string().trim().min(2, "Required").max(60),
   postal_code: z.string().trim().min(3, "Required").max(20),
   country: z.string().trim().min(2).max(60).default("US"),
-  post_url: z.string().trim().url("Enter a valid link to your social post").max(500),
-  post_platform: z.string().trim().min(1, "Required"),
+  post_url: z.string().trim().max(500).optional().or(z.literal("")),
+  post_platform: z.string().trim().optional().or(z.literal("")),
   testimonial: z.string().trim().max(1500).optional().or(z.literal("")),
 });
 
