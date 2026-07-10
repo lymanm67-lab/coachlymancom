@@ -12,6 +12,15 @@ serve(async (req) => {
   }
 
   try {
+    // Require internal secret to prevent unauthenticated email spam
+    const internalSecret = req.headers.get("x-internal-secret");
+    if (!internalSecret || internalSecret !== Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { applicationId } = await req.json();
     if (!applicationId) {
       return new Response(JSON.stringify({ error: "applicationId required" }), {
