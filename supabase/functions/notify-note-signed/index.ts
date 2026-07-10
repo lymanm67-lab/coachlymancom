@@ -22,6 +22,14 @@ serve(async (req: Request) => {
   }
 
   try {
+    const internalSecret = req.headers.get("x-internal-secret");
+    if (!internalSecret || internalSecret !== SUPABASE_SERVICE_ROLE_KEY) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
     const { noteId } = await req.json();
     if (!noteId) {
       return new Response(JSON.stringify({ error: "noteId is required" }), {
