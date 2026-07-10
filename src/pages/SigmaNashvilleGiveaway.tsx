@@ -99,7 +99,8 @@ export default function SigmaNashvilleGiveaway() {
         _post_platform: parsed.data.post_platform,
         _ip_address: null,
         _user_agent: navigator.userAgent.slice(0, 300),
-      });
+        _testimonial: parsed.data.testimonial || null,
+      } as any);
       if (error) {
         if (error.message.includes("duplicate_email")) {
           toast.error("This email has already claimed a copy.");
