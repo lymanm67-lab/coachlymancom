@@ -168,7 +168,7 @@ export default function SigmaNashvilleGiveaway() {
               First 20 Sigmas Get a <span className="text-amber-400">FREE Signed</span> Copy
             </h1>
             <p className="mt-4 text-lg text-white/80">
-              For brothers of Phi Beta Sigma who attended my presentation in Nashville. Share what you learned, tag me, and claim your copy of
+              For brothers of Phi Beta Sigma who attended my presentation in Nashville. Share your testimonial and claim your copy of
               <em> Sacred Not Sinful</em>.
             </p>
             <div className="mt-6 flex items-baseline gap-3">
