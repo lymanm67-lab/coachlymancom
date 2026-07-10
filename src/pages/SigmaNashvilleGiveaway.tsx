@@ -54,6 +54,7 @@ export default function SigmaNashvilleGiveaway() {
     country: "US",
     post_url: "",
     post_platform: "Instagram",
+    testimonial: "",
   });
 
   const remaining = Math.max(0, 20 - claimed);
