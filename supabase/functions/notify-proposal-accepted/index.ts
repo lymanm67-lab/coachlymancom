@@ -1,6 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,29 +22,53 @@ serve(async (req: Request) => {
   }
 
   try {
-    const internalSecret = req.headers.get("x-internal-secret");
-    if (!internalSecret || internalSecret !== Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
-    }
-
-    const { proposalTitle, clientName, clientCompany, signerName, acceptedAt } = await req.json();
-
-    if (!proposalTitle) {
-      return new Response(JSON.stringify({ error: "proposalTitle is required" }), {
+    const { shareToken } = await req.json();
+    if (!shareToken) {
+      return new Response(JSON.stringify({ error: "shareToken is required" }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
 
-    const title = escapeHtml(proposalTitle);
-    const client = escapeHtml(clientCompany || clientName || "Unknown Client");
-    const signer = escapeHtml(signerName || "Unknown");
-    const date = acceptedAt
-      ? new Date(acceptedAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })
-      : new Date().toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data: proposal, error: pErr } = await supabase
+      .from("proposals")
+      .select("id, title, status, accepted_at, signer_name, client_id, clients(name, company)")
+      .eq("share_token", shareToken)
+      .single();
+
+    if (pErr || !proposal) {
+      return new Response(JSON.stringify({ error: "Proposal not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Only notify on server-verified acceptance
+    if (proposal.status !== "accepted" || !proposal.accepted_at) {
+      return new Response(JSON.stringify({ error: "not accepted" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Idempotency
+    const { error: dedupeErr } = await supabase
+      .from("notification_dedupe")
+      .insert({ kind: "proposal_accepted", resource_id: String(proposal.id) });
+    if (dedupeErr) {
+      return new Response(JSON.stringify({ ok: true, deduped: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    const c: any = proposal.clients;
+    const title = escapeHtml(proposal.title || "Proposal");
+    const client = escapeHtml(c?.company || c?.name || "Unknown Client");
+    const signer = escapeHtml(proposal.signer_name || "Unknown");
+    const date = new Date(proposal.accepted_at).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
+    const proposalTitle = proposal.title || "Proposal";
 
     const emailRes = await fetch("https://api.resend.com/emails", {
       method: "POST",
