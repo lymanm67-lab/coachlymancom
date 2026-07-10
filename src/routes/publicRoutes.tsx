@@ -6,6 +6,7 @@ import PageTransition from "@/components/PageTransition";
 import Index from "@/pages/Index";
 
 const SacredNotSinful = lazy(() => import("@/pages/SacredNotSinful"));
+const SigmaNashvilleGiveaway = lazy(() => import("@/pages/SigmaNashvilleGiveaway"));
 const QuickSendView = lazy(() => import("@/pages/QuickSendView"));
 const FocusDrivenCoaching = lazy(() => import("@/pages/FocusDrivenCoaching"));
 const SacredGreeks = lazy(() => import("@/pages/SacredGreeks"));
