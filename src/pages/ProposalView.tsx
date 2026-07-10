@@ -131,13 +131,7 @@ const ProposalView = () => {
       refetch();
       // Send admin notification email
       supabase.functions.invoke("notify-proposal-accepted", {
-        body: {
-          proposalTitle: proposal?.title,
-          clientName: (proposal?.clients as any)?.name,
-          clientCompany: (proposal?.clients as any)?.company,
-          signerName: signerName.trim(),
-          acceptedAt: new Date().toISOString(),
-        },
+        body: { shareToken: token },
       }).catch((err) => console.error("Notification email failed:", err));
     },
     onError: (err: any) => toast.error(err.message),

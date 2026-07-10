@@ -8347,6 +8347,24 @@ export type Database = {
           },
         ]
       }
+      notification_dedupe: {
+        Row: {
+          created_at: string
+          kind: string
+          resource_id: string
+        }
+        Insert: {
+          created_at?: string
+          kind: string
+          resource_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          resource_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_id: string | null

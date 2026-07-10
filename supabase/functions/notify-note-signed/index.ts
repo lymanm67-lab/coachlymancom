@@ -22,14 +22,6 @@ serve(async (req: Request) => {
   }
 
   try {
-    const internalSecret = req.headers.get("x-internal-secret");
-    if (!internalSecret || internalSecret !== SUPABASE_SERVICE_ROLE_KEY) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
-    }
-
     const { noteId } = await req.json();
     if (!noteId) {
       return new Response(JSON.stringify({ error: "noteId is required" }), {
@@ -49,6 +41,25 @@ serve(async (req: Request) => {
     if (noteError || !note) {
       return new Response(JSON.stringify({ error: "Note not found" }), {
         status: 404,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Only notify if the note was actually signed (server-side proof)
+    if (!note.signed_at) {
+      return new Response(JSON.stringify({ error: "not signed" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Idempotency
+    const { error: dedupeErr } = await supabase
+      .from("notification_dedupe")
+      .insert({ kind: "note_signed", resource_id: String(noteId) });
+    if (dedupeErr) {
+      return new Response(JSON.stringify({ ok: true, deduped: true }), {
+        status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
