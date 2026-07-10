@@ -28,6 +28,7 @@ const schema = z.object({
   country: z.string().trim().min(2).max(60).default("US"),
   post_url: z.string().trim().url("Enter a valid link to your social post").max(500),
   post_platform: z.string().trim().min(1, "Required"),
+  testimonial: z.string().trim().max(1500).optional().or(z.literal("")),
 });
 
 const PLATFORMS = ["Instagram", "Facebook", "LinkedIn", "X / Twitter", "TikTok", "YouTube"];
