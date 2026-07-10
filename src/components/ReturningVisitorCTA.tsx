@@ -56,8 +56,8 @@ export default function ReturningVisitorCTA() {
     const now = new Date().toISOString();
     const currentPath = location.pathname;
 
-    // Don't track admin pages
-    if (currentPath.startsWith("/admin") || currentPath.startsWith("/login")) return;
+    // Don't track admin pages or giveaway routes
+    if (currentPath.startsWith("/admin") || currentPath.startsWith("/login") || currentPath.startsWith("/sigma")) return;
 
     const pages = p.pagesViewed || [];
     if (!pages.includes(currentPath)) pages.push(currentPath);
