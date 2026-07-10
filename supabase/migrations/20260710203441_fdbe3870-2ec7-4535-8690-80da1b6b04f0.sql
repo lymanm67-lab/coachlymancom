@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.claim_sigma_slot(text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text);
