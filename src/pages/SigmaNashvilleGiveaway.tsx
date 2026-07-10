@@ -237,7 +237,24 @@ export default function SigmaNashvilleGiveaway() {
                   >
                     {PLATFORMS.map((p) => <option key={p} value={p} className="bg-slate-900">{p}</option>)}
                   </select>
-                </div>
+            </div>
+
+            <div className="md:col-span-2 border-t border-white/10 pt-4">
+              <h3 className="font-semibold mb-3">Your Testimonial</h3>
+              <p className="text-sm text-white/70 mb-3">
+                Share (in your own words) what stood out from the Nashville presentation or how it impacted you as a Sigma. We may feature it (with your name & chapter) on future promotions.
+              </p>
+              <Textarea
+                value={form.testimonial}
+                onChange={set("testimonial")}
+                maxLength={1500}
+                rows={5}
+                placeholder="What did you learn? How will you apply it? Share your Sigma story…"
+                className="bg-white text-slate-900 border-white/20 placeholder:text-slate-400"
+              />
+              <div className="text-xs text-white/50 mt-1 text-right">{form.testimonial.length}/1500</div>
+            </div>
+
               </div>
             </div>
 
