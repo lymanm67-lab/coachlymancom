@@ -153,7 +153,7 @@ serve(async (req) => {
           Authorization: `Bearer ${resendApiKey}`,
         },
         body: JSON.stringify({
-          from: "Coach Lyman Reports <reports@focusosapp.com>",
+          from: "Coach Lyman Reports <reports@coachlyman.com>",
           to: ["info@coachlyman.com"],
           subject: `📊 Weekly Content Report: ${startDate} to ${endDate}`,
           html: emailHtml,
