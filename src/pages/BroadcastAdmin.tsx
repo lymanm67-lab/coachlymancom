@@ -32,6 +32,7 @@ import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverview
 import RecipientPreviewDialog from "@/components/broadcast/RecipientPreviewDialog";
 import CampaignTimeseriesChart from "@/components/broadcast/CampaignTimeseriesChart";
 import ScheduleCampaignDialog from "@/components/broadcast/ScheduleCampaignDialog";
+import SystemHealthCard from "@/components/broadcast/SystemHealthCard";
 import { BRANDS } from "@/components/marketing/constants";
 
 type Contact = { id: string; email: string; name: string | null; agency_name: string | null; tags: string[]; status: string; source: string; created_at: string };
