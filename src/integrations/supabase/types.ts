@@ -10888,6 +10888,27 @@ export type Database = {
         }
         Relationships: []
       }
+      scheduler_heartbeat: {
+        Row: {
+          details: Json
+          last_run_at: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          details?: Json
+          last_run_at?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          details?: Json
+          last_run_at?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       scheduling_hosts: {
         Row: {
           active: boolean
