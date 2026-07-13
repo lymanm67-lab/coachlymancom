@@ -125,6 +125,24 @@ export default function SystemHealthCard() {
               value={String(h.failedLast24h)}
               good={h.failedLast24h < 20}
             />
+            <Stat
+              icon={<AlertTriangle className="h-4 w-4" />}
+              label="Preflight alerts"
+              value={String(h.preflightAlerts)}
+              good={preflightOk}
+            />
+            <Stat
+              icon={<Clock className="h-4 w-4" />}
+              label="Retry queue"
+              value={String(h.retryQueue)}
+              good
+            />
+            <Stat
+              icon={<AlertTriangle className="h-4 w-4" />}
+              label="Needs review"
+              value={String(h.needsReview)}
+              good={needsReviewOk}
+            />
           </div>
         </div>
       </CardContent>
