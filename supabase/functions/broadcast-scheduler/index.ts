@@ -101,6 +101,13 @@ serve(async (req) => {
       }
     }
 
+    // Heartbeat: record that the scheduler ran successfully
+    await serviceClient.from("scheduler_heartbeat").upsert({
+      name: "broadcast-scheduler",
+      last_run_at: nowIso,
+      updated_at: nowIso,
+      details: { processed: results.length },
+    });
 
     return new Response(
       JSON.stringify({ checked_at: nowIso, processed: results.length, results }),
