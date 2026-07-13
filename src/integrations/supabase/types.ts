@@ -3395,8 +3395,47 @@ export type Database = {
           },
         ]
       }
+      broadcast_preflight_alerts: {
+        Row: {
+          campaign_id: string | null
+          created_at: string
+          detail: Json | null
+          id: string
+          issue: string
+          resolved: boolean
+          severity: string
+        }
+        Insert: {
+          campaign_id?: string | null
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          issue: string
+          resolved?: boolean
+          severity: string
+        }
+        Update: {
+          campaign_id?: string | null
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          issue?: string
+          resolved?: boolean
+          severity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "broadcast_preflight_alerts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "broadcast_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       broadcast_sends: {
         Row: {
+          attempt_count: number
           campaign_id: string | null
           channel: string | null
           clicks_count: number | null
@@ -3405,6 +3444,7 @@ export type Database = {
           email: string
           error_message: string | null
           id: string
+          next_retry_at: string | null
           opens_count: number | null
           resend_id: string | null
           sent_at: string | null
@@ -3417,6 +3457,7 @@ export type Database = {
           variant: string | null
         }
         Insert: {
+          attempt_count?: number
           campaign_id?: string | null
           channel?: string | null
           clicks_count?: number | null
@@ -3425,6 +3466,7 @@ export type Database = {
           email: string
           error_message?: string | null
           id?: string
+          next_retry_at?: string | null
           opens_count?: number | null
           resend_id?: string | null
           sent_at?: string | null
@@ -3437,6 +3479,7 @@ export type Database = {
           variant?: string | null
         }
         Update: {
+          attempt_count?: number
           campaign_id?: string | null
           channel?: string | null
           clicks_count?: number | null
@@ -3445,6 +3488,7 @@ export type Database = {
           email?: string
           error_message?: string | null
           id?: string
+          next_retry_at?: string | null
           opens_count?: number | null
           resend_id?: string | null
           sent_at?: string | null
