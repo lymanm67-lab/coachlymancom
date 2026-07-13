@@ -11,6 +11,9 @@ type Health = {
   nextScheduledAt: string | null;
   nextScheduledName: string | null;
   failedLast24h: number;
+  preflightAlerts: number;
+  retryQueue: number;
+  needsReview: number;
 };
 
 export default function SystemHealthCard() {
@@ -18,7 +21,7 @@ export default function SystemHealthCard() {
 
   const load = async () => {
     const now = Date.now();
-    const [hb, overdue, next, failed] = await Promise.all([
+    const [hb, overdue, next, failed, preflight, retry, dead] = await Promise.all([
       supabase.from("scheduler_heartbeat").select("last_run_at").eq("name", "broadcast-scheduler").maybeSingle(),
       supabase.from("broadcast_campaigns").select("id", { count: "exact", head: true })
         .eq("status", "scheduled").lt("scheduled_at", new Date(now - 5 * 60 * 1000).toISOString()),
@@ -27,6 +30,12 @@ export default function SystemHealthCard() {
         .order("scheduled_at", { ascending: true }).limit(1).maybeSingle(),
       supabase.from("broadcast_sends").select("id", { count: "exact", head: true })
         .eq("status", "failed").gte("created_at", new Date(now - 24 * 3600 * 1000).toISOString()),
+      supabase.from("broadcast_preflight_alerts").select("id", { count: "exact", head: true })
+        .eq("resolved", false),
+      supabase.from("broadcast_sends").select("id", { count: "exact", head: true })
+        .eq("status", "failed").lt("attempt_count", 3),
+      supabase.from("broadcast_sends").select("id", { count: "exact", head: true })
+        .eq("status", "needs_review"),
     ]);
     const lastRun = hb.data?.last_run_at ?? null;
     setH({
@@ -36,6 +45,9 @@ export default function SystemHealthCard() {
       nextScheduledAt: next.data?.scheduled_at ?? null,
       nextScheduledName: next.data?.name ?? null,
       failedLast24h: failed.count ?? 0,
+      preflightAlerts: preflight.count ?? 0,
+      retryQueue: retry.count ?? 0,
+      needsReview: dead.count ?? 0,
     });
   };
 
@@ -49,7 +61,9 @@ export default function SystemHealthCard() {
 
   const schedulerHealthy = h.ageMin !== null && h.ageMin < 5;
   const overdueOk = h.overdueCount === 0;
-  const overall = schedulerHealthy && overdueOk ? "green" : "red";
+  const preflightOk = h.preflightAlerts === 0;
+  const needsReviewOk = h.needsReview === 0;
+  const overall = schedulerHealthy && overdueOk && preflightOk && needsReviewOk ? "green" : "red";
 
   const tone =
     overall === "green"
@@ -110,6 +124,24 @@ export default function SystemHealthCard() {
               label="Failed (24h)"
               value={String(h.failedLast24h)}
               good={h.failedLast24h < 20}
+            />
+            <Stat
+              icon={<AlertTriangle className="h-4 w-4" />}
+              label="Preflight alerts"
+              value={String(h.preflightAlerts)}
+              good={preflightOk}
+            />
+            <Stat
+              icon={<Clock className="h-4 w-4" />}
+              label="Retry queue"
+              value={String(h.retryQueue)}
+              good
+            />
+            <Stat
+              icon={<AlertTriangle className="h-4 w-4" />}
+              label="Needs review"
+              value={String(h.needsReview)}
+              good={needsReviewOk}
             />
           </div>
         </div>
