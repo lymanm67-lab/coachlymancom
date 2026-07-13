@@ -15,9 +15,12 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-    // Cron-only: require internal secret
+    // Cron-only: require internal secret (accept service role or dedicated cron token)
     const providedSecret = req.headers.get("x-internal-secret") ?? "";
-    if (!serviceRoleKey || providedSecret !== serviceRoleKey) {
+    const cronToken = Deno.env.get("BROADCAST_CRON_TOKEN") ?? "";
+    const ok = (serviceRoleKey && providedSecret === serviceRoleKey) ||
+               (cronToken && providedSecret === cronToken);
+    if (!ok) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
