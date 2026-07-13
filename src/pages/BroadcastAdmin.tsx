@@ -208,6 +208,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             <Play className="h-4 w-4 mr-1" /> Process Sequences
           </Button>
         </div>
+        <SystemHealthCard />
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
