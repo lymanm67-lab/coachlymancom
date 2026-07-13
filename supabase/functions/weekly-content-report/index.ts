@@ -153,7 +153,7 @@ serve(async (req) => {
           Authorization: `Bearer ${resendApiKey}`,
         },
         body: JSON.stringify({
-          from: Deno.env.get("REPORTS_FROM_EMAIL") || "Coach Lyman Reports <onboarding@resend.dev>",
+          from: "Coach Lyman Reports <reports@coachlyman.com>",
           to: ["info@coachlyman.com"],
           subject: `📊 Weekly Content Report: ${startDate} to ${endDate}`,
           html: emailHtml,
