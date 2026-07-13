@@ -61,7 +61,9 @@ export default function SystemHealthCard() {
 
   const schedulerHealthy = h.ageMin !== null && h.ageMin < 5;
   const overdueOk = h.overdueCount === 0;
-  const overall = schedulerHealthy && overdueOk ? "green" : "red";
+  const preflightOk = h.preflightAlerts === 0;
+  const needsReviewOk = h.needsReview === 0;
+  const overall = schedulerHealthy && overdueOk && preflightOk && needsReviewOk ? "green" : "red";
 
   const tone =
     overall === "green"
