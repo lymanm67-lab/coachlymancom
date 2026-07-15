@@ -42,7 +42,7 @@ type PostRow = {
 type Connection = { id: string; platform: string; platform_username: string | null; is_active: boolean };
 
 export default function SocialComposer() {
-  const { loading: adminLoading } = useRequireAdmin();
+  const { checking: adminLoading } = useRequireAdmin();
   const navigate = useNavigate();
 
   const [tab, setTab] = useState("compose");
