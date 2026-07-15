@@ -29,9 +29,10 @@ export default function SocialGroupApproval() {
 
   const decide = async (decision: "approved" | "changes_requested") => {
     const { error } = await supabase.rpc("set_social_group_approval", {
-      _token: token,
-      _decision: decision,
-      _notes: notes || null,
+      _token: token as string,
+      _status: decision,
+      _notes: notes || "",
+      _approver_email: "",
     });
     if (error) return toast.error(error.message);
     setDone(decision);
