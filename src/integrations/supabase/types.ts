@@ -12021,10 +12021,15 @@ export type Database = {
       }
       social_posts: {
         Row: {
+          approval_notes: string | null
+          approval_status: string | null
+          approval_token: string | null
+          approver_email: string | null
           connection_id: string | null
           content: string
           created_at: string
           error_message: string | null
+          group_id: string | null
           id: string
           media_urls: string[] | null
           metadata_json: Json | null
@@ -12037,10 +12042,15 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          approval_notes?: string | null
+          approval_status?: string | null
+          approval_token?: string | null
+          approver_email?: string | null
           connection_id?: string | null
           content: string
           created_at?: string
           error_message?: string | null
+          group_id?: string | null
           id?: string
           media_urls?: string[] | null
           metadata_json?: Json | null
@@ -12053,10 +12063,15 @@ export type Database = {
           user_id: string
         }
         Update: {
+          approval_notes?: string | null
+          approval_status?: string | null
+          approval_token?: string | null
+          approver_email?: string | null
           connection_id?: string | null
           content?: string
           created_at?: string
           error_message?: string | null
+          group_id?: string | null
           id?: string
           media_urls?: string[] | null
           metadata_json?: Json | null
@@ -13407,6 +13422,36 @@ export type Database = {
       get_promissory_note_by_token: { Args: { _token: string }; Returns: Json }
       get_proposal_by_token: { Args: { _token: string }; Returns: Json }
       get_sigma_claim_count: { Args: never; Returns: number }
+      get_social_group_by_token: {
+        Args: { _token: string }
+        Returns: {
+          approval_notes: string | null
+          approval_status: string | null
+          approval_token: string | null
+          approver_email: string | null
+          connection_id: string | null
+          content: string
+          created_at: string
+          error_message: string | null
+          group_id: string | null
+          id: string
+          media_urls: string[] | null
+          metadata_json: Json | null
+          platform: string
+          platform_post_id: string | null
+          published_at: string | null
+          scheduled_for: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "social_posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_survey_by_token: {
         Args: { _token: string }
         Returns: {
@@ -13427,6 +13472,15 @@ export type Database = {
       }
       lookup_referrer_by_code: { Args: { _code: string }; Returns: string }
       mark_proposal_viewed: { Args: { _token: string }; Returns: undefined }
+      set_social_group_approval: {
+        Args: {
+          _approver_email: string
+          _notes: string
+          _status: string
+          _token: string
+        }
+        Returns: number
+      }
       submit_intake: {
         Args: { _answers: Json; _booking_id: string }
         Returns: string
