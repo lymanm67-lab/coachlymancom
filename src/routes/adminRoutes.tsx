@@ -4,6 +4,7 @@ import PageTransition from "@/components/PageTransition";
 import type { RouteConfig } from "./publicRoutes";
 
 const ContentAdmin = lazy(() => import("@/pages/ContentAdmin"));
+const SocialComposer = lazy(() => import("@/pages/SocialComposer"));
 const AIWorkers = lazy(() => import("@/pages/AIWorkers"));
 const WorkerPage = lazy(() => import("@/pages/WorkerPage"));
 const PlansStreaks = lazy(() => import("@/pages/PlansStreaks"));
