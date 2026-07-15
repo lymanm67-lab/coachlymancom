@@ -236,6 +236,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/sitemap", element: <P><SiteDirectory /></P> },
   { path: "/components-preview", element: <P><ComponentsPreview /></P> },
   { path: "/sigma-nashville-giveaway", element: <P><SigmaNashvilleGiveaway /></P> },
+  { path: "/approve/social/:token", element: <P><SocialGroupApproval /></P> },
 ];
 
 export const catchAllRoute: RouteConfig = {
