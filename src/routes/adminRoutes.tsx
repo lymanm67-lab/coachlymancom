@@ -4,6 +4,7 @@ import PageTransition from "@/components/PageTransition";
 import type { RouteConfig } from "./publicRoutes";
 
 const ContentAdmin = lazy(() => import("@/pages/ContentAdmin"));
+const SocialComposer = lazy(() => import("@/pages/SocialComposer"));
 const AIWorkers = lazy(() => import("@/pages/AIWorkers"));
 const WorkerPage = lazy(() => import("@/pages/WorkerPage"));
 const PlansStreaks = lazy(() => import("@/pages/PlansStreaks"));
@@ -183,4 +184,5 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/bopa/reports", element: <Navigate to="/admin/pass/reports" replace /> },
   { path: "/admin/campaigns/sharonann/preview", element: <P><SharonAnnPreview /></P> },
   { path: "/admin/sigma-giveaway", element: <P><SigmaGiveawayAdmin /></P> },
+  { path: "/admin/social-composer", element: <P><SocialComposer /></P> },
 ];
