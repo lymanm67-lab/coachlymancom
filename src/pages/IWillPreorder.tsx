@@ -205,7 +205,7 @@ const IWillPreorder = () => {
               ) : (
                 <>
                   <h2 className="font-heading text-2xl font-bold">Reserve your copy</h2>
-                  <p className="mt-2 text-muted-foreground">Takes 30 seconds. No payment today.</p>
+                  <p className="mt-2 text-muted-foreground">Takes 30 seconds. Reserve free, or pay $20 now to lock in your copy.</p>
                   <form onSubmit={submit} className="mt-6 space-y-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="full_name">Full name</Label>
