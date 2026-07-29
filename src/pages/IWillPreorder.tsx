@@ -154,9 +154,10 @@ const IWillPreorder = () => {
               <Sparkles className="h-4 w-4" /> Coming November 2026
             </span>
             <h1 className="mt-6 font-heading font-bold leading-[0.95]">
-              <span className="block text-4xl md:text-6xl opacity-50 line-through decoration-accent decoration-[6px]">
+              <span className="block text-5xl md:text-7xl text-primary-foreground opacity-90 line-through decoration-accent decoration-[8px] [text-shadow:0_2px_18px_rgba(0,0,0,0.6)]">
                 I CAN&apos;T
               </span>
+
               <span className="mt-2 block text-lg md:text-xl font-semibold tracking-[0.3em] uppercase text-accent">
                 becomes
               </span>
