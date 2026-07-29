@@ -27,24 +27,34 @@ const BONUSES = [
   "First access to bulk pricing for teams and agencies",
 ];
 
+const PRICE_CENTS = 2000;
+
 const IWillPreorder = () => {
   const [form, setForm] = useState({ full_name: "", email: "", quantity: 1, format: "paperback", note: "" });
   const [saving, setSaving] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
+
+  const qty = Math.max(1, Math.min(500, Number(form.quantity) || 1));
+  const total = (PRICE_CENTS * qty) / 100;
+
+  const saveReservation = async (paid: boolean) => {
+    const { error } = await supabase.from("book_preorders").insert({
+      full_name: form.full_name.trim(),
+      email: form.email.trim().toLowerCase(),
+      quantity: qty,
+      format: form.format,
+      note: form.note.trim() || null,
+      source: paid ? "preorder-page-paid" : "preorder-page",
+    });
+    if (error) throw error;
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const { error } = await supabase.from("book_preorders").insert({
-        full_name: form.full_name.trim(),
-        email: form.email.trim().toLowerCase(),
-        quantity: Number(form.quantity) || 1,
-        format: form.format,
-        note: form.note.trim() || null,
-        source: "preorder-page",
-      });
-      if (error) throw error;
+      await saveReservation(false);
       setDone(true);
       toast.success("Your copy is reserved");
     } catch (err: any) {
@@ -53,6 +63,34 @@ const IWillPreorder = () => {
       setSaving(false);
     }
   };
+
+  const payNow = async () => {
+    if (!form.full_name.trim() || !form.email.trim()) {
+      toast.error("Add your name and email first");
+      return;
+    }
+    setPaying(true);
+    try {
+      await saveReservation(true);
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: {
+          amount_cents: PRICE_CENTS * qty,
+          description: `From I CAN'T to I WILL pre-order (${qty} ${qty === 1 ? "copy" : "copies"}, ${form.format})`,
+          customer_email: form.email.trim().toLowerCase(),
+          mode: "payment",
+          success_url: `${window.location.origin}/preorder-i-will?paid=1`,
+          cancel_url: `${window.location.origin}/preorder-i-will`,
+        },
+      });
+      if (error) throw error;
+      if (!data?.url) throw new Error("Could not start checkout");
+      window.location.href = data.url;
+    } catch (err: any) {
+      toast.error(err.message || "Could not start checkout");
+      setPaying(false);
+    }
+  };
+
 
   return (
     <div className="min-h-screen bg-background">
