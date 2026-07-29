@@ -26,6 +26,8 @@ import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
 import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflowBuilder";
 import AICloneCampaignPanel from "@/components/broadcast/AICloneCampaignPanel";
+import WeeklyNewsletterTemplate from "@/components/broadcast/WeeklyNewsletterTemplate";
+
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
 import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
 import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverviewNarration";
