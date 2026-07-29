@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
-import { BookOpen, CheckCircle2, Loader2, Sparkles, Truck } from "lucide-react";
+import { BookOpen, CheckCircle2, Loader2, Play, Sparkles, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,6 +36,7 @@ const IWillPreorder = () => {
   const [saving, setSaving] = useState(false);
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
 
   const qty = Math.max(1, Math.min(500, Number(form.quantity) || 1));
   const total = (PRICE_CENTS * qty) / 100;
@@ -218,18 +219,40 @@ const IWillPreorder = () => {
           <h2 className="mt-3 font-heading text-3xl md:text-4xl font-bold">
             Sixty seconds on why this book exists
           </h2>
-          <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+          <div className="mt-8 relative overflow-hidden rounded-2xl border border-accent/40 shadow-2xl ring-1 ring-accent/20">
             <video
+              id="i-will-trailer-video"
               src={trailer.url}
               poster={poster.url}
               controls
               playsInline
               preload="metadata"
+              onPlay={() => setTrailerPlaying(true)}
+              onPause={() => setTrailerPlaying(false)}
               className="w-full aspect-video bg-black"
             >
               Your browser does not support the video tag.
             </video>
+            {!trailerPlaying && (
+              <button
+                type="button"
+                aria-label="Play the 60 second book trailer"
+                onClick={() => {
+                  const el = document.getElementById("i-will-trailer-video") as HTMLVideoElement | null;
+                  el?.play();
+                }}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/40 backdrop-blur-[1px] transition hover:bg-background/25 group"
+              >
+                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl transition-transform group-hover:scale-110">
+                  <Play className="h-9 w-9 translate-x-0.5 fill-current" />
+                </span>
+                <span className="rounded-full bg-background/80 px-4 py-1.5 text-sm font-semibold text-foreground">
+                  Play the 60 second trailer
+                </span>
+              </button>
+            )}
           </div>
+
         </div>
       </section>
 
