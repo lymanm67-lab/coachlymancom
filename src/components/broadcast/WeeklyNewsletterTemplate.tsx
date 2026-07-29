@@ -233,6 +233,19 @@ export default function WeeklyNewsletterTemplate({ onCreated }: { onCreated?: ()
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        {partner && (
+          <div className="flex flex-wrap items-center gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
+            <Badge variant="outline" className="border-amber-600 text-amber-700">Partner block inserted</Badge>
+            <p className="text-sm flex-1 min-w-[200px]">
+              <b>{partner.name}</b>
+              {partner.angle ? <span className="text-muted-foreground"> · {partner.angle}</span> : null}
+            </p>
+            <Button size="sm" variant="ghost" onClick={clearPartner}>
+              <X className="h-4 w-4 mr-1" /> Remove
+            </Button>
+          </div>
+        )}
+
         <div className="grid gap-3 md:grid-cols-3">
           <div className="space-y-1">
             <Label>Week label</Label>
