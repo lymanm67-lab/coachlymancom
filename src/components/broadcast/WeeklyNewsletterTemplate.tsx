@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,9 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { CalendarDays, Loader2, Newspaper, Save, Users } from "lucide-react";
+import { CalendarDays, Loader2, Newspaper, Save, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { PARTNER_BLOCK_EVENT, PARTNER_BLOCK_KEY, renderPartnerBlockHtml, type PartnerBlock } from "./partnerBlock";
+
 
 /**
  * Weekly two-variant newsletter builder for "From I CAN'T to I WILL".
