@@ -19,6 +19,7 @@ import chartScorecard from "@/assets/workbook/chart_scorecard.png";
 
 const STORAGE_KEY = "iwill_workbook_v1";
 const PDF_URL = "/downloads/from-i-cant-to-i-will-workbook.pdf";
+const PDF_FILENAME = "from-i-cant-to-i-will-workbook.pdf";
 const SITE_URL = "https://www.coachlyman.com";
 
 interface Field {
