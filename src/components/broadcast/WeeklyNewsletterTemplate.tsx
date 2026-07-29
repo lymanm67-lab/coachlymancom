@@ -18,7 +18,12 @@ import { PARTNER_BLOCK_EVENT, PARTNER_BLOCK_KEY, renderPartnerBlockHtml, type Pa
  * story + CTA per audience, so both lists get relevant value.
  */
 
-const BOOK_URL = "https://www.coachlyman.com/books";
+const SITE = "https://www.coachlyman.com";
+const BOOK_URL = `${SITE}/preorder-i-will`;
+const BOOK_COVER =
+  `${SITE}/__l5e/assets-v1/fa67c5d6-f7ec-493f-b771-be169db8cd1a/from-i-cant-to-i-will-cover.png`;
+const DEFAULT_HERO =
+  `${SITE}/__l5e/assets-v1/a02be655-35d5-45a7-bbe8-8ce48833b770/newsletter-header.png`;
 
 type VariantKey = "dodd" | "growth";
 
