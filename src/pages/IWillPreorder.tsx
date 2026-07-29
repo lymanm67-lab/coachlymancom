@@ -36,6 +36,7 @@ const IWillPreorder = () => {
   const [saving, setSaving] = useState(false);
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
 
   const qty = Math.max(1, Math.min(500, Number(form.quantity) || 1));
   const total = (PRICE_CENTS * qty) / 100;
