@@ -17,6 +17,7 @@ import {
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
   FlaskConical, FormInput, Filter, GitBranch, MessageSquare, MousePointerClick,
   CalendarClock,
+  Target,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
@@ -26,6 +27,7 @@ import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
 import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflowBuilder";
 import AICloneCampaignPanel from "@/components/broadcast/AICloneCampaignPanel";
+import PartnerFitScorecard from "@/components/broadcast/PartnerFitScorecard";
 import WeeklyNewsletterTemplate from "@/components/broadcast/WeeklyNewsletterTemplate";
 
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
