@@ -133,7 +133,7 @@ const IWillPreorder = () => {
       <Header />
       <Breadcrumbs items={[{ label: "Books", href: "/books" }, { label: "Pre-Order I WILL" }]} />
 
-      <section className="relative overflow-hidden bg-dark-section text-primary-foreground py-20 md:py-28">
+      <section className="relative overflow-hidden bg-dark-section text-dark-section-foreground py-20 md:py-28">
         <div
           aria-hidden
           className="pointer-events-none absolute -top-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[120px]"
@@ -154,14 +154,14 @@ const IWillPreorder = () => {
               <Sparkles className="h-4 w-4" /> Coming November 2026
             </span>
             <h1 className="mt-6 font-heading font-bold leading-[0.95]">
-              <span className="block text-5xl md:text-7xl text-primary-foreground opacity-90 line-through decoration-accent decoration-[8px] [text-shadow:0_2px_18px_rgba(0,0,0,0.6)]">
+              <span className="block text-5xl md:text-7xl text-dark-section-foreground opacity-90 line-through decoration-accent decoration-[8px] [text-shadow:0_2px_18px_rgba(0,0,0,0.6)]">
                 I CAN&apos;T
               </span>
 
               <span className="mt-2 block text-lg md:text-xl font-semibold tracking-[0.3em] uppercase text-accent">
                 becomes
               </span>
-              <span className="mt-2 block text-5xl md:text-7xl bg-gradient-to-r from-accent via-primary-foreground to-accent bg-clip-text text-transparent">
+              <span className="mt-2 block text-5xl md:text-7xl bg-gradient-to-r from-accent via-dark-section-foreground to-accent bg-clip-text text-transparent">
                 I WILL
               </span>
             </h1>
