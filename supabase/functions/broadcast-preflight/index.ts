@@ -71,8 +71,9 @@ serve(async (req) => {
       const { count: recipientCount } = await supabase
         .from("broadcast_contacts")
         .select("id", { count: "exact", head: true })
-        .eq("status", "subscribed");
-      if (!recipientCount || recipientCount < 1) issues.push("No subscribed contacts found");
+        .eq("status", "active");
+      if (!recipientCount || recipientCount < 1) issues.push("No active contacts found");
+
 
       if (issues.length > 0) {
         // Dedupe: skip if an unresolved alert for the same campaign already exists in cooldown
