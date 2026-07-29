@@ -5,7 +5,15 @@ import { buildNewsletterHtml, DEFAULTS } from "@/components/broadcast/WeeklyNews
 
 export default function WeeklyNewsletterPreview() {
   const [variant, setVariant] = useState<"dodd" | "growth">("dodd");
-  const html = useMemo(() => buildNewsletterHtml(variant, DEFAULTS, null), [variant]);
+  const previewDefaults = useMemo(
+    () => ({
+      ...DEFAULTS,
+      doddCtaUrl: "/focused-driven-compliance",
+      growthCtaUrl: "/preorder-i-will",
+    }),
+    []
+  );
+  const html = useMemo(() => buildNewsletterHtml(variant, previewDefaults, null), [variant, previewDefaults]);
 
   return (
     <div className="min-h-screen bg-muted/30 py-8">
