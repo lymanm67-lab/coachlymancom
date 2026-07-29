@@ -15,6 +15,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import cover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
 import trailer from "@/assets/i-will-trailer-v2.mp4.asset.json";
 import poster from "@/assets/i-will-trailer-poster.png.asset.json";
+import { downloadFile } from "@/lib/downloadFile";
 
 const PILLARS = [
   { title: "Intention", copy: "Name the outcome before you negotiate with the excuse." },
