@@ -519,7 +519,7 @@ const FinancialCommandCenter = () => {
                   </motion.div>
                       <TooltipProvider delayDuration={200}>
                         <div className="flex items-center gap-1">
-                          <Tooltip><TooltipTrigger asChild><Link to="/focusos-app"><Button variant="ghost" size="icon" className="h-8 w-8 text-white/50 hover:text-white hover:bg-white/10 rounded-full"><Compass className="w-4 h-4" /></Button></Link></TooltipTrigger><TooltipContent side="bottom"><p>FocusOSHR</p></TooltipContent></Tooltip>
+                          <Tooltip><TooltipTrigger asChild><Link to="/focusos-app"><Button variant="ghost" size="icon" className="h-8 w-8 text-white/50 hover:text-white hover:bg-white/10 rounded-full"><Compass className="w-4 h-4" /></Button></Link></TooltipTrigger><TooltipContent side="bottom"><p>FocusOS</p></TooltipContent></Tooltip>
                           <Tooltip><TooltipTrigger asChild><Link to="/prism-budget"><Button variant="ghost" size="icon" className="h-8 w-8 text-white/50 hover:text-white hover:bg-white/10 rounded-full"><Wallet className="w-4 h-4" /></Button></Link></TooltipTrigger><TooltipContent side="bottom"><p>Prism Budget</p></TooltipContent></Tooltip>
                         </div>
                   </TooltipProvider>
