@@ -82,6 +82,7 @@ const IWillPodcastAdmin = lazy(() => import("@/pages/IWillPodcastAdmin"));
 const PodcastStudio = lazy(() => import("@/pages/PodcastStudio"));
 const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 const IWillNewsletterTemplatePage = lazy(() => import("@/pages/IWillNewsletterTemplatePage"));
+const WeeklyNewsletterPreview = lazy(() => import("@/pages/WeeklyNewsletterPreview"));
 const SeoGrowthOps = lazy(() => import("@/pages/admin/SeoGrowthOps"));
 const SharonAnnPreview = lazy(() => import("@/pages/admin/SharonAnnPreview"));
 const SigmaGiveawayAdmin = lazy(() => import("@/pages/admin/SigmaGiveawayAdmin"));
