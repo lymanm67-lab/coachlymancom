@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
-import { BookOpen, CheckCircle2, Loader2, Play, Sparkles, Truck, Volume2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, BookOpen, CheckCircle2, Download, Loader2, Play, Sparkles, Truck, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -291,6 +292,66 @@ const IWillPreorder = () => {
           </div>
         </div>
       </section>
+
+      <section className="py-16 bg-dark-section text-dark-section-foreground">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="grid gap-10 md:grid-cols-2 md:items-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Free bonus, available now</p>
+              <h2 className="mt-3 font-heading text-3xl font-bold md:text-4xl">
+                The 25 page I WILL digital workbook
+              </h2>
+              <p className="mt-4 opacity-90 leading-relaxed">
+                You do not have to wait until November to start. The companion workbook gives you the full I WILL
+                framework, twelve guided exercises, a 90 day roadmap, an accountability contract, and the trackers
+                that make progress visible. Fill it in online or print it.
+              </p>
+              <ul className="mt-6 space-y-2">
+                {[
+                  "Twelve fill in exercises with room to write",
+                  "90 day roadmap and week by week planner",
+                  "Momentum tracker and the I WILL scorecard",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-sm opacity-90">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <Link to="/workbook/i-will">
+                    Start the workbook online <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <a href="/downloads/from-i-cant-to-i-will-workbook.pdf" download>
+                    <Download className="mr-2 h-4 w-4" /> Download the PDF
+                  </a>
+                </Button>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-primary/30 bg-background/5 p-6">
+              <div className="grid grid-cols-3 gap-3">
+                {["25", "12", "90"].map((n, i) => (
+                  <div key={n} className="rounded-xl bg-background/10 p-4 text-center">
+                    <div className="font-heading text-3xl font-bold text-primary">{n}</div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide opacity-70">
+                      {["Pages", "Exercises", "Day plan"][i]}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-6 text-sm opacity-80 leading-relaxed">
+                "This is not a book you read. It is a book you fill in. The gap between I CAN'T and I WILL closes
+                with ink, not intention."
+              </p>
+              <p className="mt-3 text-xs font-semibold opacity-70">Dr. Lyman Montgomery</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
 
       <section id="reserve" className="py-16 bg-muted/40">
         <div className="container mx-auto px-4 max-w-2xl">
