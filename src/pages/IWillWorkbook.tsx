@@ -282,10 +282,8 @@ export default function IWillWorkbook() {
               save automatically in this browser, or download the printable PDF and use a pen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <a href={PDF_URL} download>
-                  <Download className="mr-2 h-4 w-4" /> Download the 25 page PDF
-                </a>
+              <Button size="lg" onClick={() => downloadFile(PDF_URL, PDF_FILENAME)}>
+                <Download className="mr-2 h-4 w-4" /> Download the 25 page PDF
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link to="/preorder-i-will">
