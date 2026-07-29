@@ -621,7 +621,13 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             )}
           </TabsContent>
 
+          {/* PARTNER FIT TAB */}
+          <TabsContent value="partner-fit" className="space-y-4">
+            <PartnerFitScorecard />
+          </TabsContent>
+
           {/* TEMPLATE BUILDER TAB */}
+
           <TabsContent value="builder" className="space-y-4">
             <WeeklyNewsletterTemplate onCreated={fetchAll} />
             <AICloneCampaignPanel onCreated={fetchAll} />
