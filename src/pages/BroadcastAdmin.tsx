@@ -17,6 +17,7 @@ import {
   XCircle, FileText, Loader2, Plus, Trash2, Play, Eye, Paintbrush,
   FlaskConical, FormInput, Filter, GitBranch, MessageSquare, MousePointerClick,
   CalendarClock,
+  Target,
 } from "lucide-react";
 import EmailTemplateBuilder from "@/components/broadcast/EmailTemplateBuilder";
 import SequenceStepEditor from "@/components/broadcast/SequenceStepEditor";
@@ -26,6 +27,7 @@ import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
 import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflowBuilder";
 import AICloneCampaignPanel from "@/components/broadcast/AICloneCampaignPanel";
+import PartnerFitScorecard from "@/components/broadcast/PartnerFitScorecard";
 import WeeklyNewsletterTemplate from "@/components/broadcast/WeeklyNewsletterTemplate";
 
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
@@ -246,6 +248,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Campaigns</span></TabsTrigger>
             <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Sequences</span></TabsTrigger>
             <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Builder</span></TabsTrigger>
+            <TabsTrigger value="partner-fit"><Target className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Partner Fit</span></TabsTrigger>
+
             <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Analytics</span></TabsTrigger>
             <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">A/B Tests</span></TabsTrigger>
             <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Forms</span></TabsTrigger>
@@ -617,7 +621,13 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             )}
           </TabsContent>
 
+          {/* PARTNER FIT TAB */}
+          <TabsContent value="partner-fit" className="space-y-4">
+            <PartnerFitScorecard />
+          </TabsContent>
+
           {/* TEMPLATE BUILDER TAB */}
+
           <TabsContent value="builder" className="space-y-4">
             <WeeklyNewsletterTemplate onCreated={fetchAll} />
             <AICloneCampaignPanel onCreated={fetchAll} />

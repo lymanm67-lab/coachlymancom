@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,9 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { CalendarDays, Loader2, Newspaper, Save, Users } from "lucide-react";
+import { CalendarDays, Loader2, Newspaper, Save, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { PARTNER_BLOCK_EVENT, PARTNER_BLOCK_KEY, renderPartnerBlockHtml, type PartnerBlock } from "./partnerBlock";
+
 
 /**
  * Weekly two-variant newsletter builder for "From I CAN'T to I WILL".
@@ -75,7 +77,7 @@ function paras(text: string, color = "#334155") {
     .join("");
 }
 
-export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS) {
+export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?: PartnerBlock | null) {
   const cfg = VARIANTS[v];
   const story = v === "dodd" ? f.doddStory : f.growthStory;
   const ctaLabel = v === "dodd" ? f.doddCta : f.growthCta;
@@ -84,6 +86,9 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS) {
 
   const h2 = (t: string) =>
     `<h2 style="margin:28px 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:${cfg.accent};font-weight:700;">${t}</h2>`;
+
+  const partnerHtml = partner ? renderPartnerBlockHtml(partner, cfg.accent) : "";
+
 
   return `<div style="margin:0;padding:0;background:#f5f5f4;">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;">
@@ -115,6 +120,10 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS) {
         <a href="${esc(BOOK_URL)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Get the launch details</a>
       </div>
 
+      ${partnerHtml ? h2("A Resource I Vetted") + partnerHtml : ""}
+
+
+
       <div style="text-align:center;margin:26px 0 8px;">
         <a href="${esc(ctaUrl)}" style="display:inline-block;background:${cfg.accent};color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 26px;border-radius:8px;">${esc(ctaLabel)}</a>
       </div>
@@ -139,12 +148,32 @@ export default function WeeklyNewsletterTemplate({ onCreated }: { onCreated?: ()
   const [subjectGrowth, setSubjectGrowth] = useState("She could not say the number out loud");
   const [weekLabel, setWeekLabel] = useState(() => new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
+  const [partner, setPartner] = useState<PartnerBlock | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(PARTNER_BLOCK_KEY);
+      return raw ? (JSON.parse(raw) as PartnerBlock) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const handler = (e: Event) => setPartner((e as CustomEvent<PartnerBlock>).detail ?? null);
+    window.addEventListener(PARTNER_BLOCK_EVENT, handler);
+    return () => window.removeEventListener(PARTNER_BLOCK_EVENT, handler);
+  }, []);
+
+  function clearPartner() {
+    sessionStorage.removeItem(PARTNER_BLOCK_KEY);
+    setPartner(null);
+  }
 
   const set = (k: keyof typeof DEFAULTS) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
-  const htmlDodd = useMemo(() => buildNewsletterHtml("dodd", f), [f]);
-  const htmlGrowth = useMemo(() => buildNewsletterHtml("growth", f), [f]);
+  const htmlDodd = useMemo(() => buildNewsletterHtml("dodd", f, partner), [f, partner]);
+  const htmlGrowth = useMemo(() => buildNewsletterHtml("growth", f, partner), [f, partner]);
+
 
   function nextDay(target: number) {
     const d = new Date();
@@ -204,6 +233,19 @@ export default function WeeklyNewsletterTemplate({ onCreated }: { onCreated?: ()
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        {partner && (
+          <div className="flex flex-wrap items-center gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3">
+            <Badge variant="outline" className="border-amber-600 text-amber-700">Partner block inserted</Badge>
+            <p className="text-sm flex-1 min-w-[200px]">
+              <b>{partner.name}</b>
+              {partner.angle ? <span className="text-muted-foreground"> · {partner.angle}</span> : null}
+            </p>
+            <Button size="sm" variant="ghost" onClick={clearPartner}>
+              <X className="h-4 w-4 mr-1" /> Remove
+            </Button>
+          </div>
+        )}
+
         <div className="grid gap-3 md:grid-cols-3">
           <div className="space-y-1">
             <Label>Week label</Label>
