@@ -238,7 +238,15 @@ Deno.serve(async (req) => {
       })
       .eq("id", emailRow?.id);
 
-    if (!res.ok) return json({ error: result?.message || "send failed", detail: result }, 500);
+    if (!res.ok) {
+      console.error("[podcast-notify-guest] send failed", res.status, JSON.stringify(result));
+      // The public "received" flow must never fail the applicant's submission —
+      // the application is already saved. Log it and return success.
+      if (kind === "received") {
+        return json({ success: true, email_sent: false, email_error: result?.message || "send failed" });
+      }
+      return json({ error: result?.message || "send failed", detail: result }, 500);
+    }
 
     // Side-effects
     if (kind === "scheduled" && app.status !== "scheduled") {
