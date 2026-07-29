@@ -13,6 +13,7 @@ import Header from "@/components/Header";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import cover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
 import trailer from "@/assets/i-will-trailer.mp4.asset.json";
+import poster from "@/assets/i-will-trailer-poster.png.asset.json";
 
 const PILLARS = [
   { title: "Intention", copy: "Name the outcome before you negotiate with the excuse." },
@@ -130,20 +131,41 @@ const IWillPreorder = () => {
       <Header />
       <Breadcrumbs items={[{ label: "Books", href: "/books" }, { label: "Pre-Order I WILL" }]} />
 
-      <section className="bg-dark-section text-primary-foreground py-16 md:py-24">
-        <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
+      <section className="relative overflow-hidden bg-dark-section text-primary-foreground py-20 md:py-28">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[120px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-48 right-0 h-[30rem] w-[30rem] rounded-full bg-primary/25 blur-[130px]"
+        />
+
+        <div className="container relative mx-auto px-4 grid lg:grid-cols-2 gap-14 items-center">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <span className="inline-flex items-center gap-2 rounded-full bg-accent/20 px-4 py-1.5 text-sm font-semibold text-accent">
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 text-sm font-semibold text-accent">
               <Sparkles className="h-4 w-4" /> Coming November 2026
             </span>
-            <h1 className="mt-5 font-heading text-4xl md:text-5xl font-bold leading-tight">
-              Pre-Order From I CAN'T to I WILL
+
+            <h1 className="mt-7 font-heading font-bold leading-[0.95]">
+              <span className="block text-5xl md:text-7xl opacity-50 line-through decoration-accent decoration-[6px]">
+                I CAN&apos;T
+              </span>
+              <span className="mt-3 block text-xl md:text-2xl font-semibold tracking-[0.3em] uppercase text-accent">
+                becomes
+              </span>
+              <span className="mt-3 block text-6xl md:text-8xl bg-gradient-to-r from-accent via-primary-foreground to-accent bg-clip-text text-transparent">
+                I WILL
+              </span>
             </h1>
-            <p className="mt-5 text-lg opacity-90 leading-relaxed">
-              The book is not published yet. Reserve your copy now and you get the digital workbook immediately, the
-              launch call invitation, and first access to bulk pricing for your team.
+
+            <p className="mt-7 text-lg md:text-xl opacity-90 leading-relaxed max-w-xl">
+              Two words separate the leader who stalls from the one who moves. This book is the five move
+              playbook for closing that gap, written for the founder, the leader, and the caregiver who
+              carries everyone else.
             </p>
-            <ul className="mt-6 space-y-3">
+
+            <ul className="mt-8 space-y-3">
               {BONUSES.map((b) => (
                 <li key={b} className="flex items-start gap-3">
                   <CheckCircle2 className="h-5 w-5 text-accent mt-0.5 shrink-0" />
@@ -151,8 +173,22 @@ const IWillPreorder = () => {
                 </li>
               ))}
             </ul>
+
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <Button size="lg" asChild className="text-base font-semibold">
+                <a href="#reserve">Reserve your copy</a>
+              </Button>
+              <a
+                href="#trailer"
+                className="text-base font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                Watch the 60 second trailer
+              </a>
+            </div>
+
             <p className="mt-6 flex items-center gap-2 text-sm opacity-75">
-              <Truck className="h-4 w-4" /> No charge today. We email you when the book ships in November 2026.
+              <Truck className="h-4 w-4" /> No charge today on the free reservation. We email you when the book
+              ships in November 2026.
             </p>
           </motion.div>
 
@@ -162,18 +198,21 @@ const IWillPreorder = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="mx-auto max-w-sm"
           >
-            <img
-              src={cover.url}
-              alt="From I CAN'T to I WILL book cover by Dr. Lyman Montgomery"
-              className="w-full rounded-2xl shadow-2xl border border-white/10"
-              width={600}
-              height={900}
-            />
+            <div className="relative">
+              <div aria-hidden className="absolute -inset-6 rounded-[2rem] bg-accent/20 blur-3xl" />
+              <img
+                src={cover.url}
+                alt="From I CAN'T to I WILL book cover by Dr. Lyman Montgomery"
+                className="relative w-full rounded-2xl shadow-2xl border border-white/10 rotate-[-2deg]"
+                width={600}
+                height={900}
+              />
+            </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="py-16 bg-dark-section text-primary-foreground">
+      <section id="trailer" className="py-16 bg-dark-section text-primary-foreground">
         <div className="container mx-auto px-4 max-w-4xl text-center">
           <p className="text-sm font-semibold tracking-[0.2em] uppercase text-accent">Watch the trailer</p>
           <h2 className="mt-3 font-heading text-3xl md:text-4xl font-bold">
@@ -182,7 +221,7 @@ const IWillPreorder = () => {
           <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
             <video
               src={trailer.url}
-              poster={cover.url}
+              poster={poster.url}
               controls
               playsInline
               preload="metadata"
@@ -193,6 +232,7 @@ const IWillPreorder = () => {
           </div>
         </div>
       </section>
+
 
       <section className="py-16 bg-background">
 
