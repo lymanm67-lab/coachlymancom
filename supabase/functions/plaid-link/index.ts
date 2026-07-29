@@ -1,3 +1,5 @@
+import { requireAuth } from "../_shared/authGuard.ts";
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -9,13 +11,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing authorization' }), {
-        status: 401,
+    const guard = await requireAuth(req);
+    if (!guard.ok) {
+      return new Response(JSON.stringify({ error: guard.error }), {
+        status: guard.status,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
 
     const PLAID_CLIENT_ID = Deno.env.get('PLAID_CLIENT_ID');
     const PLAID_SECRET = Deno.env.get('PLAID_SECRET');
@@ -43,7 +46,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           client_id: PLAID_CLIENT_ID,
           secret: PLAID_SECRET,
-          user: { client_user_id: 'focusos-user' },
+          user: { client_user_id: guard.userId ?? 'focusos-user' },
           client_name: 'FocusOS Capital',
           products: ['liabilities'],
           country_codes: ['US'],
