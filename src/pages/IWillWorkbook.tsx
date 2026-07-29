@@ -138,6 +138,47 @@ const sections: Section[] = [
     ],
   },
   {
+    id: "clarify",
+    kicker: "Coach track, step one",
+    title: "Clarify your message",
+    intro:
+      "Most coaches do not struggle because they lack skill or passion. They struggle because their message is too broad. When your message is unclear, people can like you and respect you and still not understand how you help them. Confusion makes people pause. Clarity makes them lean in. The right person should read your words and think, that sounds like me.",
+    fields: [
+      { id: "cl_who_three", label: "Three groups of people I feel called to serve", rows: 3 },
+      { id: "cl_who_one", label: "The one group whose pain I understand best", rows: 2 },
+      { id: "cl_problems", label: "Three problems they have, named in plain English", rows: 3 },
+      { id: "cl_problem_one", label: "The one problem I understand best", rows: 2 },
+      { id: "cl_sentence", label: "My clarity sentence: I help ___ who ___ so they can ___", rows: 3 },
+    ],
+  },
+  {
+    id: "package",
+    kicker: "Coach track, step two",
+    title: "Package your value",
+    intro:
+      "People do not buy information. They buy a result. If your offer feels general or hard to explain, the right person still wonders what exactly they get if they work with you. A strong offer names the problem you solve, the result you help them reach, and why your process can be trusted.",
+    fields: [
+      { id: "pk_results", label: "Three results my ideal client actually wants", rows: 3 },
+      { id: "pk_result_one", label: "The result that feels most urgent and valuable", rows: 2 },
+      { id: "pk_trust", label: "Three reasons someone can trust me (background, results, training, faith journey, lessons)", rows: 3 },
+      { id: "pk_offer", label: "My offer in one plain sentence, including the result and the timeframe", rows: 3 },
+    ],
+  },
+  {
+    id: "trust",
+    kicker: "Coach track, step three",
+    title: "Turn your story into trust",
+    intro:
+      "Trust grows when people see your story, feel your heart, and believe you can help. Your story does not have to be dramatic. It has to be honest and connected to the problem your audience is facing. The part you want to hide is often the very part that makes the right person feel understood. People also trust you when they experience your help before they buy.",
+    fields: [
+      { id: "tr_struggle", label: "One struggle I overcame that connects to their problem", rows: 3 },
+      { id: "tr_lesson", label: "The lesson I learned and how it helps someone else move forward", rows: 3 },
+      { id: "tr_serve", label: "Three ways I will serve my audience this week (post, video, email, checklist, lesson, conversation, free resource)", rows: 3 },
+      { id: "tr_first", label: "The one I am doing first, and when", rows: 2 },
+    ],
+  },
+  {
+
     id: "obstacles",
     kicker: "Section three",
     title: "If this happens, then I will",
