@@ -15,6 +15,27 @@ const corsHeaders = {
 const MAX_ATTEMPTS = 3;
 const BACKOFF_MIN = [5, 20, 60]; // minutes before each successive retry
 const BATCH_SIZE = 50;
+// Do not resurrect historical failures: only retry rows created recently.
+const MAX_AGE_HOURS = 24;
+const DEFAULT_FROM = "Dr. Lyman Montgomery <hello@coachlyman.com>";
+const PUBLIC_ORIGIN = "https://coachlymancom.lovable.app";
+
+function firstNameOf(contact: any): string {
+  const meta = contact?.metadata_json || {};
+  const fn = (meta.first_name || "").toString().trim();
+  if (fn) return fn;
+  const n = (contact?.name || "").toString().trim();
+  if (n) return n.split(/\s+/)[0];
+  return "there";
+}
+
+function personalize(html: string, contact: any): string {
+  return html
+    .replace(/\{\{\s*first_name\s*\}\}/gi, firstNameOf(contact))
+    .replace(/\{\{\s*name\s*\}\}/gi, contact?.name || "there")
+    .replace(/\{\{\s*agency\s*\}\}/gi, contact?.agency_name || "your agency")
+    .replace(/\{\{\s*email\s*\}\}/gi, contact?.email || "");
+}
 
 async function resendSend(resendKey: string, payload: Record<string, unknown>): Promise<string> {
   const resp = await fetch("https://api.resend.com/emails", {
@@ -26,6 +47,7 @@ async function resendSend(resendKey: string, payload: Record<string, unknown>): 
   if (!resp.ok) throw new Error(data?.message || `Resend error ${resp.status}`);
   return data.id;
 }
+
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
