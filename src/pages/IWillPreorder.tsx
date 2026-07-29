@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
-import { BookOpen, CheckCircle2, Loader2, Play, Sparkles, Truck, Volume2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, BookOpen, CheckCircle2, Download, Loader2, Play, Sparkles, Truck, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
