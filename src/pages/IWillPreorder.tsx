@@ -265,10 +265,25 @@ const IWillPreorder = () => {
                         onChange={(e) => setForm({ ...form, note: e.target.value })}
                       />
                     </div>
-                    <Button type="submit" size="lg" className="w-full font-semibold" disabled={saving}>
+                    <Button type="submit" size="lg" className="w-full font-semibold" disabled={saving || paying}>
                       {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Reserve my copy
+                      Reserve my copy (no payment today)
                     </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="secondary"
+                      className="w-full font-semibold"
+                      disabled={saving || paying}
+                      onClick={payNow}
+                    >
+                      {paying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      Pay ${total.toFixed(2)} now and lock in my {qty === 1 ? "copy" : `${qty} copies`}
+                    </Button>
+                    <p className="text-center text-xs text-muted-foreground">
+                      $20.00 per copy. Secure checkout by Stripe. Ships at the November 2026 release.
+                    </p>
+
                   </form>
                 </>
               )}
