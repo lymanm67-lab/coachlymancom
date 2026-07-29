@@ -6828,6 +6828,66 @@ export type Database = {
         }
         Relationships: []
       }
+      growth_partners: {
+        Row: {
+          answers: Json
+          approved_audience: string
+          company: string | null
+          created_at: string
+          created_by: string | null
+          dodd_angle: string | null
+          email: string | null
+          fit_score: number
+          id: string
+          notes: string | null
+          offer: string | null
+          offer_url: string | null
+          partner_name: string
+          pitch: string | null
+          routing: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          answers?: Json
+          approved_audience?: string
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          dodd_angle?: string | null
+          email?: string | null
+          fit_score?: number
+          id?: string
+          notes?: string | null
+          offer?: string | null
+          offer_url?: string | null
+          partner_name: string
+          pitch?: string | null
+          routing?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          answers?: Json
+          approved_audience?: string
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          dodd_angle?: string | null
+          email?: string | null
+          fit_score?: number
+          id?: string
+          notes?: string | null
+          offer?: string | null
+          offer_url?: string | null
+          partner_name?: string
+          pitch?: string | null
+          routing?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       guide_responses: {
         Row: {
           checked_items: boolean[] | null
