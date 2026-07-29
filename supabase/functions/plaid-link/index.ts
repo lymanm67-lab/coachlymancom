@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           client_id: PLAID_CLIENT_ID,
           secret: PLAID_SECRET,
-          user: { client_user_id: 'focusos-user' },
+          user: { client_user_id: guard.userId ?? 'focusos-user' },
           client_name: 'FocusOS Capital',
           products: ['liabilities'],
           country_codes: ['US'],
