@@ -29,10 +29,17 @@ async function sendTelegram(chatId: string, text: string, lovableKey: string, tg
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  // Admin session, or internal secret for automated triggers
+  const auth = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: auth.error }), {
+      status: auth.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
-    const __guard = await createAIGuard({ req, functionName: "social-inbox-send", model: "telegram-proxy" });
-    __guard.logUsage(false).catch(() => {});
     const body = await req.json();
+
     const { conversation_id, text, sender_type = "admin", trigger_id = null } = body;
     if (!conversation_id || !text) throw new Error("conversation_id and text required");
 
