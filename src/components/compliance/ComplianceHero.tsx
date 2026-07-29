@@ -75,14 +75,14 @@ const ComplianceHero = () => {
               </a>
             </motion.div>
             <motion.div variants={fadeUp}>
-              <a href="https://FocusOSHR.com" target="_blank" rel="noopener noreferrer">
+              <a href="https://www.focusosapp.com" target="_blank" rel="noopener noreferrer">
                 <MotionButton
                   size="lg"
                   variant="outline"
                   {...buttonSpring}
                   className="border-dark-section-foreground/30 text-dark-section-foreground hover:bg-dark-section-foreground/10 text-lg px-8 py-6 w-full"
                 >
-                  FocusOSHR
+                  FocusOS
                 </MotionButton>
               </a>
             </motion.div>
