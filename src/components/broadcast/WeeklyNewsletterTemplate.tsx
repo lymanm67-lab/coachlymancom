@@ -148,12 +148,32 @@ export default function WeeklyNewsletterTemplate({ onCreated }: { onCreated?: ()
   const [subjectGrowth, setSubjectGrowth] = useState("She could not say the number out loud");
   const [weekLabel, setWeekLabel] = useState(() => new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
+  const [partner, setPartner] = useState<PartnerBlock | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(PARTNER_BLOCK_KEY);
+      return raw ? (JSON.parse(raw) as PartnerBlock) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const handler = (e: Event) => setPartner((e as CustomEvent<PartnerBlock>).detail ?? null);
+    window.addEventListener(PARTNER_BLOCK_EVENT, handler);
+    return () => window.removeEventListener(PARTNER_BLOCK_EVENT, handler);
+  }, []);
+
+  function clearPartner() {
+    sessionStorage.removeItem(PARTNER_BLOCK_KEY);
+    setPartner(null);
+  }
 
   const set = (k: keyof typeof DEFAULTS) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
-  const htmlDodd = useMemo(() => buildNewsletterHtml("dodd", f), [f]);
-  const htmlGrowth = useMemo(() => buildNewsletterHtml("growth", f), [f]);
+  const htmlDodd = useMemo(() => buildNewsletterHtml("dodd", f, partner), [f, partner]);
+  const htmlGrowth = useMemo(() => buildNewsletterHtml("growth", f, partner), [f, partner]);
+
 
   function nextDay(target: number) {
     const d = new Date();
