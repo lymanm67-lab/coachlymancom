@@ -246,6 +246,8 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
             <TabsTrigger value="campaigns"><Send className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Campaigns</span></TabsTrigger>
             <TabsTrigger value="sequences"><Clock className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Sequences</span></TabsTrigger>
             <TabsTrigger value="builder"><Paintbrush className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Builder</span></TabsTrigger>
+            <TabsTrigger value="partner-fit"><Target className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Partner Fit</span></TabsTrigger>
+
             <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Analytics</span></TabsTrigger>
             <TabsTrigger value="ab-tests"><FlaskConical className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">A/B Tests</span></TabsTrigger>
             <TabsTrigger value="forms"><FormInput className="h-4 w-4 mr-1 shrink-0" /><span className="truncate">Forms</span></TabsTrigger>
