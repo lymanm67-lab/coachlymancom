@@ -308,6 +308,22 @@ export default function WeeklyNewsletterTemplate({ onCreated }: { onCreated?: ()
         </div>
 
         <div className="space-y-1">
+          <Label>Header image URL (shared, leave blank to hide)</Label>
+          <Input value={f.heroImage} onChange={set("heroImage")} placeholder="https://..." />
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="space-y-1">
+            <Label>Chart title</Label>
+            <Input value={f.chartTitle} onChange={set("chartTitle")} />
+          </div>
+          <div className="space-y-1 md:col-span-2">
+            <Label>Chart bars (one per line: Label | Value | Percent 0-100)</Label>
+            <Textarea rows={3} value={f.chartData} onChange={set("chartData")} />
+          </div>
+        </div>
+
+        <div className="space-y-1">
           <Label>The Shift (shared)</Label>
           <Textarea rows={4} value={f.shift} onChange={set("shift")} />
         </div>
