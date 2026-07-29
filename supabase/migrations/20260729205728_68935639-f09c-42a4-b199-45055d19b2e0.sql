@@ -1,0 +1,1 @@
+delete from public.iwill_guest_applications where email in ('qa+test@example.com','qa-rpc@example.com','pw-qa@example.com');

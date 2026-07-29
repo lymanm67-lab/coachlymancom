@@ -13574,6 +13574,7 @@ export type Database = {
         }
         Returns: number
       }
+      submit_guest_application: { Args: { _payload: Json }; Returns: string }
       submit_intake: {
         Args: { _answers: Json; _booking_id: string }
         Returns: string
