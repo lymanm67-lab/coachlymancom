@@ -64,9 +64,12 @@ const DEFAULTS = {
   growthStory: "A coach told me she could not raise her rate because her people could not afford it. What she actually meant was that she could not say the number out loud without flinching. We practiced the number 40 times in one afternoon. She quoted it that Friday. They said yes and never blinked.",
   doddCta: "See the staffing and compliance systems",
   doddCtaUrl: "https://www.coachlyman.com/dodd",
-  growthCta: "Share the book with your audience",
-  growthCtaUrl: "https://www.coachlyman.com/books",
-  bookTeaser: "From I CAN'T to I WILL is the full framework behind these stories. Intention, Worth, Integrity, Learning, Leverage. Coming November 2026.",
+  growthCta: "Share the pre-order with your audience",
+  growthCtaUrl: "https://www.coachlyman.com/preorder-i-will",
+  bookTeaser: "From I CAN'T to I WILL is the full framework behind these stories. Intention, Worth, Integrity, Learning, Leverage. The book releases November 2026, so it is pre-order only right now. Reserve your copy and the digital workbook lands in your inbox today.",
+  heroImage: DEFAULT_HERO,
+  chartTitle: "What changes when the sentence changes",
+  chartData: "Turnover after 90 days | -52% | 52\nRate raised without pushback | 3x | 78\nFollow through on the weekly move | 91% | 91",
 };
 
 function esc(s: string) {
