@@ -8,6 +8,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
+import { downloadFile } from "@/lib/downloadFile";
 
 import imgNight from "@/assets/workbook/img_01_night.jpg";
 import imgSunrise from "@/assets/workbook/img_02_sunrise.jpg";
@@ -18,6 +19,7 @@ import chartScorecard from "@/assets/workbook/chart_scorecard.png";
 
 const STORAGE_KEY = "iwill_workbook_v1";
 const PDF_URL = "/downloads/from-i-cant-to-i-will-workbook.pdf";
+const PDF_FILENAME = "from-i-cant-to-i-will-workbook.pdf";
 const SITE_URL = "https://www.coachlyman.com";
 
 interface Field {
@@ -282,10 +284,8 @@ export default function IWillWorkbook() {
               save automatically in this browser, or download the printable PDF and use a pen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <a href={PDF_URL} download>
-                  <Download className="mr-2 h-4 w-4" /> Download the 25 page PDF
-                </a>
+              <Button size="lg" onClick={() => downloadFile(PDF_URL, PDF_FILENAME)}>
+                <Download className="mr-2 h-4 w-4" /> Download the 25 page PDF
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link to="/preorder-i-will">
@@ -384,10 +384,8 @@ export default function IWillWorkbook() {
               <Button onClick={exportAnswers} size="lg">
                 <Save className="mr-2 h-4 w-4" /> Export my answers
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href={PDF_URL} download>
-                  <Download className="mr-2 h-4 w-4" /> Download the PDF
-                </a>
+              <Button size="lg" variant="outline" onClick={() => downloadFile(PDF_URL, PDF_FILENAME)}>
+                <Download className="mr-2 h-4 w-4" /> Download the PDF
               </Button>
               <Button asChild size="lg" variant="secondary">
                 <Link to="/preorder-i-will">Pre-order the book for $20</Link>

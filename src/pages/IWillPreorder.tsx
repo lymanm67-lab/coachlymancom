@@ -15,6 +15,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import cover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
 import trailer from "@/assets/i-will-trailer-v2.mp4.asset.json";
 import poster from "@/assets/i-will-trailer-poster.png.asset.json";
+import { downloadFile } from "@/lib/downloadFile";
 
 const PILLARS = [
   { title: "Intention", copy: "Name the outcome before you negotiate with the excuse." },
@@ -324,10 +325,17 @@ const IWillPreorder = () => {
                     Start the workbook online <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline">
-                  <a href="/downloads/from-i-cant-to-i-will-workbook.pdf" download>
-                    <Download className="mr-2 h-4 w-4" /> Download the PDF
-                  </a>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() =>
+                    downloadFile(
+                      "/downloads/from-i-cant-to-i-will-workbook.pdf",
+                      "from-i-cant-to-i-will-workbook.pdf"
+                    )
+                  }
+                >
+                  <Download className="mr-2 h-4 w-4" /> Download the PDF
                 </Button>
               </div>
             </div>
