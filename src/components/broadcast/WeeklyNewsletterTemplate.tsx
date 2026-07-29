@@ -174,9 +174,18 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?:
 
       ${partnerHtml ? h2("A Resource I Vetted") + partnerHtml : ""}
 
+      ${h2("I am always looking for resources to help you grow")}
+      <div style="background:#f8fafc;border-left:3px solid ${cfg.accent};border-radius:0 10px 10px 0;padding:16px 18px;">
+        <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">One thing you can always count on from me is this: I am always looking for practical resources, tools, conversations, and opportunities that can help you succeed in business, life, leadership, and family.</p>
+        <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">When I come across something I believe can help you move from stuck to clear, from overwhelmed to focused, or from I CAN'T to I WILL, I want to share it with you.</p>
+        <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">That may include helpful guides, trainings, podcast episodes, business tools, leadership resources, faith based encouragement, or personal development strategies.</p>
+        <p style="margin:0;font-size:15px;line-height:1.65;color:#334155;">My goal is simple: to bring you resources that help you grow with clarity, confidence, and purpose.</p>
+      </div>
+
       <div style="text-align:center;margin:26px 0 8px;">
         <a href="${esc(ctaUrl)}" style="display:inline-block;background:${cfg.accent};color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 26px;border-radius:8px;">${esc(ctaLabel)}</a>
       </div>
+
 
       <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Keep going,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Author, From I CAN'T to I WILL, pre-order now</span></p>
     </div>
