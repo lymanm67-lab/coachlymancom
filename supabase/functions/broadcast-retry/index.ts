@@ -204,9 +204,10 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ retried, succeeded, retry_scheduled: failed, moved_to_needs_review: dead }),
+      JSON.stringify({ retried, succeeded, retry_scheduled: failed, moved_to_needs_review: dead, skipped }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
+
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[BROADCAST-RETRY]", msg);
