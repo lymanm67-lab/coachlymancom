@@ -26,6 +26,8 @@ import SignupFormBuilder from "@/components/broadcast/SignupFormBuilder";
 import AdvancedSegmentation from "@/components/broadcast/AdvancedSegmentation";
 import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflowBuilder";
 import AICloneCampaignPanel from "@/components/broadcast/AICloneCampaignPanel";
+import WeeklyNewsletterTemplate from "@/components/broadcast/WeeklyNewsletterTemplate";
+
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
 import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
 import BroadcastOverviewNarration from "@/components/broadcast/BroadcastOverviewNarration";
@@ -617,7 +619,9 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
           {/* TEMPLATE BUILDER TAB */}
           <TabsContent value="builder" className="space-y-4">
+            <WeeklyNewsletterTemplate onCreated={fetchAll} />
             <AICloneCampaignPanel onCreated={fetchAll} />
+
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Paintbrush className="h-5 w-5" /> Email Template Builder</CardTitle>
