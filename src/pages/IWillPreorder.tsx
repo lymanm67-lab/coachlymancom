@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { BookOpen, CheckCircle2, Loader2, Sparkles, Truck } from "lucide-react";
@@ -27,24 +27,34 @@ const BONUSES = [
   "First access to bulk pricing for teams and agencies",
 ];
 
+const PRICE_CENTS = 2000;
+
 const IWillPreorder = () => {
   const [form, setForm] = useState({ full_name: "", email: "", quantity: 1, format: "paperback", note: "" });
   const [saving, setSaving] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
+
+  const qty = Math.max(1, Math.min(500, Number(form.quantity) || 1));
+  const total = (PRICE_CENTS * qty) / 100;
+
+  const saveReservation = async (paid: boolean) => {
+    const { error } = await supabase.from("book_preorders").insert({
+      full_name: form.full_name.trim(),
+      email: form.email.trim().toLowerCase(),
+      quantity: qty,
+      format: form.format,
+      note: form.note.trim() || null,
+      source: paid ? "preorder-page-paid" : "preorder-page",
+    });
+    if (error) throw error;
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const { error } = await supabase.from("book_preorders").insert({
-        full_name: form.full_name.trim(),
-        email: form.email.trim().toLowerCase(),
-        quantity: Number(form.quantity) || 1,
-        format: form.format,
-        note: form.note.trim() || null,
-        source: "preorder-page",
-      });
-      if (error) throw error;
+      await saveReservation(false);
       setDone(true);
       toast.success("Your copy is reserved");
     } catch (err: any) {
@@ -53,6 +63,41 @@ const IWillPreorder = () => {
       setSaving(false);
     }
   };
+
+  const payNow = async () => {
+    if (!form.full_name.trim() || !form.email.trim()) {
+      toast.error("Add your name and email first");
+      return;
+    }
+    setPaying(true);
+    try {
+      await saveReservation(true);
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: {
+          amount_cents: PRICE_CENTS * qty,
+          description: `From I CAN'T to I WILL pre-order (${qty} ${qty === 1 ? "copy" : "copies"}, ${form.format})`,
+          customer_email: form.email.trim().toLowerCase(),
+          mode: "payment",
+          success_url: `${window.location.origin}/preorder-i-will?paid=1`,
+          cancel_url: `${window.location.origin}/preorder-i-will`,
+        },
+      });
+      if (error) throw error;
+      if (!data?.url) throw new Error("Could not start checkout");
+      window.location.href = data.url;
+    } catch (err: any) {
+      toast.error(err.message || "Could not start checkout");
+      setPaying(false);
+    }
+  };
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("paid") === "1") {
+      setDone(true);
+      toast.success("Payment received. Your copy is locked in.");
+    }
+  }, []);
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -160,7 +205,7 @@ const IWillPreorder = () => {
               ) : (
                 <>
                   <h2 className="font-heading text-2xl font-bold">Reserve your copy</h2>
-                  <p className="mt-2 text-muted-foreground">Takes 30 seconds. No payment today.</p>
+                  <p className="mt-2 text-muted-foreground">Takes 30 seconds. Reserve free, or pay $20 now to lock in your copy.</p>
                   <form onSubmit={submit} className="mt-6 space-y-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="full_name">Full name</Label>
@@ -220,10 +265,25 @@ const IWillPreorder = () => {
                         onChange={(e) => setForm({ ...form, note: e.target.value })}
                       />
                     </div>
-                    <Button type="submit" size="lg" className="w-full font-semibold" disabled={saving}>
+                    <Button type="submit" size="lg" className="w-full font-semibold" disabled={saving || paying}>
                       {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                      Reserve my copy
+                      Reserve my copy (no payment today)
                     </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="secondary"
+                      className="w-full font-semibold"
+                      disabled={saving || paying}
+                      onClick={payNow}
+                    >
+                      {paying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      Pay ${total.toFixed(2)} now and lock in my {qty === 1 ? "copy" : `${qty} copies`}
+                    </Button>
+                    <p className="text-center text-xs text-muted-foreground">
+                      $20.00 per copy. Secure checkout by Stripe. Ships at the November 2026 release.
+                    </p>
+
                   </form>
                 </>
               )}
