@@ -20,6 +20,7 @@ import { PARTNER_BLOCK_EVENT, PARTNER_BLOCK_KEY, renderPartnerBlockHtml, type Pa
 
 const SITE = "https://www.coachlyman.com";
 const BOOK_URL = `${SITE}/preorder-i-will`;
+const GUEST_URL = `${SITE}/podcast/i-cant-to-i-will/be-a-guest`;
 const BOOK_COVER =
   `${SITE}/__l5e/assets-v1/fa67c5d6-f7ec-493f-b771-be169db8cd1a/from-i-cant-to-i-will-cover.png`;
 const DEFAULT_HERO =
@@ -180,6 +181,12 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?:
         <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">When I come across something I believe can help you move from stuck to clear, from overwhelmed to focused, or from I CAN'T to I WILL, I want to share it with you.</p>
         <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">That may include helpful guides, trainings, podcast episodes, business tools, leadership resources, faith based encouragement, or personal development strategies.</p>
         <p style="margin:0;font-size:15px;line-height:1.65;color:#334155;">My goal is simple: to bring you resources that help you grow with clarity, confidence, and purpose.</p>
+      </div>
+
+      ${h2("Want to be a guest on the new podcast?")}
+      <div style="background:#0f172a;border-radius:12px;padding:18px 20px;">
+        <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#e2e8f0;">I am booking guests for the From I CAN'T to I WILL podcast. If you have a story about the moment you stopped saying I CAN'T, I want to hear it. Fill out the short guest form and my team will follow up.</p>
+        <a href="${esc(GUEST_URL)}" style="display:inline-block;background:${cfg.accent};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Complete the guest form</a>
       </div>
 
       <div style="text-align:center;margin:26px 0 8px;">
