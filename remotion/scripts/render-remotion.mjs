@@ -30,7 +30,7 @@ await renderMedia({
   codec: "h264",
   outputLocation: process.env.OUT ?? "/mnt/documents/i-will-trailer.mp4",
   puppeteerInstance: browser,
-  muted: true,
+  muted: false, audioCodec: "aac",
   concurrency: 4,
   crf: 22,
 });
