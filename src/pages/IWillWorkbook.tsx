@@ -7,7 +7,6 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/use-toast";
 
 import imgNight from "@/assets/workbook/img_01_night.jpg";
@@ -300,7 +299,12 @@ export default function IWillWorkbook() {
         <div className="sticky top-16 z-30 border-b bg-background/95 backdrop-blur">
           <div className="container mx-auto flex items-center gap-4 px-4 py-3">
             <BookOpen className="h-4 w-4 shrink-0 text-primary" />
-            <Progress value={pct} className="h-2 flex-1" />
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
             <span className="w-28 shrink-0 text-right text-xs text-muted-foreground">
               {completed} of {allFieldIds.length} done
             </span>
