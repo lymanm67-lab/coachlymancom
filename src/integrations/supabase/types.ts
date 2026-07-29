@@ -2654,6 +2654,39 @@ export type Database = {
           },
         ]
       }
+      book_preorders: {
+        Row: {
+          created_at: string
+          email: string
+          format: string
+          full_name: string
+          id: string
+          note: string | null
+          quantity: number
+          source: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          format?: string
+          full_name: string
+          id?: string
+          note?: string | null
+          quantity?: number
+          source?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          format?: string
+          full_name?: string
+          id?: string
+          note?: string | null
+          quantity?: number
+          source?: string | null
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           cancel_token: string

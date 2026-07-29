@@ -1,0 +1,238 @@
+import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { motion } from "framer-motion";
+import { BookOpen, CheckCircle2, Loader2, Sparkles, Truck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent } from "@/components/ui/card";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import Header from "@/components/Header";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import cover from "@/assets/from-i-cant-to-i-will-cover.png.asset.json";
+
+const PILLARS = [
+  { title: "Intention", copy: "Name the outcome before you negotiate with the excuse." },
+  { title: "Worth", copy: "Price, ask, and stand in the number without flinching." },
+  { title: "Integrity", copy: "Close the gap between what you said and what you do." },
+  { title: "Learning", copy: "Turn every rejection into usable data, not identity." },
+  { title: "Leverage", copy: "Build systems so the win repeats without you present." },
+];
+
+const BONUSES = [
+  "Digital I WILL workbook the day you reserve",
+  "Invitation to the November launch call with Dr. Montgomery",
+  "First access to bulk pricing for teams and agencies",
+];
+
+const IWillPreorder = () => {
+  const [form, setForm] = useState({ full_name: "", email: "", quantity: 1, format: "paperback", note: "" });
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("book_preorders").insert({
+        full_name: form.full_name.trim(),
+        email: form.email.trim().toLowerCase(),
+        quantity: Number(form.quantity) || 1,
+        format: form.format,
+        note: form.note.trim() || null,
+        source: "preorder-page",
+      });
+      if (error) throw error;
+      setDone(true);
+      toast.success("Your copy is reserved");
+    } catch (err: any) {
+      toast.error(err.message || "Could not reserve your copy");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Pre-Order From I CAN'T to I WILL | Dr. Lyman Montgomery</title>
+        <meta
+          name="description"
+          content="Reserve your copy of From I CAN'T to I WILL by Dr. Lyman Montgomery. Releasing November 2026. Pre-order now for launch bonuses and bulk team pricing."
+        />
+        <link rel="canonical" href="https://www.coachlyman.com/preorder-i-will" />
+        <meta property="og:title" content="Pre-Order From I CAN'T to I WILL" />
+        <meta property="og:description" content="Releasing November 2026. Reserve your copy and get the launch bonuses." />
+        <meta property="og:type" content="book" />
+        <meta property="og:url" content="https://www.coachlyman.com/preorder-i-will" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Book",
+            name: "From I CAN'T to I WILL",
+            author: { "@type": "Person", name: "Dr. Lyman A. Montgomery, III" },
+            datePublished: "2026-11-01",
+            url: "https://www.coachlyman.com/preorder-i-will",
+            workExample: { "@type": "Book", bookFormat: "https://schema.org/Paperback" },
+          })}
+        </script>
+      </Helmet>
+
+      <Header />
+      <Breadcrumbs items={[{ label: "Books", href: "/books" }, { label: "Pre-Order I WILL" }]} />
+
+      <section className="bg-dark-section text-primary-foreground py-16 md:py-24">
+        <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent/20 px-4 py-1.5 text-sm font-semibold text-accent">
+              <Sparkles className="h-4 w-4" /> Coming November 2026
+            </span>
+            <h1 className="mt-5 font-heading text-4xl md:text-5xl font-bold leading-tight">
+              Pre-Order From I CAN'T to I WILL
+            </h1>
+            <p className="mt-5 text-lg opacity-90 leading-relaxed">
+              The book is not published yet. Reserve your copy now and you get the digital workbook immediately, the
+              launch call invitation, and first access to bulk pricing for your team.
+            </p>
+            <ul className="mt-6 space-y-3">
+              {BONUSES.map((b) => (
+                <li key={b} className="flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-accent mt-0.5 shrink-0" />
+                  <span className="opacity-90">{b}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 flex items-center gap-2 text-sm opacity-75">
+              <Truck className="h-4 w-4" /> No charge today. We email you when the book ships in November 2026.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="mx-auto max-w-sm"
+          >
+            <img
+              src={cover.url}
+              alt="From I CAN'T to I WILL book cover by Dr. Lyman Montgomery"
+              className="w-full rounded-2xl shadow-2xl border border-white/10"
+              width={600}
+              height={900}
+            />
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <h2 className="font-heading text-3xl font-bold text-center">The five moves inside the book</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {PILLARS.map((p) => (
+              <Card key={p.title} className="h-full">
+                <CardContent className="p-6">
+                  <BookOpen className="h-6 w-6 text-accent" />
+                  <h3 className="mt-3 font-heading text-xl font-bold">{p.title}</h3>
+                  <p className="mt-2 text-muted-foreground leading-relaxed">{p.copy}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="reserve" className="py-16 bg-muted/40">
+        <div className="container mx-auto px-4 max-w-2xl">
+          <Card>
+            <CardContent className="p-8">
+              {done ? (
+                <div className="text-center space-y-4">
+                  <CheckCircle2 className="mx-auto h-12 w-12 text-accent" />
+                  <h2 className="font-heading text-2xl font-bold">Your copy is reserved</h2>
+                  <p className="text-muted-foreground">
+                    Watch your inbox for the digital workbook. We will email you before the November 2026 release with
+                    shipping details.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <h2 className="font-heading text-2xl font-bold">Reserve your copy</h2>
+                  <p className="mt-2 text-muted-foreground">Takes 30 seconds. No payment today.</p>
+                  <form onSubmit={submit} className="mt-6 space-y-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="full_name">Full name</Label>
+                      <Input
+                        id="full_name"
+                        required
+                        maxLength={120}
+                        value={form.full_name}
+                        onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="email">Email</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="quantity">How many copies</Label>
+                        <Input
+                          id="quantity"
+                          type="number"
+                          min={1}
+                          max={500}
+                          value={form.quantity}
+                          onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="format">Preferred format</Label>
+                        <select
+                          id="format"
+                          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                          value={form.format}
+                          onChange={(e) => setForm({ ...form, format: e.target.value })}
+                        >
+                          <option value="paperback">Paperback</option>
+                          <option value="hardcover">Hardcover</option>
+                          <option value="ebook">Ebook</option>
+                          <option value="audiobook">Audiobook</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="note">Anything I should know (optional)</Label>
+                      <Textarea
+                        id="note"
+                        rows={3}
+                        maxLength={1000}
+                        placeholder="Team order, event, or the one I CAN'T you are ready to retire"
+                        value={form.note}
+                        onChange={(e) => setForm({ ...form, note: e.target.value })}
+                      />
+                    </div>
+                    <Button type="submit" size="lg" className="w-full font-semibold" disabled={saving}>
+                      {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      Reserve my copy
+                    </Button>
+                  </form>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default IWillPreorder;
