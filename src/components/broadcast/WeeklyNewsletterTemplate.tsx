@@ -57,7 +57,7 @@ const VARIANTS: Record<VariantKey, {
   },
 };
 
-const DEFAULTS = {
+export const DEFAULTS = {
   issueTitle: "The week you stop negotiating with your own excuses",
   shift: "Every I CAN'T is a sentence you finished for yourself before anyone else got a vote. The work is not finding more motivation. The work is catching the sentence mid air and finishing it differently.",
   move: "Write down the one sentence you have repeated about your business for the last 90 days. Cross out I CAN'T. Write I WILL, then add the very next physical action. One action. This week.",
