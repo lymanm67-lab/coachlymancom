@@ -139,20 +139,25 @@ serve(async (req) => {
   } catch { /* ignore */ }
 
   const nowIso = new Date().toISOString();
+  // Approval gate: never publish rows awaiting or denied client approval.
+  const APPROVAL_BLOCKED = "(pending_approval,changes_requested,rejected)";
   let query = svc.from("social_posts")
-    .select("id,user_id,connection_id,platform,content,media_urls,scheduled_for,metadata_json,status")
+    .select("id,user_id,connection_id,platform,content,media_urls,scheduled_for,metadata_json,status,approval_status")
     .in("status", ["scheduled"])
     .lte("scheduled_for", nowIso)
+    .or(`approval_status.is.null,approval_status.not.in.${APPROVAL_BLOCKED}`)
     .limit(25);
 
   if (force_post_id) {
     query = svc.from("social_posts")
-      .select("id,user_id,connection_id,platform,content,media_urls,scheduled_for,metadata_json,status")
+      .select("id,user_id,connection_id,platform,content,media_urls,scheduled_for,metadata_json,status,approval_status")
       .eq("id", force_post_id)
       .eq("user_id", force_user_id!)
       .in("status", ["scheduled", "draft"])
+      .or(`approval_status.is.null,approval_status.not.in.${APPROVAL_BLOCKED}`)
       .limit(1);
   }
+
 
   const { data: due, error: dueErr } = await query;
   if (dueErr) {
