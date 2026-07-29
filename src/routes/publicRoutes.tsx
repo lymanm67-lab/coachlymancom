@@ -24,6 +24,7 @@ const Login = lazy(() => import("@/pages/Login"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const Press = lazy(() => import("@/pages/Press"));
 const Books = lazy(() => import("@/pages/Books"));
+const IWillPreorder = lazy(() => import("@/pages/IWillPreorder"));
 const Training = lazy(() => import("@/pages/Training"));
 const PriceSheet = lazy(() => import("@/pages/PriceSheet"));
 const Pricing = lazy(() => import("@/pages/Pricing"));
