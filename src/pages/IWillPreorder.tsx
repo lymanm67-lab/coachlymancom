@@ -324,10 +324,17 @@ const IWillPreorder = () => {
                     Start the workbook online <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline">
-                  <a href="/downloads/from-i-cant-to-i-will-workbook.pdf" download>
-                    <Download className="mr-2 h-4 w-4" /> Download the PDF
-                  </a>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() =>
+                    downloadFile(
+                      "/downloads/from-i-cant-to-i-will-workbook.pdf",
+                      "from-i-cant-to-i-will-workbook.pdf"
+                    )
+                  }
+                >
+                  <Download className="mr-2 h-4 w-4" /> Download the PDF
                 </Button>
               </div>
             </div>
