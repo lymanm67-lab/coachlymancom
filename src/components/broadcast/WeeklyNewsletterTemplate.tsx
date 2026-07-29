@@ -85,6 +85,35 @@ function paras(text: string, color = "#334155") {
     .join("");
 }
 
+function chartHtml(raw: string, accent: string, title: string) {
+  const rows = raw
+    .split("\n")
+    .map((l) => l.split("|").map((s) => s.trim()))
+    .filter((p) => p[0])
+    .slice(0, 5);
+  if (!rows.length) return "";
+  const bars = rows
+    .map(([label, value, pctRaw]) => {
+      const pct = Math.max(6, Math.min(100, Number(pctRaw) || 50));
+      return `<tr>
+        <td style="padding:0 0 4px;font-size:13px;color:#475569;">${esc(label)}</td>
+        <td style="padding:0 0 4px;font-size:13px;font-weight:800;color:${accent};text-align:right;white-space:nowrap;">${esc(value || "")}</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="padding:0 0 14px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:separate;background:#e2e8f0;border-radius:6px;">
+            <tr><td width="${pct}%" style="height:12px;background:${accent};border-radius:6px;font-size:0;line-height:0;">&nbsp;</td><td style="font-size:0;line-height:0;">&nbsp;</td></tr>
+          </table>
+        </td>
+      </tr>`;
+    })
+    .join("");
+  return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;margin:6px 0 4px;">
+    <p style="margin:0 0 14px;font-size:14px;font-weight:800;color:#0f172a;">${esc(title)}</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">${bars}</table>
+  </div>`;
+}
+
 export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?: PartnerBlock | null) {
   const cfg = VARIANTS[v];
   const story = v === "dodd" ? f.doddStory : f.growthStory;
@@ -96,7 +125,10 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?:
     `<h2 style="margin:28px 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:${cfg.accent};font-weight:700;">${t}</h2>`;
 
   const partnerHtml = partner ? renderPartnerBlockHtml(partner, cfg.accent) : "";
-
+  const heroHtml = f.heroImage
+    ? `<img src="${esc(f.heroImage)}" alt="The I WILL Letter" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;" />`
+    : "";
+  const graph = chartHtml(f.chartData, cfg.accent, f.chartTitle);
 
   return `<div style="margin:0;padding:0;background:#f5f5f4;">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;">
@@ -104,6 +136,8 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?:
       <p style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${cfg.accent};font-weight:700;">${kicker}</p>
       <p style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">The I WILL Letter</p>
     </div>
+
+    ${heroHtml}
 
     <div style="padding:26px 28px 8px;">
       <p style="margin:0 0 6px;font-size:14px;color:#64748b;">Hi {{first_name}},</p>
@@ -119,24 +153,32 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?:
         ${paras(story, "#475569")}
       </div>
 
+      ${graph ? h2("By the Numbers") + graph : ""}
+
       ${h2("The Move")}
       ${paras(f.move)}
 
-      ${h2("From the Book")}
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;">
-        <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#334155;">${esc(f.bookTeaser)}</p>
-        <a href="${esc(BOOK_URL)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Get the launch details</a>
-      </div>
+      ${h2("Pre-Order the Book")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#0f172a;border-radius:12px;">
+        <tr>
+          <td width="140" style="padding:18px 0 18px 18px;vertical-align:top;">
+            <a href="${esc(BOOK_URL)}"><img src="${esc(BOOK_COVER)}" alt="From I CAN'T to I WILL book cover" width="120" style="display:block;width:120px;height:auto;border-radius:6px;border:0;" /></a>
+          </td>
+          <td style="padding:18px;vertical-align:top;">
+            <p style="margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:${cfg.accent};font-weight:700;">Releases November 2026</p>
+            <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#e2e8f0;">${esc(f.bookTeaser)}</p>
+            <a href="${esc(BOOK_URL)}" style="display:inline-block;background:${cfg.accent};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Pre-order your copy</a>
+          </td>
+        </tr>
+      </table>
 
       ${partnerHtml ? h2("A Resource I Vetted") + partnerHtml : ""}
-
-
 
       <div style="text-align:center;margin:26px 0 8px;">
         <a href="${esc(ctaUrl)}" style="display:inline-block;background:${cfg.accent};color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 26px;border-radius:8px;">${esc(ctaLabel)}</a>
       </div>
 
-      <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Keep going,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Author, From I CAN'T to I WILL</span></p>
+      <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Keep going,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Author, From I CAN'T to I WILL, pre-order now</span></p>
     </div>
 
     <div style="padding:22px 28px 28px;">
