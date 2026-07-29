@@ -384,10 +384,8 @@ export default function IWillWorkbook() {
               <Button onClick={exportAnswers} size="lg">
                 <Save className="mr-2 h-4 w-4" /> Export my answers
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href={PDF_URL} download>
-                  <Download className="mr-2 h-4 w-4" /> Download the PDF
-                </a>
+              <Button size="lg" variant="outline" onClick={() => downloadFile(PDF_URL, PDF_FILENAME)}>
+                <Download className="mr-2 h-4 w-4" /> Download the PDF
               </Button>
               <Button asChild size="lg" variant="secondary">
                 <Link to="/preorder-i-will">Pre-order the book for $20</Link>
