@@ -91,6 +91,13 @@ const IWillPreorder = () => {
     }
   };
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("paid") === "1") {
+      setDone(true);
+      toast.success("Payment received. Your copy is locked in.");
+    }
+  }, []);
+
 
   return (
     <div className="min-h-screen bg-background">
