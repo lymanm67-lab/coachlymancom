@@ -25,6 +25,7 @@ const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const Press = lazy(() => import("@/pages/Press"));
 const Books = lazy(() => import("@/pages/Books"));
 const IWillPreorder = lazy(() => import("@/pages/IWillPreorder"));
+const IWillWorkbook = lazy(() => import("@/pages/IWillWorkbook"));
 const Training = lazy(() => import("@/pages/Training"));
 const PriceSheet = lazy(() => import("@/pages/PriceSheet"));
 const Pricing = lazy(() => import("@/pages/Pricing"));
@@ -157,6 +158,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/press", element: <P><Press /></P> },
   { path: "/books", element: <P><Books /></P> },
   { path: "/preorder-i-will", element: <P><IWillPreorder /></P> },
+  { path: "/workbook/i-will", element: <P><IWillWorkbook /></P> },
+  { path: "/workbook", element: <Navigate to="/workbook/i-will" replace /> },
   { path: "/preorder", element: <Navigate to="/preorder-i-will" replace /> },
   { path: "/training", element: <P><Training /></P> },
   { path: "/price-sheet", element: <P><PriceSheet /></P> },
