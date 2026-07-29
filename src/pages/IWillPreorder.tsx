@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
-import { BookOpen, CheckCircle2, Loader2, Play, Sparkles, Truck } from "lucide-react";
+import { BookOpen, CheckCircle2, Loader2, Play, Sparkles, Truck, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,6 +37,7 @@ const IWillPreorder = () => {
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
   const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [trailerMuted, setTrailerMuted] = useState(true);
 
   const qty = Math.max(1, Math.min(500, Number(form.quantity) || 1));
   const total = (PRICE_CENTS * qty) / 100;
@@ -142,119 +143,134 @@ const IWillPreorder = () => {
           className="pointer-events-none absolute -bottom-48 right-0 h-[30rem] w-[30rem] rounded-full bg-primary/25 blur-[130px]"
         />
 
-        <div className="container relative mx-auto px-4 grid lg:grid-cols-2 gap-14 items-center">
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+        <div className="container relative mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-3xl mx-auto text-center"
+          >
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 text-sm font-semibold text-accent">
               <Sparkles className="h-4 w-4" /> Coming November 2026
             </span>
-
-            <h1 className="mt-7 font-heading font-bold leading-[0.95]">
-              <span className="block text-5xl md:text-7xl opacity-50 line-through decoration-accent decoration-[6px]">
+            <h1 className="mt-6 font-heading font-bold leading-[0.95]">
+              <span className="block text-4xl md:text-6xl opacity-50 line-through decoration-accent decoration-[6px]">
                 I CAN&apos;T
               </span>
-              <span className="mt-3 block text-xl md:text-2xl font-semibold tracking-[0.3em] uppercase text-accent">
+              <span className="mt-2 block text-lg md:text-xl font-semibold tracking-[0.3em] uppercase text-accent">
                 becomes
               </span>
-              <span className="mt-3 block text-6xl md:text-8xl bg-gradient-to-r from-accent via-primary-foreground to-accent bg-clip-text text-transparent">
+              <span className="mt-2 block text-5xl md:text-7xl bg-gradient-to-r from-accent via-primary-foreground to-accent bg-clip-text text-transparent">
                 I WILL
               </span>
             </h1>
-
-            <p className="mt-7 text-lg md:text-xl opacity-90 leading-relaxed max-w-xl">
-              Two words separate the leader who stalls from the one who moves. This book is the five move
-              playbook for closing that gap, written for the founder, the leader, and the caregiver who
-              carries everyone else.
-            </p>
-
-            <ul className="mt-8 space-y-3">
-              {BONUSES.map((b) => (
-                <li key={b} className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-accent mt-0.5 shrink-0" />
-                  <span className="opacity-90">{b}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Button size="lg" asChild className="text-base font-semibold">
-                <a href="#reserve">Reserve your copy</a>
-              </Button>
-              <a
-                href="#trailer"
-                className="text-base font-semibold text-accent underline-offset-4 hover:underline"
-              >
-                Watch the 60 second trailer
-              </a>
-            </div>
-
-            <p className="mt-6 flex items-center gap-2 text-sm opacity-75">
-              <Truck className="h-4 w-4" /> No charge today on the free reservation. We email you when the book
-              ships in November 2026.
-            </p>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            id="trailer"
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="mx-auto max-w-sm"
+            className="mt-10 mx-auto max-w-4xl scroll-mt-24"
           >
-            <div className="relative">
-              <div aria-hidden className="absolute -inset-6 rounded-[2rem] bg-accent/20 blur-3xl" />
-              <img
-                src={cover.url}
-                alt="From I CAN'T to I WILL book cover by Dr. Lyman Montgomery"
-                className="relative w-full rounded-2xl shadow-2xl border border-white/10 rotate-[-2deg]"
-                width={600}
-                height={900}
-              />
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section id="trailer" className="py-16 bg-dark-section text-primary-foreground">
-        <div className="container mx-auto px-4 max-w-4xl text-center">
-          <p className="text-sm font-semibold tracking-[0.2em] uppercase text-accent">Watch the trailer</p>
-          <h2 className="mt-3 font-heading text-3xl md:text-4xl font-bold">
-            Sixty seconds on why this book exists
-          </h2>
-          <div className="mt-8 relative overflow-hidden rounded-2xl border border-accent/40 shadow-2xl ring-1 ring-accent/20">
-            <video
-              id="i-will-trailer-video"
-              src={trailer.url}
-              poster={poster.url}
-              controls
-              playsInline
-              preload="metadata"
-              onPlay={() => setTrailerPlaying(true)}
-              onPause={() => setTrailerPlaying(false)}
-              className="w-full aspect-video bg-black"
-            >
-              Your browser does not support the video tag.
-            </video>
-            {!trailerPlaying && (
-              <button
-                type="button"
-                aria-label="Play the 60 second book trailer"
-                onClick={() => {
-                  const el = document.getElementById("i-will-trailer-video") as HTMLVideoElement | null;
-                  el?.play();
-                }}
-                className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/40 backdrop-blur-[1px] transition hover:bg-background/25 group"
+            <div className="relative overflow-hidden rounded-2xl border border-accent/40 shadow-2xl ring-1 ring-accent/20">
+              <video
+                id="i-will-trailer-video"
+                src={trailer.url}
+                poster={poster.url}
+                controls
+                autoPlay
+                muted={trailerMuted}
+                playsInline
+                preload="auto"
+                onPlay={() => setTrailerPlaying(true)}
+                onPause={() => setTrailerPlaying(false)}
+                className="w-full aspect-video bg-black"
               >
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl transition-transform group-hover:scale-110">
-                  <Play className="h-9 w-9 translate-x-0.5 fill-current" />
-                </span>
-                <span className="rounded-full bg-background/80 px-4 py-1.5 text-sm font-semibold text-foreground">
-                  Play the 60 second trailer
-                </span>
-              </button>
-            )}
-          </div>
+                Your browser does not support the video tag.
+              </video>
 
+              {!trailerPlaying && (
+                <button
+                  type="button"
+                  aria-label="Play the 60 second book trailer"
+                  onClick={() => {
+                    const el = document.getElementById("i-will-trailer-video") as HTMLVideoElement | null;
+                    el?.play();
+                  }}
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/40 backdrop-blur-[1px] transition hover:bg-background/25 group"
+                >
+                  <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-2xl transition-transform group-hover:scale-110">
+                    <Play className="h-9 w-9 translate-x-0.5 fill-current" />
+                  </span>
+                  <span className="rounded-full bg-background/80 px-4 py-1.5 text-sm font-semibold text-foreground">
+                    Play the 60 second trailer
+                  </span>
+                </button>
+              )}
+
+              {trailerPlaying && trailerMuted && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById("i-will-trailer-video") as HTMLVideoElement | null;
+                    if (el) el.muted = false;
+                    setTrailerMuted(false);
+                  }}
+                  className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-lg hover:opacity-90"
+                >
+                  <Volume2 className="h-4 w-4" /> Tap for sound
+                </button>
+              )}
+            </div>
+            <p className="mt-4 text-center text-sm opacity-70">Sixty seconds on why this book exists.</p>
+          </motion.div>
+
+          <div className="mt-16 grid lg:grid-cols-2 gap-14 items-center">
+            <div>
+              <p className="text-lg md:text-xl opacity-90 leading-relaxed max-w-xl">
+                Two words separate the leader who stalls from the one who moves. This book is the five move
+                playbook for closing that gap, written for the founder, the leader, and the caregiver who
+                carries everyone else.
+              </p>
+
+              <ul className="mt-8 space-y-3">
+                {BONUSES.map((b) => (
+                  <li key={b} className="flex items-start gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-accent mt-0.5 shrink-0" />
+                    <span className="opacity-90">{b}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-9 flex flex-wrap items-center gap-4">
+                <Button size="lg" asChild className="text-base font-semibold">
+                  <a href="#reserve">Reserve your copy</a>
+                </Button>
+              </div>
+
+              <p className="mt-6 flex items-center gap-2 text-sm opacity-75">
+                <Truck className="h-4 w-4" /> No charge today on the free reservation. We email you when the
+                book ships in November 2026.
+              </p>
+            </div>
+
+            <div className="mx-auto max-w-sm">
+              <div className="relative">
+                <div aria-hidden className="absolute -inset-6 rounded-[2rem] bg-accent/20 blur-3xl" />
+                <img
+                  src={cover.url}
+                  alt="From I CAN'T to I WILL book cover by Dr. Lyman Montgomery"
+                  className="relative w-full rounded-2xl shadow-2xl border border-white/10 rotate-[-2deg]"
+                  width={600}
+                  height={900}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
+
 
 
       <section className="py-16 bg-background">
