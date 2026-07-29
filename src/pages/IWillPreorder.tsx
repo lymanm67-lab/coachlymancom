@@ -172,7 +172,29 @@ const IWillPreorder = () => {
         </div>
       </section>
 
+      <section className="py-16 bg-dark-section text-primary-foreground">
+        <div className="container mx-auto px-4 max-w-4xl text-center">
+          <p className="text-sm font-semibold tracking-[0.2em] uppercase text-accent">Watch the trailer</p>
+          <h2 className="mt-3 font-heading text-3xl md:text-4xl font-bold">
+            Sixty seconds on why this book exists
+          </h2>
+          <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+            <video
+              src={trailer.url}
+              poster={cover.url}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full aspect-video bg-black"
+            >
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+      </section>
+
       <section className="py-16 bg-background">
+
         <div className="container mx-auto px-4 max-w-5xl">
           <h2 className="font-heading text-3xl font-bold text-center">The five moves inside the book</h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
