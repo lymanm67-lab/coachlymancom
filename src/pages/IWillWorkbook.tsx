@@ -284,16 +284,16 @@ export default function IWillWorkbook() {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>I WILL Digital Workbook | Free 25 Page Companion Guide</title>
+        <title>I WILL Digital Workbook | Free 28 Page Companion Guide</title>
         <meta
           name="description"
-          content="A free 25 page digital workbook from Dr. Lyman Montgomery. Fill it in online or download the PDF, and trade the sentence I can't for I will in 90 days."
+          content="A free 28 page digital workbook from Dr. Lyman Montgomery. Fill it in online or download the PDF, and trade the sentence I can't for I will in 90 days."
         />
         <link rel="canonical" href={`${SITE_URL}/workbook/i-will`} />
         <meta property="og:title" content="I WILL Digital Workbook" />
         <meta
           property="og:description"
-          content="Twenty five pages of exercises, prompts, and trackers. Fill it in online or download the PDF."
+          content="Twenty eight pages of exercises, prompts, and trackers. Fill it in online or download the PDF."
         />
         <meta property="og:type" content="article" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -314,7 +314,7 @@ export default function IWillWorkbook() {
           <div className="relative container mx-auto px-4 py-16 md:py-24">
             <Breadcrumbs items={[{ label: "Books", href: "/books" }, { label: "I WILL Workbook" }]} />
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              Companion workbook, 25 pages
+              Companion workbook, 28 pages
             </p>
             <h1 className="mt-3 font-heading text-4xl font-bold md:text-6xl">
               From I CAN'T <span className="text-muted-foreground">to</span>{" "}
@@ -326,7 +326,7 @@ export default function IWillWorkbook() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" onClick={() => downloadFile(PDF_URL, PDF_FILENAME)}>
-                <Download className="mr-2 h-4 w-4" /> Download the 25 page PDF
+                <Download className="mr-2 h-4 w-4" /> Download the 28 page PDF
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link to="/preorder-i-will">

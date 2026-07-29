@@ -300,7 +300,7 @@ const IWillPreorder = () => {
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Free bonus, available now</p>
               <h2 className="mt-3 font-heading text-3xl font-bold md:text-4xl">
-                The 25 page I WILL digital workbook
+                The 28 page I WILL digital workbook
               </h2>
               <p className="mt-4 opacity-90 leading-relaxed">
                 You do not have to wait until November to start. The companion workbook gives you the full I WILL
