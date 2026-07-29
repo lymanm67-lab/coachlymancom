@@ -64,7 +64,7 @@ export const DEFAULTS = {
   doddStory: "A provider agency in Summit County told me they could not keep direct support professionals longer than four months. Not a pay problem. A promise problem. Nobody knew what the next 12 months looked like for them. We built a simple 90 day path with a named skill, a named check in, and a named raise. Turnover dropped by half in two quarters. Same budget. Different sentence.",
   growthStory: "A coach told me she could not raise her rate because her people could not afford it. What she actually meant was that she could not say the number out loud without flinching. We practiced the number 40 times in one afternoon. She quoted it that Friday. They said yes and never blinked.",
   doddCta: "See the staffing and compliance systems",
-  doddCtaUrl: "https://www.coachlyman.com/dodd",
+  doddCtaUrl: "https://www.coachlyman.com/focused-driven-compliance",
   growthCta: "Share the pre-order with your audience",
   growthCtaUrl: "https://www.coachlyman.com/preorder-i-will",
   bookTeaser: "From I CAN'T to I WILL is the full framework behind these stories. Intention, Worth, Integrity, Learning, Leverage. The book releases November 2026, so it is pre-order only right now. Reserve your copy and the digital workbook lands in your inbox today.",
