@@ -120,6 +120,10 @@ export function buildNewsletterHtml(v: VariantKey, f: typeof DEFAULTS, partner?:
         <a href="${esc(BOOK_URL)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:11px 20px;border-radius:8px;">Get the launch details</a>
       </div>
 
+      ${partnerHtml ? h2("A Resource I Vetted") + partnerHtml : ""}
+
+
+
       <div style="text-align:center;margin:26px 0 8px;">
         <a href="${esc(ctaUrl)}" style="display:inline-block;background:${cfg.accent};color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 26px;border-radius:8px;">${esc(ctaLabel)}</a>
       </div>
