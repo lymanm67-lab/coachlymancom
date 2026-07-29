@@ -8,6 +8,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
+import { downloadFile } from "@/lib/downloadFile";
 
 import imgNight from "@/assets/workbook/img_01_night.jpg";
 import imgSunrise from "@/assets/workbook/img_02_sunrise.jpg";
