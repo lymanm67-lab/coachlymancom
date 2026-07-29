@@ -35,8 +35,17 @@ async function mcFetch(path: string, method = "GET", body?: unknown) {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  // Admin-only: exposes subscriber PII and outbound messaging
+  const guard = await requireAuth(req, { requireAdmin: true, allowInternalSecret: true });
+  if (!guard.ok) {
+    return new Response(JSON.stringify({ error: guard.error }), {
+      status: guard.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const { action, ...params } = await req.json();
+
 
     let result: unknown;
 
