@@ -19,6 +19,8 @@ import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 const SITE = "https://www.coachlyman.com";
 const EBN_GREEN = "#00694e";
 const EBN_LOGO = `${SITE}${ebnLogo.url}`;
+const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
+const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
 
 export type EbnSegmentKey = "local" | "outofstate";
 
