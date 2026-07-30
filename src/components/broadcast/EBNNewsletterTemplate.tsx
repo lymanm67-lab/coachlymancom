@@ -17,6 +17,11 @@ import ebnMixer1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import ebnMixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
 import ebnMixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
 import ebnMixer4 from "@/assets/ebn-mixer-4.jpg.asset.json";
+import ebnCleanup1 from "@/assets/ebn-cleanup-1.jpg.asset.json";
+import ebnCleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
+import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
+import ebnCleanup4 from "@/assets/ebn-cleanup-4.jpg.asset.json";
+import ebnCleanup5 from "@/assets/ebn-cleanup-5.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
@@ -35,6 +40,11 @@ const EBN_MIXER_1 = `${SITE}${ebnMixer1.url}`;
 const EBN_MIXER_2 = `${SITE}${ebnMixer2.url}`;
 const EBN_MIXER_3 = `${SITE}${ebnMixer3.url}`;
 const EBN_MIXER_4 = `${SITE}${ebnMixer4.url}`;
+const EBN_CLEANUP_1 = `${SITE}${ebnCleanup1.url}`;
+const EBN_CLEANUP_2 = `${SITE}${ebnCleanup2.url}`;
+const EBN_CLEANUP_3 = `${SITE}${ebnCleanup3.url}`;
+const EBN_CLEANUP_4 = `${SITE}${ebnCleanup4.url}`;
+const EBN_CLEANUP_5 = `${SITE}${ebnCleanup5.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_CONNECT = "https://www.ebonybobcatnetwork.org/connect";
 const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
@@ -95,7 +105,7 @@ export const EBN_DEFAULTS = {
   momentumIntro:
     "Since this is July, here is where we have already put the work in. After being elected, my team and I got busy strengthening the affiliate.",
   momentum:
-    "June 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OU alumni\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
+    "April 2026 | Akron Cleanup, our members joined the Keep Akron Beautiful and Ward 9 neighborhood clean-up project\nJune 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OU alumni\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
 
 
   eventTitle: "Next affiliate gathering",
@@ -195,7 +205,33 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       ${paras(f.momentumIntro)}
       ${pillarRows(f.momentum)}
 
+      <img src="${esc(EBN_CLEANUP_1)}" alt="Ebony Bobcat Network Akron Canton members at the Keep Akron Beautiful volunteer check in" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:18px 0 0;" />
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_2)}" alt="Bobcat volunteers collecting litter during the Ward 9 neighborhood clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_3)}" alt="Group of Ebony Bobcat Network volunteers at the Akron clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_4)}" alt="Two Ebony Bobcat Network members in safety vests at the clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_5)}" alt="Volunteer with a litter grabber and bag during the Ward 9 clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
+            April 2026 Akron Cleanup, Keep Akron Beautiful and Ward 9 neighborhood clean up project
+          </td>
+        </tr>
+      </table>
+
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+
         <tr>
           <td width="50%" style="padding:14px 6px 0 0;vertical-align:top;">
             <img src="${esc(EBN_DADS_FLYER)}" alt="Dads of Distinction Luncheon Event flyer hosted by OU EBN Akron Canton Affiliate" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
