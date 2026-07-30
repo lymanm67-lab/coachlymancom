@@ -19,6 +19,8 @@ import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 const SITE = "https://www.coachlyman.com";
 const EBN_GREEN = "#00694e";
 const EBN_LOGO = `${SITE}${ebnLogo.url}`;
+const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
+const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
 
 export type EbnSegmentKey = "local" | "outofstate";
 
@@ -166,15 +168,29 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       </div>
 
       <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#334155;">Forever a Bobcat,<br/><b>Dr. Lyman Montgomery</b><br/><span style="color:#64748b;font-size:13px;">Akron/Canton Ebony Bobcat Network</span></p>
+
+      ${h2("Stay connected")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f1f5f9;border-radius:12px;">
+        <tr>
+          <td style="padding:16px 18px;">
+            <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#334155;">Bookmark the chapter page and follow us for meetup dates, service projects, and student support news.</p>
+            <a href="${EBN_SITE}" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;margin:0 8px 8px 0;">Chapter website</a>
+            <a href="${EBN_FACEBOOK}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;margin:0 0 8px 0;">Facebook @EBN330</a>
+          </td>
+        </tr>
+      </table>
     </div>
 
     <div style="padding:22px 28px 28px;">
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 12px;"/>
       <p style="margin:0;font-size:11px;line-height:1.6;color:#94a3b8;">
         You are receiving this because you are on the membership roster for ${esc(cfg.audience)}.<br/>
+        <a href="${EBN_SITE}" style="color:#94a3b8;">ebonybobcatnetwork.org/ebnakroncanton</a> &nbsp;|&nbsp;
+        <a href="${EBN_FACEBOOK}" style="color:#94a3b8;">facebook.com/EBN330</a><br/>
         <a href="{{unsubscribe_url}}" style="color:#94a3b8;">Unsubscribe</a>
       </p>
     </div>
+
   </div>
 </div>`;
 }
