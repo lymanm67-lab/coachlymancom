@@ -29,6 +29,7 @@ import AutomationWorkflowBuilder from "@/components/broadcast/AutomationWorkflow
 import AICloneCampaignPanel from "@/components/broadcast/AICloneCampaignPanel";
 import PartnerFitScorecard from "@/components/broadcast/PartnerFitScorecard";
 import WeeklyNewsletterTemplate from "@/components/broadcast/WeeklyNewsletterTemplate";
+import EBNNewsletterTemplate from "@/components/broadcast/EBNNewsletterTemplate";
 
 import SmsBroadcastPanel from "@/components/broadcast/SmsBroadcastPanel";
 import EmailHeatmap from "@/components/broadcast/EmailHeatmap";
@@ -630,6 +631,7 @@ export default function BroadcastAdmin({ embedded }: { embedded?: boolean }) {
 
           <TabsContent value="builder" className="space-y-4">
             <WeeklyNewsletterTemplate onCreated={fetchAll} />
+            <EBNNewsletterTemplate onCreated={fetchAll} />
             <AICloneCampaignPanel onCreated={fetchAll} />
 
             <Card>
