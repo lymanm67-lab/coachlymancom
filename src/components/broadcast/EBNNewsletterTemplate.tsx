@@ -183,6 +183,22 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       ${paras(f.momentumIntro)}
       ${pillarRows(f.momentum)}
 
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td width="50%" style="padding:14px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_DADS_FLYER)}" alt="Dads of Distinction Luncheon Event flyer hosted by OU EBN Akron Canton Affiliate" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:14px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_DADS_AWARD)}" alt="Dr. Lyman Montgomery receiving the Dads of Distinction award" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
+            Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio
+          </td>
+        </tr>
+      </table>
+
       ${h2("What we stand on")}
       ${pillarRows(f.pillars)}
 
