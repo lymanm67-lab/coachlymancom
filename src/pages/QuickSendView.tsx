@@ -43,7 +43,9 @@ interface PublicVideo {
   transcript_summary: string | null;
   cta_label: string;
   cta_url: string;
+  page_config?: unknown;
   expires_at?: string | null;
+
 }
 
 function formatTime(sec: number) {
