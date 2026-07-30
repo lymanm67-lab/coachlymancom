@@ -205,7 +205,33 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       ${paras(f.momentumIntro)}
       ${pillarRows(f.momentum)}
 
+      <img src="${esc(EBN_CLEANUP_1)}" alt="Ebony Bobcat Network Akron Canton members at the Keep Akron Beautiful volunteer check in" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:18px 0 0;" />
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_2)}" alt="Bobcat volunteers collecting litter during the Ward 9 neighborhood clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_3)}" alt="Group of Ebony Bobcat Network volunteers at the Akron clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_4)}" alt="Two Ebony Bobcat Network members in safety vests at the clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_CLEANUP_5)}" alt="Volunteer with a litter grabber and bag during the Ward 9 clean up" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
+            April 2026 Akron Cleanup, Keep Akron Beautiful and Ward 9 neighborhood clean up project
+          </td>
+        </tr>
+      </table>
+
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+
         <tr>
           <td width="50%" style="padding:14px 6px 0 0;vertical-align:top;">
             <img src="${esc(EBN_DADS_FLYER)}" alt="Dads of Distinction Luncheon Event flyer hosted by OU EBN Akron Canton Affiliate" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
