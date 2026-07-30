@@ -194,6 +194,32 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
     <div style="padding:0 28px 8px;">
       ${paras(f.intro)}
 
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:${EBN_GREEN};border-radius:12px;margin:6px 0 4px;">
+        <tr>
+          <td width="33%" style="padding:16px 8px;text-align:center;">
+            <p style="margin:0;font-size:22px;font-weight:800;color:#ffffff;">5</p>
+            <p style="margin:2px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;font-weight:700;">Chapter events</p>
+          </td>
+          <td width="33%" style="padding:16px 8px;text-align:center;border-left:1px solid rgba(255,255,255,.25);">
+            <p style="margin:0;font-size:22px;font-weight:800;color:#ffffff;">2</p>
+            <p style="margin:2px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;font-weight:700;">Service projects</p>
+          </td>
+          <td width="33%" style="padding:16px 8px;text-align:center;border-left:1px solid rgba(255,255,255,.25);">
+            <p style="margin:0;font-size:22px;font-weight:800;color:#ffffff;">3</p>
+            <p style="margin:2px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a7f3d0;font-weight:700;">Affiliates connected</p>
+          </td>
+        </tr>
+      </table>
+
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:14px 0 4px;">
+        <tr>
+          <td align="center" style="padding:0;">
+            <a href="${esc(f.ctaUrl)}" style="display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:800;padding:14px 26px;border-radius:10px;">${esc(f.ctaLabel)}</a>
+          </td>
+        </tr>
+      </table>
+
+
       ${h2(v === "local" ? "Close to home" : "Bobcats beyond Ohio")}
       <div style="border-left:3px solid ${EBN_GREEN};padding-left:14px;">
         ${paras(focus, "#475569")}
@@ -308,6 +334,25 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
 
       <img src="${esc(EBN_PHOTO)}" alt="Ebony Bobcat Network Akron and Canton" width="220" style="display:block;width:220px;max-width:70%;height:auto;max-height:220px;object-fit:contain;border:0;border-radius:12px;margin:22px auto 0;" />
 
+      ${h2("New initiatives")}
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f0fdf4;border-radius:12px;margin:0 0 12px;">
+        <tr>
+          <td style="padding:16px 18px;">
+            <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#14532d;">Presidents Circle</p>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:#166534;">Former and past Akron/Canton EBN presidents meet three times a year to discuss strategies and ensure a seamless transition of power after an election.</p>
+          </td>
+        </tr>
+      </table>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f8fafc;border-left:3px solid ${EBN_GREEN};border-radius:0 12px 12px 0;">
+        <tr>
+          <td style="padding:16px 18px;">
+            <p style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">EBN Ohio Presidents Circle</p>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:#334155;">Ohio EBN presidents meet quarterly to discuss challenges, opportunities, and best practices to strengthen and support the Ohio region.</p>
+          </td>
+        </tr>
+      </table>
+
+
       ${h2("Member spotlight and the why")}
       ${paras(f.spotlight)}
 
@@ -334,8 +379,8 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         <tr>
           <td style="padding:16px 18px;">
             <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#334155;">Bookmark the chapter page and follow us for meetup dates, service projects, and student support news.</p>
-            <a href="${EBN_SITE}" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;margin:0 8px 8px 0;">Chapter website</a>
-            <a href="${EBN_FACEBOOK}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;margin:0 0 8px 0;">Facebook @EBN330</a>
+            <a href="${EBN_SITE}" style="display:inline-block;color:${EBN_GREEN};text-decoration:underline;font-size:13px;font-weight:700;margin:0 14px 6px 0;">Chapter website</a>
+            <a href="${EBN_FACEBOOK}" style="display:inline-block;color:#1877f2;text-decoration:underline;font-size:13px;font-weight:700;margin:0 0 6px 0;">Facebook @EBN330</a>
           </td>
         </tr>
       </table>
