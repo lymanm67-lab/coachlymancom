@@ -436,6 +436,13 @@ const QuickSendStudio = () => {
         open={!!analyticsFor}
         onOpenChange={(o) => !o && setAnalyticsFor(null)}
       />
+      <PageBuilderPanel
+        video={pageFor}
+        open={!!pageFor}
+        onOpenChange={(o) => !o && setPageFor(null)}
+        onSaved={loadVideos}
+      />
+
     </>
   );
 };
