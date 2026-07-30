@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 import ebnBanner from "@/assets/ebn-akron-banner.png.asset.json";
 import ebnFbPhoto from "@/assets/ebn-fb-profile.jpg.asset.json";
+import ebnDadsFlyer from "@/assets/ebn-dads-flyer.jpg.asset.json";
+import ebnDadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
