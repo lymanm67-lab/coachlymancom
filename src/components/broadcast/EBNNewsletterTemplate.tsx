@@ -334,6 +334,22 @@ export default function EBNNewsletterTemplate({ onCreated }: { onCreated?: () =>
           <Textarea rows={5} value={f.pillars} onChange={set("pillars")} />
         </div>
         <div>
+          <Label>Presidential promise title</Label>
+          <Input value={f.promiseTitle} onChange={set("promiseTitle")} />
+        </div>
+        <div>
+          <Label>Presidential promise</Label>
+          <Textarea rows={5} value={f.promise} onChange={set("promise")} />
+        </div>
+        <div>
+          <Label>Goals title</Label>
+          <Input value={f.goalsTitle} onChange={set("goalsTitle")} />
+        </div>
+        <div>
+          <Label>Goals (one per line: name | description)</Label>
+          <Textarea rows={6} value={f.goals} onChange={set("goals")} />
+        </div>
+        <div>
           <Label>Spotlight</Label>
           <Textarea rows={3} value={f.spotlight} onChange={set("spotlight")} />
         </div>
