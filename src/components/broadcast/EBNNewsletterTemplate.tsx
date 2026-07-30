@@ -173,13 +173,16 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
   return `<div style="margin:0;padding:0;background:#f5f5f4;">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;">
     <div style="background:${EBN_GREEN};padding:22px 28px;text-align:center;">
-      <img src="${esc(EBN_LOGO)}" alt="Ebony Bobcat Network" width="120" style="display:block;margin:0 auto 10px;width:120px;height:auto;border:0;" />
+      <img src="${esc(EBN_LOGO)}" alt="Ebony Bobcat Network" width="120" style="display:block;margin:0 auto 10px;width:120px;max-width:100%;height:auto;border:0;" />
       <p style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d1fae5;font-weight:700;">${esc(cfg.kicker)}</p>
       <p style="margin:6px 0 0;font-size:20px;font-weight:800;color:#ffffff;">Akron / Canton Ebony Bobcat Network</p>
       <p style="margin:4px 0 0;font-size:12px;color:#a7f3d0;">An affiliate of the Ohio University Alumni Association</p>
     </div>
 
-    <img src="${esc(EBN_BANNER)}" alt="Akron and Canton Ebony Bobcats with Rufus at a chapter gathering" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;" />
+    <div style="padding:18px 28px 0;text-align:center;">
+      <img src="${esc(EBN_BANNER)}" alt="Akron and Canton Ebony Bobcats with Rufus at a chapter gathering" width="420" style="display:inline-block;width:100%;max-width:420px;height:auto;border:0;border-radius:10px;" />
+    </div>
+
 
     <div style="padding:26px 28px 8px;">
       <p style="margin:0 0 6px;font-size:14px;color:#64748b;">Hi {{first_name}},</p>
