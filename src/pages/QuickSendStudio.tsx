@@ -250,9 +250,19 @@ const QuickSendStudio = () => {
           </TabsList>
 
           <TabsContent value="record" className="space-y-6 pt-6">
+            {!pending && (
+              <GettingStartedGuide
+                onStartRecording={() =>
+                  document.getElementById("screendrop-recorder")?.scrollIntoView({ behavior: "smooth", block: "center" })
+                }
+              />
+            )}
             {!pending ? (
-              <Recorder onComplete={(r) => setPending(r)} disabled={saving} />
+              <div id="screendrop-recorder">
+                <Recorder onComplete={(r) => setPending(r)} disabled={saving} />
+              </div>
             ) : (
+
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <p className="font-semibold">Recording captured ({pending.durationSec}s). Add details and publish.</p>
