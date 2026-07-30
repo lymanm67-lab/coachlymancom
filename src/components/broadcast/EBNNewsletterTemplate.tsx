@@ -21,6 +21,8 @@ import ebnFbPhoto from "@/assets/ebn-fb-profile.jpg.asset.json";
 const SITE = "https://www.coachlyman.com";
 const EBN_GREEN = "#00694e";
 const EBN_LOGO = `${SITE}${ebnLogo.url}`;
+const EBN_BANNER = `${SITE}${ebnBanner.url}`;
+const EBN_PHOTO = `${SITE}${ebnFbPhoto.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
 
