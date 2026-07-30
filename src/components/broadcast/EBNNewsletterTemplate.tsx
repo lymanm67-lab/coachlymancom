@@ -370,6 +370,7 @@ export default function EBNNewsletterTemplate({ onCreated }: { onCreated?: () =>
         <div>
           <Label>Momentum timeline (one per line: month | what happened)</Label>
           <Textarea rows={4} value={f.momentum} onChange={set("momentum")} />
+        </div>
         <div>
           <Label>Spotlight</Label>
           <Textarea rows={3} value={f.spotlight} onChange={set("spotlight")} />
