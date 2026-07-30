@@ -290,9 +290,15 @@ const QuickSendView = () => {
           ) : (
             <div className="space-y-6">
               {decodedRecipient && (
-                <p className="text-accent font-semibold text-lg">Hi {decodedRecipient.split("@")[0]} —</p>
+                <p className="text-accent font-semibold text-lg">Hi {decodedRecipient.split("@")[0]},</p>
               )}
-              <h1 className="font-heading text-3xl md:text-4xl font-bold leading-tight">{video.title}</h1>
+              {pageCfg.enabled && pageCfg.eyebrow && (
+                <p className="text-xs uppercase tracking-[0.2em] text-accent font-semibold">{pageCfg.eyebrow}</p>
+              )}
+              <h1 className="font-heading text-3xl md:text-4xl font-bold leading-tight">
+                {pageCfg.enabled && pageCfg.headline ? pageCfg.headline : video.title}
+              </h1>
+
 
               <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-2xl">
                 {(video.mp4_url || video.video_url) ? (
