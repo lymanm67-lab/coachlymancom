@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions, BarChart3 } from "lucide-react";
+import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions, BarChart3, LayoutTemplate } from "lucide-react";
+import PageBuilderPanel from "@/components/quick-send/PageBuilderPanel";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
