@@ -12,6 +12,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions, BarChart3, LayoutTemplate } from "lucide-react";
 import PageBuilderPanel from "@/components/quick-send/PageBuilderPanel";
+import GettingStartedGuide from "@/components/quick-send/GettingStartedGuide";
+
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
@@ -250,9 +252,19 @@ const QuickSendStudio = () => {
           </TabsList>
 
           <TabsContent value="record" className="space-y-6 pt-6">
+            {!pending && (
+              <GettingStartedGuide
+                onStartRecording={() =>
+                  document.getElementById("screendrop-recorder")?.scrollIntoView({ behavior: "smooth", block: "center" })
+                }
+              />
+            )}
             {!pending ? (
-              <Recorder onComplete={(r) => setPending(r)} disabled={saving} />
+              <div id="screendrop-recorder">
+                <Recorder onComplete={(r) => setPending(r)} disabled={saving} />
+              </div>
             ) : (
+
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <p className="font-semibold">Recording captured ({pending.durationSec}s). Add details and publish.</p>
