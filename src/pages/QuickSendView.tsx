@@ -325,19 +325,32 @@ const QuickSendView = () => {
                 )}
               </div>
 
-              <div className="text-center pt-4">
-                <p className="text-muted-foreground mb-4">Ready to take the next step?</p>
-                <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6">
-                  <a
-                    href={video.cta_url}
-                    target={video.cta_url.startsWith("http") ? "_blank" : "_self"}
-                    rel="noreferrer"
-                    onClick={() => track({ cta_clicked: true })}
-                  >
-                    {video.cta_label} →
-                  </a>
-                </Button>
-              </div>
+              {pageCfg.enabled ? (
+                <div className="pt-6">
+                  <VideoLandingBlocks
+                    cfg={pageCfg}
+                    videoId={video.id}
+                    viewerToken={getViewerToken()}
+                    recipientEmail={decodedRecipient}
+                    onCtaClick={() => track({ cta_clicked: true })}
+                  />
+                </div>
+              ) : (
+                <div className="text-center pt-4">
+                  <p className="text-muted-foreground mb-4">Ready to take the next step?</p>
+                  <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6">
+                    <a
+                      href={video.cta_url}
+                      target={video.cta_url.startsWith("http") ? "_blank" : "_self"}
+                      rel="noreferrer"
+                      onClick={() => track({ cta_clicked: true })}
+                    >
+                      {video.cta_label} →
+                    </a>
+                  </Button>
+                </div>
+              )}
+
 
               {video.transcript_summary && (
                 <div className="mt-8 rounded-xl border border-accent/30 bg-accent/5 p-4">
