@@ -352,6 +352,32 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         </tr>
       </table>
 
+      ${h2("What is ahead: June 2026 to May 2027")}
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#334155;">Our 12-month calendar moves the affiliate from occasional activity to intentional engagement across membership, service, recognition, advocacy, and alumni connection.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+        ${[
+          ["June 2026", "Dads of Distinction Luncheon, with digital tribute booklet, sponsor package, and a youth leadership moment"],
+          ["July 2026", "Summer Alumni Mixer with the Cleveland Affiliate, affiliate update, alum spotlight, and committee sign-ups"],
+          ["Aug to Sep 2026", "Student send-off and Urban Scholars support push, plus first Presidents Circle meeting"],
+          ["Oct 2026", "Homecoming presence and alumni reconnect calls across Akron and Canton"],
+          ["Nov 2026", "Food Insecurity Initiative with a measurable goal for food collected, funds raised, and families served"],
+          ["Dec 2026 to Jan 2027", "Winter Membership Drive with a bring-a-Bobcat challenge and young alum invitations"],
+          ["Feb 2027", "Black History programming and HBAR pathway advocacy update"],
+          ["Mar 2027", "EBN Ohio Presidents Circle quarterly session and regional best practice exchange"],
+          ["Apr 2027", "Community Cleanup with Keep Akron Beautiful and neighborhood partners"],
+          ["May 2027", "Year in review, scholarship report, and leadership transition planning"],
+        ]
+          .map(
+            ([when, what], i) => `<tr>
+          <td width="34%" style="padding:10px 10px 10px 0;vertical-align:top;font-size:13px;font-weight:800;color:${EBN_GREEN};${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(when)}</td>
+          <td style="padding:10px 0;vertical-align:top;font-size:14px;line-height:1.6;color:#334155;${i ? "border-top:1px solid #e2e8f0;" : ""}">${esc(what)}</td>
+        </tr>`
+          )
+          .join("")}
+      </table>
+
+
+
 
       ${h2("Member spotlight and the why")}
       ${paras(f.spotlight)}
