@@ -13558,6 +13558,26 @@ export type Database = {
       }
       get_promissory_note_by_token: { Args: { _token: string }; Returns: Json }
       get_proposal_by_token: { Args: { _token: string }; Returns: Json }
+      get_quick_send_video_by_slug: {
+        Args: { _slug: string }
+        Returns: {
+          captions_url: string
+          cta_label: string
+          cta_url: string
+          expires_at: string
+          gif_preview_url: string
+          id: string
+          mp4_url: string
+          page_config: Json
+          slug: string
+          thumbnail_url: string
+          title: string
+          transcript_segments: Json
+          transcript_summary: string
+          transcript_text: string
+          video_url: string
+        }[]
+      }
       get_sigma_claim_count: { Args: never; Returns: number }
       get_social_group_by_token: {
         Args: { _token: string }
