@@ -89,7 +89,7 @@ export const EBN_DEFAULTS = {
   eventDetails:
     "Campaign and strategy meeting, Thursday at 6:30 PM. Bring one Bobcat who has not been in the room in a while. We will cover the year ahead, the calendar from June 2026 to May 2027, and how you can serve without overcommitting.",
   ctaLabel: "Confirm your spot",
-  ctaUrl: `${SITE}/contact`,
+  ctaUrl: EBN_SITE,
   askTitle: "Three ways to help this month",
   asks:
     "Update your contact information so you stop missing invitations\nForward this letter to one Akron or Canton Bobcat who is not on the list\nTell us the one thing you want this affiliate to fix first",
