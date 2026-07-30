@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions, BarChart3 } from "lucide-react";
+import { Loader2, Copy, ExternalLink, Trash2, Sparkles, Linkedin, Twitter, Bell, Lock, Calendar, Captions, BarChart3, LayoutTemplate } from "lucide-react";
+import PageBuilderPanel from "@/components/quick-send/PageBuilderPanel";
 import { toast } from "sonner";
 import { Helmet } from "react-helmet-async";
 
@@ -59,6 +60,7 @@ const QuickSendStudio = () => {
   const [lastCreated, setLastCreated] = useState<{ slug: string; recipientUrl: string; baseUrl: string } | null>(null);
   const [notifyThreshold, setNotifyThreshold] = useState("cta_only");
   const [analyticsFor, setAnalyticsFor] = useState<{ id: string; title: string } | null>(null);
+  const [pageFor, setPageFor] = useState<Video | null>(null);
 
   const loadVideos = async () => {
     setLoadingVideos(true);
@@ -381,6 +383,15 @@ const QuickSendStudio = () => {
                           <Button
                             size="sm"
                             variant="outline"
+                            onClick={() => setPageFor(v)}
+                            title="Build the landing page shown when they click"
+                          >
+                            <LayoutTemplate className="w-3.5 h-3.5" />
+                            <span className="ml-1 hidden sm:inline">Page</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
                             onClick={() => setAnalyticsFor({ id: v.id, title: v.title })}
                             title="View per-viewer analytics"
                             className="ml-auto"
@@ -388,6 +399,7 @@ const QuickSendStudio = () => {
                             <BarChart3 className="w-3.5 h-3.5" />
                             <span className="ml-1 hidden sm:inline">Analytics</span>
                           </Button>
+
                           <Button
                             size="sm"
                             variant="outline"
@@ -424,6 +436,13 @@ const QuickSendStudio = () => {
         open={!!analyticsFor}
         onOpenChange={(o) => !o && setAnalyticsFor(null)}
       />
+      <PageBuilderPanel
+        video={pageFor}
+        open={!!pageFor}
+        onOpenChange={(o) => !o && setPageFor(null)}
+        onSaved={loadVideos}
+      />
+
     </>
   );
 };

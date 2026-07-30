@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Helmet } from "react-helmet-async";
 import { Loader2, Play, Lock, Search } from "lucide-react";
+import VideoLandingBlocks from "@/components/quick-send/VideoLandingBlocks";
+import { parsePageConfig, type QsvPageConfig } from "@/components/quick-send/pageConfig";
+
 
 const VIEWER_TOKEN_KEY = "qsv_viewer_token";
 function getViewerToken(): string {
@@ -40,7 +43,9 @@ interface PublicVideo {
   transcript_summary: string | null;
   cta_label: string;
   cta_url: string;
+  page_config?: unknown;
   expires_at?: string | null;
+
 }
 
 function formatTime(sec: number) {
@@ -142,7 +147,7 @@ const QuickSendView = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from("quick_send_videos")
-        .select("id, slug, title, video_url, mp4_url, thumbnail_url, gif_preview_url, captions_url, transcript_text, transcript_segments, transcript_summary, cta_label, cta_url, expires_at")
+        .select("id, slug, title, video_url, mp4_url, thumbnail_url, gif_preview_url, captions_url, transcript_text, transcript_segments, transcript_summary, cta_label, cta_url, page_config, expires_at")
         .eq("slug", slug)
         .eq("is_archived", false)
         .maybeSingle();
@@ -218,6 +223,7 @@ const QuickSendView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video?.id]);
 
+  const pageCfg: QsvPageConfig = parsePageConfig(video?.page_config);
   const ogImage = video?.gif_preview_url || video?.thumbnail_url || "https://www.coachlyman.com/og-image.jpg";
   const ogUrl = `https://www.coachlyman.com/v/${slug ?? ""}`;
 
@@ -285,9 +291,15 @@ const QuickSendView = () => {
           ) : (
             <div className="space-y-6">
               {decodedRecipient && (
-                <p className="text-accent font-semibold text-lg">Hi {decodedRecipient.split("@")[0]} —</p>
+                <p className="text-accent font-semibold text-lg">Hi {decodedRecipient.split("@")[0]},</p>
               )}
-              <h1 className="font-heading text-3xl md:text-4xl font-bold leading-tight">{video.title}</h1>
+              {pageCfg.enabled && pageCfg.eyebrow && (
+                <p className="text-xs uppercase tracking-[0.2em] text-accent font-semibold">{pageCfg.eyebrow}</p>
+              )}
+              <h1 className="font-heading text-3xl md:text-4xl font-bold leading-tight">
+                {pageCfg.enabled && pageCfg.headline ? pageCfg.headline : video.title}
+              </h1>
+
 
               <div className="rounded-2xl overflow-hidden border border-border bg-black shadow-2xl">
                 {(video.mp4_url || video.video_url) ? (
@@ -313,19 +325,32 @@ const QuickSendView = () => {
                 )}
               </div>
 
-              <div className="text-center pt-4">
-                <p className="text-muted-foreground mb-4">Ready to take the next step?</p>
-                <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6">
-                  <a
-                    href={video.cta_url}
-                    target={video.cta_url.startsWith("http") ? "_blank" : "_self"}
-                    rel="noreferrer"
-                    onClick={() => track({ cta_clicked: true })}
-                  >
-                    {video.cta_label} →
-                  </a>
-                </Button>
-              </div>
+              {pageCfg.enabled ? (
+                <div className="pt-6">
+                  <VideoLandingBlocks
+                    cfg={pageCfg}
+                    videoId={video.id}
+                    viewerToken={getViewerToken()}
+                    recipientEmail={decodedRecipient}
+                    onCtaClick={() => track({ cta_clicked: true })}
+                  />
+                </div>
+              ) : (
+                <div className="text-center pt-4">
+                  <p className="text-muted-foreground mb-4">Ready to take the next step?</p>
+                  <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-base px-8 py-6">
+                    <a
+                      href={video.cta_url}
+                      target={video.cta_url.startsWith("http") ? "_blank" : "_self"}
+                      rel="noreferrer"
+                      onClick={() => track({ cta_clicked: true })}
+                    >
+                      {video.cta_label} →
+                    </a>
+                  </Button>
+                </div>
+              )}
+
 
               {video.transcript_summary && (
                 <div className="mt-8 rounded-xl border border-accent/30 bg-accent/5 p-4">
