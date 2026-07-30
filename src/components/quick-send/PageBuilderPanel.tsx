@@ -364,6 +364,26 @@ const PageBuilderPanel = ({ video, open, onOpenChange, onSaved }: Props) => {
               <Input value={cfg.closingNote ?? ""} onChange={(e) => set("closingNote", e.target.value)} maxLength={240} />
             </div>
 
+            {leads.length > 0 && (
+              <div className="rounded-lg border border-border p-3 space-y-2">
+                <Label>Captured leads ({leads.length})</Label>
+                <div className="max-h-48 overflow-y-auto space-y-2">
+                  {leads.map((l) => (
+                    <div key={l.id} className="text-sm border-b border-border/50 pb-2 last:border-0">
+                      <p className="font-medium">
+                        {l.name || "Anonymous"} · <span className="text-muted-foreground">{l.email}</span>
+                      </p>
+                      {l.phone && <p className="text-xs text-muted-foreground">{l.phone}</p>}
+                      {l.message && <p className="text-xs text-foreground/80 mt-1">{l.message}</p>}
+                      <p className="text-[11px] text-muted-foreground mt-1">{new Date(l.created_at).toLocaleString()}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+
+
             <div className="flex gap-2 pt-2">
               <Button onClick={save} disabled={saving}>
                 {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
