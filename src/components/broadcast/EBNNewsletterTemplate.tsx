@@ -172,8 +172,8 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
   const h2 = (t: string) =>
     `<h2 style="margin:28px 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:${EBN_GREEN};font-weight:700;">${t}</h2>`;
 
-  return `<div style="margin:0;padding:0;background:#f5f5f4;">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;">
+  return `<div style="margin:0;padding:0;background:#f5f5f4;overflow-x:hidden;">
+  <div style="max-width:600px;width:100%;margin:0 auto;background:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;box-sizing:border-box;">
     <div style="background:${EBN_GREEN};padding:22px 28px;text-align:center;">
       <img src="${esc(EBN_LOGO)}" alt="Ebony Bobcat Network" width="150" height="110" style="display:block;margin:0 auto 10px;width:150px;max-width:80%;height:auto;max-height:130px;object-fit:contain;border:0;" />
       <p style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d1fae5;font-weight:700;">${esc(cfg.kicker)}</p>
