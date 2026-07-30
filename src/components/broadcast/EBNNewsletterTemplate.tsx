@@ -306,7 +306,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       ${h2("What we stand on")}
       ${pillarRows(f.pillars)}
 
-      <img src="${esc(EBN_PHOTO)}" alt="Ebony Bobcat Network Akron and Canton" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:22px 0 0;" />
+      <img src="${esc(EBN_PHOTO)}" alt="Ebony Bobcat Network Akron and Canton" width="220" style="display:block;width:220px;max-width:70%;height:auto;max-height:220px;object-fit:contain;border:0;border-radius:12px;margin:22px auto 0;" />
 
       ${h2("Member spotlight and the why")}
       ${paras(f.spotlight)}
