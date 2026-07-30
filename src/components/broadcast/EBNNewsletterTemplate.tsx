@@ -353,6 +353,7 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       </table>
 
 
+      ${h2("Member spotlight and the why")}
       ${paras(f.spotlight)}
 
 
