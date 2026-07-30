@@ -17,6 +17,7 @@ import ebnMixer1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import ebnMixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
 import ebnMixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
 import ebnMixer4 from "@/assets/ebn-mixer-4.jpg.asset.json";
+import ebnMixer5 from "@/assets/ebn-mixer-5.jpg.asset.json";
 import ebnCleanup1 from "@/assets/ebn-cleanup-1.jpg.asset.json";
 import ebnCleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
 import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
@@ -43,6 +44,7 @@ const EBN_MIXER_1 = `${SITE}${ebnMixer1.url}`;
 const EBN_MIXER_2 = `${SITE}${ebnMixer2.url}`;
 const EBN_MIXER_3 = `${SITE}${ebnMixer3.url}`;
 const EBN_MIXER_4 = `${SITE}${ebnMixer4.url}`;
+const EBN_MIXER_5 = `${SITE}${ebnMixer5.url}`;
 const EBN_CLEANUP_1 = `${SITE}${ebnCleanup1.url}`;
 const EBN_CLEANUP_2 = `${SITE}${ebnCleanup2.url}`;
 const EBN_CLEANUP_3 = `${SITE}${ebnCleanup3.url}`;
@@ -289,7 +291,12 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
             <img src="${esc(EBN_MIXER_4)}" alt="Bobcat alumni and a next generation Bobcat at the Summer Mixer" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
           </td>
-          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;font-size:12px;color:#4b5563;font-style:italic;">
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_MIXER_5)}" alt="Ebony Bobcat alumni connecting at the Summer Mixer" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:10px 0 0;font-size:12px;color:#4b5563;font-style:italic;text-align:center;">
             July Summer Mixer with our Cleveland Affiliate and President-Elect Imani Edwards
           </td>
         </tr>
