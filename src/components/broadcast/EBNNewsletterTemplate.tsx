@@ -379,8 +379,8 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
         <tr>
           <td style="padding:16px 18px;">
             <p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#334155;">Bookmark the chapter page and follow us for meetup dates, service projects, and student support news.</p>
-            <a href="${EBN_SITE}" style="display:inline-block;background:${EBN_GREEN};color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;margin:0 8px 8px 0;">Chapter website</a>
-            <a href="${EBN_FACEBOOK}" style="display:inline-block;background:#1877f2;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:10px 16px;border-radius:8px;margin:0 0 8px 0;">Facebook @EBN330</a>
+            <a href="${EBN_SITE}" style="display:inline-block;color:${EBN_GREEN};text-decoration:underline;font-size:13px;font-weight:700;margin:0 14px 6px 0;">Chapter website</a>
+            <a href="${EBN_FACEBOOK}" style="display:inline-block;color:#1877f2;text-decoration:underline;font-size:13px;font-weight:700;margin:0 0 6px 0;">Facebook @EBN330</a>
           </td>
         </tr>
       </table>
