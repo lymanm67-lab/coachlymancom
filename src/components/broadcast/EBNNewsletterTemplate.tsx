@@ -83,7 +83,7 @@ export const EBN_DEFAULTS = {
   momentumIntro:
     "Since this is July, here is where we have already put the work in. After being elected, my team and I got busy strengthening the affiliate.",
   momentum:
-    "June 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
+    "June 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OU alumni\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
 
 
   eventTitle: "Next affiliate gathering",
