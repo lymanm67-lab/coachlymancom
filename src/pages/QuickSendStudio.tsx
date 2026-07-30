@@ -381,6 +381,15 @@ const QuickSendStudio = () => {
                           <Button
                             size="sm"
                             variant="outline"
+                            onClick={() => setPageFor(v)}
+                            title="Build the landing page shown when they click"
+                          >
+                            <LayoutTemplate className="w-3.5 h-3.5" />
+                            <span className="ml-1 hidden sm:inline">Page</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
                             onClick={() => setAnalyticsFor({ id: v.id, title: v.title })}
                             title="View per-viewer analytics"
                             className="ml-auto"
@@ -388,6 +397,7 @@ const QuickSendStudio = () => {
                             <BarChart3 className="w-3.5 h-3.5" />
                             <span className="ml-1 hidden sm:inline">Analytics</span>
                           </Button>
+
                           <Button
                             size="sm"
                             variant="outline"
