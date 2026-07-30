@@ -17,6 +17,11 @@ import ebnMixer1 from "@/assets/ebn-mixer-1.jpg.asset.json";
 import ebnMixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
 import ebnMixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
 import ebnMixer4 from "@/assets/ebn-mixer-4.jpg.asset.json";
+import ebnCleanup1 from "@/assets/ebn-cleanup-1.jpg.asset.json";
+import ebnCleanup2 from "@/assets/ebn-cleanup-2.jpg.asset.json";
+import ebnCleanup3 from "@/assets/ebn-cleanup-3.jpg.asset.json";
+import ebnCleanup4 from "@/assets/ebn-cleanup-4.jpg.asset.json";
+import ebnCleanup5 from "@/assets/ebn-cleanup-5.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
