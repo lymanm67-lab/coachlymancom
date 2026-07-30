@@ -13,6 +13,10 @@ import ebnBanner from "@/assets/ebn-akron-banner.png.asset.json";
 import ebnFbPhoto from "@/assets/ebn-fb-profile.jpg.asset.json";
 import ebnDadsFlyer from "@/assets/ebn-dads-flyer.jpg.asset.json";
 import ebnDadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
+import ebnMixer1 from "@/assets/ebn-mixer-1.jpg.asset.json";
+import ebnMixer2 from "@/assets/ebn-mixer-2.jpg.asset.json";
+import ebnMixer3 from "@/assets/ebn-mixer-3.jpg.asset.json";
+import ebnMixer4 from "@/assets/ebn-mixer-4.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
@@ -27,6 +31,10 @@ const EBN_BANNER = `${SITE}${ebnBanner.url}`;
 const EBN_PHOTO = `${SITE}${ebnFbPhoto.url}`;
 const EBN_DADS_FLYER = `${SITE}${ebnDadsFlyer.url}`;
 const EBN_DADS_AWARD = `${SITE}${ebnDadsAward.url}`;
+const EBN_MIXER_1 = `${SITE}${ebnMixer1.url}`;
+const EBN_MIXER_2 = `${SITE}${ebnMixer2.url}`;
+const EBN_MIXER_3 = `${SITE}${ebnMixer3.url}`;
+const EBN_MIXER_4 = `${SITE}${ebnMixer4.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_CONNECT = "https://www.ebonybobcatnetwork.org/connect";
 const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
@@ -202,6 +210,27 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
           </td>
         </tr>
       </table>
+
+      <img src="${esc(EBN_MIXER_1)}" alt="Akron Canton and Cleveland Ebony Bobcats together at the July Summer Mixer" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:12px;margin:18px 0 0;" />
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_MIXER_2)}" alt="Bobcats connecting at the Summer Mixer with the Cleveland Affiliate" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_MIXER_3)}" alt="Akron Canton members at the Summer Mixer" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td width="50%" style="padding:12px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_MIXER_4)}" alt="Bobcat alumni and a next generation Bobcat at the Summer Mixer" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:12px 0 0 6px;vertical-align:top;font-size:12px;color:#4b5563;font-style:italic;">
+            July Summer Mixer with our Cleveland Affiliate and President-Elect Imani Edwards
+          </td>
+        </tr>
+      </table>
+
 
       ${h2("What we stand on")}
       ${pillarRows(f.pillars)}
