@@ -83,6 +83,7 @@ const PodcastStudio = lazy(() => import("@/pages/PodcastStudio"));
 const NewsletterComposer = lazy(() => import("@/pages/NewsletterComposer"));
 const IWillNewsletterTemplatePage = lazy(() => import("@/pages/IWillNewsletterTemplatePage"));
 const WeeklyNewsletterPreview = lazy(() => import("@/pages/WeeklyNewsletterPreview"));
+const EBNNewsletterPreview = lazy(() => import("@/pages/EBNNewsletterPreview"));
 const SeoGrowthOps = lazy(() => import("@/pages/admin/SeoGrowthOps"));
 const SharonAnnPreview = lazy(() => import("@/pages/admin/SharonAnnPreview"));
 const SigmaGiveawayAdmin = lazy(() => import("@/pages/admin/SigmaGiveawayAdmin"));
@@ -176,6 +177,7 @@ export const adminRoutes: RouteConfig[] = [
   { path: "/admin/newsletter/composer", element: <P><NewsletterComposer /></P> },
   { path: "/admin/newsletter/template", element: <P><IWillNewsletterTemplatePage /></P> },
   { path: "/admin/newsletter/weekly-preview", element: <P><WeeklyNewsletterPreview /></P> },
+  { path: "/admin/newsletter/ebn-preview", element: <P><EBNNewsletterPreview /></P> },
   { path: "/admin/seo-growth", element: <P><SeoGrowthOps /></P> },
 
   // Legacy redirects
