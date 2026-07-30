@@ -223,6 +223,7 @@ const QuickSendView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video?.id]);
 
+  const pageCfg: QsvPageConfig = parsePageConfig(video?.page_config);
   const ogImage = video?.gif_preview_url || video?.thumbnail_url || "https://www.coachlyman.com/og-image.jpg";
   const ogUrl = `https://www.coachlyman.com/v/${slug ?? ""}`;
 
