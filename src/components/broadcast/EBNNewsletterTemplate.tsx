@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import ebnLogo from "@/assets/ebn-logo.png.asset.json";
 import ebnBanner from "@/assets/ebn-akron-banner.png.asset.json";
 import ebnFbPhoto from "@/assets/ebn-fb-profile.jpg.asset.json";
+import ebnDadsFlyer from "@/assets/ebn-dads-flyer.jpg.asset.json";
+import ebnDadsAward from "@/assets/ebn-dads-award.jpg.asset.json";
 
 /**
  * Ebony Bobcat Network (EBN) Akron/Canton Affiliate newsletter.
@@ -23,6 +25,8 @@ const EBN_GREEN = "#00694e";
 const EBN_LOGO = `${SITE}${ebnLogo.url}`;
 const EBN_BANNER = `${SITE}${ebnBanner.url}`;
 const EBN_PHOTO = `${SITE}${ebnFbPhoto.url}`;
+const EBN_DADS_FLYER = `${SITE}${ebnDadsFlyer.url}`;
+const EBN_DADS_AWARD = `${SITE}${ebnDadsAward.url}`;
 const EBN_SITE = "https://www.ebonybobcatnetwork.org/ebnakroncanton";
 const EBN_CONNECT = "https://www.ebonybobcatnetwork.org/connect";
 const EBN_FACEBOOK = "https://www.facebook.com/EBN330";
@@ -83,7 +87,7 @@ export const EBN_DEFAULTS = {
   momentumIntro:
     "Since this is July, here is where we have already put the work in. After being elected, my team and I got busy strengthening the affiliate.",
   momentum:
-    "June 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
+    "June 2026 | Dads of Distinction Signature Event, where I was honored to be awarded along with fellow OU alumni\nJune 2026 | Met with Jennifer Bowie and Kelly Davidson of the Ohio University Alumni Association to discuss the H-Bar proposal\nJuly 2026 | Kateri and I represented Akron/Canton at the Summer Mixer with our Cleveland Affiliate and their President-Elect, Imani Edwards\nSeptember 2026 | EBN National Conference in Washington, DC",
 
 
   eventTitle: "Next affiliate gathering",
@@ -182,6 +186,22 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       ${h2(f.momentumTitle)}
       ${paras(f.momentumIntro)}
       ${pillarRows(f.momentum)}
+
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td width="50%" style="padding:14px 6px 0 0;vertical-align:top;">
+            <img src="${esc(EBN_DADS_FLYER)}" alt="Dads of Distinction Luncheon Event flyer hosted by OU EBN Akron Canton Affiliate" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+          <td width="50%" style="padding:14px 0 0 6px;vertical-align:top;">
+            <img src="${esc(EBN_DADS_AWARD)}" alt="Dr. Lyman Montgomery receiving the Dads of Distinction award" width="266" style="display:block;width:100%;max-width:266px;height:auto;border:0;border-radius:10px;" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:8px 0 0;font-size:12px;color:#4b5563;font-style:italic;">
+            Dads of Distinction Luncheon, June 6, 2026, Fairlawn, Ohio
+          </td>
+        </tr>
+      </table>
 
       ${h2("What we stand on")}
       ${pillarRows(f.pillars)}
