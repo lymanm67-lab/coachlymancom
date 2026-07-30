@@ -178,6 +178,10 @@ export function buildEbnNewsletterHtml(v: EbnSegmentKey, f: typeof EBN_DEFAULTS)
       ${h2(f.goalsTitle)}
       ${pillarRows(f.goals)}
 
+      ${h2(f.momentumTitle)}
+      ${paras(f.momentumIntro)}
+      ${pillarRows(f.momentum)}
+
       ${h2("What we stand on")}
       ${pillarRows(f.pillars)}
 
