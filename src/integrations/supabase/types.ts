@@ -10397,6 +10397,47 @@ export type Database = {
         }
         Relationships: []
       }
+      quick_send_leads: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string | null
+          name: string | null
+          phone: string | null
+          video_id: string
+          viewer_token: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message?: string | null
+          name?: string | null
+          phone?: string | null
+          video_id: string
+          viewer_token?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string | null
+          name?: string | null
+          phone?: string | null
+          video_id?: string
+          viewer_token?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_send_leads_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "quick_send_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quick_send_videos: {
         Row: {
           captions_url: string | null
@@ -10411,6 +10452,7 @@ export type Database = {
           is_archived: boolean
           mp4_url: string | null
           owner_id: string
+          page_config: Json
           password_hash: string | null
           processing_error: string | null
           processing_status: string
@@ -10440,6 +10482,7 @@ export type Database = {
           is_archived?: boolean
           mp4_url?: string | null
           owner_id: string
+          page_config?: Json
           password_hash?: string | null
           processing_error?: string | null
           processing_status?: string
@@ -10469,6 +10512,7 @@ export type Database = {
           is_archived?: boolean
           mp4_url?: string | null
           owner_id?: string
+          page_config?: Json
           password_hash?: string | null
           processing_error?: string | null
           processing_status?: string
